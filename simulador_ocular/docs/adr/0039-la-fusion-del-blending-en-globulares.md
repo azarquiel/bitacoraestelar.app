@@ -1364,6 +1364,45 @@ defecto fuera de su alcance (G > 19). Siguiente:
    mismos listones. AC4 y 17-18 ya avisan de que el arnés de M13 puede seguir
    sin pasar.
 
+## El límite del campo abierto cuadra con la Tabla A.1 (#635, 2026-11-28)
+
+Sale de #634 (punto 1 de su veredicto). Modelo de `main`: `completitud` con
+`m50 = min(gaiaM50, m_crowd)`, k = 75.
+
+### Prerregistro (AC1 y AC2), escrito ANTES de ajustar
+
+**Conjunto.** Celdas de la Tabla A.1 sin M13 con factor de crowding ≥ 0,9,
+donde factor = c_modelo / c_modelo sin crowding (k = 0, `m_crowd` = ∞), los
+dos promediados en la celda como mide el test. Se eligen con el modelo vigente
+al escribir esto (k 75, `gaiaM50` 20, `gaiaAncho` 0,4), fijado en
+`SELECCION_635` de `scripts/test_completitud_fabricius.js`: el ajuste no puede
+mover el conjunto. Salen **119 celdas** (30 core, 89 out; por bin de G:
+11-13 4, 12-14 8, 13-15 17, 14-16 22, 15-17 17, 16-18 12, 17-19 9, 18-20 10,
+19-21 10, 20-22 10). `node scripts/spike_635_limite.js --conjunto`
+(`docs/validacion/conjunto_635.txt`).
+
+**Ajuste.** `gaiaM50` y `gaiaAncho` por mínimo rms de c_modelo − c_tabla en
+esas 119 celdas. Rejilla `gaiaM50` 19-21 × `gaiaAncho` 0,1-1,5, pasos 0,02;
+si el mínimo cae en un borde, se amplía la rejilla (no el conjunto).
+
+**Listón.** Pasa si el sesgo del conjunto con el ajuste está en ±3 puntos.
+- Caso malo: los valores de hoy (20 / 0,4) sobre el mismo conjunto dan sesgo
+  **+4,07** (rms 22,80). El listón lo rechaza, así que el ticket sigue (no es
+  el caso de «ya está dentro»).
+- Lo fija el criterio D de `test_completitud_fabricius.js`.
+
+**Lo que ya se había visto** (ADR 0005, se declara): el sesgo por G de #634
+con Poisson (`sesgo_634.txt`: −9,35 en G > 19), la mediana 0,31 de
+c_modelo/c_tabla en G > 19 de #624, y la salida de `--conjunto` de arriba
+(recuento y caso malo). Ningún valor de la rejilla se ha corrido.
+
+**Predicción de AC4** (antes de correr el arnés): el fixture de M13 se corta
+en G 18,5 y ≤1 mide V 18,07-19,07 (G ≈ 17,9-18,9), donde `c_campo` vale 0,997
+con 20 / 0,4. Si el ajuste deja `gaiaM50` ≥ 19,5 y `gaiaAncho` ≤ 0,6,
+`c_campo` en G 18,5 sigue ≥ 0,99 y en el núcleo manda `m_crowd`: cat/`num·c`
+de ≤1 en 18-19 y 17-18 cambia ≤ 0,003. Si el ajuste sale fuera de esa caja,
+se espera más de 0,003 y se declara para #636.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.

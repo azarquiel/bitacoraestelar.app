@@ -63,8 +63,9 @@ function bprp(Mv) { return Mv < 0 ? C.config.bprpGigante : Mv < 3.5 ? C.config.b
   ok(malos === 0, 'el G por bin del test es el de producción (' + malos + ' bins distintos)');
 })();
 
-// Diferencias modelo − tabla (puntos %) de un cúmulo, con el CFG del momento.
-function diferencias(t) {
+// Celdas de un cúmulo con el CFG del momento: modelo y tabla (puntos %),
+// región y bin b (G de G0 + b a G0 + b + 2).
+function celdas(t) {
   var fila = t.fila;
   var pob = C.poblacion(C.fichaDeFila(fila));
   var mAp = pob.magnitudes, nb = pob.estrellasPorBin, dm = pob.dm, d = [];
@@ -86,7 +87,7 @@ function diferencias(t) {
       }
     }
     tabla[t.n][reg].forEach(function (o, b) {
-      if (o != null && sn[b] > 0) d.push(100 * sc[b] / sn[b] - o);
+      if (o != null && sn[b] > 0) d.push({ mod: 100 * sc[b] / sn[b], tab: o, reg: reg, b: b });
     });
   });
   return d;
@@ -95,19 +96,48 @@ var filas = Object.keys(tabla).map(function (n) {
   var f = global.window.BITACORA_GLOBULARES.filter(function (x) { return x[0] === nombre(n); })[0];
   return f && { fila: f, n: n };
 }).filter(Boolean);
+function diferencias(t) { return celdas(t).map(function (x) { return x.mod - x.tab; }); }
+// Corre fn con constantes de CFG cambiadas y las restaura.
+function conCfg(cambios, fn) {
+  var guardado = {};
+  Object.keys(cambios).forEach(function (k) { guardado[k] = C.config[k]; C.config[k] = cambios[k]; });
+  try { return fn(); } finally { Object.assign(C.config, guardado); }
+}
 function media(d) { return d.reduce(function (a, x) { return a + x; }, 0) / d.length; }
 function rms(d) { return Math.sqrt(media(d.map(function (x) { return x * x; }))); }
 function mide(k) {
-  var guardado = C.config.gaiaCrowdingK;
-  C.config.gaiaCrowdingK = k;
-  try {
+  return conCfg({ gaiaCrowdingK: k }, function () {
     var resto = [], m13 = null;
     filas.forEach(function (f) {
       var d = diferencias(f);
       if (f.n === 'NGC6205') m13 = d; else resto = resto.concat(d);
     });
     return { sesgo: media(resto), m13: rms(m13), n: resto.length };
-  } finally { C.config.gaiaCrowdingK = guardado; }
+  });
+}
+/* #635 · Celdas del campo abierto: sin M13 y con factor de crowding ≥ 0,9,
+   factor = c_modelo / c_modelo sin crowding (k = 0: m_crowd = ∞). Se eligen con
+   el modelo vigente al prerregistrar (k 75, gaiaM50 20, gaiaAncho 0,4) y no con
+   el CFG del momento: ajustar el límite no puede mover el conjunto (ADR 0039). */
+var SELECCION_635 = { gaiaCrowdingK: 75, gaiaM50: 20, gaiaAncho: 0.4 };
+function conjuntoCampoAbierto() {
+  return conCfg(SELECCION_635, function () {
+    var claves = {};
+    filas.forEach(function (f) {
+      if (f.n === 'NGC6205') return;
+      var con = celdas(f), sin = conCfg({ gaiaCrowdingK: 0 }, function () { return celdas(f); });
+      con.forEach(function (x, i) { if (x.mod / sin[i].mod >= 0.9) claves[f.n + ' ' + x.reg + ' ' + x.b] = true; });
+    });
+    return claves;
+  });
+}
+// Celdas del conjunto con el CFG del momento.
+function enConjunto(claves) {
+  var out = [];
+  filas.forEach(function (f) {
+    celdas(f).forEach(function (x) { if (claves[f.n + ' ' + x.reg + ' ' + x.b]) out.push(x); });
+  });
+  return out;
 }
 
 ok(filas.length === 25, 'filas de la tabla con cúmulo en el catálogo: ' + filas.length + ' (Lynga 7 no está)');
