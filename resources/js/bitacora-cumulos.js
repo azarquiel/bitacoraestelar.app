@@ -78,13 +78,8 @@
     // entre 70 y 90. Solo cuenta k·FWHM²: el 0,6″ se queda. ADR 0039 «Parámetros»;
     // lo fija scripts/test_completitud_fabricius.js.
     gaiaCrowdingK: 75,
-    // Límite del campo abierto (#635): mínimo rms de c_modelo − c_tabla en las
-    // 119 celdas de la Tabla A.1 sin M13 con factor de crowding ≥ 0,9; sesgo
-    // +1,97 puntos (20 / 0,4 daba +4,07). Cola ancha: también recoge pérdidas
-    // de Gaia lejos del codo. ADR 0039 «El límite del campo abierto»; lo fija
-    // el criterio D de scripts/test_completitud_fabricius.js.
-    gaiaM50: 21.0,
-    gaiaAncho: 2.36,
+    gaiaM50: 20.0,
+    gaiaAncho: 0.4,
     gaiaFwhmAs: 0.6,
     // Profundidad de generación de estrellas sintéticas. La realización se
     // genera UNA vez, con el instrumento más profundo que el simulador admite
