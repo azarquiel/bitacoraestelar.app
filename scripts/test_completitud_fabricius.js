@@ -148,6 +148,17 @@ ok(Math.abs(malo.sesgo) > 3, 'caso malo k = 30: sesgo ' + malo.sesgo.toFixed(2) 
 console.log('B  M13, fuera del ajuste');
 ok(hoy.m13 <= 10, 'k = ' + C.config.gaiaCrowdingK + ': rms ' + hoy.m13.toFixed(1) + ' puntos (≤ 10)');
 ok(malo.m13 > 10, 'caso malo k = 30: rms ' + malo.m13.toFixed(1) + ', el listón lo rechaza');
+console.log('D  límite del campo abierto, celdas sin crowding (#635)');
+(function () {
+  var claves = conjuntoCampoAbierto();
+  function sesgoCon(cambios) {
+    return conCfg(cambios, function () { return media(enConjunto(claves).map(function (x) { return x.mod - x.tab; })); });
+  }
+  var n = Object.keys(claves).length, hoyD = sesgoCon({}), maloD = sesgoCon({ gaiaM50: 20, gaiaAncho: 0.4 });
+  ok(n === 119, 'conjunto prerregistrado: ' + n + ' celdas (119)');
+  ok(Math.abs(hoyD) <= 3, 'gaiaM50 ' + C.config.gaiaM50 + ', gaiaAncho ' + C.config.gaiaAncho + ': sesgo ' + hoyD.toFixed(2) + ' puntos (|·| ≤ 3)');
+  ok(Math.abs(maloD) > 3, 'caso malo 20 / 0,4: sesgo ' + maloD.toFixed(2) + ', el listón lo rechaza');
+})();
 
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\ntodo ok');

@@ -1,0 +1,42 @@
+
+142 tests en 5 min 6 s
+
+1 fallo(s) ESPERADO(S), con ticket:
+  test_halo_v7_e5.js  #294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17
+
+3 FALLOS NUEVOS:
+
+───── test_criterio_recuento.js ─────
+Atribución ≤1, V 17,07-18,07: cat/num·c contra 1 ± 2σ
+       con el criterio: 0.85 ± 0.041   todas las filas (#595): 2.221 ± 0.041
+  FALLA con el criterio pasa el listón
+  FALLA --criterio 0 reproduce el 2,79 de #595
+  ok   caso malo (--criterio 0): el listón lo rechaza
+
+2 fallo(s)
+
+───── test_veredicto_rotura_nucleo.js ─────
+Precondición: la fila P_solo del núcleo de M13 reproduce tres_modelos_mres.md ±5 %:
+  ok   N_res núcleo (61×) = 1 ≈ 1 ±5 %
+  ok   f_res núcleo (61×) = 0.6 % ≈ 0.6 % ±5 %
+  FALLA N_res núcleo (250×) = 39 ≈ 36 ±5 %
+  ok   f_res núcleo (250×) = 22.6 % ≈ 22.6 % ±5 %
+
+FALLA la precondición: la cadena fotométrica del render ha cambiado; la calibración de Φ no es válida; reabrir prerregistro (simulador_ocular/docs/adr/0016-rotura-nucleo/prerregistro.md). El veredicto NO se emite.
+
+───── test_censo_crumey.js ─────
+  ok   200 mm, techo 27: el plano empieza en 319× (319)
+  ok   200 mm, techo 25,08: el plano empieza en 132× (132)
+  ok   450 mm: sin plano en el barrido, el máximo es el extremo
+  ok   250×: 781 estrellas pasan el mlim del cielo limpio, en V (781)
+  FALLA 250×: el render dibuja 439 (447)
+  ok   250×: mlim puntual del embudo (15.230839836393413 frente a 15.23)
+  ok   frontera: f_res(núcleo) de la matriz M13 (0.2676157413279485 frente a 0.268)
+  ok   frontera: r_50/r_h de la matriz M13 (1.274627217215428 frente a 1.27)
+  ok   la cola de glow no depende del techo (2.302046884880939 frente a 2.302046884880939)
+  ok   con el techo de Crumey el corte de la niebla baja
+  ok   sorteo: 926 candidatas (926)
+  ok   sorteo: Σa (914.528661664069 frente a 914.5)
+  ok   sorteo: σ Poisson-binomial (3.32642469668934 frente a 3.3)
+
+1 fallo(s)

@@ -1,0 +1,14 @@
+  ok   el G por bin del test es el de producción (0 bins distintos)
+  ok   filas de la tabla con cúmulo en el catálogo: 25 (Lynga 7 no está)
+A  sesgo del conjunto sin M13 (327 celdas)
+  ok   k = 75: sesgo 2.79 puntos (|·| ≤ 3)
+  ok   caso malo k = 30: sesgo 13.47, el listón lo rechaza
+B  M13, fuera del ajuste
+  ok   k = 75: rms 8.8 puntos (≤ 10)
+  ok   caso malo k = 30: rms 18.2, el listón lo rechaza
+D  límite del campo abierto, celdas sin crowding (#635)
+  ok   conjunto prerregistrado: 119 celdas (119)
+  ok   gaiaM50 21, gaiaAncho 2.36: sesgo 1.97 puntos (|·| ≤ 3)
+  ok   caso malo 20 / 0,4: sesgo 4.07, el listón lo rechaza
+
+todo ok
