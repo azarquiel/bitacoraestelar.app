@@ -1,3 +1,4 @@
+# Con 97fc208 (CFG 21,0 / 2,36): D era listón ahí. En HEAD D es informativo (ADR 0039, #635).
   ok   el G por bin del test es el de producción (0 bins distintos)
   ok   filas de la tabla con cúmulo en el catálogo: 25 (Lynga 7 no está)
 A  sesgo del conjunto sin M13 (327 celdas)

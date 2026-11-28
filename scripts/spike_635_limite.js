@@ -8,6 +8,7 @@
 var fs = require('fs'), path = require('path');
 var src = fs.readFileSync(path.join(__dirname, 'test_completitud_fabricius.js'), 'utf8')
   .replace(/require\('\.\.\//g, "require('" + path.join(__dirname, '..') + '/');
+// shortcut: corta el test por dos marcas de texto; si el test cambia de orden, mover el corte.
 eval(src.slice(src.indexOf("'use strict';") + 13, src.indexOf('ok(filas.length')));
 var claves = conjuntoCampoAbierto();
 function mideCon(m50, ancho) {
@@ -27,6 +28,10 @@ if (process.argv.includes('--conjunto')) {
   console.log('conjunto: ' + Object.keys(claves).length + ' celdas, de ' + Object.keys(porReg).length + ' regiones', porReg);
   console.log('por bin de G:', porBin);
   console.log('caso malo (gaiaM50 20, gaiaAncho 0,4): ' + cifra(mideCon(20, 0.4)));
+  // c_campo en G 18,5 (corte del fixture de M13), para la predicción de AC4.
+  [[20, 0.4], [19.5, 0.6], [21, 2.36]].forEach(function (p) {
+    console.log('c_campo(G 18,5) con ' + p[0] + ' / ' + p[1] + ': ' + (1 / (1 + Math.pow(10, (18.5 - p[0]) / p[1]))).toFixed(3));
+  });
 }
 if (process.argv.includes('--ajuste')) {
   /* Rápido: `completitud` es la sigmoide con m50 = min(gaiaM50, m_crowd(r)), y

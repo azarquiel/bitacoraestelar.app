@@ -13,3 +13,6 @@ por bin de G: {
   '13-15': 17
 }
 caso malo (gaiaM50 20, gaiaAncho 0,4): sesgo 4.07, rms 22.80 puntos (119 celdas)
+c_campo(G 18,5) con 20 / 0.4: 1.000
+c_campo(G 18,5) con 19.5 / 0.6: 0.979
+c_campo(G 18,5) con 21 / 2.36: 0.920
