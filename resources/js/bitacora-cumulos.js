@@ -78,6 +78,11 @@
     // entre 70 y 90. Solo cuenta k·FWHM²: el 0,6″ se queda. ADR 0039 «Parámetros»;
     // lo fija scripts/test_completitud_fabricius.js.
     gaiaCrowdingK: 75,
+    // k′ del crowding de Gaia de Poisson (#634): exp(−k′·Σ·N(≥ m+dmagCrowd)·Ω_Gaia).
+    // Mínimo rms contra la Tabla A.1 de Fabricius sin M13, G ≤ 19
+    // (scripts/spike_634_ajuste.js). Lo fija test_completitud_fabricius.js (A, C).
+    // gaiaCrowdingK de arriba ya solo la usa mCrowd (arneses viejos).
+    gaiaCrowdingKPoisson: 26.3,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,
     gaiaFwhmAs: 0.6,
@@ -404,9 +409,16 @@
        Sin gCorte, la c de siempre. Las sintéticas NO lo usan (ADR 0039
        «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
+    /* #634: el crowding de Gaia es una probabilidad de Poisson, la ley del
+       ADR 0012 con el haz del catálogo: ninguna vecina más brillante que
+       m + dmagCrowd dentro de Ω_Gaia. Multiplica al límite del campo
+       abierto. La caída en m sale de la LF y en r de Σ(r); solo k′ es libre.
+       Sustituye a la sigmoide con m50 = min(gaiaM50, m_crowd), cuya cola no
+       daba a la vez la Tabla A.1 y M13 (#624). ADR 0039. */
     function completitud(m, rAs, gCorte) {
-      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK));
-      var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
+      var c = 1 / (1 + Math.pow(10, (m - CFG.gaiaM50) / CFG.gaiaAncho));
+      var s = sigma(rAs);
+      if (s > 0) c *= Math.exp(-CFG.gaiaCrowdingKPoisson * s * (colaN[0] - cola(colaN, m + CFG.dmagCrowd)) * omegaGaia);
       if (!(gCorte < Infinity)) return c;
       var g = m + R.gMenosV(bprp(m - dm));
       return c * Math.max(0, Math.min(1, (gCorte - g) / lf.paso + 0.5));
