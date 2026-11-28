@@ -1364,6 +1364,120 @@ defecto fuera de su alcance (G > 19). Siguiente:
    mismos listones. AC4 y 17-18 ya avisan de que el arnés de M13 puede seguir
    sin pasar.
 
+## El límite del campo abierto cuadra con la Tabla A.1 (#635, 2026-11-28)
+
+Sale de #634 (punto 1 de su veredicto). Modelo de `main`: `completitud` con
+`m50 = min(gaiaM50, m_crowd)`, k = 75.
+
+### Prerregistro (AC1 y AC2), escrito ANTES de ajustar
+
+**Conjunto.** Celdas de la Tabla A.1 sin M13 con factor de crowding ≥ 0,9,
+donde factor = c_modelo / c_modelo sin crowding (k = 0, `m_crowd` = ∞), los
+dos promediados en la celda como mide el test. Se eligen con el modelo vigente
+al escribir esto (k 75, `gaiaM50` 20, `gaiaAncho` 0,4), fijado en
+`SELECCION_635` de `scripts/test_completitud_fabricius.js`: el ajuste no puede
+mover el conjunto. Salen **119 celdas** (30 core, 89 out; por bin de G:
+11-13 4, 12-14 8, 13-15 17, 14-16 22, 15-17 17, 16-18 12, 17-19 9, 18-20 10,
+19-21 10, 20-22 10). `node scripts/spike_635_limite.js --conjunto`
+(`docs/validacion/conjunto_635.txt`).
+
+**Ajuste.** `gaiaM50` y `gaiaAncho` por mínimo rms de c_modelo − c_tabla en
+esas 119 celdas. Rejilla `gaiaM50` 19-21 × `gaiaAncho` 0,1-1,5 en pasos de
+0,1, y después ±0,1 alrededor del mínimo en pasos de 0,02 (la rejilla entera
+a 0,02 son 7171 puntos; cambiado en 693360a, antes de correr ningún punto). Si el mínimo cae
+en un borde, se amplía la rejilla (no el conjunto).
+
+**Listón.** Pasa si el sesgo del conjunto con el ajuste está en ±3 puntos.
+- Caso malo: los valores de hoy (20 / 0,4) sobre el mismo conjunto dan sesgo
+  **+4,07** (rms 22,80). El listón lo rechaza, así que el ticket sigue (no es
+  el caso de «ya está dentro»).
+- Lo fija el criterio D de `test_completitud_fabricius.js`.
+
+**Lo que ya se había visto** (ADR 0005, se declara): el sesgo por G de #634
+con Poisson (`sesgo_634.txt`: −9,35 en G > 19), la mediana 0,31 de
+c_modelo/c_tabla en G > 19 de #624, y la salida de `--conjunto` de arriba
+(recuento y caso malo). Ningún valor de la rejilla se ha corrido.
+
+**Predicción de AC4** (antes de correr el arnés): el fixture de M13 se corta
+en G 18,5 y ≤1 mide V 18,07-19,07 (G ≈ 17,9-18,9), donde `c_campo` vale 0,997
+con 20 / 0,4. Si el ajuste deja `gaiaM50` ≥ 19,5 y `gaiaAncho` ≤ 0,6,
+`c_campo` en G 18,5 sigue ≥ 0,99 y en el núcleo manda `m_crowd`: cat/`num·c`
+de ≤1 en 18-19 y 17-18 cambia ≤ 0,003. Si el ajuste sale fuera de esa caja,
+se espera más de 0,003 y se declara para #636.
+
+### Resultado
+Código en el commit 97fc208, retirado en el siguiente. Para reproducir:
+`git checkout 97fc208`, y después:
+- `node scripts/spike_635_limite.js --ajuste` (`docs/validacion/ajuste_635.txt`);
+- `node scripts/test_completitud_fabricius.js` (`fabricius_635.txt`);
+- `node scripts/harness_fusion_blending.js --atribucion` (`fusion_blending_635.txt`);
+- `node scripts/bateria.js --rapida` (`bateria_635.txt`, el resumen).
+
+**Corrección de la predicción de AC4** (se declara; no cambia el
+resultado). La caja se calculó a mano y está mal: `c_campo` en G 18,5 vale
+1,000 con 20 / 0,4 (el 0,997 del ticket es en G 19) y 0,979 con 19,5 / 0,6,
+no ≥ 0,99 (`conjunto_635.txt`, última parte). El ajuste cayó fuera de la caja
+de todas formas, y la predicción para ese caso (> 0,003) se cumple.
+
+**Ajuste (AC2).** El mínimo de la rejilla gruesa cayó en el borde
+(`gaiaAncho` 1,5) y la rejilla se amplió como estaba escrito (1 mag por
+borde), a `gaiaM50`
+19-22 × `gaiaAncho` 0,1-2,5. Mínimo fino: **`gaiaM50` = 21,00, `gaiaAncho` =
+2,36**, rms 14,15 puntos, **sesgo +1,97** en las 119 celdas: **pasa** (±3).
+Caso malo 20 / 0,4: +4,07, rechazado. El atajo del spike se comprueba
+contra `celdas()` del test en los dos puntos.
+
+**Tabla A.1 (AC3), contra `main`** (`fabricius_635_main.txt` y
+`fabricius_635.txt`):
+
+| criterio | `main` (20 / 0,4) | #635 (21,0 / 2,36) | listón |
+|---|---|---|---|
+| A, sesgo sin M13 (327 celdas) | −0,44 | **+2,79** | ±3: pasa, empeora 2,35 |
+| B, rms de M13 | 7,6 | **8,8** | ≤ 10: pasa, empeora 1,2 |
+| D, sesgo de las 119 | +4,07 | +1,97 | ±3 |
+
+**Arnés (AC4).** La predicción decía > 0,003 fuera de la caja (≥ 19,5,
+≤ 0,6), y el ajuste cayó fuera (2,36). `fusion_blending_635_main.txt` y
+`fusion_blending_635.txt`, bloque ≤1:
+
+| medida (≤1) | `main` | #635 | cambio |
+|---|---|---|---|
+| cat/`num·c` 18-19 | 2,214 ± 0,107 | **0,261 ± 0,037** | −1,953 |
+| cat/`num·c` 17-18 | 1,069 ± 0,046 | **0,850 ± 0,041** | −0,219 |
+| c medio 18-19 | 0,018 | 0,149 | |
+
+**El límite también toca el arnés.** La causa no es `c_campo` en G 18,5
+(0,920 con 21 / 2,36, `conjunto_635.txt`): es que en esta forma `gaiaAncho` es la anchura de la
+ÚNICA sigmoide, `m50 = min(gaiaM50, m_crowd)`, y en el núcleo de M13 es la
+cola del crowding. Ensancharla a 2,36 es cambiar la forma del crowding, que
+está fuera de alcance (US-5q). Elegir celdas sin crowding no separa los dos
+parámetros: solo `gaiaM50` es del campo abierto.
+
+**Batería (AC5): 3 rojos nuevos**, los tres por esa cola:
+- `test_criterio_recuento.js`: ≤1 17-18 = 0,85 ± 0,041, fuera de 1 ± 2σ; y
+  `--criterio 0` ya no da el 2,79 de #595.
+- `test_veredicto_rotura_nucleo.js`: la precondición falla (N_res del núcleo
+  a 250× = 39 contra 36 ±5 %). Según el ADR 0016, la calibración de Φ deja de
+  valer; no es un guardián que se actualice.
+- `test_censo_crumey.js`: a 250× el render dibuja 439 contra 447.
+
+**Signo.** El −9,35 de G > 19 que motivó el ticket es de la forma de
+Poisson (#634). En la forma de `main` el conjunto sale **por encima** de la
+tabla (+4,07): el defecto que mide D aquí no es el mismo.
+
+**Veredicto (#635).** AC2 pasa, AC5 no. Con el código retirado la batería
+vuelve a verde salvo `ESPERADOS` (`bateria_635_retirado.txt`). **El código vuelve a `main`.** El
+criterio D queda en el test como informativo (conjunto de 119 fijado,
+sesgo +4,07 con 20 / 0,4). Para #636:
+1. El límite solo se puede ajustar donde `completitud` lo separa del
+   crowding: el producto `c_campo · factor_crowding` de #634, donde
+   `gaiaAncho` no toca el núcleo. Ahí se repite este ajuste con el mismo
+   conjunto, la misma regla y el mismo listón (D).
+2. 21,0 / 2,36 es el valor de esta forma, no el de esa: no se arrastra.
+3. Una cola de 2,36 mag en campo abierto es ancha para un límite de
+   detección; recoge también pérdidas de Gaia lejos del codo (celdas
+   brillantes con tabla < 100 %). Informativo; no cambia la regla.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.

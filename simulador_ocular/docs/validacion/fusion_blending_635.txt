@@ -1,0 +1,155 @@
+M13 · D=467mm  M=173x  SQM=21  θ_sep=1.043"  dentro de 8 r_h: 7735 filas del catálogo + 2429 sintéticas (mCutGeneracion = 18, borde de bin 18.068)
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0        0/9893  PASA
+(a) FoF          5.5e-15  9.8e-15   6.5e-5   6.6e-5   0.0e+0  1.2e-16      2.0e+2      122/9896  NO PASA
+prod. 0012A      1.4e-15  2.0e-14  1.3e-14  7.8e-15  6.7e-16  1.1e-15      1.0e+0     9893/9893  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 59.90 %; el que sale de la celda de su estrella: 1.511 % del catálogo
+(a) el grupo múltiple más ancho mide 4.81 θ_sep; 51.5 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             1.158    0.990    0.927    0.951    0.915    1.128    0.970
+2σ                 0.155    0.108    0.082    0.084    0.115    0.213    0.044
+                sin pot. sin pot.     PASA     PASA sin pot. sin pot.     PASA
+contrafactual      1.163    0.999    0.951    0.993    0.982    1.198   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 3174 de 11972
+dominio del velo m > 18.068; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.010          1.027    sí      1.00         0.998  1.003    NO      0.08        sí
+≤0,5        0.010          1.061    sí      1.00         0.994  1.007    NO      0.19        sí
+≤1          0.012          1.159    sí      1.00         0.986  1.018    sí      0.65        sí
+≤2          0.016          1.279    sí      1.00         0.975  1.031    sí      0.86        sí
+≤4          0.028          1.434    sí      1.00         0.961  1.048    sí      0.79        sí
+≤8          0.053          1.455    sí      1.00         0.959  1.051    NO      0.33        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^6 = 25 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.973   0.005  NO PASA                1.198              61.2 %      15.5 %       12.21
+≤0,5       0.940   0.005  NO PASA                0.979              74.6 %      14.1 %       11.98
+≤1         0.887   0.006  NO PASA                0.962              81.5 %       9.2 %       11.92
+≤2         1.001   0.008  PASA                   0.996              75.3 %       7.2 %       12.06
+≤4         1.028   0.014  NO PASA                0.709              81.7 %      18.8 %       12.07
+≤8         1.141   0.026  NO PASA                0.472              83.2 %      10.2 %       13.29
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.049    0.057  radial vale       5.32e-2      0.086
+≤0,5      (sin celdas)
+≤1           28    0.106    0.123  local             9.87e-2      0.159
+≤2           88    0.062    0.088  radial vale       6.87e-2      0.110
+≤4          364    0.043    0.086  radial vale       4.45e-2      0.072
+≤8         1484    0.014    0.044  radial vale       1.53e-2      0.025
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), p95 |Δm_res| ≤ 0,1
+
+── Filas sin BP−RP con G 16,5-18,5 (#595, solo miembros)
+                      ≤0,25        ≤0,5          ≤1          ≤2          ≤4          ≤8
+sin color / N         0/13        0/93       0/839      0/2363      0/1785       0/696
+
+── Atribución (#590): observado / modelo por anillo y rango (banda V, solo miembros)
+
+≤0,25 r_h   ∫Σ·S1 = 3.921e-4   ∫Σ·S2(m>borde) = 2.771e-12   σ Poisson del flujo √(∫Σ·S2)/∫Σ·S1 = 0.077
+rango V        N cat  ∫Σ·num·c  cat/mod  ±1σ   N sint ∫Σ·num(1−c)  c medio  F o/m  F² o/m     ΔS1     ΔR2v
+–14.07            25      16.4    1.523 0.247        2          2.4    0.874  1.356       —   0.0941        —
+14.07–16.07       81      59.6    1.359 0.130       53         44.2    0.574  1.179       —   0.0477        —
+16.07–17.07       43      19.1    2.257 0.229       72         60.6    0.239  1.525       —   0.0247        —
+17.07–18.07        4      34.4    0.116 0.170      336        325.3    0.096  0.948       —  -0.0039        —
+18.07–19.07        0      35.2    0.000 0.168        —            —    0.025  0.000   0.000  -0.0041  -0.0273
+19.07–20.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+20.07–21.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+21.07–             0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+
+≤0,5 r_h   ∫Σ·S1 = 8.075e-4   ∫Σ·S2(m>borde) = 5.707e-12   σ Poisson del flujo √(∫Σ·S2)/∫Σ·S1 = 0.054
+rango V        N cat  ∫Σ·num·c  cat/mod  ±1σ   N sint ∫Σ·num(1−c)  c medio  F o/m  F² o/m     ΔS1     ΔR2v
+–14.07            33      36.4    0.908 0.166        4          2.3    0.940  0.963       —  -0.0099        —
+14.07–16.07      188     160.4    1.172 0.079       44         53.2    0.751  0.997       —  -0.0007        —
+16.07–17.07      131      69.5    1.884 0.120      103         94.5    0.424  1.466       —   0.0219        —
+17.07–18.07       37     149.9    0.247 0.082      580        591.0    0.202  0.833       —  -0.0125        —
+18.07–19.07        3     163.5    0.018 0.078        —            —    0.057  0.022   0.027  -0.0091  -0.0596
+19.07–20.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+20.07–21.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+21.07–             0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+
+≤1 r_h   ∫Σ·S1 = 1.397e-3   ∫Σ·S2(m>borde) = 9.876e-12   σ Poisson del flujo √(∫Σ·S2)/∫Σ·S1 = 0.041
+rango V        N cat  ∫Σ·num·c  cat/mod  ±1σ   N sint ∫Σ·num(1−c)  c medio  F o/m  F² o/m     ΔS1     ΔR2v
+–14.07            68      65.7    1.035 0.123        1          1.2    0.981  1.015       —   0.0039        —
+14.07–16.07      291     335.4    0.868 0.055       28         34.4    0.907  0.736       —  -0.0703        —
+16.07–17.07      304     200.4    1.517 0.071       73         83.4    0.706  1.317       —   0.0149        —
+17.07–18.07      497     584.5    0.850 0.041      676        697.6    0.456  0.951       —  -0.0037        —
+18.07–19.07      193     739.8    0.261 0.037        —            —    0.149  0.276   0.291  -0.0175  -0.1126
+19.07–20.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+20.07–21.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+21.07–             0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+
+≤2 r_h   ∫Σ·S1 = 1.340e-3   ∫Σ·S2(m>borde) = 9.470e-12   σ Poisson del flujo √(∫Σ·S2)/∫Σ·S1 = 0.042
+rango V        N cat  ∫Σ·num·c  cat/mod  ±1σ   N sint ∫Σ·num(1−c)  c medio  F o/m  F² o/m     ΔS1     ΔR2v
+–14.07            57      63.7    0.894 0.125        0          0.4    0.993  0.965       —  -0.0093        —
+14.07–16.07      299     341.8    0.875 0.054        8         12.7    0.964  0.760       —  -0.0639        —
+16.07–17.07      343     236.2    1.452 0.065       38         36.0    0.868  1.385       —   0.0181        —
+17.07–18.07      959     855.2    1.121 0.034      357        374.2    0.696  1.082       —   0.0062        —
+18.07–19.07     1233    1261.3    0.978 0.028        —            —    0.265  0.991   1.003  -0.0004   0.0009
+19.07–20.07        2       0.0 Infinity31622.777        —            —    0.000InfinityInfinity   0.0000   0.0001
+20.07–21.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+21.07–             0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+
+≤4 r_h   ∫Σ·S1 = 7.039e-4   ∫Σ·S2(m>borde) = 4.974e-12   σ Poisson del flujo √(∫Σ·S2)/∫Σ·S1 = 0.058
+rango V        N cat  ∫Σ·num·c  cat/mod  ±1σ   N sint ∫Σ·num(1−c)  c medio  F o/m  F² o/m     ΔS1     ΔR2v
+–14.07            20      33.7    0.594 0.172        1          0.0    0.999  0.636       —  -0.0962        —
+14.07–16.07      208     185.1    1.124 0.073        0          1.1    0.994  0.975       —  -0.0066        —
+16.07–17.07      180     139.5    1.291 0.085        2          3.5    0.975  1.270       —   0.0127        —
+17.07–18.07      603     601.5    1.002 0.041       45         44.2    0.931  1.019       —   0.0014        —
+18.07–19.07     1088    1045.9    1.040 0.031        —            —    0.419  1.054   1.065   0.0036   0.0281
+19.07–20.07        2       0.0 Infinity31622.777        —            —    0.000InfinityInfinity   0.0001   0.0002
+20.07–21.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+21.07–             0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+
+≤8 r_h   ∫Σ·S1 = 2.059e-4   ∫Σ·S2(m>borde) = 1.455e-12   σ Poisson del flujo √(∫Σ·S2)/∫Σ·S1 = 0.107
+rango V        N cat  ∫Σ·num·c  cat/mod  ±1σ   N sint ∫Σ·num(1−c)  c medio  F o/m  F² o/m     ΔS1     ΔR2v
+–14.07            10       9.9    1.015 0.319        0          0.0    0.999  0.649       —  -0.0929        —
+14.07–16.07       89      54.3    1.639 0.136        1          0.2    0.997  1.465       —   0.1236        —
+16.07–17.07       82      41.2    1.989 0.156        1          0.6    0.986  2.012       —   0.0476        —
+17.07–18.07      245     181.2    1.352 0.074        4          7.8    0.959  1.378       —   0.0283        —
+18.07–19.07      415     321.5    1.291 0.056        —            —    0.440  1.301   1.309   0.0211   0.1408
+19.07–20.07        2       0.0 Infinity31622.777        —            —    0.000InfinityInfinity   0.0002   0.0007
+20.07–21.07        0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+21.07–             0       0.0      NaN31622.777        —            —    0.000    NaN     NaN   0.0000   0.0000
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 180″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.2 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
