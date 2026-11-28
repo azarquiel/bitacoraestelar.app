@@ -1,0 +1,7 @@
+Atribución ≤1, V 17,07-18,07: cat/num·c contra 1 ± 2σ
+       con el criterio: 1.239 ± 0.05   todas las filas (#595): 3.236 ± 0.05
+  FALLA con el criterio pasa el listón
+  ok   caso malo (--criterio 0): el listón lo rechaza
+  FALLA --criterio 0 reproduce el 2,79 de #595
+
+2 fallo(s)

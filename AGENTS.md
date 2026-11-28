@@ -12,6 +12,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 
 - Prerregistros: un listón con tolerancia estadística tiene que rechazar el fallo que busca. Antes de fijarlo, calcula qué valor daría el caso malo (p. ej. un doble conteo completo) y comprueba que el listón no lo deja pasar (ADR 0039, criterio 3 de `simulador_ocular/docs/adr/0039-la-fusion-del-blending-en-globulares.md`).
 - Cifras de un ADR: cada una sale de un fichero versionado (`docs/validacion/`, un test o un `scripts/spike_*.js`), nunca de `.scratch/` (está en `.gitignore`). Si sale de un commit revertido, el ADR da su SHA y la orden exacta (#624).
+- Un listón prerregistrado mide solo dentro del alcance de la historia: si la historia deja algo fuera (un rango, un régimen), el conjunto sobre el que se juzga también lo deja fuera, por escrito (#634: el sesgo A suspendió por celdas G > 19 que la historia no tocaba).
 
 ## Arquitectura y estilo
 
