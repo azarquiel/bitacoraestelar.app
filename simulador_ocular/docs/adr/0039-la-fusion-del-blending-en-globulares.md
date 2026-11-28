@@ -1212,7 +1212,91 @@ prerregistro prohíbe ajustar la cola al arnés.
 **Siguiente.** Hacen falta dos grados de libertad en `c(m, r)` (codo y cola
 juntos, o la cola en función de la densidad) ajustados a la Tabla A.1 sin
 M13, con M13 y este arnés fuera de muestra. El listón de AC2 se reutiliza tal
-cual.
+cual. (#634 acabó eligiendo un grado de libertad, no dos: la sección siguiente.)
+
+## El crowding de Gaia es una probabilidad de Poisson (#634, 2026-11-28)
+
+Sale de #624. Las decisiones se tomaron en grilling (comentario de #634 del
+2026-11-28) antes de escribir código.
+
+### Forma elegida (AC1), escrita ANTES de ajustar
+
+    c(m, r) = c_campo(m) · exp(−k′ · Σ(r) · N(≥ m + Δ) · Ω_Gaia)
+
+- `c_campo` es la sigmoide del campo abierto de siempre (`gaiaM50 = 20`,
+  `gaiaAncho = 0,4`), sin tocar.
+- El segundo factor es la probabilidad de Poisson de que no haya ninguna
+  vecina más brillante que m + Δ dentro del haz de Gaia, con
+  Ω_Gaia = π·(0,3″)². Es la ley del ADR 0012 (`aCrowd`) aplicada a otro
+  instrumento. Sin sigmoide: la caída en m la da la LF y la caída en r la
+  da Σ(r). Ninguna de las dos pendientes es un parámetro.
+- Δ = `dmagCrowd` = 0,75, el del render. No es parámetro libre.
+- **Un solo parámetro libre: k′** (`gaiaCrowdingKPoisson`). `gaiaCrowdingK`
+  = 75 sigue existiendo solo para `mCrowd` y para los arneses viejos que la
+  usan. `completitud` deja de leerla.
+- El corte de la consulta (#594) se aplica igual que antes, multiplicando.
+
+**Motivo.** #624 mostró que una sola cola no da a la vez el ritmo en m y el
+gradiente en r, porque los dos dependían del mismo codo `m_crowd(r)`. Con la
+forma de Poisson los dos salen de datos que ya están anclados: la LF y el
+perfil de Trager. Candidatas descartadas:
+- (i) la cola en función de Σ, porque la forma de la función sería
+  inventada;
+- (ii) codo y cola ajustados juntos, porque mover k solo desplaza el
+  problema de #624.
+
+**Límites declarados.**
+- Σ se evalúa en el centro del haz. El término de segundo orden,
+  ½∇²Σ·σ_beam²/Σ con σ_beam = 0,25″, vale en M13 ≤ 1,5e-4 entre 0,05 y
+  1 r_h, contra un σ del listón de ≈ 0,05.
+- La orientación del haz en el barrido y las binarias no resueltas
+  (Σ_eff = Σ·(1 + f_bin)) son factores multiplicativos de λ, degenerados
+  con k′, que los absorbe.
+- **Independencia.** Poisson supone vecinas independientes sobre Σ(r). La
+  binomial negativa (NB2) se descarta: añade un parámetro que la Tabla A.1
+  no puede separar de k′, porque solo da dos regiones radiales por cúmulo.
+  Si el arnés falla con un patrón radial que Poisson no puede dar, NB2 se
+  prueba en otra historia.
+
+**Lo que ya se había visto** (ADR 0005): la fila de M13 en la Tabla A.1 y
+la rejilla r × V del arnés de #624 (`spike_624_borde.txt`).
+
+### Regla de ajuste (AC2), escrita ANTES de ajustar
+k′ es el valor que minimiza el rms de c_modelo − c_tabla, en puntos, en
+todas las celdas de la Tabla A.1 **sin M13** con el bin acabando en
+G ≤ 19. Barrido logarítmico. Las celdas de G > 19 son el codo del campo
+abierto y están fuera de alcance. Los criterios de
+`test_completitud_fabricius.js` son listones, no objetivo:
+- **A**, sesgo del conjunto sin M13: dentro de ±3 puntos.
+  - Caso malo: k′ × 0,4 (el cociente 30/75 del caso malo de #595). Tiene
+    que salir fuera.
+- **C** (nuevo), forma de la cola: mediana de c_modelo/c_tabla en las
+  celdas de 1-30 % con G ≤ 19, sin M13, dentro de [0,8; 1,25].
+  - Caso malo: la sigmoide de `main`, que da 0,60.
+- **B**, M13 (guardia declarada, su fila ya se miró): rms ≤ 10 puntos.
+  - Caso malo: k′ × 0,4.
+
+Si A o C no pasan con el k′ de la regla, la historia no pasa. No se cambia
+la regla.
+
+### Prerregistro del arnés (AC4 y AC5), escrito ANTES de correrlo
+Se mide con `node scripts/harness_fusion_blending.js --atribucion` y la
+forma nueva.
+- **AC4:** el listón de #624 AC2, sin moverlo. En ≤1, V 18,07-19,07, pasa
+  si |cat/`num·c` − 1| ≤ 2σ, con σ = 1/√(∫Σ·num·c).
+  - Caso malo: `--crowding sigmoide` (la `c` de `main` en la partición).
+    Tiene que reproducir el 2,214 ± 0,107 de #621, y el listón lo rechaza
+    (11σ).
+- **AC5**, todo sin mover ningún listón:
+  - R2v de ≤1 pasa §0 quater;
+  - ≤1 17-18 pasa el listón de #621 (`test_criterio_recuento.js`, que
+    vuelve a fijar su caso malo `--criterio 0`; su cifra 2,79 puede
+    cambiar con la `c` nueva y se actualiza con su motivo);
+  - el p95 de la pregunta 5 en ≤1 no pasa de PASA a NO PASA.
+
+**Prohibido:** ajustar k′ al arnés o a la fila de M13; mover un listón o un
+tramo tras correr; ampliar el fixture más allá de G 18,5; cifras de
+estrellas dibujadas.
 
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
