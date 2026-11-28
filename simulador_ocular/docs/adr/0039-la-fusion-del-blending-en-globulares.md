@@ -1298,6 +1298,66 @@ forma nueva.
 tramo tras correr; ampliar el fixture más allá de G 18,5; cifras de
 estrellas dibujadas.
 
+### Resultado
+Código en el commit 0bedd08, retirado en el siguiente. Para reproducir:
+`git checkout 0bedd08`, y después:
+- `node scripts/spike_634_ajuste.js` (ajuste, `docs/validacion/ajuste_634.txt`);
+- `node scripts/test_completitud_fabricius.js` (`fabricius_634.txt`);
+- `node scripts/harness_fusion_blending.js --atribucion` (`fusion_blending_634.txt`), y lo mismo con
+  `--crowding sigmoide` (`fusion_blending_634_sigmoide.txt`).
+
+**Ajuste (regla de AC2).** k′ = **26,3**: rms de 13,9 puntos en 184 celdas
+sin M13 con G ≤ 19. Barrido de 1 a 1000, en pasos de 0,01 dex.
+
+**Listones de la Tabla A.1:**
+
+| criterio | valor | listón | caso malo |
+|---|---|---|---|
+| A, sesgo sin M13 | **−3,49** (327 celdas) | ±3: **NO PASA** | k′ × 0,4: +6,60, rechazado |
+| B, rms de M13 | 7,5 | ≤ 10: pasa | k′ × 0,4: 12,2, rechazado |
+| C, mediana de la cola | 1,19 (33 celdas) | [0,8; 1,25]: pasa | sigmoide: 0,60, rechazada |
+
+Según la regla, **la historia no pasa**. Informativo, sin cambiar la regla:
+el sesgo es +1,06 en las 184 celdas con G ≤ 19 y **−9,35** en las 143 con
+G > 19. Lo que hunde A es el codo del campo abierto (`gaiaM50`,
+`gaiaAncho`), que estaba fuera de alcance y que esta forma no toca. Con la
+sigmoide de antes ese defecto quedaba tapado.
+
+**Arnés (AC4 y AC5), informativo porque la historia ya no pasa:**
+
+| medida (≤1) | #621 | #624 (cola 1,2) | #634 (Poisson) | listón |
+|---|---|---|---|---|
+| cat/`num·c` 18-19 | 2,214 ± 0,107 | 0,426 ± 0,047 | **0,754 ± 0,062** | NO PASA (−4σ) |
+| cat/`num·c` 17-18 | 1,069 ± 0,046 | 0,919 ± 0,043 | **1,239 ± 0,050** | NO PASA (+4,8σ) |
+| R2v (§0 quater) | 1,024 | 0,945 | 0,988 (2σ 0,008) | NO PASA |
+| p95, pregunta 5 | 0,094 | 0,100 | 0,099 | pasa |
+
+- El caso malo `--crowding sigmoide` reproduce el 2,214 ± 0,107, y el listón
+  lo rechaza.
+- `test_criterio_recuento.js` falla con 0bedd08: su 17-18 se va a 1,239 y
+  el `--criterio 0` deja de dar 2,79.
+- **Conservación (§0 ter): pasa en todos los anillos con potencia, y en
+  total** (0,979, 2σ 0,044). Es la primera vez desde #611. El veredicto
+  queda en NO SE PUEDE TODAVÍA solo por el criterio 3.
+
+**Lectura.** Poisson se queda **entre** las dos sigmoides. En ≤1 trae
+demasiada `c` en 18-19 y poca en 17-18. Para M13 cae en m más despacio de
+lo que hace falta, cuando la cola de 0,4 caía demasiado deprisa y la de 1,2
+demasiado despacio. Dentro de la Tabla A.1 con G ≤ 19 cuadra (sesgo +1,06,
+mediana 1,19). La tensión que queda es entre la Tabla A.1, promediada en
+dos regiones, y el gradiente fino de M13 en m dentro de 0,5-1 r_h. Es la
+señal que el límite de independencia declaraba como falsación (NB2), aunque
+el patrón es en m, no en r. No se separa aquí.
+
+**Veredicto (#634).** No pasa el criterio A. **El código vuelve a `main`.**
+La forma de Poisson no se descarta: falla un listón que mide sobre todo un
+defecto fuera de su alcance (G > 19). Siguiente:
+1. Primero el codo del campo abierto (`gaiaM50`, `gaiaAncho`) contra las
+   celdas de G > 19 de la Tabla A.1, con prerregistro propio.
+2. Después, repetir #634 tal cual, con la misma forma, la misma regla y los
+   mismos listones. AC4 y 17-18 ya avisan de que el arnés de M13 puede seguir
+   sin pasar.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.
