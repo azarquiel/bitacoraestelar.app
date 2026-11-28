@@ -1382,8 +1382,10 @@ mover el conjunto. Salen **119 celdas** (30 core, 89 out; por bin de G:
 (`docs/validacion/conjunto_635.txt`).
 
 **Ajuste.** `gaiaM50` y `gaiaAncho` por mínimo rms de c_modelo − c_tabla en
-esas 119 celdas. Rejilla `gaiaM50` 19-21 × `gaiaAncho` 0,1-1,5, pasos 0,02;
-si el mínimo cae en un borde, se amplía la rejilla (no el conjunto).
+esas 119 celdas. Rejilla `gaiaM50` 19-21 × `gaiaAncho` 0,1-1,5 en pasos de
+0,1, y después ±0,1 alrededor del mínimo en pasos de 0,02 (la rejilla entera
+a 0,02 tarda 55 min; cambiado antes de correr ningún punto). Si el mínimo cae
+en un borde, se amplía la rejilla (no el conjunto).
 
 **Listón.** Pasa si el sesgo del conjunto con el ajuste está en ±3 puntos.
 - Caso malo: los valores de hoy (20 / 0,4) sobre el mismo conjunto dan sesgo
