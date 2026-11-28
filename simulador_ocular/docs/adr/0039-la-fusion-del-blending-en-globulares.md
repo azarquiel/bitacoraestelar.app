@@ -1303,6 +1303,10 @@ Código en el commit 0bedd08, retirado en el siguiente. Para reproducir:
 `git checkout 0bedd08`, y después:
 - `node scripts/spike_634_ajuste.js` (ajuste, `docs/validacion/ajuste_634.txt`);
 - `node scripts/test_completitud_fabricius.js` (`fabricius_634.txt`);
+- `node scripts/test_criterio_recuento.js` (`criterio_recuento_634.txt`);
+- el sesgo por G, con `scripts/spike_634_sesgo.js`, que no está en 0bedd08 y se
+  copia fuera antes: `cp scripts/spike_634_sesgo.js /tmp/ && git checkout 0bedd08
+  && node /tmp/spike_634_sesgo.js` (`sesgo_634.txt`);
 - `node scripts/harness_fusion_blending.js --atribucion` (`fusion_blending_634.txt`), y lo mismo con
   `--crowding sigmoide` (`fusion_blending_634_sigmoide.txt`).
 
@@ -1334,8 +1338,10 @@ sigmoide de antes ese defecto quedaba tapado.
 
 - El caso malo `--crowding sigmoide` reproduce el 2,214 ± 0,107, y el listón
   lo rechaza.
-- `test_criterio_recuento.js` falla con 0bedd08: su 17-18 se va a 1,239 y
-  el `--criterio 0` deja de dar 2,79.
+- `test_criterio_recuento.js` falla con 0bedd08 (`criterio_recuento_634.txt`):
+  su 17-18 se va a 1,239 ± 0,050, y `--criterio 0` da 3,236 en vez de 2,79.
+  El caso malo se sigue rechazando; lo que cambia es la cifra, porque la `c`
+  nueva mueve el denominador.
 - **Conservación (§0 ter): pasa en todos los anillos con potencia, y en
   total** (0,979, 2σ 0,044). Es la primera vez desde #611. El veredicto
   queda en NO SE PUEDE TODAVÍA solo por el criterio 3.
