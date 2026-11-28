@@ -1461,7 +1461,12 @@ parámetros: solo `gaiaM50` es del campo abierto.
   valer; no es un guardián que se actualice.
 - `test_censo_crumey.js`: a 250× el render dibuja 439 contra 447.
 
-**Veredicto (#635).** AC2 pasa, AC5 no. **El código vuelve a `main`.** El
+**Signo.** El −9,35 de G > 19 que motivó el ticket es de la forma de
+Poisson (#634). En la forma de `main` el conjunto sale **por encima** de la
+tabla (+4,07): el defecto que mide D aquí no es el mismo.
+
+**Veredicto (#635).** AC2 pasa, AC5 no. Con el código retirado la batería
+vuelve a verde salvo `ESPERADOS` (`bateria_635_retirado.txt`). **El código vuelve a `main`.** El
 criterio D queda en el test como informativo (conjunto de 119 fijado,
 sesgo +4,07 con 20 / 0,4). Para #636:
 1. El límite solo se puede ajustar donde `completitud` lo separa del

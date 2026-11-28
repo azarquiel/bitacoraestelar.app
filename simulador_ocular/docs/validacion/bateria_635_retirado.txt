@@ -1,0 +1,4 @@
+142 tests en 5 min 2 s
+
+1 fallo(s) ESPERADO(S), con ticket:
+  test_halo_v7_e5.js  #294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17
