@@ -83,8 +83,9 @@ jobs:
         uses: adityak74/google-drive-upload-git-action@main
         with:
           credentials: ${{ steps.encode_creds.outputs.CREDS_B64 }}
-          filename: salida_tickets/TICKETS_ABIERTOS_RECIENTES.md, salida_tickets/TICKETS_ABIERTOS_BACKLOG.md, salida_tickets/TICKETS_CERRADOS_RECIENTES.md, salida_tickets/TICKETS_CERRADOS_HISTORICO.md
+          filename: salida_tickets/*.md
           folderId: ${{ secrets.GDRIVE_FOLDER_ID }}
           overwrite: true
+
 
 
