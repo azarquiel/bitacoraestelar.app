@@ -2,7 +2,7 @@
 /* #611 · El velo no cuenta el flujo de las filas mezcladas del núcleo.
 
    Criterio externo (AC1): fuente única según Fabricius et al. 2021 (A&A 649,
-   A5, §3.3), la misma fuente que ancla gaiaCrowdingKSigmoide (#595):
+   A5, §3.3), la misma fuente que ancla gaiaCrowdingK (#595):
      ruwe < 1,4  y  ipd_frac_multi_peak ≤ 2  y  ipd_gof_harmonic_amplitude < 0,1.
    Lo que no lo cumple es mezcla. Sin ruwe (sin astrometría 5/6p) también.
 

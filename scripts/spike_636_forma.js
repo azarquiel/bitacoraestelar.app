@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /* Spike #636 · AC5, independencia: χ²_forma de los residuos de M13
+   Corre sobre el commit a41a4d0 (la forma de #636, retirada de main después);
+   hacer checkout de ese commit antes.
    z = (cat/num·c − 1)/σ en los anillos ≤0,25, ≤0,5 y ≤1 y los tramos V
    17,07-18,07 y 18,07-19,07, celdas con ∫Σ·num·c ≥ 5; n − 2 grados de
    libertad; rechazo con p < 0,01. Prerregistro: ADR 0039, «El umbral Δ propio

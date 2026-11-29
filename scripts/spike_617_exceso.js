@@ -104,7 +104,7 @@ function f(x, dd) { return x.toFixed(dd === undefined ? 3 : dd).replace('.', ','
 
 console.log('#617 · exceso de filas de M13 en 0,5-1 r_h: num o c (prerregistro ADR 0039)');
 console.log('HST: ' + hst.length + ' estrellas; alineado dx = ' + f(d.dx) + '″, dy = ' + f(d.dy) + '″; G − V sobre ' + pares.length + ' pares (#614)');
-console.log('k = ' + C.config.gaiaCrowdingKSigmoide + '; tramo V ' + f(V0, 2) + '-' + f(V1, 2) + ' (bordes de bin del arnés); corte G ' + f(CORTE_G, 1));
+console.log('k = ' + C.config.gaiaCrowdingK + '; tramo V ' + f(V0, 2) + '-' + f(V1, 2) + ' (bordes de bin del arnés); corte G ' + f(CORTE_G, 1));
 
 // Control del método: región 0,5-2,2′ de la Tabla A.1, G 16-18.
 var enA1 = enAnillo(30, 132);

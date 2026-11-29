@@ -48,7 +48,7 @@ if (process.argv.includes('--ajuste')) {
       for (var x = -LADO / 2 + H / 2; x < LADO / 2; x += H) for (var y = -LADO / 2 + H / 2; y < LADO / 2; y += H) {
         var r = Math.hypot(x, y);
         if (r < lim[0] || r >= lim[1]) continue;
-        var mc = pob.mCrowd(r, omega, C.config.gaiaCrowdingKSigmoide);
+        var mc = pob.mCrowd(r, omega, C.config.gaiaCrowdingK);
         porMc.set(mc, (porMc.get(mc) || 0) + pob.sigma(r));
       }
       tabla[t.n][reg].forEach(function (o, b) {
