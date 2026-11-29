@@ -49,7 +49,7 @@ jobs:
                   cerrado_str = i.get("closedAt") or i["createdAt"]
                   cerrado = datetime.fromisoformat(cerrado_str.replace("Z", "+00:00"))
                   clave = "TICKETS_CERRADOS_RECIENTES.md" if cerrado >= limite_cerrados else "TICKETS_CERRADOS_HISTORICO.md"
-              grupos[clave][1].append(i)
+              grupos[clave].append(i)
 
           for archivo, (titulo, lista) in grupos.items():
               with open(f"salida_tickets/{archivo}", "w", encoding="utf-8") as f:
@@ -72,20 +72,13 @@ jobs:
                       f.write("\n---\n\n")
           EOF
 
-      - name: Codificar credenciales en Base64
-        id: encode_creds
-        env:
-          RAW_CREDS: ${{ secrets.GDRIVE_CREDENTIALS }}
-        run: |
-          echo "CREDS_B64=$(printf '%s' "$RAW_CREDS" | base64 -w 0)" >> $GITHUB_OUTPUT
-
-      - name: Subir y sobrescribir en Google Drive
-        uses: adityak74/google-drive-upload-git-action@main
+      - name: Instalar y configurar rclone
+        uses: AnimMouse/setup-rclone@v1
         with:
-          credentials: ${{ steps.encode_creds.outputs.CREDS_B64 }}
-          filename: salida_tickets/*.md
-          folderId: ${{ secrets.GDRIVE_FOLDER_ID }}
-          overwrite: true
+          rclone_config: ${{ secrets.RCLONE_CONF }}
 
-
-
+      - name: Subir los 4 archivos a Google Drive
+        env:
+          FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          rclone copy salida_tickets/ gdrive: --drive-root-folder-id "$FOLDER_ID" -v
