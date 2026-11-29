@@ -49,7 +49,7 @@ jobs:
                   cerrado_str = i.get("closedAt") or i["createdAt"]
                   cerrado = datetime.fromisoformat(cerrado_str.replace("Z", "+00:00"))
                   clave = "TICKETS_CERRADOS_RECIENTES.md" if cerrado >= limite_cerrados else "TICKETS_CERRADOS_HISTORICO.md"
-              grupos[clave].append(i)
+              grupos[clave][1].append(i)
 
           for archivo, (titulo, lista) in grupos.items():
               with open(f"salida_tickets/{archivo}", "w", encoding="utf-8") as f:
