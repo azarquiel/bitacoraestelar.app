@@ -7,6 +7,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 
 - Tests Frontend (Node): `node scripts/bateria.js --rapida` (lo que corre CI); `node scripts/bateria.js` incluye los lentos; un test suelto: `node scripts/test_<nombre>.js`.
 - Tests Backend (PHP): `for f in scripts/test_*.php; do php "$f" || echo "FALLA $f"; done`; sintaxis con `php -l`.
+- Hook de pre-commit (sintaxis de lo preparado: JS, PHP, Python): `.githooks/pre-commit`; se activa una vez por clon con `git config core.hooksPath .githooks`.
 - Datos (Python): un generador por catálogo, `python3 scripts/gen_<catálogo>.py`. No hay generador global.
 - Rojos conocidos: `ESPERADOS` en `scripts/bateria.js`, cada uno con su issue. `main` tiene que estar en verde salvo esos. Un rojo nuevo se arregla o se registra ahí con ticket; nunca se ignora. Nunca `gh pr merge --admin` ni push directo a `main` para saltarse un check: `main` está protegida y esos dos atajos son los únicos que la esquivan.
 

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Sintaxis de lo que entra en el commit: la versión preparada (git show :ruta),
+# no la del disco. Determinista: node --check, php -l y ast.parse de Python.
+# Se activa una vez por clon: git config core.hooksPath .githooks
+set -u
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+fallos=0
+
+while IFS= read -r -d '' f; do
+  case "$f" in
+    *.js|*.mjs|*.cjs) comprobar=js ;;
+    *.php) comprobar=php ;;
+    *.py) comprobar=py ;;
+    *) continue ;;
+  esac
+  copia="$tmp/copia.${f##*.}"
+  git show ":$f" > "$copia" || { echo "pre-commit: no se pudo leer $f del índice"; fallos=1; continue; }
+  case "$comprobar" in
+    js)  salida=$(node --check "$copia" 2>&1) ;;
+    php) salida=$(php -l "$copia" 2>&1) ;;
+    py)  salida=$(python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], "rb").read(), sys.argv[2])' "$copia" "$f" 2>&1) ;;
+  esac
+  if [ $? -ne 0 ]; then
+    echo "pre-commit: error de sintaxis en $f"
+    echo "${salida//$copia/$f}"
+    fallos=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "$fallos" -ne 0 ]; then
+  echo "pre-commit: commit detenido. Corrige la sintaxis y vuelve a hacer git add."
+  exit 1
+fi
+exit 0
