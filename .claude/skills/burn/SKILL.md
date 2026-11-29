@@ -16,6 +16,17 @@ Sigue la skill `mattpocock-skills:implement` sobre el ticket (`gh issue view $AR
 - Pasa a menudo el typecheck y los tests sueltos (`node scripts/test_<nombre>.js`); la batería completa una vez al final (comandos en AGENTS.md).
 - Haz commit en la rama actual.
 
+### Si el ticket pide un prerregistro
+
+Va antes del primer ajuste o corrida de lo prerregistrado:
+
+1. Escribe el prerregistro en su ADR y haz un commit solo con él.
+2. Lanza un subagente revisor con contexto limpio. Recibe el commit (`git show <sha>`), el ticket y `CODING_STANDARDS.md` § Prerregistros. Su tarea: contestar cada punto de esa sección con la cifra o la celda que lo demuestra, o marcarlo como hueco.
+3. Cierra cada hueco en el prerregistro, con un commit nuevo, antes de correr nada. Si el hueco cambia la regla, el subagente revisa otra vez.
+4. Anota en el ADR qué SHA se revisó y qué huecos se cerraron.
+
+El prerregistro está listo cuando todos los puntos de la sección tienen respuesta y ninguno queda como hueco. Sin prerregistro en el ticket, este bloque no aplica.
+
 No sigas al paso 2 hasta que esté implementado y los tests en verde.
 
 ## 2. Revisar

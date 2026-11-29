@@ -10,9 +10,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 - Datos (Python): un generador por catálogo, `python3 scripts/gen_<catálogo>.py`. No hay generador global.
 - Rojos conocidos: `ESPERADOS` en `scripts/bateria.js`, cada uno con su issue. `main` tiene que estar en verde salvo esos. Un rojo nuevo se arregla o se registra ahí con ticket; nunca se ignora. Nunca `gh pr merge --admin` ni push directo a `main` para saltarse un check: `main` está protegida y esos dos atajos son los únicos que la esquivan.
 
-- Prerregistros: un listón con tolerancia estadística tiene que rechazar el fallo que busca. Antes de fijarlo, calcula qué valor daría el caso malo (p. ej. un doble conteo completo) y comprueba que el listón no lo deja pasar (ADR 0039, criterio 3 de `simulador_ocular/docs/adr/0039-la-fusion-del-blending-en-globulares.md`).
-- Cifras de un ADR: cada una sale de un fichero versionado (`docs/validacion/`, un test o un `scripts/spike_*.js`), nunca de `.scratch/` (está en `.gitignore`). Si sale de un commit revertido, el ADR da su SHA y la orden exacta (#624).
-- Un listón prerregistrado mide solo dentro del alcance de la historia: si la historia deja algo fuera (un rango, un régimen), el conjunto sobre el que se juzga también lo deja fuera, por escrito (#634: el sesgo A suspendió por celdas G > 19 que la historia no tocaba).
+- Prerregistros y cifras de un ADR, al escribirlos o revisarlos: reglas en `CODING_STANDARDS.md` (caso malo, potencia, grados de libertad, forma frente a amplitud, signo predicho, alcance, origen de cada cifra).
 - Spikes que leen el test con `eval` directo: el bucle caliente va fuera de su ámbito (`new Function`). Dentro, cada variable libre se resuelve en tiempo de ejecución y va ~25× más lento (#636: 336 → 14 ms por punto de rejilla).
 
 ## Arquitectura y estilo

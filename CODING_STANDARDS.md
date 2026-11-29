@@ -1,0 +1,46 @@
+# Estándares de código
+
+Los aplica quien revisa: el eje Standards de `/code-review`, y el revisor del
+prerregistro de `/burn`. AGENTS.md apunta aquí. Fuera de esta lista, cada
+hallazgo es de criterio, no una violación.
+
+## Prerregistros
+
+Un prerregistro fija la regla, los listones y los casos malos **antes** de
+correr nada. Se revisa sobre su propio commit, antes del ajuste: después ya
+no se puede cambiar. Cada punto se contesta con la cifra o la celda que lo
+demuestra.
+
+- **Caso malo rechazado.** Cada listón con tolerancia estadística rechaza el
+  fallo que busca. Antes de fijarlo, calcula qué valor daría el caso malo
+  (p. ej. un doble conteo completo) y comprueba que el listón no lo deja
+  pasar. Ver el ADR 0039, criterio 3
+  (`simulador_ocular/docs/adr/0039-la-fusion-del-blending-en-globulares.md`).
+- **Potencia en todo el rango libre.** Si un parámetro se ajusta dentro de
+  un intervalo, el caso malo se sigue rechazando en los extremos de ese
+  intervalo, no solo en el valor de partida. En #636, con Δ = 2 el caso malo
+  de B daba 9,8 y pasaba el listón de 10.
+- **Grados de libertad ajustados.** Restar g.l. por un parámetro exige
+  ajustarlo con esos mismos datos dentro de la prueba. Si el parámetro viene
+  fijado de fuera, no se restan sus g.l. En #636, el χ²_forma restaba 2 por
+  (k′, Δ) fijados con la Tabla A.1.
+- **Forma separada de la amplitud.** Una prueba que dice medir la forma deja
+  libre la amplitud (normalización o k′) con los datos que juzga. Si no, lo
+  que rechaza es la suma de las dos. En #636, el rechazo solo se confirmó
+  como forma al ajustar (k′, Δ) a M13 (`spike_636_amplitud.js`).
+- **Signo predicho.** Para cada hipótesis que la historia prueba o propone
+  como siguiente, el prerregistro escribe qué signo deja en cada celda del
+  patrón observado, antes de ajustar. Una hipótesis con el signo contrario se
+  descarta sin ajustarla. En #636, NB2 sube P₀ donde λ es grande, justo
+  donde el catálogo sale bajo.
+- **Alcance.** Un listón prerregistrado mide solo dentro del alcance de la
+  historia. Si la historia deja algo fuera (un rango, un régimen), el
+  conjunto sobre el que se juzga también lo deja fuera, por escrito. En
+  #634, el sesgo A suspendió por celdas G > 19 que la historia no tocaba.
+
+## Cifras de un ADR
+
+Cada cifra sale de un fichero versionado (`docs/validacion/`, un test o un
+`scripts/spike_*.js`), nunca de `.scratch/`, que está en `.gitignore`. Si
+sale de un commit revertido, el ADR da su SHA y la orden exacta, con la ruta
+desde la raíz y la redirección al fichero (#624, #636).
