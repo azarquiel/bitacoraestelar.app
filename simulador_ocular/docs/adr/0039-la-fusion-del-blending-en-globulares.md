@@ -1641,6 +1641,17 @@ contrario, y lo hace con un valle casi plano: no tiene potencia para fijar
 Δ. Era el «patrón radial que Poisson no puede dar» que #634 declaró como
 falsación.
 
+**Batería (AC6)** con la forma de #636 (ficheros de a41a4d0,
+`node scripts/bateria.js --rapida`, resumen en `bateria_636.txt`): **4 rojos
+nuevos**. Son el caso malo de B en `test_completitud_fabricius.js`,
+`test_criterio_recuento.js`, `test_veredicto_rotura_nucleo.js` (falla la
+precondición, N_res 250× = 39 contra 36 ±5 %) y `test_censo_crumey.js`
+(439 contra 449). Los tres últimos son los mismos de #635. Son cambios del
+veredicto, no guardianes desactualizados. El renombrado (`gaiaCrowdingK` a
+`gaiaCrowdingKSigmoide`, y `gaiaCrowdingDmag` como clave propia) se hizo en
+5065ebd y se retira con el resto. Con el código retirado, la batería está
+en verde salvo `ESPERADOS`.
+
 **Veredicto (#636).** No pasa: AC1 (magnitud y signo), AC2 (el caso malo
 de B no sale fuera), AC3 (18-19) y AC4 (17-18 y pregunta 5). **El código vuelve a `main`.** En
 `main` siguen la sigmoide, `gaiaCrowdingK` y `dmagCrowd`. AC5 deja un
