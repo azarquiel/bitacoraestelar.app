@@ -1478,6 +1478,92 @@ sesgo +4,07 con 20 / 0,4). Para #636:
    detección; recoge también pérdidas de Gaia lejos del codo (celdas
    brillantes con tabla < 100 %). Informativo; no cambia la regla.
 
+## El umbral Δ propio del crowding de Gaia (#636, 2026-11-29)
+
+Sale de #634 («Lectura»: al modelo le falta pendiente en m en M13) y de
+#635 (punto 1 de su veredicto: el campo abierto solo se separa del crowding
+en la forma de Poisson). La forma es la de #634, con Δ libre:
+
+    c(m, r) = c_campo(m) · exp(−k′ · Σ(r) · N(≥ m + Δ) · Ω_Gaia)
+
+- Δ deja de ser `dmagCrowd` (0,75, del render, «SIN ANCLA PROPIA») y pasa a
+  ser una constante de Gaia: `gaiaCrowdingDmag`.
+- k′ sigue en `gaiaCrowdingKPoisson`. La k = 75 de la sigmoide vieja se
+  renombra a `gaiaCrowdingKSigmoide`: solo la usan `mCrowd`, los casos malos
+  y los arneses viejos. No queda ninguna clave `gaiaCrowdingK`.
+- `c_campo` (`gaiaM50` 20, `gaiaAncho` 0,4) no se toca: es #635.
+
+### Prerregistro (AC1 y AC5), escrito ANTES de ajustar
+
+**Regla.** (k′, Δ) es el mínimo del rms de c_modelo − c_tabla, en puntos,
+en las celdas de la Tabla A.1 **sin M13** con el bin acabando en G ≤ 19
+(las 184 de #634). Rejilla en (log k′, Δ): log k′ de 0 a 3 en pasos de
+0,01; Δ de 0 a 2 en pasos de 0,05. Si el mínimo cae en el borde de log k′,
+se amplía log k′ (no Δ: [0; 2] es el intervalo físico). El ajuste lo hace
+`scripts/spike_636_ajuste.js`, que precalcula N(≥ m + Δ) por cúmulo; se
+comprueba contra `celdas()` del test en el mínimo y en (26,3; 0,75).
+
+**Signo** (convención `cat/num·c`, ≤1 del arnés `--atribucion`):
+- Δ̂ < 0,75.
+- Con (k̂′, Δ̂) contra (26,3; 0,75) de #634: 17,07-18,07 **baja** desde
+  1,239 y 18,07-19,07 **sube** desde 0,754.
+
+**Magnitud.** Δ̂ ∈ [0; 0,4]. El cociente λ(18,5)/λ(17,5) de M13 tiene que
+subir ~1,34× y el máximo físico (Δ = 0) da 1,35× (tabla del ticket), así
+que Δ̂ cerca de 0 es lo que predice la explicación.
+
+Si Δ̂ cae fuera de [0; 0,4], o si 17-18 y 18-19 se mueven en el mismo
+sentido, **Δ no es la explicación y la historia no pasa**. No se cambia la
+regla.
+
+**Degeneración.** Sea rms(Δ) el mínimo en k′ para cada Δ de la rejilla. Si
+rms(Δ) ≤ 1,05 · rms(Δ̂) en **todo** [0; 2], la Tabla A.1 no separa Δ de k′.
+Entonces se declara, y Δ se fija por el criterio de M13 de AC4: el Δ de la
+rejilla que minimiza χ² = Σ z² de las dos celdas de ≤1 (17,07-18,07 y
+18,07-19,07), z = (cat/`num·c` − 1)/σ, con k′ = k′(Δ) de la regla. Ese Δ es
+**dentro de muestra** para AC3 y AC4, y se dice así.
+
+**Listones de la Tabla A.1** (AC2, `test_completitud_fabricius.js`), con el
+alcance de AGENTS.md (G > 19 es #635 y queda fuera):
+- **A**, sesgo sin M13 y G ≤ 19 (las mismas 184 celdas de la regla), dentro
+  de ±3 puntos. Dentro de muestra. Caso malo: k′ × 0,4 con Δ̂.
+- **C**, mediana de c_modelo/c_tabla en las celdas de 1-30 % con G ≤ 19,
+  sin M13, en [0,8; 1,25]. Caso malo: la sigmoide de antes de #634 (0,60).
+- **B**, rms de M13 ≤ 10 puntos (guardia declarada, su fila ya se miró).
+  Caso malo: k′ × 0,4.
+
+Valores de partida con (26,3; 0,75), ya vistos: A +1,06, B 7,5, C 1,19.
+
+**Arnés** (AC3 y AC4), sin mover ningún listón:
+- ≤1, V 18,07-19,07: |cat/`num·c` − 1| ≤ 2σ, σ = 1/√(∫Σ·num·c) (#624 AC2).
+  `--crowding sigmoide` reproduce el 2,214 ± 0,107 y el listón lo rechaza.
+- ≤1, V 17,07-18,07: listón de #621 (`test_criterio_recuento.js`).
+- R2v de ≤1 pasa §0 quater; la pregunta 5 en ≤1 no pasa de PASA a NO
+  PASA; la conservación (§0 ter) sigue pasando en todos los anillos con
+  potencia y en total.
+
+**Independencia (AC5).** Residuos de M13 z = (cat/`num·c` − 1)/σ de la
+atribución, en los anillos de Σ dentro de ≤1 r_h (≤0,25, ≤0,5 y ≤1, que
+son anillos disjuntos) y los dos tramos de V del crowding (17,07-18,07 y
+18,07-19,07). Entran las celdas con ∫Σ·num·c ≥ 5 (con menos, σ no es
+gaussiana). χ²_forma = Σ z², con n − 2 grados de libertad (k′ y Δ). Nivel
+de rechazo: **p < 0,01**.
+- Si no rechaza: Poisson basta y NB2 no hace falta.
+- Si rechaza: se repite con Δ libre en toda la rejilla (k′ = k′(Δ) de la
+  regla) y se toma el χ²_forma mínimo. **NB2 se dispara solo si** ese mínimo
+  también rechaza. Una diferencia solo de amplitud la absorben k′ o Δ y no
+  la dispara. NB2 como modelo es otra historia.
+
+**Lo que ya se había visto** (ADR 0005): la tabla de cocientes del ticket
+(Δ = 0 da 4,11, Δ = 0,75 da 3,05), el arnés con (26,3; 0,75)
+(`fusion_blending_634.txt`) y la Tabla A.1 con esa forma
+(`fabricius_634.txt`, `sesgo_634.txt`).
+
+**Prohibido:** ajustar k′ o Δ al arnés o a la fila de M13 de la Tabla A.1
+(salvo la regla de degeneración, declarada); mover un listón o un tramo
+tras correr; ampliar el fixture más allá de G 18,5; cifras de estrellas
+dibujadas.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.
