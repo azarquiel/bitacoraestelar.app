@@ -11,6 +11,10 @@
    node scripts/spike_636_barrido.js */
 'use strict';
 var fs = require('fs'), path = require('path'), spawn = require('child_process').spawnSync;
+// Sin la forma de a41a4d0 el arnés ignora --cfg y todos los puntos salen iguales.
+if (require('fs').readFileSync(path.join(__dirname, 'harness_fusion_blending.js'), 'utf8').indexOf("'--cfg'") < 0 ||
+    require('fs').readFileSync(path.join(__dirname, '../resources/js/bitacora-cumulos.js'), 'utf8').indexOf('gaiaCrowdingDmag') < 0)
+  throw new Error('faltan --cfg o gaiaCrowdingDmag: hacer checkout de los ficheros de a41a4d0 (cabecera)');
 var forma = require('./spike_636_forma.js');
 var filas = fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/ajuste_636.txt'), 'utf8')
   .split('\n').filter(function (l) { return /^\d\.\d\d\s+\d/.test(l); })

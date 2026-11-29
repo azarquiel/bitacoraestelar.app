@@ -19,6 +19,10 @@
 'use strict';
 var path = require('path'), spawn = require('child_process').spawn;
 
+// Sin la forma de a41a4d0 el arnés ignora --cfg y todos los puntos salen iguales.
+if (require('fs').readFileSync(path.join(__dirname, 'harness_fusion_blending.js'), 'utf8').indexOf("'--cfg'") < 0 ||
+    require('fs').readFileSync(path.join(__dirname, '../resources/js/bitacora-cumulos.js'), 'utf8').indexOf('gaiaCrowdingDmag') < 0)
+  throw new Error('faltan --cfg o gaiaCrowdingDmag: hacer checkout de los ficheros de a41a4d0 (cabecera)');
 var CELDAS = [['≤0,25', '17.07–18.07'], ['≤0,5', '17.07–18.07'], ['≤0,5', '18.07–19.07'], ['≤1', '17.07–18.07'], ['≤1', '18.07–19.07']];
 var PARALELO = 4, puntos = [];
 for (var d = 0; d <= 2.0001; d += 0.25) for (var e = 0.5; e <= 2.0001; e += 0.05) puntos.push({ d: +d.toFixed(2), k: +Math.pow(10, e).toPrecision(4) });
