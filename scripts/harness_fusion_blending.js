@@ -9,7 +9,7 @@
    Imprime flujos, residuos, razones y magnitudes. NUNCA cuentas de estrellas
    dibujadas: el ADR prohíbe usarlas como argumento.
 
-   node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--crowding sigmoide] [--atribucion] */
+   node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--crowding sigmoide] [--cfg clave=valor,...] [--atribucion] */
 'use strict';
 
 global.window = {};
@@ -23,6 +23,12 @@ var R = global.window.BitacoraGaiaRender;
 var C = global.window.BitacoraCumulos;
 
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
+// --cfg clave=valor,clave=valor (#636): constantes numéricas de CFG para barridos.
+if (process.argv.indexOf('--cfg') > 0) process.argv[process.argv.indexOf('--cfg') + 1].split(',').forEach(function (kv) {
+  var p = kv.split('=');
+  if (!(p[0] in C.config)) throw new Error('--cfg: no existe ' + p[0]);
+  C.config[p[0]] = +p[1];
+});
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
 
