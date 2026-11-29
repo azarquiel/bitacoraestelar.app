@@ -72,11 +72,18 @@ jobs:
                       f.write("\n---\n\n")
           EOF
 
+      - name: Codificar credenciales en Base64
+        id: encode_creds
+        env:
+          RAW_CREDS: ${{ secrets.GDRIVE_CREDENTIALS }}
+        run: |
+          echo "CREDS_B64=$(printf '%s' "$RAW_CREDS" | base64 -w 0)" >> $GITHUB_OUTPUT
+
       - name: Subir y sobrescribir en Google Drive
         uses: adityak74/google-drive-upload-git-action@main
         with:
-          credentials: ${{ secrets.GDRIVE_CREDENTIALS }}
-          encoded: false
+          credentials: ${{ steps.encode_creds.outputs.CREDS_B64 }}
           filename: salida_tickets
           folderId: ${{ secrets.GDRIVE_FOLDER_ID }}
           overwrite: true
+
