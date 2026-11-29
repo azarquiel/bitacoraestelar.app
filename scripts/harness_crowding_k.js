@@ -72,15 +72,15 @@ var visibles = gaia.filter(function (s) { return s[2] <= mlim; });
    que basta cambiar la config: el barrido entra por el MISMO camino que el
    modelo real (ADR 0008, nada se reimplementa aquí). */
 function corrida(k) {
-  var guardado = C.config.gaiaCrowdingK;
-  C.config.gaiaCrowdingK = k;
+  var guardado = C.config.gaiaCrowdingKSigmoide;
+  C.config.gaiaCrowdingKSigmoide = k;
   try {
     var difuso = new Float32Array(PROC * PROC);
     return R.pintarCumulo(difuso, M13, {
       ra0: M13.ra, dec0: M13.dec, arcmin: ARCMIN, size: PROC,
       cielo: cielo, apertura: D, estrellas: visibles
     });
-  } finally { C.config.gaiaCrowdingK = guardado; }
+  } finally { C.config.gaiaCrowdingKSigmoide = guardado; }
 }
 
 /* El k = 30 del modelo VIEJO. Ya no está en CFG —el ADR 0012 se llevó el listón

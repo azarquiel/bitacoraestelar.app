@@ -9,7 +9,7 @@
    Imprime flujos, residuos, razones y magnitudes. NUNCA cuentas de estrellas
    dibujadas: el ADR prohíbe usarlas como argumento.
 
-   node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--atribucion] */
+   node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--crowding sigmoide] [--atribucion] */
 'use strict';
 
 global.window = {};
@@ -86,6 +86,18 @@ var pob = res.poblacion, tabla = res.tabla;
 var CORTE_G = arg('corte-g', 18.5);
 var cOrig = pob.completitud;
 pob.completitud = function (m, rAs) { return cOrig(m, rAs, CORTE_G); };
+/* --crowding sigmoide (#634): la c de antes de #634 en la partición y la
+   atribución, caso malo de su prerregistro. m50 = min(gaiaM50, m_crowd) con
+   cola gaiaAncho; el corte se lee de producción a un radio sin crowding
+   (Σ = 0 fuera de r_t), donde c(m, r, G_c)/c(m, r) es solo el corte. Las
+   sintéticas ya nacieron con la c de producción: no se rehacen. */
+if (process.argv.indexOf('--crowding') > 0 && process.argv[process.argv.indexOf('--crowding') + 1] === 'sigmoide') {
+  var OMEGA_G = Math.PI * Math.pow(C.config.gaiaFwhmAs / 2, 2), LEJOS = 1e9;
+  pob.completitud = function (m, rAs) {
+    var m50 = Math.min(C.config.gaiaM50, pob.mCrowd(rAs, OMEGA_G, C.config.gaiaCrowdingKSigmoide));
+    return cOrig(m, LEJOS, CORTE_G) / cOrig(m, LEJOS) / (1 + Math.pow(10, (m - m50) / C.config.gaiaAncho));
+  };
+}
 var TH = C.config.thetaSepRadios * res.radioImagenAs;      // θ_sep, arcsec
 /* Parte sintética de la partición (#577): las sintéticas de producción
    (realización 0, las mismas que dibuja pintarCumulo) entran en la suma como

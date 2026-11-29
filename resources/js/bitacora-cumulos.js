@@ -64,20 +64,22 @@
     // tolerancia: el criterio de parada no puede vivir dentro de la imagen.
     // simulador_ocular/docs/adr/0012-crowding/punto_fijo.md
     pasadasPuntoFijo: 5,
-    // Completitud de Gaia: sigmoide de dos constantes. El codo está donde el
-    // catálogo empieza a perder estrellas en campo abierto; en el núcleo lo
-    // adelanta la propia aglomeración (m_crowd con el beam de Gaia), así que el
-    // "endurecimiento con la densidad local" no trae constante nueva.
-    //
-    // El k de aquí abajo es de GAIA, no del render: es el criterio con el
-    // que el CATÁLOGO deja de separar fuentes en su beam de 0,6". Sobrevive al
-    // ADR 0012 porque describe otro instrumento, no la vista por el ocular.
-    //
-    // k = 75 (#595): completitud de Gaia EDR3 contra HST en 24 globulares SIN
-    // M13 (Fabricius et al. 2021, Tabla A.1): sesgo −0,4 puntos, rms plano
-    // entre 70 y 90. Solo cuenta k·FWHM²: el 0,6″ se queda. ADR 0039 «Parámetros»;
-    // lo fija scripts/test_completitud_fabricius.js.
-    gaiaCrowdingK: 75,
+    // Completitud de Gaia: límite del campo abierto (sigmoide gaiaM50 /
+    // gaiaAncho) por el crowding de Gaia de Poisson (#634, #636):
+    //   c = c_campo · exp(−k′·Σ(r)·N(≥ m + Δ)·Ω_Gaia)
+    // k′ y Δ son de GAIA, no del render: el criterio con el que el CATÁLOGO
+    // deja de separar fuentes en su beam de 0,6". Ancla: mínimo rms contra la
+    // Tabla A.1 de Fabricius 2021 sin M13, celdas con G ≤ 19, rejilla en
+    // (log k′, Δ) (#636, scripts/spike_636_ajuste.js). Lo fija
+    // scripts/test_completitud_fabricius.js (A, C). ADR 0039.
+    gaiaCrowdingKPoisson: 9.55,
+    // Δ del crowding de Gaia: propia, NO la dmagCrowd del render (#636).
+    gaiaCrowdingDmag: 2.0,
+    // k = 75 (#595) de la sigmoide m50 = min(gaiaM50, m_crowd) de antes de
+    // #634. Producción ya no la usa: solo mCrowd, como caso malo de los tests
+    // (C de test_completitud_fabricius, --crowding sigmoide del arnés) y los
+    // arneses viejos.
+    gaiaCrowdingKSigmoide: 75,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,
     gaiaFwhmAs: 0.6,
@@ -355,7 +357,7 @@
     function mCrowd(rAs, omegaBeamAs2, k) {
       var s = sigma(rAs);
       if (!(s > 0) || !(omegaBeamAs2 > 0)) return Infinity;
-      var objetivo = 1 / ((k || CFG.gaiaCrowdingK) * s * omegaBeamAs2);   // estrellas más brillantes
+      var objetivo = 1 / ((k || CFG.gaiaCrowdingKSigmoide) * s * omegaBeamAs2);   // estrellas más brillantes
       if (acum[n] < objetivo) return Infinity;      // ni todo el cúmulo aglomera este beam
       var lo = 0, hi = n;
       while (lo < hi) {                              // primer bin con acum > objetivo
@@ -404,9 +406,16 @@
        Sin gCorte, la c de siempre. Las sintéticas NO lo usan (ADR 0039
        «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
+    /* #634: el crowding de Gaia es una probabilidad de Poisson, la ley del
+       ADR 0012 con el haz del catálogo: ninguna vecina más brillante que
+       m + gaiaCrowdingDmag dentro de Ω_Gaia. Multiplica al límite del campo
+       abierto. La caída en m sale de la LF y en r de Σ(r); k′ y Δ ajustados (#636).
+       Sustituye a la sigmoide con m50 = min(gaiaM50, m_crowd), cuya cola no
+       daba a la vez la Tabla A.1 y M13 (#624). ADR 0039. */
     function completitud(m, rAs, gCorte) {
-      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK));
-      var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
+      var c = 1 / (1 + Math.pow(10, (m - CFG.gaiaM50) / CFG.gaiaAncho));
+      var s = sigma(rAs);
+      if (s > 0) c *= Math.exp(-CFG.gaiaCrowdingKPoisson * s * (colaN[0] - cola(colaN, m + CFG.gaiaCrowdingDmag)) * omegaGaia);
       if (!(gCorte < Infinity)) return c;
       var g = m + R.gMenosV(bprp(m - dm));
       return c * Math.max(0, Math.min(1, (gCorte - g) / lf.paso + 0.5));
