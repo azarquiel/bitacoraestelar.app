@@ -1652,6 +1652,28 @@ veredicto, no guardianes desactualizados. El renombrado (`gaiaCrowdingK` a
 5065ebd y se retira con el resto. Con el código retirado, la batería está
 en verde salvo `ESPERADOS`.
 
+**Diagnóstico posterior: ¿forma o amplitud?** El χ²_forma de AC5 dejaba k′
+fijo con el valor de la Tabla A.1, así que no separaba la forma de la
+amplitud. Además, el σ solo era de Poisson. Para comprobarlo se ajustan
+(k′, Δ) a las 5 celdas de M13 con ∫Σ·num·c ≥ 5 en #634. Es un diagnóstico
+DENTRO DE MUESTRA, que no cuenta para el veredicto. Hay 3 grados de
+libertad, y se usan la desviación de Poisson y una gaussiana con suelo
+sistemático del 5 % y del 10 %. Para reproducir: con los ficheros de
+a41a4d0, `node scripts/spike_636_amplitud.js > $V/amplitud_636.txt`.
+- **Rechaza con los tres:** D 44,4 (p = 1e-9), G5 28,7 (p = 3e-6) y G10
+  19,3 (p = 2e-4). El mínimo cae en Δ = 0, k′ = 70,8, en el borde físico
+  de Δ.
+- **Lo que no se puede dar** es el centro. En el mejor punto, obs/mod vale
+  0,31 en ≤0,25 17-18, 0,54 en ≤0,5 17-18 y 0,45 en ≤0,5 18-19, mientras
+  que ≤1 17-18 vale 1,20. El catálogo tiene en ≤0,5 r_h la mitad de
+  estrellas de V 17-19 que predice el modelo. Con Δ = 0, la diferencia en
+  magnitud dentro de ≤1 casi desaparece (1,20 frente a 0,97): esa parte
+  era sobre todo de Δ y de amplitud. Lo que queda es radial.
+- **Signo de las candidatas** (razonado, sin medir). NB2 sube P₀ donde λ es
+  grande, es decir en el centro: va en contra. La segregación de masas
+  (menos estrellas débiles en el centro de lo que da el perfil de luz de
+  Trager) y un límite de densidad propio de Gaia van a favor.
+
 **Veredicto (#636).** No pasa: AC1 (magnitud y signo), AC2 (el caso malo
 de B no sale fuera), AC3 (18-19) y AC4 (17-18 y pregunta 5). **El código vuelve a `main`.** En
 `main` siguen la sigmoide, `gaiaCrowdingK` y `dmagCrowd`. AC5 deja un
