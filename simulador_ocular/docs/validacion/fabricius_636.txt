@@ -1,0 +1,15 @@
+  ok   el G por bin del test es el de producción (0 bins distintos)
+  ok   filas de la tabla con cúmulo en el catálogo: 25 (Lynga 7 no está)
+A  sesgo del conjunto sin M13, G ≤ 19 (184 celdas)
+  ok   k′ = 9.55, Δ = 2: sesgo 0.67 puntos (|·| ≤ 3)
+  ok   caso malo k′ × 0,4: sesgo 14.15, el listón lo rechaza
+B  M13, fuera del ajuste (guardia declarada)
+  ok   k′ = 9.55, Δ = 2: rms 9.1 puntos (≤ 10)
+  FALLA caso malo k′ × 0,4: rms 9.8, el listón lo rechaza
+C  forma de la cola: mediana c_modelo/c_tabla, celdas 1-30 % con G ≤ 19, sin M13
+  ok   Poisson, k′ = 9.55, Δ = 2: mediana 1.19 (33 celdas, en [0,8; 1,25])
+  ok   caso malo, sigmoide de antes de #634: mediana 0.60, el listón la rechaza
+  ok   D  conjunto prerregistrado de #635: 119 celdas (119)
+     informativo: gaiaM50 20, gaiaAncho 0.4: sesgo -5.29 puntos (listón futuro ±3)
+
+1 fallo(s)

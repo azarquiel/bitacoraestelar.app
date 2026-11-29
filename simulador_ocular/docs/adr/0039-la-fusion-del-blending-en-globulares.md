@@ -1478,6 +1478,213 @@ sesgo +4,07 con 20 / 0,4). Para #636:
    detección; recoge también pérdidas de Gaia lejos del codo (celdas
    brillantes con tabla < 100 %). Informativo; no cambia la regla.
 
+## El umbral Δ propio del crowding de Gaia (#636, 2026-11-29)
+
+Sale de #634 («Lectura»: al modelo le falta pendiente en m en M13) y de
+#635 (punto 1 de su veredicto: el campo abierto solo se separa del crowding
+en la forma de Poisson). La forma es la de #634, con Δ libre:
+
+    c(m, r) = c_campo(m) · exp(−k′ · Σ(r) · N(≥ m + Δ) · Ω_Gaia)
+
+- Δ deja de ser `dmagCrowd` (0,75, del render, «SIN ANCLA PROPIA») y pasa a
+  ser una constante de Gaia: `gaiaCrowdingDmag`.
+- k′ sigue en `gaiaCrowdingKPoisson`. La k = 75 de la sigmoide vieja se
+  renombra a `gaiaCrowdingKSigmoide`: solo la usan `mCrowd`, los casos malos
+  y los arneses viejos. No queda ninguna clave `gaiaCrowdingK`.
+- `c_campo` (`gaiaM50` 20, `gaiaAncho` 0,4) no se toca: es #635.
+
+### Prerregistro (AC1 y AC5), escrito ANTES de ajustar
+
+**Regla.** (k′, Δ) es el mínimo del rms de c_modelo − c_tabla, en puntos,
+en las celdas de la Tabla A.1 **sin M13** con el bin acabando en G ≤ 19
+(las 184 de #634). Rejilla en (log k′, Δ): log k′ de 0 a 3 en pasos de
+0,01; Δ de 0 a 2 en pasos de 0,05. Si el mínimo cae en el borde de log k′,
+se amplía log k′ (no Δ: [0; 2] es el intervalo físico). El ajuste lo hace
+`scripts/spike_636_ajuste.js`, que precalcula N(≥ m + Δ) por cúmulo; se
+comprueba contra `celdas()` del test en el mínimo y en (26,3; 0,75).
+
+**Signo** (convención `cat/num·c`, ≤1 del arnés `--atribucion`):
+- Δ̂ < 0,75.
+- Con (k̂′, Δ̂) contra (26,3; 0,75) de #634: 17,07-18,07 **baja** desde
+  1,239 y 18,07-19,07 **sube** desde 0,754.
+
+**Magnitud.** Δ̂ ∈ [0; 0,4]. El ticket estima, con las `c` medias del
+anillo, que M13 pide subir el cociente λ(18,5)/λ(17,5) casi hasta el
+máximo físico: Δ = 0 lo sube 1,35× sobre Δ = 0,75
+(`docs/validacion/cociente_636.txt`). Así que Δ̂ cerca de 0 es lo que
+predice la explicación.
+
+Si Δ̂ cae fuera de [0; 0,4], o si 17-18 y 18-19 se mueven en el mismo
+sentido, **Δ no es la explicación y la historia no pasa**. No se cambia la
+regla.
+
+**Degeneración.** Sea rms(Δ) el mínimo en k′ para cada Δ de la rejilla. Si
+rms(Δ) ≤ 1,05 · rms(Δ̂) en **todo** [0; 2], la Tabla A.1 no separa Δ de k′.
+Entonces se declara, y Δ se fija por el criterio de M13 de AC4: el Δ de la
+rejilla que minimiza χ² = Σ z² de las dos celdas de ≤1 (17,07-18,07 y
+18,07-19,07), z = (cat/`num·c` − 1)/σ, con k′ = k′(Δ) de la regla. Ese Δ es
+**dentro de muestra** para AC3 y AC4, y se dice así.
+
+**Listones de la Tabla A.1** (AC2, `test_completitud_fabricius.js`), con el
+alcance de AGENTS.md (G > 19 es #635 y queda fuera):
+- **A**, sesgo sin M13 y G ≤ 19 (las mismas 184 celdas de la regla), dentro
+  de ±3 puntos. Dentro de muestra. Caso malo: k′ × 0,4 con Δ̂.
+- **C**, mediana de c_modelo/c_tabla en las celdas de 1-30 % con G ≤ 19,
+  sin M13, en [0,8; 1,25]. Caso malo: la sigmoide de antes de #634 (0,60).
+- **B**, rms de M13 ≤ 10 puntos (guardia declarada, su fila ya se miró).
+  Caso malo: k′ × 0,4.
+
+Valores de partida con (26,3; 0,75), ya vistos: A +1,06, B 7,5, C 1,19.
+
+**Arnés** (AC3 y AC4), sin mover ningún listón:
+- ≤1, V 18,07-19,07: |cat/`num·c` − 1| ≤ 2σ, σ = 1/√(∫Σ·num·c) (#624 AC2).
+  `--crowding sigmoide` reproduce el 2,214 ± 0,107 y el listón lo rechaza.
+- ≤1, V 17,07-18,07: listón de #621 (`test_criterio_recuento.js`).
+- R2v de ≤1 pasa §0 quater; la pregunta 5 en ≤1 no pasa de PASA a NO
+  PASA; la conservación (§0 ter) sigue pasando en todos los anillos con
+  potencia y en total.
+
+**Independencia (AC5).** Residuos de M13 z = (cat/`num·c` − 1)/σ de la
+atribución, en los anillos de Σ dentro de ≤1 r_h (≤0,25, ≤0,5 y ≤1, que
+son anillos disjuntos) y los dos tramos de V del crowding (17,07-18,07 y
+18,07-19,07). Entran las celdas con ∫Σ·num·c ≥ 5 (con menos, σ no es
+gaussiana). χ²_forma = Σ z², con n − 2 grados de libertad (k′ y Δ). Nivel
+de rechazo: **p < 0,01**.
+- Si no rechaza: Poisson basta y NB2 no hace falta.
+- Si rechaza: se repite con Δ libre en toda la rejilla (k′ = k′(Δ) de la
+  regla) y se toma el χ²_forma mínimo. **NB2 se dispara solo si** ese mínimo
+  también rechaza. Una diferencia solo de amplitud la absorben k′ o Δ y no
+  la dispara. NB2 como modelo es otra historia.
+
+**Lo que ya se había visto** (ADR 0005): la tabla de cocientes del ticket
+(Δ = 0 da 4,11, Δ = 0,75 da 3,05; `node scripts/spike_636_cociente.js >
+simulador_ocular/docs/validacion/cociente_636.txt`, sobre `main`; corrección
+de cita tras la revisión: la cifra no cambia), el arnés con (26,3; 0,75)
+(`fusion_blending_634.txt`) y la Tabla A.1 con esa forma
+(`fabricius_634.txt`, `sesgo_634.txt`).
+
+**Prohibido:** ajustar k′ o Δ al arnés o a la fila de M13 de la Tabla A.1
+(salvo la regla de degeneración, declarada); mover un listón o un tramo
+tras correr; ampliar el fixture más allá de G 18,5; cifras de estrellas
+dibujadas.
+
+### Resultado
+Código en el commit 5065ebd (k′ = 9,55, Δ = 2,0); la evidencia y los spikes,
+con `--cfg clave=valor` en el arnés, en el commit a41a4d0. Todo
+se retira en el siguiente. Para reproducir, `git checkout a41a4d0` y, desde
+la raíz, con `V=simulador_ocular/docs/validacion`:
+- `node scripts/spike_636_ajuste.js > $V/ajuste_636.txt` (regla);
+- `node scripts/test_completitud_fabricius.js > $V/fabricius_636.txt`;
+- `node scripts/harness_fusion_blending.js --atribucion > $V/fusion_blending_636.txt`;
+- `node scripts/harness_fusion_blending.js --atribucion --crowding sigmoide > $V/fusion_blending_636_sigmoide.txt`;
+- `node scripts/test_criterio_recuento.js > $V/criterio_recuento_636.txt`;
+- `node scripts/spike_636_forma.js $V/fusion_blending_636.txt > $V/forma_636.txt`;
+- `node scripts/spike_636_forma.js $V/fusion_blending_634.txt > $V/forma_634.txt`;
+- `node scripts/spike_636_barrido.js > $V/barrido_636.txt` (Δ libre, ~7 min).
+
+**Ajuste (regla de AC1).** Mínimo en **Δ̂ = 2,00, k̂′ = 9,55**: rms 13,29
+puntos en las 184 celdas. Cae en el borde superior de Δ, que es el
+intervalo físico y no se amplía. El atajo del spike coincide con `celdas()`
+del test en el mínimo y en (26,3; 0,75): máx |Δ| 2e-12 puntos.
+
+**Degeneración: no.** rms(Δ = 0) = 14,14, 1,064 × el mínimo (> 1,05). El
+valle es muy plano (todo [0; 2] entra en +7,1 %, el peor en Δ = 0,10), pero la regla no se
+cumple y Δ no se fija por M13.
+
+**Magnitud y signo: NO PASA.** Δ̂ = 2,00 está fuera de [0; 0,4] y por
+encima de 0,75. La Tabla A.1 sin M13 pide **menos** pendiente en m, no más.
+
+**Tabla A.1 (AC2)** (`fabricius_636.txt`):
+
+| criterio | (9,55; 2,0) | listón | caso malo |
+|---|---|---|---|
+| A, sesgo sin M13, G ≤ 19 (184) | +0,67 | ±3: pasa | k′ × 0,4: +14,15, rechazado |
+| B, rms de M13 | 9,1 | ≤ 10: pasa | k′ × 0,4: 9,8, **NO rechazado** |
+| C, mediana de la cola (33) | 1,19 | [0,8; 1,25]: pasa | sigmoide: 0,60, rechazada |
+
+B pierde potencia con Δ = 2: su caso malo ya no sale fuera. D
+(informativo): −5,29 en las 119 celdas.
+
+**Arnés (AC3 y AC4)**, ≤1 (`fusion_blending_636.txt`):
+
+| medida | #634 (26,3; 0,75) | #636 (9,55; 2,0) | listón |
+|---|---|---|---|
+| cat/`num·c` 18-19 | 0,754 ± 0,062 | **0,738 ± 0,062** | NO PASA |
+| cat/`num·c` 17-18 | 1,239 ± 0,050 | **1,638 ± 0,057** | NO PASA |
+| R2v | 0,988 ± 0,004 | 0,988 ± 0,004 | NO PASA |
+| pregunta 5, p95 | 0,099 | **0,105** | pasa a NO PASA |
+| conservación total | 0,979 | 0,982 | pasa |
+
+- `--crowding sigmoide` reproduce el 2,214 ± 0,107 y el listón lo rechaza.
+- `test_criterio_recuento.js` falla: 17-18 = 1,638 ± 0,057, y `--criterio 0`
+  da 4,279 en vez de 2,79 (`criterio_recuento_636.txt`).
+- La pregunta 5 en `main` (sigmoide) vale 0,094 (`fusion_blending_635_main.txt`).
+
+**El signo con Δ libre** (`barrido_636.txt`, k′ = k′(Δ) de la regla en
+cada Δ). De Δ = 0,75 a Δ = 0, ≤1 17-18 baja de 1,239 a 0,931, como se
+predijo, pero 18-19 **también baja**, de 0,754 a 0,573. Los dos tramos se
+mueven en el mismo sentido. Según el prerregistro, Δ no es la explicación,
+y esto vale con cualquier Δ, no solo con Δ̂. En ningún Δ de [0; 2] pasan
+los dos tramos a la vez.
+
+**Independencia (AC5).** χ²_forma con (9,55; 2,0): 148,5 con 2 g.l.,
+p = 6e-33 (`forma_636.txt`). Rechaza. Con Δ libre, el mínimo es 63,6 con
+3 g.l. en Δ = 0,75 (p = 1e-13): **también rechaza, así que NB2 se
+dispara** (`barrido_636.txt`). El patrón es radial: en 17-18, ≤0,25 y ≤0,5
+salen por debajo de 1 (0,305 y 0,553 con #634) y ≤1 por encima (1,239).
+Mover Δ cambia la pendiente en m, no el gradiente en r.
+
+**Lectura.** El defecto de #634 en M13 no es la pendiente en m. Es un
+gradiente radial dentro de 1 r_h que Poisson sobre Σ(r) no da con ningún
+(k′, Δ). La Tabla A.1, con dos regiones por cúmulo, empuja Δ al borde
+contrario, y lo hace con un valle casi plano: no tiene potencia para fijar
+Δ. Era el «patrón radial que Poisson no puede dar» que #634 declaró como
+falsación.
+
+**Batería (AC6)** con la forma de #636 (ficheros de a41a4d0,
+`node scripts/bateria.js --rapida`, resumen en `bateria_636.txt`): **4 rojos
+nuevos**. Son el caso malo de B en `test_completitud_fabricius.js`,
+`test_criterio_recuento.js`, `test_veredicto_rotura_nucleo.js` (falla la
+precondición, N_res 250× = 39 contra 36 ±5 %) y `test_censo_crumey.js`
+(439 contra 449). Los tres últimos son los mismos de #635. Son cambios del
+veredicto, no guardianes desactualizados. El renombrado (`gaiaCrowdingK` a
+`gaiaCrowdingKSigmoide`, y `gaiaCrowdingDmag` como clave propia) se hizo en
+5065ebd y se retira con el resto. Con el código retirado, la batería está
+en verde salvo `ESPERADOS`.
+
+**Diagnóstico posterior: ¿forma o amplitud?** El χ²_forma de AC5 dejaba k′
+fijo con el valor de la Tabla A.1, así que no separaba la forma de la
+amplitud. Además, el σ solo era de Poisson. Para comprobarlo se ajustan
+(k′, Δ) a las 5 celdas de M13 con ∫Σ·num·c ≥ 5 en #634. Es un diagnóstico
+DENTRO DE MUESTRA, que no cuenta para el veredicto. Hay 3 grados de
+libertad, y se usan la desviación de Poisson y una gaussiana con suelo
+sistemático del 5 % y del 10 %. Para reproducir: con los ficheros de
+a41a4d0, `node scripts/spike_636_amplitud.js > $V/amplitud_636.txt`.
+- **Rechaza con los tres:** D 44,4 (p = 1e-9), G5 28,7 (p = 3e-6) y G10
+  19,3 (p = 2e-4). El mínimo cae en Δ = 0, k′ = 70,8, en el borde físico
+  de Δ.
+- **Lo que no se puede dar** es el centro. En el mejor punto, obs/mod vale
+  0,31 en ≤0,25 17-18, 0,54 en ≤0,5 17-18 y 0,45 en ≤0,5 18-19, mientras
+  que ≤1 17-18 vale 1,20. El catálogo tiene en ≤0,5 r_h la mitad de
+  estrellas de V 17-19 que predice el modelo. Con Δ = 0, la diferencia en
+  magnitud dentro de ≤1 casi desaparece (1,20 frente a 0,97): esa parte
+  era sobre todo de Δ y de amplitud. Lo que queda es radial.
+- **Signo de las candidatas** (razonado, sin medir). NB2 sube P₀ donde λ es
+  grande, es decir en el centro: va en contra. La segregación de masas
+  (menos estrellas débiles en el centro de lo que da el perfil de luz de
+  Trager) y un límite de densidad propio de Gaia van a favor.
+
+**Veredicto (#636).** No pasa: AC1 (magnitud y signo), AC2 (el caso malo
+de B no sale fuera), AC3 (18-19) y AC4 (17-18 y pregunta 5). **El código vuelve a `main`.** En
+`main` siguen la sigmoide, `gaiaCrowdingK` y `dmagCrowd`. AC5 deja un
+resultado que sí sirve: NB2 se dispara. Siguiente:
+1. Una historia de NB2 (u otra ley con agrupamiento) contra el gradiente
+   radial de ≤1. Su prerregistro tiene que fijar antes qué parte del
+   patrón puede dar el perfil de Trager por sí solo.
+2. El campo abierto de #635 sobre la forma de Poisson espera a que el
+   crowding pase: ajustar el límite sobre un crowding que no pasa repite
+   lo de #635.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.

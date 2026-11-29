@@ -1,0 +1,18 @@
+  FALLA test_completitud_fabricius.js   [32/142]
+  FALLA test_criterio_recuento.js  (20 s)   [37/142]
+  FALLA test_halo_v7_e5.js   [75/142]
+  FALLA test_veredicto_rotura_nucleo.js  (11 s)   [137/142]
+  FALLA test_censo_crumey.js  (272 s)   [142/142]
+142 tests en 4 min 41 s
+1 fallo(s) ESPERADO(S), con ticket:
+4 FALLOS NUEVOS:
+───── test_completitud_fabricius.js ─────
+  FALLA caso malo k′ × 0,4: rms 9.8, el listón lo rechaza
+───── test_criterio_recuento.js ─────
+  FALLA con el criterio pasa el listón
+  FALLA --criterio 0 reproduce el 2,79 de #595
+───── test_veredicto_rotura_nucleo.js ─────
+  FALLA N_res núcleo (250×) = 39 ≈ 36 ±5 %
+FALLA la precondición: la cadena fotométrica del render ha cambiado; la calibración de Φ no es válida; reabrir prerregistro (simulador_ocular/docs/adr/0016-rotura-nucleo/prerregistro.md). El veredicto NO se emite.
+───── test_censo_crumey.js ─────
+  FALLA 250×: el render dibuja 439 (449)
