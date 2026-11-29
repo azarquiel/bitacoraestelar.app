@@ -22,7 +22,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p salida_tickets
-          python3 -c '
+          python3 - << 'EOF'
           import subprocess, json, os
           from datetime import datetime, timezone, timedelta
 
@@ -49,7 +49,7 @@ jobs:
                   cerrado_str = i.get("closedAt") or i["createdAt"]
                   cerrado = datetime.fromisoformat(cerrado_str.replace("Z", "+00:00"))
                   clave = "TICKETS_CERRADOS_RECIENTES.md" if cerrado >= limite_cerrados else "TICKETS_CERRADOS_HISTORICO.md"
-              grupos[clave][1].append(i)
+              grupos[clave].append(i)
 
           for archivo, (titulo, lista) in grupos.items():
               with open(f"salida_tickets/{archivo}", "w", encoding="utf-8") as f:
@@ -57,19 +57,20 @@ jobs:
                   for i in sorted(lista, key=lambda x: x["number"], reverse=True):
                       labels = ", ".join([l["name"] for l in i["labels"]]) or "Sin etiquetas"
                       autor = i["author"]["login"] if i["author"] else "Desconocido"
-                      f.write(f"## #{i[\"number\"]} - {i[\"title\"]}\n")
-                      f.write(f"- **Estado:** {i[\"state\"]} | **Autor:** {autor} | **Creado:** {i[\"createdAt\"][:10]} | **Etiquetas:** {labels}\n")
+                      f.write(f"## #{i['number']} - {i['title']}\n")
+                      f.write(f"- **Estado:** {i['state']} | **Autor:** {autor} | **Creado:** {i['createdAt'][:10]} | **Etiquetas:** {labels}\n")
                       if i.get("closedAt"):
-                          f.write(f"- **Cerrado:** {i[\"closedAt\"][:10]}\n")
-                      f.write(f"- **URL:** {i[\"url\"]}\n\n")
-                      f.write(f"### Descripción:\n{i[\"body\"] or \"Sin descripción.\"}\n\n")
+                          f.write(f"- **Cerrado:** {i['closedAt'][:10]}\n")
+                      f.write(f"- **URL:** {i['url']}\n\n")
+                      cuerpo = i["body"] or "Sin descripción."
+                      f.write(f"### Descripción:\n{cuerpo}\n\n")
                       if i["comments"]:
                           f.write("### Comentarios:\n")
                           for c in i["comments"]:
                               c_autor = c["author"]["login"] if c["author"] else "Desconocido"
-                              f.write(f"- **{c_autor}** ({c[\"createdAt\"][:10]}): {c[\"body\"]}\n")
+                              f.write(f"- **{c_autor}** ({c['createdAt'][:10]}): {c['body']}\n")
                       f.write("\n---\n\n")
-          '
+          EOF
 
       - name: Subir y sobrescribir en Google Drive
         uses: adityak74/google-drive-upload-git-action@main
@@ -78,4 +79,3 @@ jobs:
           filename: salida_tickets
           folderId: ${{ secrets.GDRIVE_FOLDER_ID }}
           overwrite: true
-
