@@ -1508,9 +1508,11 @@ comprueba contra `celdas()` del test en el mínimo y en (26,3; 0,75).
 - Con (k̂′, Δ̂) contra (26,3; 0,75) de #634: 17,07-18,07 **baja** desde
   1,239 y 18,07-19,07 **sube** desde 0,754.
 
-**Magnitud.** Δ̂ ∈ [0; 0,4]. El cociente λ(18,5)/λ(17,5) de M13 tiene que
-subir ~1,34× y el máximo físico (Δ = 0) da 1,35× (tabla del ticket), así
-que Δ̂ cerca de 0 es lo que predice la explicación.
+**Magnitud.** Δ̂ ∈ [0; 0,4]. El ticket estima, con las `c` medias del
+anillo, que M13 pide subir el cociente λ(18,5)/λ(17,5) casi hasta el
+máximo físico: Δ = 0 lo sube 1,35× sobre Δ = 0,75
+(`docs/validacion/cociente_636.txt`). Así que Δ̂ cerca de 0 es lo que
+predice la explicación.
 
 Si Δ̂ cae fuera de [0; 0,4], o si 17-18 y 18-19 se mueven en el mismo
 sentido, **Δ no es la explicación y la historia no pasa**. No se cambia la
@@ -1555,7 +1557,9 @@ de rechazo: **p < 0,01**.
   la dispara. NB2 como modelo es otra historia.
 
 **Lo que ya se había visto** (ADR 0005): la tabla de cocientes del ticket
-(Δ = 0 da 4,11, Δ = 0,75 da 3,05), el arnés con (26,3; 0,75)
+(Δ = 0 da 4,11, Δ = 0,75 da 3,05; `node scripts/spike_636_cociente.js >
+simulador_ocular/docs/validacion/cociente_636.txt`, sobre `main`; corrección
+de cita tras la revisión: la cifra no cambia), el arnés con (26,3; 0,75)
 (`fusion_blending_634.txt`) y la Tabla A.1 con esa forma
 (`fabricius_634.txt`, `sesgo_634.txt`).
 
@@ -1567,15 +1571,16 @@ dibujadas.
 ### Resultado
 Código en el commit 5065ebd (k′ = 9,55, Δ = 2,0); la evidencia y los spikes,
 con `--cfg clave=valor` en el arnés, en el commit a41a4d0. Todo
-se retira en el siguiente. Para reproducir, `git checkout a41a4d0` y:
-- `node scripts/spike_636_ajuste.js` (regla, `docs/validacion/ajuste_636.txt`);
-- `node scripts/test_completitud_fabricius.js` (`fabricius_636.txt`);
-- `node scripts/harness_fusion_blending.js --atribucion` (`fusion_blending_636.txt`), y lo
-  mismo con `--crowding sigmoide` (`fusion_blending_636_sigmoide.txt`);
-- `node scripts/test_criterio_recuento.js` (`criterio_recuento_636.txt`);
-- `node scripts/spike_636_forma.js docs/validacion/fusion_blending_636.txt`
-  (`forma_636.txt`; con el de #634, `forma_634.txt`);
-- `node scripts/spike_636_barrido.js` (Δ libre, `barrido_636.txt`, ~7 min).
+se retira en el siguiente. Para reproducir, `git checkout a41a4d0` y, desde
+la raíz, con `V=simulador_ocular/docs/validacion`:
+- `node scripts/spike_636_ajuste.js > $V/ajuste_636.txt` (regla);
+- `node scripts/test_completitud_fabricius.js > $V/fabricius_636.txt`;
+- `node scripts/harness_fusion_blending.js --atribucion > $V/fusion_blending_636.txt`;
+- `node scripts/harness_fusion_blending.js --atribucion --crowding sigmoide > $V/fusion_blending_636_sigmoide.txt`;
+- `node scripts/test_criterio_recuento.js > $V/criterio_recuento_636.txt`;
+- `node scripts/spike_636_forma.js $V/fusion_blending_636.txt > $V/forma_636.txt`;
+- `node scripts/spike_636_forma.js $V/fusion_blending_634.txt > $V/forma_634.txt`;
+- `node scripts/spike_636_barrido.js > $V/barrido_636.txt` (Δ libre, ~7 min).
 
 **Ajuste (regla de AC1).** Mínimo en **Δ̂ = 2,00, k̂′ = 9,55**: rms 13,29
 puntos en las 184 celdas. Cae en el borde superior de Δ, que es el
@@ -1583,7 +1588,7 @@ intervalo físico y no se amplía. El atajo del spike coincide con `celdas()`
 del test en el mínimo y en (26,3; 0,75): máx |Δ| 2e-12 puntos.
 
 **Degeneración: no.** rms(Δ = 0) = 14,14, 1,064 × el mínimo (> 1,05). El
-valle es muy plano (todo [0; 2] entra en +6,4 %), pero la regla no se
+valle es muy plano (todo [0; 2] entra en +7,1 %, el peor en Δ = 0,10), pero la regla no se
 cumple y Δ no se fija por M13.
 
 **Magnitud y signo: NO PASA.** Δ̂ = 2,00 está fuera de [0; 0,4] y por

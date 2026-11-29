@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /* Spike #636 · AC5 con Δ libre: para cada Δ de la rejilla, k′ = k′(Δ) de la
-   Corre sobre el commit a41a4d0 (la forma de #636, retirada de main después);
-   hacer checkout de ese commit antes.
    regla (tabla de docs/validacion/ajuste_636.txt), corre el arnés
    --atribucion y calcula χ²_forma (spike_636_forma.js). NB2 se dispara solo si
    el mínimo también rechaza (ADR 0039, «El umbral Δ propio del crowding de
    Gaia (#636)»). Imprime además ≤1 17-18 y 18-19 por Δ. ~10 s por Δ.
+
+   Corre sobre el commit a41a4d0 (la forma de #636, retirada de main después);
+   hacer checkout de ese commit antes.
 
    node scripts/spike_636_barrido.js */
 'use strict';

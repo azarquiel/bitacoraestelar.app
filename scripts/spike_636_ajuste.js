@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 /* Spike #636 · Ajuste de (k′, Δ) del crowding de Gaia de Poisson con la regla
-   Corre sobre el commit a41a4d0 (la forma de #636, retirada de main después);
-   hacer checkout de ese commit antes.
    prerregistrada en el ADR 0039, «El umbral Δ propio del crowding de Gaia
    (#636)»: mínimo rms de c_modelo − c_tabla (puntos) en las celdas de la
    Tabla A.1 SIN M13 con el bin acabando en G ≤ 19. Rejilla log k′ 0-3 en
@@ -11,6 +9,9 @@
    L_Δ(m) = N(≥ m + Δ)·Ω_Gaia. L_Δ se lee de producción una vez por cúmulo y
    Δ (k′ = 1, un radio con Σ > 0); los píxeles del campo ACS se agrupan por
    radio. Se comprueba contra `celdas()` del test en dos puntos.
+
+   Corre sobre el commit a41a4d0 (la forma de #636, retirada de main después);
+   hacer checkout de ese commit antes.
 
    node scripts/spike_636_ajuste.js */
 // Sin 'use strict': el eval directo tiene que dejar sus var en este ámbito.
