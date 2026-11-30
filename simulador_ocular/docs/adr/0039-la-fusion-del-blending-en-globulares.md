@@ -1705,6 +1705,132 @@ resultado que sí sirve: NB2 se dispara. Siguiente:
   externos, con la muestra a ciegas, y M13 queda fuera de muestra para
   N_techo.
 
+## El techo de Gaia (#654, 2026-11-30)
+
+### Prerregistro (escrito ANTES de leer los bancos de los seis externos)
+
+Lo que se ha corrido antes de este commit es solo el modelo:
+`node scripts/spike_654_prediccion.js > $V/prediccion_654.txt`, que no
+abre ningún banco. De datos, solo se ha visto M13 en formato 1
+(`densidad_m13_techo.txt`, ya declarado).
+
+**Modelo.**
+- `c = c_techo(m, r) · c_Poisson(m, r)`.
+- `c_techo`: en cada radio, las fuentes predichas (Trager × LF × corte
+  G ≤ 20 del banco + fondo de campo) se ordenan por G y se guardan hasta
+  N_techo por deg². c_techo(m, r) es la fracción de las de magnitud m que
+  caben. Sin parámetro de forma.
+- El techo lo llenan **todas** las fuentes: miembros, campo, 2p y sin color.
+  La `c` del arnés sigue contando solo 5/6p + BP−RP (#621).
+- k′ se reajusta en la Tabla A.1 sin M13, con el techo puesto y con la regla
+  de #634 sin moverla. Δ se queda en 0,75 (`dmagCrowd`). La forma de Poisson
+  es la de 5065ebd/a41a4d0, que hoy no está en `main`: vuelve con el techo.
+- **Anillos.** c_techo es un escalón en m, en m_techo(r). Se interpola dentro
+  del bin igual que `cola` (invariante 7). Así, para cada m, c_techo(m, r) es
+  continua en r, y también lo son `S1campo` y `S2campo`. No se suaviza el
+  escalón: **no** es la opción (iii). Si el test de AC7 encuentra un salto,
+  la historia no pasa; no se cambia la forma después de correr.
+
+**Datos (precondición).**
+- Bancos de formato 2 (`r1v2/`) de producción
+  (`bitacoraestelar.app/wp-content/uploads/bitacora/banco_globular/r1v2/`)
+  de M13 y de los seis externos: 47 Tuc (NGC 104), NGC 6397, M15 (NGC 7078),
+  M22 (NGC 6656), ω Cen (NGC 5139) y NGC 6752.
+- Se leen con `leer_banco` (`gen_banco_globulares.py`). El spike aborta si
+  falta el byte `astro` (el dtype no tiene ese campo), si el número de filas
+  con la marca de campo no es el `campo` de la cabecera, o si una fila
+  (ra, dec, G idénticos) sale en dos bancos.
+- Si aborta, el mensaje dice qué banco y qué invariante falló, y no escribe
+  ninguna salida de validación.
+- r_h es el de Harris (`globulares-datos.js`); el radio se mide en el plano
+  tangente desde (ra, dec) de la cabecera.
+
+**Fondo de campo.** Densidad de todas las filas del banco en el anillo
+0,95-1,08° (fuera de r_t en los 7; el mayor es NGC 6752, 0,90°). Se suma a la
+predicción sin techo de cada anillo.
+
+**Muestra (admisión), fijada aquí con el modelo.** Entra un externo si su
+densidad predicha sin techo en ≤0,25 r_h (miembros + fondo) es ≥ 2× la de M13
+en 0,5-1 r_h (miembros + fondo). Con solo miembros (`prediccion_654.txt`),
+el listón es 2 × 9,08 = 18,15 M/deg², y quedan:
+
+| cúmulo | sin techo ≤0,25 (M/deg²) | admite |
+|---|---|---|
+| 47 Tuc | 96,29 | sí |
+| M15 | 103,32 | sí |
+| ω Cen | 20,41 | sí |
+| NGC 6752 | 38,10 | sí |
+| M22 | 11,79 | no (necesitaría ≥ 6,4 M/deg² de fondo) |
+| NGC 6397 | 8,20 | no (necesitaría ≥ 10,0 M/deg² de fondo) |
+
+El fondo solo suma, así que no puede sacar a ninguno de los cuatro. Se
+recalcula con el fondo medido; si cambia la lista, manda la regla, no esta
+tabla. Quedan **4**: es el mínimo de potencia, y el criterio 1 pide entonces
+los cuatro.
+
+**N_techo y universalidad** (sobre los admitidos).
+- Meseta_i = densidad de todas las filas del banco en ≤0,25 r_h.
+  **N_techo = mediana** de las mesetas.
+- Pasan, **las dos a la vez**:
+  1. cada meseta dentro de ±25 % de la mediana, en ≥ 4 cúmulos;
+  2. en cada cúmulo, el cociente observado densidad(≤0,25)/densidad(0,5-1),
+     todas las filas, ≤ ½ del cociente predicho sin techo (miembros + fondo).
+- Con menos de 4 admitidos: sin potencia, se declara y la historia no pasa.
+- **Caso malo de 1** (sin techo, la densidad sigue a la predicción): las
+  mesetas serían 96, 103, 20 y 38 M/deg² (+ fondo), mediana ~67. Solo 2 de 4
+  caen en ±25 %: **rechazado**.
+- **Caso malo de 2**: cociente observado = predicho, que es > ½ del predicho
+  en todos (predichos 12,1, 8,6, 3,1 y 7,9 sin fondo): **rechazado**.
+- **Lo que el spike no separa (alcance).** La `c` de `main` (sigmoide con
+  m50 = min(20, m_crowd), k = 75) también es un tope de densidad
+  (~1/(k·Ω_Gaia)): con ella, el modelo da mesetas de 0,63-0,64 M/deg² en
+  los cuatro y pasa 1 y 2 (`prediccion_654.txt`, columnas «c de main»). Así
+  que la universalidad y el signo separan «hay tope» de «no hay tope», no
+  el techo de un crowding con umbral. Esa diferencia la juzga el veredicto
+  en M13.
+
+**Signo de la prioridad por brillo.**
+- f_débil = fracción de filas del anillo con G mayor que la mediana de G
+  del anillo 0,5-1 r_h del propio cúmulo.
+- Predicción: f_débil(≤0,25) < f_débil(0,5-1) − 2σ, con
+  σ = √(f₀(1−f₀)/N₀ + f₂(1−f₂)/N₂) (binomial de los dos anillos), en ≥ 5 de 6
+  cúmulos; con 4 admitidos, «todos menos uno»: **≥ 3 de 4**.
+- **Caso malo** (techo plano, sin prioridad): las dos iguales salvo ruido.
+  Sin el margen de 2σ, cada cúmulo pasaría con p ≈ ½ y 3 de 4 con
+  p = 0,31; con el margen, p ≈ 0,023 por cúmulo y 3 de 4 con p = 5e-5:
+  **rechazado**. El modelo sin techo da f_débil igual en los dos anillos en
+  los 7 (`prediccion_654.txt`): la LF no cambia con el radio.
+
+**Puerta antes de tocar `completitud`.** Si la universalidad o el signo no
+pasan, la historia se cierra ahí: no se toca `completitud`, el resultado
+negativo va a esta sección con sus cifras y no se sube nada.
+
+**Veredicto en M13** (fuera de muestra para N_techo, ya visto).
+- Las 5 celdas de `amplitud_636.txt`: desviación de Poisson D sin rechazar
+  a p < 0,01, con **5 g.l.** (en M13 no se ajusta nada: k′ viene de la
+  Tabla A.1 y N_techo de los externos). Listón: D < 15,09.
+- ≤1 17-18 y 18-19: |cat/(num·c) − 1| ≤ 2σ (#624 AC2, sin moverlo).
+- Conservación, R2v ≤1 (§0 quater) y pregunta 5 sin empeorar contra `main`.
+- Tabla A.1 (`test_completitud_fabricius.js`) con k′ reajustado: A dentro
+  de ±3; C en [0,8; 1,25], rechazando la sigmoide; B ≤ 10.
+- **Caso malo de B:** el modelo sin techo con el k′ reajustado (mismo corte
+  de fila de M13, misma rms, mismo k′). Si da ≤ 10, B no discrimina: se
+  declara «sin potencia» y no cuenta para el veredicto.
+- **Caso malo global:** el modelo actual sin techo sigue rechazado
+  (D = 44,4 en su mejor (k′, Δ)).
+- `node scripts/bateria.js --rapida` sin rojos nuevos.
+
+**Dos veredictos.**
+- **Científico:** pasa si pasa todo lo anterior.
+- **Producto:** se sube aunque D rechace si pasan ≤1 de #624, R2v,
+  conservación, batería, Tabla A.1 A y C, y la universalidad. Se escribe
+  como «decisión de producto, no la regla» (como el ADR 0041). Si la
+  universalidad falla, **no** se sube.
+
+**Prohibido.** Leer la densidad de los externos antes de este commit;
+ajustar k′, Δ o N_techo a M13; mover un listón (±25 %, ½, 2×, 4, 5/6, 2σ)
+o la muestra después de correr; sustituir un cúmulo excluido.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.
