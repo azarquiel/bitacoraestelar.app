@@ -2502,6 +2502,180 @@ A.1, listón de sesgo ±3 puntos). El diagnóstico de #636 ya usó suelos del
 5 % y del 10 %. Añadir `σ_sist` necesita su propio prerregistro con una cifra
 anclada. Elegirla aquí, después de ver los resultados, sería mover el listón.
 
+## `num` del núcleo contra HST (#657, 2026-11-30)
+
+Spike de un intento (§«Alcance y regla de parada», punto 3). Pregunta: en
+≤0,5 r_h de M13, ¿el número de estrellas de V 17-19 que predice el modelo
+(`num` = perfil de Trager × LF) cuadra con la cuenta de HST?
+
+### Prerregistro (escrito ANTES de contar con HST)
+
+**Lo ya visto** (ADR 0005): todo lo anterior de este ADR, en particular el
+obs/mod de #636 con `c` incluido (0,31 en ≤0,25 V 17-18, 0,54 y 0,45 en ≤0,5
+V 17-18 y 18-19; `amplitud_636.txt`) y el cruce de #614
+(`cruce_hst_614.txt`: en 0,5-1 r_h, 2 628 de las 2 629 filas **marcadas**
+por #611 con G 16,5-18,5 tienen estrella HST a ≤ 0,4″). Y el modelo de las cuatro celdas, sin HST
+(`node scripts/spike_657_nucleo.js --modelo >
+simulador_ocular/docs/validacion/modelo_657.txt`). No se ha contado HST en
+≤0,5 r_h en V.
+
+**Ancla.** ACS Globular Cluster Survey, NGC 6205 (Sarajedini et al. 2007;
+el `.zpt` de MAST de #614 y #617, 26 MB, fuera del repo). Completitud:
+Anderson et al. 2008 (AJ 135, 2055), §6.2: «the completeness is essentially
+100% above the SGB throughout almost all the clusters»; §6.3, NGC 5272 (M3,
+densidad central como M13): «almost 100% for the brighter stars in the core,
+but fainter stars are lost there». No hay tabla numérica: es cualitativa, y
+por eso hay puerta de datos (abajo). V 17-19 es SGB y turnoff, no la cola
+débil. Los saturados en las largas se miden en la corta (§5.4, §8.1).
+
+**Celdas** (alcance: solo estas; el resto del cúmulo no se juzga aquí).
+Anillos del arnés, anulares: **0-0,25 r_h** (0-25,4″) y **0,25-0,5 r_h**
+(25,4-50,7″) del centro de Harris, dentro de la huella ACS de #617 (celdas de
+4″ con ≥ 3 HST y sus 8 vecinas, sin mirar Gaia). Tramos: los bordes de bin
+del arnés, **V 17,07-18,07** y **18,07-19,07** («17-18» y «18-19» del
+ticket). Cuatro celdas.
+
+**Medidas** (`scripts/spike_657_nucleo.js`, alineado de #614 y huella de
+#617 sin cambios):
+- N_HST: estrellas del `.zpt` con `Vground` en el tramo, en la celda.
+  Miembros y campo: el campo no se resta. Cota por arriba: 1,52 estrellas en
+  todo 0-0,5 r_h (fixture, G 17-18,5 en 700-863″, que aún lleva miembros;
+  `modelo_657.txt`), frente a `num` ≥ 360 por celda. Se desprecia.
+- `num`: Σ subceldas de 1″ de la huella dentro del anillo de
+  `pob.sigma(r)` × Σ `pob.estrellasPorBin` de los bins del tramo (producción,
+  leído; ADR 0008). Sin `c`: es la pregunta.
+- **R = N_HST / `num`**, σ de Poisson de N_HST (`num` es el modelo, sin
+  error).
+
+**Puertas** (si una falla: «no concluye», con el motivo):
+1. Cobertura: fracción del anillo dentro de la huella ≥ 0,90 en los dos
+   anillos (el hueco entre chips de ACS cruza el centro).
+2. Completitud de HST, con datos: de las filas de Gaia 5/6p + BP−RP
+   (`recuperada` de #619) con G 16-18 en el anillo ∩ huella, ≥ 95 % tienen
+   estrella HST a ≤ 0,4″ (el radio de cruce de #614). Por qué 0,95: una
+   pérdida de HST de ≤ 5 % baja R ≤ 5 %, un cuarto de la distancia de 1 al
+   borde 0,80; con más pérdida, el déficit de HST y el de `num` se mezclan.
+   Es una cota floja (Gaia ve las aisladas), declarada: no prueba que HST no
+   pierda las que Gaia tampoco ve. **Solo cubre V 17-18**: G 16-18 ≈ V 16-18
+   (G − V ≈ 0 en el ajuste de #614), y el fixture se pidió hasta G 18,5, así
+   que no hay Gaia para V 18-19. En V 18-19 la completitud descansa solo en
+   Anderson §6.2-6.3 (cualitativo).
+3. Potencia: `num` ≥ 32 en cada celda. Con `num` ×0,5 son 16 estrellas,
+   σ = 0,125, y el caso malo queda a ≥ 4σ de 1 (con `num` = 8 quedaría a
+   2σ, justo en el listón; 32 da margen de un factor 2 en σ).
+
+**Regla** (`salida657`, `scripts/exceso_617.js`; por celda, la de #617:
+banda **[0,80; 1,25]** y 2σ):
+
+| resultado | salida (tabla del punto 4 de «Alcance») |
+|---|---|
+| alguna celda **de V 17-18** con R < 0,80 y a más de 2σ de 1 | **`num` sobra** |
+| solo sobran celdas de V 18-19 | **no concluye** (completitud: sin puerta de datos en 18-19, «HST incompleto» da el mismo signo) |
+| ninguna sobra y alguna con R > 1,25 a más de 2σ | **no concluye** (signo contrario a todas las hipótesis) |
+| las cuatro dentro de la banda o a ≤ 2σ de 1 | **`num` cuadra** |
+| alguna puerta falla | **no concluye** |
+
+Los dos «no concluye» nuevos (solo 18-19, signo contrario) amplían los
+motivos de la fila 3 de «Alcance» (cobertura, completitud, potencia). El
+dominio que dan es el mismo: r ≥ 0,5 r_h.
+
+**Caso malo** (`num` ×0,5): R = 0,5 en las cuatro celdas, a 13,4-37,8σ de 1
+con los `num` del anillo entero (`modelo_657.txt`), y fuera de la banda.
+La regla lo da como «sobra» (`test_exceso_617.js`). El caso bueno (R = 1)
+no puede salir «sobra»: está dentro de la banda.
+
+**Por qué la banda de #617.** Cubre el sistemático de banda de un
+desplazamiento de ±0,1 mag entre `Vground` y la V de la LF: `num` de V
+17,07-18,07 pasa a 0,827-1,243 y el de 18,07-19,07 a 0,924-1,079
+(`modelo_657.txt`). La banda de #617 decía «≲ 15 %»; en 17-18 la LF de la
+subgigante da hasta 24 %, que aún cabe en [0,80; 1,25]. Un desplazamiento
+mayor que 0,1 mag sí podría sacar 17-18 de la banda; por eso se lee también
+el signo de abajo.
+
+**Potencia en el rango libre, grados de libertad, forma.** No se ajusta
+ningún parámetro: no hay rango libre, ni g.l. que restar. El único
+sistemático, δ = ±0,1 mag, lleva el caso malo de V 17-18 a 0,5 × 0,827 =
+0,41 y 0,5 × 1,243 = 0,62: los dos fuera de la banda y a más de 2σ. La prueba es de
+amplitud por celda, no de forma; el gradiente (0-0,25 frente a 0,25-0,5) se
+lee sin voto.
+
+**Signo predicho por hipótesis** (R por celda, antes de contar):
+
+| hipótesis | 0-0,25, 17-18 | 0-0,25, 18-19 | 0,25-0,5, 17-18 | 0,25-0,5, 18-19 |
+|---|---|---|---|---|
+| déficit del catálogo (`num` vale) | ≈ 1 | ≈ 1 | ≈ 1 | ≈ 1 |
+| `num` sobra por el perfil de Trager | ≈ 0,3 | < 1 | ≈ 0,5 | ≈ 0,45 |
+| `num` sobra por la LF | < 1, igual en los dos anillos | idem | idem | idem |
+| HST incompleto en el centro | < 1 | más bajo que 17-18 | ≈ 1 | ≈ 1 |
+
+R > 1 no lo predice ninguna. «HST incompleto» y «`num` sobra» tienen el
+mismo signo: en V 17-18 las separa la puerta 2; en V 18-19 no hay con qué, y
+por eso un «sobra» solo de 18-19 no concluye. Si sale «sobra», el reparto entre perfil y LF
+se lee de este patrón sin voto, y la corrección con el ancla HST (salida 2 de
+«Alcance») se hace con su propio prerregistro en esta misma historia, antes
+de tocar nada.
+
+Riesgo residual, declarado: en V 18-19, una pérdida de HST podría tapar un
+`num` que se queda corto (R > 1) y dejarlo en «cuadra». Ninguna hipótesis
+predice R > 1.
+
+**Prohibido** (ticket): tocar `c(m, r)`, mover listones o puertas tras
+contar, abrir otra hija si no concluye.
+
+**Revisión del prerregistro** (subagente con contexto limpio, antes de
+contar). Primera pasada sobre `85cfb27`, con cinco huecos, cerrados en
+`4d84128`: (1) la puerta de completitud no cubría V 18-19, y ahora «sobra»
+solo vota en V 17-18; (2) no constaba de dónde salían 0,95 y 32; (3) la cifra
+2 628/2 629 de #614 son las filas marcadas; (4) faltaba citar
+`amplitud_636.txt`; (5) faltaban el caso malo en δ = ±0,1 y los motivos
+nuevos de la fila 3. La segunda pasada, sobre `4d84128`, no encontró huecos.
+Sus dos notas menores se aplicaron: el riesgo residual de arriba y un
+`assert` del orden de los tramos en el spike.
+
+### Resultado (`simulador_ocular/docs/validacion/nucleo_657.txt`)
+
+Para reproducir, desde la raíz: `node scripts/spike_657_nucleo.js
+ruta/hlsp_acsggct_hst_acs-wfc_ngc6205_r.rdviq.cal.adj.zpt >
+simulador_ocular/docs/validacion/nucleo_657.txt`. El `.zpt` es el de #614
+(152 392 estrellas, alineado dx = −0,193″, dy = −0,143″, igual que entonces).
+
+| puerta | 0-0,25 r_h | 0,25-0,5 r_h | listón |
+|---|---|---|---|
+| cobertura de la huella ACS | 100,0 % | 100,0 % | ≥ 90 %: pasa |
+| cruce Gaia 5/6p + BP−RP, G 16-18, con HST a ≤ 0,4″ | 39 / 39 | 155 / 155 | ≥ 95 %: pasa |
+| `num` mínimo de la celda | 360,6 | 739,3 | ≥ 32: pasa |
+
+| celda | N_HST | `num` | R = N_HST / `num` | regla |
+|---|---|---|---|---|
+| 0-0,25 r_h, V 17,07-18,07 | 395 | 360,6 | **1,096 ± 0,055** | dentro |
+| 0-0,25 r_h, V 18,07-19,07 | 1 481 | 1 393,3 | **1,063 ± 0,028** | dentro |
+| 0,25-0,5 r_h, V 17,07-18,07 | 667 | 739,3 | **0,902 ± 0,035** | dentro |
+| 0,25-0,5 r_h, V 18,07-19,07 | 2 683 | 2 857,0 | **0,939 ± 0,018** | dentro |
+
+**Salida: `num` cuadra.** Las cuatro celdas caen dentro de [0,80; 1,25]
+y pasan las tres puertas. Según el punto 4 de «Alcance», el déficit de #636
+es del catálogo, no del modelo de densidad. **El dominio del veredicto
+empieza en r ≥ 0,5 r_h**: 0-0,25 y 0,25-0,5 r_h pasan a límite declarado
+(ver «Límites declarados»), y en ellos producción sigue con el ADR 0012.
+
+**Lectura (sin voto).**
+- El patrón es el de «déficit del catálogo»: R ≈ 1 en las cuatro celdas.
+  Ni sale el ≈ 0,3 / 0,5 que daría el perfil, ni baja más V 18-19 que
+  V 17-18 en el centro, que es lo que daría HST incompleto.
+- Hay un gradiente leve y de signo contrario al de #636: R está algo por
+  encima de 1 en 0-0,25 (+1,7σ y +2,3σ) y algo por debajo en 0,25-0,5
+  (−2,8σ y −3,4σ). Todo cae dentro de la banda, que cubre ±0,1 mag de
+  sistemático de banda. Con el obs/mod de #636 (0,31 y 0,54, con `c`), lo
+  que falta en ≤0,5 r_h es que Gaia trae en el núcleo menos filas de las
+  que `c` da por recuperadas. `c` está congelada («Alcance», punto 2), y
+  aquí no se toca.
+- Los anillos salen en 25,3″ (0,25 × 101,4″ = 25,35″) y no en los 25,4″
+  que redondeó el prerregistro. Es el mismo borde del arnés; no cambia
+  nada.
+
+**Lo que no hace** (ticket): no toca `c(m, r)`, no mueve listones, no abre
+otra hija.
+
 ## Qué sustituye del ADR 0012
 
 Si se implementa (b):
@@ -2539,6 +2713,11 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
 
 ## Límites declarados
 
+- **Núcleo de M13, r < 0,5 r_h (#657).** El veredicto vale para r ≥ 0,5 r_h.
+  En 0-0,25 y 0,25-0,5 r_h, `num` cuadra con HST (R 0,90-1,10,
+  `nucleo_657.txt`), y el déficit de #636 es del catálogo de Gaia, no del
+  modelo. Ahí producción sigue con el ADR 0012. Por la regla de parada, no
+  se abre otra hija.
 - El fixture no trae los pares más cerrados que 0,6″ (FWHM de Gaia). Lo
   fundido sobre el catálogo se queda corto en el núcleo.
 - La PSF de los micro-casos es gaussiana (FWHM 0,84 θ). Su valle a 1 θ (26,6 %)
