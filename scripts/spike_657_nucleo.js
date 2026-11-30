@@ -149,7 +149,7 @@ console.log('\nR = N_HST (Vground) / ∫Σ·num (huella); banda [0,80; 1,25] y 2
 celdas.forEach(function (c, i) {
   var t = s.celdas[i];
   console.log('  ' + c.etq.padEnd(29) + 'N_HST ' + String(c.nHst).padStart(5) + '   num ' + f(c.nMod, 1).padStart(7) +
-    '   R = ' + f(t.q) + ' ± ' + f(t.sigma) + (t.falla ? (t.q < 1 ? '  → sobra' : '  → falta') : '  → dentro'));
+    '   R = ' + f(t.q) + ' ± ' + f(t.sigma) + ' (' + ((t.q - 1) / t.sigma >= 0 ? '+' : '−') + f(Math.abs(t.q - 1) / t.sigma, 1) + 'σ)' + (t.falla ? (t.q < 1 ? '  → sobra' : '  → falta') : '  → dentro'));
 });
 console.log('Puertas (cobertura ≥ 90 %, cruce ≥ 95 %, num ≥ 32): ' + (s.puertas ? 'pasan' : 'NO pasan'));
 console.log('Salida: `num` ' + s.salida);
