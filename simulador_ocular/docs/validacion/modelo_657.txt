@@ -1,0 +1,14 @@
+#657 · num del núcleo de M13 contra HST (prerregistro ADR 0039)
+r_h = 101,4″; tramos V 17,07-18,07 y 18,07-19,07 (bordes de bin del arnés)
+
+num del modelo por celda (anillo entero, sin huella); potencia con num ×0,5:
+  0-0,25 r_h   V 17,07-18,07: num =   360,6   con num ×0,5: R = 0,5 ± 0,037 (13,4σ de 1)
+  0-0,25 r_h   V 18,07-19,07: num =  1393,3   con num ×0,5: R = 0,5 ± 0,019 (26,4σ de 1)
+  0,25-0,5 r_h V 17,07-18,07: num =   739,3   con num ×0,5: R = 0,5 ± 0,026 (19,2σ de 1)
+  0,25-0,5 r_h V 18,07-19,07: num =  2857,0   con num ×0,5: R = 0,5 ± 0,013 (37,8σ de 1)
+
+Sensibilidad a la banda: num(tramo + δ) / num(tramo)
+  V 17,07-18,07: δ = −0,1 → 0,827;  δ = +0,1 → 1,243
+  V 18,07-19,07: δ = −0,1 → 0,924;  δ = +0,1 → 1,079
+
+Cota del campo (fixture, G 17-18,5, 700-863″, con miembros): 151 filas = 2445 por grado²; en 0-0,5 r_h: 1,52 estrellas
