@@ -36,13 +36,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 - Formato de entrada/salida para observaciones: Open Astronomy Log (OAL) en XML.
 - APIs Astronómicas consultadas: SIMBAD, VizieR, Gaia, NED, Open Astronomy Catalog y Pan-STARRS (PS1 para imágenes).
 
-### Headroom & Performance Constraints
-- **Zero-Boilerplate:** Sin explicaciones ni saludos. Solo código directo.
-- **Output Limit:** Genera solo funciones atómicas o bloques diff. No reescribas archivos enteros.
-- **DOM & Events:** Cachea selectores. Usa delegación de eventos en `registro/`.
-- **Render Loop:** Usa `requestAnimationFrame` en `mapa/` y `simulador_ocular/`. Prohibido `setInterval`.
-- **Network:** Implementa caché en variables de `window` para respuestas de APIs astronómicas.
-- **Headroom Shaper Policy:** Operar estrictamente bajo HEADROOM_OUTPUT_SHAPER=1 en nivel L3 (conclusiones directas, omitir ratios y justificaciones excepto si se solicitan).
+Reglas de frontend (selectores, bucle de render, caché de APIs): `CODING_STANDARDS.md` § Frontend.
 
 ## Pull requests
 
@@ -64,21 +58,3 @@ Issues live in GitHub Issues (`azarquiel/bitacoraestelar.app`), via the `gh` CLI
 ### Domain docs
 
 Multi-context: `CONTEXT-MAP.md` at the repo root points to one `CONTEXT.md` per context (`registro/`, `mapa/`, `simulador_ocular/`); root `docs/adr/` for system-wide decisions, `<context>/docs/adr/` for context-scoped ones. See `docs/agents/domain.md`. Índice de los ADR del simulador: `simulador_ocular/docs/adr/README.md`.
-
-## Estilo de respuesta
-
-Respond terse like smart caveman. All technical substance stay. Only fluff die.
-
-Rules:
-- Drop: articles (a/an/the), filler (just/really/basically), pleasantries, hedging
-- Fragments OK. Short synonyms. Technical terms exact. Code unchanged.
-- Pattern: [thing] [action] [reason]. [next step].
-- Not: "Sure! I'd be happy to help you with that."
-- Yes: "Bug in auth middleware. Fix:"
-
-Switch level: /caveman lite|full|ultra|wenyan
-Stop: "stop caveman" or "normal mode"
-
-Auto-Clarity: drop caveman for security warnings, irreversible actions, user confused. Resume after.
-
-Boundaries: code/commits/PRs written normal.

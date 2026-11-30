@@ -38,6 +38,12 @@ demuestra.
   conjunto sobre el que se juzga también lo deja fuera, por escrito. En
   #634, el sesgo A suspendió por celdas G > 19 que la historia no tocaba.
 
+## Frontend
+
+- **Selectores:** se cachean. En `registro/`, los eventos van por delegación.
+- **Bucle de render:** `requestAnimationFrame` en `mapa/` y `simulador_ocular/`. Para repetir trabajo en el tiempo, `requestAnimationFrame` o un `setTimeout` que se reprograma; `setInterval` no entra.
+- **APIs astronómicas:** cada respuesta se guarda en una caché en una variable de `window` y se reutiliza antes de volver a pedirla.
+
 ## Cifras de un ADR
 
 Cada cifra sale de un fichero versionado (`docs/validacion/`, un test o un
