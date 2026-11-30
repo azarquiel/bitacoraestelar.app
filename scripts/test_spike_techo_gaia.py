@@ -90,7 +90,7 @@ def caso(mesetas, coc_obs, pred0, coc_pred=8.0, f=(0.30, 0.50)):
     pred = {S.M13: {'anillos': [None, None, {'sin': 9e6}]}}
     for k, i in enumerate(S.EXTERNOS):
         m = mesetas[k]
-        an = [{'dens': m, 'n': 5000}, None, {'dens': m / coc_obs[k], 'n': 20000}]
+        an = [{'dens': m, 'n': 5000}, None, {'dens': m / coc_obs[k], 'n': 20000}]  # fondo 0: cota de campo 0
         med[i] = {'fondo': 0, 'anillos': an, 'g_med': 19, 'f0': f[0], 'f2': f[1], 'sigma': 0.01}
         pred[i] = {'anillos': [{'sin': pred0[k]}, None, {'sin': pred0[k] / coc_pred}]}
     return S.veredicto(med, pred)[1]

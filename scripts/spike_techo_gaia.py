@@ -151,14 +151,16 @@ def veredicto(med, pred):
     univ = u1 and todos2
 
     L.append('')
-    L.append('Signo: f_débil(≤0,25) < f_débil(0,5-1) − %.0fσ' % SIGMAS)
-    L.append('cúmulo     G_med   f(≤0,25)  f(0,5-1)    σ      pasa')
+    L.append('Signo: f_débil(≤0,25) < f_débil(0,5-1) − %.0fσ − ½·fondo/dens(0,5-1)' % SIGMAS)
+    L.append('cúmulo     G_med   f(≤0,25)  f(0,5-1)    σ     cota campo  pasa')
     bien = 0
     for i in adm:
         m = med[i]
-        s = m['f0'] < m['f2'] - SIGMAS * m['sigma']
+        # Cota del campo: todo el fondo en un extremo de G (prerregistro).
+        cota = 0.5 * m['fondo'] / m['anillos'][2]['dens']
+        s = m['f0'] < m['f2'] - SIGMAS * m['sigma'] - cota
         bien += s
-        L.append('%-9s %6.2f %9.3f %9.3f %7.4f   %s' % (i, m['g_med'], m['f0'], m['f2'], m['sigma'], 'sí' if s else 'no'))
+        L.append('%-9s %6.2f %9.3f %9.3f %7.4f %9.4f   %s' % (i, m['g_med'], m['f0'], m['f2'], m['sigma'], cota, 'sí' if s else 'no'))
     signo = bien >= N - 1
     L.append('pasan %d de %d (pide ≥ %d): %s' % (bien, N, N - 1, 'PASA' if signo else 'NO PASA'))
     L.append('')
