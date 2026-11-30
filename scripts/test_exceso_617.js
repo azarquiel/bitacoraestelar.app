@@ -63,5 +63,17 @@ var sp = cf([{ a1: 77, nHst: 100, nCrit: 50, nTodas: 85 }, { a1: 48, nHst: 100, 
 ok(sp.lectura === 'vale' && sp.votos[0].potencia === false, 'sin potencia no vota (todas las filas dentro de ±10)');
 ok(cf([{ a1: 77, nHst: 100, nCrit: 70, nTodas: 85 }]).lectura === 'sin veredicto', 'nadie con potencia: sin veredicto');
 
+console.log('#657 · num del núcleo contra HST');
+var s7 = X.salida657, P = { cobertura: [0.99, 0.98], cruce: [0.99, 0.97] };
+function celdas(rs, nMod) { return rs.map(function (r) { return { nHst: Math.round(r * nMod), nMod: nMod }; }); }
+ok(s7(celdas([1, 0.95, 1.05, 1], 400), P).salida === 'cuadra', 'R ≈ 1 en las 4 celdas: cuadra');
+ok(s7(celdas([0.5, 0.5, 0.5, 0.5], 400), P).salida === 'sobra', 'caso malo num ×0,5: sobra');
+ok(s7(celdas([0.31, 1, 1, 1], 360), P).salida === 'sobra', 'una celda a 0,31: sobra');
+ok(s7(celdas([1.5, 1, 1, 1], 400), P).salida === 'no concluye', 'R 1,5 (signo contrario): no concluye');
+ok(s7(celdas([1, 1, 1, 1], 400), { cobertura: [0.85, 0.99], cruce: [1, 1] }).salida === 'no concluye', 'cobertura 85 % < 90 %: no concluye');
+ok(s7(celdas([0.5, 1, 1, 1], 400), { cobertura: [1, 1], cruce: [0.94, 1] }).salida === 'no concluye', 'cruce 94 % < 95 %: no concluye aunque sobre');
+ok(s7(celdas([1, 1, 1, 1], 20), P).salida === 'no concluye', 'num 20 < 32: sin potencia, no concluye');
+ok(s7(celdas([0.75, 1, 1, 1], 40), P).salida === 'cuadra', 'R 0,75 con num 40 (σ 0,14): dentro de 2σ, cuadra');
+
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\ntodo ok');
