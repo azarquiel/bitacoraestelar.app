@@ -39,11 +39,12 @@ sino un desacuerdo entre el diseño y la referencia física.
   (`nivelFondo + valorDeFlujo(F, FcieloPintado, rango)`).
 - Unidad de flujo: ΣF es el flujo lineal del propio programa, `flujoDeValor(v, Fref)` sumado por
   píxel. Un píxel del lienzo equivale a 5,67′ aparentes y no depende de M.
-- **Limitación (ADR 0008):** el arnés copia a mano los stops del degradado de
-  `dibujarEstrellaColor` y rasteriza con supermuestreo 4×4. No pasa por `drawImage`, ni por el
-  recorte de `lighter`, ni por `adaptacionLocal`.
+- **Limitación de esta medida del 12-11 (ADR 0008):** el arnés copiaba a mano los stops del
+  degradado de `dibujarEstrellaColor` y rasterizaba con supermuestreo 4×4. No pasaba por
+  `drawImage`, ni por el recorte de `lighter`, ni por `adaptacionLocal`. Desde el 2026-11-30
+  (#544) el arnés mide el render real: ver «Remedida con el render real».
 - Reproducir: `node scripts/harness_auditoria_estrellas.js tabla` y
-  `node scripts/harness_auditoria_estrellas.js dil`.
+  `node scripts/harness_auditoria_estrellas.js dil` (hoy dan las cifras de la remedida).
 
 ## Geometría y fondo por ocular
 
@@ -118,12 +119,85 @@ Flujo lineal ΣF/Fref (antes de `pintarFot`), cociente entre 2,5 mm y 40 mm: ×5
 4. **Sospechoso: el viñeteo con d > P_eye cae un 24–39 % más que (P_eye/d)².**
 5. **Sospechoso: Gaia G usada como V contra un mlim visual.** Pendiente de la medida de la fila I.
 
+## Remedida con el render real (2026-11-30, #544)
+
+El arnés ya no copia la ley. Pasa por la misma cadena que `vistaGaia`, sin red ni capas
+difusas: `capaEstrellas` (`planEstrellas` + `pintarPlan` + suma en flujo, #541) y `pintarFot`
+con `adaptacionLocal`. Lo pinta sobre un lienzo 2D por software de 8 bits
+(`scripts/lib_lienzo_software.js`, probado en `scripts/test_lienzo_software.js`). El guardián
+del arnés es `scripts/test_arnes_auditoria_estrellas.js`.
+
+**Método:**
+
+- Saca dos tablas separadas (ADR 0006):
+  - **lineal:** `v` de la capa y ΣF = Σ `flujoDeValor(v, Fref)` / Fref, antes de `pintarFot`;
+  - **pantalla:** DN tras `pintarFot`, menos el fondo.
+- La FWHM sale del radio a media altura interpolado en el perfil radial de cada marco. Ya no
+  sale del recuento de píxeles: es continua frente a d, con un salto máximo del 2,8 % entre 30
+  oculares en progresión geométrica.
+- La estrella entra como fila sin BP−RP. Desde #579, `planEstrellas` convierte G a V con
+  `magVGaia`, pero sin color se queda en G, así que la g de estas tablas es la de la nota.
+- Sin araña (sin espigas), como en la medida del 12-11.
+
+Volcados completos: `auditoria_estrellas_544.txt` (tabla) y `auditoria_estrellas_544_dil.txt`
+(dilución), en `simulador_ocular/docs/validacion/`.
+
+### g = 10 frente a la tabla del 12-11
+
+| f_e | ΣV del 12-11 | ΣV con el render real | diferencia | pico v del 12-11 | pico v real | FWHM en pantalla |
+|---|---|---|---|---|---|---|
+| 55 | 559 | 600 | +7,3 % | 64,1 | 62 | 19,3′ |
+| 40 | 751 | 800 | +6,5 % | 86,1 | 83 | 19,4′ |
+| 25 | 867 | 928 | +7,0 % | 99,1 | 95 | 19,6′ |
+| 12 | 1034 | 1100 | +6,4 % | 116,2 | 112 | 19,6′ |
+| 9 | 1102 | 1156 | +4,9 % | 121,9 | 117 | 19,6′ |
+| 6 | 1191 | 1220 | +2,4 % | 126,1 | 121 | 19,6′ |
+| 4 | 1312 | 1288 | −1,8 % | 126,3 | 122 | 19,4′ |
+| 2,5 | 1650 | 1616 | −2,1 % | 126,8 | 123 | 19,9′ |
+
+**Por qué no coincide al ±2 % (criterio 4 de #544).** La diferencia sale de lo que el arnés
+viejo no veía:
+
+- **Dónde se muestrea el degradado.** El arnés viejo promediaba el degradado en 4×4
+  submuestras por píxel. El navegador lo evalúa en el centro de cada píxel. Con el mismo lienzo
+  y el degradado promediado como antes, la diferencia baja a entre −1,8 % y −3,1 % en los ocho
+  oculares.
+- **El redondeo a 8 bits.** Lo que queda (≈ −2,5 %) es, por inferencia, el redondeo a 8 bits de
+  cada operación de dibujo, que se come la cola tenue del sprite. No se ha aislado.
+- **El pico.** El pico real es un 3–4 % más bajo porque la estrella del centro cae en la
+  esquina común de cuatro píxeles, a 0,71 px de todos.
+
+### Lo que la remedida confirma
+
+Las conclusiones de la tabla de pruebas no cambian.
+
+- **B. Flujo con d ≤ P.** ΣF de 40 a 2,5 mm crece ×5,2 (g 6), ×5,9 (g 10) y ×9,2 (g 12,5); el
+  12-11 daba ×5,3, ×6,4 y ×10,0. Sigue sin ser una ley multiplicativa.
+- **G. d > P.** De 40 a 55 mm, ΣF cae ×0,44 (g 6), ×0,44 (g 10) y ×0,33 (g 11,5), contra
+  ×0,583 esperado.
+- **D. FWHM aparente en pantalla, g = 10.** Va de 19,3′ a 19,9′ (×1,03). La física pide de
+  1,04′ a 16,7′. En el marco lineal la FWHM es menor (14,3–15,9′): `flujoDeValor` es convexa y
+  estrecha el perfil.
+
+### Lo que la remedida añade
+
+- **E. La dilución conserva ΣV, no ΣF.** Con 70 mm, f = 700 mm y g = 10, a partir de 333×
+  `factorDilucion` congela ΣV (992 → 984–1064 hasta 583×), pero ΣF cae de 155 a 74 (−52 %). La
+  capa codifica en logaritmo (ADR 0019), así que repartir el mismo ΣV en un disco mayor baja el
+  flujo lineal. La fila E de la tabla de pruebas medía ΣV y daba la dilución por buena. Lo
+  decide #548 y lo mide #549.
+- **Recorte en pantalla (para US-8, #546).** g = 6 llega a 255 DN en pantalla con d ≤ 0,67 mm.
+  En el marco lineal el pico es v = 227, sin recorte. Lo que satura es la suma de
+  `adaptacionLocal` sobre un fondo casi negro.
+- **Pantalla frente a lineal.** Con d < 1 mm, Σ en pantalla baja aunque ΣF siga subiendo: es el
+  `SB_SUELO_PINTADO` de la nota del 12-11 (g = 10: 1552 → 1048 DN entre 6 y 2,5 mm).
+
 ## Medidas que faltan
 
-- Gráficas de ΣF, pico, FWHM y fondo frente a d: los datos salen de
-  `node scripts/harness_auditoria_estrellas.js tabla`.
-- Render real: pasar por `dibujar` con el ctx falso de `scripts/test_alfa_apertura.js`, para
-  incluir aureola, `lighter` y `adaptacionLocal`.
-- Fila I: G − V en función de BP−RP para cinco colores.
-- Fila K: la misma estrella a tres radios del campo.
-- Recorte de 8 bits con g < 6.
+- Gráficas de ΣF, pico, FWHM y fondo frente a d: los datos están en
+  `auditoria_estrellas_544.txt`.
+- ~~Render real~~: hecho (#544).
+- ~~Fila I: G − V~~: medida en #545 (`sesgo-g-contra-v.md`) y aplicada en #579.
+- Fila K: la misma estrella a tres radios del campo. El arnés ya lo admite con
+  `--r 0.5` (#549, #546).
+- Recorte de 8 bits con g < 6 (#546).
