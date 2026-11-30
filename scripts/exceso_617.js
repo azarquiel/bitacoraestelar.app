@@ -74,9 +74,11 @@ function controlFuera(cumulos) {
 }
 
 /* #657 · Salida del prerregistro (ADR 0039, «`num` del núcleo contra HST»).
-   celdas = [{ nHst, nMod }] (anillo × tramo); p = { cobertura: [..], cruce: [..] }
-   por anillo. Puertas: cobertura ≥ 0,90, cruce ≥ 0,95 y nMod ≥ 32 (con num ×0,5,
-   2σ < 0,5). Cada celda con `termino` (banda y 2σ de #617). */
+   celdas = [{ nHst, nMod, puerta }] (anillo × tramo; puerta: el cruce Gaia–HST
+   cubre su tramo, solo V 17-18); p = { cobertura: [..], cruce: [..] } por anillo.
+   Puertas: cobertura ≥ 0,90, cruce ≥ 0,95 y nMod ≥ 32 (con num ×0,5, ≥ 4σ).
+   Cada celda con `termino` (banda y 2σ de #617). «Sobra» solo vota donde hay
+   puerta: en V 18-19, HST incompleto da el mismo signo. */
 var PUERTA657 = { cobertura: 0.90, cruce: 0.95, nMod: 32 };
 function salida657(celdas, p) {
   var rs = celdas.map(function (c) { return termino(c.nHst / c.nMod, c.nHst / c.nMod / Math.sqrt(Math.max(c.nHst, 1))); });
@@ -84,8 +86,8 @@ function salida657(celdas, p) {
                 p.cruce.every(function (x) { return x >= PUERTA657.cruce; }) &&
                 celdas.every(function (c) { return c.nMod >= PUERTA657.nMod; });
   var salida = !puertas ? 'no concluye'
-    : rs.some(function (t) { return t.falla && t.q < 1; }) ? 'sobra'
-    : rs.some(function (t) { return t.falla; }) ? 'no concluye'   // signo contrario a las dos hipótesis
+    : rs.some(function (t, i) { return t.falla && t.q < 1 && celdas[i].puerta; }) ? 'sobra'
+    : rs.some(function (t) { return t.falla; }) ? 'no concluye'   // solo 18-19, o signo contrario a todas
     : 'cuadra';
   return { salida: salida, puertas: puertas, celdas: rs };
 }

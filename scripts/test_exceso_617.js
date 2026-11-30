@@ -65,7 +65,10 @@ ok(cf([{ a1: 77, nHst: 100, nCrit: 70, nTodas: 85 }]).lectura === 'sin veredicto
 
 console.log('#657 · num del núcleo contra HST');
 var s7 = X.salida657, P = { cobertura: [0.99, 0.98], cruce: [0.99, 0.97] };
-function celdas(rs, nMod) { return rs.map(function (r) { return { nHst: Math.round(r * nMod), nMod: nMod }; }); }
+// Orden de las celdas: [0-0,25 17-18, 0-0,25 18-19, 0,25-0,5 17-18, 0,25-0,5 18-19].
+function celdas(rs, nMod) { return rs.map(function (r, i) { return { nHst: Math.round(r * nMod), nMod: nMod, puerta: i % 2 === 0 }; }); }
+ok(s7(celdas([1, 0.5, 1, 0.5], 400), P).salida === 'no concluye', 'solo sobra V 18-19 (sin puerta de completitud): no concluye');
+ok(s7(celdas([1, 0.5, 0.6, 0.5], 400), P).salida === 'sobra', 'sobra una celda de V 17-18: sobra');
 ok(s7(celdas([1, 0.95, 1.05, 1], 400), P).salida === 'cuadra', 'R ≈ 1 en las 4 celdas: cuadra');
 ok(s7(celdas([0.5, 0.5, 0.5, 0.5], 400), P).salida === 'sobra', 'caso malo num ×0,5: sobra');
 ok(s7(celdas([0.31, 1, 1, 1], 360), P).salida === 'sobra', 'una celda a 0,31: sobra');

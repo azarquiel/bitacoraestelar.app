@@ -136,10 +136,10 @@ ANILLOS.forEach(function (a) {
   cruce.push(conHst / g.length);
   console.log('\n' + a[2] + ' (' + f(a[0], 1) + '-' + f(a[1], 1) + '″) ∩ ACS: cobertura ' + f(100 * cob[cob.length - 1], 1) +
     ' %; cruce Gaia 5/6p+BP−RP G 16-18 con HST a ≤ 0,4″: ' + conHst + ' / ' + g.length + ' = ' + f(100 * conHst / g.length, 1) + ' %');
-  TRAMOS.forEach(function (t) {
+  TRAMOS.forEach(function (t, it) {
     var nHst = hst.filter(function (s) { return s.vg > t[0] && s.vg <= t[1] && en(s); }).length;
     var nMod = modelo(a[0], a[1], t, H.dentro);
-    celdas.push({ nHst: nHst, nMod: nMod, etq: a[2] + ', V ' + f(t[0], 2) + '-' + f(t[1], 2) });
+    celdas.push({ nHst: nHst, nMod: nMod, puerta: it === 0, etq: a[2] + ', V ' + f(t[0], 2) + '-' + f(t[1], 2) });
   });
 });
 

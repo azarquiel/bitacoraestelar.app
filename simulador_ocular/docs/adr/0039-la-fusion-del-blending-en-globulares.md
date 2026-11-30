@@ -2511,9 +2511,10 @@ Spike de un intento (§«Alcance y regla de parada», punto 3). Pregunta: en
 ### Prerregistro (escrito ANTES de contar con HST)
 
 **Lo ya visto** (ADR 0005): todo lo anterior de este ADR, en particular el
-obs/mod de #636 (0,31 en ≤0,25 V 17-18, 0,54 y 0,45 en ≤0,5 V 17-18 y 18-19)
-y el cruce de #614 (`cruce_hst_614.txt`: en 0,5-1 r_h, 2 628 de 2 629 filas
-de Gaia con estrella HST a ≤ 0,4″). Y el modelo de las cuatro celdas, sin HST
+obs/mod de #636 con `c` incluido (0,31 en ≤0,25 V 17-18, 0,54 y 0,45 en ≤0,5
+V 17-18 y 18-19; `amplitud_636.txt`) y el cruce de #614
+(`cruce_hst_614.txt`: en 0,5-1 r_h, 2 628 de las 2 629 filas **marcadas**
+por #611 con G 16,5-18,5 tienen estrella HST a ≤ 0,4″). Y el modelo de las cuatro celdas, sin HST
 (`node scripts/spike_657_nucleo.js --modelo >
 simulador_ocular/docs/validacion/modelo_657.txt`). No se ha contado HST en
 ≤0,5 r_h en V.
@@ -2551,20 +2552,32 @@ ticket). Cuatro celdas.
    anillos (el hueco entre chips de ACS cruza el centro).
 2. Completitud de HST, con datos: de las filas de Gaia 5/6p + BP−RP
    (`recuperada` de #619) con G 16-18 en el anillo ∩ huella, ≥ 95 % tienen
-   estrella HST a ≤ 0,4″ (el R de #614). Es una cota floja (Gaia ve las
-   aisladas), declarada: no prueba que HST no pierda las que Gaia tampoco
-   ve. Junto con Anderson §6.2-6.3 es lo que hay.
-3. Potencia: `num` ≥ 32 en cada celda (con `num` ×0,5, 2σ < 0,5).
+   estrella HST a ≤ 0,4″ (el radio de cruce de #614). Por qué 0,95: una
+   pérdida de HST de ≤ 5 % baja R ≤ 5 %, un cuarto de la distancia de 1 al
+   borde 0,80; con más pérdida, el déficit de HST y el de `num` se mezclan.
+   Es una cota floja (Gaia ve las aisladas), declarada: no prueba que HST no
+   pierda las que Gaia tampoco ve. **Solo cubre V 17-18**: G 16-18 ≈ V 16-18
+   (G − V ≈ 0 en el ajuste de #614), y el fixture se pidió hasta G 18,5, así
+   que no hay Gaia para V 18-19. En V 18-19 la completitud descansa solo en
+   Anderson §6.2-6.3 (cualitativo).
+3. Potencia: `num` ≥ 32 en cada celda. Con `num` ×0,5 son 16 estrellas,
+   σ = 0,125, y el caso malo queda a ≥ 4σ de 1 (con `num` = 8 quedaría a
+   2σ, justo en el listón; 32 da margen de un factor 2 en σ).
 
 **Regla** (`salida657`, `scripts/exceso_617.js`; por celda, la de #617:
 banda **[0,80; 1,25]** y 2σ):
 
 | resultado | salida (tabla del punto 4 de «Alcance») |
 |---|---|
-| alguna celda con R < 0,80 y a más de 2σ de 1 | **`num` sobra** |
-| ninguna sobra y alguna con R > 1,25 a más de 2σ | **no concluye** (signo contrario a las dos hipótesis) |
+| alguna celda **de V 17-18** con R < 0,80 y a más de 2σ de 1 | **`num` sobra** |
+| solo sobran celdas de V 18-19 | **no concluye** (completitud: sin puerta de datos en 18-19, «HST incompleto» da el mismo signo) |
+| ninguna sobra y alguna con R > 1,25 a más de 2σ | **no concluye** (signo contrario a todas las hipótesis) |
 | las cuatro dentro de la banda o a ≤ 2σ de 1 | **`num` cuadra** |
 | alguna puerta falla | **no concluye** |
+
+Los dos «no concluye» nuevos (solo 18-19, signo contrario) amplían los
+motivos de la fila 3 de «Alcance» (cobertura, completitud, potencia). El
+dominio que dan es el mismo: r ≥ 0,5 r_h.
 
 **Caso malo** (`num` ×0,5): R = 0,5 en las cuatro celdas, a 13,4-37,8σ de 1
 con los `num` del anillo entero (`modelo_657.txt`), y fuera de la banda.
@@ -2580,7 +2593,9 @@ mayor que 0,1 mag sí podría sacar 17-18 de la banda; por eso se lee también
 el signo de abajo.
 
 **Potencia en el rango libre, grados de libertad, forma.** No se ajusta
-ningún parámetro: no hay rango libre, ni g.l. que restar. La prueba es de
+ningún parámetro: no hay rango libre, ni g.l. que restar. El único
+sistemático, δ = ±0,1 mag, lleva el caso malo de V 17-18 a 0,5 × 0,827 =
+0,41 y 0,5 × 1,243 = 0,62: los dos fuera de la banda y a más de 2σ. La prueba es de
 amplitud por celda, no de forma; el gradiente (0-0,25 frente a 0,25-0,5) se
 lee sin voto.
 
@@ -2593,7 +2608,9 @@ lee sin voto.
 | `num` sobra por la LF | < 1, igual en los dos anillos | idem | idem | idem |
 | HST incompleto en el centro | < 1 | más bajo que 17-18 | ≈ 1 | ≈ 1 |
 
-R > 1 no lo predice ninguna. Si sale «sobra», el reparto entre perfil y LF
+R > 1 no lo predice ninguna. «HST incompleto» y «`num` sobra» tienen el
+mismo signo: en V 17-18 las separa la puerta 2; en V 18-19 no hay con qué, y
+por eso un «sobra» solo de 18-19 no concluye. Si sale «sobra», el reparto entre perfil y LF
 se lee de este patrón sin voto, y la corrección con el ancla HST (salida 2 de
 «Alcance») se hace con su propio prerregistro en esta misma historia, antes
 de tocar nada.
