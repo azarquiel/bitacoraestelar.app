@@ -1685,6 +1685,26 @@ resultado que sí sirve: NB2 se dispara. Siguiente:
    crowding pase: ajustar el límite sobre un crowding que no pasa repite
    lo de #635.
 
+**Revisión de las candidatas (2026-11-30, sesión de diseño, sin código).**
+- **La segregación de masas se descarta para este patrón** (razonado, sin
+  medir). En M13, V 17-19 es subgigante y turnoff: M_V 2,5-4,5 con
+  (m−M)_V ≈ 14,5, unas 0,80-0,82 M☉. La luz de Trager es sobre todo de
+  gigantes, también ~0,8 M☉. Con masas iguales, la segregación no separa
+  su reparto radial: daría obs/mod ≈ 1, no el 0,31 de ≤0,25. El signo
+  razonado arriba era correcto; la amplitud es casi nula. Una LF que cambie
+  con el radio para el velo es otra pregunta, sin fallo visual que la pida
+  hoy (`modelo_observacion_cumulos_v2.md`, Nivel 4).
+- **Ya visto, se declara (ADR 0005):** la densidad de todas las fuentes del
+  banco de M13 (`densidad_m13_techo.txt`, `scripts/spike_techo_gaia_m13.py`,
+  formato 1). Dentro de 1 r_h el total apenas sube hacia el centro
+  (2,26 → 2,50 → 2,86 M/deg², ×1,27) y G 17-19 **baja**
+  (1,74 → 1,46 → 1,28 M/deg²). Es la firma de un techo de densidad con
+  prioridad por brillo, no de Poisson ni de segregación.
+- **Siguiente:** la historia del **techo de Gaia** (glosario), en lugar de
+  NB2. Prerregistro en su issue (#654): N_techo se mide en seis globulares
+  externos, con la muestra a ciegas, y M13 queda fuera de muestra para
+  N_techo.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.
