@@ -2191,9 +2191,9 @@ abierto.
 ## Alcance y regla de parada (2026-11-30, escrito ANTES del spike #657)
 
 **Contexto.** De #594 a #636 (13 hijas de #590), cada fallo abrió otra
-historia de atribución sin techo. La rama de `c(m, r)` (#634, #635, #636)
-probó la sigmoide, Poisson, el límite del campo abierto y un Δ propio, y no
-pasó. Hacía falta una regla que pare el bucle. Esta sección la fija sin
+historia de atribución sin techo. La rama de `c(m, r)` (#634, #635, #636,
+#654) probó la sigmoide, Poisson, el límite del campo abierto, un Δ propio y
+el techo de Gaia, y no pasó. Hacía falta una regla que pare el bucle. Esta sección la fija sin
 mover ningún listón.
 
 **Lo que ya se había visto al escribir esto** (ADR 0005): todo lo anterior
