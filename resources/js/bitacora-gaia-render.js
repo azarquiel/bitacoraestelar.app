@@ -1950,7 +1950,7 @@
      catálogo del simulador) pasa tal cual. */
   var DSS_PROXY_URL   = '/wp-content/uploads/bitacora/dss-proxy.php';
   // Casilla «Halo de los globulares» (#660): false apaga el campo estadístico.
-  var HALO_CUMULO     = true;
+  var CAMPO_ESTADISTICO = true;
   /* Tope de campo por fuente, medido sobre M42 el 2026-09-26 (#383). SkyView
      une las placas en su servidor y sirve 3° de cielo limpio; a 4° ya se ve la
      costura. El ESO, que es el respaldo, devuelve HTML de error por encima de
@@ -3039,9 +3039,9 @@
     var alcance = pob.rtAs * pxPorAs;
     var x0 = Math.max(0, Math.floor(cx - alcance)), x1 = Math.min(SIZE - 1, Math.ceil(cx + alcance));
     var y0 = Math.max(0, Math.floor(cy - alcance)), y1 = Math.min(SIZE - 1, Math.ceil(cy + alcance));
-    /* Halo apagado (#660): caja vacía, así que ni luz en `difuso` ni máscara.
+    /* Campo estadístico apagado (#660): caja vacía, así que ni luz en `difuso` ni máscara.
        Las estrellas siguen saliendo de estrellasCumulo, que no lee la caja. */
-    if (o.halo === false) y1 = y0 - 1;
+    if (o.campoEstadistico === false) y1 = y0 - 1;
     var Fmedio = 0, Fpintado = 0, Fsingrano = 0, FpintadoGrano = 0;
     var renormGrano = FOT.RENORM_ANILLO_GRANO && tabla.granoActivo;
     /* Renormalización por anillo (issue #98). El recorte `if (!(I > 0)) I = 0`
@@ -3624,7 +3624,7 @@
         ? pintarCumulo(difuso, o.cumulo, {
             ra0: o.ra, dec0: o.dec, arcmin: o.arcmin, size: SIZE,
             cielo: cielo, apertura: o.apertura, estrellas: estrellasDibujo, mlim: mlim,
-            halo: HALO_CUMULO
+            campoEstadistico: CAMPO_ESTADISTICO
           })
         : null;
       if (cum) estrellasDibujo = cum.estrellas;
@@ -3915,7 +3915,7 @@
     ladoPlaca: ladoPlaca,
     set dssProxyUrl(u) { DSS_PROXY_URL = u; },
     get dssProxyUrl() { return DSS_PROXY_URL; },
-    set haloCumulo(v) { HALO_CUMULO = !!v; },
-    get haloCumulo() { return HALO_CUMULO; }
+    set campoEstadistico(v) { CAMPO_ESTADISTICO = !!v; },
+    get campoEstadistico() { return CAMPO_ESTADISTICO; }
   };
 })();
