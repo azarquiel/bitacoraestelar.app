@@ -13,6 +13,10 @@ En este proyecto, usar en cada sesión:
 
 `i-have-adhd` no se lista: su plugin la inyecta solo en cada arranque.
 
+## Worktrees
+
+En un worktree aislado, cada llamada lleva una sola orden `git`, sin tuberías, `&&`, bucles ni `$(...)` alrededor: el guardián rechaza las compuestas. Para encadenar, haz varias llamadas.
+
 ## LSP
 
 - Antes de renombrar o cambiar parámetros en código compartido: `findReferences`.

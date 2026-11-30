@@ -15,7 +15,8 @@
 
    node scripts/spike_636_ajuste.js */
 // Sin 'use strict': el eval directo tiene que dejar sus var en este ámbito.
-// shortcut: corta el test por dos marcas ('use strict'; y ok(filas.length); si el test cambia de orden, mover el corte; exportar celdas() a un módulo si un tercer spike lo necesita.
+// Lee el test cortando su texto porque corre sobre a41a4d0, anterior a
+// scripts/fabricius_tabla.js. Un spike nuevo sobre la Tabla A.1 hace require('./fabricius_tabla.js').
 var fs = require('fs'), path = require('path');
 var src = fs.readFileSync(path.join(__dirname, 'test_completitud_fabricius.js'), 'utf8');
 eval(src.slice(src.indexOf("'use strict';") + 13, src.indexOf("ok(filas.length")));
