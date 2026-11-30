@@ -1,6 +1,6 @@
 Equipo: D 200 mm, f 1200 mm, P_eye 7 mm, T 0.8, sqm 21, AFOV 68°, lienzo 720 px; r = 0, BP−RP = null, araña = false
 
-Marco LINEAL (capa de estrellas, antes de pintarFot)
+Marco LINEAL (capa de estrellas, antes de pintarFot; v es su codificación, ΣF el flujo lineal que lee pintarFot)
 
 | g | f_e | M | d | mlim | Rtot (px) | alfa | aAur | pico v | ΣV | ΣF/Fref | FWHM (px) | FWHM aparente |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

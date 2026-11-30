@@ -167,13 +167,34 @@ viejo no veía:
 - **El pico.** El pico real es un 3–4 % más bajo porque la estrella del centro cae en la
   esquina común de cuatro píxeles, a 0,71 px de todos.
 
+**ΣF y sus cocientes.** La nota del 12-11 solo publicó ΣF como cocientes. Con el mismo lienzo
+se miden las dos maneras de muestrear el degradado:
+
+| g | ΣF/Fref a 40 mm, centro del píxel (real) | ΣF/Fref a 40 mm, promedio 4×4 (12-11) | ×2,5/40, nota | ×2,5/40, real | ×2,5/40, 4×4 | ×55/40, nota | ×55/40, real | ×55/40, 4×4 |
+|---|---|---|---|---|---|---|---|---|
+| 6 | 15 881 | 14 903 | ×5,3 | ×5,24 | ×5,25 | ×0,442 | ×0,436 | ×0,437 |
+| 10 | 193,6 | 157,9 | ×6,4 | ×5,91 | ×6,83 | ×0,449 | ×0,442 | ×0,448 |
+| 11,5 | 41,9 | 33,4 | — | ×6,45 | ×7,93 | ×0,357 | ×0,343 | ×0,370 |
+| 12,5 | 10,7 | 9,5 | ×10,0 | ×9,41 | ×10,47 | — | — | — |
+
+Qué dice la tabla:
+
+- **g = 6.** La estrella tiene muchos píxeles y apenas cambia nada.
+- **Estrellas tenues.** Con 2–3 px de radio, la forma de muestrear mueve ΣF a 40 mm un 23 % con
+  g = 10. Por eso los cocientes con el render real bajan de ×6,4 a ×5,9 y de ×10,0 a ×9,4.
+- **Lo que queda.** Con el muestreo viejo el lienzo queda a un 7 % de los cocientes de la nota.
+  Ese residuo es redondeo a 8 bits y antialias del borde, y no se ha separado.
+
+El veredicto B (ΣF crece ×5–10 donde la referencia pide ×1) no depende de ninguno de estos dos
+efectos.
+
 ### Lo que la remedida confirma
 
 Las conclusiones de la tabla de pruebas no cambian.
 
-- **B. Flujo con d ≤ P.** ΣF de 40 a 2,5 mm crece ×5,2 (g 6), ×5,9 (g 10) y ×9,2 (g 12,5); el
+- **B. Flujo con d ≤ P.** ΣF de 40 a 2,5 mm crece ×5,2 (g 6), ×5,9 (g 10) y ×9,4 (g 12,5); el
   12-11 daba ×5,3, ×6,4 y ×10,0. Sigue sin ser una ley multiplicativa.
-- **G. d > P.** De 40 a 55 mm, ΣF cae ×0,44 (g 6), ×0,44 (g 10) y ×0,33 (g 11,5), contra
+- **G. d > P.** De 40 a 55 mm, ΣF cae ×0,44 (g 6), ×0,44 (g 10) y ×0,34 (g 11,5), contra
   ×0,583 esperado.
 - **D. FWHM aparente en pantalla, g = 10.** Va de 19,3′ a 19,9′ (×1,03). La física pide de
   1,04′ a 16,7′. En el marco lineal la FWHM es menor (14,3–15,9′): `flujoDeValor` es convexa y

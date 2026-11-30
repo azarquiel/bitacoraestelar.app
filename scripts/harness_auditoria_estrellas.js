@@ -38,7 +38,8 @@ var RA0 = 100, DEC0 = 20;
 
 /* Radio a media altura del perfil radial, interpolado linealmente entre las
    dos muestras (píxeles ordenados por distancia al centro) que cruzan la mitad
-   del máximo. Devuelve el DIÁMETRO (FWHM) en píxeles de lienzo. */
+   del máximo. Devuelve el DIÁMETRO (FWHM) en píxeles de lienzo. Supone un perfil
+   isótropo: con espigas (--arana) mide el disco, no los brazos. */
 function fwhmRadial(muestras) {
   muestras.sort(function (a, b) { return a[0] - b[0]; });
   var pico = 0, k;
@@ -67,12 +68,13 @@ function medir(op) {
                 conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana };
   var dec = DEC0 + (op.r || 0) * arcmin / 120;   // fracción del radio del campo, hacia el norte
   var fila = [RA0, dec, op.g, (op.bprp != null) ? op.bprp : null];
-  var plan = R.planEstrellas([fila], opEst, SIZE)[0] || null;
+  var plan = R.planEstrellas([fila], opEst, SIZE)[0];
+  if (!plan) throw new Error('la estrella (g ' + op.g + ') no entra en el plan de producción: fuera del campo o bajo el glow');
   var cf = R.ctxFotometrico(cielo), rango = cf.rango, Fref = cf.Fref;
 
   // Marco LINEAL: la capa de estrellas que recibe pintarFot.
   var capa = R.capaEstrellas([fila], opEst, SIZE);
-  var x0 = SIZE / 2, y0 = SIZE / 2 - (dec - DEC0) * SIZE / (arcmin / 60);
+  var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
     var v = (capa[i * 3] + capa[i * 3 + 1] + capa[i * 3 + 2]) / 3;
@@ -88,7 +90,7 @@ function medir(op) {
   var minPx = afov * 60 / SIZE;   // minutos de arco aparentes por píxel de lienzo
   var res = {
     fe: op.fe, g: op.g, M: M, d: d, arcmin: arcmin, mlim: mlim, SBe: cf.SBe, x: x0, y: y0,
-    plan: plan && { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, L: plan.L, aGlow: plan.aGlow, r: plan.r },
+    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, L: plan.L, aGlow: plan.aGlow, r: plan.r },
     lineal: { picoV: picoV, sumaV: sumaV, sumaF: sumaF / Fref, fwhmPx: lin.fwhm, fwhmAp: lin.fwhm * minPx, n: muestrasF.length },
     pantalla: null
   };
@@ -101,15 +103,15 @@ function medir(op) {
   function dn(x, y) { var k = (y * SIZE + x) * 4; return (px[k] + px[k + 1] + px[k + 2]) / 3; }
   var esquinas = [dn(1, 1), dn(SIZE - 2, 1), dn(1, SIZE - 2), dn(SIZE - 2, SIZE - 2)].sort(function (a, b) { return a - b; });
   var fondo = (esquinas[1] + esquinas[2]) / 2;
-  // Ventana: el sprite más el alcance de adaptacionLocal (3σ de su desenfoque).
-  var rv = Math.ceil((plan ? plan.r : 0) + 3 * Math.round(SIZE / 60)) + 2;
-  var sumaDN = 0, muestrasDN = [];
-  for (var y = Math.max(0, Math.floor(y0 - rv)); y < Math.min(SIZE, Math.ceil(y0 + rv)); y++)
-    for (var x = Math.max(0, Math.floor(x0 - rv)); x < Math.min(SIZE, Math.ceil(x0 + rv)); x++) {
-      var e = dn(x, y) - fondo;
-      sumaDN += e;
-      muestrasDN.push([Math.hypot(x + 0.5 - x0, y + 0.5 - y0), e]);
-    }
+  // Σ sobre todo el lienzo: con fondo uniforme, lejos de la estrella e = 0 exacto, así que
+  // no hace falta saber hasta dónde llega adaptacionLocal. El perfil, dentro del sprite.
+  var sumaDN = 0, muestrasDN = [], rp = plan.r + 2;
+  for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
+    var e = dn(x, y) - fondo;
+    sumaDN += e;
+    var r = Math.hypot(x + 0.5 - x0, y + 0.5 - y0);
+    if (r <= rp) muestrasDN.push([r, e]);
+  }
   var pan = fwhmRadial(muestrasDN);
   res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
   return res;
@@ -131,7 +133,7 @@ function tabla() {
   gs.forEach(function (g) { fes.forEach(function (fe) { filas.push(medir(Object.assign({ fe: fe, g: g }, comun))); }); });
   console.log('Equipo: D ' + REF.D + ' mm, f ' + REF.f + ' mm, P_eye ' + REF.P + ' mm, T ' + REF.T + ', sqm ' + REF.sqm
     + ', AFOV ' + REF.afov + '°, lienzo ' + REF.size + ' px; r = ' + comun.r + ', BP−RP = ' + comun.bprp + ', araña = ' + comun.arana + '\n');
-  console.log('Marco LINEAL (capa de estrellas, antes de pintarFot)\n');
+  console.log('Marco LINEAL (capa de estrellas, antes de pintarFot; v es su codificación, ΣF el flujo lineal que lee pintarFot)\n');
   console.log(fila(['g', 'f_e', 'M', 'd', 'mlim', 'Rtot (px)', 'alfa', 'aAur', 'pico v', 'ΣV', 'ΣF/Fref', 'FWHM (px)', 'FWHM aparente']));
   console.log(fila(Array(13).fill('---')));
   filas.forEach(function (r) {

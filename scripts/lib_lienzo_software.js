@@ -139,14 +139,25 @@ P2._identidad = function () {
   var m = this._m;
   return m[0] === 1 && m[1] === 0 && m[2] === 0 && m[3] === 1;
 };
-P2.save = function () { this._pila.push(this._m.slice()); };
-P2.restore = function () { if (this._pila.length) this._m = this._pila.pop(); };
+var ESTADO = ['globalAlpha', 'globalCompositeOperation', 'fillStyle', 'filter'];
+P2.save = function () {
+  var s = { m: this._m.slice() }, self = this;
+  ESTADO.forEach(function (k) { s[k] = self[k]; });
+  this._pila.push(s);
+};
+P2.restore = function () {
+  var s = this._pila.pop(), self = this;
+  if (!s) return;
+  this._m = s.m;
+  ESTADO.forEach(function (k) { self[k] = s[k]; });
+};
 P2.translate = function (x, y) { this._m = multiplicar(this._m, [1, 0, 0, 1, x, y]); };
 P2.rotate = function (a) { var c = Math.cos(a), s = Math.sin(a); this._m = multiplicar(this._m, [c, s, -s, c, 0, 0]); };
 P2.setTransform = function (a, b, c, d, e, f) { this._m = [a, b, c, d, e, f]; };
 P2.beginPath = function () { this._arcos = []; };
-P2.arc = function (x, y, r) {
+P2.arc = function (x, y, r, a0, a1) {
   if (!this._identidad()) throw new Error('lienzo_software: arc con transformación no soportado');
+  if (!(Math.abs(a1 - a0) >= 2 * Math.PI)) throw new Error('lienzo_software: solo arcos de círculo completo');
   this._arcos.push({ x: x, y: y, r: r });
 };
 P2.fill = function () {
