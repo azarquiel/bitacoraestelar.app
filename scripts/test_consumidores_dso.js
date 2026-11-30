@@ -75,7 +75,7 @@ function limpiar() {
   } catch (e) {}
 }
 
-var PUERTO, srv;
+var PUERTO, srv, T0;
 /* Puerto libre de verdad: el SO lo asigna y se suelta justo antes del php -S. */
 function puertoLibre() {
   return new Promise(function (res, rej) {
@@ -111,6 +111,7 @@ function segundos(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; 
 
 puertoLibre().then(function (p) {
   PUERTO = p;
+  T0 = Date.now();
   srv = cp.spawn('php', ['-S', '127.0.0.1:' + PUERTO, 'scripts/dev_servidor_ocular.php'],
                  { cwd: RAIZ, stdio: 'ignore' });
   return new Promise(function (res, rej) {
@@ -120,8 +121,7 @@ puertoLibre().then(function (p) {
 }).then(function () {
   fs.copyFileSync(FIX + '.png', path.join(DSO, NOMBRE + '.png'));
   fs.copyFileSync(FIX + '.json', path.join(DSO, NOMBRE + '.json'));
-  var t0 = Date.now();
-  return esperar(100).then(function (e) { e.ms = Date.now() - t0; return e; });
+  return esperar(100).then(function (e) { e.ms = Date.now() - T0; return e; });
 }).then(function (e) {
   console.log('scripts/dev_servidor_ocular.php:');
   ok(e.r, e.r ? 'php -S contesta en ' + segundos(e.ms)
