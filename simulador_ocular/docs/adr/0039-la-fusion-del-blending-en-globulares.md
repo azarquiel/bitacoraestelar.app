@@ -2188,6 +2188,70 @@ prerrequisitos nuevos son #590 (el modelo cuadra con el catálogo) y #591
 (`m_res(x, y)` en el arnés). No se abre ticket de implementación y #542 sigue
 abierto.
 
+## Alcance y regla de parada (2026-11-30, escrito ANTES del spike #657)
+
+**Contexto.** De #594 a #636 (13 hijas de #590), cada fallo abrió otra
+historia de atribución sin techo. La rama de `c(m, r)` (#634, #635, #636)
+probó la sigmoide, Poisson, el límite del campo abierto y un Δ propio, y no
+pasó. Hacía falta una regla que pare el bucle. Esta sección la fija sin
+mover ningún listón.
+
+**Lo que ya se había visto al escribir esto** (ADR 0005): todo lo anterior
+de este ADR y el sesgo modelo − Tabla A.1 por cúmulo y región con el CFG de
+`main` (`node scripts/sesgo_por_cumulo.js`, salida en
+`simulador_ocular/docs/validacion/sesgo_por_cumulo_alcance.txt`; media
+simple de las celdas G ≤ 19, sin σ).
+
+**1. No se segmenta la ley de completitud por clase de concentración.** Se
+propuso partir `c(m, r)` por la clase de Shapley-Sawyer (o la `c` de King
+de Harris, su versión continua). La Tabla A.1 no lo apoya: el sesgo no sigue
+a la concentración. Los colapsados (`c` = 2,5: NGC 6397, 6752, 7099) quedan
+en +0,5 a +5,4 puntos en el núcleo. Los peores (ω Cen +26,4, M22 +17,1) están
+en `c` 1,3-1,4, y los laxos con pocas celdas van en los dos sentidos (NGC
+5053 −34,5, NGC 6366 +5,5). Shapley-Sawyer queda solo como descripción
+(ADR 0015, §4). Perfil (ADR 0035) y LF (`[Fe/H]`) ya son propios de cada
+cúmulo.
+
+**2. La forma de `c(m, r)` se congela** en la sigmoide de `main`
+(`gaiaCrowdingK`, `dmagCrowd`). No se abre otra historia de `c` (tampoco
+la de NB2 que proponía #636, punto 1 de «Siguiente») mientras la Tabla A.1
+no muestre un sesgo nuevo. Motivo: M13 cuadra con la tabla en su núcleo
+(−4,0 puntos, 7 celdas; fuera, −2,2), y ese cociente Gaia/HST no depende
+de `num`. El déficit radial de #636 (obs/mod 0,31 en ≤0,25 y 0,54 en ≤0,5,
+V 17-18) apunta a `num` (perfil de Trager, LF o segregación de masas) o al
+catálogo, no a `c`.
+
+**3. Regla de parada.** Cada pregunta abierta de #590 tiene **un** intento:
+el spike #657 (`num` del núcleo contra HST) y las historias #615, #596 y
+#591. Si un intento no pasa, su «no» se anota aquí como límite declarado y
+no se abre otra hija de atribución.
+
+**4. Dominio declarado del veredicto.** El «sí» de #542 puede valer en un
+dominio declarado y no en todo el cúmulo. Regla de #657, fijada antes de
+medir:
+
+| salida de #657 | dominio del veredicto |
+|---|---|
+| `num` cuadra con HST (el déficit es del catálogo) | r ≥ 0,5 r_h; ≤0,25 y ≤0,5 pasan a límite declarado |
+| `num` sobra | se corrige perfil o LF con el ancla HST; veredicto con todos los anillos |
+| no concluye (cobertura, completitud o potencia) | igual que la primera fila |
+
+El 0,5 r_h no se elige ahora: es el borde donde #636 midió el déficit (0,31 y
+0,54 dentro, 1,20 en ≤1). Dentro del límite declarado, producción sigue con
+ADR 0012 tal como está.
+
+**5. Quitar anillos no mueve listones.** Siguen vigentes los de §0 ter
+(conservación, |q − 1| ≤ 2σ), §0 quater (criterio 3, |R2v − 1| ≤ 2σ, solo
+anillos con potencia), el criterio 2 y el fondo local (p95 ≤ 0,1). Esta
+sección cambia el **alcance** de la implementación, no la regla.
+
+**Candidato apuntado, sin decidir: suelo sistemático en σ.** Los σ de §0 ter
+y §0 quater son solo de Poisson del modelo. En el núcleo, σ ≈ 0,004, así que
+el listón rechaza errores del ~1 %, más finos que los de sus anclas (Tabla
+A.1, listón de sesgo ±3 puntos). El diagnóstico de #636 ya usó suelos del
+5 % y del 10 %. Añadir `σ_sist` necesita su propio prerregistro con una cifra
+anclada. Elegirla aquí, después de ver los resultados, sería mover el listón.
+
 ## Qué sustituye del ADR 0012
 
 Si se implementa (b):
