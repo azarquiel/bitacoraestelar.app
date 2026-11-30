@@ -12,7 +12,6 @@ Lo específico de Claude va en `CLAUDE.md`.
 - Rojos conocidos: `ESPERADOS` en `scripts/bateria.js`, cada uno con su issue. `main` tiene que estar en verde salvo esos. Un rojo nuevo se arregla o se registra ahí con ticket; nunca se ignora. Nunca `gh pr merge --admin` ni push directo a `main` para saltarse un check: `main` está protegida y esos dos atajos son los únicos que la esquivan.
 
 - Prerregistros y cifras de un ADR, al escribirlos o revisarlos: reglas en `CODING_STANDARDS.md` (caso malo, potencia, grados de libertad, forma frente a amplitud, signo predicho, alcance, origen de cada cifra).
-- Spikes que leen el test con `eval` directo: el bucle caliente va fuera de su ámbito (`new Function`). Dentro, cada variable libre se resuelve en tiempo de ejecución y va ~25× más lento (#636: 336 → 14 ms por punto de rejilla).
 
 ## Arquitectura y estilo
 

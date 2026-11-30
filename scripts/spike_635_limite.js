@@ -5,11 +5,9 @@
      node scripts/spike_635_limite.js --conjunto   el conjunto y el caso malo (20 / 0,4)
      node scripts/spike_635_limite.js --ajuste     barrido de gaiaM50 × gaiaAncho, mínimo rms
    ADR 0039 (#635). */
-var fs = require('fs'), path = require('path');
-var src = fs.readFileSync(path.join(__dirname, 'test_completitud_fabricius.js'), 'utf8')
-  .replace(/require\('\.\.\//g, "require('" + path.join(__dirname, '..') + '/');
-// shortcut: corta el test por dos marcas de texto; si el test cambia de orden, mover el corte.
-eval(src.slice(src.indexOf("'use strict';") + 13, src.indexOf('ok(filas.length')));
+var F = require('./fabricius_tabla.js');
+var R = F.R, C = F.C, tabla = F.tabla, filas = F.filas, conCfg = F.conCfg, media = F.media, rms = F.rms, bprp = F.bprp;
+var LADO = F.LADO, H = F.H, REGIONES = F.REGIONES, G0 = F.G0, conjuntoCampoAbierto = F.conjuntoCampoAbierto, enConjunto = F.enConjunto;
 var claves = conjuntoCampoAbierto();
 function mideCon(m50, ancho) {
   return conCfg({ gaiaM50: m50, gaiaAncho: ancho }, function () {
