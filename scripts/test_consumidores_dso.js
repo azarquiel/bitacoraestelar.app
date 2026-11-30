@@ -75,7 +75,7 @@ function limpiar() {
   } catch (e) {}
 }
 
-var PUERTO, srv;
+var PUERTO, srv, T0;
 /* Puerto libre de verdad: el SO lo asigna y se suelta justo antes del php -S. */
 function puertoLibre() {
   return new Promise(function (res, rej) {
@@ -96,16 +96,22 @@ function pedir(ruta) {
     }).on('error', function () { res(null); });
   });
 }
+/* Hasta n intentos de 100 ms (#652). Dice por qué acabó: con la batería en
+   paralelo un php -S lento y uno roto daban el mismo rojo sin cifra. */
 function esperar(n) {
-  if (srv.exitCode !== null) return Promise.resolve(null);   // php murió (puerto pisado, php ausente)
+  if (srv.exitCode !== null || srv.signalCode !== null)   // php murió (puerto pisado)
+    return Promise.resolve({ muerto: srv.exitCode !== null ? 'exitCode ' + srv.exitCode : 'señal ' + srv.signalCode });
   return pedir('/').then(function (r) {
-    if (r || n <= 0) return r;
+    if (r) return { r: r };
+    if (n <= 0) return {};
     return new Promise(function (s) { setTimeout(s, 100); }).then(function () { return esperar(n - 1); });
   });
 }
+function segundos(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; }
 
 puertoLibre().then(function (p) {
   PUERTO = p;
+  T0 = Date.now();
   srv = cp.spawn('php', ['-S', '127.0.0.1:' + PUERTO, 'scripts/dev_servidor_ocular.php'],
                  { cwd: RAIZ, stdio: 'ignore' });
   return new Promise(function (res, rej) {
@@ -115,10 +121,12 @@ puertoLibre().then(function (p) {
 }).then(function () {
   fs.copyFileSync(FIX + '.png', path.join(DSO, NOMBRE + '.png'));
   fs.copyFileSync(FIX + '.json', path.join(DSO, NOMBRE + '.json'));
-  return esperar(30);
-}).then(function (arriba) {
+  return esperar(100).then(function (e) { e.ms = Date.now() - T0; return e; });
+}).then(function (e) {
   console.log('scripts/dev_servidor_ocular.php:');
-  ok(arriba, 'php -S arranca');
+  ok(e.r, e.r ? 'php -S contesta en ' + segundos(e.ms)
+             : e.muerto ? 'php -S arranca: php murió (' + e.muerto + ') a los ' + segundos(e.ms)
+                        : 'php -S arranca: tiempo agotado, sin respuesta en ' + segundos(e.ms));
   var base = '/wp-content/uploads/bitacora/dso/' + NOMBRE;
   return Promise.all([pedir(base + '.png'), pedir(base + '.json'),
                       pedir('/wp-content/uploads/bitacora/dso/../ocular-wordpress.html')]);
