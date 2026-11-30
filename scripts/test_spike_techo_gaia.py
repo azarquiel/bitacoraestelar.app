@@ -59,6 +59,16 @@ struct.pack_into('<H', d, 4, 1)                 # versión 1
 v1['NGC 104'] = bytes(d)
 ok(aborta(v1, ['NGC 104', 'formato 2']), 'formato 1: aborta y nombra el banco')
 
+va = dict(buenos)
+d = bytearray(va['NGC 7078'])
+n = struct.unpack_from('<I', d, 32)[0]
+filas = np.frombuffer(bytes(d[B.TAM_CABECERA:]), dtype=B.DTYPE_FILA)
+sin_astro = np.zeros(n, dtype=B.DTYPE_FILA.descr[:-1])   # formato 2 con filas de 12 B
+for k in sin_astro.dtype.names:
+    sin_astro[k] = filas[k]
+va['NGC 7078'] = bytes(d[:B.TAM_CABECERA]) + sin_astro.tobytes()
+ok(aborta(va, ['NGC 7078', 'astro']), 'cabecera v2 sin byte astro: aborta y nombra banco e invariante')
+
 vc = dict(buenos)
 d = bytearray(vc['NGC 6752'])
 struct.pack_into('<I', d, 36, 7)                # campo de la cabecera: 7, las filas tienen 5

@@ -1695,8 +1695,11 @@ resultado que sí sirve: NB2 se dispara. Siguiente:
   con el radio para el velo es otra pregunta, sin fallo visual que la pida
   hoy (`modelo_observacion_cumulos_v2.md`, Nivel 4).
 - **Ya visto, se declara (ADR 0005):** la densidad de todas las fuentes del
-  banco de M13 (`densidad_m13_techo.txt`, `scripts/spike_techo_gaia_m13.py`,
-  formato 1). Dentro de 1 r_h el total apenas sube hacia el centro
+  banco de M13 (`densidad_m13_techo.txt`, formato 1). El script se
+  generalizó después en `scripts/spike_techo_gaia.py` (#654); para
+  reproducir, `git checkout 350efc3` y, desde la raíz,
+  `python3 scripts/spike_techo_gaia_m13.py > $V/densidad_m13_techo.txt`
+  (lee `simulador_ocular/banco_globular/r1/NGC_6205.bin`). Dentro de 1 r_h el total apenas sube hacia el centro
   (2,26 → 2,50 → 2,86 M/deg², ×1,27) y G 17-19 **baja**
   (1,74 → 1,46 → 1,28 M/deg²). Es la firma de un techo de densidad con
   prioridad por brillo, no de Poisson ni de segregación.
@@ -1742,8 +1745,10 @@ abre ningún banco. De datos, solo se ha visto M13 en formato 1
   (ra, dec, G idénticos) sale en dos bancos.
 - Si aborta, el mensaje dice qué banco y qué invariante falló, y no escribe
   ninguna salida de validación.
-- r_h es el de Harris (`globulares-datos.js`); el radio se mide en el plano
-  tangente desde (ra, dec) de la cabecera.
+- r_h es el de Harris (`globulares-datos.js`); el radio es la separación
+  de gran círculo (haversine) desde (ra, dec) de la cabecera. Corregido en
+  la revisión de código: decía «plano tangente»; por debajo de 1,08° la
+  diferencia no cambia ninguna fila de anillo.
 
 **Fondo de campo.** Densidad de todas las filas del banco en el anillo
 0,95-1,08° (fuera de r_t en los 7; el mayor es NGC 6752, 0,90°). Se suma a la

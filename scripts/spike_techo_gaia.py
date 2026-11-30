@@ -52,10 +52,9 @@ def cargar(bancos):
         try:
             b = B.leer_banco(datos)
         except ValueError as e:
-            raise Abortar('%s: no es un banco de formato 2 (%s)' % (ident, e))
+            # Sin el byte astro (filas de 12 B) leer_banco falla por tamaño.
+            raise Abortar('%s: no es un banco de formato 2 con byte astro (%s)' % (ident, e))
         f = b['filas']
-        if 'astro' not in f.dtype.names:
-            raise Abortar('%s: falta el byte astro' % ident)
         campo = int(np.count_nonzero(f['g'] & B.BIT_CAMPO))
         if campo != b['campo']:
             raise Abortar('%s: %d filas con marca de campo, la cabecera dice %d' % (ident, campo, b['campo']))
