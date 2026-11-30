@@ -1,0 +1,15 @@
+#657 · num del núcleo de M13 contra HST (prerregistro ADR 0039)
+r_h = 101,4″; tramos V 17,07-18,07 y 18,07-19,07 (bordes de bin del arnés)
+HST: 152392 estrellas; alineado dx = -0,193″, dy = -0,143″ (#614)
+
+0-0,25 r_h (0,0-25,3″) ∩ ACS: cobertura 100,0 %; cruce Gaia 5/6p+BP−RP G 16-18 con HST a ≤ 0,4″: 39 / 39 = 100,0 %
+
+0,25-0,5 r_h (25,3-50,7″) ∩ ACS: cobertura 100,0 %; cruce Gaia 5/6p+BP−RP G 16-18 con HST a ≤ 0,4″: 155 / 155 = 100,0 %
+
+R = N_HST (Vground) / ∫Σ·num (huella); banda [0,80; 1,25] y 2σ de Poisson
+  0-0,25 r_h, V 17,07-18,07    N_HST   395   num   360,6   R = 1,096 ± 0,055  → dentro
+  0-0,25 r_h, V 18,07-19,07    N_HST  1481   num  1393,3   R = 1,063 ± 0,028  → dentro
+  0,25-0,5 r_h, V 17,07-18,07  N_HST   667   num   739,3   R = 0,902 ± 0,035  → dentro
+  0,25-0,5 r_h, V 18,07-19,07  N_HST  2683   num  2857,0   R = 0,939 ± 0,018  → dentro
+Puertas (cobertura ≥ 90 %, cruce ≥ 95 %, num ≥ 32): pasan
+Salida: `num` cuadra

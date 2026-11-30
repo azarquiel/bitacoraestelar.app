@@ -2632,6 +2632,50 @@ nuevos de la fila 3. La segunda pasada, sobre `4d84128`, no encontró huecos.
 Sus dos notas menores se aplicaron: el riesgo residual de arriba y un
 `assert` del orden de los tramos en el spike.
 
+### Resultado (`simulador_ocular/docs/validacion/nucleo_657.txt`)
+
+Para reproducir, desde la raíz: `node scripts/spike_657_nucleo.js
+ruta/hlsp_acsggct_hst_acs-wfc_ngc6205_r.rdviq.cal.adj.zpt >
+simulador_ocular/docs/validacion/nucleo_657.txt`. El `.zpt` es el de #614
+(152 392 estrellas, alineado dx = −0,193″, dy = −0,143″, igual que entonces).
+
+| puerta | 0-0,25 r_h | 0,25-0,5 r_h | listón |
+|---|---|---|---|
+| cobertura de la huella ACS | 100,0 % | 100,0 % | ≥ 90 %: pasa |
+| cruce Gaia 5/6p + BP−RP, G 16-18, con HST a ≤ 0,4″ | 39 / 39 | 155 / 155 | ≥ 95 %: pasa |
+| `num` mínimo de la celda | 360,6 | 739,3 | ≥ 32: pasa |
+
+| celda | N_HST | `num` | R = N_HST / `num` | regla |
+|---|---|---|---|---|
+| 0-0,25 r_h, V 17,07-18,07 | 395 | 360,6 | **1,096 ± 0,055** | dentro |
+| 0-0,25 r_h, V 18,07-19,07 | 1 481 | 1 393,3 | **1,063 ± 0,028** | dentro |
+| 0,25-0,5 r_h, V 17,07-18,07 | 667 | 739,3 | **0,902 ± 0,035** | dentro |
+| 0,25-0,5 r_h, V 18,07-19,07 | 2 683 | 2 857,0 | **0,939 ± 0,018** | dentro |
+
+**Salida: `num` cuadra.** Las cuatro celdas caen dentro de [0,80; 1,25]
+y pasan las tres puertas. Según el punto 4 de «Alcance», el déficit de #636
+es del catálogo, no del modelo de densidad. **El dominio del veredicto
+empieza en r ≥ 0,5 r_h**: 0-0,25 y 0,25-0,5 r_h pasan a límite declarado
+(ver «Límites declarados»), y en ellos producción sigue con el ADR 0012.
+
+**Lectura (sin voto).**
+- El patrón es el de «déficit del catálogo»: R ≈ 1 en las cuatro celdas.
+  Ni sale el ≈ 0,3 / 0,5 que daría el perfil, ni baja más V 18-19 que
+  V 17-18 en el centro, que es lo que daría HST incompleto.
+- Hay un gradiente leve y de signo contrario al de #636: R está algo por
+  encima de 1 en 0-0,25 (+1,7σ y +2,3σ) y algo por debajo en 0,25-0,5
+  (−2,8σ y −3,4σ). Todo cae dentro de la banda, que cubre ±0,1 mag de
+  sistemático de banda. Con el obs/mod de #636 (0,31 y 0,54, con `c`), lo
+  que falta en ≤0,5 r_h es que Gaia trae en el núcleo menos filas de las
+  que `c` da por recuperadas. `c` está congelada («Alcance», punto 2), y
+  aquí no se toca.
+- Los anillos salen en 25,3″ (0,25 × 101,4″ = 25,35″) y no en los 25,4″
+  que redondeó el prerregistro. Es el mismo borde del arnés; no cambia
+  nada.
+
+**Lo que no hace** (ticket): no toca `c(m, r)`, no mueve listones, no abre
+otra hija.
+
 ## Qué sustituye del ADR 0012
 
 Si se implementa (b):
@@ -2669,6 +2713,11 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
 
 ## Límites declarados
 
+- **Núcleo de M13, r < 0,5 r_h (#657).** El veredicto vale para r ≥ 0,5 r_h.
+  En 0-0,25 y 0,25-0,5 r_h, `num` cuadra con HST (R 0,90-1,10,
+  `nucleo_657.txt`), y el déficit de #636 es del catálogo de Gaia, no del
+  modelo. Ahí producción sigue con el ADR 0012. Por la regla de parada, no
+  se abre otra hija.
 - El fixture no trae los pares más cerrados que 0,6″ (FWHM de Gaia). Lo
   fundido sobre el catálogo se queda corto en el núcleo.
 - La PSF de los micro-casos es gaussiana (FWHM 0,84 θ). Su valle a 1 θ (26,6 %)
