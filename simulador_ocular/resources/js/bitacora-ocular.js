@@ -1558,6 +1558,15 @@
           actualizar();
         });
       }
+      // Casilla del halo de los globulares (#660): mismo patrón que la de galaxias.
+      var capaHalo = $('sim-capa-halo');
+      if (capaHalo) {
+        BitacoraGaiaRender.haloCumulo = capaHalo.checked;
+        capaHalo.addEventListener('change', function () {
+          BitacoraGaiaRender.haloCumulo = capaHalo.checked;
+          actualizar();
+        });
+      }
       montarTeleManual();
       montarSelectorObjeto();
       montarAccionesVista();
