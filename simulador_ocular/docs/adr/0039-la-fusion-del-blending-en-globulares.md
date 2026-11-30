@@ -1895,6 +1895,60 @@ Segunda pasada sobre 65d9aea: corregidas dos cifras del caso malo de
 Poisson (con (9,55; 2) la universalidad 1 lo rechaza; M15 no da el signo),
 fijado qué pasa si un caso malo cae dentro de su tolerancia, y un test de
 la cota de campo con fondo > 0.
+Tercera pasada sobre f927192: sin huecos.
+
+### Resultado (`simulador_ocular/docs/validacion/techo_654.txt`)
+
+Para reproducir: bajar los 7 `.bin` de `r1v2/` de producción a una carpeta
+y `python3 scripts/spike_techo_gaia.py <carpeta> --salida $V/techo_654.txt`.
+Los bancos pasan las tres precondiciones (formato 2 con `astro`, filas de
+campo = cabecera, ninguna fila en dos bancos).
+
+**Admisión:** igual que la prerregistrada. Con el fondo medido, el listón es
+18,16 M/deg²; entran 47 Tuc, M15, ω Cen y NGC 6752, y M22 (12,22) y
+NGC 6397 (8,29) quedan fuera.
+
+**Universalidad: NO PASA.**
+
+| cúmulo | meseta ≤0,25 (M/deg²) | /N_techo | ±25 % | cociente obs | ½·predicho | crit. 2 |
+|---|---|---|---|---|---|---|
+| 47 Tuc | 0,998 | 0,47 | no | 0,65 | 6,02 | sí |
+| M15 | 3,960 | 1,87 | no | 1,54 | 4,28 | sí |
+| ω Cen | 0,986 | 0,47 | no | 0,93 | 1,55 | sí |
+| NGC 6752 | 3,237 | 1,53 | no | 1,57 | 3,95 | sí |
+
+N_techo (la mediana) = 2,12 M/deg². El criterio 1 da **0 de 4** en ±25 %:
+las mesetas se reparten en dos grupos, ~1,0 y 3,2-4,0 M/deg², con un
+factor 4 entre ellos. El criterio 2 pasa en los cuatro: el centro está muy
+por debajo de lo que predice el modelo sin techo.
+
+**Signo: pasa**, 4 de 4. f_débil(≤0,25) vale 0,000-0,011 frente a 0,500 en
+0,5-1, muy por encima de 2σ + cota de campo (≤ 0,025). En el centro, el
+catálogo solo trae las fuentes brillantes.
+
+**Puerta: NO PASA.** Según la regla, `completitud` no cambia, no se sube
+nada y la historia se cierra. El signo y el criterio 2 confirman un tope
+con prioridad por brillo, pero también los da Poisson sin techo (ver
+«Lo que la puerta no separa»). Lo que la historia necesitaba es que ese
+tope fuera **una sola cifra** para todos los cúmulos, y no lo es.
+
+**Lectura** (declarada; no se prueba nada con ella):
+- En 47 Tuc y ω Cen, la densidad **baja** hacia el centro (1,54 → 1,00 y
+  1,06 → 0,99 M/deg², de 0,5-1 a ≤0,25). Con eso no hay meseta: es un
+  hueco. Son los dos más cercanos y con más estrellas brillantes por
+  unidad de área.
+- M13 (2,86), fuera de muestra, cae entre los dos grupos. NGC 6397 (2,49),
+  excluido, también.
+- Un N_techo universal en fuentes/deg² no describe Gaia. Si hay techo,
+  depende de algo propio de cada campo: el brillo de las fuentes que lo
+  llenan (las brillantes ocupan más ventana) o la cobertura del barrido.
+  Eso sería otra historia, con su propio prerregistro. No se ajusta aquí:
+  la muestra ya está vista.
+
+**Veredicto (#654).** No pasa la puerta: ni veredicto científico ni de
+producto. `completitud` sigue como en `main`, con la sigmoide,
+`gaiaCrowdingK` y `dmagCrowd`. El déficit central de M13 sigue sin explicar.
+Coste: el spike, sin tocar producción.
 
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 

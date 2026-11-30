@@ -132,7 +132,7 @@ def veredicto(med, pred):
     n_techo = float(np.median(list(mes.values())))
     L.append('')
     L.append('N_techo = mediana de las mesetas = %.3f M/deg²' % (n_techo / 1e6))
-    L.append('cúmulo     meseta  /N_techo  ±25%%   coc.obs  coc.pred  ½·pred  crit.2')
+    L.append('cúmulo     meseta  /N_techo  ±25%   coc.obs  coc.pred  ½·pred  crit.2')
     dentro, todos2 = 0, True
     for i in adm:
         an = med[i]['anillos']
