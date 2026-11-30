@@ -1790,10 +1790,13 @@ los cuatro.
   (`prediccion_654.txt`):
   - la sigmoide de `main` (m50 = min(20, m_crowd), k = 75): mesetas
     0,63-0,64 M/deg² en los cuatro, pasa 1 y 2;
-  - Poisson sin techo (5065ebd; (26,3; 0,75) y (9,55; 2,0)): mesetas
-    0,74-0,90 M/deg² (los cuatro en ±25 %), cociente 0,52-1,38 ≤ ½ del
-    predicho en todos, y f_débil(≤0,25) ≈ 0,000 frente a 0,04-0,20 en
-    0,5-1: también da el signo.
+  - Poisson sin techo (5065ebd) con (26,3; 0,75): mesetas 0,74-0,90
+    M/deg² (los cuatro en ±25 %), cociente ≤ ½ del predicho en todos, y
+    f_débil(≤0,25) ≈ 0,000 frente a 0,04-0,10 en 0,5-1 en 47 Tuc, ω Cen y
+    NGC 6752 (M15: 0,001, no pasa el margen): 3 de 4, también da el signo.
+    Pasa la puerta entera;
+  - con (9,55; 2,0): mesetas 0,65-1,06, mediana 0,79; M15 (1,06) cae fuera
+    de ±25 %: 3 de 4, la universalidad 1 lo **rechaza**.
   La puerta es **necesaria, no suficiente**: descarta «sin tope» y mide
   N_techo. El techo frente a un crowding de Poisson lo separa el veredicto
   en M13, donde Poisson sin techo ya está rechazado (D = 44,4).
@@ -1852,7 +1855,10 @@ negativo va a esta sección con sus cifras y no se sube nada.
   de ≤1 #624 (17-18 y 18-19) y de B con Poisson sin techo, en el k′
   reajustado y en los extremos de su rejilla, y la tolerancia de
   conservación, R2v y pregunta 5 (la de `main`, con su σ). Sin ese
-  commit no se corre el arnés.
+  commit no se corre el arnés. Un listón cuyo caso malo cae dentro de su
+  tolerancia se declara «sin potencia» y no cuenta, como B. Si así no
+  queda en el veredicto de producto **ningún** listón que rechace a
+  Poisson sin techo, el producto no pasa: no se sube.
 - **Caso malo global:** el modelo actual sin techo sigue rechazado
   (D = 44,4 en su mejor (k′, Δ)).
 - `node scripts/bateria.js --rapida` sin rojos nuevos.
@@ -1884,6 +1890,11 @@ siguiente, antes de abrir ningún banco externo:
 9. D y C miden con la amplitud fijada fuera, declarado;
 10. cifras sin fichero, ahora en `prediccion_654.txt`;
 11. el sesgo del campo en f_débil, restado como cota en el margen.
+
+Segunda pasada sobre 65d9aea: corregidas dos cifras del caso malo de
+Poisson (con (9,55; 2) la universalidad 1 lo rechaza; M15 no da el signo),
+fijado qué pasa si un caso malo cae dentro de su tolerancia, y un test de
+la cota de campo con fondo > 0.
 
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 

@@ -84,14 +84,14 @@ with tempfile.TemporaryDirectory() as t:
 print('Regla del prerregistro:')
 
 
-def caso(mesetas, coc_obs, pred0, coc_pred=8.0, f=(0.30, 0.50)):
+def caso(mesetas, coc_obs, pred0, coc_pred=8.0, f=(0.30, 0.50), fondo=0):
     """Externos con meseta, cociente observado y predicción sin techo en ≤0,25."""
     med = {S.M13: {'fondo': 0, 'anillos': [None, None, None]}}
     pred = {S.M13: {'anillos': [None, None, {'sin': 9e6}]}}
     for k, i in enumerate(S.EXTERNOS):
         m = mesetas[k]
         an = [{'dens': m, 'n': 5000}, None, {'dens': m / coc_obs[k], 'n': 20000}]  # fondo 0: cota de campo 0
-        med[i] = {'fondo': 0, 'anillos': an, 'g_med': 19, 'f0': f[0], 'f2': f[1], 'sigma': 0.01}
+        med[i] = {'fondo': fondo, 'anillos': an, 'g_med': 19, 'f0': f[0], 'f2': f[1], 'sigma': 0.01}
         pred[i] = {'anillos': [{'sin': pred0[k]}, None, {'sin': pred0[k] / coc_pred}]}
     return S.veredicto(med, pred)[1]
 
@@ -101,6 +101,9 @@ ok(caso([2.5e6] * 6, [1.2] * 6, altos), 'meseta universal y centro aplanado: pas
 ok(not caso(altos, [8.0] * 6, altos), 'caso malo: la densidad sigue a la predicción, no pasa')
 ok(not caso([2.5e6] * 6, [1.2] * 6, altos, f=(0.50, 0.50)), 'caso malo del signo: f_débil igual, no pasa')
 ok(not caso([2.5e6] * 6, [1.2] * 6, [96e6, 8e6, 103e6, 12e6, 15e6, 38e6]), '3 admitidos: sin potencia, no pasa')
+# f₂ − f₀ = 0,05 > 2σ = 0,02; con fondo = 0,1·dens(0,5-1) la cota es 0,05 y ya no pasa.
+ok(caso([2.5e6] * 6, [1.2] * 6, altos, f=(0.45, 0.50)), 'signo justo, sin campo: pasa')
+ok(not caso([2.5e6] * 6, [1.2] * 6, altos, f=(0.45, 0.50), fondo=0.1 * 2.5e6 / 1.2), 'mismo signo con campo: la cota lo para')
 
 print('\n%d fallo(s)' % fallos if fallos else '\ntodo ok')
 sys.exit(1 if fallos else 0)
