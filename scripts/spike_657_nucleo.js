@@ -28,7 +28,8 @@ var MB = C.config.mCutGeneracion;
 for (var b0 = 0; b0 + 1 < NB; b0++)
   if (mAp[b0] <= MB && mAp[b0 + 1] > MB) { MB = (mAp[b0] + mAp[b0 + 1]) / 2; break; }
 if (b0 + 1 >= NB) throw new Error('mCutGeneracion fuera de la LF: sin borde de bin');
-var TRAMOS = [[MB - 1, MB], [MB, MB + 1]];
+var TRAMOS = [[MB - 1, MB], [MB, MB + 1]];   // TRAMOS[0] = V 17-18: la única con puerta de completitud
+if (Math.abs(TRAMOS[0][0] - 17.07) > 0.05) throw new Error('TRAMOS[0] no es V 17-18: la puerta de salida657 se rompería');
 var ANILLOS = [[0, 0.25 * RH_AS, '0-0,25 r_h'], [0.25 * RH_AS, 0.5 * RH_AS, '0,25-0,5 r_h']];
 function enTramo(t) { return function (k) { return mAp[k] > t[0] && mAp[k] <= t[1]; }; }
 function f(x, d) { return x.toFixed(d === undefined ? 3 : d).replace('.', ','); }

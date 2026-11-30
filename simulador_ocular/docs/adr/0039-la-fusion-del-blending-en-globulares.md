@@ -2615,8 +2615,22 @@ se lee de este patrón sin voto, y la corrección con el ancla HST (salida 2 de
 «Alcance») se hace con su propio prerregistro en esta misma historia, antes
 de tocar nada.
 
+Riesgo residual, declarado: en V 18-19, una pérdida de HST podría tapar un
+`num` que se queda corto (R > 1) y dejarlo en «cuadra». Ninguna hipótesis
+predice R > 1.
+
 **Prohibido** (ticket): tocar `c(m, r)`, mover listones o puertas tras
 contar, abrir otra hija si no concluye.
+
+**Revisión del prerregistro** (subagente con contexto limpio, antes de
+contar). Primera pasada sobre `85cfb27`, con cinco huecos, cerrados en
+`4d84128`: (1) la puerta de completitud no cubría V 18-19, y ahora «sobra»
+solo vota en V 17-18; (2) no constaba de dónde salían 0,95 y 32; (3) la cifra
+2 628/2 629 de #614 son las filas marcadas; (4) faltaba citar
+`amplitud_636.txt`; (5) faltaban el caso malo en δ = ±0,1 y los motivos
+nuevos de la fila 3. La segunda pasada, sobre `4d84128`, no encontró huecos.
+Sus dos notas menores se aplicaron: el riesgo residual de arriba y un
+`assert` del orden de los tramos en el spike.
 
 ## Qué sustituye del ADR 0012
 
