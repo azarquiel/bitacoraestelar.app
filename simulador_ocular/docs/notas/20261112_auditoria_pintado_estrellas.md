@@ -248,7 +248,7 @@ Una estrella **aislada**, blanca (sin BP−RP) y sin araña, con el equipo de re
   No hace falta corregirlo para el dibujo de hoy. Sí habrá que corregirlo si algo lee la capa
   como flujo (#548).
 - **Pasadas HDR (`CFG.hdrRescate`).** Rescatan el pico, pero dan un 12–17 % de flujo de más con
-  g ≤ 2. Con g 4, que sin ellas no pierde nada, van de un 9,8 % de más a un 4,5 % de menos. Están apagadas en
+  g ≤ 2. Con g 4, que sin ellas no pierde nada, van de un 9,8 % de más a un 3,2 % de menos. Están apagadas en
   producción. No conviene encenderlas tal cual, como proponen `nucleo-quemado-globulares-rango-dinamico.md`
   y `tonalidad-azul-estrellas.md`.
 - **Posición en el campo.** Sin efecto: ΔΣF = 0,00 % a r = 0,5 y 0,9, en lineal y en pantalla.
