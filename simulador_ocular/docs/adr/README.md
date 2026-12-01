@@ -27,9 +27,10 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 |---|---|---|
 | [0009 · El fondo de cielo se pinta como luminancia codificada en sRGB](0009-fondo-cielo-luminancia.md) | decisión | |
 | [0010 · El suelo de detección del ojo (27 mag/arcsec²)](0010-suelo-27-deteccion-ojo.md) | decisión | enmendada por 0030-el-27 |
-| [0030 · El 27 de ADR-0010 eran dos cantidades físicas y una guarda](0030-el-27-de-adr-0010-eran-dos-cantidades.md) | decisión | |
+| [0030 · El 27 de ADR-0010 eran dos cantidades físicas y una guarda](0030-el-27-de-adr-0010-eran-dos-cantidades.md) | decisión | enmendada por 0043 |
 | [0018 · El brillo de una estrella es umbral, no contraste](0018-el-brillo-de-una-estrella-es-umbral-no-contraste.md) | decisión | |
 | [0019 · La pendiente del alpha de estrella va separada del rango de la cadena](0019-la-pendiente-del-alpha-de-estrella-va-separada-del-rango-de-la-cadena.md) | decisión | |
+| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551 y #666; enmienda 0030 |
 
 ## Modelo de cúmulos y globulares
 
@@ -90,6 +91,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0043).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0044).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
