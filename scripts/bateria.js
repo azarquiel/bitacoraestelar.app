@@ -57,7 +57,9 @@ var LENTOS = [
    - Cuando un esperado se pone verde, el resumen lo dice y pide quitarlo. No
      rompe la batería por eso —ponerse verde es la buena noticia— pero se ve. */
 var ESPERADOS = {
-  'test_halo_v7_e5.js': '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17'
+  'test_halo_v7_e5.js': '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17',
+  'test_psf_produccion.js': '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547',
+  'test_resolucion_ps1.js': '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547'
 };
 
 var args = process.argv.slice(2);
