@@ -22,6 +22,7 @@
    node scripts/harness_auditoria_estrellas.js dil   → barrido de factorDilucion (70 mm, g 10)
    node scripts/harness_auditoria_estrellas.js recorte  → ΣF perdido en 255 (#546)
    node scripts/harness_auditoria_estrellas.js posicion → g 10 a r = 0; 0,5; 0,9 del campo (#546)
+   node scripts/harness_auditoria_estrellas.js pupila   → mlim con d > P_eye frente a d = P_eye (#549)
      --r     desplazamiento de la estrella hacia el norte, en fracción del radio del campo
      --bprp  color Gaia de la estrella (sin él, la V se queda en G: magVGaia, #579)
      --arana con espigas (opticaTieneArana); por defecto sin, como la nota */
@@ -229,13 +230,38 @@ function posicion() {
   });
 }
 
+/* #549, criterio 1 en el marco del margen (ADR 0043, P1): con d > P_eye el
+   recorte de la pupila baja mlim en 5·log10(d/P_eye) respecto a d = P_eye. Se
+   mide mlim (lo que fija el margen mlim − g) y, aparte, ΣF lineal y Σ de
+   pantalla, que no se exigen (ADR 0006: columnas de marcos distintos, sin mezclar). */
+function pupila() {
+  var gs = lista(argumento('g'), [6, 10, 11.5]), ds = [6.67, REF.P, 8, 9.17, 10.8], N = REF.f / REF.D;
+  console.log('Equipo de referencia (P_eye ' + REF.P + ' mm, T ' + REF.T + ', sqm ' + REF.sqm + '); estrella aislada, centro, blanca, sin araña.');
+  console.log('Δmlim y los cocientes, frente a d = P_eye. Esperado: −5·log10(d/P_eye) con d > P_eye, 0 con d ≤ P_eye.\n');
+  console.log(fila(['g', 'd', 'f_e', 'M', 'SB0T', 'mlim', 'Δmlim', 'esperado', 'error (mag)', 'alfa',
+    'ΣF/Fref (lineal)', '×ΣF', '(P_eye/d)²', 'Σ pant.', '×Σ pant.']));
+  console.log(fila(Array(15).fill('---')));
+  gs.forEach(function (g) {
+    var ms = ds.map(function (d) { var m = medir({ fe: d * N, g: g }); m.dd = d; return m; });
+    var r = ms[1];
+    ms.forEach(function (m) {
+      var esp = m.dd > REF.P ? -5 * Math.log10(m.dd / REF.P) : 0, dm = m.mlim - r.mlim;
+      var sb = R.fondoMagLimite ? R.fondoMagLimite({ apertura: REF.D, aumentos: m.M, transmision: REF.T, sqm: REF.sqm, pupilaOjo: REF.P }) : NaN;
+      console.log(fila([g, m.dd, t(m.dd * N, 1), t(m.M, 1), t(sb, 3), t(m.mlim, 3), t(dm, 3), t(esp, 3), t(dm - esp, 3), t(m.plan.alfa, 3),
+        t(m.lineal.sumaF, 0), '×' + t(m.lineal.sumaF / r.lineal.sumaF, 3), t(Math.min(1, Math.pow(REF.P / m.dd, 2)), 3),
+        t(m.pantalla.suma, 0), '×' + t(m.pantalla.suma / r.pantalla.suma, 3)]));
+    });
+  });
+}
+
 if (require.main === module) {
   var modo = process.argv[2];
   if (modo === 'tabla') tabla();
   else if (modo === 'dil') dil();
   else if (modo === 'recorte') recorte();
   else if (modo === 'posicion') posicion();
-  else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion [opciones]'); process.exit(2); }
+  else if (modo === 'pupila') pupila();
+  else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
 module.exports = { medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
