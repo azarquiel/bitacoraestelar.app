@@ -77,11 +77,11 @@ function medir(op) {
   // Marco LINEAL: la capa de estrellas que recibe pintarFot.
   // recorte: false (referencia, #546) quita el tope de 255 del lienzo; hdr fija
   // CFG.hdrRescate solo durante la medida. Los dos se restauran aunque lance.
-  var hdrAntes = R.config.hdrRescate, capa;
+  var hdrAntes = R.config.hdrRescate, recorteAntes = L.opciones.recorte, capa;
   L.opciones.recorte = op.recorte !== false;
   if (op.hdr != null) R.config.hdrRescate = !!op.hdr;
   try { capa = R.capaEstrellas([fila], opEst, SIZE); }
-  finally { L.opciones.recorte = true; R.config.hdrRescate = hdrAntes; }
+  finally { L.opciones.recorte = recorteAntes; R.config.hdrRescate = hdrAntes; }
   var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
@@ -177,14 +177,16 @@ function recorte() {
   var gs = lista(argumento('g'), [0, 2, 4, 6]), fes = lista(argumento('fe'), OCULARES);
   console.log('Estrella aislada en el centro, blanca (BP−RP nulo), sin araña; equipo de referencia.\n');
   console.log('Marco LINEAL (capa de estrellas)\n');
-  console.log(fila(['g', 'f_e', 'M', 'pico v ref', 'pico v', 'pico v HDR', 'ΣF_ref/Fref', 'pérdida', 'pérdida HDR']));
-  console.log(fila(Array(9).fill('---')));
+  console.log(fila(['g', 'f_e', 'M', 'pico v ref', 'pico v', 'pico v HDR', 'ΣF_ref/Fref', 'pérdida', 'pérdida HDR', 'pérdida HDR sin tope']));
+  console.log(fila(Array(10).fill('---')));
   var pan = [];
   gs.forEach(function (g) { fes.forEach(function (fe) {
     var ref = medir({ fe: fe, g: g, recorte: false }), con = medir({ fe: fe, g: g }), hdr = medir({ fe: fe, g: g, hdr: true });
+    // HDR sobre el lienzo sin tope: si pierde lo mismo que con tope, el error es de la pasada 1/16, no del recorte.
+    var hdrLibre = medir({ fe: fe, g: g, hdr: true, recorte: false, pantalla: false });
     function perd(m) { return t(100 * (1 - m.lineal.sumaF / ref.lineal.sumaF), 1) + ' %'; }
     console.log(fila([g, fe, t(con.M, 1), t(ref.lineal.picoV, 0), t(con.lineal.picoV, 0), t(hdr.lineal.picoV, 0),
-      t(ref.lineal.sumaF, 0), perd(con), perd(hdr)]));
+      t(ref.lineal.sumaF, 0), perd(con), perd(hdr), perd(hdrLibre)]));
     pan.push([g, fe, ref.pantalla, con.pantalla, hdr.pantalla]);
   }); });
   console.log('\nMarco PANTALLA (DN tras pintarFot, con adaptacionLocal)\n');
@@ -198,12 +200,12 @@ function recorte() {
 /* #546, criterio 2. La misma g a tres radios del campo, hacia el norte. */
 function posicion() {
   var g = +(argumento('g') || 10), fes = lista(argumento('fe'), OCULARES), rs = [0, 0.5, 0.9];
+  function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
   console.log('g = ' + g + ', blanca, sin araña; equipo de referencia. Diferencias respecto a r = 0.\n');
   console.log(fila(['f_e', 'M', 'ΣF/Fref r=0', 'ΔΣF r=0,5', 'ΔΣF r=0,9', 'Σ pant. r=0', 'ΔΣ pant. r=0,5', 'ΔΣ pant. r=0,9', 'píxeles r=0 / 0,5 / 0,9']));
   console.log(fila(Array(9).fill('---')));
   fes.forEach(function (fe) {
     var m = rs.map(function (r) { return medir({ fe: fe, g: g, r: r }); });
-    function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
     console.log(fila([fe, t(m[0].M, 1), t(m[0].lineal.sumaF, 1), d(m[1].lineal.sumaF, m[0].lineal.sumaF), d(m[2].lineal.sumaF, m[0].lineal.sumaF),
       t(m[0].pantalla.suma, 0), d(m[1].pantalla.suma, m[0].pantalla.suma), d(m[2].pantalla.suma, m[0].pantalla.suma),
       m.map(function (x) { return x.lineal.n; }).join(' / ')]));
@@ -217,7 +219,6 @@ function posicion() {
   console.log(fila(Array(1 + 3 * ds.length).fill('---')));
   fes.forEach(function (fe) {
     var base = medir({ fe: fe, g: g });
-    function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
     var cerca = ds.map(function (x) { return medir({ fe: fe, g: g, r: x / px }); });
     var lejos = ds.map(function (x) { return medir({ fe: fe, g: g, r: 0.9 + x / px, pantalla: false }); });
     console.log(fila([fe].concat(

@@ -243,12 +243,19 @@ Una estrella **aislada**, blanca (sin BP−RP) y sin araña, con el equipo de re
 
 **Veredicto.**
 
-- **Recorte de 8 bits.** La capa de estrellas recorta con g ≤ 2 y se come el 61–69 % de ΣF.
-  En pantalla no se nota: Σ y pico son los mismos a ±4 DN. Con g ≥ 4 no recorta.
+- **Recorte de 8 bits.** La capa de estrellas recorta con g ≤ 2 y el tope de 255 se come el
+  61–69 % de ΣF. En pantalla no se nota: el pico es el mismo y Σ cambia como mucho 8 DN
+  (0,05 %). Con g ≥ 4 no recorta.
+- **Antes del lienzo ya hay otro techo.** Es la ley del alpha, no el recorte: con g ≤ 2,
+  `alfa` = 1,000 y la aureola está en su tope (0,35 en g 0, 0,317 en g 2). Por eso ΣF sin tope
+  de g 0 es solo ×1,23 el de g 2 (1 686 696 frente a 1 375 352 a 12 mm), donde 2 mag piden
+  ×6,3. Las pérdidas de esta sección se miden contra el lienzo sin tope y no cuentan ese techo,
+  que es parte de B (#548).
   No hace falta corregirlo para el dibujo de hoy. Sí habrá que corregirlo si algo lee la capa
   como flujo (#548).
-- **Pasadas HDR (`CFG.hdrRescate`).** Rescatan el pico, pero dan un 12–17 % de flujo de más con
-  g ≤ 2. Con g 4, que sin ellas no pierde nada, van de un 9,8 % de más a un 3,2 % de menos. Están apagadas en
+- **Pasadas HDR (`CFG.hdrRescate`).** Rescatan el pico, pero dan un 12–17 % de flujo de más
+  que el lienzo sin tope con g ≤ 2 (contra la ley física siguen perdiendo, por el techo del
+  alpha). Con g 4, que sin ellas no pierde nada, van de un 9,8 % de más a un 3,2 % de menos. Están apagadas en
   producción. No conviene encenderlas tal cual, como proponen `nucleo-quemado-globulares-rango-dinamico.md`
   y `tonalidad-azul-estrellas.md`.
 - **Posición en el campo.** Sin efecto: ΔΣF = 0,00 % a r = 0,5 y 0,9, en lineal y en pantalla.
@@ -265,7 +272,7 @@ Una estrella **aislada**, blanca (sin BP−RP) y sin araña, con el equipo de re
   negativa, sobra flujo. Lo prueba `scripts/test_lienzo_software.js` (caso 9).
 - **HDR.** Es `CFG.hdrRescate = true` solo durante la medida, con el tope de 255.
 - **Chrome.** El lienzo software coincide con Chrome 158 en las estrellas recortadas (g 0, 2 y 4:
-  ΣF a ±0,8 %, el mismo pico) y con la estrella desplazada (ΣF a ±1,2 %). Volcado:
+  ΣF a ±0,8 %, el mismo pico) y con la estrella desplazada (ΣF a ±0,7 %). Volcado:
   `fase_chrome_546.txt`.
 
 Volcados en `simulador_ocular/docs/validacion/`: `recorte_estrellas_546.txt`
@@ -273,7 +280,7 @@ Volcados en `simulador_ocular/docs/validacion/`: `recorte_estrellas_546.txt`
 
 ### Criterio 1: recorte (g ∈ {0, 2, 4, 6})
 
-Lineal, tres oculares de los diez (el resto, en el volcado):
+Lineal, una selección de filas (las cuarenta, en el volcado):
 
 | g | f_e | pico v sin tope | pico v | pico v HDR | pérdida | pérdida HDR |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -293,9 +300,10 @@ Lineal, tres oculares de los diez (el resto, en el volcado):
   es igual con y sin tope (g 0 a 12 mm: 23 904 DN en los tres casos).
 - **Por qué el HDR da flujo de más.** La pasada baja (ganancia 1/16) redondea a entero, y luego
   se multiplica ×16: el error es de ±8 DN en el núcleo, de ×0,72 a ×1,39 en flujo, y la
-  convexidad de `flujoDeValor` lo sesga hacia arriba. Con la referencia sin tope y el HDR
-  encendido la pérdida es la misma (g 0: −13,8 %; g 2: −16,6 %; g 4: 3,2 %, a 12 mm). No viene
-  del recorte, sino de la cuantización.
+  convexidad de `flujoDeValor` lo sesga hacia arriba. Con el HDR encendido sobre el lienzo sin
+  tope (columna «pérdida HDR sin tope» del volcado) la pérdida es la misma en las cuarenta filas
+  (g 0: −13,8 %; g 2: −16,6 %; g 4: 3,2 %, a 12 mm). No viene del recorte, sino de la
+  cuantización.
 
 ### Criterio 2: posición (g = 10 a r = 0; 0,5; 0,9)
 
@@ -313,8 +321,9 @@ Lineal, tres oculares de los diez (el resto, en el volcado):
 
 - **Qué separa la tabla.** El efecto es el mismo en el centro y a r = 0,9: es de la fase, no del
   radio.
-- **Chrome.** Da lo mismo: f_e 55, de 85,0 a 76,3 (−10,2 %); f_e 12, de 590,6 a 541,8 (−8,3 %);
-  f_e 2,5, de 1144,9 a 1207,7 (+5,5 %).
+- **Chrome.** Mismo signo y tamaño parecido con δ = 0,5: f_e 55, de 85,0 a 76,3 (−10,2 %, el
+  software −10,24 %); f_e 12, de 590,6 a 541,8 (−8,3 %, el software −9,24 %); f_e 2,5, de 1144,9
+  a 1207,7 (+5,5 %, el software +5,46 %).
 - **Causa.** Sin aislar. El sprite de una g 10 ocupa 16–32 px; el degradado se muestrea en el
   centro del píxel y la capa codifica en logaritmo.
 
