@@ -433,4 +433,25 @@ Una celda con g ≥ 2 que cambie es un fallo de implementación.
 
 ## Revisión del prerregistro
 
-Pendiente: la anota el commit que cierre los huecos del revisor.
+La hizo un revisor con contexto limpio contra § Prerregistros y § Cifras de
+`CODING_STANDARDS.md`, en tres pasadas:
+
+- **`d86971a`.** Huecos:
+  - L551-1 sin g 6;
+  - L551-2 sin signo y sin el umbral en px;
+  - L551-3 con un caso malo de una nota y no de un volcado;
+  - L551-4 con una predicción sin origen y un margen real de ×1,2;
+  - L666-1 y L666-2 sin cota superior.
+
+  Se cerraron en `c3c067f`: se añadieron g 6, el umbral en px, la columna
+  «pico previsto» y L666-3, y el listón de L551-4 bajó a 15 DN.
+- **`c3c067f`.** Huecos:
+  - L551-3 dejaba pasar su caso malo con un paso de 1,1;
+  - el signo de L551-4 contradecía su columna.
+
+  Se cerraron en `900612b`: L551-3 lleva signo y L551-4 dice «no baja más de
+  3 DN».
+- **`900612b`.** Sin huecos.
+
+Aviso que no es un hueco: con 200 mm, g 10 y 1000×, hoy da 13 DN, a 2 DN del
+listón de L551-4. Las demás celdas del caso malo lo rechazan con más margen.
