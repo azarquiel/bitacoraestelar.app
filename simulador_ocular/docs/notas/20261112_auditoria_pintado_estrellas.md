@@ -100,8 +100,8 @@ Flujo lineal ΣF/Fref (antes de `pintarFot`), cociente entre 2,5 mm y 40 mm: ×5
 | F. Contraste pico/fondo | consistente con fondo y PSF | el fondo cae a 0,1 DN y el contraste en DN deja de tener sentido | — | INCIERTO | La estrella se mide contra `Fref`/`Fcielo` antes de la pupila, no contra el fondo pintado. |
 | PSF física | combinar FWHM con FWHM | Airy como *radio* 1,22λ/D más seeing como *HWHM*, en cuadratura | radio +17 % (200 mm), +70 % (70 mm) | INCIERTO | Mezcla de convenciones. Con el perfil del sprite (FWHM = 0,70·Rtot) queda un −18 % neto. |
 | I. Banda G → V | mlim es visual (V); habría que convertir G | el render no convierte G→V | — | INCIERTO | Falta medir G − V (Riello et al. 2021) en función de BP−RP. Si G − V ≈ −0,4 en las rojas, se pintan ~0,4 mag de más. |
-| E. Recorte de 8 bits | ninguno en estrellas no saturadas | pico 231 DN con g = 6 | — | INCIERTO | Falta medir g < 6 en `capaEstrellas` (pasadas de ganancia). |
-| K. Viñeteo de borde | separado de la fotometría | ΔΣF = 0,00 % a r = 0,5 y 0,9 (g 10, diez oculares) | 0 % | CORRECTO | Medido en #546. La fase subpíxel sí mueve ΣF (−10,2 % a +5,5 %): ver «Recorte y posición en el campo». |
+| E. Recorte de 8 bits | ninguno en estrellas no saturadas | g ≤ 2: el tope de 255 se come el 61–69 % de ΣF; g ≥ 4: 0 % | — | OK en pantalla | Medido en #546: en pantalla Σ cambia ≤ 0,05 %. Quien lea la capa como flujo sí lo pierde (#548). Ver «Recorte y posición en el campo». |
+| K. Viñeteo de borde | separado de la fotometría | ΔΣF = 0,00 % a r = 0,5 y 0,9 (g 10, diez oculares) | 0 % | OK | Medido en #546. La fase subpíxel sí mueve ΣF (−10,2 % a +5,5 %): ver «Recorte y posición en el campo». |
 | L. Estrella frente a extensa | leyes separadas | estrellas por mlim/alpha; extensas por SBe/Cmin | — | OK (estructura) | — |
 
 ## Bugs, por prioridad
