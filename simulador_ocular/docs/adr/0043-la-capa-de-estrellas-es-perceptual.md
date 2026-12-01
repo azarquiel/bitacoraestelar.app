@@ -758,3 +758,50 @@ rama está en `rejilla_551_rama.txt`.
     `ESPERADOS` (`scripts/bateria.js`), con #551. Medir ΣF₀ en el continuo, o
     con un M₀ cuyo sprite pase de unos 3 px, es decisión del dueño: cambia el
     listón y pide prerregistrarlo otra vez.
+
+## Enmienda de L551-1: dónde se mide ΣF₀ (#674, 2026-12-01)
+
+Decisión del dueño, tras el rojo de arriba. Cambia la referencia de L551-1,
+no la banda: sigue siendo [0,90; 1,10].
+
+**L551-1 (#674).** M₀ es el **primer aumento de la rejilla cuyo sprite tiene
+Rtot ≥ 3 px**, y ΣF₀ es el ΣF lineal medido en él. Se juzgan M₀ y los
+aumentos mayores. Las celdas con Rtot < 3 px se miden y se listan con su ΣF,
+pero no se juzgan. Si una combinación se queda sin celdas juzgadas, falla.
+
+- **Origen del umbral: post-hoc.** El 3 px no es ex-ante. Se eligió después
+  de ver la corrida de #551 y `continuo_551_rama.txt`, que es determinista y
+  ya estaba a la vista. Lo que lo sostiene es el barrido, no el momento.
+- **Por qué no el continuo.** Juzgar medido/continuo celda a celda compara un
+  muestreo en píxeles con `π·Rtot²·G(a)`, que no lo resuelve para sprites
+  pequeños. Además, la rama seguiría en rojo: 1,106 en 70 mm, g 10, 85×,
+  con Rtot 2,26 px (`continuo_551_rama.txt`).
+- **Por qué no ensanchar la banda.** Sería mover el listón después de correr.
+- **Alcance.** Quedan fuera las celdas con Rtot < 3 px: 16 de 29 con 70 mm,
+  g 10 (70×–291×), 2 de 29 con 70 mm, g 6, y 2 de 18 con 200 mm, g 10. Ahí
+  el arnés mide hasta +10,6 % por encima del continuo, que es sesgo de la
+  referencia y no de la ley. Es el mismo patrón que las celdas medidas y no
+  juzgadas de L551-2.
+- **Caso malo:** la ley de `main` (`rejilla_551_main.txt`), con la regla
+  nueva, sale roja en las cuatro combinaciones (`m0_674_main.txt`):
+  - 70 mm, g 6: 0,423 (M₀ 265×);
+  - 70 mm, g 10: 0,477 (M₀ 566×);
+  - 200 mm, g 6: 1,560 (M₀ 200×);
+  - 200 mm, g 10: 0,577 y 1,201 (M₀ 623×).
+- **Potencia en el rango del umbral.** De 2,5 a 4 px, la rama sale verde en
+  las cuatro combinaciones (`m0_674_rama.txt`, de 0,956 a 1,083) y `main`
+  sale roja en todas las que tienen celdas (`m0_674_main.txt`). Con 4 px,
+  `main` en 200 mm, g 10 no llega nunca a 4 px y se queda sin celdas, que
+  también es fallo.
+- **Signo predicho:** no aplica. No se prueba ninguna hipótesis nueva sobre
+  la ley, solo dónde se toma la referencia.
+- **Volcados:** `node scripts/spike_551_medidas.js m0 simulador_ocular/docs/validacion/rejilla_551_main.txt > simulador_ocular/docs/validacion/m0_674_main.txt`,
+  y lo mismo con `continuo_551_rama.txt` a `m0_674_rama.txt`.
+
+**Resultado.** `scripts/test_551_sigmaf.js` sale verde en las cuatro
+combinaciones y deja de estar en `ESPERADOS`:
+
+- 70 mm, g 6: de 0,983 a 1,078 (M₀ 85×);
+- 70 mm, g 10: de 0,996 a 1,070 (M₀ 320×);
+- 200 mm, g 6: de 0,986 a 1,061 (M₀ 200×);
+- 200 mm, g 10: de 0,993 a 1,065 (M₀ 242×).

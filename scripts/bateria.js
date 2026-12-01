@@ -60,8 +60,7 @@ var LENTOS = [
 var ESPERADOS = {
   'test_halo_v7_e5.js': '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17',
   'test_psf_produccion.js': '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547',
-  'test_resolucion_ps1.js': '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547',
-  'test_551_sigmaf.js': '#551 · L551-1 en 70 mm g 10 (0,864): muestreo del sprite de M₀, ADR 0043'
+  'test_resolucion_ps1.js': '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547'
 };
 
 var args = process.argv.slice(2);

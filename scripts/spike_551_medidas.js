@@ -273,7 +273,42 @@ function continuo() {
   }); });
 }
 
-module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
+/* L551-1 tras #674: ΣF₀ es el ΣF del primer aumento (de menor a mayor) cuyo
+   sprite tiene Rtot ≥ umbral; las celdas por debajo no se juzgan.
+   filas: [{M, Rtot, sumaF}] de una combinación, en orden de aumento.
+   Devuelve { M0, lo, hi } sobre las juzgadas, y q en cada fila (null si no se juzga). */
+function juzgarSigmaF(filas, umbral) {
+  var F0 = null, M0 = null, lo = Infinity, hi = -Infinity;
+  filas.forEach(function (f) {
+    if (F0 == null && f.Rtot >= umbral) { F0 = f.sumaF; M0 = f.M; }
+    f.q = F0 == null ? null : f.sumaF / F0;
+    if (f.q != null) { lo = Math.min(lo, f.q); hi = Math.max(hi, f.q); }
+  });
+  return { M0: M0, lo: lo, hi: hi };
+}
+
+/* Barrido de juzgarSigmaF sobre un volcado (rejilla_551_main.txt o
+   continuo_551_rama.txt): columnas por cabecera, Rtot y ΣF/Fref o ΣF medido. */
+function m0(fichero, umbrales) {
+  var fs = require('fs'), iR = -1, iF = -1, por = {}, orden = [];
+  fs.readFileSync(fichero, 'utf8').split('\n').forEach(function (l) {
+    var c = l.split('|').map(function (x) { return x.trim(); });
+    if (c[1] === 'D') { iR = c.indexOf('Rtot'); iF = c.indexOf('ΣF/Fref'); if (iF < 0) iF = c.indexOf('ΣF medido'); return; }
+    if (iR < 0 || !/^\d/.test(c[1])) return;
+    var k = c[1] + ' mm, g ' + c[2];
+    if (!por[k]) { por[k] = []; orden.push(k); }
+    por[k].push({ M: +c[3], Rtot: +c[iR], sumaF: +c[iF] });
+  });
+  console.log('L551-1 (#674): ΣF/ΣF₀ con M₀ = primer aumento con Rtot ≥ umbral. Banda [0,90; 1,10]. Fichero: ' + fichero + '\n');
+  cab(['umbral (px)', 'combinación', 'M₀', 'juzgadas', 'ΣF/ΣF₀ mín.', 'máx.', 'veredicto']);
+  umbrales.forEach(function (u) { orden.forEach(function (k) {
+    var j = juzgarSigmaF(por[k], u), n = por[k].filter(function (f) { return f.q != null; }).length;
+    console.log(fila([t(u, 1), k, j.M0 == null ? '—' : t(j.M0, 0), n + '/' + por[k].length, t(j.lo, 3), t(j.hi, 3),
+      n === 0 ? 'sin celdas' : (j.lo >= 0.90 && j.hi <= 1.10 ? 'verde' : 'ROJO')]));
+  }); });
+}
+
+module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia, juzgarSigmaF: juzgarSigmaF };
 if (require.main === module) {
   var modo = process.argv[2];
   if (modo === 'umbral') umbral();
@@ -283,5 +318,6 @@ if (require.main === module) {
   else if (modo === 'sintetico') sintetico();
   else if (modo === 'validar') validar();
   else if (modo === 'continuo') continuo();
-  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar|continuo'); process.exit(2); }
+  else if (modo === 'm0') m0(process.argv[3], [2.5, 3, 3.5, 4]);
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar|continuo|m0 volcado'); process.exit(2); }
 }
