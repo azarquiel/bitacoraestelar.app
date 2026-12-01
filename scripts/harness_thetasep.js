@@ -50,7 +50,7 @@ var C = global.window.BitacoraCumulos;
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
-var THETAS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];     // en radios de imagen estelar
+var THETAS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];     // en HWHM de imagen estelar (radios de Rayleigh mixtos hasta #547)
 // (la mitad de estos números eran el θ/FWHM del informe del paso 2: misma rejilla)
 var DMAGS = [0.5, 0.75, 1.0];                    // «comparable»: cuánto más débil mezcla
 var ANILLOS = [0.25, 0.5, 1, 2, 4, 8];

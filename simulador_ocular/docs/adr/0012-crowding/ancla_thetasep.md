@@ -5,8 +5,11 @@ Pregunta: antes de meter `aCrowd` en el render hay que fijar el VALOR de
 (`calibracion_thetasep_adr0012.md`). ¿Hay ya un criterio de separación visual en
 el simulador que sirva de ancla, en vez de inventar uno para cúmulos?
 
-> **Estado (2026-12-01): reexpresado por #547 (apartado 8), `thetaSepHwhm = 1,036`.** **(2026-08-19): APLICADO.** El apartado 7 está implementado. Hoy la
-> constante es `CFG.thetaSepRadios = 1,0` (radios de imagen estelar) y el render
+> **Estado (2026-12-01): REEXPRESADO por #547.** Hoy la constante es
+> `CFG.thetaSepHwhm = 1,036` (HWHM de imagen estelar); ver el apartado 8.
+>
+> **Estado (2026-08-19): APLICADO.** El apartado 7 está implementado. Entonces la
+> constante era `CFG.thetaSepRadios = 1,0` (radios de imagen estelar) y el render
 > expone `radioImagenAs`; el `fwhmAs` que aparece más abajo ya no existe. Las
 > equivalencias: `thetaSepFwhm 0,50` = `thetaSepRadios 1,0`, y `fwhmAs` =
 > 2 × `radioImagenAs`.
@@ -157,28 +160,42 @@ la imagen.
 
 ## 8. Reexpresión tras #547: `radioImagenEstelar` pasa a ser una HWHM
 
+Todas las cifras de este apartado están en
+`simulador_ocular/docs/validacion/ancla_thetasep_547.txt`, que regeneran
+`node scripts/spike_547_ancla.js`, `node scripts/test_estrella_fisica.js` y
+`node scripts/harness_halo_estrellas.js --D <D> --mag <M>`, en `main` (antes) y
+en la rama (ahora).
+
 `radioImagenEstelar` sumaba en cuadratura el radio de Rayleigh (1,22·λ/D) con
 la HWHM del seeing: dos clases distintas. Desde #547 suma la HWHM de Airy
 (1,029·λ/D / 2, Born & Wolf §8.5.2) con la HWHM del seeing, y su doble es la
-FWHM física (`test_estrella_fisica.js`, sección 12: ±0,05 % a 70, 200 y 457 mm).
+FWHM física: la sección 12 del test la compara con `√((1,03λ/D)² + seeing²)` a
+70, 200 y 457 mm con tope ±2 %, y da −0,04 %, −0,01 % y −0,00 %.
 
 El ancla de este documento —Rayleigh literal sobre la imagen vieja— se
 conserva en segundos de arco en el caso de referencia, M13 con 457 mm y
-seeing 2″: `thetaSepHwhm = 1,0449″ / 1,0081″ = 1,036` (antes
-`thetaSepRadios = 1,0`). Una sola constante no la reproduce en todas las
-aperturas, porque el término de Airy cambia de peso:
+seeing 2″: radio viejo 1,0449″ / HWHM 1,0081″ = 1,0364, de ahí
+`thetaSepHwhm = 1,036` (antes `thetaSepRadios = 1,0`). Una sola constante no la
+reproduce en todas las aperturas, porque el término de Airy cambia de peso:
 
 | apertura | θ_sep viejo | θ_sep nuevo | diferencia |
 |---|---|---|---|
 | 457 mm | 1,045″ | 1,044″ | −0,04 % |
-| 200 mm | 1,216″ | 1,079″ | −11 % |
-| 114 mm | 1,573″ | 1,164″ | −26 % |
-| 70 mm | 2,216″ | 1,349″ | −39 % |
+| 200 mm | 1,216″ | 1,079″ | −11,26 % |
+| 114 mm | 1,573″ | 1,164″ | −26,00 % |
+| 70 mm | 2,216″ | 1,349″ | −39,12 % |
 
-MEDIDO con `harness_halo_estrellas.js` (M13, sqm 21), estrellas dibujadas con
-halo, antes → después: 457 mm a 206× 1033 → 1033; 200 mm a 150× 276 → 276;
-114 mm a 100× 77 → 77; 70 mm a 100× 33 → 33. A esas aperturas el recuento lo
-fija `m_lim` del cielo, no la mezcla, así que la deriva de θ_sep en aperturas
-pequeñas no se ve. La misma función alimenta `omegaRes` y `pasoGrano` de
-`pintarCumulo`; también encogen en aperturas pequeñas, y el recuento tampoco
-se mueve.
+Reproducir el ancla vieja en todas las aperturas obligaría a rehacer la mezcla
+de clases dentro del módulo de cúmulos, que es justo lo que #547 quita.
+
+Recuento de M13 (columna «con halo», sqm 21), antes → ahora: 457 mm a 206×
+1033 → 1033; 200 mm a 150× 276 → 276; 114 mm a 100× 77 → 77; 70 mm a 100×
+33 → 33. La deriva de θ_sep en aperturas pequeñas no mueve el recuento en
+ninguna de las cuatro. La misma función alimenta `omegaRes` y `pasoGrano` de
+`pintarCumulo`, que también encogen, y el recuento incluye ese efecto.
+
+**Fuera de los cúmulos.** `ps1ThetaAdd` (`bitacora-ps1.js`) y
+`lib_psf_parche.thetaRes` ya leían `2·radioImagenEstelar` como FWHM del
+telescopio; ahora lo es. Esa FWHM baja de 4,431″ a 2,604″ con 70 mm, de 3,146″
+a 2,247″ con 114 mm, de 2,432″ a 2,083″ con 200 mm y de 2,090″ a 2,016″ con
+457 mm: los parches PS1 salen menos borrosos en aperturas pequeñas.

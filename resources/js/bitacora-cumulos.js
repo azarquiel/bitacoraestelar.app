@@ -49,10 +49,9 @@
     // en el primer anillo oscuro de la otra—, que era `thetaSepRadios: 1.0`
     // cuando `radioImagenEstelar` sumaba el radio de Rayleigh con la HWHM del
     // seeing. Reexpresado (#547) para valer los mismos ″ que entonces en M13 con
-    // 457 mm y seeing 2″: 1,0449″ / 1,0081″ = 1,036. Una sola constante no
-    // reproduce el ancla vieja en todas las aperturas (a 200 mm da −11 %, a
-    // 70 mm −39 %); medido con harness_halo_estrellas.js, el recuento de M13 no
-    // cambia en ninguna (1033, 276, 77 y 33 a 457, 200, 114 y 70 mm). Ver
+    // 457 mm y seeing 2″ (cociente 1,0364). En aperturas pequeñas queda por
+    // debajo del ancla vieja, sin mover el recuento de M13: cifras en
+    // simulador_ocular/docs/validacion/ancla_thetasep_547.txt y explicación en
     // simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md, apartado 8.
     thetaSepHwhm: 1.036,
     // Salto de magnitud a partir del cual una vecina deja de fundir a la débil.

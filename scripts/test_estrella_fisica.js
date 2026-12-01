@@ -76,14 +76,24 @@ var r222 = radioPantalla(x222), r333 = radioPantalla(x333), r667 = radioPantalla
 console.log('       radio de la estrella: ' + r222.toFixed(2) + ' → ' + r333.toFixed(2) + ' → ' + r667.toFixed(2) + ' px');
 ok(r333 > r222, 'a 333× la estrella es MAYOR que a 222×');
 ok(r667 > r333, 'y a 667× mayor que a 333×');
-/* No sale más porque el suelo de visibilidad diluye el término físico: a 222× la
-   imagen estelar real (HWHM 1,12″, sección 12) son 0,35 px y el suelo 1,78, así
-   que la cuadratura apenas la deja asomar. Subir el efecto pasa por bajar el
-   suelo, y eso es lo que hace desaparecer los globulares (US-4, #551). El umbral
-   era 20 % mientras el término físico usaba el radio de Rayleigh (1,57″ a
-   114 mm, un 40 % de más); con la HWHM de libro el engorde medido es ×1,14, y el
-   10 % solo exige que se note. */
-ok(r667 / r222 > 1.10, 'de 222× a 667× engorda al menos un 10 % (×' + (r667 / r222).toFixed(2) + ')');
+/* Cuánto engorda lo fija la cuadratura suelo ⊕ físico. El término físico se
+   calcula aquí desde el libro, sin pasar por radioImagenEstelar: HWHM =
+   √((1,029·λ/D / 2)² + (seeing/2)²) (Born & Wolf §8.5.2; sección 12). El suelo
+   no depende del aumento con este ocular (sin g ni sep). Hasta #547 el listón
+   era «más de un 20 %», sin fuente, y lo cumplía porque el término de Airy era
+   el radio de Rayleigh (1,57″ a 114 mm, un 40 % de más). */
+var LAMBDA_D_2 = 0.55e-6 * 206265 / 1e-3;
+var hwhmLibro = Math.hypot(1.029 * LAMBDA_D_2 / 114 / 2, C.seeingArcsec / 2);
+function engordeEsperado(a, b) {
+  function rtot(eq) {
+    var s = R.sueloEstrella({ arcmin: eq.arcmin, afov: eq.afov, apertura: eq.apertura, size: SIZE });
+    return Math.hypot(s, hwhmLibro * SIZE / (eq.arcmin * 60));
+  }
+  return rtot(b) / rtot(a);
+}
+var esperado = engordeEsperado(x222, x667);
+casi(r667 / r222, esperado, 0.01 * esperado,
+  'de 222× a 667× engorda ×' + (r667 / r222).toFixed(2) + ', lo que da la HWHM de libro con el suelo (×' + esperado.toFixed(2) + ')');
 
 /* ── 3. Cambiar de telescopio cambia el tamaño ────────────────────────────────
    Al MISMO aumento y mismo ocular, más apertura = disco de Airy más pequeño =
