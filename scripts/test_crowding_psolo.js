@@ -151,7 +151,7 @@ function balance(cum, eq) {
 }
 
 console.log('ADR 0012 · el crowding como P_solo por estrella');
-console.log('θ_sep = ' + C.config.thetaSepRadios + ' radios de imagen estelar, Δmag = ' +
+console.log('θ_sep = ' + C.config.thetaSepHwhm + ' HWHM de imagen estelar, Δmag = ' +
             C.config.dmagCrowd + '\n');
 
 /* ── A1: la ley es una atenuación válida ─────────────────────────────────── */

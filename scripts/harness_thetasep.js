@@ -4,7 +4,7 @@
 
    La ley que se calibra es `pob.aCrowd` de producción, no una copia (ADR 0008):
 
-     a(m, r) = exp(−n(>= m+Δmag, r) · π θ_sep²),   θ_sep = thetaSepRadios · radioImagenAs
+     a(m, r) = exp(−n(>= m+Δmag, r) · π θ_sep²),   θ_sep = thetaSepHwhm · radioImagenAs
 
    La predicción del modelo en un anillo es Σ a(m_i, r_i) sobre las estrellas
    reales de Gaia visibles en él: cuántas espera ver solas en su beam. Enfrente,
@@ -50,7 +50,7 @@ var C = global.window.BitacoraCumulos;
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
-var THETAS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];     // en radios de imagen estelar
+var THETAS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];     // en HWHM de imagen estelar (radios de Rayleigh mixtos hasta #547)
 // (la mitad de estos números eran el θ/FWHM del informe del paso 2: misma rejilla)
 var DMAGS = [0.5, 0.75, 1.0];                    // «comparable»: cuánto más débil mezcla
 var ANILLOS = [0.25, 0.5, 1, 2, 4, 8];
@@ -131,8 +131,8 @@ function densidadPorOmega(rAs, m) {           // n(>=m, r)·Ω_res, adimensional
 /* Predicción del modelo con la CFG puesta: se toca la config y se llama a la ley
    de producción, mismo camino que usaría el render. */
 function modelo(theta, dmag) {
-  var gT = C.config.thetaSepRadios, gD = C.config.dmagCrowd;
-  C.config.thetaSepRadios = theta; C.config.dmagCrowd = dmag;
+  var gT = C.config.thetaSepHwhm, gD = C.config.dmagCrowd;
+  C.config.thetaSepHwhm = theta; C.config.dmagCrowd = dmag;
   try {
     var n = ANILLOS.map(function () { return 0; });
     for (var i = 0; i < visibles.length; i++) {
@@ -140,7 +140,7 @@ function modelo(theta, dmag) {
       n[aI[i]] += pob.aCrowd(visibles[i][2], rI[i], rImg);
     }
     return n;
-  } finally { C.config.thetaSepRadios = gT; C.config.dmagCrowd = gD; }
+  } finally { C.config.thetaSepHwhm = gT; C.config.dmagCrowd = gD; }
 }
 
 var nGaia = ANILLOS.map(function () { return 0; });

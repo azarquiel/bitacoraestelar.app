@@ -48,8 +48,9 @@ function dilucion(td, D) { var te = thetaEff(td, D); return td * td / (te * te);
 
 console.log('\n— La resolución sale de piezas que ya existen, sin constante nueva —');
 casi(R.radioAiry(114), CFG.airyArcsec / 114, 1e-12, 'Airy = airyArcsec/D (″)');
-casi(thetaRes(457), 2 * Math.sqrt(Math.pow(CFG.airyArcsec / 457, 2) +
-  Math.pow(CFG.seeingArcsec / 2, 2)), 1e-12, 'θ_res = 2·√(Airy² + (seeing/2)²)');
+// HWHM de Airy (1,029·λ/D / 2) ⊕ HWHM del seeing, desde #547: θ_res es la FWHM.
+casi(thetaRes(457), Math.sqrt(Math.pow(CFG.airyArcsec / 457 * 1.029 / 1.22, 2) +
+  Math.pow(CFG.seeingArcsec, 2)), 1e-12, 'θ_res = √(FWHM_Airy² + seeing²)');
 ok(thetaRes(457) < thetaRes(114), 'más apertura aprieta el detalle (' +
   thetaRes(457).toFixed(2) + '″ < ' + thetaRes(114).toFixed(2) + '″)');
 ok(thetaRes(914) > CFG.seeingArcsec * 0.999,

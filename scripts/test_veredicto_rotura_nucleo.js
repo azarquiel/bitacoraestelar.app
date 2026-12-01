@@ -82,7 +82,9 @@ ok(V.ANCLA.id === 'NGC 6205' && V.ANCLA.D === 200 && V.ANCLA.sqm === 21 && V.ANC
 console.log('\nVeredicto (calibración + listones; tarda unos minutos):');
 
 var r = V.evaluar();
-ok(cerca(r.U, 1.922331e-1, 1e-4), 'U reproduce el valor calibrado (' + r.U.toExponential(6) + ')');
+// 1,922331e-1 hasta #547; la HWHM de libro encoge el beam de M13 a 200 mm
+// (1,216″ → 1,042″) y U sube a 1,929044e-1. Precondición, P1-P3 y veredicto, igual.
+ok(cerca(r.U, 1.929044e-1, 1e-4), 'U reproduce el valor calibrado (' + r.U.toExponential(6) + ')');
 ok(r.pasa === false, 'el veredicto sigue siendo NEGATIVO (veredicto.md)');
 
 var por = {};

@@ -76,11 +76,24 @@ var r222 = radioPantalla(x222), r333 = radioPantalla(x333), r667 = radioPantalla
 console.log('       radio de la estrella: ' + r222.toFixed(2) + ' → ' + r333.toFixed(2) + ' → ' + r667.toFixed(2) + ' px');
 ok(r333 > r222, 'a 333× la estrella es MAYOR que a 222×');
 ok(r667 > r333, 'y a 667× mayor que a 333×');
-/* El 20 % es el umbral de "se nota a ojo". No sale más porque el suelo de
-   visibilidad diluye el término físico: a 222× la imagen estelar real son 0,49 px
-   y el suelo 1,78, así que la cuadratura apenas la deja asomar. Subir el efecto
-   pasa por bajar el suelo, y eso es lo que hace desaparecer los globulares. */
-ok(r667 / r222 > 1.20, 'de 222× a 667× engorda al menos un 20 % (×' + (r667 / r222).toFixed(2) + ')');
+/* Cuánto engorda lo fija la cuadratura suelo ⊕ físico. El término físico se
+   calcula aquí desde el libro, sin pasar por radioImagenEstelar: HWHM =
+   √((1,029·λ/D / 2)² + (seeing/2)²) (Born & Wolf §8.5.2; sección 12). El suelo
+   no depende del aumento con este ocular (sin g ni sep). Hasta #547 el listón
+   era «más de un 20 %», sin fuente, y lo cumplía porque el término de Airy era
+   el radio de Rayleigh (1,57″ a 114 mm, un 40 % de más). */
+var LAMBDA_D_2 = 0.55e-6 * 206265 / 1e-3;
+var hwhmLibro = Math.hypot(1.029 * LAMBDA_D_2 / 114 / 2, C.seeingArcsec / 2);
+function engordeEsperado(a, b) {
+  function rtot(eq) {
+    var s = R.sueloEstrella({ arcmin: eq.arcmin, afov: eq.afov, apertura: eq.apertura, size: SIZE });
+    return Math.hypot(s, hwhmLibro * SIZE / (eq.arcmin * 60));
+  }
+  return rtot(b) / rtot(a);
+}
+var esperado = engordeEsperado(x222, x667);
+casi(r667 / r222, esperado, 0.01 * esperado,
+  'de 222× a 667× engorda ×' + (r667 / r222).toFixed(2) + ', lo que da la HWHM de libro con el suelo (×' + esperado.toFixed(2) + ')');
 
 /* ── 3. Cambiar de telescopio cambia el tamaño ────────────────────────────────
    Al MISMO aumento y mismo ocular, más apertura = disco de Airy más pequeño =
@@ -292,5 +305,25 @@ ok(brillante / debil <= TECHO_ENGORDE,
 ok(debil <= radioPantalla(campoTipico) * 1.08,
   'la mag 13 sigue en el suelo puro (' + debil.toFixed(2) + ' px vs ' +
   radioPantalla(campoTipico).toFixed(2) + ' px sin magnitud): el recorte es solo del extremo brillante');
+/* ── 12. radioImagenEstelar es una HWHM: los dos términos, de la misma clase (#547)
+   Referencia: FWHM = √((1,03·λ/D)² + seeing²). La FWHM del perfil de Airy es
+   1,029·λ/D (Born & Wolf, «Principles of Optics», 7.ª ed., §8.5.2); la del seeing
+   es la propia cifra de seeing. λ/D a 550 nm = 0,55e-6 · 206265 / 1e-3 = 113,45″·mm.
+   Antes se sumaba el RADIO de Rayleigh (1,22·λ/D) con la semianchura del seeing:
+   el doble del radio salía +70 % (70 mm) y +17 % (200 mm) sobre esta FWHM. */
+console.log('\n12. radioImagenEstelar = HWHM de Airy ⊕ seeing (#547):');
+var LAMBDA_D = 0.55e-6 * 206265 / 1e-3;
+var seeingTest = C.seeingArcsec;
+C.seeingArcsec = 2.0;
+[70, 200, 457].forEach(function (D) {
+  var ref = Math.sqrt(Math.pow(1.03 * LAMBDA_D / D, 2) + 4);
+  var fwhm = 2 * R.radioImagenEstelar(D);
+  ok(Math.abs(fwhm / ref - 1) <= 0.02,
+    D + ' mm, seeing 2″: 2·radioImagenEstelar = ' + fwhm.toFixed(3) + '″ frente a FWHM ' +
+    ref.toFixed(3) + '″ (' + (100 * (fwhm / ref - 1)).toFixed(2) + ' %, tope ±2 %)');
+});
+C.seeingArcsec = seeingTest;
+casi(R.radioAiry(114), 138.4 / 114, 1e-9, 'radioAiry sigue siendo el radio de Rayleigh (el de las dobles)');
+
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

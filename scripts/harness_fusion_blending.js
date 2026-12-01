@@ -86,7 +86,7 @@ var pob = res.poblacion, tabla = res.tabla;
 var CORTE_G = arg('corte-g', 18.5);
 var cOrig = pob.completitud;
 pob.completitud = function (m, rAs) { return cOrig(m, rAs, CORTE_G); };
-var TH = C.config.thetaSepRadios * res.radioImagenAs;      // θ_sep, arcsec
+var TH = C.config.thetaSepHwhm * res.radioImagenAs;      // θ_sep, arcsec
 /* Parte sintética de la partición (#577): las sintéticas de producción
    (realización 0, las mismas que dibuja pintarCumulo) entran en la suma como
    cualquier estrella, y V1/V2 solo llevan los bins m_k > mCutGeneracion

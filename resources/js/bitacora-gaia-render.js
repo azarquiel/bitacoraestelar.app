@@ -2308,6 +2308,8 @@
        · es un ángulo de CIELO fijo → el aumento lo agranda, así que las estrellas
          ENGORDAN con el aumento. Es la sensación del ocular, y es real.
 
+     `radioAiry` es ese radio de Rayleigh; `radioImagenEstelar`, abajo, la HWHM.
+
      El seeing entra en cuadratura porque son dos borrones independientes. Con
      apertura grande es el que manda: es lo que impide que un 400 mm dé estrellas
      cuatro veces más finas que un 100 mm. */
@@ -2316,11 +2318,18 @@
     if (!D) return null;
     return CFG.airyArcsec / D;
   }
+  /* Devuelve la HWHM (semianchura a media altura) de la imagen estelar, en ″: el
+     doble es su FWHM. Los dos términos de la cuadratura son HWHM: la del perfil
+     de Airy (su FWHM es 1,029·λ/D, Born & Wolf §8.5.2, frente a 1,22·λ/D del radio
+     de Rayleigh) y la del seeing. Hasta #547 se sumaba el radio de Rayleigh con la
+     HWHM del seeing, dos clases distintas: +70 % a 70 mm, +17 % a 200 mm. */
+  var AIRY_FWHM_SOBRE_RAYLEIGH = 1.029 / 1.22;
   function radioImagenEstelar(aperturaMm) {
     var rAiry = radioAiry(aperturaMm);
     if (rAiry == null) return null;
-    var rSeeing = (CFG.seeingArcsec > 0 ? CFG.seeingArcsec : 0) / 2;   // FWHM → radio
-    return Math.sqrt(rAiry * rAiry + rSeeing * rSeeing);
+    var hAiry = rAiry * AIRY_FWHM_SOBRE_RAYLEIGH / 2;                  // HWHM de Airy
+    var hSeeing = (CFG.seeingArcsec > 0 ? CFG.seeingArcsec : 0) / 2;   // HWHM del seeing
+    return Math.sqrt(hAiry * hAiry + hSeeing * hSeeing);
   }
 
   /* Radio con el que se DIBUJA una estrella, en píxeles del lienzo.
@@ -2952,13 +2961,10 @@
     if (!C || !o.cielo) return null;
     var pob = C.poblacionCacheada(cumulo, o.realization);
     if (!pob) return null;
-    /* La escala del beam es el RADIO de la imagen estelar, Airy ⊕ seeing, el
-       mismo `radioImagenEstelar` con el que se dibujan las estrellas. Hasta aquí
-       se llamaba `fwhmAs` y valía el doble, pero no era una FWHM: `radioAiry` es
-       el radio del primer anillo oscuro (Rayleigh), así que el doble era el
-       DIÁMETRO de ese anillo. Todos los usos de abajo lo dividían por 2 o lo
-       elevaban al cuadrado entre 4 para deshacerlo. Ver
-       simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md. */
+    /* La escala del beam es la HWHM de la imagen estelar, Airy ⊕ seeing, el
+       mismo `radioImagenEstelar` con el que se dibujan las estrellas; el doble
+       es su FWHM. Antes de #547 su término de Airy era el radio de Rayleigh, no
+       una HWHM. Ver simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md. */
     var radioImagenAs = radioImagenEstelar(o.apertura);
     if (!(radioImagenAs > 0)) return null;
 
