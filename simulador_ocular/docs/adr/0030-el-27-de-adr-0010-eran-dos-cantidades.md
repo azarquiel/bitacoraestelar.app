@@ -3,6 +3,7 @@
 - Estado: aceptada
 - Fecha: 2026-09-22
 - Enmienda a: [ADR-0010](0010-suelo-27-deteccion-ojo.md)
+- Enmendada por: [ADR-0043](0043-la-capa-de-estrellas-es-perceptual.md) (la guarda de pintado no se aplica a la capa de estrellas)
 - Relacionada: `simulador_ocular/docs/referencias/crumey-2014-umbral-de-contraste.md` §3.2b, P2
 - Épica: #337 (US #338). La decisión de valor es de #342.
 

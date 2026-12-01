@@ -18,6 +18,9 @@ Las dos cosas son decisiones documentadas (ADR 0018, ADR 0019 y la sección «Es
 dibujo» de `simulador_ocular/CONTEXT.md`), así que el fallo de B, D y G no es un error de código
 sino un desacuerdo entre el diseño y la referencia física.
 
+**Decidido en el ADR 0043 (#548):** la capa de estrellas es marco perceptual, así que B no es un
+fallo (ΣF lineal no se exige constante). D y E siguen en #551, y G en #549.
+
 ## Modelo de referencia
 
 - `M = f/f_e`, `d = D/M = f_e/N`.
