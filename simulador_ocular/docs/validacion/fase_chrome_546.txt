@@ -1,0 +1,57 @@
+# #546: fase subpíxel y recorte de g brillantes, lienzo software frente a Chrome headless
+# node scripts/comparar_lienzo_chrome.js --fe F --g G --dy DY (solo las filas de ΣF y pico del marco lineal)
+
+g 10 f_e 55 dy 0
+| lineal | ΣF/Fref | 85.0 | 85.6 | 0.7 % |
+| lineal | pico v | 62 | 62 | 0.0 % |
+g 10 f_e 12 dy 0
+| lineal | ΣF/Fref | 590.6 | 597.5 | 1.2 % |
+| lineal | pico v | 112 | 112 | 0.0 % |
+g 10 f_e 2.5 dy 0
+| lineal | ΣF/Fref | 1144.9 | 1145.0 | 0.0 % |
+| lineal | pico v | 123 | 123 | 0.0 % |
+g 10 f_e 55 dy 0.25
+| lineal | ΣF/Fref | 80.2 | 80.7 | 0.6 % |
+| lineal | pico v | 63 | 63 | 0.0 % |
+g 10 f_e 12 dy 0.25
+| lineal | ΣF/Fref | 570.8 | 572.7 | 0.3 % |
+| lineal | pico v | 114 | 114 | 0.0 % |
+g 10 f_e 2.5 dy 0.25
+| lineal | ΣF/Fref | 1172.4 | 1178.1 | 0.5 % |
+| lineal | pico v | 125 | 125 | 0.0 % |
+g 10 f_e 55 dy 0.5
+| lineal | ΣF/Fref | 76.3 | 76.8 | 0.7 % |
+| lineal | pico v | 63 | 63 | 0.0 % |
+g 10 f_e 12 dy 0.5
+| lineal | ΣF/Fref | 541.8 | 542.3 | 0.1 % |
+| lineal | pico v | 115 | 115 | 0.0 % |
+g 10 f_e 2.5 dy 0.5
+| lineal | ΣF/Fref | 1207.7 | 1207.5 | -0.0 % |
+| lineal | pico v | 125 | 125 | 0.0 % |
+g 0 f_e 55 dy 0
+| lineal | ΣF/Fref | 532755.8 | 533022.4 | 0.1 % |
+| lineal | pico v | 255 | 255 | 0.0 % |
+g 0 f_e 12 dy 0
+| lineal | ΣF/Fref | 532791.9 | 533030.3 | 0.0 % |
+| lineal | pico v | 255 | 255 | 0.0 % |
+g 0 f_e 2.5 dy 0
+| lineal | ΣF/Fref | 536139.7 | 536680.2 | 0.1 % |
+| lineal | pico v | 255 | 255 | 0.0 % |
+g 2 f_e 55 dy 0
+| lineal | ΣF/Fref | 530344.5 | 530665.6 | 0.1 % |
+| lineal | pico v | 255 | 255 | 0.0 % |
+g 2 f_e 12 dy 0
+| lineal | ΣF/Fref | 530493.0 | 530738.0 | 0.0 % |
+| lineal | pico v | 255 | 255 | 0.0 % |
+g 2 f_e 2.5 dy 0
+| lineal | ΣF/Fref | 534554.8 | 534936.6 | 0.1 % |
+| lineal | pico v | 255 | 255 | 0.0 % |
+g 4 f_e 55 dy 0
+| lineal | ΣF/Fref | 135476.4 | 134696.4 | -0.6 % |
+| lineal | pico v | 228 | 228 | 0.0 % |
+g 4 f_e 12 dy 0
+| lineal | ΣF/Fref | 370031.8 | 371645.5 | 0.4 % |
+| lineal | pico v | 254 | 254 | 0.0 % |
+g 4 f_e 2.5 dy 0
+| lineal | ΣF/Fref | 381682.9 | 378816.0 | -0.8 % |
+| lineal | pico v | 254 | 254 | 0.0 % |

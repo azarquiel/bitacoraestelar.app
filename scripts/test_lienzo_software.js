@@ -128,5 +128,28 @@ function negro(ctx) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.widt
   ok(ctx.canvas === el && ctx.getImageData(2, 2, 1, 1).data[0] === 9, 'instalar(): document.createElement da un lienzo software dimensionable');
 })();
 
+// 9. Sin recorte (#546): la referencia de lo que se pierde en 255. 'lighter' suma
+//    sin tope y getImageData lo devuelve; sigue redondeando, así que la diferencia
+//    con el lienzo normal es SOLO el recorte. Al volver a recorte: true, recorta.
+(function () {
+  L.opciones.recorte = false;
+  var v, d;
+  try {
+    var t = lienzo(4);
+    negro(t.ctx);
+    t.ctx.globalCompositeOperation = 'lighter';
+    t.ctx.fillStyle = 'rgba(255,255,255,0.6)'; t.ctx.fillRect(0, 0, 4, 4); t.ctx.fillRect(0, 0, 4, 4);
+    v = t.ctx.getImageData(0, 0, 1, 1).data[0];
+    t.ctx.fillStyle = 'rgba(255,255,255,0.001)'; t.ctx.fillRect(0, 0, 4, 4);
+    d = t.ctx.getImageData(0, 0, 1, 1).data[0];
+  } finally { L.opciones.recorte = true; }
+  ok(v === 306, "sin recorte, 'lighter' suma por encima de 255 (0,6 + 0,6 → " + v + ')');
+  ok(d === 306, 'sin recorte sigue redondeando a entero (306 + 0,255 → ' + d + ')');
+  var t2 = lienzo(4);
+  negro(t2.ctx); t2.ctx.globalCompositeOperation = 'lighter';
+  t2.ctx.fillStyle = 'rgba(255,255,255,0.6)'; t2.ctx.fillRect(0, 0, 4, 4); t2.ctx.fillRect(0, 0, 4, 4);
+  ok(t2.ctx.getImageData(0, 0, 1, 1).data[0] === 255, 'con recorte: true vuelve a recortar a 255');
+})();
+
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

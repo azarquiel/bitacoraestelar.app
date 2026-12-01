@@ -20,7 +20,16 @@
        cobertura fraccionaria en el borde del rectángulo;
      · shortcut: blur es una gaussiana exacta separable (Skia usa tres cajas
        para σ ≥ 2); si un golden de pantalla discrepa en los bordes del
-       desenfoque, imitar las tres cajas aquí (#663). */
+       desenfoque, imitar las tres cajas aquí (#663).
+
+   opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
+   creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin
+   techo y getImageData lo devuelve tal cual. Sigue redondeando a entero, así
+   que la diferencia con el lienzo normal es solo el recorte. Es la referencia
+   del arnés para medir lo que se pierde en 255; ningún navegador lo hace. */
+
+var opciones = { recorte: true };
+function bufer(n) { return opciones.recorte ? new Uint8ClampedArray(n) : new Float64Array(n); }
 
 function analizarColor(s) {
   s = String(s).trim();
@@ -117,7 +126,7 @@ function Contexto2D(el) {
 var P2 = Contexto2D.prototype;
 P2._px = function () {
   var el = this.canvas, n = el.width * el.height * 4;
-  if (!el._px || el._px.length !== n) el._px = new Uint8ClampedArray(n);   // redimensionar borra, como en el navegador
+  if (!el._px || el._px.length !== n) el._px = bufer(n);   // redimensionar borra, como en el navegador
   return el._px;
 };
 // Compone en el píxel (x, y) un color premultiplicado c = [r·a, g·a, b·a, a] (r, g, b en 0..255).
@@ -128,7 +137,8 @@ P2._componer = function (px, x, y, c) {
   else if (op === 'source-over') { o = [c[0] + d[0] * (1 - sa), c[1] + d[1] * (1 - sa), c[2] + d[2] * (1 - sa)]; oa = sa + da * (1 - sa); }
   else if (op === 'source-in') { o = [c[0] * da, c[1] * da, c[2] * da]; oa = sa * da; }
   else throw new Error('lienzo_software: globalCompositeOperation no soportada: ' + op);
-  for (var ch = 0; ch < 3; ch++) px[k + ch] = oa > 0 ? Math.round(Math.min(255, o[ch] / oa)) : 0;
+  var tope = px instanceof Uint8ClampedArray ? 255 : Infinity;
+  for (var ch = 0; ch < 3; ch++) px[k + ch] = oa > 0 ? Math.round(Math.min(tope, o[ch] / oa)) : 0;
   px[k + 3] = Math.round(255 * oa);
 };
 P2._colorRelleno = function () {
@@ -189,7 +199,7 @@ P2.fillRect = function (rx, ry, rw, rh) {
   }
 };
 P2.createRadialGradient = function (x0, y0, r0, x1, y1, r1) { return new DegradadoRadial(x0, y0, r0, x1, y1, r1); };
-P2.createImageData = function (w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; };
+P2.createImageData = function (w, h) { return { width: w, height: h, data: bufer(w * h * 4) }; };
 P2.getImageData = function (x, y, w, h) {
   var px = this._px(), W = this.canvas.width, out = this.createImageData(w, h);
   for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
@@ -261,4 +271,4 @@ function instalar() {
   } };
 }
 
-module.exports = { crearLienzo: crearLienzo, instalar: instalar };
+module.exports = { crearLienzo: crearLienzo, instalar: instalar, opciones: opciones };

@@ -20,6 +20,8 @@
    node scripts/harness_auditoria_estrellas.js tabla [--g 6,8,10,11.5,12.5] [--fe 55,40,...]
                                                      [--r 0.5] [--bprp 0.8] [--arana]
    node scripts/harness_auditoria_estrellas.js dil   → barrido de factorDilucion (70 mm, g 10)
+   node scripts/harness_auditoria_estrellas.js recorte  → ΣF perdido en 255, con y sin HDR (#546)
+   node scripts/harness_auditoria_estrellas.js posicion → g 10 a r = 0; 0,5; 0,9 del campo (#546)
      --r     desplazamiento de la estrella hacia el norte, en fracción del radio del campo
      --bprp  color Gaia de la estrella (sin él, la V se queda en G: magVGaia, #579)
      --arana con espigas (opticaTieneArana); por defecto sin, como la nota */
@@ -73,7 +75,13 @@ function medir(op) {
   var cf = R.ctxFotometrico(cielo), rango = cf.rango, Fref = cf.Fref;
 
   // Marco LINEAL: la capa de estrellas que recibe pintarFot.
-  var capa = R.capaEstrellas([fila], opEst, SIZE);
+  // recorte: false (referencia, #546) quita el tope de 255 del lienzo; hdr fija
+  // CFG.hdrRescate solo durante la medida. Los dos se restauran aunque lance.
+  var hdrAntes = R.config.hdrRescate, capa;
+  L.opciones.recorte = op.recorte !== false;
+  if (op.hdr != null) R.config.hdrRescate = !!op.hdr;
+  try { capa = R.capaEstrellas([fila], opEst, SIZE); }
+  finally { L.opciones.recorte = true; R.config.hdrRescate = hdrAntes; }
   var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
@@ -160,11 +168,72 @@ function dil() {
   }
 }
 
+/* #546, criterio 1. La referencia es el mismo render sin el tope de 255
+   (lib_lienzo_software opciones.recorte = false): lo que falte respecto a ella
+   es lo que se come el recorte. «HDR» es CFG.hdrRescate encendido, con tope.
+   Pérdida = 1 − ΣF / ΣF_ref; negativa, sobra flujo. Pantalla: Σ(DN − fondo) tras
+   pintarFot, para ver si la pérdida llega a lo que se dibuja. */
+function recorte() {
+  var gs = lista(argumento('g'), [0, 2, 4, 6]), fes = lista(argumento('fe'), OCULARES);
+  console.log('Estrella aislada en el centro, blanca (BP−RP nulo), sin araña; equipo de referencia.\n');
+  console.log('Marco LINEAL (capa de estrellas)\n');
+  console.log(fila(['g', 'f_e', 'M', 'pico v ref', 'pico v', 'pico v HDR', 'ΣF_ref/Fref', 'pérdida', 'pérdida HDR']));
+  console.log(fila(Array(9).fill('---')));
+  var pan = [];
+  gs.forEach(function (g) { fes.forEach(function (fe) {
+    var ref = medir({ fe: fe, g: g, recorte: false }), con = medir({ fe: fe, g: g }), hdr = medir({ fe: fe, g: g, hdr: true });
+    function perd(m) { return t(100 * (1 - m.lineal.sumaF / ref.lineal.sumaF), 1) + ' %'; }
+    console.log(fila([g, fe, t(con.M, 1), t(ref.lineal.picoV, 0), t(con.lineal.picoV, 0), t(hdr.lineal.picoV, 0),
+      t(ref.lineal.sumaF, 0), perd(con), perd(hdr)]));
+    pan.push([g, fe, ref.pantalla, con.pantalla, hdr.pantalla]);
+  }); });
+  console.log('\nMarco PANTALLA (DN tras pintarFot, con adaptacionLocal)\n');
+  console.log(fila(['g', 'f_e', 'pico ref', 'pico', 'pico HDR', 'Σ ref', 'Σ', 'Σ HDR']));
+  console.log(fila(Array(8).fill('---')));
+  pan.forEach(function (p) {
+    console.log(fila([p[0], p[1], t(p[2].pico, 0), t(p[3].pico, 0), t(p[4].pico, 0), t(p[2].suma, 0), t(p[3].suma, 0), t(p[4].suma, 0)]));
+  });
+}
+
+/* #546, criterio 2. La misma g a tres radios del campo, hacia el norte. */
+function posicion() {
+  var g = +(argumento('g') || 10), fes = lista(argumento('fe'), OCULARES), rs = [0, 0.5, 0.9];
+  console.log('g = ' + g + ', blanca, sin araña; equipo de referencia. Diferencias respecto a r = 0.\n');
+  console.log(fila(['f_e', 'M', 'ΣF/Fref r=0', 'ΔΣF r=0,5', 'ΔΣF r=0,9', 'Σ pant. r=0', 'ΔΣ pant. r=0,5', 'ΔΣ pant. r=0,9', 'píxeles r=0 / 0,5 / 0,9']));
+  console.log(fila(Array(9).fill('---')));
+  fes.forEach(function (fe) {
+    var m = rs.map(function (r) { return medir({ fe: fe, g: g, r: r }); });
+    function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
+    console.log(fila([fe, t(m[0].M, 1), t(m[0].lineal.sumaF, 1), d(m[1].lineal.sumaF, m[0].lineal.sumaF), d(m[2].lineal.sumaF, m[0].lineal.sumaF),
+      t(m[0].pantalla.suma, 0), d(m[1].pantalla.suma, m[0].pantalla.suma), d(m[2].pantalla.suma, m[0].pantalla.suma),
+      m.map(function (x) { return x.lineal.n; }).join(' / ')]));
+  });
+  // r = 0; 0,5 y 0,9 caen en la misma fase de píxel (y = 360, 180, 36): aquí se
+  // separa la fase (δ px hacia el norte) del radio (la misma δ a r = 0,9).
+  var px = REF.size / 2, ds = [0.25, 0.5, 0.75];
+  console.log('\nFase subpíxel: la estrella δ px al norte de r = 0 y de r = 0,9. ΔΣF lineal y ΔΣ de pantalla respecto a r = 0, δ = 0\n');
+  console.log(fila(['f_e'].concat(ds.map(function (d) { return 'ΔΣF δ ' + d + ' r=0'; }), ds.map(function (d) { return 'ΔΣF δ ' + d + ' r=0,9'; }),
+    ds.map(function (d) { return 'ΔΣ pant. δ ' + d + ' r=0'; }))));
+  console.log(fila(Array(1 + 3 * ds.length).fill('---')));
+  fes.forEach(function (fe) {
+    var base = medir({ fe: fe, g: g });
+    function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
+    var cerca = ds.map(function (x) { return medir({ fe: fe, g: g, r: x / px }); });
+    var lejos = ds.map(function (x) { return medir({ fe: fe, g: g, r: 0.9 + x / px, pantalla: false }); });
+    console.log(fila([fe].concat(
+      cerca.map(function (m) { return d(m.lineal.sumaF, base.lineal.sumaF); }),
+      lejos.map(function (m) { return d(m.lineal.sumaF, base.lineal.sumaF); }),
+      cerca.map(function (m) { return d(m.pantalla.suma, base.pantalla.suma); }))));
+  });
+}
+
 if (require.main === module) {
   var modo = process.argv[2];
   if (modo === 'tabla') tabla();
   else if (modo === 'dil') dil();
-  else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil [opciones]'); process.exit(2); }
+  else if (modo === 'recorte') recorte();
+  else if (modo === 'posicion') posicion();
+  else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion [opciones]'); process.exit(2); }
 }
 
 module.exports = { medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

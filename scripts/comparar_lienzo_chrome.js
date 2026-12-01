@@ -9,7 +9,8 @@
      · marco PANTALLA: DN tras pintarFot (con adaptacionLocal), menos el fondo.
    No es un test de la batería: necesita Chrome instalado.
 
-   node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--chrome /ruta/al/binario] */
+   node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--dy 0.5] [--chrome /ruta/al/binario]
+     --dy  desplaza la estrella dy px al norte: fase subpíxel (#546) */
 var path = require('path'), execFileSync = require('child_process').execFileSync;
 var L = require('./lib_lienzo_software.js');
 L.instalar();
@@ -21,11 +22,11 @@ function argumento(nombre, defecto) {
   var i = process.argv.indexOf('--' + nombre);
   return i > 0 ? process.argv[i + 1] : defecto;
 }
-var fe = +argumento('fe', 40), g = +argumento('g', 10);
+var fe = +argumento('fe', 40), g = +argumento('g', 10), dy = +argumento('dy', 0);
 var CHROME = argumento('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
 // 1. Chrome.
-var url = 'file://' + path.join(__dirname, 'comparar_lienzo_chrome.html') + '?fe=' + fe + '&g=' + g;
+var url = 'file://' + path.join(__dirname, 'comparar_lienzo_chrome.html') + '?fe=' + fe + '&g=' + g + '&dy=' + dy;
 var dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--allow-file-access-from-files',
   '--virtual-time-budget=10000', '--dump-dom', url], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
 var m = /<pre id="out">(\{[\s\S]*?\})<\/pre>/.exec(dom);
@@ -38,7 +39,7 @@ var cielo = { pupilaSalida: d, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos
 var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 });
 var opEst = { ra: 100, dec: 20, arcmin: arcmin, mlim: mlim, afov: 68, apertura: D,
               conGlow: true, carbono: false, carbonoMag: null, arana: false };
-var fila = [100, 20, g, null];
+var fila = [100, 20 + dy * arcmin / 60 / SIZE, g, null];
 var capa = R.capaEstrellas([fila], opEst, SIZE);
 var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
 R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0);
@@ -68,7 +69,7 @@ for (var k = 0; k < C.n * C.n; k++) {
 function pct(a, b) { return (b ? (100 * (b / a - 1)).toFixed(1) : '—') + ' %'; }
 function fila5(cols) { return '| ' + cols.join(' | ') + ' |'; }
 console.log(C.navegador.replace(/^.*(HeadlessChrome\/\S+).*$/, '$1') + ' frente a lib_lienzo_software.js; g ' + g + ', D 200 mm, f_e ' + fe
-  + ' mm; ventana ' + C.n + '×' + C.n + ' px desde (' + C.x0 + ', ' + C.y0 + ')\n');
+  + ' mm, dy ' + dy + ' px; ventana ' + C.n + '×' + C.n + ' px desde (' + C.x0 + ', ' + C.y0 + ')\n');
 console.log(fila5(['marco', 'magnitud', 'Chrome', 'lienzo software', 'software − Chrome']));
 console.log(fila5(['---', '---', '---', '---', '---']));
 console.log(fila5(['lineal', 'ΣV', s.VC.toFixed(0), s.VN.toFixed(0), pct(s.VC, s.VN)]));

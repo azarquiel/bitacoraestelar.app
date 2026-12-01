@@ -72,5 +72,18 @@ ok(Math.abs(fuera.y - esperadoY) < 1e-6 && fuera.lineal.n > 0, 'g 9,3 a r = 0,5:
 var centrada = H.medir({ fe: 25, g: 9.3, pantalla: false });
 ok(Math.abs(fuera.lineal.sumaV / centrada.lineal.sumaV - 1) < 0.02, 'la estrella desplazada se mide entera (ΣV ' + fuera.lineal.sumaV.toFixed(0) + ' frente a ' + centrada.lineal.sumaV.toFixed(0) + ' en el centro)');
 
+// #546. Recorte de 8 bits de una estrella aislada: recorte: false es la referencia
+// (el lienzo sin tope) y hdr enciende CFG.hdrRescate solo durante la medida.
+var hdrAntes = R.config.hdrRescate;
+var g2 = H.medir({ fe: 12, g: 2, pantalla: false });
+var g2ref = H.medir({ fe: 12, g: 2, pantalla: false, recorte: false });
+var g2hdr = H.medir({ fe: 12, g: 2, pantalla: false, hdr: true });
+ok(R.config.hdrRescate === hdrAntes, 'hdr: true deja CFG.hdrRescate como estaba (' + hdrAntes + ')');
+ok(g2ref.lineal.picoV > 255 && g2.lineal.picoV <= 255, 'g 2 a 100×: sin recorte el pico pasa de 255 (' + g2ref.lineal.picoV.toFixed(0) + '), con recorte no (' + g2.lineal.picoV.toFixed(0) + ')');
+ok(g2ref.lineal.sumaF > g2.lineal.sumaF, 'lo recortado pierde flujo: ΣF ' + g2.lineal.sumaF.toFixed(0) + ' < ' + g2ref.lineal.sumaF.toFixed(0));
+ok(g2hdr.lineal.picoV > 255, 'con las pasadas HDR el pico vuelve a pasar de 255 (' + g2hdr.lineal.picoV.toFixed(0) + ')');
+var tenue = H.medir({ fe: 4, g: 12.5, pantalla: false }), tenueRef = H.medir({ fe: 4, g: 12.5, pantalla: false, recorte: false });
+ok(tenue.lineal.sumaF === tenueRef.lineal.sumaF, 'una estrella que no satura mide igual con y sin recorte (control: la referencia solo quita el tope)');
+
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);
