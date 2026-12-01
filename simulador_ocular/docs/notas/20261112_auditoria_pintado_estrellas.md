@@ -298,12 +298,36 @@ Lineal, una selección de filas (las cuarenta, en el volcado):
 - **Por qué no se ve en pantalla.** `pintarFot` deja el pico entre 225 y 255 DN para toda g ≤ 6.
   El núcleo ya está en el techo de la pantalla antes de que la capa recorte, así que Σ(DN − fondo)
   es igual con y sin tope (g 0 a 12 mm: 23 904 DN en los tres casos).
-- **Por qué el HDR da flujo de más.** La pasada baja (ganancia 1/16) redondea a entero, y luego
-  se multiplica ×16: el error es de ±8 DN en el núcleo, de ×0,72 a ×1,39 en flujo, y la
-  convexidad de `flujoDeValor` lo sesga hacia arriba. Con el HDR encendido sobre el lienzo sin
-  tope (columna «pérdida HDR sin tope» del volcado) la pérdida es la misma en las cuarenta filas
-  (g 0: −13,8 %; g 2: −16,6 %; g 4: 3,2 %, a 12 mm). No viene del recorte, sino de la
-  cuantización.
+- **Por qué el HDR da flujo de más: no es el recorte.** Con el HDR encendido sobre el lienzo sin
+  tope (columna «pérdida HDR sin tope» del volcado), la pérdida es la misma en las cuarenta filas
+  (g 0: −13,8 %; g 2: −16,6 %; g 4: 3,2 %, a 12 mm). El error lo mete la pasada baja.
+- **Dónde está el error.** La pasada baja pinta con ganancia 1/16. Cada componente del sprite
+  (disco, aureola, halo) se compone y se redondea a entero a esa escala. Luego se multiplica ×16,
+  así que cada medio DN de redondeo se convierte en varios DN. La tabla «De dónde sale lo que
+  cambia el HDR» del volcado lo reparte por banda de v de la referencia (a 12 mm):
+
+| g | zona (v ref) | píxeles | Δv medio | Δv mín / máx | ΔF / ΣF_ref |
+| --- | --- | --- | --- | --- | --- |
+| 0 | < 230 (alas) | 436 | 0 | 0 / 0 | 0 % |
+| 0 | > 255 | 12 | +9,00 | −1 / +14 | +13,8 % |
+| 2 | > 255 | 12 | +1,67 | 0 / +5 | +16,6 % |
+| 4 | 230–252 | 8 | −4,21 | −4,2 / −4,2 | −6,8 % |
+| 4 | 252–255 | 4 | +2,00 | +2 / +2 | +3,6 % |
+
+- **Las alas no cambian.** Todo sale de los 12 píxeles del núcleo, o de la banda de mezcla
+  230–252 en g 4.
+- **El error no es aleatorio: casi siempre es del mismo signo.** En g 0 va de −1 a +14 DN, con
+  +9 de media. No se compensa entre píxeles. Por qué sale positivo está sin aislar.
+- **Pocos DN mueven mucho ΣF.** La capa codifica en logaritmo (1 DN ≈ 4,2 % de flujo), y los
+  píxeles más brillantes llevan casi todo el ΣF. En g 2, +1,67 DN de media (máximo +5) basta
+  para un +16,6 %.
+- **Corrige una explicación anterior.** El primer borrador de esta sección (`7de05e4`) lo
+  atribuía a la convexidad de `flujoDeValor` sobre un error simétrico. No es eso: con un error
+  simétrico de ±8 DN, la convexidad daría ~+2 %: la media de 10^(0,018·u) con u
+  uniforme entre −8 y +8 vale 1,019, y 0,018 = 11,5/637,5 es lo que pesa 1 DN en la capa.
+- **g 4 no recorta, y aun así el HDR le cambia el núcleo.** El núcleo de g 4 cae en la banda de
+  mezcla, así que el HDR lo cambia sin rescatar nada. El signo depende del ocular: +9,8 % a
+  40 mm, −3,2 % de 32 a 4 mm y +4,5 % a 2,5 mm.
 
 ### Criterio 2: posición (g = 10 a r = 0; 0,5; 0,9)
 
