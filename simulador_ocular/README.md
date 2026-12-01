@@ -782,6 +782,11 @@ no a un ajuste visual:
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`
   (fuente: `mapa/datos/harris_mwgc.dat`; no editar `globulares-datos.js` a mano).
+- **Casilla *Halo de los globulares*** (`sim-capa-campo`, encendida por defecto, solo
+  en la vista de Gaia): gobierna `BitacoraGaiaRender.campoEstadistico`, opción del
+  módulo compartido como `galaxiasImagen`. Apagada, quita el campo estadístico y su
+  máscara difusa; las estrellas dibujadas no cambian. Es un interruptor de vista, no un
+  mando de la fotometría (ADR 0004). Test: `scripts/test_campo_estadistico_apagado.js` (#660).
 
 ### Diffraction spikes (cruz de difracción de la araña)
 
