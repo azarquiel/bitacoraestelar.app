@@ -20,6 +20,8 @@
    node scripts/harness_auditoria_estrellas.js tabla [--g 6,8,10,11.5,12.5] [--fe 55,40,...]
                                                      [--r 0.5] [--bprp 0.8] [--arana]
    node scripts/harness_auditoria_estrellas.js dil   → barrido de factorDilucion (70 mm, g 10)
+   node scripts/harness_auditoria_estrellas.js recorte  → ΣF perdido en 255, con y sin HDR (#546)
+   node scripts/harness_auditoria_estrellas.js posicion → g 10 a r = 0; 0,5; 0,9 del campo (#546)
      --r     desplazamiento de la estrella hacia el norte, en fracción del radio del campo
      --bprp  color Gaia de la estrella (sin él, la V se queda en G: magVGaia, #579)
      --arana con espigas (opticaTieneArana); por defecto sin, como la nota */
@@ -56,6 +58,12 @@ function fwhmRadial(muestras) {
   return { pico: pico, fwhm: NaN };
 }
 
+// Flujo lineal de un píxel de la capa: media de los tres canales decodificados.
+function flujoPixel(capa, i, Fref, rango) {
+  return (R.flujoDeValor(capa[i * 3], Fref, rango) + R.flujoDeValor(capa[i * 3 + 1], Fref, rango)
+        + R.flujoDeValor(capa[i * 3 + 2], Fref, rango)) / 3;
+}
+
 function medir(op) {
   op = op || {};
   var D = op.D || REF.D, f = op.f || REF.f, P = op.P || REF.P, T = op.T || REF.T;
@@ -73,14 +81,19 @@ function medir(op) {
   var cf = R.ctxFotometrico(cielo), rango = cf.rango, Fref = cf.Fref;
 
   // Marco LINEAL: la capa de estrellas que recibe pintarFot.
-  var capa = R.capaEstrellas([fila], opEst, SIZE);
+  // recorte: false (referencia, #546) quita el tope de 255 del lienzo; hdr fija
+  // CFG.hdrRescate solo durante la medida. Los dos se restauran aunque lance.
+  var hdrAntes = R.config.hdrRescate, recorteAntes = L.opciones.recorte, capa;
+  L.opciones.recorte = op.recorte !== false;
+  if (op.hdr != null) R.config.hdrRescate = !!op.hdr;
+  try { capa = R.capaEstrellas([fila], opEst, SIZE); }
+  finally { L.opciones.recorte = recorteAntes; R.config.hdrRescate = hdrAntes; }
   var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
     var v = (capa[i * 3] + capa[i * 3 + 1] + capa[i * 3 + 2]) / 3;
     if (!(v > 0)) continue;
-    var F = (R.flujoDeValor(capa[i * 3], Fref, rango) + R.flujoDeValor(capa[i * 3 + 1], Fref, rango)
-           + R.flujoDeValor(capa[i * 3 + 2], Fref, rango)) / 3;
+    var F = flujoPixel(capa, i, Fref, rango);
     sumaV += v; sumaF += F;
     muestrasF.push([Math.hypot(i % SIZE + 0.5 - x0, Math.floor(i / SIZE) + 0.5 - y0), F, v]);
   }
@@ -94,6 +107,7 @@ function medir(op) {
     lineal: { picoV: picoV, sumaV: sumaV, sumaF: sumaF / Fref, fwhmPx: lin.fwhm, fwhmAp: lin.fwhm * minPx, n: muestrasF.length },
     pantalla: null
   };
+  if (op.conCapa) { res.capa = capa; res.Fref = Fref; res.rango = rango; }   // para zonasHdr; 6 MB, solo si se pide
   if (op.pantalla === false) return res;   // el desenfoque de adaptacionLocal es el 90 % del coste
 
   // Marco PANTALLA: DN tras pintarFot, con adaptacionLocal (sin capa difusa).
@@ -160,11 +174,99 @@ function dil() {
   }
 }
 
+/* De dónde sale la diferencia de ΣF entre dos capas de la misma estrella (la
+   referencia y el HDR, medidas con conCapa): por banda de v de la referencia
+   —alas (< 230), banda de mezcla del HDR (230-252), justo bajo el tope (252-255)
+   y lo que pasa de 255—, cuántos píxeles, cuánto cambia v (media, mín, máx) y qué
+   fracción de ΣF_ref aporta (dF). Las bandas suman la diferencia total. */
+var ZONAS = [['< 230', 230], ['230-252', 252], ['252-255', 255.5], ['> 255', Infinity]];
+function zonasHdr(ref, hdr) {
+  var z = ZONAS.map(function (b) { return { zona: b[0], n: 0, dv: 0, dF: 0, min: Infinity, max: -Infinity }; }), total = 0;
+  for (var i = 0; i < ref.capa.length / 3; i++) {
+    var v = (ref.capa[i * 3] + ref.capa[i * 3 + 1] + ref.capa[i * 3 + 2]) / 3;
+    var vH = (hdr.capa[i * 3] + hdr.capa[i * 3 + 1] + hdr.capa[i * 3 + 2]) / 3;
+    if (!(v > 0) && !(vH > 0)) continue;
+    var F = flujoPixel(ref.capa, i, ref.Fref, ref.rango);
+    total += F;
+    for (var k = 0; v >= ZONAS[k][1]; k++) {}
+    z[k].n++; z[k].dv += vH - v; z[k].min = Math.min(z[k].min, vH - v); z[k].max = Math.max(z[k].max, vH - v); z[k].dF += flujoPixel(hdr.capa, i, ref.Fref, ref.rango) - F;
+  }
+  return z.filter(function (b) { return b.n > 0; })
+    .map(function (b) { return { zona: b.zona, n: b.n, dv: b.dv / b.n, min: b.min, max: b.max, dF: b.dF / total }; });
+}
+
+/* #546, criterio 1. La referencia es el mismo render sin el tope de 255
+   (lib_lienzo_software opciones.recorte = false): lo que falte respecto a ella
+   es lo que se come el recorte. «HDR» es CFG.hdrRescate encendido, con tope.
+   Pérdida = 1 − ΣF / ΣF_ref; negativa, sobra flujo. Pantalla: Σ(DN − fondo) tras
+   pintarFot, para ver si la pérdida llega a lo que se dibuja. */
+function recorte() {
+  var gs = lista(argumento('g'), [0, 2, 4, 6]), fes = lista(argumento('fe'), OCULARES);
+  console.log('Estrella aislada en el centro, blanca (BP−RP nulo), sin araña; equipo de referencia.\n');
+  console.log('Marco LINEAL (capa de estrellas)\n');
+  console.log(fila(['g', 'f_e', 'M', 'pico v ref', 'pico v', 'pico v HDR', 'ΣF_ref/Fref', 'pérdida', 'pérdida HDR', 'pérdida HDR sin tope']));
+  console.log(fila(Array(10).fill('---')));
+  var pan = [], zon = [];
+  gs.forEach(function (g) { fes.forEach(function (fe) {
+    var ref = medir({ fe: fe, g: g, recorte: false, conCapa: true }), con = medir({ fe: fe, g: g }), hdr = medir({ fe: fe, g: g, hdr: true });
+    // HDR sobre el lienzo sin tope: si pierde lo mismo que con tope, el error es de la pasada 1/16, no del recorte.
+    var hdrLibre = medir({ fe: fe, g: g, hdr: true, recorte: false, pantalla: false, conCapa: true });
+    function perd(m) { return t(100 * (1 - m.lineal.sumaF / ref.lineal.sumaF), 1) + ' %'; }
+    console.log(fila([g, fe, t(con.M, 1), t(ref.lineal.picoV, 0), t(con.lineal.picoV, 0), t(hdr.lineal.picoV, 0),
+      t(ref.lineal.sumaF, 0), perd(con), perd(hdr), perd(hdrLibre)]));
+    pan.push([g, fe, ref.pantalla, con.pantalla, hdr.pantalla]);
+    zonasHdr(ref, hdrLibre).forEach(function (z) { zon.push([g, fe, z]); });
+  }); });
+  console.log('\nMarco PANTALLA (DN tras pintarFot, con adaptacionLocal)\n');
+  console.log(fila(['g', 'f_e', 'pico ref', 'pico', 'pico HDR', 'Σ ref', 'Σ', 'Σ HDR']));
+  console.log(fila(Array(8).fill('---')));
+  pan.forEach(function (p) {
+    console.log(fila([p[0], p[1], t(p[2].pico, 0), t(p[3].pico, 0), t(p[4].pico, 0), t(p[2].suma, 0), t(p[3].suma, 0), t(p[4].suma, 0)]));
+  });
+  console.log('\nDe dónde sale lo que cambia el HDR: HDR sin tope frente a la referencia, por banda de v de la referencia (lineal)\n');
+  console.log(fila(['g', 'f_e', 'zona (v ref)', 'píxeles', 'Δv medio', 'Δv mín / máx', 'ΔF / ΣF_ref']));
+  console.log(fila(Array(7).fill('---')));
+  zon.forEach(function (r) { console.log(fila([r[0], r[1], r[2].zona, r[2].n, t(r[2].dv, 2), t(r[2].min, 1) + ' / ' + t(r[2].max, 1), t(100 * r[2].dF, 1) + ' %'])); });
+}
+
+/* #546, criterio 2. La misma g a tres radios del campo, hacia el norte. */
+function posicion() {
+  var g = +(argumento('g') || 10), fes = lista(argumento('fe'), OCULARES), rs = [0, 0.5, 0.9];
+  function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
+  console.log('g = ' + g + ', blanca, sin araña; equipo de referencia. Diferencias respecto a r = 0.\n');
+  console.log(fila(['f_e', 'M', 'ΣF/Fref r=0', 'ΔΣF r=0,5', 'ΔΣF r=0,9', 'Σ pant. r=0', 'ΔΣ pant. r=0,5', 'ΔΣ pant. r=0,9', 'píxeles r=0 / 0,5 / 0,9']));
+  console.log(fila(Array(9).fill('---')));
+  fes.forEach(function (fe) {
+    var m = rs.map(function (r) { return medir({ fe: fe, g: g, r: r }); });
+    console.log(fila([fe, t(m[0].M, 1), t(m[0].lineal.sumaF, 1), d(m[1].lineal.sumaF, m[0].lineal.sumaF), d(m[2].lineal.sumaF, m[0].lineal.sumaF),
+      t(m[0].pantalla.suma, 0), d(m[1].pantalla.suma, m[0].pantalla.suma), d(m[2].pantalla.suma, m[0].pantalla.suma),
+      m.map(function (x) { return x.lineal.n; }).join(' / ')]));
+  });
+  // r = 0; 0,5 y 0,9 caen en la misma fase de píxel (y = 360, 180, 36): aquí se
+  // separa la fase (δ px hacia el norte) del radio (la misma δ a r = 0,9).
+  var px = REF.size / 2, ds = [0.25, 0.5, 0.75];
+  console.log('\nFase subpíxel: la estrella δ px al norte de r = 0 y de r = 0,9. ΔΣF lineal y ΔΣ de pantalla respecto a r = 0, δ = 0\n');
+  console.log(fila(['f_e'].concat(ds.map(function (d) { return 'ΔΣF δ ' + d + ' r=0'; }), ds.map(function (d) { return 'ΔΣF δ ' + d + ' r=0,9'; }),
+    ds.map(function (d) { return 'ΔΣ pant. δ ' + d + ' r=0'; }))));
+  console.log(fila(Array(1 + 3 * ds.length).fill('---')));
+  fes.forEach(function (fe) {
+    var base = medir({ fe: fe, g: g });
+    var cerca = ds.map(function (x) { return medir({ fe: fe, g: g, r: x / px }); });
+    var lejos = ds.map(function (x) { return medir({ fe: fe, g: g, r: 0.9 + x / px, pantalla: false }); });
+    console.log(fila([fe].concat(
+      cerca.map(function (m) { return d(m.lineal.sumaF, base.lineal.sumaF); }),
+      lejos.map(function (m) { return d(m.lineal.sumaF, base.lineal.sumaF); }),
+      cerca.map(function (m) { return d(m.pantalla.suma, base.pantalla.suma); }))));
+  });
+}
+
 if (require.main === module) {
   var modo = process.argv[2];
   if (modo === 'tabla') tabla();
   else if (modo === 'dil') dil();
-  else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil [opciones]'); process.exit(2); }
+  else if (modo === 'recorte') recorte();
+  else if (modo === 'posicion') posicion();
+  else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion [opciones]'); process.exit(2); }
 }
 
-module.exports = { medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+module.exports = { medir: medir, fwhmRadial: fwhmRadial, zonasHdr: zonasHdr, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
