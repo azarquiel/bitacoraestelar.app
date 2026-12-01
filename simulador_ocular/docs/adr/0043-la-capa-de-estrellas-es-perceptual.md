@@ -486,6 +486,9 @@ cifras de `bf54427`. Lo de #666 no cambia.
   Es el prototipo pasado por el estimador del arnés: el sprite de producción
   con el `(a, Rtot, blur)` del prototipo, decodificado a flujo y medido con
   `fwhmRadial`. Predice la cifra **medida**, no la continua.
+- `node scripts/spike_551_medidas.js validar > simulador_ocular/docs/validacion/validar_551.txt`.
+  Valida el estimador sintético contra el arnés en `main`, y da la aureola de
+  cada estrella y el mayor salto del sesgo entre pasos.
 - `node scripts/spike_551_medidas.js sesgo > simulador_ocular/docs/validacion/sesgo_fwhm_551_main.txt`.
   Es el sesgo del estimador de FWHM del arnés: FWHM medida frente a la continua
   del sprite dibujado, `2·ρ½(alfa)·Rtot`, con el `Rtot` y el alfa de cada celda
@@ -574,38 +577,49 @@ juzga.
 - **La predicción es la medida, no la continua:** columna «medida/física» de
   `sintetico_551.txt`. Por eso las celdas de entrada, a 1,128–1,149 en el
   continuo, salen por encima de 1,15 al medirse.
-- **Celdas que se juzgan**, congeladas aquí y no recalculadas con el módulo
-  bajo prueba. Se parte de las 25 de la condición algebraica y se exigen dos
-  cosas:
-  - FWHM física `2·r_fís ≥ 5 px`. Quedan 12.
-  - Que el estimador, con la ley prevista, dé la medida dentro de la banda.
-    Fuera quedan 70 mm, g 6, a 684× y 752× (1,155 y 1,152), y las tres de
-    200 mm, g 6 (1,186–1,244). Ahí el sesgo del píxel es del orden de la
-    banda: el listón mediría el estimador, no la ley.
+- **Celdas que se juzgan.** Quedan congeladas aquí, no se recalculan con el
+  módulo bajo prueba. La regla: de las 25 de la condición algebraica, las que
+  cumplen a la vez
+  - FWHM física `2·r_fís ≥ 5 px`, que deja 16;
+  - y medida prevista (`sintetico_551.txt`) dentro de [0,85; 1,15], que deja 9.
 
-  Quedan 7:
+  Fuera quedan siete celdas, por el sesgo del píxel, que es del orden de la
+  banda: ahí el listón mediría el estimador, no la ley.
+  - 70 mm, g 6: 684× y 752× (1,155 y 1,152);
+  - 70 mm, g 10: 684× (1,165);
+  - 200 mm, g 6: 828×, 910× y 1000× (1,186–1,244);
+  - 200 mm, g 10: 828× (1,174).
 
   | D | g | M | prevista (medida) | hoy | sin calibrar (medida) | ρ½ de v (medida) |
   |---|---|---|---|---|---|---|
   | 70 | 6 | 827 / 909 / 1000 | 1,126 / 1,104 / 1,108 | 0,539 / 0,531 / 0,520 | 0,540 / 0,520 / 0,497 | 0,705 / 0,695 / 0,673 |
-  | 70 | 10 | 909 / 1000 | 1,102 / 1,075 | 0,774 / 0,765 | 0,768 / 0,767 | 1,019 / 1,003 |
+  | 70 | 10 | 752 / 827 / 909 / 1000 | 1,129 / 1,120 / 1,102 / 1,075 | 0,806 / 0,779 / 0,774 / 0,765 | 0,824 / 0,809 / 0,768 / 0,767 | 1,038 / 0,985 / 1,019 / 1,003 |
   | 200 | 10 | 910 / 1000 | 1,138 / 1,138 | 0,631 / 0,620 | 0,636 / 0,621 | 0,821 / 0,797 |
 
   «hoy» sale de `rejilla_551_main.txt`; el resto, de `sintetico_551.txt`. Las
-  otras 18 celdas se miden y se vuelcan, pero no se juzgan. Es alcance, por
-  escrito.
-- **Margen:** la medida prevista queda entre 1,075 y 1,138. El estimador, el
-  lienzo de 8 bits y la fase son los del arnés, así que la medida real solo se
-  separa de la prevista por lo que el prototipo no copia. Eso es la aureola,
-  que no dibuja ninguna de las 7 (solo 200 mm, g 6 pasa de 0,004).
-- **Caso malo 1 (hoy):** de 0,520 a 0,774. Rechazado en las 7.
+  otras 16 celdas de la rejilla con `r_fís/suelo ≥ 1,761·ρ½(a)` se miden y se
+  vuelcan, pero no se juzgan. Es alcance, por escrito.
+- **El estimador sintético, validado** (`validar_551.txt`, tabla 1). El
+  `(alfa, Rtot)` de `main` pasado por `fwhmSintetica` da la FWHM que midió el
+  arnés:
+  - en las 52 celdas con M ≥ 300, mediana 0,09 % y peor 2,4 % (70 mm, g 10,
+    387×, Rtot 2,63 px);
+  - con Rtot ≥ 4,7 px, que es el tamaño de los 9 sprites juzgados (de 4,88 a
+    9,45 px), el peor es 0,17 %.
+
+  El volcado redondea Rtot a 0,01 px, así que eso es la cota.
+- **Margen:** la medida prevista va de 1,075 a 1,138. La peor celda queda un
+  1,05 % por debajo de 1,15, por encima del 0,17 % de error del sintético. Lo
+  que el prototipo no copia es la aureola. Según `validar_551.txt` (tabla 2),
+  solo 200 mm, g 6 pasa el corte de dibujo (0,00796 > 0,004), y no se juzga.
+- **Caso malo 1 (hoy):** de 0,520 a 0,806. Rechazado en las 9.
 - **Caso malo 2 (sin calibrar,** el `Rtot` de hoy con ΣF conservado, medido):
-  de 0,497 a 0,768. Rechazado en las 7.
+  de 0,497 a 0,824. Rechazado en las 9.
 - **Caso malo 3 (calibrado con el `ρ½` de `v`,** medido). Es la primera
   versión de esta enmienda, antes de ver que el perfil lineal depende de `a`.
-  Pasa en las dos de 70 mm, g 10 (1,019 y 1,003), porque su `a` es bajo. En
+  Pasa en las cuatro de 70 mm, g 10 (0,985–1,038), porque su `a` es bajo. En
   las otras cinco da de 0,673 a 0,821: rechazado.
-- **Signo predicho:** el cociente sube en las 7.
+- **Signo predicho:** el cociente sube en las 9.
 
 **L551-3.** La regla y el caso malo algebraico no cambian.
 
@@ -625,9 +639,18 @@ juzga.
   - Con 200 mm y g 6, un paso da +0,0203 (753×) frente a −0,029 en el
     continuo. Es el salto del píxel de L551-2.
 - **Alcance:** L551-3 se juzga en 70 mm (g 6 y 10) y en 200 mm, g 10. Con
-  200 mm y g 6 se mide y se vuelca, pero no se juzga, por la misma razón que
-  en L551-2: con FWHM ≥ 5 px su sesgo pasa del +10 %, y en ninguna otra
-  estrella llega.
+  200 mm y g 6 se mide y se vuelca, pero no se juzga. Lo que importa en un
+  listón de pasos no es el nivel del sesgo sino cuánto salta entre un paso y
+  el siguiente. Según `validar_551.txt` (tabla 3), el mayor `|Δln sesgo|` por
+  estrella es:
+  - 0,0231 en 70 mm, g 6;
+  - 0,0446 en 70 mm, g 10;
+  - 0,0262 en 200 mm, g 10;
+  - 0,0556 en 200 mm, g 6, a 685×.
+
+  Solo en 200 mm, g 6 ese salto deja un paso previsto fuera de la cota:
+  +0,0203 a 753×. En las otras tres los saltos caen donde el continuo tiene
+  margen, y el peor paso previsto es +0,015.
 - **Caso malo:** el algebraico de arriba (−0,140, −0,044, −0,070) sigue
   rechazado en las tres estrellas que se juzgan. Es un salto de régimen, no
   depende de D ni de g.

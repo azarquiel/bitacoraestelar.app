@@ -219,6 +219,45 @@ function sintetico() {
   }); });
 }
 
+/* Validación del estimador sintético y cifras de alcance:
+   1. el (alfa, Rtot) de main (rejilla_551_main.txt) por fwhmSintetica, frente
+      a la FWHM lineal que midió el arnés en main;
+   2. alfaAureola de cada estrella frente al corte de dibujo (0,004, planEstrellas);
+   3. el mayor salto del sesgo entre pasos, |Δln(medida/continua)|, por estrella. */
+function validar() {
+  var fs = require('fs');
+  console.log('1. Sintético frente al arnés en main: (alfa, Rtot) de rejilla_551_main.txt por fwhmSintetica\n');
+  cab(['D', 'g', 'M', 'Rtot', 'alfa', 'FWHM arnés (main)', 'FWHM sintética', 'sintética/arnés']);
+  var peor = 0;
+  fs.readFileSync('simulador_ocular/docs/validacion/rejilla_551_main.txt', 'utf8').split('\n').forEach(function (l) {
+    var c = l.split('|').map(function (x) { return x.trim(); });
+    if (c.length < 15 || !/^\d/.test(c[1]) || !/^\d/.test(c[5])) return;
+    var D = +c[1], g = +c[2], Rtot = +c[5], a = +c[6], fw = +c[10];
+    if (!(+c[3] >= 300)) return;   // el régimen que juzgan L551-2 y L551-3 a mucho aumento
+    var fs2 = fwhmSintetica(a, Rtot, R.blurEstrella(g, D));
+    peor = Math.max(peor, Math.abs(fs2 / fw - 1));
+    console.log(fila([D, g, c[3], t(Rtot), t(a, 3), t(fw), t(fs2), t(fs2 / fw, 4)]));
+  });
+  console.log('\nMayor |sintética/arnés − 1| (M ≥ 300): ' + t(peor, 4) + '. Rtot y alfa van a 2 y 3 decimales en el volcado.\n');
+  console.log('2. Aureola: alfaAureola frente al corte de dibujo (aAur > 0,004 en planEstrellas)\n');
+  cab(['D', 'g', 'alfaAureola', '¿se dibuja?']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    var aa = R.alfaAureola(g, e.D);
+    console.log(fila([e.D, g, t(aa, 5), aa > 0.004 ? 'sí' : 'no']));
+  }); });
+  console.log('\n3. Mayor salto del sesgo del estimador entre pasos de la rejilla, con la ley prevista\n');
+  cab(['D', 'g', 'máx |Δln sesgo|', 'M']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    var prev = null, max = 0, Mmax = null;
+    aumentos(e.D).forEach(function (M) {
+      var p = prediccion(e.D, g, M), sg = fwhmSintetica(p.a, p.Rtot, p.blur) / (2 * p.rhoF * p.Rtot);
+      if (prev != null && Math.abs(Math.log(sg / prev)) > max) { max = Math.abs(Math.log(sg / prev)); Mmax = M; }
+      prev = sg;
+    });
+    console.log(fila([e.D, g, t(max, 4), t(Mmax, 0)]));
+  }); });
+}
+
 module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
 if (require.main === module) {
   var modo = process.argv[2];
@@ -227,5 +266,6 @@ if (require.main === module) {
   else if (modo === 'sesgo') sesgo(process.argv[3] || 'simulador_ocular/docs/validacion/rejilla_551_main.txt');
   else if (modo === 'pasos') pasos();
   else if (modo === 'sintetico') sintetico();
-  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico'); process.exit(2); }
+  else if (modo === 'validar') validar();
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar'); process.exit(2); }
 }
