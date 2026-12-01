@@ -155,17 +155,30 @@ Volcados completos: `auditoria_estrellas_544.txt` (tabla) y `auditoria_estrellas
 | 4 | 1312 | 1288 | −1,8 % | 126,3 | 122 | 19,4′ |
 | 2,5 | 1650 | 1616 | −2,1 % | 126,8 | 123 | 19,9′ |
 
-**Por qué no coincide al ±2 % (criterio 4 de #544).** La diferencia sale de lo que el arnés
-viejo no veía:
+**El lienzo software es Chrome (2026-12-01).** `node scripts/comparar_lienzo_chrome.js` pinta la
+misma estrella con la misma cadena en Chrome 158 headless y en el lienzo software, y compara la
+ventana de 20×20 px que la rodea (volcado: `lienzo_frente_a_chrome_544.txt`):
+
+| caso | ΣF/Fref, software − Chrome | pico v | Σ(DN − fondo) | máx. diferencia por píxel |
+|---|---|---|---|---|
+| g = 10, 40 mm (30×) | +0,5 % | igual (83) | −0,2 % | 2 v, 2 DN |
+| g = 6, 40 mm (aureola) | +0,2 % | igual (187) | +0,4 % | 2 v, 3 DN |
+| g = 10, 2,5 mm (480×) | 0,0 % | igual (123) | 0,0 % | 1 v, 0 DN |
+
+Las cifras de estas tablas son, por tanto, las del navegador a ±0,5 %.
+
+**Por qué no coinciden con la nota del 12-11 (criterio 4 de #544).** La diferencia es del arnés
+viejo, no del render:
 
 - **Dónde se muestrea el degradado.** El arnés viejo promediaba el degradado en 4×4
-  submuestras por píxel. El navegador lo evalúa en el centro de cada píxel. Con el mismo lienzo
-  y el degradado promediado como antes, la diferencia baja a entre −1,8 % y −3,1 % en los ocho
-  oculares.
-- **El redondeo a 8 bits.** Lo que queda (≈ −2,5 %) es, por inferencia, el redondeo a 8 bits de
-  cada operación de dibujo, que se come la cola tenue del sprite. No se ha aislado.
+  submuestras por píxel. Chrome lo evalúa en el centro de cada píxel. Con el degradado promediado
+  como antes, el lienzo queda entre −1,8 % y −3,1 % de la nota en los ocho oculares.
+- **Su propia rasterización.** El resto lo ponía el arnés viejo al rasterizar por su cuenta: sin
+  redondeo a 8 bits por operación y sin el antialias del borde del disco. No se ha separado
+  entre esas dos causas porque el arnés viejo ya no es la referencia: lo es Chrome, y el lienzo
+  software coincide con él.
 - **El pico.** El pico real es un 3–4 % más bajo porque la estrella del centro cae en la
-  esquina común de cuatro píxeles, a 0,71 px de todos.
+  esquina común de cuatro píxeles, a 0,71 px de todos. Chrome da el mismo pico.
 
 **ΣF y sus cocientes.** La nota del 12-11 solo publicó ΣF como cocientes. Con el mismo lienzo
 se miden las dos maneras de muestrear el degradado:
@@ -183,7 +196,8 @@ Qué dice la tabla:
 - **Estrellas tenues.** Con 2–3 px de radio, la forma de muestrear mueve ΣF a 40 mm un 23 % con
   g = 10. Por eso los cocientes con el render real bajan de ×6,4 a ×5,9 y de ×10,0 a ×9,4.
 - **Lo que queda.** Con el muestreo viejo el lienzo queda a un 7 % de los cocientes de la nota.
-  Ese residuo es redondeo a 8 bits y antialias del borde, y no se ha separado.
+  Ese resto es la rasterización propia del arnés viejo (ver arriba). Los cocientes válidos son
+  los de la columna «real», que coinciden con Chrome.
 
 El veredicto B (ΣF crece ×5–10 donde la referencia pide ×1) no depende de ninguno de estos dos
 efectos.

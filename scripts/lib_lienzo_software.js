@@ -11,8 +11,9 @@
    lo que se mide. Lo que no implementa lanza un error con su nombre, en vez
    de pintar nada en silencio.
 
-   Diferencias conocidas con Chrome/Skia (ninguna cambia ΣF más allá del
-   redondeo de 8 bits; el test es scripts/test_lienzo_software.js):
+   Medido contra Chrome 158 (scripts/comparar_lienzo_chrome.js): una estrella
+   pintada aquí y allí difiere ≤ 0,5 % en ΣF y en Σ de pantalla, y ≤ 3 DN por
+   píxel. Diferencias de implementación (el test es scripts/test_lienzo_software.js):
      · el degradado se evalúa en el centro de cada píxel y el borde del disco
        se antialiasa con 4×4 submuestras de cobertura;
      · drawImage muestrea bilineal en el centro del píxel destino, sin
