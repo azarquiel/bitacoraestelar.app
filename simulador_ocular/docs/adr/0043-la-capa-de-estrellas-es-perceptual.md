@@ -464,3 +464,148 @@ La hizo un revisor con contexto limpio contra § Prerregistros y § Cifras de
 
 Aviso que no es un hueco: con 200 mm, g 10 y 1000×, hoy da 13 DN, a 2 DN del
 listón de L551-4. Las demás celdas del caso malo lo rechazan con más margen.
+
+## Enmienda del prerregistro de #551 tras #547 (2026-12-01)
+
+**Por qué.** L551-2 suponía que #547 calibraba el sprite para que `Rtot = r_fís`
+diera la FWHM física. #547 (PR #673) dejó `radioImagenEstelar` como HWHM de
+Airy ⊕ seeing, pero no tocó el sprite. Con el radio nuevo, ninguna celda de la
+rejilla llega a `r_fís/suelo ≥ 1,761`: la mejor, 70 mm, g 10 a 1000×, da 1,760
+(`umbral_551.txt`). El listón quedaba vacío. Esta enmienda cierra el calibrado
+dentro de #551 y remide los casos malos. Sustituye, solo para #551, a las
+cifras de `bf54427`. Lo de #666 no cambia.
+
+**Volcados** (en `main` = `d8361ee`, desde la raíz):
+
+- `node scripts/spike_551_medidas.js rejilla > simulador_ocular/docs/validacion/rejilla_551_main.txt`
+- `node scripts/spike_548_medidas.js suelo > simulador_ocular/docs/validacion/suelo_pintado_551_main.txt`
+- `node scripts/spike_551_medidas.js umbral > simulador_ocular/docs/validacion/umbral_551.txt`.
+  Es álgebra y un prototipo numérico de la ley de abajo, sin render.
+
+**Rejilla (sustituye a la de arriba).** Es la misma para los cuatro listones:
+
+- D 70 mm (f 700) y 200 mm (f 1200); g ∈ {6, 10}, en el centro, blanca, sin araña.
+- Aumentos en progresión geométrica desde M₀ = D (d = 1 mm) hasta 1000×, con
+  razón ≤ 1,1: 29 aumentos con 70 mm (razón 1,0997) y 18 con 200 mm (1,0993).
+
+### La ley que se implementa
+
+No tiene parámetros libres: sale del sprite y de la cadena que ya hay.
+
+**El perfil.** `p(ρ)` es el perfil del sprite en `v`, con `ρ` en fracción de su
+radio dibujado. Lo dan los stops de `dibujarEstrellaColor`, que no se tocan. El
+flujo de cada píxel de la capa es `10^(k·a·p) − 1` (en `Fref`), con
+`k = (SB_NEGRO − SB_BLANCO)/2,5 = 4,6` y `a` el alpha del sprite.
+
+1. **Media altura en flujo.** `ρ½(a)` es el radio, en fracción del sprite, donde
+   el flujo cae a la mitad del central. No es una constante: con `a` alto, la
+   convexidad de `flujoDeValor` estrecha mucho el perfil lineal. Con 200 mm y
+   g 6 vale 0,195 con el alpha de la rampa, frente a 0,549 en `v`
+   (`umbral_551.txt`). Un calibrado con el `ρ½` de `v` deja L551-2 en
+   0,507–0,730 para g 6 en el prototipo (columna «calibrado con ρ½ de v»).
+2. **Tamaño.** El término físico se dibuja en las unidades del sprite:
+   `Rtot = √(suelo² + (r_fís/ρ½(a))²)`. Donde manda la física, la media altura
+   lineal cae en `r_fís` y la FWHM lineal es la física. El suelo sigue siendo el
+   radio dibujado de siempre.
+3. **ΣF.** `G(a) = ∫₀¹ (10^(k·a·p(ρ)) − 1)·2ρ dρ` es el flujo del sprite por
+   unidad de área. El alpha cumple `G(a)·Rtot² = G(a_rampa)·suelo²`: el mismo
+   ΣF que un sprite de radio `suelo` con el alpha de la rampa. Sustituye a
+   `factorDilucion`, que conservaba ΣV.
+4. **El sistema.** El tamaño y ΣF se resuelven juntos: hay un solo `a` en
+   `(0, a_rampa]` que cumple las dos ecuaciones, porque
+   `G(a_rampa)·suelo²/G(a) − suelo² − (r_fís/ρ½(a))²` baja con `a`. Se busca
+   por bisección.
+5. **Guarda.** La estrella se compone sobre `Fcielo`, con tope en
+   `sqm ≤ SB_SUELO_PINTADO`, sin `dim`. El difuso sigue sobre `FcieloPintado`.
+   Cuando `FcieloPintado = Fcielo`, la salida es la de hoy bit a bit.
+
+**Lo que cuesta** (prototipo, `umbral_551.txt`, columna Rtot/hoy):
+
+- En M₀, el disco crece +2–4 % con 70 mm, +14 % con 200 mm y g 10, y +20 % con
+  200 mm y g 6. Es el término físico en las unidades del sprite: con 200 mm y
+  g 6, `r_fís/ρ½` ya es 3,0 px frente a un suelo de 4,35.
+- A 1000×, el disco dibujado es ×1,35–2,37 el de hoy, con alpha menor. Sus alas
+  llevan poca luz, y el ΣF y la FWHM lineal son los que piden L551-1 y L551-2.
+
+### Los listones
+
+**L551-1.** La banda no cambia: [0,90; 1,10].
+
+- **Caso malo (hoy, `rejilla_551_main.txt`).** Peor celda de cada combinación:
+  - 70 mm, g 10: ×1,777 (566×) y ×0,850 (1000×);
+  - 70 mm, g 6: ×1,803 (752×) y ×0,454 (1000×);
+  - 200 mm, g 10: ×1,697 (753×) y ×0,815 (1000×);
+  - 200 mm, g 6: ×1,560 (1000×).
+
+  Rechazado en las cuatro. El menor de esos errores es +56 % (200 mm, g 6).
+- **Predicción:** ×1 por construcción en el continuo. Lo que quede es el
+  muestreo del sprite en píxeles, que `posicion_campo_546.txt` acota en
+  −10,24 % / +5,46 %.
+
+**L551-2.** La condición pasa a ser `r_fís/suelo ≥ 1,761·ρ½(a)`, con el `a`
+del plan. Es la misma álgebra de antes, ahora con el sprite calibrado:
+`FWHM/física = √(1 + (ρ½(a)·suelo/r_fís)²) ≤ 1,15`. La banda no cambia:
+[0,85; 1,15]. El test toma `a` y `ρ½(a)` del módulo, no del prototipo.
+
+- **Celdas que entran** (prototipo, `umbral_551.txt`), 25:
+  - 70 mm, g 6: de 514× a 1000×, 8 celdas;
+  - 70 mm, g 10: de 684× a 1000×, 5 celdas;
+  - 200 mm, g 6: de 623× a 1000×, 6 celdas;
+  - 200 mm, g 10: de 623× a 1000×, 6 celdas.
+- **Predicción (prototipo):** de 1,041 a 1,149. La celda de entrada de cada
+  estrella queda cerca de 1,15 por construcción (1,128 / 1,136 / 1,135 / 1,149).
+  Es la celda que más arriesga en la medida.
+- **Caso malo 1 (hoy, `rejilla_551_main.txt`).** En esas celdas, el cociente va
+  de 0,502 (200 mm, g 6, 1000×) a 0,806 (70 mm, g 10, 752×). Rechazado en las 25.
+- **Caso malo 2 (sin calibrar, prototipo, columna «sin calibrar»).** Es el
+  `Rtot` de hoy con ΣF conservado: da de 0,356 a 0,771. Rechazado en las 25.
+- **Caso malo 3 (calibrado con el `ρ½` de `v`, prototipo, columna «calibrado
+  con ρ½ de v»).** Es la primera versión de esta enmienda, antes de ver que el
+  perfil lineal depende de `a`. Da 0,507–0,805 con g 6 y con 200 mm, g 10:
+  rechazado en esas 20 celdas. Con 70 mm y g 10 pasa (0,997–1,005), porque su
+  `a` es bajo y el perfil lineal se parece al de `v`. El listón la rechaza igual,
+  por las otras 20.
+- **Signo predicho:** el cociente sube en las 25 celdas.
+
+**L551-3.** La regla y el caso malo algebraico no cambian.
+
+- **Hoy** (`rejilla_551_main.txt`) ya pasa. Ningún paso baja
+  (`Δln FWHM ≥ 0,000`), y el mayor `Δln FWHM − Δln M` es +0,013 (70 mm, g 10,
+  752×).
+- **Signo predicho:** `Δln FWHM ≥ 0` en cada paso. Al subir M, `Rtot` crece,
+  el alpha baja y `ρ½(a)` sube: las tres cosas ensanchan la media altura
+  lineal.
+- **Cota superior (prototipo, `umbral_551.txt`):** el peor paso de cada estrella
+  da `Δln ρ½ ≤ 0,020` y `Δln Rtot − Δln M ≤ −0,020`. La suma es ≤ 0, por
+  debajo de la holgura de +0,02.
+
+**L551-4.** El listón no cambia: 15 DN.
+
+- **Caso malo (hoy, `rejilla_551_main.txt`):** rechazado en estas celdas:
+  - 70 mm, g 10: de 13 a 0 DN, de 265× a 1000×;
+  - 70 mm, g 6: 10 DN a 1000×.
+
+  Con 200 mm, g 10 y 1000×, hoy da 26 DN: el aviso de arriba ya no aplica.
+- **Predicción (cota baja):** con sqm 21 y sin la guarda, `Fcielo = Fref`. El
+  incremento de pantalla del centro es entonces `255·a` antes de
+  `adaptacionLocal`, que lo sube un 27 %: hoy, 70 mm, g 10, 1000× da 43 DN con
+  `a` 0,134 (`suelo_pintado_551_main.txt`, `rejilla_551_main.txt`). La celda con
+  menor `a` es 70 mm, g 10, 1000×, con `a` 0,094 (`umbral_551.txt`):
+  `255·a` = 24 DN, 9 por encima del listón. Con el +27 % serían unos 30.
+- **Signo predicho del pico de pantalla:**
+  - sube en toda celda donde hoy marca < 100 DN, porque hoy lo aplastan la
+    guarda y la dilución en `v`;
+  - en el resto no se predice signo, porque quitar la guarda lo sube y
+    conservar ΣF lo baja. Solo se exige ≥ 15 DN.
+- **Signo predicho de ΣF:** baja donde hoy `ΣF/ΣF₀ > 1,10`, sube donde hoy
+  `< 0,90`, y donde hoy ya está en la banda sigue dentro.
+
+**Alcance y fuera de alcance:** los de arriba, sin cambios.
+
+**Grados de libertad:** ninguno. Ningún listón ajusta nada con los datos que
+juzga.
+
+- `p(ρ)` son los stops del sprite, que no se tocan.
+- `k` sale de `FOT.SB_NEGRO − FOT.SB_BLANCO`.
+- El tope de la guarda es el `SB_SUELO_PINTADO` de siempre.
+- La bisección no tiene tolerancia libre: converge a la raíz.

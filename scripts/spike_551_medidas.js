@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+'use strict';
+/* Medidas de #551 (ADR 0043, enmienda del prerregistro tras #547). Arnés de
+   #544 sobre el render de producción, sin tocar el módulo.
+
+   node scripts/spike_551_medidas.js umbral   → álgebra de L551-2: radio de media altura del sprite (ρ½),
+                                                umbral r_fís ≥ 1,761·ρ½·suelo y celdas que entran
+   node scripts/spike_551_medidas.js rejilla  → L551-1, L551-2 y L551-4 en la rejilla (razón ≤ 1,1)
+
+   Marcos (ADR 0006): ΣF y FWHM lineal son de la capa (LINEAL); pico − fondo
+   es de PANTALLA. Ninguna columna los mezcla. */
+
+var H = require('./harness_auditoria_estrellas.js');
+var R = global.window.BitacoraGaiaRender, CFG = R.config;
+
+function t(x, n) { return (typeof x === 'number' && isFinite(x)) ? x.toFixed(n == null ? 2 : n) : '—'; }
+function fila(cols) { return '| ' + cols.join(' | ') + ' |'; }
+function cab(cols) { console.log(fila(cols)); console.log(fila(cols.map(function () { return '---'; }))); }
+
+/* Rejilla de L551: d ≤ 1 mm (M ≥ D) hasta 1000×, en progresión geométrica de
+   razón ≤ 1,1. Devuelve los aumentos; el ocular es f/M. */
+var EQUIPOS = [{ D: 70, f: 700 }, { D: 200, f: 1200 }];
+var GS = [6, 10];
+function aumentos(D) {
+  var n = Math.ceil(Math.log(1000 / D) / Math.log(1.1)), q = Math.pow(1000 / D, 1 / n), out = [];
+  for (var k = 0; k <= n; k++) out.push(D * Math.pow(q, k));
+  return out;
+}
+
+/* ρ½ del perfil del sprite en v (stops de dibujarEstrellaColor): p = 0,5 cae
+   entre (dCore, 0,6) y (dCore + 0,35·(1 − dCore), 0,18), así que
+   ρ½ = dCore + (0,1/0,42)·0,35·(1 − dCore) = dCore + (1 − dCore)/12. */
+function rhoMedia(blur) { var d = 1 / Math.pow(1 + blur, 2); return d + (1 - d) / 12; }
+
+/* Prototipo de la ley (para predecir, no para juzgar): perfil p(ρ) de los
+   stops del sprite, flujo G(a) = ∫ (10^(k·a·p) − 1) 2ρ dρ con k = rango/2,5,
+   y su inversa por bisección. */
+var K = (R.fot.SB_NEGRO - R.fot.SB_BLANCO) / 2.5;
+function perfil(rho, blur) {
+  var d = 1 / Math.pow(1 + blur, 2);
+  var s = [[0, 1], [0.55 * d, 0.9], [d, 0.6], [d + 0.35 * (1 - d), 0.18], [1, 0]];
+  for (var i = 1; i < s.length; i++) if (rho <= s[i][0]) return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (rho - s[i - 1][0]) / (s[i][0] - s[i - 1][0]);
+  return 0;
+}
+function G(a, blur) {
+  var n = 400, suma = 0;
+  for (var i = 0; i < n; i++) { var r = (i + 0.5) / n; suma += (Math.pow(10, K * a * perfil(r, blur)) - 1) * 2 * r / n; }
+  return suma;
+}
+function Ginv(objetivo, blur) {
+  var lo = 0, hi = 1;
+  for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (G(m, blur) < objetivo) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+// Radio de media altura del perfil en FLUJO (marco lineal) con alpha a.
+function rhoFlujo(a, blur) {
+  var mitad = (Math.pow(10, K * a) - 1) / 2, lo = 0, hi = 1;
+  for (var i = 0; i < 50; i++) { var m = (lo + hi) / 2; if (Math.pow(10, K * a * perfil(m, blur)) - 1 > mitad) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function prediccion(D, g, M) {
+  var blur = R.blurEstrella(g, D), rho = rhoMedia(blur), arcmin = 68 * 60 / M;
+  var suelo = R.sueloEstrella({ afov: 68, apertura: D, arcmin: arcmin, size: 720, g: g, blur: blur });
+  var rf = R.radioImagenEstelar(D) * 720 / (arcmin * 60);
+  var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 });
+  var aR = R.alfaEstrella(g, mlim, 1, 1), G0 = G(aR, blur) * suelo * suelo;
+  /* Un solo a cumple las dos condiciones: ΣF (Rtot² = G0/G(a)) y media altura
+     en flujo en r_fís (Rtot² = suelo² + (r_fís/ρ½flujo(a))²). φ(a) baja con a. */
+  var lo = 0, hi = aR;
+  for (var i = 0; i < 50; i++) {
+    var m = (lo + hi) / 2;
+    if (G0 / G(m, blur) - suelo * suelo - Math.pow(rf / rhoFlujo(m, blur), 2) > 0) lo = m; else hi = m;
+  }
+  var a = (lo + hi) / 2, rhoF = rhoFlujo(a, blur);
+  var Rtot = Math.sqrt(suelo * suelo + Math.pow(rf / rhoF, 2));
+  return { blur: blur, rho: rho, suelo: suelo, rf: rf, Rtot: Rtot, aR: aR, a: a, rhoF: rhoF,
+           rhoFR: rhoFlujo(aR, blur), RtotHoy: Math.sqrt(suelo * suelo + rf * rf) };
+}
+
+function umbral() {
+  console.log('L551-2 tras #547: el sprite pinta su media altura en ρ½·Rtot. Con el término físico dibujado r_fís/ρ½,');
+  console.log('FWHM/FWHM física = √(1 + (ρ½·suelo/r_fís)²) ≤ 1,15 ⇔ r_fís/suelo ≥ 1,761·ρ½. Lienzo 720 px, AFOV 68°.');
+  console.log('Prototipo de la ley: alpha a que conserva ΣF (G(a)·Rtot² = G(a_rampa)·suelo²), ρ½ en flujo con ese alpha,');
+  console.log('y «sin calibrar» = ρ½·√(1 + (suelo/r_fís)²) (Rtot sin el 1/ρ½). Rtot hoy = √(suelo² + r_fís²).\n');
+  cab(['D', 'g', 'M', 'suelo (px)', 'r_fís (px)', 'r_fís/suelo', 'a rampa', 'a', 'ρ½ v', 'ρ½ flujo (a rampa)', 'ρ½ flujo (a)',
+       'umbral r_fís/suelo = 1,761·ρ½ flujo', '¿entra?', 'FWHM/física prevista', 'sin calibrar', 'calibrado con ρ½ de v',
+       'Rtot', 'Rtot hoy', 'Rtot/hoy']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    aumentos(e.D).forEach(function (M, k) {
+      var p = prediccion(e.D, g, M), entra = p.rf / p.suelo >= 1.761 * p.rhoF;
+      if (!entra && k > 0 && M < 900) return;   // M₀, las celdas que entran y las dos últimas
+      // Sin calibrar: Rtot de hoy y alpha que conserva ΣF en ese disco.
+      var aS = Ginv(G(p.aR, p.blur) * p.suelo * p.suelo / (p.RtotHoy * p.RtotHoy), p.blur);
+      // Calibrado con el ρ½ de v (constante por blur) y ΣF conservado en ese disco.
+      var Rv = Math.sqrt(p.suelo * p.suelo + Math.pow(p.rf / p.rho, 2));
+      var aV = Ginv(G(p.aR, p.blur) * p.suelo * p.suelo / (Rv * Rv), p.blur);
+      console.log(fila([e.D, g, t(M, 0), t(p.suelo), t(p.rf), t(p.rf / p.suelo, 3), t(p.aR, 3), t(p.a, 3), t(p.rho, 3),
+        t(p.rhoFR, 3), t(p.rhoF, 3), t(1.761 * p.rhoF, 3), entra ? 'sí' : 'no',
+        t(Math.sqrt(1 + Math.pow(p.rhoF * p.suelo / p.rf, 2)), 3), t(rhoFlujo(aS, p.blur) * p.RtotHoy / p.rf, 3),
+        t(rhoFlujo(aV, p.blur) * Rv / p.rf, 3),
+        t(p.Rtot), t(p.RtotHoy), t(p.Rtot / p.RtotHoy, 3)]));
+    });
+  }); });
+  // L551-3: el mayor ensanchamiento por el alpha en un paso de la rejilla.
+  console.log('\nL551-3, cota superior: mayor Δln ρ½(flujo) en un paso de la rejilla (prototipo)\n');
+  cab(['D', 'g', 'M del paso', 'Δln ρ½ flujo', 'Δln Rtot − Δln M']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    var ms = aumentos(e.D), peor = null;
+    for (var i = 1; i < ms.length; i++) {
+      var a = prediccion(e.D, g, ms[i - 1]), b = prediccion(e.D, g, ms[i]);
+      var dr = Math.log(b.rhoF / a.rhoF), dR = Math.log(b.Rtot / a.Rtot) - Math.log(ms[i] / ms[i - 1]);
+      if (!peor || dr + dR > peor.s) peor = { s: dr + dR, M: ms[i], dr: dr, dR: dR };
+    }
+    console.log(fila([e.D, g, t(peor.M, 0), t(peor.dr, 4), t(peor.dR, 4)]));
+  }); });
+}
+
+function rejilla() {
+  console.log('Rejilla de L551: d ≤ 1 mm hasta 1000×, razón ≤ 1,1; g 6 y 10, centro, blanca, sin araña; P_eye 7, T 0,8, sqm 21, AFOV 68°, 720 px.');
+  console.log('ΣF/ΣF₀ y FWHM son LINEALES; pico − fondo es PANTALLA. Física = M·√((1,03λ/D)² + seeing²) en px de lienzo.\n');
+  cab(['D', 'g', 'M', 'mlim', 'Rtot', 'alfa', 'r_fís/suelo', 'ΣF/Fref', 'ΣF/ΣF₀', 'FWHM lineal', 'FWHM física', 'lineal/física', 'Δln FWHM − Δln M', 'pico − fondo (DN)']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    var F0 = null, prev = null;
+    aumentos(e.D).forEach(function (M) {
+      var m = H.medir({ D: e.D, f: e.f, fe: e.f / M, g: g });
+      if (F0 == null) F0 = m.lineal.sumaF;
+      var rf = R.radioImagenEstelar(e.D) * H.REF.size / (m.arcmin * 60);
+      var suelo = R.sueloEstrella({ afov: 68, apertura: e.D, arcmin: m.arcmin, size: 720, g: g, blur: R.blurEstrella(g, e.D) });
+      var airy = 1.03 * 550e-9 / (e.D / 1000) * 206264.8;
+      var fis = Math.sqrt(airy * airy + CFG.seeingArcsec * CFG.seeingArcsec) * H.REF.size / (m.arcmin * 60);
+      var paso = prev ? (Math.log(m.lineal.fwhmPx / prev.fw) - Math.log(M / prev.M)) : null;
+      console.log(fila([e.D, g, t(M, 0), t(m.mlim), t(m.plan.Rtot), t(m.plan.alfa, 3), t(rf / suelo, 3), t(m.lineal.sumaF, 0),
+        t(m.lineal.sumaF / F0, 3), t(m.lineal.fwhmPx), t(fis), t(m.lineal.fwhmPx / fis, 3),
+        paso == null ? '—' : t(paso, 3) + ' (Δln ' + t(Math.log(m.lineal.fwhmPx / prev.fw), 3) + ')', t(m.pantalla.pico, 0)]));
+      prev = { fw: m.lineal.fwhmPx, M: M };
+    });
+  }); });
+}
+
+module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
+if (require.main === module) {
+  var modo = process.argv[2];
+  if (modo === 'umbral') umbral();
+  else if (modo === 'rejilla') rejilla();
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla'); process.exit(2); }
+}
