@@ -15,9 +15,10 @@ salen de ahí (#550, #551, #666) antes de implementarlas.
 
 Todas las cifras salen del arnés de #544 (render de producción sobre el lienzo
 software, igual que Chrome 158 a ±0,5 %): los volcados de
-`simulador_ocular/docs/validacion/` que se citan en cada sitio. Los `*_548.txt`
-los produce `node scripts/spike_548_medidas.js <modo> > <volcado>` (modos
-`apertura`, `fwhm`, `aureola`, `suelo`). Equipo de referencia salvo que se
+`simulador_ocular/docs/validacion/` que se citan en cada sitio. Los cuatro
+de este ADR los produce `node scripts/spike_548_medidas.js <modo>`:
+`apertura` da `apertura_548.txt`, `fwhm` da `fwhm_548.txt`, `aureola` da
+`aureola_548.txt` y `suelo` da `suelo_pintado_548.txt`. Equipo de referencia salvo que se
 diga otra cosa: 200 mm, f 1200, P_eye 7 mm, T 0,8, sqm 21, AFOV 68°, lienzo de
 720 px, estrella en el centro, blanca, sin araña.
 
@@ -250,12 +251,18 @@ listón dice su marco, y ningún assert mezcla los dos (ADR 0006).
 ΣF(M)/ΣF(M₀) ∈ [0,90; 1,10] en toda la rejilla. M₀ es el aumento con d = 1 mm:
 70× con 70 mm y 200× con 200 mm.
 
-- **Caso malo (hoy, g 10):** 70 mm da 1,70 (333×) y 0,58 (1000×); 200 mm da
-  1,75 (667×) y 0,52 (1000×) (`fwhm_548.txt`). Rechazado.
-- **Por qué ±10 % y no ±5 %:** en sprites de 2–3 px la forma de muestrear
-  mueve ΣF hasta un 23 % (#544), y Rtot va de 2,2 a 6,9 px. La banda sigue
-  rechazando el caso malo con un margen de ×4 (el error más pequeño de
-  hoy es −42 %).
+- **Caso malo (hoy):** `suelo_pintado_548.txt`, columna ΣF/Fref. Rechazado en
+  las cuatro combinaciones:
+  - 70 mm, g 10: 1,70 (333×) y 0,58 (1000×);
+  - 70 mm, g 6: 1,46 (333×) y 0,083 (1000×);
+  - 200 mm, g 10: 1,75 (667×) y 0,52 (1000×);
+  - 200 mm, g 6: 1,82 (1000×).
+- **Por qué ±10 % y no ±5 %:** mover la misma estrella medio píxel ya cambia ΣF
+  de −10,24 % a +5,46 % según el ocular (`posicion_campo_546.txt`), y Rtot va
+  de 2,2 a 7,1 px. La fase de la estrella del centro es la misma en toda la
+  rejilla, pero el muestreo del sprite cambia con Rtot. La banda sigue
+  rechazando cada combinación por su peor celda: el menor de esos errores es
+  +70 % (70 mm, g 10, 333×).
 
 **L551-2. La FWHM sigue a la física donde manda (marco lineal).** Donde
 `r_fís/suelo ≥ 1,76`, FWHM lineal / FWHM física ∈ [0,85; 1,15]. La FWHM física
@@ -265,47 +272,65 @@ es `M·√((1,03λ/D)² + seeing²)`, con λ = 550 nm y seeing = `CFG.seeingArcs
   que vale ≤ 1,15 si y solo si `r_fís/suelo ≥ 1/√(1,15² − 1) = 1,761`. Es la
   predicción algebraica si #547 calibra el sprite para que `Rtot = r_fís` dé
   la FWHM física.
-- **Caso malo (hoy):** 70 mm da ×1,33 (700×, r_fís/suelo 2,10) y ×1,29
-  (1000×, 2,99) (`fwhm_548.txt`). Rechazado.
-- **Alcance:** solo las celdas con r_fís/suelo ≥ 1,76. Con 200 mm y g 10
-  ninguna lo alcanza hasta 1000×, así que el listón se juzga con 70 mm. Entre
-  1 y 1,76 solo se exige L551-3.
+- **En px de lienzo** (criterio 1 de #551; 720 px, AFOV 68°, `fwhm_548.txt`),
+  el umbral es `r_fís ≥ 1,761 · suelo`:
+  - 70 mm: 3,84 px (g 10) y 5,00 px (g 6);
+  - 200 mm: 4,24 px (g 10) y 7,66 px (g 6).
+- **Caso malo (hoy):** 70 mm, g 10 da ×1,33 (700×, r_fís/suelo 2,10) y ×1,29
+  (1000×, 2,99). Rechazado.
+- **Signo predicho:** con 70 mm y g 10 el cociente baja (de 1,33 y 1,29 a
+  ≤ 1,15). Con 70 mm y g 6 a 1000× (r_fís/suelo 2,30) hoy da 0,94, ya dentro
+  de la banda: no se predice signo, solo que siga dentro. Que el error cambie
+  de signo con g dice que la FWHM del sprite depende del `blur` de cada
+  estrella. Eso lo tiene que absorber el calibrado de #547.
+- **Alcance:** solo las celdas con r_fís/suelo ≥ 1,76. Con 200 mm ninguna lo
+  alcanza hasta 1000× (g 10 llega a 1,48 y g 6 a 0,82), así que el listón se
+  juzga con 70 mm. Entre 1 y 1,76 solo se exige L551-3.
 
-**L551-3. Sin saltos (marco lineal).** Con oculares en progresión geométrica de
-razón ≤ 1,1 se exigen dos cosas entre oculares consecutivos:
+**L551-3. Sin saltos de tamaño (marco lineal).** Con oculares en progresión
+geométrica de razón ≤ 1,1, entre oculares consecutivos
+`|Δ ln FWHM| ≤ |Δ ln M| + 0,02`: ningún paso crece más rápido que el aumento,
+con un 2 % de holgura. Los saltos de ΣF no llevan listón propio: L551-1 ya
+acota su nivel en toda la rejilla.
 
-- `|Δ ln FWHM| ≤ |Δ ln M| + 0,02`: ningún paso crece más rápido que el aumento,
-  con un 2 % de holgura;
-- `|Δ ln ΣF| ≤ 0,05`.
-
-- **Caso malo:** el salto del −50 % de la dilución vieja (fila E de la
-  auditoría) da `|Δ ln| = 0,69`. Rechazado.
+- **Caso malo:** cambiar de régimen de golpe para cumplir L551-2 sin la
+  cuadratura (`Rtot = r_fís` en cuanto `r_fís ≥ 1,761·suelo`). En el cambio,
+  Rtot pasa de √(1 + 1,761²)·suelo = 2,025·suelo a 1,761·suelo, así que
+  `|Δ ln| = 0,140`. El listón deja como mucho ln 1,1 + 0,02 = 0,115.
+  Rechazado.
 
 **L551-4. La estrella no desaparece (marco pantalla, test aparte).** Para toda
-celda de la rejilla con `g ≤ mlim − 2`, pico − fondo ≥ 20 DN.
+celda de la rejilla con `g ≤ mlim − 2`, pico − fondo ≥ 15 DN.
 
-- **Caso malo (hoy):** 70 mm g 10 da 9 DN (333×) y 0 DN (700×); 70 mm g 6 da
-  7 DN (700×); 200 mm g 10 da 13 DN (1000×) (`suelo_pintado_548.txt`).
-  Rechazado.
-- **Predicción** para la celda más débil (70 mm, g 10, 1000×), por álgebra
-  sobre las cifras medidas:
-  - con L551-1, ΣF se queda en el valor de 70× (91) y no en el de 333× (155);
-  - el sprite es autosimilar, así que el flujo de pico va como ΣF/Rtot²;
-  - sin la guarda, el pico a 333× es v = 93 (flujo de pico 46,6·Fref,
-    `suelo_pintado_548.txt`, Rtot 3,07);
-  - a 1000×: 46,6 · (91/155) · (3,07/6,87)² = 5,5·Fref, que da v ≈ 45 DN.
-
-  El listón de 20 DN deja un margen de ×4 en flujo.
+- **Caso malo (hoy, `suelo_pintado_548.txt`):** rechazado en estas celdas:
+  - 70 mm, g 10: 9 DN (333×) y 0 DN (700×);
+  - 70 mm, g 6: 7 DN (700×);
+  - 200 mm, g 10: 13 DN (1000×).
+- **Predicción:** columna «pico previsto» del mismo volcado. Toma el flujo de
+  pico medido sin la guarda y lo escala por ΣF(M₀)/ΣF(M), es decir, conserva
+  ΣF con el perfil diluido de hoy. Es la cota baja: un perfil autosimilar
+  concentra más luz en el pico. La celda más débil (70 mm, g 10, 1000×) da
+  21 DN, que en flujo son ×1,6 el listón.
+- **Por qué 15 y no 20 DN:** con 20 DN, la cota baja de la celda más débil
+  pasaría por 1 DN.
 
 **Signo predicho por celda:**
 
-- **Pico de pantalla:** sube en toda celda con SBe > 25,08 (es quitar la
-  guarda).
-- **ΣF:** baja donde hoy está por encima de ΣF(M₀) (70 mm de 140× a 467×;
-  200 mm de 300× a 667×) y sube donde está por debajo (70 mm desde 583×;
-  200 mm a 1000×).
+- **Pico de pantalla:** no baja en ninguna celda con SBe > 25,08 (es quitar la
+  guarda). Sube en todas salvo en las saturadas (≥ 250 DN: 200 mm, g 6, de
+  200× a 480×), que se quedan a ±3 DN (la predicción da 252 frente a 255 a 480×).
+- **ΣF:** baja donde hoy está por encima de ΣF(M₀) y sube donde está por
+  debajo:
+  - 70 mm, g 10: baja de 140× a 467×, sube desde 583×;
+  - 70 mm, g 6: baja a 333× y 467×, sube desde 583×;
+  - 200 mm, g 10: baja de 300× a 667×, sube a 1000×;
+  - 200 mm, g 6: baja en todas.
 
 Un cambio con el signo contrario en alguna celda se revisa antes de seguir.
+
+**Los criterios 3, 4 y 6 de #551** son de no regresión (`test_escala.js`,
+`test_almaak_doble.js`, `test_lienzo_invariante.js`, `test_frontend.js`) y de
+revisión visual. No llevan listón nuevo.
 
 **Fuera de alcance:**
 
@@ -376,6 +401,16 @@ g en {−1,5; 0; 1; 2; 3; 4; 6}, con f_e 40, 12 y 2,5.
 
 - **Predicción:** el prototipo es monótono en las tres.
 - **Caso malo:** hoy falla en las tres (g −1,5, 0 y 1 empatan).
+
+**L666-3. Radio acotado (unitario, sin render).** Con 200 mm,
+`f(r)` de g −1,5 ≤ 3 · `aureolaRadio` = 42, en las unidades de arriba.
+
+- **Predicción:** 38,61 (`aureola_548.txt`).
+- **Caso malo:** sin compresión da 66,77 y `umbral` 42 da 50,15. Rechazado. Es
+  el hueco de L666-1 y L666-2, que solo ponen un mínimo: una aureola sin
+  acotar los pasaría.
+- **Los dos lados quedan cerrados:** `umbral` 21 cumple L666-3 (32,68) pero
+  falla L666-1.
 
 **Signo predicho por celda:**
 

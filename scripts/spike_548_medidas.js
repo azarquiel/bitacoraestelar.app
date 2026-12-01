@@ -44,21 +44,21 @@ function apertura() {
    M·√((1,03λ/D)² + seeing²), λ = 550 nm, seeing = CFG.seeingArcsec. */
 function fwhm() {
   var equipos = [{ D: 70, f: 700, fes: [10, 5, 3, 2.1, 1.5, 1.2, 1, 0.7] }, { D: 200, f: 1200, fes: [12, 6, 2.5, 1.8, 1.2] }];
-  console.log('FWHM dibujada frente a la física. g 10, centro, sin araña; P_eye 7, T 0,8, sqm 21, AFOV 68°, 720 px.');
+  console.log('FWHM dibujada frente a la física. g 6 y 10, centro, sin araña; P_eye 7, T 0,8, sqm 21, AFOV 68°, 720 px.');
   console.log('fís./suelo = término físico de radioEstrella / sueloEstrella. FWHM física en px de lienzo.\n');
-  cab(['D', 'f_e', 'M', 'mlim', 'suelo (px)', 'físico (px)', 'fís./suelo', 'Rtot', 'FWHM física (px)', 'FWHM lineal (px)', 'lineal/física', 'FWHM pant. (px)', 'pant./física', 'ΣF/Fref']);
-  equipos.forEach(function (e) {
+  cab(['D', 'g', 'f_e', 'M', 'mlim', 'suelo (px)', 'físico (px)', 'fís./suelo', 'Rtot', 'FWHM física (px)', 'FWHM lineal (px)', 'lineal/física', 'FWHM pant. (px)', 'pant./física', 'ΣF/Fref']);
+  equipos.forEach(function (e) { [6, 10].forEach(function (g) {
     e.fes.forEach(function (fe) {
-      var m = H.medir({ D: e.D, f: e.f, fe: fe, g: 10 });
+      var m = H.medir({ D: e.D, f: e.f, fe: fe, g: g });
       // El suelo (con el blur del plan) sale de Rtot y el físico: radioEstrella los suma en cuadratura.
       var fisico = R.radioImagenEstelar(e.D) * H.REF.size / (m.arcmin * 60);
       var suelo = Math.sqrt(Math.max(0, m.plan.Rtot * m.plan.Rtot - fisico * fisico));
       var airy = 1.03 * 550e-9 / (e.D / 1000) * 206264.8;
       var fwFis = Math.sqrt(airy * airy + CFG.seeingArcsec * CFG.seeingArcsec) * H.REF.size / (m.arcmin * 60);
-      console.log(fila([e.D, fe, t(m.M, 0), t(m.mlim), t(suelo), t(fisico), t(fisico / suelo), t(m.plan.Rtot), t(fwFis),
+      console.log(fila([e.D, g, fe, t(m.M, 0), t(m.mlim), t(suelo), t(fisico), t(fisico / suelo), t(m.plan.Rtot), t(fwFis),
         t(m.lineal.fwhmPx), t(m.lineal.fwhmPx / fwFis), t(m.pantalla.fwhmPx), t(m.pantalla.fwhmPx / fwFis), t(m.lineal.sumaF, 0)]));
     });
-  });
+  }); });
 }
 
 /* Criterios 6 y 7: prototipo de la ley de #666 sin tocar el módulo. Ra sale de
@@ -117,17 +117,26 @@ function aureola() {
    que es la regla que propone el ADR para las estrellas. */
 function suelo() {
   var FOT = R.fot, antes = FOT.SB_SUELO_PINTADO;
-  var casos = [{ D: 200, f: 1200, fes: [9, 6, 4, 2.5, 1.8, 1.2] }, { D: 70, f: 700, fes: [2.1, 1.5, 1.2, 1, 0.7] }];
+  // El primer ocular de cada equipo da d = 1 mm: M₀ de L551-1 (mlim ya congelado).
+  var casos = [{ D: 200, f: 1200, fes: [6, 4, 2.5, 1.8, 1.2] }, { D: 70, f: 700, fes: [10, 2.1, 1.5, 1.2, 1, 0.7] }];
   console.log('Marco PANTALLA: estrella aislada, centro, blanca, sin araña; P_eye 7, T 0,8, sqm 21, AFOV 68°, 720 px.');
-  console.log('«hoy»: SB_SUELO_PINTADO = ' + antes + ' (la estrella se compone sobre FcieloPintado). «contra Fcielo»: sin la guarda.\n');
-  cab(['D', 'g', 'f_e', 'M', 'd', 'SBe', 'mlim', 'pico hoy', 'pico contra Fcielo', 'Σ hoy', 'Σ contra Fcielo']);
+  console.log('«hoy»: SB_SUELO_PINTADO = ' + antes + ' (la estrella se compone sobre FcieloPintado). «contra Fcielo»: sin la guarda.');
+  console.log('ΣF/Fref es del marco LINEAL (no cambia con la guarda); se pone aquí solo porque la predicción lo usa.');
+  console.log('Pico previsto (L551-4): el flujo de pico de «contra Fcielo» escalado por ΣF(M₀)/ΣF(M), con M₀ el primer ocular');
+  console.log('(d = 1 mm). Supone que #551 conserva ΣF con el perfil diluido de hoy: es la cota baja; un perfil autosimilar da más.\n');
+  cab(['D', 'g', 'f_e', 'M', 'd', 'SBe', 'mlim', 'ΣF/Fref', 'pico hoy', 'pico contra Fcielo', 'pico previsto', 'Σ hoy', 'Σ contra Fcielo']);
   casos.forEach(function (c) {
     [6, 10, 12.5].forEach(function (g) {
+      var sumaF0 = null;
       c.fes.forEach(function (fe) {
         var hoy = H.medir({ D: c.D, f: c.f, fe: fe, g: g }), sin;
         FOT.SB_SUELO_PINTADO = null;
         try { sin = H.medir({ D: c.D, f: c.f, fe: fe, g: g }); } finally { FOT.SB_SUELO_PINTADO = antes; }
-        console.log(fila([c.D, g, fe, t(hoy.M, 0), t(hoy.d), t(hoy.SBe), t(hoy.mlim), t(hoy.pantalla.pico, 0), t(sin.pantalla.pico, 0),
+        if (sumaF0 == null) sumaF0 = hoy.lineal.sumaF;
+        var cf = R.ctxFotometrico({ pupilaSalida: hoy.d, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos: hoy.M });
+        var Fp = R.flujoDeValor(sin.pantalla.pico, cf.Fcielo, cf.rango) * sumaF0 / hoy.lineal.sumaF;
+        console.log(fila([c.D, g, fe, t(hoy.M, 0), t(hoy.d), t(hoy.SBe), t(hoy.mlim), t(hoy.lineal.sumaF, 0),
+          t(hoy.pantalla.pico, 0), t(sin.pantalla.pico, 0), t(R.valorDeFlujo(Fp, cf.Fcielo, cf.rango), 0),
           t(hoy.pantalla.suma, 0), t(sin.pantalla.suma, 0)]));
       });
     });
