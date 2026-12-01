@@ -743,10 +743,12 @@ rama está en `rejilla_551_rama.txt`.
 - **L551-1: rojo en 70 mm, g 10.** ΣF/ΣF₀ baja a 0,864 a 352×. Las otras tres
   combinaciones quedan entre 0,967 y 1,066.
   - **Causa: no es la ley.** El ΣF continuo, `π·Rtot²·G(a)`, vale 80,5 en las
-    29 celdas.
-  - **Es el muestreo del sprite de referencia.** En M₀ (Rtot 2,24 px), el arnés
-    mide un +10,4 % sobre el continuo; en el resto de la rejilla, entre −4,6 %
-    y +2,5 %.
+    29 celdas (`continuo_551_rama.txt`, de
+    `node scripts/spike_551_medidas.js continuo > simulador_ocular/docs/validacion/continuo_551_rama.txt`).
+  - **Es el muestreo del sprite.** Medido frente al continuo, el arnés da
+    +10,4 % en M₀ (Rtot 2,24 px) y +10,6 % a 85×. De ahí baja, con el sprite
+    que crece, hasta −4,6 % a 352×. El cociente con M₀ hereda la diferencia:
+    0,9543/1,1039 = 0,864.
   - **La predicción no lo cubría.** El prerregistro acotaba el muestreo con
     `posicion_campo_546.txt` (−10,24 % / +5,46 %), que mide otra cosa: mover
     la estrella, no encoger el sprite a 2 px. Por eso no cubría el sesgo de la

@@ -258,6 +258,21 @@ function validar() {
   }); });
 }
 
+/* ΣF medido por el arnés frente al continuo del sprite dibujado,
+   π·Rtot²·flujoSprite(alfa), con el plan del módulo (sirve para la rama:
+   explica el rojo de L551-1 en 70 mm, g 10). */
+function continuo() {
+  console.log('ΣF/Fref medido (arnés, marco lineal) frente al continuo π·Rtot²·G(alfa) del plan del módulo.\n');
+  cab(['D', 'g', 'M', 'Rtot', 'alfa', 'ΣF medido', 'ΣF continuo', 'medido/continuo']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    aumentos(e.D).forEach(function (M) {
+      var m = H.medir({ D: e.D, f: e.f, fe: e.f / M, g: g, pantalla: false });
+      var cont = Math.PI * m.plan.Rtot * m.plan.Rtot * R.flujoSprite(m.plan.alfa, R.perfilSprite(R.blurEstrella(g, e.D)));
+      console.log(fila([e.D, g, t(M, 0), t(m.plan.Rtot, 3), t(m.plan.alfa, 4), t(m.lineal.sumaF, 1), t(cont, 1), t(m.lineal.sumaF / cont, 4)]));
+    });
+  }); });
+}
+
 module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
 if (require.main === module) {
   var modo = process.argv[2];
@@ -267,5 +282,6 @@ if (require.main === module) {
   else if (modo === 'pasos') pasos();
   else if (modo === 'sintetico') sintetico();
   else if (modo === 'validar') validar();
-  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar'); process.exit(2); }
+  else if (modo === 'continuo') continuo();
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar|continuo'); process.exit(2); }
 }
