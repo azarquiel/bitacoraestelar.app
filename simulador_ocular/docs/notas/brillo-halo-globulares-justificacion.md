@@ -88,7 +88,7 @@ de King de un parámetro que ya apunta `simulador_ocular/docs/iteraciones/v7_aut
   punto fijo con 5 pasadas (`:2609-2617`, ADR 0012, `0012-crowding/punto_fijo.md`).
 - El crowding es probabilidad por estrella: `a = exp(−Σ·N(≥ m + Δm)·π·θ_sep²)`
   (`bitacora-cumulos.js:332-338`, ADR 0012).
-  - `θ_sep` = 1 radio de imagen: Rayleigh, **DOCUMENTADO** en `0012-crowding/ancla_thetasep.md`.
+  - `θ_sep` = 1,036 HWHM de imagen (ancla Rayleigh, reexpresada en #547), **DOCUMENTADO** en `0012-crowding/ancla_thetasep.md`.
   - `dmagCrowd = 0,75` (`bitacora-cumulos.js:51-54`): **SIN JUSTIFICACIÓN**, y el propio código lo declara «sin ancla propia».
 - Conservación: velo + estrellas dibujadas = F_tot. Es una identidad
   (memoria «el halo ya es luz no resuelta»; ADR 0003, ADR 0011). **El velo no
@@ -290,7 +290,7 @@ el núcleo sostiene la media encerrada hasta la marea.
 | Perfil de King 1962 + r_c, c de Harris | — | `:2259`, `bitacora-cumulos.js:282` | **DOCUMENTADO**, con un sesgo de −0,9 a −1,1 mag en el halo frente a Trager (§3) |
 | V_t, d, E(B−V) y LF | Harris; tablas de LF | `bitacora-cumulos.js:185-210` | **DOCUMENTADO** |
 | m_lim,sky (Torres Lapasió) y punto fijo | — | `:766`, `:2609` | **DOCUMENTADO** (ADR 0010, 0012, 0030) |
-| `thetaSepRadios` | 1,0 | `bitacora-cumulos.js:50` | **DOCUMENTADO** (Rayleigh) |
+| `thetaSepHwhm` | 1,036 | `bitacora-cumulos.js:56` | **DOCUMENTADO** (Rayleigh) |
 | `dmagCrowd` | 0,75 | `bitacora-cumulos.js:54` | **SIN JUSTIFICACIÓN** (lo declara el código) |
 | `C_MIN`, `C_EXP`, H2c | 0,08; 0,35; θ_R | `:124`, `:192` | **DOCUMENTADO** (ADR 0001, 12 obs.); `C_EXP` es deuda conocida |
 | θ de juicio del halo = 2·r_h | — | `:2726` | razonado en el comentario, sin medida que lo ancle |

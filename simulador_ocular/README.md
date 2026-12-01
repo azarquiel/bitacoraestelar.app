@@ -403,7 +403,7 @@ lo que se ve por un ocular es la **diferencia en cuadratura** con el borrón del
 telescopio:
 
 ```
-θ_res(D) = 2 · radioImagenEstelar(D)                    ← Airy ⊕ seeing, ya existía
+θ_res(D) = 2 · radioImagenEstelar(D)                    ← FWHM: HWHM de Airy ⊕ HWHM del seeing (#547)
 θ_parche = √(PS1.seeingAs² + (0,6796·escalaAs)²)
 θ_add    = √(max(0, θ_res² − θ_parche²))                 ← lo que ps1PsfParche añade
 ```
