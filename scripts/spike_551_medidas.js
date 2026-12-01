@@ -137,10 +137,50 @@ function rejilla() {
   }); });
 }
 
+/* Sesgo del estimador de FWHM lineal del arnés (media altura interpolada en
+   píxeles) frente a la FWHM continua del sprite dibujado, 2·ρ½flujo(alfa)·Rtot.
+   Lee el volcado de la rejilla (Rtot, alfa y FWHM lineal de cada celda). */
+function sesgo(fichero) {
+  var fs = require('fs');
+  console.log('Sesgo del estimador: FWHM lineal medida / (2·ρ½flujo(alfa)·Rtot), con Rtot y alfa del plan. Fichero: ' + fichero + '\n');
+  cab(['D', 'g', 'M', 'Rtot', 'alfa', 'ρ½ flujo', 'FWHM continua', 'FWHM medida', 'medida/continua']);
+  var por = {};
+  fs.readFileSync(fichero, 'utf8').split('\n').forEach(function (l) {
+    var c = l.split('|').map(function (x) { return x.trim(); });
+    if (c.length < 15 || !/^\d/.test(c[1]) || !/^\d/.test(c[5])) return;
+    var D = +c[1], g = +c[2], M = +c[3], Rtot = +c[5], a = +c[6], fw = +c[10];
+    var cont = 2 * rhoFlujo(a, R.blurEstrella(g, D)) * Rtot, q = fw / cont;
+    console.log(fila([D, g, M, t(Rtot), t(a, 3), t(cont / 2 / Rtot, 3), t(cont), t(fw), t(q, 3)]));
+    var k = Rtot >= 4 ? 'Rtot ≥ 4 px' : 'Rtot < 4 px';
+    por[k] = por[k] || { min: Infinity, max: -Infinity, n: 0 };
+    por[k].min = Math.min(por[k].min, q); por[k].max = Math.max(por[k].max, q); por[k].n++;
+  });
+  console.log('');
+  cab(['tramo', 'celdas', 'medida/continua mín.', 'máx.']);
+  Object.keys(por).forEach(function (k) { console.log(fila([k, por[k].n, t(por[k].min, 3), t(por[k].max, 3)])); });
+}
+
+/* L551-3, todos los pasos: Δln ρ½ + Δln Rtot − Δln M con el prototipo. */
+function pasos() {
+  console.log('L551-3 con el prototipo: Δln FWHM − Δln M = Δln ρ½flujo + Δln Rtot − Δln M en cada paso de la rejilla\n');
+  cab(['D', 'g', 'M', 'Δln ρ½ flujo', 'Δln Rtot', 'Δln M', 'Δln FWHM', 'Δln FWHM − Δln M']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    var ms = aumentos(e.D), prev = prediccion(e.D, g, ms[0]);
+    for (var i = 1; i < ms.length; i++) {
+      var p = prediccion(e.D, g, ms[i]);
+      var dr = Math.log(p.rhoF / prev.rhoF), dR = Math.log(p.Rtot / prev.Rtot), dM = Math.log(ms[i] / ms[i - 1]);
+      console.log(fila([e.D, g, t(ms[i], 0), t(dr, 4), t(dR, 4), t(dM, 4), t(dr + dR, 4), t(dr + dR - dM, 4)]));
+      prev = p;
+    }
+  }); });
+}
+
 module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
 if (require.main === module) {
   var modo = process.argv[2];
   if (modo === 'umbral') umbral();
   else if (modo === 'rejilla') rejilla();
-  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla'); process.exit(2); }
+  else if (modo === 'sesgo') sesgo(process.argv[3] || 'simulador_ocular/docs/validacion/rejilla_551_main.txt');
+  else if (modo === 'pasos') pasos();
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos'); process.exit(2); }
 }
