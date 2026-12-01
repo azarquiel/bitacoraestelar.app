@@ -278,6 +278,8 @@ Una estrella **aislada**, blanca (sin BP−RP) y sin araña, con el equipo de re
 Volcados en `simulador_ocular/docs/validacion/`: `recorte_estrellas_546.txt`
 (`node scripts/harness_auditoria_estrellas.js recorte`) y `posicion_campo_546.txt` (`… posicion`).
 
+`hdrRescate` borrado en #667; las cifras de arriba quedan como registro.
+
 ### Criterio 1: recorte (g ∈ {0, 2, 4, 6})
 
 Lineal, una selección de filas (las cuarenta, en el volcado):

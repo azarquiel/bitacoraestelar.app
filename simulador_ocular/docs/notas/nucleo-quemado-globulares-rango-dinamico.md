@@ -51,6 +51,7 @@ Todas las cifras de esta sección salen de un **arnés aproximado** en node: dis
 5. **Recomendación principal:** capa de estrellas en float (que ya existe como `hdrRescate`) y un hombro compresivo tipo Naka-Rushton / Reinhard ec. 3 **en el sitio del `clamp`, después de `adaptacionLocal`**, con la rodilla en 230.
    - En el arnés deja M22 en 0 % de píxeles ≥ 250, y el contraste mediano de estrella sobre la meseta pasa de 135 a 132 DN (§3.3).
    - Precio: cambian los píxeles que hoy están entre 230 y 255, estrellas brillantes incluidas.
+   - `hdrRescate` no era float, sino una pasada a 1/16 en 8 bits, y se borró en #667. La vía en float queda para el ADR de #548 (abierto).
 
 ---
 

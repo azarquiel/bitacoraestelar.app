@@ -1010,11 +1010,6 @@
     // dispersada, proporcional a lo que recoge el objetivo (∝ D²), así que se escala
     // por (apertura/aureolaAperturaRef)². Sin dato de apertura, factor 1 (sin cambio).
     aureolaAperturaRef: 200,
-    /* Truco HDR de capaEstrellas: segunda pasada atenuada de cada capa sin
-       solape para rescatar el disco de una estrella brillante que satura por sí
-       sola (ver TONO más abajo; el solape ya no recorta desde #541). Dobla los
-       render + getImageData de capaEstrellas, así que por defecto va OFF. */
-    hdrRescate: false,
     /* longRef son los px de brazo de una estrella justo en magMax, y la ley que
        lo estira es L ∝ √flujo = 10^(0,2·(magMax − g)) -ver dibujarSpikes-, no
        la rampa lineal en magnitud de antes (longMag, retirada): la envolvente
@@ -3377,8 +3372,7 @@
   }
 
   function dibujar(ctx, estrellas, o) {
-    // Ganancia global del dibujo (o.ganancia): la usa la pasada atenuada del
-    // rescate HDR de capaEstrellas.
+    // Ganancia global del dibujo (o.ganancia, 1 por defecto).
     ganActual = (o.ganancia > 0) ? o.ganancia : 1;
     pintarPlan(ctx, planEstrellas(estrellas, o, ctx.canvas.width));
   }
@@ -3388,19 +3382,9 @@
      bits. Antes de #541 todo el campo iba al mismo lienzo y en el núcleo de un
      cúmulo la suma se RECORTABA a 255; hoy el solape entre estrellas se suma en
      flujo (ver capasSinSolape) y lo único que puede recortar es una estrella
-     muy brillante por sí sola (disco + aureola + espigas).
-
-     Dos pasadas sobre cada capa sin solape (solo con CFG.hdrRescate):
-       · ganancia 1 conserva lo tenue (el glow de las no resueltas baja a α≈0,004);
-       · ganancia reducida rescata solo donde la primera satura.
-     El empalme se hace con una transición suave, para que no se vea la costura.
-
-     Devuelve valores de pantalla (0..255·1/ganancia) por canal RGB, que pintarFot
-     convierte a flujo y mapea junto con las capas difusas. */
-  var TONO = {
-    ganancia: 1 / 16,   // 4 pasos de margen sobre el recorte
-    desde: 230, hasta: 252   // banda donde se cruza de la pasada alta a la baja
-  };
+     muy brillante por sí sola (disco + aureola + espigas). El rescate HDR de
+     ese recorte (segunda pasada a 1/16) se borró en #667: metía +12-17 % de
+     ΣF sin rescatar nada visible (recorte_estrellas_546.txt). */
 
   /* ═══════════ SOLAPE ENTRE ESTRELLAS: SE SUMA EN FLUJO (#541) ════════════════
      La capa está en dominio logarítmico (pintarFot la relee con flujoDeValor),
@@ -3442,15 +3426,14 @@
      tal cual; las siguientes se suman en flujo donde caen sobre algo ya pintado.
      Un píxel de una sola estrella sale con el mismo DN que con 'lighter', y el
      solape ya no se recorta a 255 (el valor puede pasar de 255: pintarFot lo
-     decodifica igual). El rescate HDR (CFG.hdrRescate), si se enciende, se hace
-     por capa: lo que queda por rescatar es la saturación de una sola estrella. */
+     decodifica igual). */
   function capaEstrellas(estrellas, o, SIZE) {
     var plan = planEstrellas(estrellas, o, SIZE), capas = capasSinSolape(plan, SIZE);
     var c = document.createElement('canvas'); c.width = c.height = SIZE;
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
     var out = new Float32Array(SIZE * SIZE * 3), rango = FOT.SB_NEGRO - FOT.SB_BLANCO;
-    var inv = 1 / TONO.ganancia, ganPrevia = ganActual;
+    var ganPrevia = ganActual;
     function leer(capa, x0, y0, w, h, ganancia) {
       ganActual = ganancia;
       pintarPlan(ctx, capa);
@@ -3459,7 +3442,7 @@
       return d;
     }
     // ganActual es global del módulo: si algo lanza a medias, no puede quedarse
-    // en 1/16 y apagar el siguiente dibujar().
+    // con la ganancia de esta lectura y cambiar el siguiente dibujar().
     try {
     for (var k = 0; k < capas.length; k++) {
       var capa = capas[k], x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0;
@@ -3472,20 +3455,12 @@
       var w = x1 - x0, h = y1 - y0;
       if (w <= 0 || h <= 0) continue;
       var alta = leer(capa, x0, y0, w, h, 1);
-      var baja = CFG.hdrRescate ? leer(capa, x0, y0, w, h, TONO.ganancia) : null;
       for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
         var p = (yy * w + xx) * 4;
-        if (!(alta[p] | alta[p + 1] | alta[p + 2]) && !baja) continue;   // casi todo el recuadro es negro
-        var q = ((y0 + yy) * SIZE + x0 + xx) * 3, t = 0;
-        if (baja) {
-          // El cruce se decide por el canal más alto: si uno satura, el píxel está
-          // recortado aunque los otros no, y hay que rescatar los tres a la vez
-          // para no torcer el color.
-          var pico = Math.max(alta[p], Math.max(alta[p + 1], alta[p + 2]));
-          t = suave((pico - TONO.desde) / (TONO.hasta - TONO.desde));
-        }
+        if (!(alta[p] | alta[p + 1] | alta[p + 2])) continue;   // casi todo el recuadro es negro
+        var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
         for (var ch = 0; ch < 3; ch++) {
-          var v = t > 0 ? alta[p + ch] * (1 - t) + baja[p + ch] * inv * t : alta[p + ch];
+          var v = alta[p + ch];
           if (!(v > 0)) continue;
           var prev = out[q + ch];
           out[q + ch] = prev > 0
