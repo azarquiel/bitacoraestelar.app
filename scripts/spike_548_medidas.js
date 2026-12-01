@@ -23,7 +23,7 @@ function cab(cols) { console.log(fila(cols)); console.log(fila(cols.map(function
    Mismo ocular y focal ×2 con D ×2 → la misma M y la misma f/D. */
 function apertura() {
   console.log('I1 con el arnés de #544: misma M (f/D = 6), 200 mm/1200 frente a 400 mm/2400, sqm 21, P_eye 7, T 0,8, AFOV 68°, 720 px.\n');
-  [false, true].forEach(function (ramaB) {
+  try { [false, true].forEach(function (ramaB) {
     CFG.alfaPorFlujo = ramaB;
     console.log((ramaB ? 'Rama B (CFG.alfaPorFlujo = true, descartada en el ADR 0018)' : 'Ley A (producción)') + '\n');
     cab(['g', 'f_e 200', 'M', 'alfa 200', 'alfa 400', 'ΣF/Fref 200', 'ΣF/Fref 400', '×ΣF 400/200', 'Σ pant. 200', 'Σ pant. 400', '×Σ pant. 400/200']);
@@ -36,8 +36,7 @@ function apertura() {
       });
     });
     console.log('');
-  });
-  CFG.alfaPorFlujo = false;
+  }); } finally { CFG.alfaPorFlujo = false; }
 }
 
 /* Criterio 3: desde qué radio físico manda la física. FWHM física de #551:

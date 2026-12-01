@@ -99,6 +99,8 @@ La ley de P1 es la de producción (`CFG.alfaPorFlujo = false`), así que I1 de
   brillante en los dos marcos.
 - **Rama B.** En el marco lineal falla en 8 de 9 celdas y empata en la otra:
   el arnés discrimina igual que el test.
+- **Una celda sale del régimen.** Con M 48, el 400 mm da d = 8,3 mm, por
+  encima de P_eye: esa celda ya es de #549. I1 se cumple igual.
 - **La rama B sigue fuera.** `CFG.alfaPorFlujo` queda en `false`, como banco de
   comparación (ADR 0018).
 
@@ -113,7 +115,7 @@ arranca `factorDilucion`. Para g 10, `fwhm_548.txt` da:
 | D | suelo (px) | M del cruce |
 |---|---|---|
 | 70 mm | 2,18 | 333× |
-| 200 mm | 2,41 | 667× |
+| 200 mm | 2,41 | ≈ 667× (r_fís/suelo 0,99) |
 
 Con g 6 el suelo es mayor (4,35 px con 200 mm), así que la física llega más tarde.
 
@@ -223,7 +225,8 @@ y 1 dan el mismo Σ (23 072 con f_e 40), así que la monotonía del criterio 1 d
   ticket: con P1, nada lo exige.
 - **`hdrRescate` se descarta**, ya borrado en #667. Era una segunda pasada a
   1/16 en 8 bits y metía un +12–17 % de ΣF con g ≤ 2 por el redondeo del
-  núcleo (`recorte_estrellas_546.txt`).
+  núcleo (`recorte_estrellas_546.txt`). El criterio 8 de #548 dice +14–17 %; la cifra del
+  volcado y del comentario de #667 es +12–17 %.
 
 ## Prerregistro
 
@@ -302,13 +305,18 @@ acota su nivel en toda la rejilla.
   Δ ln = −0,140 con un paso de M nulo. Con un paso de razón 1,1 da −0,044 (r
   justo bajo el umbral antes del paso) o −0,070 (r justo en él después).
   Las tres cifras quedan por debajo de −0,02. Rechazado.
+- **Signo predicho:** Δ ln FWHM ≥ 0 en cada paso de la rejilla, porque la
+  cuadratura crece con M. Hoy ya pasa: en `fwhm_548.txt`, dentro de la
+  rejilla, ninguna FWHM lineal baja al subir M.
+- **Cota superior:** no tiene caso malo propio. Está para no dejar pasar un
+  salto hacia arriba, y hoy ningún paso de la rejilla se acerca a ella.
 
 **L551-4. La estrella no desaparece (marco pantalla, test aparte).** Para toda
 celda de la rejilla con `g ≤ mlim − 2`, pico − fondo ≥ 15 DN.
 
 - **Caso malo (hoy, `suelo_pintado_548.txt`):** rechazado en estas celdas:
-  - 70 mm, g 10: 9 DN (333×) y 0 DN (700×);
-  - 70 mm, g 6: 7 DN (700×);
+  - 70 mm, g 10: 9, 2, 1, 0 y 0 DN (333×, 467×, 583×, 700× y 1000×);
+  - 70 mm, g 6: 7 y 1 DN (700× y 1000×);
   - 200 mm, g 10: 13 DN (1000×).
 - **Predicción:** columna «pico previsto» del mismo volcado. Toma el flujo de
   pico medido sin la guarda y lo escala por ΣF(M₀)/ΣF(M), es decir, conserva
@@ -397,7 +405,8 @@ con el arnés y el equipo de referencia:
 - **Caso malo rechazado:** hoy (sin crecer) y una compresión de más
   (`umbral` 21) caen por debajo en las tres filas.
 - **Lo que este listón no rechaza:** la fórmula literal de Stellarium (factor 1
-  en vez de 2) deja la g 0 en r = 29,5, entre las columnas de 21 y 28, y
+  en vez de 2) deja la g 0 en r = 28 + √(1 + 33,47 − 28) − 1 = 29,5 (álgebra sobre el r sin
+  comprimir de `aureola_548.txt`), entre las columnas de 21 y 28, y
   pasaría. El codo lo caza el criterio 3 de #666, no este.
 
 **L666-2. Monotonía (marco pantalla).** Σ_pantalla crece estrictamente al bajar
