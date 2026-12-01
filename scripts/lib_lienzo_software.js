@@ -20,7 +20,7 @@
        cobertura fraccionaria en el borde del rectángulo;
      · shortcut: blur es una gaussiana exacta separable (Skia usa tres cajas
        para σ ≥ 2); si un golden de pantalla discrepa en los bordes del
-       desenfoque, imitar las tres cajas aquí. */
+       desenfoque, imitar las tres cajas aquí (#663). */
 
 function analizarColor(s) {
   s = String(s).trim();
