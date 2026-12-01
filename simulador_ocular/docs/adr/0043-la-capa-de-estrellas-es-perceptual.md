@@ -288,16 +288,20 @@ es `M·√((1,03λ/D)² + seeing²)`, con λ = 550 nm y seeing = `CFG.seeingArcs
   juzga con 70 mm. Entre 1 y 1,76 solo se exige L551-3.
 
 **L551-3. Sin saltos de tamaño (marco lineal).** Con oculares en progresión
-geométrica de razón ≤ 1,1, entre oculares consecutivos
-`|Δ ln FWHM| ≤ |Δ ln M| + 0,02`: ningún paso crece más rápido que el aumento,
-con un 2 % de holgura. Los saltos de ΣF no llevan listón propio: L551-1 ya
+geométrica de razón ≤ 1,1, al subir M entre oculares consecutivos
+`−0,02 ≤ Δ ln FWHM ≤ Δ ln M + 0,02`: la imagen no encoge al subir el aumento
+y ningún paso crece más rápido que él, con un 2 % de holgura. Se juzga en la
+rejilla, con `mlim` congelado. Fuera de ella la FWHM lineal sí baja al subir
+el alpha (`flujoDeValor` es convexa; 2,80 → 2,65 px de 55 a 40 mm con g 10,
+`auditoria_estrellas_544.txt`). Los saltos de ΣF no llevan listón propio: L551-1 ya
 acota su nivel en toda la rejilla.
 
 - **Caso malo:** cambiar de régimen de golpe para cumplir L551-2 sin la
   cuadratura (`Rtot = r_fís` en cuanto `r_fís ≥ 1,761·suelo`). En el cambio,
   Rtot pasa de √(1 + 1,761²)·suelo = 2,025·suelo a 1,761·suelo, así que
-  `|Δ ln| = 0,140`. El listón deja como mucho ln 1,1 + 0,02 = 0,115.
-  Rechazado.
+  Δ ln = −0,140 con un paso de M nulo. Con un paso de razón 1,1 da −0,044 (r
+  justo bajo el umbral antes del paso) o −0,070 (r justo en él después).
+  Las tres cifras quedan por debajo de −0,02. Rechazado.
 
 **L551-4. La estrella no desaparece (marco pantalla, test aparte).** Para toda
 celda de la rejilla con `g ≤ mlim − 2`, pico − fondo ≥ 15 DN.
@@ -310,19 +314,19 @@ celda de la rejilla con `g ≤ mlim − 2`, pico − fondo ≥ 15 DN.
   pico medido sin la guarda y lo escala por ΣF(M₀)/ΣF(M), es decir, conserva
   ΣF con el perfil diluido de hoy. Es la cota baja: un perfil autosimilar
   concentra más luz en el pico. La celda más débil (70 mm, g 10, 1000×) da
-  21 DN, que en flujo son ×1,6 el listón.
+  21 DN, 6 DN por encima del listón.
 - **Por qué 15 y no 20 DN:** con 20 DN, la cota baja de la celda más débil
   pasaría por 1 DN.
 
 **Signo predicho por celda:**
 
-- **Pico de pantalla:** no baja en ninguna celda con SBe > 25,08 (es quitar la
-  guarda). Sube en todas salvo en las saturadas (≥ 250 DN: 200 mm, g 6, de
+- **Pico de pantalla:** en las celdas con SBe > 25,08 (es quitar la guarda) no
+  baja más de 3 DN. Sube en todas salvo en las saturadas (≥ 250 DN: 200 mm, g 6, de
   200× a 480×), que se quedan a ±3 DN (la predicción da 252 frente a 255 a 480×).
 - **ΣF:** baja donde hoy está por encima de ΣF(M₀) y sube donde está por
   debajo:
   - 70 mm, g 10: baja de 140× a 467×, sube desde 583×;
-  - 70 mm, g 6: baja a 333× y 467×, sube desde 583×;
+  - 70 mm, g 6: baja de 140× a 467×, sube desde 583×;
   - 200 mm, g 10: baja de 300× a 667×, sube a 1000×;
   - 200 mm, g 6: baja en todas.
 
