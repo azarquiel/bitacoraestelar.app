@@ -482,6 +482,10 @@ cifras de `bf54427`. Lo de #666 no cambia.
 - `node scripts/spike_551_medidas.js umbral > simulador_ocular/docs/validacion/umbral_551.txt`
   y `node scripts/spike_551_medidas.js pasos > simulador_ocular/docs/validacion/pasos_551.txt`.
   Son álgebra y un prototipo numérico de la ley de abajo, sin render.
+- `node scripts/spike_551_medidas.js sintetico > simulador_ocular/docs/validacion/sintetico_551.txt`.
+  Es el prototipo pasado por el estimador del arnés: el sprite de producción
+  con el `(a, Rtot, blur)` del prototipo, decodificado a flujo y medido con
+  `fwhmRadial`. Predice la cifra **medida**, no la continua.
 - `node scripts/spike_551_medidas.js sesgo > simulador_ocular/docs/validacion/sesgo_fwhm_551_main.txt`.
   Es el sesgo del estimador de FWHM del arnés: FWHM medida frente a la continua
   del sprite dibujado, `2·ρ½(alfa)·Rtot`, con el `Rtot` y el alfa de cada celda
@@ -560,46 +564,48 @@ juzga.
   - 200 mm, g 10: de 623× a 1000×, 6 celdas.
 
   La celda de entrada de cada estrella queda en 1,128–1,149 por construcción.
-- **El sesgo del estimador** (`sesgo_fwhm_551_main.txt`). La media altura
-  interpolada en píxeles sale más ancha que la continua, y el sesgo baja con
-  la FWHM:
-  - de +13 % a +16,5 % entre 2,9 y 3,5 px;
-  - +9,7 % a 3,8 px y +11,1 % a 4,2 px;
-  - +6,8 % a 4,6 px;
-  - +5,4 % a 5,1 px y +3,2 % a 5,7 px.
-
-  Con ese sesgo, las celdas de entrada saldrían por encima de 1,15 por el
-  píxel, no por la ley.
+- **El sesgo del estimador.** La media altura interpolada en píxeles sale más
+  ancha que la continua. En `main` (`sesgo_fwhm_551_main.txt`) va de +3,2 % a
+  5,7 px a +16,5 % a 2,9 px. Con el prototipo pasado por el estimador
+  (`sintetico_551.txt`, columna «sesgo»), no depende solo del ancho, sino del
+  perfil: con 70 mm, g 10 es +0,1 % / +1,4 %; con 70 mm, g 6, +5–8 %; y con
+  200 mm, g 6, +11–15 % aun con FWHM ≥ 5 px, con saltos de paso a paso por el
+  píxel (de +16 % a +46 % entre 200× y 753×).
+- **La predicción es la medida, no la continua:** columna «medida/física» de
+  `sintetico_551.txt`. Por eso las celdas de entrada, a 1,128–1,149 en el
+  continuo, salen por encima de 1,15 al medirse.
 - **Celdas que se juzgan**, congeladas aquí y no recalculadas con el módulo
-  bajo prueba. Son las 12 de las 25 con FWHM física `2·r_fís ≥ 5 px`, donde el
-  sesgo medido es ≤ +5,4 %, y con predicción ≤ 1,15/1,054 = 1,091:
+  bajo prueba. Se parte de las 25 de la condición algebraica y se exigen dos
+  cosas:
+  - FWHM física `2·r_fís ≥ 5 px`. Quedan 12.
+  - Que el estimador, con la ley prevista, dé la medida dentro de la banda.
+    Fuera quedan 70 mm, g 6, a 684× y 752× (1,155 y 1,152), y las tres de
+    200 mm, g 6 (1,186–1,244). Ahí el sesgo del píxel es del orden de la
+    banda: el listón mediría el estimador, no la ley.
 
-  | D | g | M | r_fís (px) | prevista | hoy | sin calibrar | ρ½ de v |
-  |---|---|---|---|---|---|---|---|
-  | 70 | 6 | 684 / 752 / 827 / 909 / 1000 | 2,62–3,83 | 1,079 / 1,067 / 1,057 / 1,048 / 1,041 | 0,556 / 0,533 / 0,539 / 0,531 / 0,520 | 0,507 / 0,485 / 0,466 / 0,450 / 0,437 | 0,663 / 0,649 / 0,637 / 0,629 / 0,623 |
-  | 70 | 10 | 909 / 1000 | 3,48 / 3,83 | 1,087 / 1,075 | 0,774 / 0,765 | 0,739 / 0,736 | 1,000 / 1,005 |
-  | 200 | 6 | 828 / 910 / 1000 | 2,54–3,06 | 1,087 / 1,075 / 1,065 | 0,559 / 0,532 / 0,502 | 0,401 / 0,377 / 0,356 | 0,535 / 0,519 / 0,507 |
-  | 200 | 10 | 910 / 1000 | 2,79 / 3,06 | 1,081 / 1,070 | 0,631 / 0,620 | 0,559 / 0,544 | 0,739 / 0,733 |
+  Quedan 7:
 
-  «Prevista», «sin calibrar» y «ρ½ de v» salen de `umbral_551.txt`; «hoy», de
-  `rejilla_551_main.txt`. Las otras 13 celdas se miden y se vuelcan, pero no
-  se juzgan. Es alcance, por escrito: fuera de él, el sesgo del píxel es del
-  mismo orden que la banda.
-- **Predicción, con el sesgo:** de 1,041·1,032 = 1,07 a 1,087·1,054 = 1,146,
-  dentro de la banda en las 12. En el marco lineal no se descuenta nada más.
-- **Caso malo 1 (hoy):** de 0,502 a 0,774 en las 12. Rechazado en todas.
-- **Caso malo 2 (sin calibrar:** el `Rtot` de hoy con ΣF conservado): de 0,356
-  a 0,739. Rechazado en todas, también con el sesgo de su propia FWHM. La
-  mayor es la de 70 mm, g 10, 909×: dibuja 0,739·2·3,48 = 5,14 px, con un
-  sesgo ≤ +5,4 %, y queda en 0,779.
-- **Caso malo 3 (calibrado con el `ρ½` de `v`).** Es la primera versión de esta
-  enmienda, antes de ver que el perfil lineal depende de `a`. Da 0,507–0,739
-  con g 6 y con 200 mm, g 10, en 10 celdas. Pasa en las dos de 70 mm, g 10
-  (1,000 y 1,005), porque su `a` es bajo. El listón la rechaza por las otras
-  diez, también con el sesgo de su propia FWHM. La mayor es la de 200 mm,
-  g 10, 910×: dibuja 0,739·2·2,79 = 4,12 px, con un sesgo de +11,1 % (4,2 px),
-  y queda en 0,821.
-- **Signo predicho:** el cociente sube en las 12.
+  | D | g | M | prevista (medida) | hoy | sin calibrar (medida) | ρ½ de v (medida) |
+  |---|---|---|---|---|---|---|
+  | 70 | 6 | 827 / 909 / 1000 | 1,126 / 1,104 / 1,108 | 0,539 / 0,531 / 0,520 | 0,540 / 0,520 / 0,497 | 0,705 / 0,695 / 0,673 |
+  | 70 | 10 | 909 / 1000 | 1,102 / 1,075 | 0,774 / 0,765 | 0,768 / 0,767 | 1,019 / 1,003 |
+  | 200 | 10 | 910 / 1000 | 1,138 / 1,138 | 0,631 / 0,620 | 0,636 / 0,621 | 0,821 / 0,797 |
+
+  «hoy» sale de `rejilla_551_main.txt`; el resto, de `sintetico_551.txt`. Las
+  otras 18 celdas se miden y se vuelcan, pero no se juzgan. Es alcance, por
+  escrito.
+- **Margen:** la medida prevista queda entre 1,075 y 1,138. El estimador, el
+  lienzo de 8 bits y la fase son los del arnés, así que la medida real solo se
+  separa de la prevista por lo que el prototipo no copia. Eso es la aureola,
+  que no dibuja ninguna de las 7 (solo 200 mm, g 6 pasa de 0,004).
+- **Caso malo 1 (hoy):** de 0,520 a 0,774. Rechazado en las 7.
+- **Caso malo 2 (sin calibrar,** el `Rtot` de hoy con ΣF conservado, medido):
+  de 0,497 a 0,768. Rechazado en las 7.
+- **Caso malo 3 (calibrado con el `ρ½` de `v`,** medido). Es la primera
+  versión de esta enmienda, antes de ver que el perfil lineal depende de `a`.
+  Pasa en las dos de 70 mm, g 10 (1,019 y 1,003), porque su `a` es bajo. En
+  las otras cinco da de 0,673 a 0,821: rechazado.
+- **Signo predicho:** el cociente sube en las 7.
 
 **L551-3.** La regla y el caso malo algebraico no cambian.
 
@@ -609,13 +615,22 @@ juzga.
 - **Signo predicho:** `Δln FWHM ≥ 0` en cada paso. Al subir M, `Rtot` crece,
   el alpha baja y `ρ½(a)` sube: las tres cosas ensanchan la media altura
   lineal.
-- **Los 90 pasos (prototipo, `pasos_551.txt`):** `Δln FWHM` va de +0,0068 a
-  más, y `Δln FWHM − Δln M` como mucho llega a −0,0068 (70 mm, g 6, 1000×).
-- **El ruido del estimador** (`rejilla_551_main.txt`, hoy). En los pasos donde
-  la imagen apenas cambia, la FWHM medida va a saltos: 0,000 en unos pasos y
-  hasta +0,021 en otros, y ningún paso medido baja. Las dos cotas aguantan ese
-  salto. Arriba, −0,0068 + 0,021 = +0,014, por debajo de +0,02. Abajo, el
-  estimador no ha dado nunca un paso negativo en los 90 de hoy.
+- **Continuo (prototipo, `pasos_551.txt`):** en los 90 pasos, `Δln FWHM`
+  va de +0,0068 a más, y `Δln FWHM − Δln M` no pasa de −0,0068 (70 mm, g 6,
+  1000×).
+- **Medido (`sintetico_551.txt`).** El estimador mide a saltos de píxel:
+  - Con 70 mm (g 6 y 10) y con 200 mm, g 10, `Δln FWHM` va de 0,000 a más,
+    y `Δln FWHM − Δln M` llega como mucho a +0,015 (70 mm, g 10, 468×). Las
+    dos cotas aguantan.
+  - Con 200 mm y g 6, un paso da +0,0203 (753×) frente a −0,029 en el
+    continuo. Es el salto del píxel de L551-2.
+- **Alcance:** L551-3 se juzga en 70 mm (g 6 y 10) y en 200 mm, g 10. Con
+  200 mm y g 6 se mide y se vuelca, pero no se juzga, por la misma razón que
+  en L551-2: con FWHM ≥ 5 px su sesgo pasa del +10 %, y en ninguna otra
+  estrella llega.
+- **Caso malo:** el algebraico de arriba (−0,140, −0,044, −0,070) sigue
+  rechazado en las tres estrellas que se juzgan. Es un salto de régimen, no
+  depende de D ni de g.
 
 **L551-4.** El listón no cambia: 15 DN.
 

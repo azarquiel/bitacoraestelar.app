@@ -175,6 +175,50 @@ function pasos() {
   }); });
 }
 
+/* El prototipo pasado por el estimador del arnés: el sprite de producción
+   (stops de perfil(), blanco, 'lighter' sobre negro, en el centro del lienzo
+   como el arnés) con el (a, Rtot, blur) del prototipo, decodificado a flujo y
+   medido con H.fwhmRadial. Predice la cifra MEDIDA de L551-2 y L551-3, no la
+   continua. Sin aureola: solo 200 mm, g 6 la dibuja, con alfa 0,008. */
+var L = require('./lib_lienzo_software.js');
+function fwhmSintetica(a, Rtot, blur) {
+  var SIZE = H.REF.size, c = L.crearLienzo(SIZE, SIZE), ctx = c.getContext('2d'), x = SIZE / 2, y = SIZE / 2;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
+  var gr = ctx.createRadialGradient(x, y, 0, x, y, Rtot), d = 1 / Math.pow(1 + blur, 2);
+  [[0, 1], [d * 0.55, 0.9], [d, 0.6], [d + (1 - d) * 0.35, 0.18], [1, 0]].forEach(function (s) { gr.addColorStop(s[0], 'rgba(255,255,255,' + s[1] + ')'); });
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, Rtot, 0, 7); ctx.fill();
+  var r0 = Math.ceil(Rtot) + 2, x0 = Math.floor(x - r0), y0 = Math.floor(y - r0), w = 2 * r0 + 1;
+  var px = ctx.getImageData(x0, y0, w, w).data, rango = R.fot.SB_NEGRO - R.fot.SB_BLANCO, m = [];
+  for (var j = 0; j < w; j++) for (var i = 0; i < w; i++) {
+    var v = px[(j * w + i) * 4];
+    if (v > 0) m.push([Math.hypot(x0 + i + 0.5 - x, y0 + j + 0.5 - y), R.flujoDeValor(v, 1, rango), v]);
+  }
+  return H.fwhmRadial(m).fwhm;
+}
+function sintetico() {
+  console.log('Prototipo pasado por el estimador del arnés (sprite sintético con el a, Rtot y blur del prototipo).');
+  console.log('«medida/física» predice L551-2; «Δln FWHM» y «− Δln M» predicen L551-3. «sesgo» = medida/continua.\n');
+  cab(['D', 'g', 'M', 'a', 'Rtot', 'r_fís', 'FWHM continua', 'FWHM medida', 'sesgo', 'física (px)', 'medida/física', 'Δln FWHM', 'Δln FWHM − Δln M',
+       'sin calibrar: medida/física', 'ρ½ de v: medida/física']);
+  EQUIPOS.forEach(function (e) { GS.forEach(function (g) {
+    var prev = null;
+    aumentos(e.D).forEach(function (M) {
+      var p = prediccion(e.D, g, M), fw = fwhmSintetica(p.a, p.Rtot, p.blur), cont = 2 * p.rhoF * p.Rtot;
+      var airy = 1.03 * 550e-9 / (e.D / 1000) * 206264.8;
+      var fis = Math.sqrt(airy * airy + CFG.seeingArcsec * CFG.seeingArcsec) * 720 / (68 * 60 / M * 60);
+      var dl = prev ? Math.log(fw / prev.fw) : null;
+      // Casos malos 2 y 3 de L551-2, por el mismo estimador: Rtot de hoy, o calibrado con ρ½ de v; ΣF conservado.
+      var G0 = G(p.aR, p.blur) * p.suelo * p.suelo, Rv = Math.sqrt(p.suelo * p.suelo + Math.pow(p.rf / p.rho, 2));
+      var fwS = fwhmSintetica(Ginv(G0 / (p.RtotHoy * p.RtotHoy), p.blur), p.RtotHoy, p.blur);
+      var fwV = fwhmSintetica(Ginv(G0 / (Rv * Rv), p.blur), Rv, p.blur);
+      console.log(fila([e.D, g, t(M, 0), t(p.a, 3), t(p.Rtot), t(p.rf), t(cont), t(fw), t(fw / cont, 3), t(fis), t(fw / fis, 3),
+        dl == null ? '—' : t(dl, 4), dl == null ? '—' : t(dl - Math.log(M / prev.M), 4), t(fwS / fis, 3), t(fwV / fis, 3)]));
+      prev = { fw: fw, M: M };
+    });
+  }); });
+}
+
 module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
 if (require.main === module) {
   var modo = process.argv[2];
@@ -182,5 +226,6 @@ if (require.main === module) {
   else if (modo === 'rejilla') rejilla();
   else if (modo === 'sesgo') sesgo(process.argv[3] || 'simulador_ocular/docs/validacion/rejilla_551_main.txt');
   else if (modo === 'pasos') pasos();
-  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos'); process.exit(2); }
+  else if (modo === 'sintetico') sintetico();
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico'); process.exit(2); }
 }
