@@ -157,7 +157,8 @@ casi(cA.Cmin, cB.Cmin, 1e-15, 'y el umbral tampoco: ctxFotometrico no tiene por 
 
 console.log('\n— F. Las estrellas conservan exactamente su camino —');
 casi(R.radioAiry(457), CFG.airyArcsec / 457, 1e-15, 'radioAiry intacto');
-casi(R.radioImagenEstelar(457), Math.sqrt(Math.pow(CFG.airyArcsec / 457, 2) +
+// HWHM de Airy (1,029·λ/D / 2) ⊕ HWHM del seeing, desde #547.
+casi(R.radioImagenEstelar(457), Math.sqrt(Math.pow(CFG.airyArcsec / 457 * 1.029 / 1.22 / 2, 2) +
   Math.pow(CFG.seeingArcsec / 2, 2)), 1e-15, 'radioImagenEstelar intacto');
 ok(typeof R.desenfocar === 'function', 'desenfocar sigue existiendo y sigue sin usarse aquí');
 /* Y la razón de no reutilizarlo, clavada con datos reales: el parche de M51 va

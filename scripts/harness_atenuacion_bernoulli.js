@@ -88,7 +88,7 @@ function escena(mag) {
 
 var E = escena(MAG);
 var pob = E.pob, rImg = E.rImg, mlim = E.mlim, visibles = E.visibles;
-var thSep = C.config.thetaSepRadios * rImg, dmag = C.config.dmagCrowd;
+var thSep = C.config.thetaSepHwhm * rImg, dmag = C.config.dmagCrowd;
 
 var cos0 = Math.cos(M13.dec * Math.PI / 180);
 function dx(a, b) { return (((a - b + 540) % 360) - 180) * cos0 * 3600; }
@@ -158,7 +158,7 @@ var cab = '                      ' + ANILLOS.map(function (a) { return ('<=' + a
 
 console.log('M13 · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM.toFixed(1) +
             '  mlim=' + mlim.toFixed(2) + '  r_img=' + rImg.toFixed(2) + '"');
-console.log('θ_sep = ' + C.config.thetaSepRadios.toFixed(2) + ' r_img = ' + thSep.toFixed(2) +
+console.log('θ_sep = ' + C.config.thetaSepHwhm.toFixed(2) + ' r_img = ' + thSep.toFixed(2) +
             '"   Δmag = ' + dmag.toFixed(2) + '   sorteos = ' + REPS);
 console.log('Gaia con G<=mlim: ' + visibles.length + ' (fixture ' + gaia.length + ')\n');
 

@@ -43,15 +43,18 @@
     // existe: ningún k global reproduce la forma radial medida
     // (simulador_ocular/docs/experimentos/diagnostico_estrellas_perdidas.md).
     //
-    // Separación mínima resoluble, en RADIOS de imagen estelar
-    // (`radioImagenEstelar` = Airy ⊕ seeing, bitacora-gaia-render.js). El 1,0 es
-    // el criterio de Rayleigh literal —el centro de una estrella cae en el
-    // primer anillo oscuro de la otra— aplicado a la imagen que el render dibuja
-    // de verdad, y es el mismo eje óptico con el que `resolucionDoble` juzga una
-    // doble. No es un ajuste: ver simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md.
-    // Antes esto era `thetaSepFwhm: 1.0` medido en un "FWHM" que valía el doble
-    // de este radio, así que equivalía a 2× Rayleigh.
-    thetaSepRadios: 1.0,
+    // Separación mínima resoluble, en HWHM de imagen estelar
+    // (`radioImagenEstelar` = HWHM de Airy ⊕ HWHM del seeing, desde #547).
+    // El ancla es el criterio de Rayleigh literal —el centro de una estrella cae
+    // en el primer anillo oscuro de la otra—, que era `thetaSepRadios: 1.0`
+    // cuando `radioImagenEstelar` sumaba el radio de Rayleigh con la HWHM del
+    // seeing. Reexpresado (#547) para valer los mismos ″ que entonces en M13 con
+    // 457 mm y seeing 2″: 1,0449″ / 1,0081″ = 1,036. Una sola constante no
+    // reproduce el ancla vieja en todas las aperturas (a 200 mm da −11 %, a
+    // 70 mm −39 %); medido con harness_halo_estrellas.js, el recuento de M13 no
+    // cambia en ninguna (1033, 276, 77 y 33 a 457, 200, 114 y 70 mm). Ver
+    // simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md, apartado 8.
+    thetaSepHwhm: 1.036,
     // Salto de magnitud a partir del cual una vecina deja de fundir a la débil.
     // SIN ANCLA PROPIA: el barrido del paso 2 no lo distingue y la literatura de
     // dobles solo ofrece penalizaciones heurísticas por Δm. Declarado, no medido.
@@ -387,7 +390,7 @@
     function aCrowd(m, rAs, radioImagenAs) {
       var s = sigma(rAs);
       if (!(s > 0) || !(radioImagenAs > 0)) return 1;
-      var thSep = CFG.thetaSepRadios * radioImagenAs;
+      var thSep = CFG.thetaSepHwhm * radioImagenAs;
       var masBrillantes = colaN[0] - cola(colaN, m + CFG.dmagCrowd);
       return Math.exp(-s * masBrillantes * Math.PI * thSep * thSep);
     }
