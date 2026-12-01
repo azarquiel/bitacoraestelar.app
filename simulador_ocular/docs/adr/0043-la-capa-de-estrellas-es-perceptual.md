@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 y #666 abierto
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -605,7 +605,7 @@ juzga.
   - en las 52 celdas con M ≥ 300, mediana 0,09 % y peor 2,4 % (70 mm, g 10,
     387×, Rtot 2,63 px);
   - con Rtot ≥ 4,7 px, que es el tamaño de los 9 sprites juzgados (de 4,88 a
-    9,45 px), el peor es 0,17 %.
+    10,18 px), el peor es 0,17 % (8 celdas, Rtot de 4,75 a 5,32 px).
 
   El volcado redondea Rtot a 0,01 px, así que eso es la cota.
 - **Margen:** la medida prevista va de 1,075 a 1,138. La peor celda queda un
@@ -685,3 +685,40 @@ juzga.
 - `k` sale de `FOT.SB_NEGRO − FOT.SB_BLANCO`.
 - El tope de la guarda es el `SB_SUELO_PINTADO` de siempre.
 - La bisección no tiene tolerancia libre: converge a la raíz.
+
+### Revisión de la enmienda
+
+La hizo un revisor con contexto limpio, contra § Prerregistros y § Cifras de
+`CODING_STANDARDS.md`, en cuatro pasadas:
+
+- **`f5c4cae`.** Tres huecos:
+  - L551-2 tomaba sus celdas del módulo bajo prueba;
+  - L551-2 no acotaba el sesgo del estimador de FWHM;
+  - L551-3 no volcaba todos los pasos.
+
+  Se cerraron en `e5ada90`, con celdas congeladas, `sesgo_fwhm_551_main.txt` y
+  `pasos_551.txt`.
+- **`e5ada90`.** Dos huecos:
+  - el sesgo con FWHM ≥ 5 px salía de dos celdas de 70 mm, g 10, y no valía
+    para las g 6;
+  - el ruido del estimador entre pasos (hasta −0,039) rompía la cota baja de
+    L551-3.
+
+  Se cerraron en `a167ace`: `sintetico_551.txt` pasa el prototipo por el
+  estimador y predice la medida.
+- **`a167ace`.** Tres huecos:
+  - la regla de L551-2 dejaba 16 celdas y el texto decía 12;
+  - el sintético no estaba validado contra el arnés, y la cifra de la aureola
+    no tenía volcado;
+  - el motivo para sacar de L551-3 a 200 mm, g 6 estaba mal escrito.
+
+  Se cerraron en `46876b2`: 9 celdas, `validar_551.txt` y el motivo reescrito.
+- **`46876b2`.** Sin huecos. Una cifra mal copiada (el Rtot de los sprites
+  juzgados llega a 10,18 px), corregida en el commit siguiente.
+
+Dos avisos que no son huecos:
+
+- la validación con Rtot ≥ 4,7 px sale de 8 celdas, de hasta 5,32 px;
+- el salto de sesgo de 70 mm, g 10 (0,0446) es casi el de 200 mm, g 6
+  (0,0556). Lo que saca a 200 mm, g 6 de L551-3 es que su paso previsto
+  (+0,0203) cae fuera de la cota.
