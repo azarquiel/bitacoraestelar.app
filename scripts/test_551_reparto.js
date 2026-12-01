@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
-/* #551, listones L551-1, L551-2 y L551-3 del ADR 0043 (enmienda tras #547),
-   marco LINEAL, con el arnés de #544 sobre el render de producción.
+/* #551, listones L551-2 y L551-3 del ADR 0043 (enmienda tras #547), marco
+   LINEAL, con el arnés de #544 sobre el render de producción.
 
-   L551-1  ΣF(M)/ΣF(M₀) ∈ [0,90; 1,10] en toda la rejilla (el aumento reparte, no crea luz).
    L551-2  FWHM lineal / física ∈ [0,85; 1,15] en las 9 celdas congeladas del prerregistro.
    L551-3  −0,02 ≤ Δln FWHM ≤ Δln M + 0,02 entre pasos (70 mm g 6 y 10; 200 mm g 10).
 
    Rejilla: D 70 y 200 mm, g 6 y 10, desde d = 1 mm hasta 1000× con razón ≤ 1,1
-   (scripts/spike_551_medidas.js). L551-4 (pantalla) va en test_551_no_desaparece.js.
+   (scripts/spike_551_medidas.js). L551-1 va en test_551_sigmaf.js y L551-4
+   (pantalla) en test_551_no_desaparece.js.
 
    node scripts/test_551_reparto.js */
 
@@ -26,14 +26,11 @@ var CELDAS_L2 = { '70/6': [827, 909, 1000], '70/10': [752, 827, 909, 1000], '200
 var L3 = { '70/6': true, '70/10': true, '200/10': true };
 
 S.EQUIPOS.forEach(function (e) { S.GS.forEach(function (g) {
-  var k = e.D + '/' + g, F0 = null, prev = null, peor1 = [Infinity, -Infinity], pasosMal = [];
+  var k = e.D + '/' + g, prev = null, pasosMal = [];
+  if (!CELDAS_L2[k] && !L3[k]) return;
   console.log('\n' + e.D + ' mm, g ' + g + ':');
   S.aumentos(e.D).forEach(function (M) {
     var m = H.medir({ D: e.D, f: e.f, fe: e.f / M, g: g, pantalla: false });
-    if (F0 == null) F0 = m.lineal.sumaF;
-    var q = m.lineal.sumaF / F0;
-    peor1 = [Math.min(peor1[0], q), Math.max(peor1[1], q)];
-    if (q < 0.90 || q > 1.10) ok(false, 'L551-1 ' + k + ' a ' + Math.round(M) + '×: ΣF/ΣF₀ = ' + t(q));
     var Mr = Math.round(M);
     if ((CELDAS_L2[k] || []).indexOf(Mr) >= 0) {
       var airy = 1.03 * 550e-9 / (e.D / 1000) * 206264.8;
@@ -47,7 +44,6 @@ S.EQUIPOS.forEach(function (e) { S.GS.forEach(function (g) {
     }
     prev = { fw: m.lineal.fwhmPx, M: M };
   });
-  ok(peor1[0] >= 0.90 && peor1[1] <= 1.10, 'L551-1 ' + k + ': ΣF/ΣF₀ entre ' + t(peor1[0]) + ' y ' + t(peor1[1]));
   if (L3[k]) ok(!pasosMal.length, 'L551-3 ' + k + ': ningún paso encoge ni crece más que M' + (pasosMal.length ? ': ' + pasosMal.join(', ') : ''));
 }); });
 

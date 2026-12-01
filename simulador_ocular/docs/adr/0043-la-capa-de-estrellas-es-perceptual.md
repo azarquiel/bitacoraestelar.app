@@ -728,8 +728,9 @@ Dos avisos que no son huecos:
 Las tres capas de la ley de arriba están implementadas en `imagenEstrella`, que
 sustituye a `factorDilucion`, y en el tope de la guarda de `pintarFot`. Los
 listones se corrieron sobre el prerregistro revisado (`80ddc4e`):
-`scripts/test_551_reparto.js` (L551-1, L551-2 y L551-3) y
-`scripts/test_551_no_desaparece.js` (L551-4). El volcado de la rejilla con la
+`scripts/test_551_sigmaf.js` (L551-1), `scripts/test_551_reparto.js` (L551-2
+y L551-3) y `scripts/test_551_no_desaparece.js` (L551-4). L551-1 va en su
+propio fichero para que su rojo conocido no tape a los otros dos. El volcado de la rejilla con la
 rama está en `rejilla_551_rama.txt`.
 
 - **L551-2: verde.** Las 9 celdas quedan dentro de [0,85; 1,15].
