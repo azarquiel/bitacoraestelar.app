@@ -262,7 +262,7 @@ Una estrella **aislada**, blanca (sin BP−RP) y sin araña, con el equipo de re
   El simulador no modela viñeteo, y el borde del lienzo no recorta a la estrella.
 - **Fase subpíxel.** Desplazar la misma g 10 medio píxel cambia ΣF de −10,2 % a +5,5 %, y Σ de
   pantalla de −10,5 % a +5,15 %, según el ocular. Supera el ±2 % y se ve, así que pide una historia
-  aparte (ver «Pendiente»).
+  aparte (#664).
 
 ### Método
 
@@ -329,7 +329,7 @@ Lineal, una selección de filas (las cuarenta, en el volcado):
 
 ### Pendiente
 
-- **Historia aparte: la fase subpíxel.** El criterio de éxito es que ΣF y Σ de pantalla varíen
+- **Historia aparte: la fase subpíxel (#664).** El criterio de éxito es que ΣF y Σ de pantalla varíen
   ≤ 2 % con δ, en los diez oculares.
 - **Sin historia.** El recorte de g ≤ 2 y el exceso del HDR no afectan al dibujo de hoy. Se
   apuntan aquí para #548 y para quien quiera encender `hdrRescate`.
