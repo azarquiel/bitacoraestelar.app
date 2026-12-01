@@ -2114,6 +2114,9 @@
     return v;
   }
 
+  // Ganancia global del dibujo actual (ver capaEstrellas).
+  var ganActual = 1;
+
   /* ── Sprites (glow, brazo de difracción) ──
      El núcleo de la estrella YA NO usa un sprite cacheado: el halo (blur)
      depende del brillo de cada estrella (ver blurEstrella), así que se dibuja
@@ -2199,7 +2202,7 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(cf.angulo * Math.PI / 180);
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = alpha * ganActual;
     for (var k = 0; k < cf.brazos; k++) { ctx.drawImage(sp, 0, -H / 2, L, H); ctx.rotate(paso); }
     ctx.restore();
   }
@@ -3239,7 +3242,8 @@
   /* ── Dibujo de las estrellas (tamaño = ctx.canvas.width, cuadrado) ──
      planEstrellas decide QUÉ se pinta y dónde: una entrada por estrella con su
      centro, `r` (radio del sprite más grande: glow, aureola, disco o espigas) y
-     lo que necesita pintarEstrella. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
+     lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
+     no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
      lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */
   function planEstrellas(estrellas, o, SIZE) {
     // Estrellas que Gaia DR3 no trae (satura por arriba: Vega, Arturo, Rigel...)
@@ -3349,12 +3353,12 @@
 
   function pintarEstrella(ctx, e, glow) {
     if (e.aGlow != null) {
-      ctx.globalAlpha = Math.min(1, e.aGlow);
+      ctx.globalAlpha = Math.min(1, e.aGlow) * ganActual;
       ctx.drawImage(glow, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
       return;
     }
-    if (e.Ra) dibujarAureola(ctx, e.x, e.y, e.Ra, e.col, e.aAur);
-    ctx.globalAlpha = e.alfa;
+    if (e.Ra) dibujarAureola(ctx, e.x, e.y, e.Ra, e.col, e.aAur * ganActual);
+    ctx.globalAlpha = e.alfa * ganActual;
     dibujarEstrellaColor(ctx, e.x, e.y, e.Rtot, e.col, e.blur, e.carbono);
     if (e.L) dibujarSpikes(ctx, e.x, e.y, e.g, e.L, e.col);
   }
@@ -3368,6 +3372,8 @@
   }
 
   function dibujar(ctx, estrellas, o) {
+    // Ganancia global del dibujo (o.ganancia, 1 por defecto).
+    ganActual = (o.ganancia > 0) ? o.ganancia : 1;
     pintarPlan(ctx, planEstrellas(estrellas, o, ctx.canvas.width));
   }
 
@@ -3377,7 +3383,7 @@
      cúmulo la suma se RECORTABA a 255; hoy el solape entre estrellas se suma en
      flujo (ver capasSinSolape) y lo único que puede recortar es una estrella
      muy brillante por sí sola (disco + aureola + espigas). El rescate HDR de
-     ese recorte (segunda pasada a 1/16) se borró en #667: metía +14-17 % de
+     ese recorte (segunda pasada a 1/16) se borró en #667: metía +12-17 % de
      ΣF sin rescatar nada visible (recorte_estrellas_546.txt). */
 
   /* ═══════════ SOLAPE ENTRE ESTRELLAS: SE SUMA EN FLUJO (#541) ════════════════
@@ -3427,6 +3433,17 @@
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
     var out = new Float32Array(SIZE * SIZE * 3), rango = FOT.SB_NEGRO - FOT.SB_BLANCO;
+    var ganPrevia = ganActual;
+    function leer(capa, x0, y0, w, h, ganancia) {
+      ganActual = ganancia;
+      pintarPlan(ctx, capa);
+      var d = ctx.getImageData(x0, y0, w, h).data;
+      ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, h);
+      return d;
+    }
+    // ganActual es global del módulo: si algo lanza a medias, no puede quedarse
+    // con la ganancia de esta lectura y cambiar el siguiente dibujar().
+    try {
     for (var k = 0; k < capas.length; k++) {
       var capa = capas[k], x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0;
       for (var i = 0; i < capa.length; i++) {
@@ -3437,9 +3454,7 @@
       x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(SIZE, x1); y1 = Math.min(SIZE, y1);
       var w = x1 - x0, h = y1 - y0;
       if (w <= 0 || h <= 0) continue;
-      pintarPlan(ctx, capa);
-      var alta = ctx.getImageData(x0, y0, w, h).data;
-      ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, h);
+      var alta = leer(capa, x0, y0, w, h, 1);
       for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
         var p = (yy * w + xx) * 4;
         if (!(alta[p] | alta[p + 1] | alta[p + 2])) continue;   // casi todo el recuadro es negro
@@ -3454,6 +3469,7 @@
         }
       }
     }
+    } finally { ganActual = ganPrevia; }
     return out;
   }
 
