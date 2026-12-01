@@ -380,8 +380,14 @@
     if (FOT.SB_SUELO_PINTADO != null && SBe > FOT.SB_SUELO_PINTADO) {
       FcieloPintado = Math.pow(10, -0.4 * FOT.SB_SUELO_PINTADO) / (dim * T);
     }
+    /* La estrella no lleva esa guarda (ADR 0043, P4): una fuente puntual con
+       d ≤ P_eye no pierde luz con dim, así que comprimirla con un cielo que sí
+       la pierde contaba dos veces el fondo oscuro, que ya está en mlim. Su tope
+       contra un cielo irreal va sobre sqm, sin dim. */
+    var FcieloEstrella = (FOT.SB_SUELO_PINTADO != null && sqm > FOT.SB_SUELO_PINTADO)
+      ? Math.pow(10, -0.4 * FOT.SB_SUELO_PINTADO) : Fcielo;
     return {
-      Fcielo: Fcielo, FcieloPintado: FcieloPintado, Fref: Fref, Cmin: Cmin, dim: dim, T: T,
+      Fcielo: Fcielo, FcieloPintado: FcieloPintado, FcieloEstrella: FcieloEstrella, Fref: Fref, Cmin: Cmin, dim: dim, T: T,
       SBe: SBe, nivelFondo: nivelCielo(SBe),
       rango: FOT.SB_NEGRO - FOT.SB_BLANCO
     };
@@ -694,7 +700,13 @@
              más oscuro-, en vez de cancelarse siempre. */
           if (v > 0) F += flujoDeValor(v, c.Fref, c.rango);
         }
-        salida[ch][i] = c.nivelFondo + valorDeFlujo(F, c.FcieloPintado, c.rango);
+        /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
+           FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
+           valorDeFlujo(F, Fcielo) de siempre. */
+        salida[ch][i] = c.nivelFondo + (c.FcieloEstrella === c.FcieloPintado
+          ? valorDeFlujo(F, c.FcieloPintado, c.rango)
+          : valorDeFlujo(difuso, c.FcieloPintado, c.rango)
+            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(difuso, c.FcieloEstrella, c.rango));
       }
     }
     var im = ctx.createImageData(SIZE, SIZE), k, j;
@@ -2241,7 +2253,7 @@
      diámetro en pantalla, así que a pantalla completa (1200/1440 px) esos
      píxeles valen menos ángulo. Sin este factor las estrellas salían más
      pequeñas Y más apagadas —el término físico de radioEstrella sí va en
-     píxeles de lienzo, así que factorDilucion hundía el alfa de pico—.
+     píxeles de lienzo, así que la dilución hundía el alfa de pico—.
 
      Solo AMPLÍA: tamLienzo nunca baja de TAM_LIENZO_MIN, así que por debajo de
      esa cifra no hay caso real que compensar —y encogerlo cambiaría el dibujo
@@ -2364,28 +2376,81 @@
     }
     return suelo;
   }
-  function radioEstrella(o) {
+  /* Perfil del sprite de una estrella: stops [ρ, alpha] del gradiente radial,
+     con ρ en fracción del radio dibujado. Lo usan el dibujo
+     (dibujarEstrellaColor) y la fotometría de imagenEstrella, para que no se
+     separen. dCore al cuadrado, no lineal: ver dibujarEstrellaColor. */
+  function perfilSprite(blur) {
+    var d = 1 / Math.pow(1 + (blur != null ? blur : CFG.blur), 2);
+    return [[0, 1], [d * 0.55, 0.9], [d, 0.6], [d + (1 - d) * 0.35, 0.18], [1, 0]];
+  }
+  // Flujo de la capa por unidad de v/255·alpha: F/Fref = 10^(K·a·p) − 1 (pintarFot).
+  function kFlujoCapa() { return (FOT.SB_NEGRO - FOT.SB_BLANCO) / 2.5; }
+  /* Flujo del sprite por unidad de área del disco, en Fref:
+     G(a) = ∫₀¹ (10^(K·a·p(ρ)) − 1)·2ρ dρ. Cerrada por tramos (p lineal en ρ):
+     ∫ρ·e^(bρ) dρ = e^(bρ)·(ρ/b − 1/b²); con |b| pequeño, la serie, para no
+     restar dos números enormes. */
+  function flujoSprite(a, stops) {
+    var c = a * kFlujoCapa() * Math.LN10, total = 0;
+    for (var i = 1; i < stops.length; i++) {
+      var r0 = stops[i - 1][0], p0 = stops[i - 1][1], r1 = stops[i][0], p1 = stops[i][1];
+      if (!(r1 > r0)) continue;
+      var m = (p1 - p0) / (r1 - r0), b = c * m, A = Math.exp(c * (p0 - m * r0));
+      total += A * (Math.abs(b) < 1e-3
+        ? (r1 * r1 - r0 * r0) / 2 + b * (r1 * r1 * r1 - r0 * r0 * r0) / 3 + b * b * (Math.pow(r1, 4) - Math.pow(r0, 4)) / 8
+        : Math.exp(b * r1) * (r1 / b - 1 / (b * b)) - Math.exp(b * r0) * (r0 / b - 1 / (b * b)));
+    }
+    return 2 * total - 1;
+  }
+  /* Radio (en fracción del sprite) donde el FLUJO de la capa cae a la mitad del
+     central. Con a alto, flujoDeValor es muy convexa y el perfil lineal sale
+     mucho más estrecho que el de v (ADR 0043, enmienda de #551). a → 0 da el
+     de v (p = 0,5). */
+  function rhoMediaFlujo(a, stops) {
+    var x = a * kFlujoCapa();
+    var pm = (x > 1e-6) ? Math.log10(1 + (Math.pow(10, x) - 1) / 2) / x : 0.5;
+    for (var i = 1; i < stops.length; i++) {
+      var p0 = stops[i - 1][1], p1 = stops[i][1];
+      if (pm >= p1) return stops[i - 1][0] + (pm - p0) * (stops[i][0] - stops[i - 1][0]) / (p1 - p0);
+    }
+    return 1;
+  }
+  /* Tamaño y alpha de una estrella resuelta (ADR 0043, P3 y enmienda de #551).
+
+     · Tamaño: Rtot = √(suelo² + (r_fís/ρ½(a))²). r_fís es la HWHM física en px de
+       lienzo; dividida por ρ½(a) pasa a radio de sprite, así que donde manda la
+       física la media altura LINEAL del sprite cae en r_fís (FWHM física). El
+       suelo sigue siendo el radio dibujado de siempre.
+     · Alpha: conserva ΣF. G(a)·Rtot² = G(a_rampa)·suelo²: el aumento reparte la
+       luz que tendría un sprite de radio suelo, no la crea ni la destruye.
+
+     Hay un solo a en (0, a_rampa] que cumple las dos: φ(a) = G0/G(a) − suelo² −
+     (r_fís/ρ½(a))² baja con a. Bisección.
+
+     `o.mlim` y `o.g` dan a_rampa (rama A). Sin ellos, o con la rama B, no hay
+     perfil lineal que calibrar: Rtot = √(suelo² + r_fís²), como antes de #551,
+     y el alpha no se toca. */
+  function imagenEstrella(o) {
     var suelo = sueloEstrella(o);
-    var arcmin = +o.arcmin, size = +o.size;
-    var theta = radioImagenEstelar(o.apertura);
-    if (theta == null || !(arcmin > 0) || !(size > 0)) return suelo;   // sin equipo, como antes
-    var fisico = theta * size / (arcmin * 60);                        // ″ → px de lienzo
-    return Math.sqrt(suelo * suelo + fisico * fisico);
+    var blur = (o.blur != null) ? o.blur : CFG.blur, stops = perfilSprite(blur);
+    var arcmin = +o.arcmin, size = +o.size, theta = radioImagenEstelar(o.apertura);
+    var conRampa = !CFG.alfaPorFlujo && o.g != null && o.mlim != null;
+    var aR = conRampa ? alfaEstrella(o.g, o.mlim, 0) : null;
+    if (theta == null || !(arcmin > 0) || !(size > 0)) return { suelo: suelo, Rtot: suelo, alfa: aR };   // sin equipo, como antes
+    var rf = theta * size / (arcmin * 60);                                // HWHM física, px de lienzo
+    if (!conRampa) return { suelo: suelo, Rtot: Math.sqrt(suelo * suelo + rf * rf), alfa: null };
+    var G0 = flujoSprite(aR, stops) * suelo * suelo, lo = 0, hi = aR;
+    for (var i = 0; i < 30; i++) {   // 2^-30: a exacto a 1e-9
+      var m = (lo + hi) / 2, rm = rf / rhoMediaFlujo(m, stops);
+      if (G0 / flujoSprite(m, stops) - suelo * suelo - rm * rm > 0) lo = m; else hi = m;
+    }
+    var a = (lo + hi) / 2, r = rf / rhoMediaFlujo(a, stops);
+    return { suelo: suelo, Rtot: Math.sqrt(suelo * suelo + r * r), alfa: a };
   }
-  /* Sobre-aumentar más allá de lo que el disco de Airy+seeing justifica no
-     trae más luz real: la misma cantidad de fotones se reparte en un disco
-     mayor. En cuanto el término físico supera al suelo artístico (Rtot >
-     suelo·√2 equivale a fisico > suelo, por la cuadratura suelo²+fisico²=Rtot²)
-     diluimos el alpha de pico para que alpha·Rtot² se quede en el valor que
-     tenía en ese umbral -conserva el flujo total exacto para este perfil de
-     gradiente autosimilar-. Vale 1 justo en el umbral: con (suelo/Rtot)² a
-     secas saltaba de 1 a 0,5 y el flujo caía a la mitad de golpe (auditoría
-     20261112_auditoria_pintado_estrellas.md, fila E). */
-  function factorDilucion(suelo, Rtot) {
-    return (Rtot > suelo * Math.SQRT2) ? 2 * (suelo * suelo) / (Rtot * Rtot) : 1;
-  }
-  /* Alpha del DISCO de una estrella resuelta. radioArcsec es el radio DIBUJADO
-     (Rtot) en segundos de arco; dilucion, el factor de reparto de radioEstrella.
+  function radioEstrella(o) { return imagenEstrella(o).Rtot; }
+  /* Alpha del DISCO de una estrella resuelta, antes del reparto (la rampa).
+     radioArcsec es el radio DIBUJADO (Rtot) en segundos de arco; solo lo usa la
+     rama B. El reparto por el aumento lo hace imagenEstrella conservando ΣF.
 
      Rama A (por defecto): rampa lineal en el margen de detección (mlim - g).
      Es un margen, no un brillo: la misma estrella cambia de alpha cuando cambia
@@ -2423,10 +2488,9 @@
     if (!b) return x / CFG.magBlanco;
     return (Math.pow(10, 0.4 * b * x) - 1) / (Math.pow(10, 0.4 * b * CFG.magBlanco) - 1);
   }
-  function alfaEstrella(g, mlim, radioArcsec, dilucion) {
-    var d = (dilucion > 0) ? dilucion : 1;
+  function alfaEstrella(g, mlim, radioArcsec) {
     if (!CFG.alfaPorFlujo) {
-      return Math.min(1, Math.max(CFG.alfaMin, CFG.brillo * rampaEstrella(mlim - g))) * d;
+      return Math.min(1, Math.max(CFG.alfaMin, CFG.brillo * rampaEstrella(mlim - g)));
     }
     var area = Math.PI * radioArcsec * radioArcsec;
     if (!(area > 0)) return CFG.alfaMin;
@@ -2492,19 +2556,15 @@
        el ocular-. Elevar al cuadrado empuja el núcleo denso muy por debajo
        solo cuando blur es alto (brillantes), y apenas toca a las tenues -su
        Rtot ya es tan pequeño que la diferencia no se nota-. */
-    var dCore = 1 / Math.pow(1 + (blur != null ? blur : CFG.blur), 2);
+    var st = perfilSprite(blur);   // los stops, compartidos con la fotometría de imagenEstrella
     var gr = ctx.createRadialGradient(x, y, 0, x, y, Rtot);
-    gr.addColorStop(0, 'rgba(' + centro + ',1)');
-    gr.addColorStop(dCore * 0.55, 'rgba(' + col + ',0.9)');
-    gr.addColorStop(dCore, 'rgba(' + col + ',0.6)');
     /* Sin este stop intermedio, dCore→1 es UN solo tramo lineal: con blur alto
        (18"+brillante) dCore ronda 0,5, así que medio radio -3/4 del área del
        disco- queda ≥0,6 de alfa y el resto cae en línea recta, muy por encima
        de la caída real de un glare (≈1/r²). Se ve disco sólido con anillo, no
        halo. Este stop dobla la curva: cae deprisa nada más pasar dCore y deja
        una cola larga y tenue hasta Rtot. */
-    gr.addColorStop(dCore + (1 - dCore) * 0.35, 'rgba(' + col + ',0.18)');
-    gr.addColorStop(1, 'rgba(' + col + ',0)');
+    for (var k = 0; k < st.length; k++) gr.addColorStop(st[k][0], 'rgba(' + (k ? col : centro) + ',' + st[k][1] + ')');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, Rtot, 0, 7); ctx.fill();
   }
   /* Aureola (glare) teñida del color de la estrella -mismos stops que el
@@ -3337,8 +3397,7 @@
       // Tamaño = imagen estelar física (Airy + seeing, que crece con el aumento y
       // se aprieta con la apertura) en cuadratura con el suelo de visibilidad.
       var oRadio = { afov: o.afov, apertura: o.apertura, arcmin: arcmin, size: SIZE, sep: o.sep, g: g, blur: blurG, mlim: mlim };
-      var Rtot = radioEstrella(oRadio);
-      var dilucion = factorDilucion(sueloEstrella(oRadio), Rtot);
+      var img = imagenEstrella(oRadio), Rtot = img.Rtot;
       var esCarbono = (i === idxCarbono);
       var colEstrella = ((g < magColorEfectivo && bprp != null) || esCarbono)
         ? colorEstrella(bprp, esCarbono, g, o.apertura) : [255, 255, 255];
@@ -3354,7 +3413,7 @@
       plan.push({
         x: x, y: y, g: g, Rtot: Rtot, blur: blurG, col: colEstrella, carbono: esCarbono,
         aAur: aAur, Ra: Ra, L: L,
-        alfa: alfaEstrella(g, mlim, Rtot * arcmin * 60 / SIZE, dilucion),
+        alfa: (img.alfa != null) ? img.alfa : alfaEstrella(g, mlim, Rtot * arcmin * 60 / SIZE),
         // El brazo es un rectángulo de L × grosor que arranca en el centro.
         r: Math.max(Rtot, Ra, L ? Math.sqrt(L * L + CFG.spikes.grosor * CFG.spikes.grosor / 4) : 0)
       });
@@ -3849,8 +3908,11 @@
     radioAiry: radioAiry,
     radioImagenEstelar: radioImagenEstelar,
     radioEstrella: radioEstrella,
+    imagenEstrella: imagenEstrella,
     sueloEstrella: sueloEstrella,
-    factorDilucion: factorDilucion,
+    perfilSprite: perfilSprite,
+    flujoSprite: flujoSprite,
+    rhoMediaFlujo: rhoMediaFlujo,
     alfaEstrella: alfaEstrella,
     rampaEstrella: rampaEstrella,
     alfaAureola: alfaAureola,

@@ -722,3 +722,36 @@ Dos avisos que no son huecos:
 - el salto de sesgo de 70 mm, g 10 (0,0446) es casi el de 200 mm, g 6
   (0,0556). Lo que saca a 200 mm, g 6 de L551-3 es que su paso previsto
   (+0,0203) cae fuera de la cota.
+
+### Resultado de la corrida (#551)
+
+Las tres capas de la ley de arriba están implementadas en `imagenEstrella`, que
+sustituye a `factorDilucion`, y en el tope de la guarda de `pintarFot`. Los
+listones se corrieron sobre el prerregistro revisado (`80ddc4e`):
+`scripts/test_551_reparto.js` (L551-1, L551-2 y L551-3) y
+`scripts/test_551_no_desaparece.js` (L551-4). El volcado de la rejilla con la
+rama está en `rejilla_551_rama.txt`.
+
+- **L551-2: verde.** Las 9 celdas quedan dentro de [0,85; 1,15].
+- **L551-3: verde** en las tres estrellas que se juzgan.
+- **L551-4: verde.** Pasan las 94 celdas. La más débil es 70 mm, g 10, 1000×,
+  con 28 DN, frente a una cota baja prevista de 24 DN y unos 30 con
+  `adaptacionLocal`.
+- **Signos:** se cumplen en las 94 celdas. ΣF baja donde hoy pasa de 1,10 y
+  sube donde hoy no llega a 0,90. El pico sube en toda celda que hoy marca
+  menos de 100 DN.
+- **L551-1: rojo en 70 mm, g 10.** ΣF/ΣF₀ baja a 0,864 a 352×. Las otras tres
+  combinaciones quedan entre 0,967 y 1,066.
+  - **Causa: no es la ley.** El ΣF continuo, `π·Rtot²·G(a)`, vale 80,5 en las
+    29 celdas.
+  - **Es el muestreo del sprite de referencia.** En M₀ (Rtot 2,24 px), el arnés
+    mide un +10,4 % sobre el continuo; en el resto de la rejilla, entre −4,6 %
+    y +2,5 %.
+  - **La predicción no lo cubría.** El prerregistro acotaba el muestreo con
+    `posicion_campo_546.txt` (−10,24 % / +5,46 %), que mide otra cosa: mover
+    la estrella, no encoger el sprite a 2 px. Por eso no cubría el sesgo de la
+    referencia.
+  - **El listón no se toca después de correr.** Queda como rojo conocido en
+    `ESPERADOS` (`scripts/bateria.js`), con #551. Medir ΣF₀ en el continuo, o
+    con un M₀ cuyo sprite pase de unos 3 px, es decisión del dueño: cambia el
+    listón y pide prerregistrarlo otra vez.

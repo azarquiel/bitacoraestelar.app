@@ -42,13 +42,13 @@ function mlimDe(sqm) {
 function desglose(g, mlim) {
   var blurG = R.blurEstrella(g, D);
   var o = { afov: AFOV, apertura: D, arcmin: arcmin, size: SIZE, g: g, blur: blurG, mlim: mlim };
-  var suelo = R.sueloEstrella(o), Rtot = R.radioEstrella(o);
-  var dil = R.factorDilucion(suelo, Rtot);
+  var img = R.imagenEstrella(o), Rtot = img.Rtot;
   var rArcsec = Rtot * asPorPx;
   var sb = g + 2.5 * Math.log10(Math.PI * rArcsec * rArcsec);
   var antes = CFG.alfaPorFlujo;
-  CFG.alfaPorFlujo = false; var a = R.alfaEstrella(g, mlim, rArcsec, dil);
-  CFG.alfaPorFlujo = true; var b = R.alfaEstrella(g, mlim, rArcsec, dil);
+  // dil: el reparto del aumento (ΣF conservado, #551) frente a la rampa.
+  CFG.alfaPorFlujo = false; var a = img.alfa, dil = a / R.alfaEstrella(g, mlim, rArcsec);
+  CFG.alfaPorFlujo = true; var b = R.alfaEstrella(g, mlim, rArcsec);
   CFG.alfaPorFlujo = antes;
   return { g: g, Rtot: Rtot, rArcsec: rArcsec, sb: sb, dil: dil, A: a, B: b,
            aur: R.alfaAureola(g, D) };

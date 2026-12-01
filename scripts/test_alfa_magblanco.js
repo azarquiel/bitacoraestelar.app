@@ -39,8 +39,8 @@ function alfaDe(g, magBlanco) {
   var antes = CFG.magBlanco;
   if (magBlanco != null) CFG.magBlanco = magBlanco;
   var o = { afov: AFOV, apertura: D, arcmin: arcmin, size: SIZE, g: g, blur: R.blurEstrella(g, D), mlim: mlim };
-  var Rtot = R.radioEstrella(o);
-  var a = R.alfaEstrella(g, mlim, Rtot * asPorPx, R.factorDilucion(R.sueloEstrella(o), Rtot));
+  // La rampa, antes del reparto del aumento (imagenEstrella, #551): es lo que este test mide.
+  var a = R.alfaEstrella(g, mlim, R.radioEstrella(o) * asPorPx);
   CFG.magBlanco = antes;
   return a;
 }
@@ -100,11 +100,12 @@ ok(cerca(alfaDe(G, margen * 0.8), 1, 1e-9),
 ok(alfaDe(G, margen * 1.2) < 1,
   'T4b: por encima del margen sigue habiendo recorrido');
 
-/* T5 — el suelo alfaMin y la dilución siguen intactos con la pendiente nueva. */
-ok(cerca(R.alfaEstrella(20, 14.17, 5, 1), CFG.alfaMin),
+/* T5 — el suelo alfaMin sigue intacto con la pendiente nueva, y el reparto
+   del aumento (imagenEstrella, ΣF conservado) nunca sube el alfa de la rampa. */
+ok(cerca(R.alfaEstrella(20, 14.17, 5), CFG.alfaMin),
   'T5a: por debajo del limite se queda en alfaMin');
-ok(cerca(R.alfaEstrella(7.46, 14.17, 5, 0.5), (14.17 - 7.46) / CFG.magBlanco / 2, 1e-9),
-  'T5b: la dilucion sigue multiplicando al final');
+ok(R.imagenEstrella({ afov: AFOV, apertura: D, arcmin: arcmin, size: SIZE, g: G, blur: R.blurEstrella(G, D), mlim: mlim }).alfa <= alfaDe(G),
+  'T5b: el reparto no sube el alfa de la rampa');
 
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\nTodo OK');
 process.exit(fallos ? 1 : 0);
