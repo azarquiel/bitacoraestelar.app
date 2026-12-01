@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lienzo software frente a Chrome (#544)</title>
+<!-- La misma medida que medir() de scripts/harness_auditoria_estrellas.js, en un canvas de
+     Chrome. Vuelca un JSON en <pre id="out"> que lee scripts/comparar_lienzo_chrome.js:
+       node scripts/comparar_lienzo_chrome.js
+     Se puede abrir a mano (file://) o en headless; el script hace lo segundo. -->
+<pre id="out">pendiente</pre>
+<script src="../resources/js/bitacora-gaia-color.js"></script>
+<script src="../resources/js/bitacora-gaia-render.js"></script>
+<script>
+(function () {
+  var R = window.BitacoraGaiaRender;
+  var q = new URLSearchParams(location.search);
+  var D = 200, f = 1200, fe = +(q.get('fe') || 40), g = +(q.get('g') || 10), SIZE = 720, VENTANA = 10;
+  var M = f / fe, d = D / M, arcmin = 68 * 60 / M;
+  var cielo = { pupilaSalida: d, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos: M, perceptual: true };
+  var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 });
+  var opEst = { ra: 100, dec: 20, arcmin: arcmin, mlim: mlim, afov: 68, apertura: D,
+                conGlow: true, carbono: false, carbonoMag: null, arana: false };
+  var fila = [100, 20, g, null];
+  var plan = R.planEstrellas([fila], opEst, SIZE)[0];
+  var capa = R.capaEstrellas([fila], opEst, SIZE);
+  var c = document.createElement('canvas'); c.width = c.height = SIZE;
+  var ctx = c.getContext('2d', { willReadFrequently: true });
+  R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0);
+  var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  var x0 = Math.floor(plan.x) - VENTANA, y0 = Math.floor(plan.y) - VENTANA, n = 2 * VENTANA, capaV = [], dn = [];
+  for (var y = y0; y < y0 + n; y++) for (var x = x0; x < x0 + n; x++) {
+    var i = y * SIZE + x;
+    capaV.push([capa[i * 3], capa[i * 3 + 1], capa[i * 3 + 2]]);
+    dn.push([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]);
+  }
+  document.getElementById('out').textContent = JSON.stringify({
+    navegador: navigator.userAgent, fe: fe, g: g, x0: x0, y0: y0, n: n, plan: { x: plan.x, y: plan.y, Rtot: plan.Rtot, alfa: plan.alfa },
+    esquina: [px[4 * (SIZE + 1)], px[4 * (SIZE + 1) + 1], px[4 * (SIZE + 1) + 2]], capa: capaV, dn: dn
+  });
+})();
+</script>
