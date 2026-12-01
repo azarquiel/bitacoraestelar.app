@@ -101,7 +101,7 @@ Flujo lineal ΣF/Fref (antes de `pintarFot`), cociente entre 2,5 mm y 40 mm: ×5
 | PSF física | combinar FWHM con FWHM | Airy como *radio* 1,22λ/D más seeing como *HWHM*, en cuadratura | radio +17 % (200 mm), +70 % (70 mm) | INCIERTO | Mezcla de convenciones. Con el perfil del sprite (FWHM = 0,70·Rtot) queda un −18 % neto. |
 | I. Banda G → V | mlim es visual (V); habría que convertir G | el render no convierte G→V | — | INCIERTO | Falta medir G − V (Riello et al. 2021) en función de BP−RP. Si G − V ≈ −0,4 en las rojas, se pintan ~0,4 mag de más. |
 | E. Recorte de 8 bits | ninguno en estrellas no saturadas | pico 231 DN con g = 6 | — | INCIERTO | Falta medir g < 6 en `capaEstrellas` (pasadas de ganancia). |
-| K. Viñeteo de borde | separado de la fotometría | no medido | — | INCIERTO | Falta: misma estrella a r = 0; 0,5 y 0,9 del campo. |
+| K. Viñeteo de borde | separado de la fotometría | ΔΣF = 0,00 % a r = 0,5 y 0,9 (g 10, diez oculares) | 0 % | CORRECTO | Medido en #546. La fase subpíxel sí mueve ΣF (−10,2 % a +5,5 %): ver «Recorte y posición en el campo». |
 | L. Estrella frente a extensa | leyes separadas | estrellas por mlim/alpha; extensas por SBe/Cmin | — | OK (estructura) | — |
 
 ## Bugs, por prioridad
@@ -233,6 +233,94 @@ Las conclusiones de la tabla de pruebas no cambian.
   `auditoria_estrellas_544.txt`.
 - ~~Render real~~: hecho (#544).
 - ~~Fila I: G − V~~: medida en #545 (`sesgo-g-contra-v.md`) y aplicada en #579.
-- Fila K: la misma estrella a tres radios del campo. El arnés ya lo admite con
-  `--r 0.5` (#549, #546).
-- Recorte de 8 bits con g < 6 (#546).
+- ~~Fila K: la misma estrella a tres radios del campo~~: medida en #546.
+- ~~Recorte de 8 bits con g < 6~~: medido en #546.
+
+## Recorte y posición en el campo (2026-12-01, #546)
+
+Una estrella **aislada**, blanca (sin BP−RP) y sin araña, con el equipo de referencia y el arnés de
+#544. El solape entre estrellas es #541.
+
+**Veredicto.**
+
+- **Recorte de 8 bits.** La capa de estrellas recorta con g ≤ 2 y se come el 61–69 % de ΣF.
+  En pantalla no se nota: Σ y pico son los mismos a ±4 DN. Con g ≥ 4 no recorta.
+  No hace falta corregirlo para el dibujo de hoy. Sí habrá que corregirlo si algo lee la capa
+  como flujo (#548).
+- **Pasadas HDR (`CFG.hdrRescate`).** Rescatan el pico, pero dan un 12–17 % de flujo de más con
+  g ≤ 2. Con g 4, que sin ellas no pierde nada, van de un 9,8 % de más a un 4,5 % de menos. Están apagadas en
+  producción. No conviene encenderlas tal cual, como proponen `nucleo-quemado-globulares-rango-dinamico.md`
+  y `tonalidad-azul-estrellas.md`.
+- **Posición en el campo.** Sin efecto: ΔΣF = 0,00 % a r = 0,5 y 0,9, en lineal y en pantalla.
+  El simulador no modela viñeteo, y el borde del lienzo no recorta a la estrella.
+- **Fase subpíxel.** Desplazar la misma g 10 medio píxel cambia ΣF de −10,2 % a +5,5 %, y Σ de
+  pantalla de −10,5 % a +5,15 %, según el ocular. Supera el ±2 % y se ve, así que pide una historia
+  aparte (ver «Pendiente»).
+
+### Método
+
+- **Referencia sin recorte.** `scripts/lib_lienzo_software.js` con `opciones.recorte = false`
+  guarda en coma flotante. `'lighter'` suma sin el tope de 255, pero sigue redondeando a entero,
+  así que la diferencia con el lienzo normal es solo el recorte. Pérdida = 1 − ΣF / ΣF_ref;
+  negativa, sobra flujo. Lo prueba `scripts/test_lienzo_software.js` (caso 9).
+- **HDR.** Es `CFG.hdrRescate = true` solo durante la medida, con el tope de 255.
+- **Chrome.** El lienzo software coincide con Chrome 158 en las estrellas recortadas (g 0, 2 y 4:
+  ΣF a ±0,8 %, el mismo pico) y con la estrella desplazada (ΣF a ±1,2 %). Volcado:
+  `fase_chrome_546.txt`.
+
+Volcados en `simulador_ocular/docs/validacion/`: `recorte_estrellas_546.txt`
+(`node scripts/harness_auditoria_estrellas.js recorte`) y `posicion_campo_546.txt` (`… posicion`).
+
+### Criterio 1: recorte (g ∈ {0, 2, 4, 6})
+
+Lineal, tres oculares de los diez (el resto, en el volcado):
+
+| g | f_e | pico v sin tope | pico v | pico v HDR | pérdida | pérdida HDR |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 55 | 305 | 255 | 304 | 68,4 % | −13,8 % |
+| 0 | 2,5 | 305 | 255 | 304 | 68,8 % | −11,7 % |
+| 2 | 55 | 299 | 255 | 304 | 61,4 % | −16,6 % |
+| 2 | 2,5 | 299 | 255 | 304 | 61,6 % | −15,4 % |
+| 4 | 40 | 250 | 250 | 256 | 0,0 % | −9,8 % |
+| 4 | 12 | 254 | 254 | 256 | 0,0 % | 3,2 % |
+| 6 | 2,5 | 227 | 227 | 227 | 0,0 % | 0,0 % |
+
+- **Por qué pierde tanto.** El pico sin tope pasa de 255 a 305 en g 0 y a 299 en g 2. Solo
+  sobran unos 50 DN, pero la capa codifica en logaritmo: con `rango` = 11,5 mag, 50 DN son
+  ×10^(50·11,5/637,5) ≈ ×8 de flujo en el núcleo. Por eso la pérdida casi no depende del ocular.
+- **Por qué no se ve en pantalla.** `pintarFot` deja el pico entre 225 y 255 DN para toda g ≤ 6.
+  El núcleo ya está en el techo de la pantalla antes de que la capa recorte, así que Σ(DN − fondo)
+  es igual con y sin tope (g 0 a 12 mm: 23 904 DN en los tres casos).
+- **Por qué el HDR da flujo de más.** La pasada baja (ganancia 1/16) redondea a entero, y luego
+  se multiplica ×16: el error es de ±8 DN en el núcleo, de ×0,72 a ×1,39 en flujo, y la
+  convexidad de `flujoDeValor` lo sesga hacia arriba. Con la referencia sin tope y el HDR
+  encendido la pérdida es la misma (g 0: −13,8 %; g 2: −16,6 %; g 4: 3,2 %, a 12 mm). No viene
+  del recorte, sino de la cuantización.
+
+### Criterio 2: posición (g = 10 a r = 0; 0,5; 0,9)
+
+- **Radio.** ΔΣF = 0,00 % y ΔΣ de pantalla = 0,00 % en los diez oculares. Con el centro a 36 px
+  del borde (r = 0,9), el sprite (≤ 32 px pintados) y `adaptacionLocal` caben enteros.
+- **Fase de píxel.** r = 0; 0,5 y 0,9 caen en la misma fase de píxel (y = 360, 180 y 36), así que
+  el 0,00 % no prueba nada sobre la fase. Separada, con la estrella δ px al norte:
+
+| f_e | ΔΣF δ 0,25 | ΔΣF δ 0,5 | ΔΣ pantalla δ 0,5 | ΔΣF δ 0,5 a r = 0,9 |
+| --- | --- | --- | --- | --- |
+| 55 | −5,72 % | −10,24 % | −10,50 % | −10,24 % |
+| 12 | −4,14 % | −9,24 % | −8,87 % | −9,24 % |
+| 4 | 0,67 % | −0,20 % | −0,63 % | −0,20 % |
+| 2,5 | 2,88 % | 5,46 % | 5,15 % | 5,46 % |
+
+- **Qué separa la tabla.** El efecto es el mismo en el centro y a r = 0,9: es de la fase, no del
+  radio.
+- **Chrome.** Da lo mismo: f_e 55, de 85,0 a 76,3 (−10,2 %); f_e 12, de 590,6 a 541,8 (−8,3 %);
+  f_e 2,5, de 1144,9 a 1207,7 (+5,5 %).
+- **Causa.** Sin aislar. El sprite de una g 10 ocupa 16–32 px; el degradado se muestrea en el
+  centro del píxel y la capa codifica en logaritmo.
+
+### Pendiente
+
+- **Historia aparte: la fase subpíxel.** El criterio de éxito es que ΣF y Σ de pantalla varíen
+  ≤ 2 % con δ, en los diez oculares.
+- **Sin historia.** El recorte de g ≤ 2 y el exceso del HDR no afectan al dibujo de hoy. Se
+  apuntan aquí para #548 y para quien quiera encender `hdrRescate`.
