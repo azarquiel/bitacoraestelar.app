@@ -809,10 +809,14 @@
        con el aumento real, así que cuando d0 > p (cielos más oscuros que
        ~25) un cielo mejor no puede enseñar menos estrellas.
        Prerregistro: simulador_ocular/docs/experimentos/prerregistro_corte_crumey.md. */
-    var MAGfondo = MAG;
+    /* Con d > P_eye el ojo recorta el haz y el fondo ya no se aclara: se
+       congela en el de d = P_eye (#549). La Ec. 5 lleva su 7,5 mm propio y sin
+       esto se saturaba en 7,5/√t, no en P_eye: mlim caía 0,21 mag de más. Va
+       antes del min de Crumey para no deshacer su plano cuando d0 > P_eye. */
+    var MAGfondo = Math.max(MAG, D / (o.pupilaOjo || 7));
     if (FOT.SB_FONDO_NULO != null) {
       var d0 = (o.pupilaOjo || 7) * Math.pow(10, -0.2 * (FOT.SB_FONDO_NULO - sqm)) / Math.sqrt(t);
-      MAGfondo = Math.min(MAG, D / d0);
+      MAGfondo = Math.min(MAGfondo, D / d0);
     }
     var SB0T = sqm + 5 * Math.log10(7.5 * MAGfondo / (D * Math.sqrt(t)));
     /* Suelo = SB0 (el ocular no oscurece el fondo por debajo del de ojo

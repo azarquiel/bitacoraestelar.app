@@ -224,7 +224,10 @@ SEED.forEach(function (par) {
    2,4·r_t de lado, SQM 21,5. Con el King de Harris era 6,24' a 200 mm/100× y
    7,51' a 406 mm/50×; con la forma de Trager el spike midió 5,33' y 6,24'. La
    tolerancia de ±0,05' es la del ticket #556: algo más de un paso de la tabla
-   radial (r_t/512 = 0,04' en M13), así que solo admite un paso de bailoteo. */
+   radial (r_t/512 = 0,04' en M13), así que solo admite un paso de bailoteo.
+   406 mm/50× pasa de 6,24' a 6,15' con #549: d = 8,12 mm > P_eye, y el fondo de
+   magLimite ya no sigue aclarándose hasta 7,5/√t, así que mlim sube ~0,16 mag.
+   La cifra del spike se midió con ese fondo mal saturado; nada más cambia. */
 
 console.log("\nE3.4 · M13: último radio con ≥ 1 DN (cifras de la §3 del spike #537)");
 
@@ -239,7 +242,7 @@ function radio1DN(cum, D, MAG, sqm) {
   }
   return r1 / 60;
 }
-[[200, 100, 5.33], [406, 50, 6.24]].forEach(function (cs) {
+[[200, 100, 5.33], [406, 50, 6.15]].forEach(function (cs) {
   var r1 = radio1DN(H.cumulo('NGC 6205'), cs[0], cs[1], 21.5);
   ok(Math.abs(r1 - cs[2]) <= 0.05, cs[0] + ' mm / ' + cs[1] + "×: r(≥ 1 DN) = " + r1.toFixed(2) +
     "' (spike: " + cs[2].toFixed(2) + "' ± 0,05')");
