@@ -273,6 +273,35 @@ function continuo() {
   }); });
 }
 
+/* L551-1 tras #674: barrido del umbral de Rtot (2,5–4 px, paso 0,01) sobre un
+   volcado. Agrupa los umbrales seguidos con el mismo veredicto en un tramo. */
+function barrerUmbralM0(fichero) {
+  var L = require('./regla_551_sigmaf.js'), por = L.leerVolcado(fichero);
+  console.log('L551-1 (#674): barrido del umbral de Rtot, de 2,5 a 4 px en pasos de 0,01. Banda [' + L.BANDA.join('; ') +
+    '], al menos ' + L.MIN_CELDAS + ' celdas juzgadas. Fichero: ' + fichero + '\n');
+  cab(['combinación', 'umbral (px)', 'M₀', 'juzgadas', 'ΣF/ΣF₀ mín.', 'máx.', 'veredicto']);
+  Object.keys(por).forEach(function (k) {
+    var tramo = null;
+    function cerrar() {
+      if (!tramo) return;
+      function de(a, b) { return a === b ? a : a + '–' + b; }
+      console.log(fila([k, de(t(tramo.u0), t(tramo.u1)), de(tramo.M0a, tramo.M0b), de(tramo.na, tramo.nb),
+        t(tramo.lo, 3), t(tramo.hi, 3), tramo.v]));
+    }
+    L.umbralesBarrido().forEach(function (u) {
+      var j = L.juzgar(por[k], u), M0 = j.M0 == null ? '—' : t(j.M0, 0);
+      var v = j.verde ? 'verde' : (j.n < L.MIN_CELDAS ? 'ROJO (' + j.n + ' celda' + (j.n === 1 ? '' : 's') + ')' : 'ROJO');
+      if (!tramo || tramo.v !== v) {
+        cerrar();
+        tramo = { v: v, u0: u, M0a: M0, na: j.n, lo: Infinity, hi: -Infinity };
+      }
+      tramo.u1 = u; tramo.M0b = M0; tramo.nb = j.n;
+      if (j.n) { tramo.lo = Math.min(tramo.lo, j.lo); tramo.hi = Math.max(tramo.hi, j.hi); }
+    });
+    cerrar();
+  });
+}
+
 module.exports = { aumentos: aumentos, EQUIPOS: EQUIPOS, GS: GS, rhoMedia: rhoMedia };
 if (require.main === module) {
   var modo = process.argv[2];
@@ -283,5 +312,6 @@ if (require.main === module) {
   else if (modo === 'sintetico') sintetico();
   else if (modo === 'validar') validar();
   else if (modo === 'continuo') continuo();
-  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar|continuo'); process.exit(2); }
+  else if (modo === 'barrido-m0') barrerUmbralM0(process.argv[3]);
+  else { console.error('uso: node scripts/spike_551_medidas.js umbral|rejilla|sesgo [volcado]|pasos|sintetico|validar|continuo|barrido-m0 volcado'); process.exit(2); }
 }

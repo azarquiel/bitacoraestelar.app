@@ -1,0 +1,8 @@
+L551-1 (#674): barrido del umbral de Rtot, de 2,5 a 4 px en pasos de 0,01. Banda [0.9; 1.1], al menos 2 celdas juzgadas. Fichero: simulador_ocular/docs/validacion/continuo_551_rama.txt
+
+| combinación | umbral (px) | M₀ | juzgadas | ΣF/ΣF₀ mín. | máx. | veredicto |
+| --- | --- | --- | --- | --- | --- | --- |
+| 70 mm, g 6 | 2.50–4.00 | 70–265 | 29–15 | 0.965 | 1.097 | verde |
+| 70 mm, g 10 | 2.50–4.00 | 181–566 | 19–7 | 0.956 | 1.074 | verde |
+| 200 mm, g 6 | 2.50–4.00 | 200 | 18 | 0.986 | 1.061 | verde |
+| 200 mm, g 10 | 2.50–4.00 | 200–469 | 18–9 | 0.959 | 1.073 | verde |
