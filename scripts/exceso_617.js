@@ -92,5 +92,39 @@ function salida657(celdas, p) {
   return { salida: salida, puertas: puertas, celdas: rs };
 }
 
-module.exports = { huella: huella, controlFuera: controlFuera, salida657: salida657, PUERTA657: PUERTA657, veredicto: veredicto, control: control, BANDA: BANDA,
+/* #657 · Puerta de completitud de HST con estrellas artificiales (ADR 0039,
+   «Completitud de HST en el núcleo»). Las artificiales llevan LF plana y densidad
+   uniforme: f se pondera con la cuenta real de HST por subcelda.
+   sub = [{ n inyectadas, rec recuperadas, w estrellas HST }]. σ binomial propagada
+   (sigma, informativa); sigma95 y sigma80: la σ con f = 0,95 y con f = 0,80 en todas
+   las subceldas (la de 0,95 decide «no pasa»: la de Wald es 0 si f_j = 0 o 1). */
+function fPonderada(sub) {
+  var W = 0, fw = 0, v = 0, v95 = 0, v80 = 0, sinEntrada = false;
+  sub.forEach(function (s) { W += s.w; });
+  sub.forEach(function (s) {
+    if (!s.w) return;
+    if (!s.n) { sinEntrada = true; return; }
+    var fr = s.rec / s.n, p2 = Math.pow(s.w / W, 2) / s.n;
+    fw += s.w / W * fr; v += p2 * fr * (1 - fr); v95 += p2 * 0.95 * 0.05; v80 += p2 * 0.16;
+  });
+  return { f: fw, sigma: Math.sqrt(v), sigma95: Math.sqrt(v95), sigma80: Math.sqrt(v80), sinEntrada: sinEntrada };
+}
+/* Por celda: pasa si f ≥ 0,95; no pasa si f + 2·sigma95 < 0,95; si no, no concluye. Sin
+   potencia (σ80 > 0,075: el caso malo 0,80 no quedaría a 2σ de 0,95) o con una
+   subcelda sin inyectadas: no concluye. Global: un «no pasa» manda, luego «no concluye». */
+var POT657 = (PUERTA657.cruce - 0.80) / 2;
+function puertaCompletitud(celdas) {
+  var cs = celdas.map(function (sub) {
+    var c = fPonderada(sub);
+    c.estado = c.sinEntrada || c.sigma80 > POT657 ? 'no concluye'
+      : c.f >= PUERTA657.cruce - 1e-12 ? 'pasa'   // 1e-12: redondeo de la suma ponderada
+      : c.f + 2 * c.sigma95 < PUERTA657.cruce ? 'no pasa' : 'no concluye';
+    return c;
+  });
+  var est = cs.map(function (c) { return c.estado; });
+  var lectura = est.indexOf('no pasa') >= 0 ? 'no pasa' : est.indexOf('no concluye') >= 0 ? 'no concluye' : 'pasa';
+  return { celdas: cs, pasa: lectura === 'pasa', lectura: lectura };
+}
+
+module.exports = { huella: huella, controlFuera: controlFuera, salida657: salida657, PUERTA657: PUERTA657, puertaCompletitud: puertaCompletitud, fPonderada: fPonderada, veredicto: veredicto, control: control, BANDA: BANDA,
   recuperada: recuperada, lectura619: lectura619 };
