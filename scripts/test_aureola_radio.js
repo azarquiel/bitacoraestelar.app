@@ -75,8 +75,9 @@ function radioLiteral(g) {
 }
 var radioReal = function (g) { return R.radioAureola(g, 200); };
 var qReal = saltoUmbral(radioReal, 0.005) / saltoUmbral(radioReal, 0.01), qLit = saltoUmbral(radioLiteral, 0.005) / saltoUmbral(radioLiteral, 0.01);
-ok(qReal < 0.35, 'criterio 3, sin codo: el salto de pendiente en el umbral cae ×' + qReal.toFixed(2) + ' al partir el paso (≈ ¼: sin codo)');
-ok(qLit > 0.4, 'criterio 3, caso malo: con la fórmula literal cae ×' + qLit.toFixed(2) + ' (≈ ½: codo)');
+// Medida informativa, no listón: no está en el prerregistro (ADR 0043); prerregistrarla es decisión del dueño.
+console.log('info  criterio 3, paso partido: el salto de pendiente en el umbral cae ×' + qReal.toFixed(2) + ' (≈ ¼: sin codo)');
+console.log('info  criterio 3, paso partido, fórmula literal: cae ×' + qLit.toFixed(2) + ' (≈ ½: codo)');
 
 // ── Criterio 4a: M13 con 406 mm, Ra y r idénticos a main (ninguna llega al tope).
 var filas = fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv'), 'utf8')

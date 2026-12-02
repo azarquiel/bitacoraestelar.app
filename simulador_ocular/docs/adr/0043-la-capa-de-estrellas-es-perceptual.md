@@ -854,9 +854,13 @@ en `7398fe8`.
   - **Chrome lo confirma.** `node scripts/comparar_lienzo_chrome.js --fe 2.5 --g 0|2 --ventana 60`
     da ×1,256 en Chrome y ×1,254 en el lienzo software.
   - **El listón no se toca después de correr.** Queda en `ESPERADOS`, con
-    #666. Las salidas posibles (bajar el listón de f_e 2,5 a la vista de la
+    #690. Las salidas posibles (bajar el listón de f_e 2,5 a la vista de la
     nueva base, o cambiar `umbral`) son decisión del dueño, y cualquiera pide
     prerregistrarse otra vez.
+
+**Lienzo software frente a Chrome (criterio 7).** `node scripts/comparar_lienzo_chrome.js --fe 12 --g 0|2 --ventana 40`:
+Σ(DN − fondo) 38438 / 25111 en Chrome (×1,531) y 38524 / 25172 en software
+(×1,530). Coinciden a 0,1 %, dentro del ±3 %.
 
 **Criterio 3 de #666 (sin codo): el texto literal no lo cumple esta ley.**
 
@@ -871,8 +875,9 @@ en `7398fe8`.
   umbral, el salto de pendiente cae ×0,27 al pasar de 0,01 a 0,005 mag
   (≈ ¼: sin codo). Con la fórmula literal de Stellarium (factor 1) cae
   ×0,49 (≈ ½: codo).
-- **El assert literal** queda en `ESPERADOS` junto al de L666-1. Reescribir
-  el criterio con la prueba del paso partido es decisión del dueño.
+- **El assert literal** queda en `ESPERADOS` junto al de L666-1. El paso
+  partido sale como medida informativa, sin listón: no estaba prerregistrado.
+  Reescribir el criterio con él (y prerregistrarlo) es decisión del dueño.
 
 **Coste (criterio 6).** `node scripts/medir_coste_capa_estrellas.js`, mediana
 de 20, misma máquina, dos pasadas alternas con `main`. Sin cambio por encima
