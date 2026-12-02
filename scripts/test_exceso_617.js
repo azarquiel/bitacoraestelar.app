@@ -78,5 +78,14 @@ ok(s7(celdas([0.5, 1, 1, 1], 400), { cobertura: [1, 1], cruce: [0.94, 1] }).sali
 ok(s7(celdas([1, 1, 1, 1], 20), P).salida === 'no concluye', 'num 20 < 32: sin potencia, no concluye');
 ok(s7(celdas([0.75, 1, 1, 1], 40), P).salida === 'cuadra', 'R 0,75 con num 40 (σ 0,14): dentro de 2σ, cuadra');
 
+console.log('#657 · puerta de completitud con estrellas artificiales');
+var pc = X.puertaCompletitud;
+function cc(fs, n) { return fs.map(function (fr) { return { n: n, rec: Math.round(fr * n) }; }); }
+ok(pc(cc([0.99, 0.98, 0.99, 0.99], 600)).pasa, 'f ≈ 0,99 en las 4 celdas: pasa');
+ok(!pc(cc([0.80, 0.80, 0.80, 0.80], 600)).pasa, 'caso malo f = 0,80: no pasa');
+ok(!pc(cc([0.99, 0.94, 0.99, 0.99], 600)).pasa, 'una celda a 0,94: no pasa');
+ok(pc(cc([0.95, 0.95, 0.95, 0.95], 600)).pasa, 'f = 0,95 justo: pasa (≥)');
+ok(!pc(cc([1, 1, 1, 1], 20)).pasa, 'inyectadas 20 < 30: sin potencia, no pasa');
+
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\ntodo ok');

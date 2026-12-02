@@ -2676,6 +2676,86 @@ empieza en r ≥ 0,5 r_h**: 0-0,25 y 0,25-0,5 r_h pasan a límite declarado
 **Lo que no hace** (ticket): no toca `c(m, r)`, no mueve listones, no abre
 otra hija.
 
+### Completitud de HST en el núcleo (enmienda, 2026-12-02, escrita ANTES de contar recuperadas)
+
+**Por qué.** El ancla del ticket («la completitud de la ACS en V 17-19 es ~1
+o tiene corrección publicada») quedó parcial: en V 18-19 solo había apoyo
+cualitativo (Anderson et al. 2008, §6.2-6.3). El equipo del ACS GCS
+(Sarajedini) ha mandado sus tests de estrellas artificiales de NGC 6205
+(`NGC6205.M13/final/ARTS` del tar `n6093_to_n6341_ARTS.tar.gz`, fuera del
+repo, unos 190 MB). Esta enmienda mide con ellos la completitud de las cuatro
+celdas. **No cambia el veredicto de #657** («`num` cuadra», prerregistrado y
+medido arriba). Solo decide si el ancla pasa de parcial a cumplida.
+
+**Lo ya visto** (ADR 0005): todo lo anterior, incluido `nucleo_657.txt` (R
+por celda). Del fichero de estrellas artificiales, solo el diseño: formato,
+calibración, posiciones y estrellas inyectadas por celda
+(`node scripts/spike_657_nucleo.js ruta/ngc6205.zpt --arts ruta/ARTS >
+simulador_ocular/docs/validacion/completitud_657_diseno.txt`, la parte
+desde «══»). No se ha contado ninguna recuperada.
+
+**Datos y método** (Anderson et al. 2008, §6; Paust et al. 2010 para f por
+magnitud y radio):
+- `NGC6205A.INPUT`: 99 999 estrellas inyectadas, con x, y y magnitudes
+  instrumentales F606W y F814W. `NGC6205A.XYVIQ`: la salida, fila a fila;
+  sin encontrar, x = 0.
+- **Recuperada** (Milone et al. 2012, §2.2): salida a < 0,5 px de la
+  entrada, y F606W y F814W a < 0,75 mag de la entrada. La cuenta de HST de
+  #657 no aplica cortes de calidad, así que aquí tampoco (la guía del equipo
+  pide los mismos cortes en las dos).
+- **V de entrada**: la calibración del propio fichero,
+  Vground = a + b·v + c·(v − i), ajustada en las salidas encontradas de V
+  16,5-19,5 (`.cal.zpt`) y aplicada a la entrada. Diseño: rms 0,011 mag,
+  diez veces por debajo del sistemático de banda de ±0,1 mag.
+- **Posición**: ajuste afín de píxel a plano alineado con las 152 392
+  estrellas reales del `.zpt` (rms 0,009″ y 0,006″). Mismo marco: el centro
+  del núcleo artificial de `INPUT.sm`, el píxel (3000, 3000), cae a 2,1″ del
+  centro de Harris.
+- **Celdas**: las cuatro de #657 (anillos del arnés ∩ huella ACS, tramos
+  17,07-18,07 y 18,07-19,07), por la V y la posición **de entrada**.
+  f = recuperadas / inyectadas, con σ binomial.
+
+**Regla** (`puertaCompletitud`, `scripts/exceso_617.js`): la puerta pasa
+si **f ≥ 0,95 en las cuatro celdas** y cada una tiene ≥ 30 inyectadas. El
+0,95 es el de la puerta 2 de #657 (una pérdida de ≤ 5 % es un cuarto de la
+distancia de 1 al borde 0,80).
+
+| resultado | ancla de completitud (V 17-19) | veredicto de #657 |
+|---|---|---|
+| pasa en las cuatro | **cumplida**; las celdas de V 18-19 ganan voto en `salida657` | se recalcula con las cuatro con voto: con los R de `nucleo_657.txt`, todas dentro, sigue «cuadra» |
+| no pasa en alguna | **no cumplida**; se declara f por celda | sin cambios («cuadra», prerregistrado); R/f se da como lectura sin voto |
+
+**Caso malo y potencia.** Caso malo: HST pierde un 20 % (f = 0,80), lo que
+llevaría R al borde de la banda. Con las inyectadas del diseño (611 a 1 963
+por celda), σ(f = 0,80) ≤ 0,016: 0,95 queda a ≥ 9σ y el caso malo no pasa.
+Caso bueno f = 0,99: σ ≤ 0,004, y 0,95 queda a ≥ 10σ por debajo, así que no
+falla por ruido (`completitud_657_diseno.txt`; `test_exceso_617.js`).
+
+**Grados de libertad, forma, rango libre.** La calibración (3 parámetros)
+y el ajuste afín (6) se fijan sobre la salida y las estrellas reales, sin
+mirar qué se recupera, y no se restan g.l. de la cuenta. No hay parámetro
+libre en la puerta. La prueba es de amplitud por celda.
+
+**Signo predicho.** f ≤ 1 salvo mezclas, que el criterio de 0,75 mag deja
+pasar como recuperadas: f > 1 no puede salir. Si HST pierde estrellas, f
+baja más en 0-0,25 que en 0,25-0,5, y más en V 18-19 que en V 17-18
+(Anderson §6.3, núcleo de M3: «fainter stars are lost there»). Si sale f < 1,
+R/f > R: corregir por completitud **sube** R, nunca lo baja. «`num` sobra»
+solo podría volverse más improbable.
+
+**Alcance.** Solo las cuatro celdas de #657. Fuera queda todo lo demás,
+incluida la completitud de V > 19.
+
+**Limitaciones declaradas.**
+- Las estrellas artificiales se inyectaron con una LF plana en F606W, sobre
+  la secuencia del cúmulo, y con densidad constante en el núcleo
+  (Milone et al. 2012). Por eso f se da por celda y nunca global.
+- La puerta mide si HST pierde estrellas que existen. No mide si las
+  mezclas se cuentan como una (eso sube f).
+
+**Prohibido.** Mover el 0,95, las celdas o el criterio de recuperación
+después de contar. Tocar `c(m, r)`.
+
 ## Qué sustituye del ADR 0012
 
 Si se implementa (b):

@@ -92,5 +92,17 @@ function salida657(celdas, p) {
   return { salida: salida, puertas: puertas, celdas: rs };
 }
 
-module.exports = { huella: huella, controlFuera: controlFuera, salida657: salida657, PUERTA657: PUERTA657, veredicto: veredicto, control: control, BANDA: BANDA,
+/* #657 · Puerta de completitud de HST con estrellas artificiales (ADR 0039,
+   «Completitud de HST en el núcleo»): f = recuperadas / inyectadas ≥ 0,95 en
+   cada celda, con ≥ 30 inyectadas. celdas = [{ n, rec }]. */
+function puertaCompletitud(celdas) {
+  var cs = celdas.map(function (c) {
+    var fr = c.rec / c.n;
+    return { f: fr, sigma: Math.sqrt(fr * (1 - fr) / c.n), pasa: c.n >= 30 && fr >= PUERTA657.cruce };
+  });
+  var pasa = cs.every(function (c) { return c.pasa; });
+  return { celdas: cs, pasa: pasa, lectura: pasa ? 'pasa en las 4 celdas' : 'NO pasa' };
+}
+
+module.exports = { huella: huella, controlFuera: controlFuera, salida657: salida657, PUERTA657: PUERTA657, puertaCompletitud: puertaCompletitud, veredicto: veredicto, control: control, BANDA: BANDA,
   recuperada: recuperada, lectura619: lectura619 };
