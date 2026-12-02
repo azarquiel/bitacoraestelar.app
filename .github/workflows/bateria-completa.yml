@@ -11,6 +11,10 @@ on:
   schedule:
     - cron: '0 4 * * 1'   # lunes 04:00 UTC
   workflow_dispatch:
+  # Una PR que toca este fichero lo prueba antes del merge: Actions solo lista
+  # (y deja lanzar a mano) los workflows que ya están en main.
+  pull_request:
+    paths: ['.github/workflows/bateria-completa.yml']
 
 permissions:
   contents: read
