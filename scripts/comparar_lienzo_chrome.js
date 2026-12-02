@@ -9,8 +9,9 @@
      · marco PANTALLA: DN tras pintarFot (con adaptacionLocal), menos el fondo.
    No es un test de la batería: necesita Chrome instalado.
 
-   node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--dy 0.5] [--chrome /ruta/al/binario]
-     --dy  desplaza la estrella dy px al norte: fase subpíxel (#546) */
+   node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--dy 0.5] [--ventana 40] [--chrome /ruta/al/binario]
+     --dy  desplaza la estrella dy px al norte: fase subpíxel (#546)
+     --ventana  semiancho de la ventana en px (10 por defecto); con aureola crecida (#666), 40 */
 var path = require('path'), execFileSync = require('child_process').execFileSync;
 var L = require('./lib_lienzo_software.js');
 L.instalar();
@@ -22,11 +23,11 @@ function argumento(nombre, defecto) {
   var i = process.argv.indexOf('--' + nombre);
   return i > 0 ? process.argv[i + 1] : defecto;
 }
-var fe = +argumento('fe', 40), g = +argumento('g', 10), dy = +argumento('dy', 0);
+var fe = +argumento('fe', 40), g = +argumento('g', 10), dy = +argumento('dy', 0), ventana = +argumento('ventana', 10);
 var CHROME = argumento('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
 // 1. Chrome.
-var url = 'file://' + path.join(__dirname, 'comparar_lienzo_chrome.html') + '?fe=' + fe + '&g=' + g + '&dy=' + dy;
+var url = 'file://' + path.join(__dirname, 'comparar_lienzo_chrome.html') + '?fe=' + fe + '&g=' + g + '&dy=' + dy + '&v=' + ventana;
 var dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--allow-file-access-from-files',
   '--virtual-time-budget=10000', '--dump-dom', url], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
 var m = /<pre id="out">(\{[\s\S]*?\})<\/pre>/.exec(dom);

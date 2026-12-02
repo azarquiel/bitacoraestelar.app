@@ -1022,6 +1022,11 @@
     // dispersada, proporcional a lo que recoge el objetivo (∝ D²), así que se escala
     // por (apertura/aureolaAperturaRef)². Sin dato de apertura, factor 1 (sin cambio).
     aureolaAperturaRef: 200,
+    /* #666: por encima del tope (aureolaAlfaMax) la aureola crece en RADIO,
+       r = aureolaRadio·√exceso, comprimido sin codo a partir de este umbral.
+       En unidades de aureolaRadio (lienzo 720 px, AFOV escalaMagAfov), no en
+       px de lienzo: ver radioAureola() y ADR 0043 § «Prerregistro», L666-3. */
+    aureolaUmbral: 28,
     /* longRef son los px de brazo de una estrella justo en magMax, y la ley que
        lo estira es L ∝ √flujo = 10^(0,2·(magMax − g)) -ver dibujarSpikes-, no
        la rampa lineal en magnitud de antes (longMag, retirada): la envolvente
@@ -2508,6 +2513,19 @@
     var factorApertura = Math.pow(D / CFG.aureolaAperturaRef, 2);
     return Math.min(CFG.aureolaAlfaMax, CFG.aureolaAlfaK * factorApertura * Math.pow(10, -0.4 * g));
   }
+  /* Radio de la aureola (#666) en unidades de CFG.aureolaRadio; Ra = esto ·
+     escalaEstrellas. Por debajo del tope de opacidad (exceso ≤ 1) es
+     aureolaRadio; por encima crece con √exceso (área ∝ flujo) y, pasado
+     aureolaUmbral, se comprime con u + 2(√(1 + r − u) − 1): el factor 2 deja
+     pendiente 1 a los dos lados del empalme (la de Stellarium, ½, hace codo).
+     Perceptual: codifica el brillo, no conserva el flujo (ADR 0043). */
+  function radioAureola(g, apertura) {
+    var D = (apertura > 0) ? apertura : CFG.aureolaAperturaRef;
+    var exceso = CFG.aureolaAlfaK * Math.pow(D / CFG.aureolaAperturaRef, 2) * Math.pow(10, -0.4 * g) / CFG.aureolaAlfaMax;
+    if (!(exceso > 1)) return CFG.aureolaRadio;
+    var r = CFG.aureolaRadio * Math.sqrt(exceso), u = CFG.aureolaUmbral;
+    return (r <= u) ? r : u + 2 * (Math.sqrt(1 + r - u) - 1);
+  }
   /* Fracción de flujo (0-1) que comparten blurEstrella y colorEstrella, con una
      curva de potencia (CFG.fraccionGamma < 1) que levanta los valores bajos:
      alfaAureola/aureolaAlfaMax está calibrada para saturar al techo con
@@ -3408,7 +3426,7 @@
       // ('lighter') al disco de color y lo lavaba hacia blanco -justo las
       // estrellas donde más se nota el color real (p. ej. las B/A de M39)-.
       var aAur = alfaAureola(g, o.apertura);
-      var Ra = (aAur > 0.004) ? CFG.aureolaRadio * escala : 0;
+      var Ra = (aAur > 0.004) ? radioAureola(g, o.apertura) * escala : 0;
       var L = (spikesOn && g < CFG.spikes.magMax) ? largoSpikes(g, escala) : 0;
       plan.push({
         x: x, y: y, g: g, Rtot: Rtot, blur: blurG, col: colEstrella, carbono: esCarbono,
@@ -3916,6 +3934,7 @@
     alfaEstrella: alfaEstrella,
     rampaEstrella: rampaEstrella,
     alfaAureola: alfaAureola,
+    radioAureola: radioAureola,
     blurEstrella: blurEstrella,
     colorEstrella: colorEstrella,
     orientacionAsumida: orientacionAsumida,

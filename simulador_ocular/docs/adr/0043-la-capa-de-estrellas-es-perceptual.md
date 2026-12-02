@@ -825,3 +825,60 @@ verde en las cuatro combinaciones y deja de estar en `ESPERADOS`:
 - 70 mm, g 10: de 0,996 a 1,070 (M₀ 320×, 13 celdas);
 - 200 mm, g 6: de 0,986 a 1,061 (M₀ 200×, 18 celdas);
 - 200 mm, g 10: de 0,993 a 1,065 (M₀ 242×, 16 celdas).
+
+## Resultado de la corrida de #666 (2026-12-02)
+
+La ley de § «#666» está en `radioAureola` (`resources/js/bitacora-gaia-render.js`),
+con `CFG.aureolaUmbral` = 28, y `planEstrellas` hace `Ra = radioAureola · escala`.
+Los listones se corrieron con `scripts/test_aureola_radio.js`, sobre `main`
+en `7398fe8`.
+
+- **L666-3: verde.** `f(r)` de g −1,5 con 200 mm = 38,61 ≤ 42, la predicción exacta.
+- **L666-2: verde** en f_e 40, 12 y 2,5.
+- **Signos:** con g ≥ 2, Σ de pantalla y ΣF lineal son idénticos a `main` en
+  todas las celdas; con g ≤ 1 suben.
+- **L666-1: verde en f_e 40 y 12, rojo en f_e 2,5.**
+
+  | f_e | listón | predicción | rama | `main` hoy |
+  |---|---|---|---|---|
+  | 40 | ≥ ×1,50 | ×1,580 | ×1,578 | ×1,024 |
+  | 12 | ≥ ×1,50 | ×1,568 | ×1,530 | ×1,025 |
+  | 2,5 | ≥ ×1,35 | ×1,421 | ×1,254 | ×1,027 |
+
+  - **Causa: no es la ley.** El radio coincide con el prototipo. Cambió el
+    denominador: desde el prototipo, #551 y #547 hacen crecer el disco con el
+    aumento. Σ_pantalla(g 2) con f_e 2,5 pasa de 12404 (`aureola_548.txt`) a
+    53884. La aureola de la g 0 añade 12208 DN, más que los 5048 del prototipo,
+    pero sobre un disco cuatro veces mayor. Con f_e 12 el mismo efecto come
+    la mitad del margen (×1,568 a ×1,530).
+  - **Chrome lo confirma.** `node scripts/comparar_lienzo_chrome.js --fe 2.5 --g 0|2 --ventana 60`
+    da ×1,256 en Chrome y ×1,254 en el lienzo software.
+  - **El listón no se toca después de correr.** Queda en `ESPERADOS`, con
+    #666. Las salidas posibles (bajar el listón de f_e 2,5 a la vista de la
+    nueva base, o cambiar `umbral`) son decisión del dueño, y cualquiera pide
+    prerregistrarse otra vez.
+
+**Criterio 3 de #666 (sin codo): el texto literal no lo cumple esta ley.**
+
+- **Lo que pide:** con g a pasos de 0,1 mag, que el salto de pendiente junto
+  al umbral no supere al de lejos.
+- **Lo que da:** 0,273 junto al umbral, frente a 0,051 lejos.
+- **Por qué:** la compresión `u + 2(√(1 + r − u) − 1)` deja la pendiente
+  continua (1 a los dos lados), pero `f''` salta de 0 a −½ en el empalme, así
+  que la curvatura es máxima justo ahí. Con cualquier compresión de raíz pasa
+  lo mismo.
+- **Lo que separa un codo de una curva:** el test parte el paso. Junto al
+  umbral, el salto de pendiente cae ×0,27 al pasar de 0,01 a 0,005 mag
+  (≈ ¼: sin codo). Con la fórmula literal de Stellarium (factor 1) cae
+  ×0,49 (≈ ½: codo).
+- **El assert literal** queda en `ESPERADOS` junto al de L666-1. Reescribir
+  el criterio con la prueba del paso partido es decisión del dueño.
+
+**Coste (criterio 6).** `node scripts/medir_coste_capa_estrellas.js`, mediana
+de 20, misma máquina, dos pasadas alternas con `main`. Sin cambio por encima
+del ruido (±1 %):
+
+- M45 con 406 mm: 398 / 395 ms en `main`, 396 / 390 ms en la rama. Solo
+  Alcyone crece.
+- M45 con 200 mm: Alcyone no llega al tope.
+- M13: 203 ms en los dos.
