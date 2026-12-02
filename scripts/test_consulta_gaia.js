@@ -93,16 +93,19 @@ function pintadaEnLimite(D, F, t) {
   var aum = F / 13, arcmin = 82 / aum * 60;
   var mlim = R.magLimite({ apertura: D, aumentos: aum, transmision: t, sqm: 21 });
   var o = { afov: 82, apertura: D, arcmin: arcmin, size: 720, g: mlim, blur: R.blurEstrella(mlim, D), mlim: mlim };
-  var Rtot = R.radioEstrella(o);
-  var alfa = Math.max(R.config.alfaMin, Math.min(1, (mlim - o.g) / R.config.magBlanco));
-  return { mlim: mlim, radio: Rtot, alfa: alfa * R.factorDilucion(R.sueloEstrella(o), Rtot) };
+  var img = R.imagenEstrella(o);
+  return { mlim: mlim, radio: img.Rtot, rampa: R.alfaEstrella(o.g, mlim, 0), alfa: img.alfa };
 }
 var e18 = pintadaEnLimite(457.2, 457.2 * 4.5, 0.7);   // 18" f/4.5, 13 mm → 158x
 var e8  = pintadaEnLimite(203.2, 203.2 * 10,  0.65);  // 8" f/10,  13 mm → 156x
 ok(e18.mlim > e8.mlim + 1, 'el 18" llega más profundo que el 8" a igual aumento (' +
   e8.mlim.toFixed(2) + ' → ' + e18.mlim.toFixed(2) + ')');
-ok(Math.abs(e18.alfa - e8.alfa) < 1e-9 && Math.abs(e18.alfa - R.config.alfaMin) < 1e-9,
-  'una estrella en g=mlim se pinta con el mismo alpha (alfaMin) en ambos equipos');
+ok(Math.abs(e18.rampa - e8.rampa) < 1e-9 && Math.abs(e18.rampa - R.config.alfaMin) < 1e-9,
+  'una estrella en g=mlim sale de la rampa con el mismo alpha (alfaMin) en ambos equipos');
+/* El reparto del aumento (ΣF conservado, #551) lo baja un poco según r_fís/suelo
+   de cada tubo; a 156-158× eso es casi lo mismo en los dos. */
+ok(Math.abs(e18.alfa / e8.alfa - 1) < 0.01,
+  'y tras el reparto del aumento el alpha sigue igual a <1 % (' + e8.alfa.toFixed(4) + ' vs ' + e18.alfa.toFixed(4) + ')');
 ok(Math.abs(e18.radio - e8.radio) / e8.radio < 0.02,
   'y con el mismo tamaño (<2% de diferencia: ' + e8.radio.toFixed(3) + ' vs ' + e18.radio.toFixed(3) + ' px)');
 ok(Math.abs(R.config.alfaMin * Math.pow(10, -0.4 * 0) - R.config.alfaMin) < 1e-9,

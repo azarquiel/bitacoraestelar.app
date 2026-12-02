@@ -248,41 +248,50 @@ console.log('\n9. El suelo depende del flujo absoluto (magnitud + apertura), no 
 function radioMag(apertura, g, mlim) {
   return R.radioEstrella({ arcmin: 60, afov: 60, size: SIZE, apertura: apertura, g: g, mlim: mlim });
 }
-casi(radioMag(300, 8, 11), radioMag(300, 8, 18), 1e-9,
-  'la misma estrella (mag 8, 300 mm) sale igual con mlim=11 que con mlim=18: mlim ya no interviene en el tamaño');
+function sueloMag(apertura, g, mlim) {
+  return R.sueloEstrella({ arcmin: 60, afov: 60, size: SIZE, apertura: apertura, g: g, mlim: mlim });
+}
+casi(sueloMag(300, 8, 11), sueloMag(300, 8, 18), 1e-9,
+  'el suelo de la misma estrella (mag 8, 300 mm) es igual con mlim=11 que con mlim=18: mlim no interviene en él');
+/* El radio total sí ve mlim, solo por el término físico: r_fís/ρ½(a) y el alfa
+   sale de la rampa (ADR 0043, enmienda de #551). A 60′ de campo ese término es
+   pequeño frente al suelo, así que el bug del equipo somero (engorde en bloque
+   de todo el campo, ×2 y más) no vuelve: 7 mag de mlim mueven el radio un 5 %. */
+ok(Math.abs(radioMag(300, 8, 18) / radioMag(300, 8, 11) - 1) < 0.1,
+  'y el radio total cambia menos de un 10 % (×' + (radioMag(300, 8, 18) / radioMag(300, 8, 11)).toFixed(4) + ')');
 ok(radioMag(457, 6, 15) > radioMag(152, 6, 15),
   'la MISMA estrella (mag 6) sale más gorda en un 18" (' + radioMag(457, 6, 15).toFixed(2) +
   ' px) que en un 6" (' + radioMag(152, 6, 15).toFixed(2) + ' px): más apertura, más fotones');
 
-/* ── Sección 10: dilución de brillo al sobre-aumentar (conservación de flujo) ─
-   Pasado el punto en que el disco físico (Airy+seeing) supera al suelo
-   artístico, más aumento no trae más luz: los mismos fotones se reparten en
-   un disco mayor. `factorDilucion(suelo, Rtot)` diluye el alpha de pico por
-   2·(suelo/Rtot)² -exacto para este perfil autosimilar, ver dibujarEstrellaColor-
-   en cuanto Rtot supera a suelo·√2 (equivale a fisico > suelo), así que
-   alpha·Rtot² se congela en el valor del umbral y el paso es continuo. */
-console.log('\n10. Sobre-aumentar diluye el brillo de pico (conservación de flujo):');
-var eqPoco = equipo(200, 1200, 25, 60);   // aumento bajo: fisico <= suelo
-var oPoco = { arcmin: eqPoco.arcmin, afov: eqPoco.afov, apertura: eqPoco.apertura, size: SIZE, g: 8 };
-var sueloPoco = R.sueloEstrella(oPoco), RtotPoco = R.radioEstrella(oPoco);
-ok(R.factorDilucion(sueloPoco, RtotPoco) === 1,
-  'a poco aumento (suelo=' + sueloPoco.toFixed(2) + ', Rtot=' + RtotPoco.toFixed(2) + '), sin dilución');
-
-var eqMucho = equipo(60, 3000, 1, 60);    // aumento extremo: fisico >> suelo
-var oMucho = { arcmin: eqMucho.arcmin, afov: eqMucho.afov, apertura: eqMucho.apertura, size: SIZE, g: 8 };
-var sueloMucho = R.sueloEstrella(oMucho), RtotMucho = R.radioEstrella(oMucho);
-var dilMucho = R.factorDilucion(sueloMucho, RtotMucho);
-ok(dilMucho < 1, 'a mucho aumento (Rtot=' + RtotMucho.toFixed(2) + ' px), factorDilucion=' + dilMucho.toFixed(4) + ' < 1');
-casi(dilMucho * RtotMucho * RtotMucho, 2 * sueloMucho * sueloMucho, 1e-6,
-  'diluido, alfa_pico·Rtot² = 2·suelo², el valor del umbral (conserva el flujo total, no crece con el aumento)');
-
-// Sin salto en el umbral: con (suelo/Rtot)² a secas el flujo caía a la mitad de
-// golpe al cruzar Rtot = suelo·√2 (70 mm, g 10: de 1030 a 515 entre 333× y 341×).
-var umbral = Math.SQRT2 * 2.18;
-casi(R.factorDilucion(2.18, umbral * (1 + 1e-9)), 1, 1e-6,
-  'justo pasado el umbral la dilución vale 1 (continua, sin salto del 50 %)');
-ok(R.factorDilucion(2.18, umbral * 1.01) < 1 && R.factorDilucion(2.18, umbral * 1.01) > 0.97,
-  'un 1 % por encima del umbral diluye un ~2 %, no un 50 %');
+/* ── Sección 10: sobre-aumentar reparte la luz (ADR 0043, enmienda de #551) ─
+   El aumento no crea luz: el alfa se resuelve para que el flujo del sprite
+   (G(a)·Rtot², G = flujoSprite) sea el de un sprite de radio suelo con el alfa
+   de la rampa. Y el término físico se dibuja como r_fís/ρ½(a): la media altura
+   del sprite EN FLUJO cae en r_fís. Las dos cosas a la vez, sin saltos. */
+console.log('\n10. Sobre-aumentar reparte la luz (ΣF conservado, media altura en r_fís):');
+function imagen(D, focal, ocular) {
+  var eq = equipo(D, focal, ocular, 60);
+  var o = { arcmin: eq.arcmin, afov: eq.afov, apertura: eq.apertura, size: SIZE, g: 8, mlim: 14 };
+  var img = R.imagenEstrella(o), st = R.perfilSprite(R.config.blur);
+  var rf = R.radioImagenEstelar(D) * SIZE / (eq.arcmin * 60);
+  return { img: img, st: st, rf: rf, aR: R.alfaEstrella(8, 14, 0) };
+}
+[[200, 1200, 25], [60, 3000, 1]].forEach(function (c) {
+  var x = imagen(c[0], c[1], c[2]), img = x.img;
+  var F = R.flujoSprite(img.alfa, x.st) * img.Rtot * img.Rtot, F0 = R.flujoSprite(x.aR, x.st) * img.suelo * img.suelo;
+  casi(F / F0, 1, 1e-6, c[0] + '/' + c[1] + ' con ocular de ' + c[2] + ' mm: ΣF del sprite / ΣF a radio suelo con el alfa de la rampa');
+  var r = x.rf / R.rhoMediaFlujo(img.alfa, x.st);
+  casi(img.Rtot * img.Rtot, img.suelo * img.suelo + r * r, 1e-6, '   y Rtot² = suelo² + (r_fís/ρ½(a))²');
+  ok(img.alfa <= x.aR, '   el alfa (' + img.alfa.toFixed(4) + ') no pasa del de la rampa (' + x.aR.toFixed(4) + ')');
+});
+var xMucho = imagen(60, 3000, 1);
+ok(xMucho.img.alfa < 0.5 * xMucho.aR, 'a mucho aumento el reparto muerde: alfa ' + xMucho.img.alfa.toFixed(4) + ' < la mitad de la rampa');
+casi(R.rhoMediaFlujo(xMucho.img.alfa, xMucho.st) * xMucho.img.Rtot / xMucho.rf, 1, 0.05,
+  'a mucho aumento la media altura en flujo cae en r_fís (manda la física)');
+// Sin saltos: un 1 % más de aumento mueve el alfa y el radio menos de un 2 %.
+var xA = imagen(70, 700, 1.01), xB = imagen(70, 700, 1);
+ok(Math.abs(xB.img.alfa / xA.img.alfa - 1) < 0.02 && Math.abs(xB.img.Rtot / xA.img.Rtot - 1) < 0.02,
+  'continuo: +1 % de aumento mueve alfa ×' + (xB.img.alfa / xA.img.alfa).toFixed(4) + ' y Rtot ×' + (xB.img.Rtot / xA.img.Rtot).toFixed(4));
 
 
 /* ── Sección 11: cuánto puede engordar una brillante sobre una débil ─────────

@@ -38,6 +38,7 @@ var LENTOS = [
   'test_grano_sbf.js',                 // 128 s
   'test_cumulo_render.js',             //  90 s
   'test_crowding_psolo.js',            //  77 s
+  'test_551_no_desaparece.js',         //  76 s
   'test_halo_v7_e4.js',                //  75 s
   'test_grano_conservacion.js',        //  61 s
   'test_halo_v7_e1.js',                //  55 s
@@ -64,7 +65,8 @@ var ESPERADOS = {
   'test_psf_produccion.js': { fallas: 3, motivo: '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547' },
   'test_resolucion_ps1.js': { fallas: 2, motivo: '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547' },
   'test_calibracion_k_veredicto.js': { fallas: 9, motivo: '#676 · K (energía y Minkowski) no reproduce el valor documentado' },
-  'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' }
+  'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' },
+  'test_551_sigmaf.js': { fallas: 13, motivo: '#551 · L551-1 en 70 mm g 10 (0,864): muestreo del sprite de M₀, ADR 0043; lo arregla #674' }
 };
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
