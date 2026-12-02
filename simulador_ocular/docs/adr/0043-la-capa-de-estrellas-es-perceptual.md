@@ -764,10 +764,12 @@ rama está en `rejilla_551_rama.txt`.
 Decisión del dueño, tras el rojo de arriba. Cambia la referencia de L551-1,
 no la banda: sigue siendo [0,90; 1,10].
 
-**L551-1 (#674).** M₀ es el **primer aumento de la rejilla cuyo sprite tiene
-Rtot ≥ 3 px**, y ΣF₀ es el ΣF lineal medido en él. Se juzgan M₀ y los
-aumentos mayores. Las celdas con Rtot < 3 px se miden y se listan con su ΣF,
-pero no se juzgan. Si una combinación se queda sin celdas juzgadas, falla.
+**L551-1 (#674).** Se juzgan las celdas cuyo sprite tiene **Rtot ≥ 3 px**.
+ΣF₀ es el ΣF lineal de la de menor aumento entre ellas. Las celdas con
+Rtot < 3 px se miden y se listan con su ΣF, pero no se juzgan. Una
+combinación necesita **al menos 2 celdas juzgadas**: con una sola, el
+cociente vale 1 por construcción y no prueba nada. La regla está en
+`scripts/regla_551_sigmaf.js`.
 
 - **Origen del umbral: post-hoc.** El 3 px no es ex-ante. Se eligió después
   de ver la corrida de #551 y `continuo_551_rama.txt`, que es determinista y
@@ -779,29 +781,47 @@ pero no se juzgan. Si una combinación se queda sin celdas juzgadas, falla.
 - **Por qué no ensanchar la banda.** Sería mover el listón después de correr.
 - **Alcance.** Quedan fuera las celdas con Rtot < 3 px: 16 de 29 con 70 mm,
   g 10 (70×–291×), 2 de 29 con 70 mm, g 6, y 2 de 18 con 200 mm, g 10. Ahí
-  el arnés mide hasta +10,6 % por encima del continuo, que es sesgo de la
-  referencia y no de la ley. Es el mismo patrón que las celdas medidas y no
-  juzgadas de L551-2.
+  el arnés mide por encima del continuo: +10,4 % en el M₀ antiguo (70×) y
+  +10,6 % como máximo (85×), los dos con 70 mm, g 10
+  (`continuo_551_rama.txt`). Es sesgo de la referencia, no de la ley. Es el
+  mismo patrón que las celdas medidas y no juzgadas de L551-2.
 - **Caso malo:** la ley de `main` (`rejilla_551_main.txt`), con la regla
-  nueva, sale roja en las cuatro combinaciones (`m0_674_main.txt`):
-  - 70 mm, g 6: 0,423 (M₀ 265×);
+  nueva y 3 px, sale roja en las cuatro combinaciones (`m0_674_main.txt`):
+  - 70 mm, g 6: 0,423 y 1,682 (M₀ 265×);
   - 70 mm, g 10: 0,477 (M₀ 566×);
   - 200 mm, g 6: 1,560 (M₀ 200×);
   - 200 mm, g 10: 0,577 y 1,201 (M₀ 623×).
-- **Potencia en el rango del umbral.** De 2,5 a 4 px, la rama sale verde en
-  las cuatro combinaciones (`m0_674_rama.txt`, de 0,956 a 1,083) y `main`
-  sale roja en todas las que tienen celdas (`m0_674_main.txt`). Con 4 px,
-  `main` en 200 mm, g 10 no llega nunca a 4 px y se queda sin celdas, que
-  también es fallo.
+- **Potencia en el rango del umbral.** Barrido de 2,5 a 4 px en pasos de
+  0,01 px (151 umbrales):
+  - `main` sale roja en los 151, en las cuatro combinaciones
+    (`m0_674_main.txt`). En 200 mm, g 10, entre 3,69 y 3,90 px solo queda
+    la celda de 1000×, y por encima de 3,90 px ninguna. Las dos cosas salen
+    rojas por el mínimo de 2 celdas. Sin ese mínimo, el tramo de 3,69 a
+    3,90 px salía verde: lo encontró la revisión de #675.
+  - La rama sale verde en los 151, en las cuatro combinaciones, de 0,956 a
+    1,097 (`m0_674_rama.txt`). El margen más corto es 1,097, con 70 mm, g 6,
+    a 0,003 del borde: cae dentro del barrido, no en 3 px.
+  - `test_551_sigmaf.js` repite el barrido con el arnés en vivo y el caso
+    malo sobre `rejilla_551_main.txt`, así que un cambio del arnés que rompa
+    cualquiera de los dos sale rojo.
+- **Grados de libertad:** no aplica. No se ajusta ningún parámetro con el
+  cociente que se juzga. La banda está fija, y el umbral es un corte de
+  dominio elegido sobre el sesgo medido/continuo, no sobre ΣF/ΣF₀. Que se
+  eligiera viendo los datos lo cubre el barrido, no una resta de g.l.
+- **Forma frente a amplitud:** no aplica. L551-1 mide amplitud (ΣF) a
+  propósito. ΣF₀ es la normalización y sale de una celda, no de un ajuste.
 - **Signo predicho:** no aplica. No se prueba ninguna hipótesis nueva sobre
   la ley, solo dónde se toma la referencia.
-- **Volcados:** `node scripts/spike_551_medidas.js m0 simulador_ocular/docs/validacion/rejilla_551_main.txt > simulador_ocular/docs/validacion/m0_674_main.txt`,
-  y lo mismo con `continuo_551_rama.txt` a `m0_674_rama.txt`.
+- **Volcados:** `node scripts/spike_551_medidas.js barrido-m0 simulador_ocular/docs/validacion/rejilla_551_main.txt > simulador_ocular/docs/validacion/m0_674_main.txt`,
+  y lo mismo con `continuo_551_rama.txt` a `m0_674_rama.txt`. Ese volcado
+  redondea ΣF a una décima, así que sus cocientes pueden diferir en la
+  tercera cifra de los del test en vivo (0,997 frente a 0,996 con 70 mm,
+  g 10 y 3 px).
 
-**Resultado.** `scripts/test_551_sigmaf.js` sale verde en las cuatro
-combinaciones y deja de estar en `ESPERADOS`:
+**Resultado** (`node scripts/test_551_sigmaf.js`, arnés en vivo, 3 px). Sale
+verde en las cuatro combinaciones y deja de estar en `ESPERADOS`:
 
-- 70 mm, g 6: de 0,983 a 1,078 (M₀ 85×);
-- 70 mm, g 10: de 0,996 a 1,070 (M₀ 320×);
-- 200 mm, g 6: de 0,986 a 1,061 (M₀ 200×);
-- 200 mm, g 10: de 0,993 a 1,065 (M₀ 242×).
+- 70 mm, g 6: de 0,983 a 1,078 (M₀ 85×, 27 celdas);
+- 70 mm, g 10: de 0,996 a 1,070 (M₀ 320×, 13 celdas);
+- 200 mm, g 6: de 0,986 a 1,061 (M₀ 200×, 18 celdas);
+- 200 mm, g 10: de 0,993 a 1,065 (M₀ 242×, 16 celdas).
