@@ -20,6 +20,14 @@ demuestra.
   un intervalo, el caso malo se sigue rechazando en los extremos de ese
   intervalo, no solo en el valor de partida. En #636, con Δ = 2 el caso malo
   de B daba 9,8 y pasaba el listón de 10.
+  El barrido va al paso de la rejilla de datos, no a unos pocos puntos: en
+  #674 se probó el umbral en 2,5 / 3 / 3,5 / 4 px y el caso malo pasaba entre
+  3,68 y 3,90 px.
+- **Referencia no degenerada.** Si el listón divide por una celda de
+  referencia (ΣF₀, M₀), esa celda no puede ser la única juzgada: contra sí
+  misma da 1 por construcción. La regla fija un mínimo de celdas juzgadas por
+  combinación y dice qué pasa si no se alcanza. En #674, con una sola celda
+  `main` salía verde (la regla de la PR #675 exige 2).
 - **Grados de libertad ajustados.** Restar g.l. por un parámetro exige
   ajustarlo con esos mismos datos dentro de la prueba. Si el parámetro viene
   fijado de fuera, no se restan sus g.l. En #636, el χ²_forma restaba 2 por
