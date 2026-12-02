@@ -40,16 +40,16 @@ Campo `m13_05` = (250,4235°, 36,4613°, r = 0,5°, G ≤ 18). Mediana sobre las
 | Proveedor | Release | Válidas | Mediana (s) | Filas | Fallos |
 |---|---|---|---|---|---|
 | GAVO | DR3 | 5/5 | 2,63 | 8 368 | — |
-| ESA | DR3 | 2/5 | 33,0 (de 2) | 8 368 | 3 × 429 cola llena |
-| ESA | DR4 | 1/5 | 12,1 (de 1) | **9 644** | 4 × 429 cola llena |
+| ESA | DR3 | 2/5 | — (20,1 y 33,0) | 8 368 | 3 × 429 cola llena |
+| ESA | DR4 | 1/5 | — (12,1) | **9 644** | 4 × 429 cola llena |
 | ARI | DR3 | 0/5 | — | — | tabla retirada |
 | ARI | DR4 | 0/5 | — | — | 5 × timeout a 60 s |
 | CDS | DR3 | 0/5 | — | — | 5 × timeout a 60 s |
 | CDS | DR4 | — | — | — | no comprobado |
 | GAVO | DR4 | — | — | — | no lo sirve |
 
-Lectura: solo GAVO DR3 tiene una mediana fiable. Las cifras de ESA son de 1-2 muestras con la cola
-saturada. Fuera de la latencia: en el mismo cono, DR4 trae 9 644 estrellas frente a 8 368 de DR3
+Lectura: solo GAVO DR3 tiene mediana. Con menos de 3 respuestas válidas no se da mediana, solo los
+tiempos sueltos (ESA, con la cola saturada). Fuera de la latencia: en el mismo cono, DR4 trae 9 644 estrellas frente a 8 368 de DR3
 (+15 %). Es un único campo y sin control de calidad; la medida de verdad es la de #680.
 
 ## 3. ¿Se conservan los `source_id`?
@@ -77,4 +77,5 @@ SIMBAD los cargue.
 2. Si CDS o GAVO publican DR4: buscar la tabla en su `TAP_SCHEMA.tables`, añadirla a `PROV` en
    `scripts/sonda_respaldo_gaia_628.py` (como `ari4`/`esa4`) y repetir el paso 1.
 3. SIMBAD: la consulta de la sección 4.
-4. Actualizar las tablas de esta nota y cerrar #679 si los cuatro proveedores tienen cifra.
+4. Actualizar las tablas de esta nota. #679 está completo cuando cada par proveedor × release
+   tiene mediana de 5 o consta que ese proveedor no sirve esa release (hoy: ARI sin DR3, GAVO sin DR4).

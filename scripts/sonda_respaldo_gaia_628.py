@@ -69,6 +69,9 @@ CAMPOS = {
     'm13_05': (250.4235, 36.4613, 0.5, 18.0),   # cono del criterio 2 de #679
 }
 DENSOS = ('carina', 'm11', 'm6', 'm7_036', 'm7_089')
+# `latencia` mide lo de #628 (DR3, sin m13_05) para que sus cifras sigan comparables.
+CAMPOS_628 = [c for c in CAMPOS if c != 'm13_05']
+PROV_628 = [p for p in PROV if p not in ('ari4', 'esa4')]
 EQUIV = ('polo', 'm13', 'cygnus')
 
 
@@ -184,13 +187,13 @@ def mediana_p90(xs):
 
 def latencia(provs):
     res = []
-    for campo in CAMPOS:
+    for campo in CAMPOS_628:
         for p in provs:
             r = sonda(p, campo)
             print('  ', json.dumps(r, ensure_ascii=False), flush=True)
             res.append(r)
     for p in provs:
-        for grupo, nombres in (('dispersos', [c for c in CAMPOS if c not in DENSOS]), ('densos', DENSOS)):
+        for grupo, nombres in (('dispersos', [c for c in CAMPOS_628 if c not in DENSOS]), ('densos', DENSOS)):
             rs = [r for r in res if r['prov'] == p and r['campo'] in nombres]
             ok = [r['s'] for r in rs if 'filas' in r and 200 <= r['http'] < 300]
             med, p90 = mediana_p90(ok)
@@ -232,7 +235,7 @@ if __name__ == '__main__':
         sys.exit(0)
     salida = None
     if modo == 'latencia':
-        provs = sys.argv[2].split(',') if len(sys.argv) > 2 else list(PROV)
+        provs = sys.argv[2].split(',') if len(sys.argv) > 2 else PROV_628
         res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'sondas': latencia(provs)}
         salida = sys.argv[3] if len(sys.argv) > 3 else None
     elif modo == 'repetir':
