@@ -9,6 +9,7 @@ Uso:
   python3 -I scripts/sonda_respaldo_gaia_628.py latencia [prov,prov] [salida.json]
   python3 -I scripts/sonda_respaldo_gaia_628.py equivalencia prov [salida.json]
   python3 -I scripts/sonda_respaldo_gaia_628.py json prov
+  python3 -I scripts/sonda_respaldo_gaia_628.py repetir prov,prov campo n [salida.json]
   python3 -I scripts/sonda_respaldo_gaia_628.py test
 
 `equivalencia` compara `prov` con GAVO (referencia del proxy) en tres campos:
@@ -46,6 +47,11 @@ PROV = {
                 'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
     'ari': ('https://gaia.ari.uni-heidelberg.de/tap/sync', 'gaiadr3.gaia_source',
             'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
+    # DR4 (#679): mismas columnas que gaiadr3.gaia_source. Añadir CDS/GAVO cuando lo publiquen.
+    'ari4': ('https://gaia.ari.uni-heidelberg.de/tap/sync', 'gaiadr4.gaia_source',
+             'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
+    'esa4': ('https://gea.esac.esa.int/tap-server/tap/sync', 'gaiadr4.gaia_source',
+             'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
 }
 
 # id: (ra, dec, radio °, mag). Dispersos de harness_gaia_e4; densos de la tabla de #517.
@@ -60,6 +66,7 @@ CAMPOS = {
     'm6': (265.08, -32.25, 0.89, 18.0),
     'm7_036': (268.447, -34.841, 0.36, 18.0),
     'm7_089': (268.447, -34.841, 0.89, 16.0),
+    'm13_05': (250.4235, 36.4613, 0.5, 18.0),   # cono del criterio 2 de #679
 }
 DENSOS = ('carina', 'm11', 'm6', 'm7_036', 'm7_089')
 EQUIV = ('polo', 'm13', 'cygnus')
@@ -191,6 +198,20 @@ def latencia(provs):
     return res
 
 
+def repetir(provs, campo, n):
+    """Mediana de n sondas por proveedor en un campo (#679: DR3 frente a DR4)."""
+    res = []
+    for p in provs:
+        rs = [sonda(p, campo) for _ in range(n)]
+        ok = [r['s'] for r in rs if 'filas' in r and 200 <= r['http'] < 300]
+        r = {'prov': p, 'campo': campo, 'ok': len(ok), 'n': n, 'mediana_s': mediana_p90(ok)[0],
+             's': [r['s'] for r in rs], 'filas': [r.get('filas') for r in rs],
+             'err': next((r['err'] for r in rs if 'err' in r), None)}
+        print('  ', json.dumps(r, ensure_ascii=False), flush=True)
+        res.append(r)
+    return res
+
+
 def test():
     a = [(10.0, 20.0, 15.0, 1.0), (10.001, 20.0, 16.0, None)]
     b = [(10.0 + 0.05 / 3600, 20.0, 15.0004, 1.0), (10.001, 20.0, 16.0, None)]
@@ -214,6 +235,10 @@ if __name__ == '__main__':
         provs = sys.argv[2].split(',') if len(sys.argv) > 2 else list(PROV)
         res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'sondas': latencia(provs)}
         salida = sys.argv[3] if len(sys.argv) > 3 else None
+    elif modo == 'repetir':
+        res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+               'sondas': repetir(sys.argv[2].split(','), sys.argv[3], int(sys.argv[4]))}
+        salida = sys.argv[5] if len(sys.argv) > 5 else None
     elif modo == 'equivalencia':
         res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'campos': equivalencia(sys.argv[2])}
         salida = sys.argv[3] if len(sys.argv) > 3 else None
