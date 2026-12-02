@@ -78,5 +78,26 @@ ok(s7(celdas([0.5, 1, 1, 1], 400), { cobertura: [1, 1], cruce: [0.94, 1] }).sali
 ok(s7(celdas([1, 1, 1, 1], 20), P).salida === 'no concluye', 'num 20 < 32: sin potencia, no concluye');
 ok(s7(celdas([0.75, 1, 1, 1], 40), P).salida === 'cuadra', 'R 0,75 con num 40 (σ 0,14): dentro de 2σ, cuadra');
 
+console.log('#657 · puerta de completitud con estrellas artificiales');
+var pc = X.puertaCompletitud;
+// Celda = subceldas { n inyectadas, rec recuperadas, w peso HST }; 12 subceldas de n cada una, peso igual.
+function cc(fs, n) { return fs.map(function (fr) { var s = []; for (var j = 0; j < 12; j++) s.push({ n: n, rec: Math.round(fr * n), w: 1 }); return s; }); }
+function lect(fs, n) { return pc(cc(fs, n)).lectura; }
+ok(lect([0.99, 0.98, 0.99, 0.99], 50) === 'pasa', 'f ≈ 0,99 en las 4 celdas: pasa');
+ok(lect([0.80, 0.80, 0.80, 0.80], 50) === 'no pasa', 'caso malo f = 0,80: no pasa');
+ok(lect([0.99, 0.80, 0.99, 0.99], 50) === 'no pasa', 'una celda a 0,80: no pasa');
+ok(lect([0.95, 0.95, 0.95, 0.95], 100) === 'pasa', 'f = 0,95 justo: pasa (≥)');
+ok(lect([0.99, 0.94, 0.99, 0.99], 50) === 'no concluye', 'f 0,94 a < 2σ de 0,95: no concluye');
+// 11 subceldas con f = 1 (peso 10) y una con f = 0 (peso 6): f = 0,948 y σ de Wald = 0 («no pasa» de más);
+// con la σ bajo f = 0,95 (0,010), f + 2σ = 0,968: no concluye.
+var mezcla = []; for (var jm = 0; jm < 11; jm++) mezcla.push({ n: 40, rec: 40, w: 10 }); mezcla.push({ n: 40, rec: 0, w: 6 });
+ok(pc([mezcla, cc([1], 50)[0], cc([1], 50)[0], cc([1], 50)[0]]).celdas[0].estado === 'no concluye', 'f 0,948 con subceldas a f = 0 y 1: σ bajo f = 0,95, no concluye');
+ok(lect([1, 1, 1, 1], 1) === 'no concluye', 'σ(f = 0,80) > 0,075 (poca potencia): no concluye');
+var pond = X.fPonderada([{ n: 100, rec: 100, w: 3 }, { n: 100, rec: 80, w: 1 }]);
+ok(Math.abs(pond.f - 0.95) < 1e-12, 'f ponderada con el peso HST: (3·1 + 1·0,8)/4 = 0,95');
+ok(X.fPonderada([{ n: 0, rec: 0, w: 5 }, { n: 100, rec: 100, w: 1 }]).sinEntrada, 'subcelda con peso HST y sin inyectadas: sin entrada');
+ok(lect([1, 1, 1, 1], 50) === 'pasa' && pc([[{ n: 0, rec: 0, w: 5 }, { n: 100, rec: 100, w: 1 }], cc([1], 50)[0], cc([1], 50)[0], cc([1], 50)[0]]).lectura === 'no concluye',
+   'una subcelda sin inyectadas: no concluye');
+
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\ntodo ok');
