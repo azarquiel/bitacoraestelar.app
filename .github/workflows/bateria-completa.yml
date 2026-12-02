@@ -1,0 +1,30 @@
+# La batería completa, LENTOS incluidos, sobre main cada semana.
+#
+# `tests.yml` corre solo `--rapida` en cada PR: los lentos (LENTOS en
+# scripts/bateria.js) no pasan nunca por CI, y dos se quedaron rojos en main
+# sin que nadie lo viera (#676). Si este job sale rojo, GitHub avisa por correo
+# a quien tocó el cron por última vez; el rojo se arregla o va a ESPERADOS con
+# ticket, como cualquier otro.
+name: batería completa
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'   # lunes 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: Frontend (Node, batería completa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # test_version_js_mapa.js compara con el merge-base con origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: node scripts/bateria.js
