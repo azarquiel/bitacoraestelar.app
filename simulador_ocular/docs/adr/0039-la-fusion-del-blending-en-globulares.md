@@ -2705,31 +2705,52 @@ magnitud y radio):
   pide los mismos cortes en las dos).
 - **V de entrada**: la calibración del propio fichero,
   Vground = a + b·v + c·(v − i), ajustada en las salidas encontradas de V
-  16,5-19,5 (`.cal.zpt`) y aplicada a la entrada. Diseño: rms 0,011 mag,
-  diez veces por debajo del sistemático de banda de ±0,1 mag.
+  16,5-19,5 (`.cal.zpt`) y aplicada a la entrada. La ventana es la de las
+  celdas (17,07-19,07) con medio magnitud de margen a cada lado, para que el
+  borde de la calibración no caiga en un tramo. Diseño: rms 0,011 mag, diez
+  veces por debajo del sistemático de banda de ±0,1 mag.
 - **Posición**: ajuste afín de píxel a plano alineado con las 152 392
   estrellas reales del `.zpt` (rms 0,009″ y 0,006″). Mismo marco: el centro
   del núcleo artificial de `INPUT.sm`, el píxel (3000, 3000), cae a 2,1″ del
   centro de Harris.
 - **Celdas**: las cuatro de #657 (anillos del arnés ∩ huella ACS, tramos
   17,07-18,07 y 18,07-19,07), por la V y la posición **de entrada**.
-  f = recuperadas / inyectadas, con σ binomial.
+- **Ponderación** (cierra el hueco 1 de la revisión): las artificiales
+  llevan LF plana en F606W y densidad uniforme en el núcleo (`INPUT.sm`,
+  RCOR = 1 000 px; Milone et al. 2012). Las reales se concentran hacia el
+  centro y hacia lo débil, así que un f sin ponderar saldría alto frente a la
+  cuenta real. Cada celda se parte en 12 subceldas: 3 anillos de igual área
+  × 4 tramos de 0,25 mag, el bin de la LF de producción. f de la celda =
+  Σ w_j f_j / Σ w_j, con w_j las estrellas HST reales de la subcelda y f_j =
+  recuperadas / inyectadas. σ binomial propagada. El f sin ponderar se da sin
+  voto.
 
-**Regla** (`puertaCompletitud`, `scripts/exceso_617.js`): la puerta pasa
-si **f ≥ 0,95 en las cuatro celdas** y cada una tiene ≥ 30 inyectadas. El
-0,95 es el de la puerta 2 de #657 (una pérdida de ≤ 5 % es un cuarto de la
-distancia de 1 al borde 0,80).
+**Regla** (`puertaCompletitud` y `fPonderada`, `scripts/exceso_617.js`),
+por celda:
+- **pasa** si f ≥ 0,95;
+- **no pasa** si f + 2σ < 0,95;
+- **no concluye** si cae entre las dos, si la celda no tiene potencia
+  (σ con f = 0,80 en todas sus subceldas > 0,075, es decir, el caso malo no
+  quedaría a 2σ de 0,95), o si una subcelda con estrellas HST no tiene
+  inyectadas.
+
+Global: un «no pasa» manda, después un «no concluye». El 0,95 es el de la
+puerta 2 de #657 (una pérdida de ≤ 5 % es un cuarto de la distancia de 1 al
+borde 0,80). El mínimo de potencia sale del caso malo, no se elige aparte
+(sustituye al «≥ 30 inyectadas» de `88e8fdf`, que no tenía origen).
 
 | resultado | ancla de completitud (V 17-19) | veredicto de #657 |
 |---|---|---|
 | pasa en las cuatro | **cumplida**; las celdas de V 18-19 ganan voto en `salida657` | se recalcula con las cuatro con voto: con los R de `nucleo_657.txt`, todas dentro, sigue «cuadra» |
-| no pasa en alguna | **no cumplida**; se declara f por celda | sin cambios («cuadra», prerregistrado); R/f se da como lectura sin voto |
+| no concluye (ninguna «no pasa») | **sigue parcial**; se declara f por celda | sin cambios |
+| no pasa en alguna | **no cumplida**: HST pierde estrellas ahí; se declara f por celda | sin cambios («cuadra», prerregistrado); R/f se da como lectura sin voto |
 
 **Caso malo y potencia.** Caso malo: HST pierde un 20 % (f = 0,80), lo que
-llevaría R al borde de la banda. Con las inyectadas del diseño (611 a 1 963
-por celda), σ(f = 0,80) ≤ 0,016: 0,95 queda a ≥ 9σ y el caso malo no pasa.
-Caso bueno f = 0,99: σ ≤ 0,004, y 0,95 queda a ≥ 10σ por debajo, así que no
-falla por ruido (`completitud_657_diseno.txt`; `test_exceso_617.js`).
+llevaría R al borde de la banda. Con la ponderación del diseño (39 a 145
+inyectadas por subcelda), la σ de la celda con f = 0,80 es ≤ 0,020: 0,95 queda
+a ≥ 7,5σ y el caso malo sale «no pasa». Entre 0,95 y 0,97, el ruido puede
+dejar un f real bueno por debajo de 0,95; por eso esa franja da «no concluye»
+y no «no pasa» (`completitud_657_diseno.txt`; `test_exceso_617.js`).
 
 **Grados de libertad, forma, rango libre.** La calibración (3 parámetros)
 y el ajuste afín (6) se fijan sobre la salida y las estrellas reales, sin
@@ -2741,7 +2762,9 @@ pasar como recuperadas: f > 1 no puede salir. Si HST pierde estrellas, f
 baja más en 0-0,25 que en 0,25-0,5, y más en V 18-19 que en V 17-18
 (Anderson §6.3, núcleo de M3: «fainter stars are lost there»). Si sale f < 1,
 R/f > R: corregir por completitud **sube** R, nunca lo baja. «`num` sobra»
-solo podría volverse más improbable.
+solo podría volverse más improbable. Si la forma sale al revés (f más bajo
+fuera que dentro, o en V 17-18 que en V 18-19), se declara como lectura sin
+voto: no cambia la puerta.
 
 **Alcance.** Solo las cuatro celdas de #657. Fuera queda todo lo demás,
 incluida la completitud de V > 19.
@@ -2749,7 +2772,12 @@ incluida la completitud de V > 19.
 **Limitaciones declaradas.**
 - Las estrellas artificiales se inyectaron con una LF plana en F606W, sobre
   la secuencia del cúmulo, y con densidad constante en el núcleo
-  (Milone et al. 2012). Por eso f se da por celda y nunca global.
+  (Milone et al. 2012). La ponderación por subcelda lo corrige a primer
+  orden. Dentro de una subcelda (≈ 8″ × 0,25 mag) queda un resto que no se
+  corrige.
+- El peso es la cuenta HST observada, que ya lleva su propia pérdida. Es la
+  corrección habitual de primer orden. Con f ≥ 0,95, el error que deja es
+  de segundo orden.
 - La puerta mide si HST pierde estrellas que existen. No mide si las
   mezclas se cuentan como una (eso sube f).
 

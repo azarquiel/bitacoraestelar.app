@@ -93,16 +93,37 @@ function salida657(celdas, p) {
 }
 
 /* #657 · Puerta de completitud de HST con estrellas artificiales (ADR 0039,
-   «Completitud de HST en el núcleo»): f = recuperadas / inyectadas ≥ 0,95 en
-   cada celda, con ≥ 30 inyectadas. celdas = [{ n, rec }]. */
-function puertaCompletitud(celdas) {
-  var cs = celdas.map(function (c) {
-    var fr = c.rec / c.n;
-    return { f: fr, sigma: Math.sqrt(fr * (1 - fr) / c.n), pasa: c.n >= 30 && fr >= PUERTA657.cruce };
+   «Completitud de HST en el núcleo»). Las artificiales llevan LF plana y densidad
+   uniforme: f se pondera con la cuenta real de HST por subcelda.
+   sub = [{ n inyectadas, rec recuperadas, w estrellas HST }]. σ binomial propagada;
+   sigma80: la σ que tendría la celda con f = 0,80 en todas sus subceldas (potencia). */
+function fPonderada(sub) {
+  var W = 0, fw = 0, v = 0, v80 = 0, sinEntrada = false;
+  sub.forEach(function (s) { W += s.w; });
+  sub.forEach(function (s) {
+    if (!s.w) return;
+    if (!s.n) { sinEntrada = true; return; }
+    var fr = s.rec / s.n, p = s.w / W;
+    fw += p * fr; v += p * p * fr * (1 - fr) / s.n; v80 += p * p * 0.16 / s.n;
   });
-  var pasa = cs.every(function (c) { return c.pasa; });
-  return { celdas: cs, pasa: pasa, lectura: pasa ? 'pasa en las 4 celdas' : 'NO pasa' };
+  return { f: fw, sigma: Math.sqrt(v), sigma80: Math.sqrt(v80), sinEntrada: sinEntrada };
+}
+/* Por celda: pasa si f ≥ 0,95; no pasa si f + 2σ < 0,95; si no, no concluye. Sin
+   potencia (σ80 > 0,075: el caso malo 0,80 no quedaría a 2σ de 0,95) o con una
+   subcelda sin inyectadas: no concluye. Global: un «no pasa» manda, luego «no concluye». */
+var POT657 = (PUERTA657.cruce - 0.80) / 2;
+function puertaCompletitud(celdas) {
+  var cs = celdas.map(function (sub) {
+    var c = fPonderada(sub);
+    c.estado = c.sinEntrada || c.sigma80 > POT657 ? 'no concluye'
+      : c.f >= PUERTA657.cruce - 1e-12 ? 'pasa'   // 1e-12: redondeo de la suma ponderada
+      : c.f + 2 * c.sigma < PUERTA657.cruce ? 'no pasa' : 'no concluye';
+    return c;
+  });
+  var est = cs.map(function (c) { return c.estado; });
+  var lectura = est.indexOf('no pasa') >= 0 ? 'no pasa' : est.indexOf('no concluye') >= 0 ? 'no concluye' : 'pasa';
+  return { celdas: cs, pasa: lectura === 'pasa', lectura: lectura };
 }
 
-module.exports = { huella: huella, controlFuera: controlFuera, salida657: salida657, PUERTA657: PUERTA657, puertaCompletitud: puertaCompletitud, veredicto: veredicto, control: control, BANDA: BANDA,
+module.exports = { huella: huella, controlFuera: controlFuera, salida657: salida657, PUERTA657: PUERTA657, puertaCompletitud: puertaCompletitud, fPonderada: fPonderada, veredicto: veredicto, control: control, BANDA: BANDA,
   recuperada: recuperada, lectura619: lectura619 };

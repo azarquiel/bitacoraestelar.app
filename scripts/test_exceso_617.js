@@ -80,12 +80,20 @@ ok(s7(celdas([0.75, 1, 1, 1], 40), P).salida === 'cuadra', 'R 0,75 con num 40 (�
 
 console.log('#657 · puerta de completitud con estrellas artificiales');
 var pc = X.puertaCompletitud;
-function cc(fs, n) { return fs.map(function (fr) { return { n: n, rec: Math.round(fr * n) }; }); }
-ok(pc(cc([0.99, 0.98, 0.99, 0.99], 600)).pasa, 'f ≈ 0,99 en las 4 celdas: pasa');
-ok(!pc(cc([0.80, 0.80, 0.80, 0.80], 600)).pasa, 'caso malo f = 0,80: no pasa');
-ok(!pc(cc([0.99, 0.94, 0.99, 0.99], 600)).pasa, 'una celda a 0,94: no pasa');
-ok(pc(cc([0.95, 0.95, 0.95, 0.95], 600)).pasa, 'f = 0,95 justo: pasa (≥)');
-ok(!pc(cc([1, 1, 1, 1], 20)).pasa, 'inyectadas 20 < 30: sin potencia, no pasa');
+// Celda = subceldas { n inyectadas, rec recuperadas, w peso HST }; 12 subceldas de n cada una, peso igual.
+function cc(fs, n) { return fs.map(function (fr) { var s = []; for (var j = 0; j < 12; j++) s.push({ n: n, rec: Math.round(fr * n), w: 1 }); return s; }); }
+function lect(fs, n) { return pc(cc(fs, n)).lectura; }
+ok(lect([0.99, 0.98, 0.99, 0.99], 50) === 'pasa', 'f ≈ 0,99 en las 4 celdas: pasa');
+ok(lect([0.80, 0.80, 0.80, 0.80], 50) === 'no pasa', 'caso malo f = 0,80: no pasa');
+ok(lect([0.99, 0.80, 0.99, 0.99], 50) === 'no pasa', 'una celda a 0,80: no pasa');
+ok(lect([0.95, 0.95, 0.95, 0.95], 100) === 'pasa', 'f = 0,95 justo: pasa (≥)');
+ok(lect([0.99, 0.94, 0.99, 0.99], 50) === 'no concluye', 'f 0,94 a < 2σ de 0,95: no concluye');
+ok(lect([1, 1, 1, 1], 1) === 'no concluye', 'σ(f = 0,80) > 0,075 (poca potencia): no concluye');
+var pond = X.fPonderada([{ n: 100, rec: 100, w: 3 }, { n: 100, rec: 80, w: 1 }]);
+ok(Math.abs(pond.f - 0.95) < 1e-12, 'f ponderada con el peso HST: (3·1 + 1·0,8)/4 = 0,95');
+ok(X.fPonderada([{ n: 0, rec: 0, w: 5 }, { n: 100, rec: 100, w: 1 }]).sinEntrada, 'subcelda con peso HST y sin inyectadas: sin entrada');
+ok(lect([1, 1, 1, 1], 50) === 'pasa' && pc([[{ n: 0, rec: 0, w: 5 }, { n: 100, rec: 100, w: 1 }], cc([1], 50)[0], cc([1], 50)[0], cc([1], 50)[0]]).lectura === 'no concluye',
+   'una subcelda sin inyectadas: no concluye');
 
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\ntodo ok');

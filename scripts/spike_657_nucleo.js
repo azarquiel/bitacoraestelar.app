@@ -202,16 +202,32 @@ if (iArts > 0) {
   console.log('V de entrada: ' + f(Math.min.apply(null, vs), 2) + ' a ' + f(Math.max.apply(null, vs), 2));
   // Mismo marco: INPUT.sm centra el núcleo artificial en el píxel (3000, 3000).
   console.log('Píxel (3000, 3000) del INPUT.sm → ' + f(Math.hypot(ax.f(3000, 3000), ay.f(3000, 3000)), 1) + '″ del centro de Harris');
-  var celdasC = [];
+  /* Subceldas: 3 anillos de igual área × 4 tramos de 0,25 mag (el bin de la LF).
+     Peso = estrellas HST reales de la subcelda (las artificiales van con LF plana y
+     densidad uniforme; la cuenta real no). */
+  var celdasC = [], etqs = [];
   ANILLOS.forEach(function (a) {
     TRAMOS.forEach(function (t) {
-      var en = art.filter(function (p) { return p.r > a[0] && p.r <= a[1] && H.dentro(p) && p.vg > t[0] && p.vg <= t[1]; });
-      var c = { etq: a[2] + ', V ' + f(t[0], 2) + '-' + f(t[1], 2), n: en.length, rec: en.filter(function (p) { return p.rec; }).length };
-      celdasC.push(c);
-      console.log('  ' + c.etq.padEnd(29) + 'inyectadas ' + String(c.n).padStart(5) +
-        '   σ(f = 0,80) = ' + f(Math.sqrt(0.16 / c.n)) + ', σ(f = 0,99) = ' + f(Math.sqrt(0.0099 / c.n)) +
-        (MEDIR ? '   recuperadas ' + c.rec + '   f = ' + f(c.rec / c.n) + ' ± ' + f(Math.sqrt((c.rec / c.n) * (1 - c.rec / c.n) / c.n)) : ''));
+      var sub = [];
+      for (var kr = 0; kr < 3; kr++) for (var km = 0; km < 4; km++) {
+        var ra = Math.sqrt(a[0] * a[0] + kr / 3 * (a[1] * a[1] - a[0] * a[0])), rb = Math.sqrt(a[0] * a[0] + (kr + 1) / 3 * (a[1] * a[1] - a[0] * a[0]));
+        var ma = t[0] + 0.25 * km, mb = ma + 0.25;
+        var dentro = function (p, v) { return p.r > ra && p.r <= rb && H.dentro(p) && v > ma && v <= mb; };
+        var en = art.filter(function (p) { return dentro(p, p.vg); });
+        sub.push({ n: en.length, rec: en.filter(function (p) { return p.rec; }).length,
+                   w: hst.filter(function (q) { return dentro(q, q.vg); }).length });
+      }
+      celdasC.push(sub);
+      etqs.push(a[2] + ', V ' + f(t[0], 2) + '-' + f(t[1], 2));
     });
   });
-  if (MEDIR) console.log('Puerta de completitud: ' + X.puertaCompletitud(celdasC).lectura);
+  var pz = X.puertaCompletitud(celdasC);
+  celdasC.forEach(function (sub, i) {
+    var c = pz.celdas[i], n = sub.reduce(function (s, q) { return s + q.n; }, 0), r = sub.reduce(function (s, q) { return s + q.rec; }, 0);
+    console.log('  ' + etqs[i].padEnd(29) + 'inyectadas ' + String(n).padStart(5) + ' (mín. por subcelda ' +
+      Math.min.apply(null, sub.map(function (q) { return q.n; })) + ')   σ ponderada con f = 0,80: ' + f(c.sigma80) + ' (listón ≤ 0,075)' +
+      (MEDIR ? '\n' + ' '.repeat(31) + 'f ponderada = ' + f(c.f) + ' ± ' + f(c.sigma) + '  → ' + c.estado +
+        '   (sin ponderar, sin voto: ' + r + ' / ' + n + ' = ' + f(r / n) + ')' : ''));
+  });
+  if (MEDIR) console.log('Puerta de completitud: ' + pz.lectura);
 }
