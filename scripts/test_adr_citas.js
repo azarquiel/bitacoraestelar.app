@@ -24,6 +24,9 @@ function enCommit(sha, ruta) {
 }
 
 var VALIDACION = new Set(git(['ls-files', '*docs/validacion/*']).trim().split('\n').map(function (f) { return path.basename(f); }));
+// Volcados en disco que git aún no sigue: el test mira lo versionado, y el
+// arreglo de ese rojo es `git add`, no buscar el fichero.
+var SIN_GIT = new Set(git(['ls-files', '--others', '--exclude-standard', '*docs/validacion/*']).trim().split('\n').map(function (f) { return path.basename(f); }));
 function existeEnHead(ruta) { return fs.existsSync(path.join(RAIZ, ruta)); }
 
 // Errores de un texto de ADR. `existe(ruta)` y `validacion` inyectables para los casos malos.
@@ -34,7 +37,9 @@ function revisar(texto, existe, validacion) {
     var shas = (seccion.match(/\b[0-9a-f]{7,40}\b/g) || []).filter(function (s) { return /[a-f]/.test(s) && /\d/.test(s); });
     (seccion.match(/`[^`\s]*\.txt`/g) || []).forEach(function (m) {
       var b = path.basename(m.slice(1, -1));
-      if (!validacion.has(b)) errores.push('«' + titulo + '»: ' + b + ' no está en ningún docs/validacion/');
+      if (!validacion.has(b)) errores.push('«' + titulo + '»: ' + b + (SIN_GIT.has(b)
+        ? ' existe en docs/validacion/ pero sin `git add` (el test solo mira lo versionado)'
+        : ' no está en ningún docs/validacion/'));
     });
     (seccion.match(/node scripts\/[\w.-]+\.js/g) || []).forEach(function (m) {
       var ruta = m.slice(5);
