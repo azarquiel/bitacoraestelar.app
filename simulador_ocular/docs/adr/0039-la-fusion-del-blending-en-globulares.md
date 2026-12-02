@@ -2728,7 +2728,10 @@ magnitud y radio):
 **Regla** (`puertaCompletitud` y `fPonderada`, `scripts/exceso_617.js`),
 por celda:
 - **pasa** si f ≥ 0,95;
-- **no pasa** si f + 2σ < 0,95;
+- **no pasa** si f + 2σ₉₅ < 0,95, con σ₉₅ la σ de la celda si todas sus
+  subceldas tuvieran f = 0,95 (el contraste contra el listón; la σ de Wald
+  vale 0 en una subcelda con f_j = 1 y daría «no pasa» de más). La σ
+  observada se da sin voto;
 - **no concluye** si cae entre las dos, si la celda no tiene potencia
   (σ con f = 0,80 en todas sus subceldas > 0,075, es decir, el caso malo no
   quedaría a 2σ de 0,95), o si una subcelda con estrellas HST no tiene
@@ -2783,6 +2786,20 @@ incluida la completitud de V > 19.
 
 **Prohibido.** Mover el 0,95, las celdas o el criterio de recuperación
 después de contar. Tocar `c(m, r)`.
+
+**Revisión del prerregistro** (subagente con contexto limpio, sin contar
+recuperadas). Primera pasada sobre `88e8fdf`, con cuatro huecos cerrados en
+`bff4e49`:
+1. El peso dentro de la celda sesgaba f hacia arriba: ahora f se pondera
+   con la cuenta HST real por subcelda.
+2. La franja 0,95-0,97 no tenía salida: ahora es «no concluye».
+3. El «≥ 30» y la ventana de calibración no tenían origen: el 30 se cambia
+   por la potencia derivada del caso malo y la ventana queda justificada.
+4. La forma predicha no tenía consecuencia: queda como lectura sin voto.
+
+La segunda pasada, sobre `bff4e49`, encontró uno leve. La σ de Wald vale 0 en
+una subcelda con f_j = 1, así que «no pasa» salía de más. Se cierra en el
+commit siguiente con σ₉₅. La tercera pasada se anota abajo.
 
 ## Qué sustituye del ADR 0012
 

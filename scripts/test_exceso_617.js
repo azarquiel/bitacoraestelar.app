@@ -88,6 +88,10 @@ ok(lect([0.80, 0.80, 0.80, 0.80], 50) === 'no pasa', 'caso malo f = 0,80: no pas
 ok(lect([0.99, 0.80, 0.99, 0.99], 50) === 'no pasa', 'una celda a 0,80: no pasa');
 ok(lect([0.95, 0.95, 0.95, 0.95], 100) === 'pasa', 'f = 0,95 justo: pasa (≥)');
 ok(lect([0.99, 0.94, 0.99, 0.99], 50) === 'no concluye', 'f 0,94 a < 2σ de 0,95: no concluye');
+// 11 subceldas con f = 1 (peso 10) y una con f = 0 (peso 6): f = 0,948 y σ de Wald = 0 («no pasa» de más);
+// con la σ bajo f = 0,95 (0,010), f + 2σ = 0,968: no concluye.
+var mezcla = []; for (var jm = 0; jm < 11; jm++) mezcla.push({ n: 40, rec: 40, w: 10 }); mezcla.push({ n: 40, rec: 0, w: 6 });
+ok(pc([mezcla, cc([1], 50)[0], cc([1], 50)[0], cc([1], 50)[0]]).celdas[0].estado === 'no concluye', 'f 0,948 con subceldas a f = 0 y 1: σ bajo f = 0,95, no concluye');
 ok(lect([1, 1, 1, 1], 1) === 'no concluye', 'σ(f = 0,80) > 0,075 (poca potencia): no concluye');
 var pond = X.fPonderada([{ n: 100, rec: 100, w: 3 }, { n: 100, rec: 80, w: 1 }]);
 ok(Math.abs(pond.f - 0.95) < 1e-12, 'f ponderada con el peso HST: (3·1 + 1·0,8)/4 = 0,95');
