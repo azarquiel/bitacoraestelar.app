@@ -2799,7 +2799,42 @@ recuperadas). Primera pasada sobre `88e8fdf`, con cuatro huecos cerrados en
 
 La segunda pasada, sobre `bff4e49`, encontró uno leve. La σ de Wald vale 0 en
 una subcelda con f_j = 1, así que «no pasa» salía de más. Se cierra en el
-commit siguiente con σ₉₅. La tercera pasada se anota abajo.
+commit siguiente con σ₉₅. La tercera pasada, sobre `9d728d7`, no encontró
+huecos: el prerregistro quedó congelado ahí.
+
+### Resultado de la completitud (`simulador_ocular/docs/validacion/completitud_657.txt`)
+
+Para reproducir, desde la raíz: `node scripts/spike_657_nucleo.js
+ruta/ngc6205.zpt --arts ruta/NGC6205.M13/final/ARTS --medir`, la parte desde
+«══».
+
+| celda | inyectadas | f ponderada | sin ponderar (sin voto) | regla |
+|---|---|---|---|---|
+| 0-0,25 r_h, V 17,07-18,07 | 627 | **0,956 ± 0,011** | 0,968 | pasa |
+| 0-0,25 r_h, V 18,07-19,07 | 611 | **0,979 ± 0,006** | 0,975 | pasa |
+| 0,25-0,5 r_h, V 17,07-18,07 | 1 963 | **0,989 ± 0,003** | 0,991 | pasa |
+| 0,25-0,5 r_h, V 18,07-19,07 | 1 846 | **0,985 ± 0,003** | 0,987 | pasa |
+
+**La puerta pasa en las cuatro celdas.** Según la tabla prerregistrada:
+- **El ancla de completitud de V 17-19 queda cumplida**: HST recupera ≥ 95 %
+  de las estrellas de V 17-19 en ≤ 0,5 r_h.
+- Las celdas de V 18-19 ganan voto en `salida657`, que con las cuatro
+  votando da **«`num` cuadra»**, el mismo veredicto que antes. El dominio
+  sigue siendo r ≥ 0,5 r_h.
+
+**Lectura (sin voto).**
+- R/f: 1,146, 1,086, 0,912 y 0,953. Las cuatro siguen dentro de [0,80; 1,25].
+  Corregir por completitud sube R, como se predijo.
+- La forma radial sale como se predijo: f es más bajo en 0-0,25 que en
+  0,25-0,5. En magnitud sale **al revés** en el centro: V 17-18 (0,956) queda
+  por debajo de V 18-19 (0,979). Una explicación posible, sin comprobar: la
+  saturación de las exposiciones largas empieza hacia la magnitud
+  instrumental −13,75 (Anderson et al. 2008, §6.2), unos V ≈ 18 con la
+  calibración del diseño. Las más brillantes se miden en la corta, que tiene
+  menos señal en el fondo del núcleo.
+- La ponderación baja f en la celda central de V 17-18 (0,968 sin ponderar
+  frente a 0,956 ponderada), en el sentido que señaló la revisión. En las
+  demás mueve ≤ 0,004.
 
 ## Qué sustituye del ADR 0012
 
@@ -2840,8 +2875,10 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
 
 - **Núcleo de M13, r < 0,5 r_h (#657).** El veredicto vale para r ≥ 0,5 r_h.
   En 0-0,25 y 0,25-0,5 r_h, `num` cuadra con HST (R 0,90-1,10,
-  `nucleo_657.txt`), y el déficit de #636 es del catálogo de Gaia, no del
-  modelo. Ahí producción sigue con el ADR 0012. Por la regla de parada, no
+  `nucleo_657.txt`), con la completitud de HST medida con las estrellas
+  artificiales del equipo (f ≥ 0,956, `completitud_657.txt`). El déficit de
+  #636 es del catálogo de Gaia, no del modelo. Ahí producción sigue con el
+  ADR 0012. Por la regla de parada, no
   se abre otra hija.
 - El fixture no trae los pares más cerrados que 0,6″ (FWHM de Gaia). Lo
   fundido sobre el catálogo se queda corto en el núcleo.

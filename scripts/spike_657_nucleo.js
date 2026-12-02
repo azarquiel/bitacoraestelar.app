@@ -229,5 +229,14 @@ if (iArts > 0) {
       (MEDIR ? '\n' + ' '.repeat(31) + 'f ponderada = ' + f(c.f) + ' ± ' + f(c.sigma) + '  → ' + c.estado +
         '   (sin ponderar, sin voto: ' + r + ' / ' + n + ' = ' + f(r / n) + ')' : ''));
   });
-  if (MEDIR) console.log('Puerta de completitud: ' + pz.lectura);
+  if (MEDIR) {
+    console.log('Puerta de completitud: ' + pz.lectura);
+    // Consecuencia prerregistrada: si pasa, las celdas de V 18-19 ganan voto; R/f, sin voto.
+    var conVoto = celdas.map(function (c) { return { nHst: c.nHst, nMod: c.nMod, puerta: pz.pasa || c.puerta }; });
+    console.log('salida657 con ' + (pz.pasa ? 'las cuatro celdas con voto' : 'solo V 17-18 con voto') + ': `num` ' +
+      X.salida657(conVoto, { cobertura: cob, cruce: cruce }).salida);
+    celdas.forEach(function (c, i) {
+      console.log('  ' + c.etq.padEnd(29) + 'R = ' + f(c.nHst / c.nMod) + '   R/f (sin voto) = ' + f(c.nHst / c.nMod / pz.celdas[i].f));
+    });
+  }
 }
