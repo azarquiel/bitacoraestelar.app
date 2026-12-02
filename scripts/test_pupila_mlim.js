@@ -35,6 +35,9 @@ console.log('Criterio 1: Δmlim = −5·log10(d/7) ± 0,05 mag con d > P_eye (sq
 console.log('Criterio 4: el fondo no se mueve con d > P_eye:');
 [8, 9.17, 10.8].forEach(function (d) {
   ok(Math.abs(fondo(d, 21) - fondo(P, 21)) < 1e-9, 'd ' + d + ': SB0T ' + fondo(d, 21).toFixed(3) + ' = el de d = P_eye');
+  // El fondo que pinta el render (SBe) sigue saturado en sqm − 2,5·log10(T).
+  var sbe = R.ctxFotometrico({ pupilaSalida: d, pupilaOjo: P, sqm: 21, transmision: T, aumentos: D / d }).SBe;
+  ok(Math.abs(sbe - (21 - 2.5 * Math.log10(T))) < 1e-9, 'd ' + d + ': SBe del render ' + sbe.toFixed(3) + ' = sqm − 2,5·log10(T)');
 });
 
 /* Criterio 3, opción 2: con d ≤ P_eye mlim no cambia (0,000). Valores de main

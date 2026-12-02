@@ -226,7 +226,7 @@ SEED.forEach(function (par) {
    tolerancia de ±0,05' es la del ticket #556: algo más de un paso de la tabla
    radial (r_t/512 = 0,04' en M13), así que solo admite un paso de bailoteo.
    406 mm/50× pasa de 6,24' a 6,15' con #549: d = 8,12 mm > P_eye, y el fondo de
-   magLimite ya no sigue aclarándose hasta 7,5/√t, así que mlim sube ~0,16 mag.
+   magLimite ya no sigue aclarándose hasta 7,5/√t, así que mlim sube ~0,14 mag.
    La cifra del spike se midió con ese fondo mal saturado; nada más cambia. */
 
 console.log("\nE3.4 · M13: último radio con ≥ 1 DN (cifras de la §3 del spike #537)");

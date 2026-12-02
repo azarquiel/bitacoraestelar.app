@@ -783,8 +783,8 @@
     var t = (o.transmision > 0) ? o.transmision : TRANSMISION_DEFECTO;
     // Apertura efectiva: si la pupila de salida (d_ep = D/MAG) supera la del ojo,
     // el ojo recorta el haz y se desperdicia apertura → D_eff = D·min(1, d_eye/d_ep).
-    // Solo en la captación de luz (D²); el término de cielo SB0T conserva su propio
-    // clamp (min(1,dim)) en el render, sin doble recorte.
+    // Solo en la captación de luz (D²). El fondo SB0T se congela aparte en
+    // d = P_eye (fondoMagLimite, #549): son dos términos distintos, sin doble recorte.
     var dEye = o.pupilaOjo || 7;
     var Deff = D * Math.min(1, dEye / (D / MAG));
     return -22.81 + 1.792 * SB0T - 0.02949 * SB0T * SB0T + 2.5 * Math.log10(Deff * Deff * t);
