@@ -56,12 +56,21 @@ var LENTOS = [
    - Cada entrada lleva su número de issue. Sin ticket no entra: un rojo sin
      ticket es un rojo olvidado, no uno conocido.
    - Cuando un esperado se pone verde, el resumen lo dice y pide quitarlo. No
-     rompe la batería por eso —ponerse verde es la buena noticia— pero se ve. */
+     rompe la batería por eso —ponerse verde es la buena noticia— pero se ve.
+   - Cada entrada dice cuántas líneas FALLA da (`fallas`). Si el test da otras
+     tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
+     fichero esperado también puede romperse un assert que estaba verde (#551). */
 var ESPERADOS = {
-  'test_halo_v7_e5.js': '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17',
-  'test_psf_produccion.js': '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547',
-  'test_resolucion_ps1.js': '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547'
+  'test_halo_v7_e5.js': { fallas: 1, motivo: '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17' },
+  'test_psf_produccion.js': { fallas: 3, motivo: '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547' },
+  'test_resolucion_ps1.js': { fallas: 2, motivo: '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547' },
+  'test_calibracion_k_veredicto.js': { fallas: 9, motivo: '#676 · K (energía y Minkowski) no reproduce el valor documentado' },
+  'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' }
 };
+
+// Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
+function contarFallas(salida) { return (salida.match(/^\s*FALLA\b/gm) || []).length; }
+function esConocido(f) { return ESPERADOS[f] && contarFallas(salidas[f]) === ESPERADOS[f].fallas; }
 
 var args = process.argv.slice(2);
 function opcion(nombre) {
@@ -122,8 +131,8 @@ function resumen() {
   console.log('\n' + ficheros.length + ' tests en ' + Math.floor(total / 60)
     + ' min ' + (total % 60) + ' s');
 
-  var nuevos = fallos.filter(function (f) { return !ESPERADOS[f]; });
-  var conocidos = fallos.filter(function (f) { return ESPERADOS[f]; });
+  var nuevos = fallos.filter(function (f) { return !esConocido(f); });
+  var conocidos = fallos.filter(esConocido);
   /* Un esperado que ya no falla: se corrió y salió verde. Solo se puede decir de
      los que se corrieron —con --rapida o --solo la mitad no se lanza y callar es
      lo correcto, no dar por arreglado lo que nadie ha probado. */
@@ -133,11 +142,11 @@ function resumen() {
 
   if (conocidos.length) {
     console.log('\n' + conocidos.length + ' fallo(s) ESPERADO(S), con ticket:');
-    conocidos.forEach(function (f) { console.log('  ' + f + '  ' + ESPERADOS[f]); });
+    conocidos.forEach(function (f) { console.log('  ' + f + '  ' + ESPERADOS[f].motivo); });
   }
   if (arreglados.length) {
     console.log('\nya no falla(n) — quítalo(s) de ESPERADOS en ' + path.basename(__filename) + ':');
-    arreglados.forEach(function (f) { console.log('  ' + f + '  ' + ESPERADOS[f]); });
+    arreglados.forEach(function (f) { console.log('  ' + f + '  ' + ESPERADOS[f].motivo); });
   }
 
   if (!nuevos.length) {
@@ -147,6 +156,8 @@ function resumen() {
   console.log('\n' + nuevos.length + ' FALLOS NUEVOS:');
   nuevos.forEach(function (f) {
     console.log('\n───── ' + f + ' ─────');
+    if (ESPERADOS[f]) console.log('ESPERADO con ' + ESPERADOS[f].fallas + ' línea(s) FALLA y da '
+      + contarFallas(salidas[f]) + ': algo más se ha roto (' + ESPERADOS[f].motivo + ')');
     // Solo la cola: lo que interesa de un test propio es el veredicto final.
     console.log(salidas[f].trim().split('\n').slice(-15).join('\n'));
   });
