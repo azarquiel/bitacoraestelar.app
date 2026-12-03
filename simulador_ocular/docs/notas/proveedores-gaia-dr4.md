@@ -58,7 +58,8 @@ Con la consulta de arriba, ARI responde en 1-2,5 s con `MAXREC` = 10 000, 50 000
 o 175 000, y no responde en 45-90 s con 199 999 o 200 000 (tres intentos con 200 000). Sin `MAXREC`,
 1,1-2,3 s. El User-Agent no influye. La sonda del proxy manda `MAXREC=GAIA_TECHO_FILAS` = 200 000
 (`simulador_ocular/gaia_proxy.php:68` y `:254`): tal cual, ARI DR4 nunca respondería a la sonda.
-Al migrar (#681), bajar `MAXREC` a ≤ 175 000 para ARI o no mandarlo. El modo `repetir` de la
+Ticket #691: bajar `GAIA_TECHO_FILAS` a 175 000 (el techo entero, no solo el `MAXREC` de ARI,
+porque el truncado se detecta con `filas >= GAIA_TECHO_FILAS`). El modo `repetir` de la
 sonda ya no lo manda; por eso el 2 de diciembre ARI DR4 salía 0/5.
 
 ## 3. ¿Se conservan los `source_id`?
