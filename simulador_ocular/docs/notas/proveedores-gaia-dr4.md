@@ -1,15 +1,13 @@
 # Proveedores TAP de Gaia DR4: tablas, columnas y latencia (#679)
 
-Fecha: 2026-12-02, día de la publicación de DR4. Medido desde la máquina de desarrollo con
-`python3 -I scripts/sonda_respaldo_gaia_628.py repetir gavo,ari,ari4,esa,esa4,cds m13_05 5`
-(misma consulta que la sonda del proxy, plazo de 60 s como el proxy) y consultas a `TAP_SCHEMA`.
-Ningún cambio de producción.
+Fechas: 2026-12-02 (día de la publicación de DR4: tablas, columnas, `source_id`, SIMBAD) y
+2026-12-03 (latencias). Medido desde la máquina de desarrollo con `curl` (sin `MAXREC`, ver §2) y
+consultas a `TAP_SCHEMA`. Ningún cambio de producción.
 
 Fuente de quién sirve qué: [Gaia Partner Data Centres](https://www.cosmos.esa.int/web/gaia/data-access#PartnerDataCentres).
 
-**Estado: parcial.** Las latencias del día del release no valen para decidir: ESA rechaza por cola
-llena (429), ARI agota el plazo y CDS no responde. Repetir el criterio 2 a partir del **2026-12-16**
-con el mismo comando (ver «Cómo repetir»).
+**Estado: parcial.** ESA, ARI y GAVO tienen todo. Falta CDS (VizieR y SIMBAD caídos el 2 y el 3 de
+diciembre: timeout y 404). Repetir solo CDS a partir del **2026-12-16** (ver «Cómo repetir»).
 
 ## 1. Quién sirve DR4 y con qué tabla y columnas
 
@@ -19,7 +17,7 @@ con el mismo comando (ver «Cómo repetir»).
 | ARI (`gaia.ari.uni-heidelberg.de/tap`) | Sí, parcial (gaia_source, dr3_neighbourhood, vari, NSS…) | `gaiadr4.gaia_source` | `ra`, `dec` | `phot_g_mean_mag` | `bp_rp` |
 | GAVO (`dc.zah.uni-heidelberg.de/tap`) | **No** (solo `rave.dr4`, que no es Gaia) | — | — | — | — |
 | CDS (`tapvizier.cds.unistra.fr`) | Según ESA, parcial y con columnas renombradas; **no comprobado**: TAP y SIMBAD caídos todo el día (timeout / 404) | ? | ? | ? | ? |
-| AIP (`gaia.aip.de/tap`, fuera del failover) | Según ESA, espejo completo; **no comprobado**: «max connections reached: 10» | ? | ? | ? | ? |
+| AIP (`gaia.aip.de/tap`, fuera del failover) | Según ESA, espejo completo; **no comprobado**: «max connections reached: 10» el 2 y «down for maintenance» el 3 | ? | ? | ? | ? |
 
 Mismos nombres y unidades en ESA y ARI (comprobado en `TAP_SCHEMA.columns`): pasar de DR3 a DR4
 en ESA/ARI es cambiar `gaiadr3` por `gaiadr4`. GAVO usa hoy `gaia.dr3lite`; su equivalente DR4
@@ -35,22 +33,33 @@ proveedores DR3 (CDS y GAVO) y CDS está caído hoy. Necesita ticket propio.
 
 ## 2. Latencia: cono de 0,5° en M13, G ≤ 18, 5 repeticiones
 
-Campo `m13_05` = (250,4235°, 36,4613°, r = 0,5°, G ≤ 18). Mediana sobre las respuestas válidas.
+Campo `m13_05` = (250,4235°, 36,4613°, r = 0,5°, G ≤ 18), `SELECT TOP 200000 ra,dec,G,BP−RP`
+como la sonda del proxy. 2026-12-03, 5 repeticiones en serie por proveedor.
 
-| Proveedor | Release | Válidas | Mediana (s) | Filas | Fallos |
+| Proveedor | Release | Válidas | Mediana (s) | Tiempos (s) | Filas |
 |---|---|---|---|---|---|
-| GAVO | DR3 | 5/5 | 2,63 | 8 368 | — |
-| ESA | DR3 | 2/5 | — (20,1 y 33,0) | 8 368 | 3 × 429 cola llena |
-| ESA | DR4 | 1/5 | — (12,1) | **9 644** | 4 × 429 cola llena |
-| ARI | DR3 | 0/5 | — | — | tabla retirada |
-| ARI | DR4 | 0/5 | — | — | 5 × timeout a 60 s |
-| CDS | DR3 | 0/5 | — | — | 5 × timeout a 60 s |
-| CDS | DR4 | — | — | — | no comprobado |
-| GAVO | DR4 | — | — | — | no lo sirve |
+| ARI | DR4 | 5/5 | **1,27** | 1,99 · 1,18 · 1,12 · 2,31 · 1,27 | **9 644** |
+| ESA | DR4 | 5/5 | **8,22** | 8,22 · 7,29 · 7,22 · 8,85 · 9,09 | **9 644** |
+| ESA | DR3 | 5/5 | 8,75 | 8,50 · 11,23 · 7,17 · 8,75 · 10,31 | 8 368 |
+| GAVO | DR3 | 5/5 | 1,43 | 4,55 · 1,43 · 0,82 · 1,14 · 1,60 | 8 368 |
+| CDS | DR3 | 0/1 | — | timeout a 60 s | — |
+| CDS | DR4 | — | — | no comprobado (CDS caído) | — |
+| ARI | DR3 | — | — | tabla retirada | — |
+| GAVO | DR4 | — | — | no lo sirve | — |
 
-Lectura: solo GAVO DR3 tiene mediana. Con menos de 3 respuestas válidas no se da mediana, solo los
-tiempos sueltos (ESA, con la cola saturada). Fuera de la latencia: en el mismo cono, DR4 trae 9 644 estrellas frente a 8 368 de DR3
-(+15 %). Es un único campo y sin control de calidad; la medida de verdad es la de #680.
+El 2026-12-02 (día del release) ESA devolvía 429 «50 trabajos en cola» en 7 de 10 intentos; el 3 ya
+no. En DR4 la consulta tarda lo mismo que en DR3 en ESA (8,2 frente a 8,8 s); ARI DR4 es el
+proveedor DR4 más rápido. Fuera de la latencia: en el mismo cono, DR4 trae 9 644 estrellas frente a
+8 368 de DR3 (+15 %). Es un único campo y sin control de calidad; la medida de verdad es la de #680.
+
+### Aviso para la migración: ARI se cuelga con `MAXREC` grande
+
+Con la consulta de arriba, ARI responde en 1-2,5 s con `MAXREC` = 10 000, 50 000, 100 000, 150 000
+o 175 000, y no responde en 45-90 s con 199 999 o 200 000 (tres intentos con 200 000). Sin `MAXREC`,
+1,1-2,3 s. El User-Agent no influye. La sonda del proxy manda `MAXREC=GAIA_TECHO_FILAS` = 200 000
+(`simulador_ocular/gaia_proxy.php:68` y `:254`): tal cual, ARI DR4 nunca respondería a la sonda.
+Al migrar (#681), bajar `MAXREC` a ≤ 175 000 para ARI o no mandarlo. El modo `repetir` de la
+sonda ya no lo manda; por eso el 2 de diciembre ARI DR4 salía 0/5.
 
 ## 3. ¿Se conservan los `source_id`?
 
@@ -73,9 +82,10 @@ SIMBAD los cargue.
 
 ## Cómo repetir (a partir del 2026-12-16)
 
-1. `python3 -I scripts/sonda_respaldo_gaia_628.py repetir gavo,ari4,esa,esa4,cds m13_05 5`
-2. Si CDS o GAVO publican DR4: buscar la tabla en su `TAP_SCHEMA.tables`, añadirla a `PROV` en
-   `scripts/sonda_respaldo_gaia_628.py` (como `ari4`/`esa4`) y repetir el paso 1.
-3. SIMBAD: la consulta de la sección 4.
+1. ¿Responde CDS? `python3 -I scripts/sonda_respaldo_gaia_628.py repetir cds m13_05 5` (si no
+   responde, para tras el primer timeout: 60 s).
+2. Si responde: buscar su tabla DR4 en `TAP_SCHEMA.tables` (según ESA, columnas renombradas),
+   añadirla a `PROV` en `scripts/sonda_respaldo_gaia_628.py` como `cds4` y repetir el paso 1 con `cds,cds4`.
+3. SIMBAD: la consulta de la sección 4, ahora en `simbad.cds.unistra.fr`.
 4. Actualizar las tablas de esta nota. #679 está completo cuando cada par proveedor × release
    tiene mediana de 5 o consta que ese proveedor no sirve esa release (hoy: ARI sin DR3, GAVO sin DR4).

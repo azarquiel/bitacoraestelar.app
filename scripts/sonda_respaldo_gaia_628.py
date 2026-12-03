@@ -82,10 +82,12 @@ def adql(prov, campo):
             ' CIRCLE(\'ICRS\',%s,%s,%s))' % (TECHO, ra, dec, g, bprp, tabla, g, mag, ra, dec, c_ra, c_dec, rad))
 
 
-def pedir(prov, query, fmt):
+def pedir(prov, query, fmt, maxrec=True):
     """(http, segundos, content-type, cuerpo|None, error|None). Nunca lanza."""
-    datos = urllib.parse.urlencode({'REQUEST': 'doQuery', 'LANG': 'ADQL', 'FORMAT': fmt,
-                                    'MAXREC': TECHO, 'QUERY': query}).encode()
+    params = {'REQUEST': 'doQuery', 'LANG': 'ADQL', 'FORMAT': fmt, 'QUERY': query}
+    if maxrec:  # ARI se cuelga con MAXREC >= 199 999 (#679); responde con <= 175 000
+        params['MAXREC'] = TECHO
+    datos = urllib.parse.urlencode(params).encode()
     req = urllib.request.Request(PROV[prov][0], datos, headers={'User-Agent': UA})
     t0 = time.monotonic()
     try:
@@ -106,8 +108,8 @@ def filas_csv(cuerpo):
     return out
 
 
-def sonda(prov, campo):
-    http, s, ctype, cuerpo, err = pedir(prov, adql(prov, campo), 'csv')
+def sonda(prov, campo, maxrec=True):
+    http, s, ctype, cuerpo, err = pedir(prov, adql(prov, campo), 'csv', maxrec)
     r = {'prov': prov, 'campo': campo, 'http': http, 's': round(s, 2)}
     if cuerpo is not None and 'html' in ctype.lower():
         r['err'] = 'html (no es TAP)'
@@ -202,10 +204,18 @@ def latencia(provs):
 
 
 def repetir(provs, campo, n):
-    """Mediana de n sondas por proveedor en un campo (#679: DR3 frente a DR4)."""
+    """Mediana de n sondas por proveedor en un campo (#679: DR3 frente a DR4).
+
+    Sin MAXREC (el TOP ya acota) y un proveedor que no responde (http 0) no se reintenta:
+    cada intento perdido cuesta el TIMEOUT entero.
+    """
     res = []
     for p in provs:
-        rs = [sonda(p, campo) for _ in range(n)]
+        rs = []
+        for _ in range(n):
+            rs.append(sonda(p, campo, maxrec=False))
+            if rs[-1]['http'] == 0:
+                break
         ok = [r['s'] for r in rs if 'filas' in r and 200 <= r['http'] < 300]
         r = {'prov': p, 'campo': campo, 'ok': len(ok), 'n': n, 'mediana_s': mediana_p90(ok)[0],
              's': [r['s'] for r in rs], 'filas': [r.get('filas') for r in rs],
