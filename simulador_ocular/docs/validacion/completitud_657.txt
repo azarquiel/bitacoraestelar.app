@@ -1,0 +1,19 @@
+══ Completitud con estrellas artificiales (99999 inyectadas)
+Píxel → plano (con 152392 estrellas reales): rms 0,009″ en x, 0,006″ en y
+Calibración Vground = a + b·v + c·(v − i), en 27251 salidas de V 16,5-19,5: a = 31,758, b = 0,985, c = 0,311, rms 0,011 mag
+V de entrada: 14,96 a 27,11
+Píxel (3000, 3000) del INPUT.sm → 2,1″ del centro de Harris
+  0-0,25 r_h, V 17,07-18,07    inyectadas   627 (mín. por subcelda 40)   σ ponderada con f = 0,80: 0,020 (listón ≤ 0,075)
+                               f ponderada = 0,956 ± 0,011  → pasa   (sin ponderar, sin voto: 607 / 627 = 0,968)
+  0-0,25 r_h, V 18,07-19,07    inyectadas   611 (mín. por subcelda 39)   σ ponderada con f = 0,80: 0,017 (listón ≤ 0,075)
+                               f ponderada = 0,979 ± 0,006  → pasa   (sin ponderar, sin voto: 596 / 611 = 0,975)
+  0,25-0,5 r_h, V 17,07-18,07  inyectadas  1963 (mín. por subcelda 137)   σ ponderada con f = 0,80: 0,011 (listón ≤ 0,075)
+                               f ponderada = 0,989 ± 0,003  → pasa   (sin ponderar, sin voto: 1945 / 1963 = 0,991)
+  0,25-0,5 r_h, V 18,07-19,07  inyectadas  1846 (mín. por subcelda 145)   σ ponderada con f = 0,80: 0,010 (listón ≤ 0,075)
+                               f ponderada = 0,985 ± 0,003  → pasa   (sin ponderar, sin voto: 1822 / 1846 = 0,987)
+Puerta de completitud: pasa
+salida657 con las cuatro celdas con voto: `num` cuadra
+  0-0,25 r_h, V 17,07-18,07    R = 1,096   R/f (sin voto) = 1,146
+  0-0,25 r_h, V 18,07-19,07    R = 1,063   R/f (sin voto) = 1,086
+  0,25-0,5 r_h, V 17,07-18,07  R = 0,902   R/f (sin voto) = 0,912
+  0,25-0,5 r_h, V 18,07-19,07  R = 0,939   R/f (sin voto) = 0,953

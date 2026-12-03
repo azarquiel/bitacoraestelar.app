@@ -50,13 +50,13 @@ function medir(eq, sqm) {
     afov: AFOV, apertura: eq.D, arcmin: arcmin, size: SIZE, g: G,
     blur: R.blurEstrella(G, eq.D), mlim: mlim
   };
-  var Rtot = R.radioEstrella(o);
-  var dil = R.factorDilucion(R.sueloEstrella(o), Rtot);
+  var img = R.imagenEstrella(o), Rtot = img.Rtot;   // rama B: alfa null, el suyo
   var rAs = Rtot * arcmin * 60 / SIZE;
+  var alfa = (img.alfa != null) ? img.alfa : R.alfaEstrella(G, mlim, rAs);
   return {
     mlim: mlim, rAs: rAs,
-    alfa: R.alfaEstrella(G, mlim, rAs, dil),
-    luz: R.alfaEstrella(G, mlim, rAs, dil) * Math.PI * Rtot * Rtot   // px de lienzo
+    alfa: alfa,
+    luz: alfa * Math.PI * Rtot * Rtot   // px de lienzo
   };
 }
 

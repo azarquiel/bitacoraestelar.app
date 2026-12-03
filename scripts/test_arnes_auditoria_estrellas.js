@@ -50,16 +50,25 @@ ok(!/V|F$|sumaF/.test(claves(base.pantalla)) && /fondo/.test(claves(base.pantall
 ok(base.lineal.n > 0 && base.pantalla.pico > 0, 'la estrella deja señal en los dos marcos (' + base.lineal.n + ' px en la capa, pico ' + base.pantalla.pico + ' DN)');
 
 // 3. FWHM continua frente a d: 30 oculares en progresión geométrica de 55 a 2,5 mm.
-var n = 30, previo = null, saltoMax = 0, distintos = {};
+var n = 30, previo = null, saltoMax = -Infinity, bajadaMax = 0, distintos = {};
+var dM = Math.log(55 / 2.5) / (n - 1);   // paso de ln M entre oculares vecinos (≈ 0,107)
 for (var k = 0; k < n; k++) {
   var fe = 55 * Math.pow(2.5 / 55, k / (n - 1));
   var w = H.medir({ fe: fe, g: 10, pantalla: false }).lineal.fwhmPx;
   distintos[w.toFixed(3)] = true;
-  if (previo != null) saltoMax = Math.max(saltoMax, Math.abs(w / previo - 1));
+  if (previo != null) {
+    saltoMax = Math.max(saltoMax, Math.log(w / previo) - dM);
+    bajadaMax = Math.max(bajadaMax, -Math.log(w / previo));
+  }
   previo = w;
 }
-// Paso de d del 11 % entre oculares: con el recuento de píxeles saltaba un 20 % de golpe.
-ok(saltoMax < 0.05, 'FWHM lineal sin escalones: mayor salto entre oculares vecinos ' + (100 * saltoMax).toFixed(1) + ' % (< 5 %)');
+/* Paso de d del 11 % entre oculares: con el recuento de píxeles saltaba un 20 %
+   de golpe. Desde #551 la imagen sí crece con M donde manda la física, así que
+   ningún paso crece más que el aumento + 2 % (L551-3, ADR 0043). Bajar, baja
+   poco: con d > P_eye mlim sube con M y el alfa con él (2,80 → 2,65 px de 55 a
+   40 mm), así que la cota de bajada sigue en el 5 % de siempre. */
+ok(bajadaMax < 0.05 && saltoMax < 0.02, 'FWHM lineal sin escalones: mayor bajada ' + (100 * bajadaMax).toFixed(1)
+  + ' % (< 5 %) y mayor crecimiento sobre el de M ' + (100 * saltoMax).toFixed(1) + ' % (< 2 %)');
 // Repetir valor es legítimo donde ni Rtot ni el pico de 8 bits cambian entre dos oculares.
 ok(Object.keys(distintos).length >= n / 2,'FWHM con ' + Object.keys(distintos).length + ' valores distintos en ' + n + ' oculares (no tres)');
 var perfilLineal = [[0, 1], [1, 0.8], [2, 0.4], [3, 0]];

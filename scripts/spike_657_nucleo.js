@@ -85,13 +85,14 @@ if (process.argv[2] === '--modelo') {
 var lineas = fs.readFileSync(process.argv[2], 'utf8').split('\n');
 var cab = lineas[0].trim().split(/\s+/);
 var iV = cab.indexOf('Vvega'), iI = cab.indexOf('Ivega'), iVg = cab.indexOf('Vground'), iRA = cab.indexOf('RA'), iDE = cab.indexOf('Dec');
-if ([iV, iI, iVg, iRA, iDE].some(function (i) { return i < 0; })) throw new Error('cabecera inesperada: ' + cab.join(' '));
+var iPx = cab.indexOf('x'), iPy = cab.indexOf('y');
+if ([iV, iI, iVg, iRA, iDE, iPx, iPy].some(function (i) { return i < 0; })) throw new Error('cabecera inesperada: ' + cab.join(' '));
 var hst = [];
 lineas.slice(1).forEach(function (l) {
   var c = l.trim().split(/\s+/);
   if (c.length < cab.length) return;
   var p = plano(+c[iRA], +c[iDE]);
-  p.v = +c[iV]; p.i = +c[iI]; p.vg = +c[iVg];
+  p.v = +c[iV]; p.i = +c[iI]; p.vg = +c[iVg]; p.px = +c[iPx]; p.py = +c[iPy];
   hst.push(p);
 });
 
@@ -153,3 +154,89 @@ celdas.forEach(function (c, i) {
 });
 console.log('Puertas (cobertura ≥ 90 %, cruce ≥ 95 %, num ≥ 32): ' + (s.puertas ? 'pasan' : 'NO pasan'));
 console.log('Salida: `num` ' + s.salida);
+
+/* #657 · Completitud de HST con las estrellas artificiales del ACS GCS (Anderson
+   et al. 2008, §6), prerregistro en ADR 0039, «Completitud de HST en el núcleo».
+   --arts DIR: diseño (calibración, posiciones, inyectadas por celda; no cuenta
+   recuperadas). --arts DIR --medir: recuperadas por celda y puerta.
+   DIR = NGC6205.M13/final/ARTS del tar n6093_to_n6341_ARTS.tar.gz del equipo. */
+var iArts = process.argv.indexOf('--arts');
+if (iArts > 0) {
+  var DIR = process.argv[iArts + 1], MEDIR = process.argv.indexOf('--medir') > 0;
+  var filas = function (nombre, salta) {
+    return fs.readFileSync(path.join(DIR, nombre), 'utf8').split('\n').slice(salta)
+      .filter(function (l) { return l.trim(); }).map(function (l) { return l.trim().split(/\s+/).map(Number); });
+  };
+  // Mínimos cuadrados con 3 parámetros (ecuaciones normales, Cramer): z = a + b·u + c·v.
+  var ajuste3 = function (pts) {
+    var S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], T = [0, 0, 0];
+    pts.forEach(function (q) { var w = [1, q[0], q[1]]; for (var i = 0; i < 3; i++) { T[i] += w[i] * q[2]; for (var j = 0; j < 3; j++) S[i][j] += w[i] * w[j]; } });
+    var det = function (M) { return M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]); };
+    var D = det(S);
+    var k = [0, 1, 2].map(function (c) { return det(S.map(function (r, i) { return r.map(function (x, j) { return j === c ? T[i] : x; }); })) / D; });
+    var res = pts.map(function (q) { return q[2] - (k[0] + k[1] * q[0] + k[2] * q[1]); });
+    return { k: k, f: function (u, v) { return k[0] + k[1] * u + k[2] * v; },
+             rms: Math.sqrt(res.reduce(function (a, x) { return a + x * x; }, 0) / res.length) };
+  };
+  // Píxel → plano alineado, con las estrellas reales del .zpt (mismo marco de la reducción).
+  var ax = ajuste3(hst.map(function (q) { return [q.px, q.py, q.x]; }));
+  var ay = ajuste3(hst.map(function (q) { return [q.px, q.py, q.y]; }));
+  var entrada = filas('NGC6205A.INPUT', 0), salida = filas('NGC6205A.XYVIQ', 0), cal = filas('NGC6205A.XYVIQ.cal.zpt', 3);
+  if (entrada.length !== salida.length || entrada.length !== cal.length) throw new Error('INPUT, XYVIQ y .cal.zpt no tienen las mismas filas');
+  // Calibración instrumental → Vground, ajustada en la salida (filas encontradas, V 16,5-19,5).
+  var pc = [];
+  salida.forEach(function (o, i) { if (o[0] > 0 && cal[i][9] > 16.5 && cal[i][9] < 19.5) pc.push([o[2], o[2] - o[3], cal[i][9]]); });
+  var aV = ajuste3(pc);
+  var art = entrada.map(function (e, i) {
+    var o = salida[i], p = { x: ax.f(e[0], e[1]), y: ay.f(e[0], e[1]), vg: aV.f(e[2], e[2] - e[3]) };
+    p.r = Math.hypot(p.x, p.y);
+    // Recuperada (Milone et al. 2012, §2.2): posición a < 0,5 px y F606W, F814W a < 0,75 mag.
+    p.rec = o[0] > 0 && Math.hypot(o[0] - e[0], o[1] - e[1]) < 0.5 && Math.abs(o[2] - e[2]) < 0.75 && Math.abs(o[3] - e[3]) < 0.75;
+    return p;
+  });
+  var vs = art.map(function (p) { return p.vg; });
+  console.log('\n══ Completitud con estrellas artificiales (' + art.length + ' inyectadas)');
+  console.log('Píxel → plano (con ' + hst.length + ' estrellas reales): rms ' + f(ax.rms) + '″ en x, ' + f(ay.rms) + '″ en y');
+  console.log('Calibración Vground = a + b·v + c·(v − i), en ' + pc.length + ' salidas de V 16,5-19,5: a = ' + f(aV.k[0]) +
+    ', b = ' + f(aV.k[1]) + ', c = ' + f(aV.k[2]) + ', rms ' + f(aV.rms) + ' mag');
+  console.log('V de entrada: ' + f(Math.min.apply(null, vs), 2) + ' a ' + f(Math.max.apply(null, vs), 2));
+  // Mismo marco: INPUT.sm centra el núcleo artificial en el píxel (3000, 3000).
+  console.log('Píxel (3000, 3000) del INPUT.sm → ' + f(Math.hypot(ax.f(3000, 3000), ay.f(3000, 3000)), 1) + '″ del centro de Harris');
+  /* Subceldas: 3 anillos de igual área × 4 tramos de 0,25 mag (el bin de la LF).
+     Peso = estrellas HST reales de la subcelda (las artificiales van con LF plana y
+     densidad uniforme; la cuenta real no). */
+  var celdasC = [], etqs = [];
+  ANILLOS.forEach(function (a) {
+    TRAMOS.forEach(function (t) {
+      var sub = [];
+      for (var kr = 0; kr < 3; kr++) for (var km = 0; km < 4; km++) {
+        var ra = Math.sqrt(a[0] * a[0] + kr / 3 * (a[1] * a[1] - a[0] * a[0])), rb = Math.sqrt(a[0] * a[0] + (kr + 1) / 3 * (a[1] * a[1] - a[0] * a[0]));
+        var ma = t[0] + 0.25 * km, mb = ma + 0.25;
+        var dentro = function (p, v) { return p.r > ra && p.r <= rb && H.dentro(p) && v > ma && v <= mb; };
+        var en = art.filter(function (p) { return dentro(p, p.vg); });
+        sub.push({ n: en.length, rec: en.filter(function (p) { return p.rec; }).length,
+                   w: hst.filter(function (q) { return dentro(q, q.vg); }).length });
+      }
+      celdasC.push(sub);
+      etqs.push(a[2] + ', V ' + f(t[0], 2) + '-' + f(t[1], 2));
+    });
+  });
+  var pz = X.puertaCompletitud(celdasC);
+  celdasC.forEach(function (sub, i) {
+    var c = pz.celdas[i], n = sub.reduce(function (s, q) { return s + q.n; }, 0), r = sub.reduce(function (s, q) { return s + q.rec; }, 0);
+    console.log('  ' + etqs[i].padEnd(29) + 'inyectadas ' + String(n).padStart(5) + ' (mín. por subcelda ' +
+      Math.min.apply(null, sub.map(function (q) { return q.n; })) + ')   σ ponderada con f = 0,80: ' + f(c.sigma80) + ' (listón ≤ 0,075)' +
+      (MEDIR ? '\n' + ' '.repeat(31) + 'f ponderada = ' + f(c.f) + ' ± ' + f(c.sigma) + '  → ' + c.estado +
+        '   (sin ponderar, sin voto: ' + r + ' / ' + n + ' = ' + f(r / n) + ')' : ''));
+  });
+  if (MEDIR) {
+    console.log('Puerta de completitud: ' + pz.lectura);
+    // Consecuencia prerregistrada: si pasa, las celdas de V 18-19 ganan voto; R/f, sin voto.
+    var conVoto = celdas.map(function (c) { return { nHst: c.nHst, nMod: c.nMod, puerta: pz.pasa || c.puerta }; });
+    console.log('salida657 con ' + (pz.pasa ? 'las cuatro celdas con voto' : 'solo V 17-18 con voto') + ': `num` ' +
+      X.salida657(conVoto, { cobertura: cob, cruce: cruce }).salida);
+    celdas.forEach(function (c, i) {
+      console.log('  ' + c.etq.padEnd(29) + 'R = ' + f(c.nHst / c.nMod) + '   R/f (sin voto) = ' + f(c.nHst / c.nMod / pz.celdas[i].f));
+    });
+  }
+}

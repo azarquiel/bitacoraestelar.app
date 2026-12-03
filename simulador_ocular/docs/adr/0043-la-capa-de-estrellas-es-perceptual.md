@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 y #666 abierto
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -464,3 +464,364 @@ La hizo un revisor con contexto limpio contra § Prerregistros y § Cifras de
 
 Aviso que no es un hueco: con 200 mm, g 10 y 1000×, hoy da 13 DN, a 2 DN del
 listón de L551-4. Las demás celdas del caso malo lo rechazan con más margen.
+
+## Enmienda del prerregistro de #551 tras #547 (2026-12-01)
+
+**Por qué.** L551-2 suponía que #547 calibraba el sprite para que `Rtot = r_fís`
+diera la FWHM física. #547 (PR #673) dejó `radioImagenEstelar` como HWHM de
+Airy ⊕ seeing, pero no tocó el sprite. Con el radio nuevo, ninguna celda de la
+rejilla llega a `r_fís/suelo ≥ 1,761`: la mejor, 70 mm, g 10 a 1000×, da 1,760
+(`umbral_551.txt`). El listón quedaba vacío. Esta enmienda cierra el calibrado
+dentro de #551 y remide los casos malos. Sustituye, solo para #551, a las
+cifras de `bf54427`. Lo de #666 no cambia.
+
+**Volcados** (en `main` = `d8361ee`, desde la raíz):
+
+- `node scripts/spike_551_medidas.js rejilla > simulador_ocular/docs/validacion/rejilla_551_main.txt`
+- `node scripts/spike_548_medidas.js suelo > simulador_ocular/docs/validacion/suelo_pintado_551_main.txt`
+- `node scripts/spike_551_medidas.js umbral > simulador_ocular/docs/validacion/umbral_551.txt`
+  y `node scripts/spike_551_medidas.js pasos > simulador_ocular/docs/validacion/pasos_551.txt`.
+  Son álgebra y un prototipo numérico de la ley de abajo, sin render.
+- `node scripts/spike_551_medidas.js sintetico > simulador_ocular/docs/validacion/sintetico_551.txt`.
+  Es el prototipo pasado por el estimador del arnés: el sprite de producción
+  con el `(a, Rtot, blur)` del prototipo, decodificado a flujo y medido con
+  `fwhmRadial`. Predice la cifra **medida**, no la continua.
+- `node scripts/spike_551_medidas.js validar > simulador_ocular/docs/validacion/validar_551.txt`.
+  Valida el estimador sintético contra el arnés en `main`, y da la aureola de
+  cada estrella y el mayor salto del sesgo entre pasos.
+- `node scripts/spike_551_medidas.js sesgo > simulador_ocular/docs/validacion/sesgo_fwhm_551_main.txt`.
+  Es el sesgo del estimador de FWHM del arnés: FWHM medida frente a la continua
+  del sprite dibujado, `2·ρ½(alfa)·Rtot`, con el `Rtot` y el alfa de cada celda
+  de `rejilla_551_main.txt`.
+
+**Rejilla (sustituye a la de arriba).** Es la misma para los cuatro listones:
+
+- D 70 mm (f 700) y 200 mm (f 1200); g ∈ {6, 10}, en el centro, blanca, sin araña.
+- Aumentos en progresión geométrica desde M₀ = D (d = 1 mm) hasta 1000×, con
+  razón ≤ 1,1: 29 aumentos con 70 mm (razón 1,0997) y 18 con 200 mm (1,0993).
+
+### La ley que se implementa
+
+No tiene parámetros libres: sale del sprite y de la cadena que ya hay.
+
+**El perfil.** `p(ρ)` es el perfil del sprite en `v`, con `ρ` en fracción de su
+radio dibujado. Lo dan los stops de `dibujarEstrellaColor`, que no se tocan. El
+flujo de cada píxel de la capa es `10^(k·a·p) − 1` (en `Fref`), con
+`k = (SB_NEGRO − SB_BLANCO)/2,5 = 4,6` y `a` el alpha del sprite.
+
+1. **Media altura en flujo.** `ρ½(a)` es el radio, en fracción del sprite, donde
+   el flujo cae a la mitad del central. No es una constante: con `a` alto, la
+   convexidad de `flujoDeValor` estrecha mucho el perfil lineal. Con 200 mm y
+   g 6 vale 0,195 con el alpha de la rampa, frente a 0,549 en `v`
+   (`umbral_551.txt`). Un calibrado con el `ρ½` de `v` deja L551-2 en
+   0,507–0,730 para g 6 en el prototipo (columna «calibrado con ρ½ de v»).
+2. **Tamaño.** El término físico se dibuja en las unidades del sprite:
+   `Rtot = √(suelo² + (r_fís/ρ½(a))²)`. Donde manda la física, la media altura
+   lineal cae en `r_fís` y la FWHM lineal es la física. El suelo sigue siendo el
+   radio dibujado de siempre.
+3. **ΣF.** `G(a) = ∫₀¹ (10^(k·a·p(ρ)) − 1)·2ρ dρ` es el flujo del sprite por
+   unidad de área. El alpha cumple `G(a)·Rtot² = G(a_rampa)·suelo²`: el mismo
+   ΣF que un sprite de radio `suelo` con el alpha de la rampa. Sustituye a
+   `factorDilucion`, que conservaba ΣV.
+4. **El sistema.** El tamaño y ΣF se resuelven juntos: hay un solo `a` en
+   `(0, a_rampa]` que cumple las dos ecuaciones, porque
+   `G(a_rampa)·suelo²/G(a) − suelo² − (r_fís/ρ½(a))²` baja con `a`. Se busca
+   por bisección.
+5. **Guarda.** La estrella se compone sobre `Fcielo`, con tope en
+   `sqm ≤ SB_SUELO_PINTADO`, sin `dim`. El difuso sigue sobre `FcieloPintado`.
+   Cuando `FcieloPintado = Fcielo`, la salida es la de hoy bit a bit.
+
+**Lo que cuesta** (prototipo, `umbral_551.txt`, columna Rtot/hoy):
+
+- En M₀, el disco crece +2–4 % con 70 mm, +14 % con 200 mm y g 10, y +20 % con
+  200 mm y g 6. Es el término físico en las unidades del sprite: con 200 mm y
+  g 6, `r_fís/ρ½` ya es 3,0 px frente a un suelo de 4,35.
+- A 1000×, el disco dibujado es ×1,35–2,37 el de hoy, con alpha menor. Sus alas
+  llevan poca luz, y el ΣF y la FWHM lineal son los que piden L551-1 y L551-2.
+
+### Los listones
+
+**L551-1.** La banda no cambia: [0,90; 1,10].
+
+- **Caso malo (hoy, `rejilla_551_main.txt`).** Peor celda de cada combinación:
+  - 70 mm, g 10: ×1,777 (566×) y ×0,850 (1000×);
+  - 70 mm, g 6: ×1,803 (752×) y ×0,454 (1000×);
+  - 200 mm, g 10: ×1,697 (753×) y ×0,815 (1000×);
+  - 200 mm, g 6: ×1,560 (1000×).
+
+  Rechazado en las cuatro. El menor de esos errores es +56 % (200 mm, g 6).
+- **Predicción:** ×1 por construcción en el continuo. Lo que quede es el
+  muestreo del sprite en píxeles, que `posicion_campo_546.txt` acota en
+  −10,24 % / +5,46 %.
+
+**L551-2.** La banda no cambia: [0,85; 1,15]. Lo que cambia es dónde se
+juzga.
+
+- **La condición algebraica** pasa a ser `r_fís/suelo ≥ 1,761·ρ½(a)`. Es la
+  misma álgebra de antes, ahora con el sprite calibrado:
+  `FWHM/física = √(1 + (ρ½(a)·suelo/r_fís)²) ≤ 1,15`. En el prototipo
+  (`umbral_551.txt`) la cumplen 25 celdas:
+  - 70 mm, g 6: de 514× a 1000×, 8 celdas;
+  - 70 mm, g 10: de 684× a 1000×, 5 celdas;
+  - 200 mm, g 6: de 623× a 1000×, 6 celdas;
+  - 200 mm, g 10: de 623× a 1000×, 6 celdas.
+
+  La celda de entrada de cada estrella queda en 1,128–1,149 por construcción.
+- **El sesgo del estimador.** La media altura interpolada en píxeles sale más
+  ancha que la continua. En `main` (`sesgo_fwhm_551_main.txt`) va de +3,2 % a
+  5,7 px a +16,5 % a 2,9 px. Con el prototipo pasado por el estimador
+  (`sintetico_551.txt`, columna «sesgo»), no depende solo del ancho, sino del
+  perfil: con 70 mm, g 10 es +0,1 % / +1,4 %; con 70 mm, g 6, +5–8 %; y con
+  200 mm, g 6, +11–15 % aun con FWHM ≥ 5 px, con saltos de paso a paso por el
+  píxel (de +16 % a +46 % entre 200× y 753×).
+- **La predicción es la medida, no la continua:** columna «medida/física» de
+  `sintetico_551.txt`. Por eso las celdas de entrada, a 1,128–1,149 en el
+  continuo, salen por encima de 1,15 al medirse.
+- **Celdas que se juzgan.** Quedan congeladas aquí, no se recalculan con el
+  módulo bajo prueba. La regla: de las 25 de la condición algebraica, las que
+  cumplen a la vez
+  - FWHM física `2·r_fís ≥ 5 px`, que deja 16;
+  - y medida prevista (`sintetico_551.txt`) dentro de [0,85; 1,15], que deja 9.
+
+  Fuera quedan siete celdas, por el sesgo del píxel, que es del orden de la
+  banda: ahí el listón mediría el estimador, no la ley.
+  - 70 mm, g 6: 684× y 752× (1,155 y 1,152);
+  - 70 mm, g 10: 684× (1,165);
+  - 200 mm, g 6: 828×, 910× y 1000× (1,186–1,244);
+  - 200 mm, g 10: 828× (1,174).
+
+  | D | g | M | prevista (medida) | hoy | sin calibrar (medida) | ρ½ de v (medida) |
+  |---|---|---|---|---|---|---|
+  | 70 | 6 | 827 / 909 / 1000 | 1,126 / 1,104 / 1,108 | 0,539 / 0,531 / 0,520 | 0,540 / 0,520 / 0,497 | 0,705 / 0,695 / 0,673 |
+  | 70 | 10 | 752 / 827 / 909 / 1000 | 1,129 / 1,120 / 1,102 / 1,075 | 0,806 / 0,779 / 0,774 / 0,765 | 0,824 / 0,809 / 0,768 / 0,767 | 1,038 / 0,985 / 1,019 / 1,003 |
+  | 200 | 10 | 910 / 1000 | 1,138 / 1,138 | 0,631 / 0,620 | 0,636 / 0,621 | 0,821 / 0,797 |
+
+  «hoy» sale de `rejilla_551_main.txt`; el resto, de `sintetico_551.txt`. Las
+  otras 16 celdas de la rejilla con `r_fís/suelo ≥ 1,761·ρ½(a)` se miden y se
+  vuelcan, pero no se juzgan. Es alcance, por escrito.
+- **El estimador sintético, validado** (`validar_551.txt`, tabla 1). El
+  `(alfa, Rtot)` de `main` pasado por `fwhmSintetica` da la FWHM que midió el
+  arnés:
+  - en las 52 celdas con M ≥ 300, mediana 0,09 % y peor 2,4 % (70 mm, g 10,
+    387×, Rtot 2,63 px);
+  - con Rtot ≥ 4,7 px, que es el tamaño de los 9 sprites juzgados (de 4,88 a
+    10,18 px), el peor es 0,17 % (8 celdas, Rtot de 4,75 a 5,32 px).
+
+  El volcado redondea Rtot a 0,01 px, así que eso es la cota.
+- **Margen:** la medida prevista va de 1,075 a 1,138. La peor celda queda un
+  1,05 % por debajo de 1,15, por encima del 0,17 % de error del sintético. Lo
+  que el prototipo no copia es la aureola. Según `validar_551.txt` (tabla 2),
+  solo 200 mm, g 6 pasa el corte de dibujo (0,00796 > 0,004), y no se juzga.
+- **Caso malo 1 (hoy):** de 0,520 a 0,806. Rechazado en las 9.
+- **Caso malo 2 (sin calibrar,** el `Rtot` de hoy con ΣF conservado, medido):
+  de 0,497 a 0,824. Rechazado en las 9.
+- **Caso malo 3 (calibrado con el `ρ½` de `v`,** medido). Es la primera
+  versión de esta enmienda, antes de ver que el perfil lineal depende de `a`.
+  Pasa en las cuatro de 70 mm, g 10 (0,985–1,038), porque su `a` es bajo. En
+  las otras cinco da de 0,673 a 0,821: rechazado.
+- **Signo predicho:** el cociente sube en las 9.
+
+**L551-3.** La regla y el caso malo algebraico no cambian.
+
+- **Hoy** (`rejilla_551_main.txt`) ya pasa. Ningún paso baja
+  (`Δln FWHM ≥ 0,000`), y el mayor `Δln FWHM − Δln M` es +0,013 (70 mm, g 10,
+  752×).
+- **Signo predicho:** `Δln FWHM ≥ 0` en cada paso. Al subir M, `Rtot` crece,
+  el alpha baja y `ρ½(a)` sube: las tres cosas ensanchan la media altura
+  lineal.
+- **Continuo (prototipo, `pasos_551.txt`):** en los 90 pasos, `Δln FWHM`
+  va de +0,0068 a más, y `Δln FWHM − Δln M` no pasa de −0,0068 (70 mm, g 6,
+  1000×).
+- **Medido (`sintetico_551.txt`).** El estimador mide a saltos de píxel:
+  - Con 70 mm (g 6 y 10) y con 200 mm, g 10, `Δln FWHM` va de 0,000 a más,
+    y `Δln FWHM − Δln M` llega como mucho a +0,015 (70 mm, g 10, 468×). Las
+    dos cotas aguantan.
+  - Con 200 mm y g 6, un paso da +0,0203 (753×) frente a −0,029 en el
+    continuo. Es el salto del píxel de L551-2.
+- **Alcance:** L551-3 se juzga en 70 mm (g 6 y 10) y en 200 mm, g 10. Con
+  200 mm y g 6 se mide y se vuelca, pero no se juzga. Lo que importa en un
+  listón de pasos no es el nivel del sesgo sino cuánto salta entre un paso y
+  el siguiente. Según `validar_551.txt` (tabla 3), el mayor `|Δln sesgo|` por
+  estrella es:
+  - 0,0231 en 70 mm, g 6;
+  - 0,0446 en 70 mm, g 10;
+  - 0,0262 en 200 mm, g 10;
+  - 0,0556 en 200 mm, g 6, a 685×.
+
+  Solo en 200 mm, g 6 ese salto deja un paso previsto fuera de la cota:
+  +0,0203 a 753×. En las otras tres los saltos caen donde el continuo tiene
+  margen, y el peor paso previsto es +0,015.
+- **Caso malo:** el algebraico de arriba (−0,140, −0,044, −0,070) sigue
+  rechazado en las tres estrellas que se juzgan. Es un salto de régimen, no
+  depende de D ni de g.
+
+**L551-4.** El listón no cambia: 15 DN.
+
+- **Caso malo (hoy, `rejilla_551_main.txt`):** rechazado en estas celdas:
+  - 70 mm, g 10: de 13 a 0 DN, de 265× a 1000×;
+  - 70 mm, g 6: 10 DN a 1000×.
+
+  Con 200 mm, g 10 y 1000×, hoy da 26 DN: el aviso de arriba ya no aplica.
+- **Predicción (cota baja):** con sqm 21 y sin la guarda, `Fcielo = Fref`. El
+  incremento de pantalla del centro es entonces `255·a` antes de
+  `adaptacionLocal`, que lo sube un 27 %: hoy, 70 mm, g 10, 1000× da 43 DN con
+  `a` 0,134 (`suelo_pintado_551_main.txt`, `rejilla_551_main.txt`). La celda con
+  menor `a` es 70 mm, g 10, 1000×, con `a` 0,094 (`umbral_551.txt`):
+  `255·a` = 24 DN, 9 por encima del listón. Con el +27 % serían unos 30.
+- **Signo predicho del pico de pantalla:**
+  - sube en toda celda donde hoy marca < 100 DN, porque hoy lo aplastan la
+    guarda y la dilución en `v`;
+  - en el resto no se predice signo, porque quitar la guarda lo sube y
+    conservar ΣF lo baja. Solo se exige ≥ 15 DN.
+- **Signo predicho de ΣF:** baja donde hoy `ΣF/ΣF₀ > 1,10`, sube donde hoy
+  `< 0,90`, y donde hoy ya está en la banda sigue dentro.
+
+**Alcance y fuera de alcance:** los de arriba, sin cambios.
+
+**Grados de libertad:** ninguno. Ningún listón ajusta nada con los datos que
+juzga.
+
+- `p(ρ)` son los stops del sprite, que no se tocan.
+- `k` sale de `FOT.SB_NEGRO − FOT.SB_BLANCO`.
+- El tope de la guarda es el `SB_SUELO_PINTADO` de siempre.
+- La bisección no tiene tolerancia libre: converge a la raíz.
+
+### Revisión de la enmienda
+
+La hizo un revisor con contexto limpio, contra § Prerregistros y § Cifras de
+`CODING_STANDARDS.md`, en cuatro pasadas:
+
+- **`f5c4cae`.** Tres huecos:
+  - L551-2 tomaba sus celdas del módulo bajo prueba;
+  - L551-2 no acotaba el sesgo del estimador de FWHM;
+  - L551-3 no volcaba todos los pasos.
+
+  Se cerraron en `e5ada90`, con celdas congeladas, `sesgo_fwhm_551_main.txt` y
+  `pasos_551.txt`.
+- **`e5ada90`.** Dos huecos:
+  - el sesgo con FWHM ≥ 5 px salía de dos celdas de 70 mm, g 10, y no valía
+    para las g 6;
+  - el ruido del estimador entre pasos (hasta −0,039) rompía la cota baja de
+    L551-3.
+
+  Se cerraron en `a167ace`: `sintetico_551.txt` pasa el prototipo por el
+  estimador y predice la medida.
+- **`a167ace`.** Tres huecos:
+  - la regla de L551-2 dejaba 16 celdas y el texto decía 12;
+  - el sintético no estaba validado contra el arnés, y la cifra de la aureola
+    no tenía volcado;
+  - el motivo para sacar de L551-3 a 200 mm, g 6 estaba mal escrito.
+
+  Se cerraron en `46876b2`: 9 celdas, `validar_551.txt` y el motivo reescrito.
+- **`46876b2`.** Sin huecos. Una cifra mal copiada (el Rtot de los sprites
+  juzgados llega a 10,18 px), corregida en el commit siguiente.
+
+Dos avisos que no son huecos:
+
+- la validación con Rtot ≥ 4,7 px sale de 8 celdas, de hasta 5,32 px;
+- el salto de sesgo de 70 mm, g 10 (0,0446) es casi el de 200 mm, g 6
+  (0,0556). Lo que saca a 200 mm, g 6 de L551-3 es que su paso previsto
+  (+0,0203) cae fuera de la cota.
+
+### Resultado de la corrida (#551)
+
+Las tres capas de la ley de arriba están implementadas en `imagenEstrella`, que
+sustituye a `factorDilucion`, y en el tope de la guarda de `pintarFot`. Los
+listones se corrieron sobre el prerregistro revisado (`80ddc4e`):
+`scripts/test_551_sigmaf.js` (L551-1), `scripts/test_551_reparto.js` (L551-2
+y L551-3) y `scripts/test_551_no_desaparece.js` (L551-4). L551-1 va en su
+propio fichero para que su rojo conocido no tape a los otros dos. El volcado de la rejilla con la
+rama está en `rejilla_551_rama.txt`.
+
+- **L551-2: verde.** Las 9 celdas quedan dentro de [0,85; 1,15].
+- **L551-3: verde** en las tres estrellas que se juzgan.
+- **L551-4: verde.** Pasan las 94 celdas. La más débil es 70 mm, g 10, 1000×,
+  con 28 DN, frente a una cota baja prevista de 24 DN y unos 30 con
+  `adaptacionLocal`.
+- **Signos:** se cumplen en las 94 celdas. ΣF baja donde hoy pasa de 1,10 y
+  sube donde hoy no llega a 0,90. El pico sube en toda celda que hoy marca
+  menos de 100 DN.
+- **L551-1: rojo en 70 mm, g 10.** ΣF/ΣF₀ baja a 0,864 a 352×. Las otras tres
+  combinaciones quedan entre 0,967 y 1,066.
+  - **Causa: no es la ley.** El ΣF continuo, `π·Rtot²·G(a)`, vale 80,5 en las
+    29 celdas (`continuo_551_rama.txt`, de
+    `node scripts/spike_551_medidas.js continuo > simulador_ocular/docs/validacion/continuo_551_rama.txt`).
+  - **Es el muestreo del sprite.** Medido frente al continuo, el arnés da
+    +10,4 % en M₀ (Rtot 2,24 px) y +10,6 % a 85×. De ahí baja, con el sprite
+    que crece, hasta −4,6 % a 352×. El cociente con M₀ hereda la diferencia:
+    0,9543/1,1039 = 0,864.
+  - **La predicción no lo cubría.** El prerregistro acotaba el muestreo con
+    `posicion_campo_546.txt` (−10,24 % / +5,46 %), que mide otra cosa: mover
+    la estrella, no encoger el sprite a 2 px. Por eso no cubría el sesgo de la
+    referencia.
+  - **El listón no se toca después de correr.** Queda como rojo conocido en
+    `ESPERADOS` (`scripts/bateria.js`), con #551. Medir ΣF₀ en el continuo, o
+    con un M₀ cuyo sprite pase de unos 3 px, es decisión del dueño: cambia el
+    listón y pide prerregistrarlo otra vez.
+
+## Enmienda de L551-1: dónde se mide ΣF₀ (#674, 2026-12-01)
+
+Decisión del dueño, tras el rojo de arriba. Cambia la referencia de L551-1,
+no la banda: sigue siendo [0,90; 1,10].
+
+**L551-1 (#674).** Se juzgan las celdas cuyo sprite tiene **Rtot ≥ 3 px**.
+ΣF₀ es el ΣF lineal de la de menor aumento entre ellas. Las celdas con
+Rtot < 3 px se miden y se listan con su ΣF, pero no se juzgan. Una
+combinación necesita **al menos 2 celdas juzgadas**: con una sola, el
+cociente vale 1 por construcción y no prueba nada. La regla está en
+`scripts/regla_551_sigmaf.js`.
+
+- **Origen del umbral: post-hoc.** El 3 px no es ex-ante. Se eligió después
+  de ver la corrida de #551 y `continuo_551_rama.txt`, que es determinista y
+  ya estaba a la vista. Lo que lo sostiene es el barrido, no el momento.
+- **Por qué no el continuo.** Juzgar medido/continuo celda a celda compara un
+  muestreo en píxeles con `π·Rtot²·G(a)`, que no lo resuelve para sprites
+  pequeños. Además, la rama seguiría en rojo: 1,106 en 70 mm, g 10, 85×,
+  con Rtot 2,26 px (`continuo_551_rama.txt`).
+- **Por qué no ensanchar la banda.** Sería mover el listón después de correr.
+- **Alcance.** Quedan fuera las celdas con Rtot < 3 px: 16 de 29 con 70 mm,
+  g 10 (70×–291×), 2 de 29 con 70 mm, g 6, y 2 de 18 con 200 mm, g 10. Ahí
+  el arnés mide por encima del continuo: +10,4 % en el M₀ antiguo (70×) y
+  +10,6 % como máximo (85×), los dos con 70 mm, g 10
+  (`continuo_551_rama.txt`). Es sesgo de la referencia, no de la ley. Es el
+  mismo patrón que las celdas medidas y no juzgadas de L551-2.
+- **Caso malo:** la ley de `main` (`rejilla_551_main.txt`), con la regla
+  nueva y 3 px, sale roja en las cuatro combinaciones (`m0_674_main.txt`):
+  - 70 mm, g 6: 0,423 y 1,682 (M₀ 265×);
+  - 70 mm, g 10: 0,477 (M₀ 566×);
+  - 200 mm, g 6: 1,560 (M₀ 200×);
+  - 200 mm, g 10: 0,577 y 1,201 (M₀ 623×).
+- **Potencia en el rango del umbral.** Barrido de 2,5 a 4 px en pasos de
+  0,01 px (151 umbrales):
+  - `main` sale roja en los 151, en las cuatro combinaciones
+    (`m0_674_main.txt`). En 200 mm, g 10, entre 3,69 y 3,90 px solo queda
+    la celda de 1000×, y por encima de 3,90 px ninguna. Las dos cosas salen
+    rojas por el mínimo de 2 celdas. Sin ese mínimo, el tramo de 3,69 a
+    3,90 px salía verde: lo encontró la revisión de #675.
+  - La rama sale verde en los 151, en las cuatro combinaciones, de 0,956 a
+    1,097 (`m0_674_rama.txt`). El margen más corto es 1,097, con 70 mm, g 6,
+    a 0,003 del borde: cae dentro del barrido, no en 3 px.
+  - `test_551_sigmaf.js` repite el barrido con el arnés en vivo y el caso
+    malo sobre `rejilla_551_main.txt`, así que un cambio del arnés que rompa
+    cualquiera de los dos sale rojo.
+- **Grados de libertad:** no aplica. No se ajusta ningún parámetro con el
+  cociente que se juzga. La banda está fija, y el umbral es un corte de
+  dominio elegido sobre el sesgo medido/continuo, no sobre ΣF/ΣF₀. Que se
+  eligiera viendo los datos lo cubre el barrido, no una resta de g.l.
+- **Forma frente a amplitud:** no aplica. L551-1 mide amplitud (ΣF) a
+  propósito. ΣF₀ es la normalización y sale de una celda, no de un ajuste.
+- **Signo predicho:** no aplica. No se prueba ninguna hipótesis nueva sobre
+  la ley, solo dónde se toma la referencia.
+- **Volcados:** `node scripts/spike_551_medidas.js barrido-m0 simulador_ocular/docs/validacion/rejilla_551_main.txt > simulador_ocular/docs/validacion/m0_674_main.txt`,
+  y lo mismo con `continuo_551_rama.txt` a `m0_674_rama.txt`. Ese volcado
+  redondea ΣF a una décima, así que sus cocientes pueden diferir en la
+  tercera cifra de los del test en vivo (0,997 frente a 0,996 con 70 mm,
+  g 10 y 3 px).
+
+**Resultado** (`node scripts/test_551_sigmaf.js`, arnés en vivo, 3 px). Sale
+verde en las cuatro combinaciones y deja de estar en `ESPERADOS`:
+
+- 70 mm, g 6: de 0,983 a 1,078 (M₀ 85×, 27 celdas);
+- 70 mm, g 10: de 0,996 a 1,070 (M₀ 320×, 13 celdas);
+- 200 mm, g 6: de 0,986 a 1,061 (M₀ 200×, 18 celdas);
+- 200 mm, g 10: de 0,993 a 1,065 (M₀ 242×, 16 celdas).

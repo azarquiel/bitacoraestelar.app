@@ -38,6 +38,7 @@ var LENTOS = [
   'test_grano_sbf.js',                 // 128 s
   'test_cumulo_render.js',             //  90 s
   'test_crowding_psolo.js',            //  77 s
+  'test_551_no_desaparece.js',         //  76 s
   'test_halo_v7_e4.js',                //  75 s
   'test_grano_conservacion.js',        //  61 s
   'test_halo_v7_e1.js',                //  55 s

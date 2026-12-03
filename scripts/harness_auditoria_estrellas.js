@@ -19,7 +19,7 @@
 
    node scripts/harness_auditoria_estrellas.js tabla [--g 6,8,10,11.5,12.5] [--fe 55,40,...]
                                                      [--r 0.5] [--bprp 0.8] [--arana]
-   node scripts/harness_auditoria_estrellas.js dil   → barrido de factorDilucion (70 mm, g 10)
+   node scripts/harness_auditoria_estrellas.js dil   → barrido fino del reparto del aumento (70 mm, g 10)
    node scripts/harness_auditoria_estrellas.js recorte  → ΣF perdido en 255 (#546)
    node scripts/harness_auditoria_estrellas.js posicion → g 10 a r = 0; 0,5; 0,9 del campo (#546)
    node scripts/harness_auditoria_estrellas.js pupila   → mlim con d > P_eye frente a d = P_eye (#549)
@@ -165,7 +165,7 @@ function tabla() {
 }
 
 function dil() {
-  console.log('D = 70 mm, f = 700 mm, g = 10: barrido fino alrededor del umbral de factorDilucion\n');
+  console.log('D = 70 mm, f = 700 mm, g = 10: barrido fino del reparto del aumento (imagenEstrella, #551)\n');
   console.log(fila(['f_e', 'M', 'Rtot (px)', 'alfa', 'ΣV (lineal)', 'ΣF/Fref (lineal)']));
   console.log(fila(Array(6).fill('---')));
   for (var fe = 3.0; fe >= 1.2 - 1e-9; fe -= 0.1) {
