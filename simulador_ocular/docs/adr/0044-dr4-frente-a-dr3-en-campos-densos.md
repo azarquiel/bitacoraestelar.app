@@ -1,5 +1,5 @@
 Fecha: 2026-12-04
-Estado: prerregistro (#680); veredicto pendiente
+Estado: cerrado (#680): no migrar; la guarda de pureza no pasa
 
 # Gaia DR4 frente a DR3 en campos densos: ¿migrar?
 
@@ -109,10 +109,112 @@ listones vienen de #614 y de `harness_thetasep.js`, o se fijan aquí.
 - Fuera de alcance quedan la astrometría, los colores BP−RP (US-4) y la recalibración de k
   (US-6).
 
-## Medida
+## Medida (2026-12-04)
 
-Pendiente: va en el commit siguiente al de este prerregistro.
+Los datos de DR4 se descargaron después del commit del prerregistro (0718d4a). Cifras de
+`simulador_ocular/docs/validacion/dr4_680/medida.txt`, generado con
+`node scripts/spike_680_dr4.js > simulador_ocular/docs/validacion/dr4_680/medida.txt`.
+Los tres casos malos vuelven a salir «no migrar» en esa misma ejecución.
+
+### Fuentes por intervalo de G
+
+| Campo | Zona | Release | <15 | 15-16 | 16-17 | 17-18 | 18-19 | 19-20 | 20-21 | >21 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| M13 | cono 0,06° | DR3 | 546 | 660 | 1 106 | 3 199 | 6 918 | 6 361 | 2 861 | 5 |
+| M13 | cono 0,06° | DR4 | 554 | 687 | 1 233 | 4 341 | 9 881 | 10 128 | 6 364 | 184 |
+| M13 | núcleo | DR3 | 69 | 65 | 113 | 187 | 12 | 0 | 0 | 0 |
+| M13 | núcleo | DR4 | 76 | 74 | 177 | 468 | 150 | 13 | 0 | 0 |
+| NGC 6752 | cono 0,06° | DR3 | 549 | 500 | 1 905 | 4 824 | 5 698 | 4 165 | 2 085 | 20 |
+| NGC 6752 | cono 0,06° | DR4 | 571 | 586 | 2 167 | 5 726 | 7 406 | 6 294 | 4 066 | 208 |
+| NGC 6752 | núcleo | DR3 | 116 | 84 | 273 | 167 | 4 | 0 | 0 | 0 |
+| NGC 6752 | núcleo | DR4 | 141 | 159 | 490 | 456 | 81 | 6 | 0 | 0 |
+| M67 | cono 0,5° | DR3 | 811 | 442 | 426 | 632 | 776 | 1 095 | 1 542 | 451 |
+| M67 | cono 0,5° | DR4 | 813 | 438 | 430 | 631 | 768 | 1 118 | 1 549 | 509 |
+
+El núcleo es r ≤ 0,25 r_h. M67 no tiene núcleo ni campo de HST, así que allí no hay
+completitud frente a HST: su papel es el de control.
+
+### Completitud frente a HST en el núcleo
+
+| Campo | G | N_HST | DR3 | DR4 | ΔC |
+|---|---|---|---|---|---|
+| M13 | 16-17 | 130 | 0,877 | 0,938 | +0,062 |
+| M13 | 17-18 | 417 | 0,427 | 0,734 | **+0,307** |
+| M13 | 18-19 | 1 565 | 0,040 | 0,177 | **+0,137** |
+| M13 | 19-20 | 2 348 | 0,000 | 0,016 | +0,016 |
+| NGC 6752 | 16-17 | 422 | 0,630 | 0,808 | **+0,178** |
+| NGC 6752 | 17-18 | 1 191 | 0,196 | 0,436 | **+0,240** |
+| NGC 6752 | 18-19 | 1 491 | 0,013 | 0,075 | +0,062 |
+| NGC 6752 | 19-20 | 1 237 | 0,000 | 0,012 | +0,012 |
+
+En negrita, las celdas que pasan el listón de 0,10 con más de 2σ. Las ocho celdas tienen el
+signo predicho (DR4 ≥ DR3).
+
+### Dobles cerradas resueltas (pares de HST con G ≤ 19 y |ΔG| ≤ 0,75)
+
+| Campo | Separación | Pares | DR3 | DR4 |
+|---|---|---|---|---|
+| M13 | 0,4-0,7″ | 2 386 | 153 | 807 |
+| M13 | 0,7-1,0″ | 3 674 | 435 | 1 296 |
+| M13 | 1,0-1,5″ | 9 020 | 1 186 | 2 885 |
+| M13 | 1,5-2,0″ | 12 733 | 1 764 | 4 100 |
+| NGC 6752 | 0,4-0,7″ | 2 186 | 174 | 609 |
+| NGC 6752 | 0,7-1,0″ | 3 298 | 425 | 970 |
+| NGC 6752 | 1,0-1,5″ | 8 353 | 1 191 | 2 414 |
+| NGC 6752 | 1,5-2,0″ | 11 442 | 1 676 | 3 257 |
+
+En 0,4-1,0″, M13 pasa de 588 a 2 103 pares resueltos (+258 %) y NGC 6752 de 599 a 1 579
+(+164 %).
+
+### Guardas
+
+- **Pureza: no pasa.** La fracción espuria del núcleo sube de 4/446 = 0,009 a 101/958 = 0,105
+  en M13 (+0,096), y de 7/644 = 0,011 a 138/1 333 = 0,104 en NGC 6752 (+0,093). El listón es
+  +0,02.
+- **Control M67: pasa.** Con G ≤ 19 hay 3 087 fuentes en DR3 y 3 080 en DR4 (cociente 0,998).
+
+### Votos
+
+| Campo | Completitud | Pares | Pureza |
+|---|---|---|---|
+| M13 | sí (2 celdas) | sí | **no** |
+| NGC 6752 | sí (2 celdas) | sí | **no** |
+
+### Qué son las «espurias» de DR4 (informativo, sin voto; añadido tras ver DR4)
+
+Este diagnóstico se añadió al arnés después de ver la medida, y no cambia ningún listón. Se
+clasifica cada fuente del núcleo con G ≤ 20 que no tiene HST comparable a ≤ 0,4″, con los
+cocientes de flujo de #614: Q1 es el flujo de Gaia dividido entre el de la HST más brillante,
+y Qs el flujo de Gaia dividido entre la suma de las HST.
+
+| Campo | Release | Mezcla (Gaia > cualquier HST, Qs 0,5-2) | Débil | Sin HST | Otra (Gaia > suma de HST) |
+|---|---|---|---|---|---|
+| M13 | DR3 | 2 | 0 | 0 | 2 |
+| M13 | DR4 | 75 | 8 | 1 | 17 |
+| NGC 6752 | DR3 | 5 | 1 | 0 | 1 |
+| NGC 6752 | DR4 | 51 | 15 | 8 | 64 |
+
+Casi ninguna de las fuentes nuevas es inventada. Solo 1 en M13 y 8 en NGC 6752 no tienen
+ninguna estrella de HST a ≤ 0,4″. La mayoría son **mezclas**: una fuente de DR4 que junta en
+una sola el flujo de dos o más estrellas que HST separa. Son el 74 % en M13, con Qs mediana
+1,16. En NGC 6752, con el núcleo colapsado, casi la mitad son «otra»: Gaia trae más flujo que
+la suma de las HST a ≤ 0,4″, que encaja con mezclas de radio mayor. DR3 no listaba esas
+mezclas; DR4 sí. Para el simulador cuentan como fallo: una mezcla se dibuja como una estrella
+más brillante donde el ocular podría ver dos, que es el doble conteo de flujo del ADR 0039.
 
 ## Decisión
 
-Pendiente.
+**No migrar** (regla del prerregistro). DR4 mejora la completitud y las dobles muy por encima
+del mínimo en los dos campos densos. En el núcleo de M13 la completitud sube +0,31 en G 17-18,
+y en 0,4-1,0″ resuelve 3,6 veces más pares. A cambio, mete en el núcleo un 10 % de fuentes
+sin HST comparable: +0,096 y +0,093, frente a un listón de +0,02. Casi todas son mezclas de
+estrellas que HST separa. La guarda de pureza no pasa en ninguno de los dos campos densos, y
+la regla exige que pase en los dos.
+
+Con el criterio 4 de #680, la épica #685 se cierra sin ejecutar US-3 a US-6.
+
+Este veredicto no dice que DR4 sea peor: trae 2-4 veces más dobles y estrellas del núcleo. Lo
+que dice es que adoptar DR4 tal cual metería unas 100 mezclas en el núcleo de cada globular
+denso, y el modelo actual no las sabe tratar. Volver a plantearlo exige un prerregistro nuevo
+que trate las mezclas de DR4 con la fusión del ADR 0039, por ejemplo con las marcas de
+mezcla de DR4. Esa decisión es del dueño de la épica; este ADR no la toma.

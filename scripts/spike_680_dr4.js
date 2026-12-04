@@ -298,3 +298,32 @@ Object.keys(MALOS).forEach(function (b) {
 });
 if (hayDr4) corrida('DR4 real', function (dr3, dr4) { return dr4; });
 else console.log('\n(sin DR4 en disco: solo casos malos)');
+
+/* ── Diagnóstico de las espurias (informativo, sin voto; añadido tras ver DR4) ──
+   Qué es una fuente del núcleo sin HST comparable a ≤ 0,4″. Con Q1 = flujo Gaia /
+   la HST más brillante y Qs = flujo Gaia / suma de las HST (flujo_hst.js, #614):
+     mezcla   Gaia más brillante que cualquier HST (Q1 > 10^(0,4·0,75)) y Qs en [0,5, 2]
+     débil    Gaia más débil que la HST más brillante en más de 0,75 mag (Q1 < 1/2)
+     sola     ninguna HST a ≤ 0,4″
+     otra     el resto (más brillante que la suma de las HST) */
+if (hayDr4) {
+  console.log('\n══ Diagnóstico de las espurias (informativo, sin voto) ══');
+  var LIM = Math.pow(10, 0.4 * DMAG);
+  ['m13', 'ngc6752'].forEach(function (id) {
+    var c = CAMPOS[id], d = datos[id], idxH = F.indice(d.h.hst, R_M);
+    ['dr3', 'dr4'].forEach(function (rel) {
+      var cl = { mezcla: 0, debil: 0, sola: 0, otra: 0 }, qs = [];
+      d[rel].forEach(function (p) {
+        if (!(p.r <= NUCLEO * c.rhAs && p.g <= 20) || pareja(idxH, p, R_M)) return;
+        var q = F.cocientes(p, idxH, R_M);
+        if (!q) { cl.sola++; return; }
+        qs.push(q.qs);
+        if (q.q1 < 1 / LIM) cl.debil++;
+        else if (q.q1 > LIM && q.qs >= 0.5 && q.qs <= 2) cl.mezcla++;
+        else cl.otra++;
+      });
+      console.log('  ' + id + ' ' + rel + ': mezcla ' + cl.mezcla + '  débil ' + cl.debil + '  sola ' + cl.sola +
+        '  otra ' + cl.otra + (qs.length ? '   mediana Qs ' + f2(F.mediana(qs)) : ''));
+    });
+  });
+}
