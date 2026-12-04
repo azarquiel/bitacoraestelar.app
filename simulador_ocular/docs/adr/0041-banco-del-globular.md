@@ -1,5 +1,5 @@
 Fecha: 2026-11-21
-Estado: aceptada
+Estado: aceptada · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (`techoBanco` = 175 000)
 
 # Banco del globular: qué pasa fuera de r_t
 
@@ -159,7 +159,7 @@ Lo que #583 decidió al construirlo, donde el texto de arriba no llegaba:
 - **Un banco por vista** (el más cercano). En las parejas del bulbo (NGC 6522 y
   6528, a 0,27°) el segundo llega por la franja sin marca. Anotado como
   `shortcut:` en `bancoDelCono`.
-- **Banco por encima del techo.** Si en el cono hay más de 200 000 filas, el
+- **Banco por encima del techo.** Si en el cono hay más filas que `techoBanco` (175 000 desde #691), el
   cliente hace lo mismo que la segura del proxy: las 40 000 más brillantes y el
   resto como `fondo` (momentos y velo espacial N = 8), sobre el área del cono.
 - **Límites aceptados** (revisión de #583):
@@ -167,7 +167,7 @@ Lo que #583 decidió al construirlo, donde el texto de arriba no llegaba:
     con G exactamente igual a la mag cuantizada.
   - El techo se aplica por mitades (banco y franja, 40 000 cada una) y el
     `fondo` unido toma el corte menor. Solo pasa con un núcleo de más de
-    200 000 filas en el cono y además una franja densa.
+    `techoBanco` filas en el cono y además una franja densa.
   - Por encima del techo, las estrellas de campo más débiles que las 40 000
     primeras pasan al velo con las demás, como en la segura del proxy: no
     cuentan como luz del cúmulo, pero dejan de pintarse una a una.

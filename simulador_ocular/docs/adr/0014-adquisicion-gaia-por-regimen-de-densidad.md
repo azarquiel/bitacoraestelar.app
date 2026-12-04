@@ -1,6 +1,6 @@
 # 0014 — Adquisición de Gaia por régimen de densidad
 
-Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (tras el plazo de GAVO, la sonda prueba ARI)
+Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (tras el plazo de GAVO, la sonda prueba ARI) y por [#691](#enmienda-691-2026-12-04) (techo 175 000)
 
 ## Contexto
 
@@ -159,3 +159,18 @@ Decisión:
 - Equivalencia verificada en vivo (Polo N): sonda y consulta segura devuelven
   el mismo conjunto estrella a estrella cuando no hay truncamiento; rama densa
   verificada en M7 (la sonda toca techo y repliega).
+
+## Enmienda (#691, 2026-12-04)
+
+El techo baja de 200 000 a **175 000** para todos los proveedores: ARI no responde
+con `MAXREC` ≥ 199 999 y sí en 1-2,5 s con 175 000 (medido en #679,
+`simulador_ocular/docs/notas/proveedores-gaia-dr4.md` §2). Es un solo techo porque `gaia_truncada`
+lo compara con las filas recibidas: un `MAXREC` menor solo en ARI recortaría sin
+detectarlo. Con él bajan `GAIA_PISTA_UMBRAL` (techo / 1,1 = 159 090, ADR 0033) y
+`techoBanco` del cliente (ADR 0041). La caché no se invalida: una sonda cacheada
+con menos de 200 000 filas era completa y lo sigue siendo.
+
+Comprobado al ajustar: ninguna fixture de `scripts/fixtures/gaia/` pasa de 27 006
+filas. En el banco, 79 de los 143 globulares pasan de 175 000 filas en total y 77
+de 200 000. Solo los conos que caen entre 175 000 y 200 000 filas cambian: pasan a
+la segura (40 000 más brillantes + fondo), como el proxy.

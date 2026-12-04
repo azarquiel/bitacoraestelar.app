@@ -57,6 +57,13 @@ eq($where($gavo_sonda), $where($gavo_segura), 'sonda y segura GAVO comparten WHE
 ok(stripos($url_sonda, 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de sonda lleva MAXREC = techo');
 
 echo "gaia_truncada (tocar el techo = truncamiento posible):\n";
+// ARI no responde con MAXREC ≥ 199 999 y sí con 175 000 (#679, #691).
+eq(GAIA_TECHO_FILAS, 175000, 'techo = 175 000, por debajo del cuelgue de ARI');
+foreach (gaia_proveedores(56.75, 24.115, 0.36, 16.5, false) as $u) {
+    ok(preg_match('/MAXREC=(\d+)/', $u, $m) && (int) $m[1] < 199999, 'MAXREC de la sonda < 199 999: ' . parse_url($u, PHP_URL_HOST));
+}
+ok(gaia_truncada(175000), '175 000 filas (el techo exacto) → truncada');
+ok(!gaia_truncada(174999), '174 999 filas → completa');
 ok(gaia_truncada(GAIA_TECHO_FILAS), 'filas == techo → truncada');
 ok(gaia_truncada(GAIA_TECHO_FILAS + 1), 'filas > techo → truncada');
 ok(!gaia_truncada(GAIA_TECHO_FILAS - 1), 'filas < techo → completa');
@@ -550,9 +557,10 @@ eq(gaia_pista_tramos($h, 0.0, 16.5), array_sum(range(1, 33)), 'G ≤ 16,5 → tr
 eq(gaia_pista_tramos($h, 15.0, 20.0), array_sum(range(31, 40)), 'con desde = 15 (#518) → tramos 30-39');
 eq(gaia_pista_tramos($h, 0.0, 25.0), array_sum($h), 'mag por encima del histograma → todos');
 
-eq(GAIA_PISTA_UMBRAL, 180000, 'umbral = techo 200 000 / 1,1 (redondeado; ponderada medida ×0,86-1,04)');
-ok(!gaia_pista_densa(180000), '180 000 → flujo de hoy (sonda)');
-ok(gaia_pista_densa(180001), '180 001 → directo a la cadena asíncrona');
+eq(GAIA_PISTA_UMBRAL, intdiv(GAIA_TECHO_FILAS * 10, 11), 'umbral = techo / 1,1 (ponderada medida ×0,86-1,04)');
+eq(GAIA_PISTA_UMBRAL, 159090, 'umbral = 175 000 / 1,1 = 159 090');
+ok(!gaia_pista_densa(159090), '159 090 → flujo de hoy (sonda)');
+ok(gaia_pista_densa(159091), '159 091 → directo a la cadena asíncrona');
 ok(!gaia_pista_densa(null), 'sin previsión → flujo de hoy');
 
 // Suma ponderada, pura.
