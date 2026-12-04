@@ -201,9 +201,9 @@ function bitacora_simbad( $identificador ) {
  * tampoco lo va a acertar mejor una búsqueda por posición del plugin: mejor
  * $bp_rp = null y que el llamador caiga al tipo espectral (sp_type).
  *
- * Consulta Gaia DR3 por TAP con el mismo failover que el proxy del simulador:
- * CDS (VizieR I/355/gaiadr3) y, si falla, GAVO (gaia.dr3lite). Se cachea 30 días
- * por source_id.
+ * Consulta Gaia DR3 por TAP con failover: GAVO (gaia.dr3lite), ESA
+ * (gaiadr3.gaia_source) y CDS (VizieR I/355/gaiadr3) el último, porque cuando
+ * cae se cuelga hasta el timeout (#692). Se cachea 30 días por source_id.
  */
 function bitacora_gaia_bprp( $gaia_dr3_id ) {
     $gaia_dr3_id = trim( (string) $gaia_dr3_id );
@@ -218,15 +218,20 @@ function bitacora_gaia_bprp( $gaia_dr3_id ) {
 
     $proveedores = array(
         array(
-            'url'   => 'https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync',
-            'query' => 'SELECT TOP 1 "BP-RP" AS bprp FROM "I/355/gaiadr3"'
-                . ' WHERE Source=' . $gaia_dr3_id . ' AND "BP-RP" IS NOT NULL',
-        ),
-        array(
             'url'   => 'https://dc.zah.uni-heidelberg.de/tap/sync',
             'query' => 'SELECT TOP 1 phot_bp_mean_mag-phot_rp_mean_mag AS bprp FROM gaia.dr3lite'
                 . ' WHERE source_id=' . $gaia_dr3_id
                 . ' AND phot_bp_mean_mag IS NOT NULL AND phot_rp_mean_mag IS NOT NULL',
+        ),
+        array(
+            'url'   => 'https://gea.esac.esa.int/tap-server/tap/sync',
+            'query' => 'SELECT TOP 1 bp_rp AS bprp FROM gaiadr3.gaia_source'
+                . ' WHERE source_id=' . $gaia_dr3_id . ' AND bp_rp IS NOT NULL',
+        ),
+        array(
+            'url'   => 'https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync',
+            'query' => 'SELECT TOP 1 "BP-RP" AS bprp FROM "I/355/gaiadr3"'
+                . ' WHERE Source=' . $gaia_dr3_id . ' AND "BP-RP" IS NOT NULL',
         ),
     );
 
@@ -236,7 +241,7 @@ function bitacora_gaia_bprp( $gaia_dr3_id ) {
         $respuesta = wp_remote_post(
             $p['url'],
             array(
-                'timeout' => 20,
+                'timeout' => 8, // ESA tarda 1,6-5 s; GAVO <1 s (#692)
                 'body'    => array(
                     'request' => 'doQuery',
                     'lang'    => 'ADQL',
