@@ -252,6 +252,20 @@ function gaia_provisional_caducada(int $edad): bool {
     return $edad >= GAIA_PROVISIONAL_TTL;
 }
 
+/** Sonda servida en DR3 porque ESA falló (#681): pasado el plazo se borran la
+    entrada y su marca, y la petición vuelve a pedirla. Solo acepta una clave
+    de gaia_clave (sha1, 40 hex): nunca una ruta armada con la petición. */
+function gaia_purgar_provisional(string $clave): void {
+    if (preg_match('/^[0-9a-f]{40}$/', $clave) !== 1) {
+        return;
+    }
+    $marca = gaia_ruta_provisional($clave);
+    if (is_file($marca) && gaia_provisional_caducada(time() - (int) @filemtime($marca))) {
+        @unlink(GAIA_CACHE_DIR . '/' . $clave . '.json.gz');
+        @unlink($marca);
+    }
+}
+
 /** Ruta del fichero de caché (gzip) de una clave. */
 function gaia_ruta(string $clave): string {
     return GAIA_CACHE_DIR . '/' . $clave . '.json.gz';
@@ -1324,13 +1338,7 @@ if (gaia_franja_vacia($qra, $qdec, $qrad, $excl)) {
 $clave = gaia_clave($qra, $qdec, $qrad, $qmag, $desde, $excl);
 $ruta = gaia_ruta($clave);
 $ruta_job = gaia_ruta_job($clave);
-/* Sonda servida en DR3 porque ESA falló (#681): pasado el plazo se borra y se
-   vuelve a pedir, para que no quede en DR3 para siempre. */
-$ruta_prov = gaia_ruta_provisional($clave);
-if (is_file($ruta_prov) && gaia_provisional_caducada(time() - (int) @filemtime($ruta_prov))) {
-    @unlink($ruta);
-    @unlink($ruta_prov);
-}
+gaia_purgar_provisional($clave);
 /* Pista de densidad (#517): en toda petición, para que el log la registre
    (AC4); solo la usa gaia_fetch al lanzar un campo nuevo. Con `desde` prevé
    solo el complemento, que es lo que se le pide al TAP. */

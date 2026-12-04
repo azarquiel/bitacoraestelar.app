@@ -299,6 +299,8 @@ eq(gaia_release_de('{"data":[]}'), null, 'sin anotar (caché vieja) → null');
 eq(gaia_ruta_provisional('abc'), substr(gaia_ruta_job('abc'), 0, -4) . '.provisional', 'la marca provisional va junto a la entrada');
 ok(!gaia_provisional_caducada(GAIA_PROVISIONAL_TTL - 1), 'provisional reciente → se sirve');
 ok(gaia_provisional_caducada(GAIA_PROVISIONAL_TTL), 'provisional pasado el plazo → se vuelve a pedir');
+gaia_purgar_provisional('../../etc/passwd');   // no es una clave: no toca nada ni lanza
+ok(true, 'purgar con algo que no es clave sha1 → no hace nada');
 eq(json_decode($fin['listo'], true)['release'], 'dr3', 'cadena asíncrona (GAVO) → anotada DR3');
 
 echo "cadena asíncrona de un campo denso (#505): histograma → espacial → datos:\n";
