@@ -1387,7 +1387,7 @@
      El progreso solo avanza mientras alguien vuelve a preguntar, de ahí lo de
      la página abierta; no se promete un tiempo (hay una sola medida). */
   function textoPendiente(info) {
-    return 'Campo muy denso: Gaia DR3 no lo sirve al momento y se está pidiendo por partes (paso ' +
+    return 'Campo muy denso: Gaia no lo sirve al momento y se está pidiendo por partes (paso ' +
       ((info && info.paso) || 1) + ' de ' + ((info && info.pasos) || 3) + '). La primera vez puede tardar ' +
       'bastantes minutos: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
   }
