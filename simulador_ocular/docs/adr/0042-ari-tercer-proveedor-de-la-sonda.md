@@ -1,5 +1,5 @@
 Fecha: 2026-11-25
-Estado: aceptado
+Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI
 Enmienda a: 0014 (tras el 500 de plazo de GAVO, la sonda ya no se corta en seco)
 
 # ARI, tercer proveedor de la sonda
@@ -32,3 +32,19 @@ En polo, M13 y Cygnus, ARI devuelve las mismas estrellas que GAVO, con posición
 - Si GAVO cae sin el 500 de plazo (conexión cortada o colgado), la sonda prueba ARI y después CDS: en el peor caso, 55 + 40 + 55 s antes de la segura. Antes eran 55 + 55 s.
 - La traza del log anota `ari` como proveedor. Con dos semanas de log se puede revisar el plazo de 40 s y el orden GAVO/ARI.
 - Una tirada, un día. Si el log muestra que ARI se cuelga más de lo medido, se baja el plazo o se quita, y basta con volver a subir el proxy anterior.
+
+## Enmienda (2026-12-04, #692): ESA sustituye a ARI
+
+ARI retiró `gaiadr3.gaia_source` el 2026-12-02 (solo sirve `gaiadr4.*`), así que el tercer proveedor fallaba siempre. CDS sigue caído por un incidente de ciberseguridad, sin fecha de vuelta. Sin cambio, la sonda dependía solo de GAVO.
+
+**Cambio:** el tercer proveedor pasa a ser el TAP síncrono de ESA (`https://gea.esac.esa.int/tap-server/tap/sync`), con la misma consulta sobre `gaiadr3.gaia_source`. Todo lo demás de la decisión sigue igual, con ESA donde decía ARI: orden GAVO → ESA → CDS, solo ESA tras el 500 de plazo de GAVO, plazo propio de 40 s (`GAIA_ESA_TIMEOUT`), solo en la sonda.
+
+**Medida** (latencia: nota `simulador_ocular/docs/notas/proveedores-gaia-dr4.md`, §2; formato y BP-RP: `simulador_ocular/docs/validacion/esa_dr3_692.txt`): consulta exacta de la sonda (M13, 0,5°, G ≤ 18, `MAXREC=200000`), 5 de 5 válidas el 2026-12-03, mediana 8,75 s (7,17–11,23 s), 8 368 filas. Es más lenta que ARI en los dispersos (3,9 s). **No se ha medido en los densos**: el plazo de 40 s es el de ARI, sin medir para ESA. Revisar con la traza del log (`esa`).
+
+**Formato:** ESA devuelve `data` como filas posicionales (`esa_dr3_692.txt` §1), que es lo que lee el proxy. `gaia_filas_posicionales` las deja pasar tal cual y sigue filtrando un 200 que no es TAP.
+
+**Riesgo nuevo — límite de 50 trabajos anónimos en cola.** ESA respondió 429 «50 trabajos en cola» en 7 de 10 intentos el 2026-12-02 (día del release de DR4); el 3 ya no (nota, §2). En un día de carga, ESA falla y la sonda sigue a CDS, igual que con un proveedor caído. No empeora nada respecto a antes de la enmienda, cuando ese hueco fallaba siempre.
+
+**La ficha también usa ESA:** `bitacora_gaia_bprp` (plugin) pregunta GAVO → ESA → CDS con 8 s de plazo cada uno; ESA contestó el BP-RP en 3,2-6,6 s (`esa_dr3_692.txt` §2), cerca del plazo. Antes era CDS → GAVO con 20 s, y un CDS colgado hacía esperar 20 s a cada ficha sin caché.
+
+Para deshacerlo: volver a subir el `gaia_proxy.php` anterior (y el plugin anterior para la ficha).
