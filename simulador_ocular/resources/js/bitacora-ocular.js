@@ -737,7 +737,7 @@
         var fondo = nivelFondoCielo(datosOcular().pupila);
         var colorFondo = 'rgb(' + fondo + ',' + fondo + ',' + fondo + ')';
         if (!conservar) { ctx.fillStyle = colorFondo; ctx.fillRect(0, 0, PROC, PROC); }
-        cargando.style.display = 'flex'; cargando.textContent = 'consultando estrellas de Gaia DR3…';
+        cargando.style.display = 'flex'; cargando.textContent = 'consultando estrellas de Gaia…';
         // La primera consulta de un campo muy rico tarda hasta un minuto en el
         // servidor (luego queda cacheada). Si ni así termina, el proxy la pide
         // por partes (#505) y avisa: ver alPendiente abajo.
@@ -838,7 +838,7 @@
           // La provisional, si la hubo, ya no vale: el aviso vuelve a tapar.
           cargando.classList.remove('suave', 'provisional');
           cargando.style.display = 'flex';
-          cargando.textContent = 'Gaia DR3 no responde (CDS/GAVO); mostrando placa DSS…';
+          cargando.textContent = 'Gaia no responde (ESA/GAVO/CDS); mostrando placa DSS…';
           renderDSS(arcmin, peticion, centro);
         });
       }
@@ -981,7 +981,7 @@
         gaia.then(function (estrellas) { if (!pet.vivo()) return; dibujarGaia(canvas.getContext('2d'), estrellas, ra0, dec0, arcmin, mlim, false, !!objetoSel.carbono); }).catch(function (err) {
           // El fallo de una vista vieja no pisa el aviso de la nueva (#462).
           if (!pet.vivo()) return;
-          if (BitacoraPeticionVista.clasificar(err) === 'red') { $('sim-aviso').textContent = 'No se pudo consultar Gaia DR3: se muestra solo la imagen.'; return; }
+          if (BitacoraPeticionVista.clasificar(err) === 'red') { $('sim-aviso').textContent = 'No se pudo consultar Gaia: se muestra solo la imagen.'; return; }
           console.error('[Bitácora] Error al superponer Gaia sobre la placa:', err);
           $('sim-aviso').textContent = 'Error del simulador al superponer las estrellas (' +
             ((err && err.message) || err) + '): se muestra solo la imagen.';
@@ -1347,7 +1347,7 @@
             var mag = (o.mag != null) ? ('mag ≈ ' + String(o.mag).replace('.', ',')) : '';
             meta.innerHTML =
               '<span class="obj-tags">' + BitacoraBase.esc([mag, o.tipo].filter(Boolean).join('  ·  ')) + '</span>' +
-              '<span class="obj-color">Estrella de carbono: busca su intenso tono rojo-anaranjado. Se aprecia mejor en la vista «Estrellas de Gaia DR3» (color real).</span>';
+              '<span class="obj-color">Estrella de carbono: busca su intenso tono rojo-anaranjado. Se aprecia mejor en la vista «Estrellas de Gaia» (color real).</span>';
             meta.hidden = false;
           } else if (o.doble) {
             var fot = [];
