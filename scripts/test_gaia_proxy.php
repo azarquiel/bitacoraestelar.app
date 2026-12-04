@@ -159,7 +159,7 @@ foreach (gaia_proveedores(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia
 eq($provs, ['cds', 'gavo', 'esa'], 'las URLs de la sonda son CDS, GAVO y ESA (#692), en ese orden');
 eq(gaia_proveedor('https://otro.example.org/tap/sync'), 'otro.example.org', 'host desconocido → el host tal cual');
 
-// #429: la sonda va GAVO primero, CDS de failover; no se quita ninguno.
+// #429: en la sonda GAVO va antes que CDS; no se quita ninguno.
 $provs = [];
 foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
 eq(array_values(array_diff($provs, ['esa'])), ['gavo', 'cds'], 'sonda: GAVO antes que CDS');
@@ -287,6 +287,13 @@ eq(gaia_anotar_release('<html>', 'gavo'), '<html>', 'anotar: lo que no es objeto
 eq(gaia_anotar_release('{"data":[]}', 'otro.example.org'), '{"data":[]}', 'anotar: proveedor desconocido → sin anotar');
 // La cadena asíncrona vive en GAVO: su respuesta final es DR3.
 $fin = gaia_cadena_avance(['paso' => 'datos', 'n' => 1, 'b' => null], '{"data":[[1,2,3,4,31]]}', 0.5, 16.0);
+// Spec de #681 (revisión): una sonda en DR3 por fallo de ESA no se queda para siempre.
+eq(gaia_release_de(gaia_anotar_release('{"data":[]}', 'gavo')), 'dr3', 'release_de lee la anotación DR3');
+eq(gaia_release_de(gaia_anotar_release('{"data":[]}', 'esa')), 'dr4', 'release_de lee la anotación DR4');
+eq(gaia_release_de('{"data":[]}'), null, 'sin anotar (caché vieja) → null');
+eq(gaia_ruta_provisional('abc'), substr(gaia_ruta_job('abc'), 0, -4) . '.provisional', 'la marca provisional va junto a la entrada');
+ok(!gaia_provisional_caducada(GAIA_PROVISIONAL_TTL - 1), 'provisional reciente → se sirve');
+ok(gaia_provisional_caducada(GAIA_PROVISIONAL_TTL), 'provisional pasado el plazo → se vuelve a pedir');
 eq(json_decode($fin['listo'], true)['release'], 'dr3', 'cadena asíncrona (GAVO) → anotada DR3');
 
 echo "cadena asíncrona de un campo denso (#505): histograma → espacial → datos:\n";

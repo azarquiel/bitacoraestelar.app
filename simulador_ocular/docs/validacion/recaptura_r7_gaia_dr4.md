@@ -2,7 +2,7 @@
 
 > Recaptura R7 · los CSV de Gaia del golden pasan de DR3 a DR4 (`gen_fixtures_gaia.js`,
 > ESA `gaiadr4.gaia_source`) · 2026-12-04 · `node v24.16.0` · macOS x86_64, la misma
-> máquina que fijó R6. La batería rápida pasaba en verde (salvo `ESPERADOS`) justo antes.
+> máquina que fijó R6. Antes del cambio, la batería rápida (que incluye `test_golden_difusas.js`) pasaba en verde salvo los `ESPERADOS`, así que el golden salía bit a bit.
 
 Causa única: el catálogo de estrellas que alimenta la máscara de `parche.datos`. La
 consulta (G ≤ `PS1.mascaraProf`, radio 0,75·lado) no cambia. En los cuatro objetos del

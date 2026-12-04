@@ -79,9 +79,14 @@ const GAIA_TECHO_FILAS     = 175000;
    tiene DR3; CDS caído desde 2026-12-02, sin comprobar) sigue con DR3 y su
    respuesta sale anotada con `release` (gaia_anotar_release). `marca` es la
    5ª columna (#623): DR4 la llama astrometric_params, con los mismos códigos
-   3/31/95 (medido en M13 el 2026-12-04); se renombra para que el cliente no
+   3/31/95 (M13, `docs/validacion/dr4_681/astrometric_params_m13.txt`); se renombra para que el cliente no
    cambie. CDS no la pide (ver gaia_consultas). */
 const GAIA_RELEASE = 'dr4';
+/* Una sonda que no contestó ESA (429, caído) sale de GAVO o CDS en DR3, pero
+   ESA sí la habría servido en DR4. Se cachea como provisional y, pasado este
+   plazo, se vuelve a pedir (#681). Las de la segura y la cadena no: ahí solo
+   hay DR3 y la entrada es definitiva. */
+const GAIA_PROVISIONAL_TTL = 86400; // s: = GAIA_CLIENT_MAXAGE
 const GAIA_TABLAS  = [
     'cds'  => ['tabla' => '"I/355/gaiadr3"',      'release' => 'dr3', 'marca' => null],
     'gavo' => ['tabla' => 'gaia.dr3lite',         'release' => 'dr3', 'marca' => 'astrometric_params_solved'],
@@ -229,6 +234,22 @@ function gaia_clave(float $ra, float $dec, float $rad, float $mag, ?float $desde
         . ($desde === null ? '' : sprintf('_d%.2f', $desde))
         . ($excl === null ? '' : sprintf('_x%.3f_%.3f_%.2f', $excl[0], $excl[1], $excl[2]))
         . '_r' . GAIA_RELEASE);
+}
+
+/** Release que anota una respuesta («dr3», «dr4»), o null. Solo mira el
+    principio: gaia_anotar_release la pone delante. Pura. */
+function gaia_release_de(string $json): ?string {
+    return preg_match('/^\{"release":"(dr\d)"/', substr($json, 0, 24), $m) ? $m[1] : null;
+}
+
+/** Ruta de la marca de una entrada provisional (sonda en DR3, #681). */
+function gaia_ruta_provisional(string $clave): string {
+    return GAIA_CACHE_DIR . '/' . $clave . '.provisional';
+}
+
+/** ¿Toca volver a pedir una entrada provisional de esta edad? Pura. */
+function gaia_provisional_caducada(int $edad): bool {
+    return $edad >= GAIA_PROVISIONAL_TTL;
 }
 
 /** Ruta del fichero de caché (gzip) de una clave. */
@@ -961,6 +982,13 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
         $filas = gaia_num_filas($json);
         if ($filas !== null && !gaia_truncada($filas)) {
             $etapa = 'sonda';
+            // ESA no contestó: DR3 de respaldo, que caduca (#681).
+            $prov = substr($ruta_job, 0, -4) . '.provisional';
+            if (gaia_release_de($json) !== GAIA_RELEASE) {
+                @touch($prov);
+            } else {
+                @unlink($prov);
+            }
             return $json;
         }
         unset($json);   // libera el cuerpo de la sonda (~14 MB) antes de la 2ª pasada
@@ -1295,6 +1323,13 @@ if (gaia_franja_vacia($qra, $qdec, $qrad, $excl)) {
 $clave = gaia_clave($qra, $qdec, $qrad, $qmag, $desde, $excl);
 $ruta = gaia_ruta($clave);
 $ruta_job = gaia_ruta_job($clave);
+/* Sonda servida en DR3 porque ESA falló (#681): pasado el plazo se borra y se
+   vuelve a pedir, para que no quede en DR3 para siempre. */
+$ruta_prov = gaia_ruta_provisional($clave);
+if (is_file($ruta_prov) && gaia_provisional_caducada(time() - (int) @filemtime($ruta_prov))) {
+    @unlink($ruta);
+    @unlink($ruta_prov);
+}
 /* Pista de densidad (#517): en toda petición, para que el log la registre
    (AC4); solo la usa gaia_fetch al lanzar un campo nuevo. Con `desde` prevé
    solo el complemento, que es lo que se le pide al TAP. */
