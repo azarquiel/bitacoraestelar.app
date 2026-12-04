@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090)
 
 ## Contexto
 

@@ -1,5 +1,5 @@
 Fecha: 2026-11-21
-Estado: aceptada
+Estado: aceptada · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (`techoBanco` = 175 000)
 
 # Banco del globular: qué pasa fuera de r_t
 

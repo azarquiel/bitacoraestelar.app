@@ -68,7 +68,8 @@ const GAIA_MAX_ROWS        = 40000;              // TOP N de la consulta SEGURA 
    medida (2026-08): ~199 000 filas sin ORDER BY llegan en ~2 s del TAP de CDS.
    175 000 y no 200 000: ARI no responde con MAXREC ≥ 199 999 y sí en 1-2,5 s con
    175 000 (#679, #691); hoy ARI no está en la sonda, vuelve con DR4 (#681).
-   Es el mismo para todos: gaia_truncada lo compara con él. */
+   Es el mismo para todos: gaia_truncada lo compara con él. El proxy no es del
+   plugin: cambiarlo no pide subir `Version:` de bitacora-registro.php. */
 const GAIA_TECHO_FILAS     = 175000;
 /* Granularidad del agregado ESPACIAL del velo (ADR 0029): celdas de 1/N grados.
    0,125° (N=8) fijada por el barrido previo — la más gruesa que conserva el

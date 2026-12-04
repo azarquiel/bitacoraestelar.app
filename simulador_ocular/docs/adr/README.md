@@ -59,7 +59,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 
 | ADR | Tipo | Estado |
 |---|---|---|
-| [0014 · Adquisición de Gaia por régimen de densidad](0014-adquisicion-gaia-por-regimen-de-densidad.md) | decisión | derogada en parte por 0033 |
+| [0014 · Adquisición de Gaia por régimen de densidad](0014-adquisicion-gaia-por-regimen-de-densidad.md) | decisión | derogada en parte por 0033; enmienda #691: techo 175 000 (enmienda 0033 y 0041) |
 | [0015 · El color de una estrella se resuelve por identidad de Gaia](0015-color-de-estrella-por-identidad-no-por-posicion.md) | decisión | |
 | [0018 · Las estrellas que Gaia DR3 no trae son un catálogo aparte](0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md) | decisión | |
 | [0030 · Dos ejes ortogonales para Gaia](0030-dos-ejes-gaia-preregistro-de-listones.md) · [informes](0030-dos-ejes-gaia/) | prerregistro | cerrado: NO PASA |
