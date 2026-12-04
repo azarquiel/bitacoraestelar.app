@@ -35,15 +35,21 @@ var NUCLEO = 0.25;                     // r ≤ 0,25 r_h
 
 global.window = {};
 require('../simulador_ocular/resources/js/globulares-datos.js');
-function harris(id) {
+// Centros y radios: campos.json, el mismo que lee spike_680_descargar.py. r_h de Harris.
+function rhAs(id) {
   var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === id; })[0];
-  return { ra: e[2], dec: e[3], rhAs: e[5] * 60 };
+  return e[5] * 60;
 }
-var CAMPOS = {
-  m13: Object.assign(harris('NGC 6205'), { hst: arg('hst-m13', path.join(os.homedir(), 'datos-externos/hst617/ngc6205.zpt')) }),
-  ngc6752: Object.assign(harris('NGC 6752'), { hst: arg('hst-ngc6752', path.join(os.homedir(), 'datos-externos/hst680/ngc6752.zpt')) }),
-  m67: { ra: 132.825, dec: 11.8, rhAs: null, hst: null }
+var HST = {
+  m13: arg('hst-m13', path.join(os.homedir(), 'datos-externos/hst617/ngc6205.zpt')),
+  ngc6752: arg('hst-ngc6752', path.join(os.homedir(), 'datos-externos/hst680/ngc6752.zpt'))
 };
+var CAMPOS = JSON.parse(fs.readFileSync(path.join(DIR, 'campos.json'), 'utf8'));
+Object.keys(CAMPOS).forEach(function (id) {
+  var c = CAMPOS[id];
+  c.rhAs = c.harris ? rhAs(c.harris) : null;
+  c.hst = HST[id] || null;
+});
 
 function plano(c, ra, dec) {
   var cos0 = Math.cos(c.dec * Math.PI / 180);
@@ -80,8 +86,7 @@ function prepararHst(c, dr3) {
   var idx2 = F.indice(dr3, 2);
   var control = dr3.filter(function (p) {
     if (!(p.r > 0.5 * c.rhAs && p.g >= 15 && p.g <= 18)) return false;
-    return F.masCercana(p, { lado: idx2.lado, m: idx2.m }, 2) === p &&
-      dr3.length && vecinas(idx2, p, 2).length === 1;
+    return F.vecinas(p, idx2, 2).length === 1;   // solo ella misma a ≤ 2″
   });
   var d = F.alinear(control, hst.filter(function (s) { return s.v < 20; }));
   hst.forEach(function (s) { s.x += d.dx; s.y += d.dy; s.r = Math.hypot(s.x, s.y); });
@@ -91,18 +96,10 @@ function prepararHst(c, dr3) {
   hst.forEach(function (s) { s.g = t.g(s.v, s.i); });
   return { hst: hst, dx: d.dx, dy: d.dy, nControl: pares.length, t: t };
 }
-function vecinas(idx, p, r) {
-  var out = [], cx = Math.floor(p.x / idx.lado), cy = Math.floor(p.y / idx.lado), n = Math.ceil(r / idx.lado);
-  for (var i = -n; i <= n; i++) for (var j = -n; j <= n; j++)
-    (idx.m.get((cx + i) + ',' + (cy + j)) || []).forEach(function (s) {
-      if (Math.hypot(s.x - p.x, s.y - p.y) <= r) out.push(s);
-    });
-  return out;
-}
 // Gaia más cercana a ≤ r con |ΔG| ≤ DMAG, o null.
 function pareja(idx, s, r) {
   var best = null, dm = r;
-  vecinas(idx, s, r).forEach(function (p) {
+  F.vecinas(s, idx, r).forEach(function (p) {
     if (Math.abs(p.g - s.g) > DMAG) return;
     var d = Math.hypot(p.x - s.x, p.y - s.y);
     if (d <= dm) { dm = d; best = p; }
@@ -119,7 +116,7 @@ function cuentas(cat, filtro) {
 }
 /* Caja del campo ACS: solo cuentan las estrellas de Gaia que caen donde HST
    mira. Se aproxima con «hay alguna HST a ≤ 3″» (el ACS no es un círculo). */
-function enCampoHst(idxHst) { return function (p) { return vecinas(idxHst, p, 3).length > 0; }; }
+function enCampoHst(idxHst) { return function (p) { return F.vecinas(p, idxHst, 3).length > 0; }; }
 
 function completitud(cat, h, c) {
   var idx = F.indice(cat, R_M);
@@ -143,7 +140,7 @@ function paresHst(h) {
   var brillantes = h.hst.filter(function (s) { return s.g <= G_PAR; });
   var idx = F.indice(brillantes, 2), out = [];
   brillantes.forEach(function (a) {
-    vecinas(idx, a, 2.0).forEach(function (b) {
+    F.vecinas(a, idx, 2.0).forEach(function (b) {
       if (b === a || !(a.x < b.x || (a.x === b.x && a.y < b.y))) return;   // cada par una vez
       if (Math.abs(a.g - b.g) > DMAG) return;
       var d = Math.hypot(a.x - b.x, a.y - b.y);
