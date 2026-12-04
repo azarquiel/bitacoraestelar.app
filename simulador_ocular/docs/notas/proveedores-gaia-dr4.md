@@ -50,7 +50,7 @@ como la sonda del proxy. 2026-12-03, 5 repeticiones en serie por proveedor.
 El 2026-12-02 (día del release) ESA devolvía 429 «50 trabajos en cola» en 7 de 10 intentos; el 3 ya
 no. En DR4 la consulta tarda lo mismo que en DR3 en ESA (8,2 frente a 8,8 s); ARI DR4 es el
 proveedor DR4 más rápido. Fuera de la latencia: en el mismo cono, DR4 trae 9 644 estrellas frente a
-8 368 de DR3 (+15 %). Es un único campo y sin control de calidad; la medida de verdad es la de #680.
+8 368 de DR3 (+15 %). Es un único campo y sin control de calidad; la medida de verdad es la de #680: ADR 0044 (`../adr/0044-dr4-frente-a-dr3-en-campos-densos.md`), regla «no migrar», el dueño decide migrar.
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 
