@@ -20,11 +20,11 @@ import urllib.request
 URL = 'https://gea.esac.esa.int/tap-server/tap/sync'
 CTX = ssl.create_default_context(cafile='/etc/ssl/cert.pem') if sys.platform == 'darwin' else None
 UA = 'simulador-ocular/1.0'
-RADIO = 0.06  # grados (3,6′): cubre la diagonal del campo de ACS (≈2,4′); 0,25° pasaba de 50 000 filas
+RADIO = 0.06  # grados (3,6′): cubre la diagonal del campo de ACS (≈2,4′); con 0,25° NGC 6752 llegaba al límite síncrono de 50 000 filas
 CAMPOS = {   # id: (ra, dec, radio en grados); centros de Harris 2010 / WEBDA
     'm13': (250.42183, 36.45986, RADIO),
     'ngc6752': (287.71713, -59.98456, RADIO),
-    'm67': (132.825, 11.8, 0.5),   # poco poblado: con 0,06° salían 230 filas, sin potencia para el control
+    'm67': (132.825, 11.8, 0.5),   # poco poblado: con 0,06° salían pocas filas, sin potencia para el control
 }
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                       '..', 'simulador_ocular', 'docs', 'validacion', 'dr4_680')

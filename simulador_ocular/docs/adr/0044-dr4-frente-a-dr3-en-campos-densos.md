@@ -1,5 +1,5 @@
 Fecha: 2026-12-04
-Estado: cerrado (#680): no migrar; la guarda de pureza no pasa
+Estado: cerrado (#680): la regla da «no migrar» (la guarda de pureza no pasa); el dueño decide migrar
 
 # Gaia DR4 frente a DR3 en campos densos: ¿migrar?
 
@@ -22,8 +22,8 @@ Esa ejecución usa solo DR3 y HST, porque DR4 aún no estaba en disco.
 - **Campos:**
   - M13 (NGC 6205), denso: cono de 0,06°.
   - NGC 6752, denso y con núcleo colapsado: cono de 0,06°.
-  - M67, poco poblado y sin núcleo: cono de 0,5°. Con 0,06° salían 230 filas, sin potencia
-    para el control.
+  - M67, poco poblado y sin núcleo: cono de 0,5°. Con 0,06° salían unas pocas centenas de
+    filas, sin potencia para el control.
   - El cono de 0,06° cubre el campo de ACS entero.
 - **Verdad:** HST/ACS GCS (Sarajedini et al. 2007), el mismo catálogo que en #614 y #657.
   En el núcleo de M13, HST es completo al 96-98 % en V 17-19 (`completitud_657.txt`). El
@@ -42,7 +42,7 @@ Esa ejecución usa solo DR3 y HST, porque DR4 aún no estaba en disco.
    `harness_thetasep.js`.
 3. **Fracción espuria en el núcleo:** fuentes de Gaia con G ≤ 20 sin ninguna HST comparable a
    ≤ 0,4″. Sin el corte en ΔG la métrica era degenerada: en el núcleo cualquier punto tiene una
-   HST a ≤ 0,4″, y el caso B3 daba 12 de 700.
+   HST a ≤ 0,4″, y el caso B3 casi no se distinguía de DR3.
 4. **Dobles cerradas resueltas** (criterio 3). Son los pares de HST del campo ACS con las dos
    componentes en G ≤ 19 y |ΔG| ≤ 0,75: los «vecinos comparables» de `harness_thetasep.js`.
    Se agrupan por separación: 0,4-0,7″, 0,7-1,0″, 1,0-1,5″ y 1,5-2,0″. Un par está resuelto
@@ -166,6 +166,27 @@ signo predicho (DR4 ≥ DR3).
 En 0,4-1,0″, M13 pasa de 588 a 2 103 pares resueltos (+258 %) y NGC 6752 de 599 a 1 579
 (+164 %).
 
+**Las mismas dobles con `harness_thetasep.js`.** El arnés define las dobles cerradas con las
+posiciones de Gaia: estrellas visibles con una vecina comparable (Δmag ≤ 0,75) a menos de θ_sep.
+Se pasó con `--gaia` sobre los dos conos de M13, con el equipo por defecto (467 mm, 173×, SQM
+21, mlim 16,18) y θ_sep = 1,0 r_img = 1,01″. Las salidas están en
+`simulador_ocular/docs/validacion/dr4_680/thetasep_m13_dr3.txt` y `thetasep_m13_dr4.txt`
+(`node scripts/harness_thetasep.js --gaia simulador_ocular/docs/validacion/dr4_680/m13_<release>.csv > simulador_ocular/docs/validacion/dr4_680/thetasep_m13_<release>.txt`).
+
+| Release | Visibles (G ≤ mlim) | Sin vecina a ≤ θ_sep | En doble cerrada | En el núcleo (≤ 0,25 r_h) |
+|---|---|---|---|---|
+| DR3 | 1 345 | 1 295 | 50 | 13 de 154 |
+| DR4 | 1 398 | 1 253 | 145 | 40 de 172 |
+
+DR4 lista 2,9 veces más estrellas en dobles cerradas que DR3. Es el mismo signo que con la
+verdad de HST. Esta cuenta solo dice qué dobles trae cada catálogo, no cuántas son reales: por
+eso el voto usa los pares de HST, que no dependen de la release.
+
+Los otros arneses de la historia no se pasan con DR4. `harness_crowding_k.js`,
+`harness_fusion_blending.js` y `test_pertenencia_m13.js` miden leyes de producción calibradas
+con DR3 (k, la fusión, la pertenencia). Recalibrarlas con DR4 es US-6 (#684), y la completitud
+frente a HST que necesitaba este ADR se mide aquí directamente.
+
 ### Guardas
 
 - **Pureza: no pasa.** La fracción espuria del núcleo sube de 4/446 = 0,009 a 101/958 = 0,105
@@ -187,7 +208,7 @@ clasifica cada fuente del núcleo con G ≤ 20 que no tiene HST comparable a ≤
 cocientes de flujo de #614: Q1 es el flujo de Gaia dividido entre el de la HST más brillante,
 y Qs el flujo de Gaia dividido entre la suma de las HST.
 
-| Campo | Release | Mezcla (Gaia > cualquier HST, Qs 0,5-2) | Débil | Sin HST | Otra (Gaia > suma de HST) |
+| Campo | Release | Mezcla (Gaia > cualquier HST, Qs 0,5-2) | Débil | Sin HST | Otra (el resto) |
 |---|---|---|---|---|---|
 | M13 | DR3 | 2 | 0 | 0 | 2 |
 | M13 | DR4 | 75 | 8 | 1 | 17 |
@@ -197,24 +218,39 @@ y Qs el flujo de Gaia dividido entre la suma de las HST.
 Casi ninguna de las fuentes nuevas es inventada. Solo 1 en M13 y 8 en NGC 6752 no tienen
 ninguna estrella de HST a ≤ 0,4″. La mayoría son **mezclas**: una fuente de DR4 que junta en
 una sola el flujo de dos o más estrellas que HST separa. Son el 74 % en M13, con Qs mediana
-1,16. En NGC 6752, con el núcleo colapsado, casi la mitad son «otra»: Gaia trae más flujo que
-la suma de las HST a ≤ 0,4″, que encaja con mezclas de radio mayor. DR3 no listaba esas
-mezclas; DR4 sí. Para el simulador cuentan como fallo: una mezcla se dibuja como una estrella
-más brillante donde el ocular podría ver dos, que es el doble conteo de flujo del ADR 0039.
+1,16. En NGC 6752, con el núcleo colapsado, casi la mitad son «otra», el resto que no cae en
+ninguna clase; la mediana de Qs (1,96) dice que Gaia suele traer más flujo que la suma de las
+HST a ≤ 0,4″, que encaja con mezclas de radio mayor. DR3 no listaba esas
+mezclas; DR4 sí. Una mezcla a ≤ 0,4″ no es un error visual: con un seeing de 1″ o más el ojo
+tampoco separa esas dos estrellas, y en el ocular se ven como una sola. El riesgo es de flujo.
+Si las sintéticas de `pob.completitud` (k = 75, calibrado con DR3, #595) rellenan además lo que
+DR4 ya trae, el núcleo cuenta dos veces el mismo flujo: es el doble conteo del ADR 0039.
 
 ## Decisión
 
-**No migrar** (regla del prerregistro). DR4 mejora la completitud y las dobles muy por encima
-del mínimo en los dos campos densos. En el núcleo de M13 la completitud sube +0,31 en G 17-18,
-y en 0,4-1,0″ resuelve 3,6 veces más pares. A cambio, mete en el núcleo un 10 % de fuentes
-sin HST comparable: +0,096 y +0,093, frente a un listón de +0,02. Casi todas son mezclas de
-estrellas que HST separa. La guarda de pureza no pasa en ninguno de los dos campos densos, y
-la regla exige que pase en los dos.
+### Regla del prerregistro: no migrar
 
-Con el criterio 4 de #680, la épica #685 se cierra sin ejecutar US-3 a US-6.
+DR4 mejora la completitud y las dobles muy por encima del mínimo en los dos campos densos. En
+el núcleo de M13 la completitud sube +0,31 en G 17-18, y en 0,4-1,0″ DR4 resuelve 3,6 veces más
+pares. A cambio, mete en el núcleo un 10 % de fuentes sin HST comparable: +0,096 y +0,093,
+frente a un listón de +0,02. La guarda de pureza no pasa en ninguno de los dos campos densos,
+y la regla exige que pase en los dos. Este veredicto queda escrito tal cual: el prerregistro no
+se reinterpreta después de medir.
 
-Este veredicto no dice que DR4 sea peor: trae 2-4 veces más dobles y estrellas del núcleo. Lo
-que dice es que adoptar DR4 tal cual metería unas 100 mezclas en el núcleo de cada globular
-denso, y el modelo actual no las sabe tratar. Volver a plantearlo exige un prerregistro nuevo
-que trate las mezclas de DR4 con la fusión del ADR 0039, por ejemplo con las marcas de
-mezcla de DR4. Esa decisión es del dueño de la épica; este ADR no la toma.
+### Decisión del dueño (2026-12-04): migrar
+
+El dueño de la épica #685 decide migrar, por encima de la regla, con este argumento: si DR4
+trae más estrellas porque tiene más información, eso anima a migrar cuanto antes para no
+dibujar objetos incompletos. Las cifras lo apoyan:
+
+- En el núcleo de M13, DR4 trae 483 fuentes más que DR3 con G 16-19 (DR3 312, DR4 795), y
+  solo unas 100 de ellas no tienen HST comparable, y de esas la mayoría son mezclas.
+- La guarda de pureza mide mezclas a ≤ 0,4″, no fuentes inventadas: solo 1 en M13 y 8 en
+  NGC 6752 no tienen ninguna estrella de HST a ≤ 0,4″.
+- El control M67 no cambia (0,998), así que DR4 no añade fuentes donde no hay aglomeración.
+
+Con esta decisión, el criterio 4 de #680 sigue la rama «migrar» y la épica sigue con US-3 a
+US-6. La condición que deja la medida va a US-6 (#684): al recalibrar `pob.completitud` (k)
+con DR4, el doble conteo de flujo en el núcleo se comprueba con la conservación del ADR 0039.
+Hasta que US-6 lo cierre, un globular denso dibujado con DR4 y el k de DR3 puede salir más
+brillante en el núcleo.
