@@ -8,15 +8,18 @@ declare(strict_types=1);
 /* ════════════════════════════════════════════════════════════════════════════
    PROXY DE GAIA CON CACHÉ LRU EN DISCO  (respaldo servidor del simulador)
    ────────────────────────────────────────────────────────────────────────────
-   Recibe ra/dec/rad/mag, consulta Gaia DR3 (CDS/VizieR con failover a GAVO) y
-   cachea la respuesta en disco. Sirve para esquivar CORS (p. ej. el archivo ESA)
+   Recibe ra/dec/rad/mag, consulta Gaia (DR4 en ESA; DR3 en GAVO y CDS, que aún
+   no sirven DR4: ver GAIA_TABLAS) con failover entre proveedores y cachea la
+   respuesta en disco. Sirve para esquivar CORS (p. ej. el archivo ESA)
    y para descargar a los TAP públicos: una vez cacheada una región, se sirve del
    disco sin volver a preguntar.
 
    Características:
      · Caché LRU en disco con tope de tamaño (1,5 GB). Las respuestas son
-       inmutables (Gaia DR3 es un catálogo fijo), así que no caducan: el LRU por
-       tamaño acota el disco.
+       inmutables dentro de una release (cada release de Gaia es un catálogo
+       fijo), así que no caducan: el LRU por tamaño acota el disco. La clave
+       lleva GAIA_RELEASE: al cambiar de release, lo cacheado con la anterior
+       deja de servirse y el LRU lo expulsa (#681).
      · Cuantización de ra/dec/rad/mag → más aciertos de caché (regiones cercanas
        comparten entrada).
      · Compresión gzip en disco; negociación por Accept-Encoding (sirve gzip si el
@@ -71,6 +74,19 @@ const GAIA_MAX_ROWS        = 40000;              // TOP N de la consulta SEGURA 
    Es el mismo para todos: gaia_truncada lo compara con él. El proxy no es del
    plugin: cambiarlo no pide subir `Version:` de bitacora-registro.php. */
 const GAIA_TECHO_FILAS     = 175000;
+/* Release que pide el proxy (#681, ADR 0044) y tabla de cada proveedor: el
+   ÚNICO sitio con nombres de tabla. Quien aún no sirve DR4 (#679: GAVO solo
+   tiene DR3; CDS caído desde 2026-12-02, sin comprobar) sigue con DR3 y su
+   respuesta sale anotada con `release` (gaia_anotar_release). `marca` es la
+   5ª columna (#623): DR4 la llama astrometric_params, con los mismos códigos
+   3/31/95 (medido en M13 el 2026-12-04); se renombra para que el cliente no
+   cambie. CDS no la pide (ver gaia_consultas). */
+const GAIA_RELEASE = 'dr4';
+const GAIA_TABLAS  = [
+    'cds'  => ['tabla' => '"I/355/gaiadr3"',      'release' => 'dr3', 'marca' => null],
+    'gavo' => ['tabla' => 'gaia.dr3lite',         'release' => 'dr3', 'marca' => 'astrometric_params_solved'],
+    'esa'  => ['tabla' => 'gaiadr4.gaia_source',  'release' => 'dr4', 'marca' => 'astrometric_params AS astrometric_params_solved'],
+];
 /* Granularidad del agregado ESPACIAL del velo (ADR 0029): celdas de 1/N grados.
    0,125° (N=8) fijada por el barrido previo — la más gruesa que conserva el
    perfil radial de la niebla (coincide con 0,0625°, con 3,4× menos celdas). */
@@ -206,11 +222,13 @@ function gaia_cuantizar(float $ra, float $dec, float $rad, float $mag): array {
 require_once __DIR__ . '/bitacora-cache-lru.php';
 
 /** Clave de caché determinista a partir de los parámetros ya cuantizados. Con
-    `desde` es otra entrada (y otro ETag, que es la clave); sin él, la de hoy. */
+    `desde` es otra entrada (y otro ETag, que es la clave); sin él, la de hoy.
+    Lleva GAIA_RELEASE (#681): una región cacheada con otra release no se sirve. */
 function gaia_clave(float $ra, float $dec, float $rad, float $mag, ?float $desde = null, ?array $excl = null): string {
     return sha1(sprintf('%.3f_%.3f_%.2f_%.2f', $ra, $dec, $rad, $mag)
         . ($desde === null ? '' : sprintf('_d%.2f', $desde))
-        . ($excl === null ? '' : sprintf('_x%.3f_%.3f_%.2f', $excl[0], $excl[1], $excl[2])));
+        . ($excl === null ? '' : sprintf('_x%.3f_%.3f_%.2f', $excl[0], $excl[1], $excl[2]))
+        . '_r' . GAIA_RELEASE);
 }
 
 /** Ruta del fichero de caché (gzip) de una clave. */
@@ -239,19 +257,19 @@ function gaia_consultas(float $ra, float $dec, float $rad, float $mag, bool $seg
        se pudo comprobar (apagado por el incidente del CDS de 2026-11), y una
        columna desconocida tumbaría el respaldo entero. Sus filas llegan sin
        marca y el cliente no les aplica el criterio. */
-    $cds = 'SELECT TOP ' . $top . ' RA_ICRS, DE_ICRS, Gmag, "BP-RP" FROM "I/355/gaiadr3"'
+    $cds = 'SELECT TOP ' . $top . ' RA_ICRS, DE_ICRS, Gmag, "BP-RP" FROM ' . GAIA_TABLAS['cds']['tabla']
         . ' WHERE ' . gaia_filtro_desde('Gmag', $desde) . 'Gmag<=' . $mag . ' AND 1=CONTAINS(POINT(\'ICRS\',RA_ICRS,DE_ICRS),'
         . ' CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))' . gaia_filtro_excl('RA_ICRS', 'DE_ICRS', $excl) . ($orden ? $orden . 'Gmag' : '');
-    $gavo = 'SELECT TOP ' . $top . ' ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved'
-        . ' FROM gaia.dr3lite WHERE ' . gaia_filtro_desde('phot_g_mean_mag', $desde) . 'phot_g_mean_mag<=' . $mag
+    // GAVO y ESA (#692; antes ARI, #629): misma consulta, cambian la tabla y el nombre de la marca.
+    $gaia = static fn(string $p): string => 'SELECT TOP ' . $top . ' ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,'
+        . GAIA_TABLAS[$p]['marca'] . ' FROM ' . GAIA_TABLAS[$p]['tabla'] . ' WHERE ' . gaia_filtro_desde('phot_g_mean_mag', $desde) . 'phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec),'
         . ' CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))' . gaia_filtro_excl('ra', 'dec', $excl) . ($orden ? $orden . 'phot_g_mean_mag' : '');
-    // ESA (#692; antes ARI, #629): las columnas de dr3lite existen en gaia_source; solo cambia la tabla.
-    return [$cds, $gavo, str_replace('gaia.dr3lite', 'gaiadr3.gaia_source', $gavo)];
+    return [$cds, $gaia('gavo'), $gaia('esa')];
 }
 
 /** URLs de proveedores TAP: CDS, GAVO y, solo en la sonda, ESA. El orden de
-    uso lo pone gaia_proveedores_gavo_primero. */
+    uso lo pone gaia_proveedores_en_orden. */
 function gaia_proveedores(float $ra, float $dec, float $rad, float $mag, bool $segura, ?float $desde = null, ?array $excl = null): array {
     [$cds, $gavo, $esa] = gaia_consultas($ra, $dec, $rad, $mag, $segura, $desde, $excl);
     // MAXREC en la sonda: si el servidor recorta por su cuenta, que recorte
@@ -268,17 +286,16 @@ function gaia_proveedores(float $ra, float $dec, float $rad, float $mag, bool $s
     return $urls;
 }
 
-/* Sonda (#429): GAVO primero. CDS se cuelga de forma errática hasta el timeout
-   de 55 s con estas mismas consultas (4 de 6 campos el 2026-10-11) y GAVO
-   responde en ≤3,4 s. CDS sigue de failover con su plazo íntegro. La segura
-   también (#505): la única densa que terminó en producción la sirvió GAVO en
-   16 s, y un CDS colgado retrasaría 55 s el 202 de la cadena asíncrona.
+/* Sonda: ESA primero (#681), porque es el único proveedor con DR4; luego GAVO
+   y CDS, con DR3. GAVO antes que CDS (#429): CDS se cuelga de forma errática
+   hasta el timeout de 55 s (4 de 6 campos el 2026-10-11) y GAVO responde en
+   ≤3,4 s. Un 429 de ESA («cola llena») falla al momento y cae a GAVO. La
+   segura no lleva ESA (#505, ADR 0042): GAVO y CDS, DR3.
    Las consultas devuelven ra, dec, G, BP-RP en el mismo orden; GAVO y ESA
-   añaden la marca de astrometría como 5ª (#623). En la sonda, ESA va entre
-   los dos (ADR 0042): GAVO, ESA, CDS. */
-function gaia_proveedores_gavo_primero(float $ra, float $dec, float $rad, float $mag, bool $segura, ?float $desde = null, ?array $excl = null): array {
+   añaden la marca de astrometría como 5ª (#623). */
+function gaia_proveedores_en_orden(float $ra, float $dec, float $rad, float $mag, bool $segura, ?float $desde = null, ?array $excl = null): array {
     $u = gaia_proveedores($ra, $dec, $rad, $mag, $segura, $desde, $excl);
-    return $segura ? [$u[1], $u[0]] : [$u[1], $u[2], $u[0]];
+    return $segura ? [$u[1], $u[0]] : [$u[2], $u[1], $u[0]];
 }
 
 /** URLs que siguen tras un 500 de plazo síncrono: solo ESA. CDS tampoco
@@ -317,11 +334,11 @@ function gaia_filas_posicionales(string $json): ?string {
  */
 function gaia_fondo_consultas(float $ra, float $dec, float $rad, float $mag, float $corte, ?array $excl = null): array {
     $cds = 'SELECT COUNT(*) AS n, SUM(POWER(10,-0.4*Gmag)) AS flujo, SUM(POWER(10,-0.8*Gmag)) AS m2'
-        . ' FROM "I/355/gaiadr3" WHERE Gmag>' . $corte . ' AND Gmag<=' . $mag
+        . ' FROM ' . GAIA_TABLAS['cds']['tabla'] . ' WHERE Gmag>' . $corte . ' AND Gmag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',RA_ICRS,DE_ICRS), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('RA_ICRS', 'DE_ICRS', $excl);
     $gavo = 'SELECT COUNT(*) AS n, SUM(POWER(10,-0.4*phot_g_mean_mag)) AS flujo, SUM(POWER(10,-0.8*phot_g_mean_mag)) AS m2'
-        . ' FROM gaia.dr3lite WHERE phot_g_mean_mag>' . $corte . ' AND phot_g_mean_mag<=' . $mag
+        . ' FROM ' . GAIA_TABLAS['gavo']['tabla'] . ' WHERE phot_g_mean_mag>' . $corte . ' AND phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('ra', 'dec', $excl);
     return [$cds, $gavo];
@@ -390,12 +407,12 @@ function gaia_mezclar_fondo(string $json, ?array $fila, float $corte, float $rad
 function gaia_espacial_consultas(float $ra, float $dec, float $rad, float $mag, float $corte, int $N, ?array $excl = null): array {
     $cds = 'SELECT FLOOR(RA_ICRS*' . $N . ') AS rx, FLOOR(DE_ICRS*' . $N . ') AS dy,'
         . ' COUNT(*) AS n, SUM(POWER(10,-0.4*Gmag)) AS flujo, SUM(POWER(10,-0.8*Gmag)) AS m2'
-        . ' FROM "I/355/gaiadr3" WHERE Gmag>' . $corte . ' AND Gmag<=' . $mag
+        . ' FROM ' . GAIA_TABLAS['cds']['tabla'] . ' WHERE Gmag>' . $corte . ' AND Gmag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',RA_ICRS,DE_ICRS), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('RA_ICRS', 'DE_ICRS', $excl) . ' GROUP BY rx, dy';
     $gavo = 'SELECT FLOOR(ra*' . $N . ') AS rx, FLOOR(dec*' . $N . ') AS dy,'
         . ' COUNT(*) AS n, SUM(POWER(10,-0.4*phot_g_mean_mag)) AS flujo, SUM(POWER(10,-0.8*phot_g_mean_mag)) AS m2'
-        . ' FROM gaia.dr3lite WHERE phot_g_mean_mag>' . $corte . ' AND phot_g_mean_mag<=' . $mag
+        . ' FROM ' . GAIA_TABLAS['gavo']['tabla'] . ' WHERE phot_g_mean_mag>' . $corte . ' AND phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('ra', 'dec', $excl) . ' GROUP BY rx, dy';
     return [$cds, $gavo];
@@ -433,6 +450,17 @@ function gaia_mezclar_espacial(string $json, ?string $esp_json, int $N): string 
     }
     $j['fondo']['espacial'] = ['N' => $N, 'celdas' => $celdas];
     return json_encode($j);
+}
+
+/** Anota en la respuesta de qué release viene (#681, criterio 5): añade
+    `"release"` delante, sin decodificar (la sonda puede traer ~14 MB). Lo que
+    no es un objeto JSON, o de un proveedor sin tabla, pasa tal cual. Pura. */
+function gaia_anotar_release(string $json, string $proveedor): string {
+    $rel = GAIA_TABLAS[$proveedor]['release'] ?? null;
+    if ($rel === null || !str_starts_with($json, '{')) {
+        return $json;
+    }
+    return '{"release":"' . $rel . '",' . substr($json, 1);
 }
 
 /** Proveedor TAP de una URL, por su host: `cds`, `gavo` o el host tal cual. Puro. */
@@ -476,7 +504,7 @@ const GAIA_CADENA_PASOS = ['hist' => 1, 'espacial' => 2, 'datos' => 3];
     si el campo cabe entero en el TOP. Con `$desde` (#518) los tres pasos, hist
     incluido, cuentan solo el complemento: el corte sale del complemento. Pura. */
 function gaia_cadena_consulta(string $paso, float $ra, float $dec, float $rad, float $mag, ?int $b, ?float $desde = null, ?array $excl = null): string {
-    $donde = ' FROM gaia.dr3lite WHERE ' . gaia_filtro_desde('phot_g_mean_mag', $desde) . 'phot_g_mean_mag<=' . $mag
+    $donde = ' FROM ' . GAIA_TABLAS['gavo']['tabla'] . ' WHERE ' . gaia_filtro_desde('phot_g_mean_mag', $desde) . 'phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('ra', 'dec', $excl);
     $celda = 'FLOOR(phot_g_mean_mag*100)';
@@ -490,7 +518,7 @@ function gaia_cadena_consulta(string $paso, float $ra, float $dec, float $rad, f
                 . ' SUM(POWER(10,-0.4*phot_g_mean_mag)) AS flujo, SUM(POWER(10,-0.8*phot_g_mean_mag)) AS m2'
                 . $donde . ' AND ' . $celda . '>=' . $b . ' GROUP BY rx, dy';
         default:
-            return 'SELECT TOP ' . gaia_cadena_top($b) . ' ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved'
+            return 'SELECT TOP ' . gaia_cadena_top($b) . ' ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,' . GAIA_TABLAS['gavo']['marca']
                 . $donde . ($b === null ? '' : ' AND ' . $celda . '<' . $b);
     }
 }
@@ -572,6 +600,7 @@ function gaia_cadena_avance(array $e, ?string $res, float $rad, float $mag): arr
         return ['error' => true];
     }
     $b = $e['b'] ?? null;
+    $res = gaia_anotar_release((string) $res, 'gavo');   // la cadena vive en GAVO
     if ($b === null) {
         return ['listo' => $res];
     }
@@ -927,7 +956,7 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
         }
     }
     $etapa = 'densa';
-    $json = gaia_fetch_urls(gaia_proveedores_gavo_primero($ra, $dec, $rad, $mag, false, $desde, $excl), 'sonda', true);
+    $json = gaia_fetch_urls(gaia_proveedores_en_orden($ra, $dec, $rad, $mag, false, $desde, $excl), 'sonda', true);
     if ($json !== null) {
         $filas = gaia_num_filas($json);
         if ($filas !== null && !gaia_truncada($filas)) {
@@ -936,7 +965,7 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
         }
         unset($json);   // libera el cuerpo de la sonda (~14 MB) antes de la 2ª pasada
     }
-    $json = gaia_fetch_urls(gaia_proveedores_gavo_primero($ra, $dec, $rad, $mag, true, $desde, $excl), 'segura', true);
+    $json = gaia_fetch_urls(gaia_proveedores_en_orden($ra, $dec, $rad, $mag, true, $desde, $excl), 'segura', true);
     if ($json !== null) {
         // Con desde, las filas son todas G ≥ 15: el corte (la más débil) también,
         // así que el fondo (corte, mag] no necesita la frontera.
@@ -1108,7 +1137,7 @@ function gaia_fetch_urls(array $urls, string $etapa, bool $cortar_en_plazo = fal
         if ($http >= 200 && $http < 300 && $body !== false && $body !== '') {
             $body = ($prov === 'esa') ? gaia_filas_posicionales($body) : $body;
             if ($body !== null) {
-                return $body;
+                return gaia_anotar_release($body, $prov);
             }
             continue;   // ESA con 200 que no es TAP: siguiente proveedor
         }
