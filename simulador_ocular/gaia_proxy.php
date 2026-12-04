@@ -81,7 +81,7 @@ const GAIA_TECHO_FILAS     = 175000;
    5ª columna (#623): DR4 la llama astrometric_params, con los mismos códigos
    3/31/95 (M13, `docs/validacion/dr4_681/astrometric_params_m13.txt`); se renombra para que el cliente no
    cambie. CDS no la pide (ver gaia_consultas). */
-const GAIA_RELEASE = 'dr4';
+const GAIA_RELEASE = 'dr4'; // ADR 0044 (#680) decide migrar; ADR 0042, enmienda #681
 /* Una sonda que no contestó ESA (429, caído) sale de GAVO o CDS en DR3, pero
    ESA sí la habría servido en DR4. Se cachea como provisional y, pasado este
    plazo, se vuelve a pedir (#681). Las de la segura y la cadena no: ahí solo
@@ -319,9 +319,9 @@ function gaia_proveedores_en_orden(float $ra, float $dec, float $rad, float $mag
     return $segura ? [$u[1], $u[0]] : [$u[2], $u[1], $u[0]];
 }
 
-/** URLs que siguen tras un 500 de plazo síncrono: solo ESA. CDS tampoco
-    termina (#505); ARI terminó 3 de 5 densos en los que GAVO dio plazo, y ESA
-    hereda su hueco sin medir en densos (ADR 0042, enmienda #692). Pura. */
+/** URLs que siguen tras el 500 de plazo síncrono de GAVO: solo ESA. CDS
+    tampoco termina (#505). Desde #681 ESA va antes que GAVO, así que en la
+    sonda ya se probó y no queda nadie (ADR 0042, enmiendas #692 y #681). Pura. */
 function gaia_tras_plazo(array $restantes): array {
     return array_values(array_filter($restantes, static fn(string $u): bool => gaia_proveedor($u) === 'esa'));
 }
@@ -1169,7 +1169,8 @@ function gaia_fetch_urls(array $urls, string $etapa, bool $cortar_en_plazo = fal
             }
             continue;   // ESA con 200 que no es TAP: siguiente proveedor
         }
-        if ($cortar_en_plazo && gaia_es_plazo_sync((int) $http, (string) $body)) {
+        // Solo el plazo de GAVO dice «campo denso»: el de ESA, que va primero, no salta a GAVO (#681).
+        if ($cortar_en_plazo && $prov === 'gavo' && gaia_es_plazo_sync((int) $http, (string) $body)) {
             $urls = gaia_tras_plazo($urls);
         }
     }

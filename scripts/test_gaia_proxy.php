@@ -267,6 +267,11 @@ eq(json_decode((string) $r, true), ['release' => 'dr3', 'data' => [[1, 2, 3, 4]]
 $pedidas = [];
 eq(gaia_fetch_urls($cola, 'sonda', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas)), null, 'nadie termina → null');
 eq(array_column($pedidas, 0), ['esa', 'gavo'], 'nadie termina: CDS no se prueba');
+// Un 500 «timed out» de ESA no corta el failover: GAVO aún puede terminar (#681).
+$pedidas = [];
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => $GAVO_PLAZO, 'gavo' => $GAVO_OK], $pedidas));
+eq(array_column($pedidas, 0), ['esa', 'gavo'], 'plazo de ESA → se prueba GAVO');
+eq(json_decode((string) $r, true)['release'], 'dr3', 'plazo de ESA → sirve GAVO en DR3');
 // La segura no lleva ESA: tras el plazo no queda nadie (como antes de #629).
 $pedidas = [];
 gaia_fetch_urls(gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, true), 'segura', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas));
