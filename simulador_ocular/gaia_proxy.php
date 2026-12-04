@@ -64,8 +64,10 @@ const GAIA_QUANT_MAG       = 0.5;                 // mag: cuantización del lím
 const GAIA_MAX_ROWS        = 40000;              // TOP N de la consulta SEGURA (campos densos)
 /* Techo COMPUTACIONAL de la sonda sin ORDER BY. No es un parámetro físico: el
    límite físico es el `mag` que manda el cliente (magConsultaGaia). Referencia
-   medida (2026-08): ~199 000 filas sin ORDER BY llegan en ~2 s del TAP de CDS. */
-const GAIA_TECHO_FILAS     = 200000;
+   medida (2026-08): ~199 000 filas sin ORDER BY llegan en ~2 s del TAP de CDS.
+   175 000 y no 200 000: ARI no responde con MAXREC ≥ 199 999 y sí en 1-2,5 s con
+   175 000 (#679, #691). Es el mismo para todos: gaia_truncada lo compara con él. */
+const GAIA_TECHO_FILAS     = 175000;
 /* Granularidad del agregado ESPACIAL del velo (ADR 0029): celdas de 1/N grados.
    0,125° (N=8) fijada por el barrido previo — la más gruesa que conserva el
    perfil radial de la niebla (coincide con 0,0625°, con 3,4× menos celdas). */
@@ -97,7 +99,7 @@ const GAIA_AVANCE_DIR       = __DIR__ . '/avance';
 const GAIA_AVANCE_NIVEL     = 6;
 const GAIA_AVANCE_CABECERA  = 188;               // B: lo único que el proxy lee de cada celda
 const GAIA_AVANCE_TRAMOS    = 42;                // tramos de 0,5 mag, G 0-21
-const GAIA_PISTA_UMBRAL     = 180000;            // filas previstas: GAIA_TECHO_FILAS / 1,1
+const GAIA_PISTA_UMBRAL     = 159090;            // filas previstas: GAIA_TECHO_FILAS / 1,1
 const GAIA_PISTA_PUNTOS     = 4000;              // muestras del cono para las fracciones (error ~2 %)
 const GAIA_AVANCE_PASO_MIL  = 500;               // milésimas de mag por tramo
 const GAIA_CIELO_DEG2       = 41253.0;           // área de la esfera en grados²

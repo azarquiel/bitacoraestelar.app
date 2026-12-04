@@ -845,7 +845,7 @@
     /* Banco del globular (#583): si en el cono pasa de techoBanco filas, se
        sirve como la segura del proxy, las topBanco más brillantes y el resto
        como fondo. Son GAIA_TECHO_FILAS y GAIA_MAX_ROWS de gaia_proxy.php. */
-    techoBanco: 200000, topBanco: 40000,
+    techoBanco: 175000, topBanco: 40000,
     // Ver fraccionFlujo(): potencia que levanta la fracción de flujo compartida
     // por blur y saturación de color para brillos medios (cúmulos típicos),
     // sin tocar los extremos ni la calibración de aureolaAlfaMax/AlfaK.

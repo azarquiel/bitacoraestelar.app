@@ -173,11 +173,11 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   Avance, la previsión da ×0,86-1,04 de las filas reales del cono (las celdas
   enteras daban ×1,3-18,7); se queda corta en cúmulos compactos con conos
   pequeños, lo que solo lleva a la sonda. Si pasa de `GAIA_PISTA_UMBRAL`
-  (180 000 = techo / 1,1), va directo a la cadena asíncrona y el 202 sale en un
+  (159 090 = techo / 1,1), va directo a la cadena asíncrona y el 202 sale en un
   segundo, sin sonda ni segura. Sin manifiesto, con una celda ausente o con una
   cabecera ilegible no hay pista y el flujo es el de siempre.
   La cadena lleva además una **salvaguarda**: si su histograma cuenta menos
-  filas que el techo de la sonda (200 000), el paso de datos trae el campo
+  filas que el techo de la sonda (175 000), el paso de datos trae el campo
   entero, sin corte ni velo, igual que la sonda. Una pista errónea solo cuesta
   tiempo, nunca estrellas. El log
   apunta `prevision`, `pista` y `prevision_cono` (el cono entero, G ≤ 21: lo que

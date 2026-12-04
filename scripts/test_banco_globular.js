@@ -305,6 +305,11 @@ casos.push(function () {
 
 /* Banco que en el cono pasa del techo: como la segura del proxy. */
 casos.push(function () {
+  // Espejo de gaia_proxy.php: si se separan, el banco y el proxy cortan distinto (#691).
+  var php = require('fs').readFileSync(require('path').join(__dirname, '../simulador_ocular/gaia_proxy.php'), 'utf8');
+  var cte = function (n) { return +php.match(new RegExp('const ' + n + '\\s*=\\s*(\\d+)'))[1]; };
+  ok(R.config.techoBanco === cte('GAIA_TECHO_FILAS'), 'techoBanco = GAIA_TECHO_FILAS (' + R.config.techoBanco + ')');
+  ok(R.config.topBanco === cte('GAIA_MAX_ROWS'), 'topBanco = GAIA_MAX_ROWS (' + R.config.topBanco + ')');
   console.log('Banco por encima del techo (como la segura):');
   nuevoMundo();
   var techo = R.config.techoBanco, R0 = R.config;

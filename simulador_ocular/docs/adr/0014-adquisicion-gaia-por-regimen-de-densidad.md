@@ -159,3 +159,13 @@ Decisión:
 - Equivalencia verificada en vivo (Polo N): sonda y consulta segura devuelven
   el mismo conjunto estrella a estrella cuando no hay truncamiento; rama densa
   verificada en M7 (la sonda toca techo y repliega).
+
+## Enmienda (#691, 2026-12-04)
+
+El techo baja de 200 000 a **175 000** para todos los proveedores: ARI no responde
+con `MAXREC` ≥ 199 999 y sí en 1-2,5 s con 175 000 (medido en #679,
+`docs/notas/proveedores-gaia-dr4.md` §2). Es un solo techo porque `gaia_truncada`
+lo compara con las filas recibidas: un `MAXREC` menor solo en ARI recortaría sin
+detectarlo. Con él bajan `GAIA_PISTA_UMBRAL` (techo / 1,1 = 159 090, ADR 0033) y
+`techoBanco` del cliente (ADR 0041). La caché no se invalida: una sonda cacheada
+con menos de 200 000 filas era completa y lo sigue siendo.
