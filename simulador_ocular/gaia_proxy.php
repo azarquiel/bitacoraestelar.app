@@ -57,7 +57,7 @@ const GAIA_CACHE_LOWWATER  = 0.90;                // tras evict, bajar hasta el 
    25 s y volver a empezar. El cliente reintenta una vez, así que con 25 s el
    observador ya esperaba ~56 s para acabar SIN datos. */
 const GAIA_REQUEST_TIMEOUT = 55;                  // s: timeout TOTAL de la petición
-// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con la traza «esa» del log (ADR 0042, enmienda #692).
+// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con la traza «esa» del log (ADR 0042, enmienda #692). (#693)
 const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda; dispersos, mediana 8,75 s el 2026-12-03
 const GAIA_QUANT_RADEC     = 0.001;               // ° : cuantización del centro (~3,6")
 const GAIA_QUANT_RAD       = 0.01;                // ° : cuantización del radio (se redondea ↑)
