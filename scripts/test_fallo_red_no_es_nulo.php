@@ -36,8 +36,9 @@ function is_wp_error($x) { return $x instanceof WP_Error; }
 // ── Red y caché de mentira ──────────────────────────────────────────────────
 $respuestas = [];   // cola: lo que devuelve cada wp_remote_* en orden
 $peticiones = 0;
+$pedidas = [];      // [host, timeout] de cada wp_remote_post, en orden
 $cache = [];        // clave => [valor, ttl]
-function wp_remote_post($url, $args = []) { global $respuestas, $peticiones; $peticiones++; return array_shift($respuestas); }
+function wp_remote_post($url, $args = []) { global $respuestas, $peticiones, $pedidas; $peticiones++; $pedidas[] = [parse_url($url, PHP_URL_HOST), $args['timeout'] ?? null]; return array_shift($respuestas); }
 function wp_remote_get($url, $args = [])  { global $respuestas, $peticiones; $peticiones++; return array_shift($respuestas); }
 function wp_remote_retrieve_response_code($r) { return is_array($r) ? $r['code'] : ''; }
 function wp_remote_retrieve_body($r) { return is_array($r) ? $r['body'] : ''; }
@@ -46,7 +47,7 @@ function get_transient($k) { global $cache; return isset($cache[$k]) ? $cache[$k
 function set_transient($k, $v, $ttl) { global $cache; $cache[$k] = [$v, $ttl]; return true; }
 
 function http($code, $body = '') { return ['code' => $code, 'body' => $body]; }
-function preparar(array $cola): void { global $respuestas, $cache, $peticiones; $respuestas = $cola; $cache = []; $peticiones = 0; }
+function preparar(array $cola): void { global $respuestas, $cache, $peticiones, $pedidas; $respuestas = $cola; $cache = []; $peticiones = 0; $pedidas = []; }
 /** El único [valor, ttl] que quedó en caché. */
 function cacheado(): ?array { global $cache; return count($cache) === 1 ? array_values($cache)[0] : null; }
 
@@ -77,8 +78,8 @@ eq($GLOBALS['peticiones'], 2, 'y fueron dos peticiones');
 
 foreach ($consultas as [$nombre, $llamar, $no_esta]) {
     echo "$nombre:\n";
-    // simbad y gaia_bprp tienen dos proveedores: el fallo tiene que ser de los dos.
-    $n = in_array($nombre, ['bitacora_gaia_bprp', 'bitacora_simbad'], true) ? 2 : 1;
+    // simbad tiene dos proveedores y gaia_bprp tres (#692): el fallo tiene que ser de todos.
+    $n = ['bitacora_gaia_bprp' => 3, 'bitacora_simbad' => 2][$nombre] ?? 1;
 
     preparar(array_fill(0, $n, new WP_Error()));
     eq($llamar(), null, 'WP_Error: devuelve null');
@@ -116,9 +117,20 @@ foreach ($consultas as [$nombre, $llamar, $no_esta]) {
 }
 
 echo "bitacora_gaia_bprp · un proveedor que contesta «no está» manda:\n";
-preparar([new WP_Error(), http(200, "bprp\n")]);
+preparar([new WP_Error(), new WP_Error(), http(200, "bprp\n")]);
 bitacora_gaia_bprp('123');
-eq(es_nulo_un_dia(cacheado()), true, "CDS caído y GAVO «no está»: 'nulo' 24 h");
+eq(es_nulo_un_dia(cacheado()), true, "dos caídos y el tercero «no está»: 'nulo' 24 h");
+
+// #692: CDS caído (2026-12) se colgaba 20 s por ficha. GAVO primero, ESA de
+// respaldo, CDS el último; ninguno espera más de 8 s.
+echo "bitacora_gaia_bprp · orden GAVO, ESA, CDS y plazo corto (#692):\n";
+preparar(array_fill(0, 3, new WP_Error()));
+bitacora_gaia_bprp('123');
+eq(array_column($pedidas, 0), ['dc.zah.uni-heidelberg.de', 'gea.esac.esa.int', 'tapvizier.cds.unistra.fr'], 'proveedores: GAVO, ESA, CDS');
+eq(max(array_column($pedidas, 1)) <= 8, true, 'timeout de cada proveedor ≤ 8 s');
+preparar([new WP_Error(), http(200, "bprp\n1.0190029\n")]);
+eq(bitacora_gaia_bprp('4295806720'), 1.0190029, 'GAVO caído: el BP-RP llega de ESA');
+eq($peticiones, 2, 'sin llegar a preguntar a CDS');
 
 echo "bitacora_simbad · el id de Gaia DR3 viaja en la misma consulta (#468):\n";
 $cab = "ra,dec,morph,otype,sp,dist,unit,plx,plx_err,id\n";

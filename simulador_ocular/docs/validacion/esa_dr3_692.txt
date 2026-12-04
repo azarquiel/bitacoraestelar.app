@@ -1,0 +1,20 @@
+# #692: ESA gaiadr3.gaia_source como tercer proveedor (proxy) y para el BP-RP de la ficha
+# Comprobado a mano desde la máquina de desarrollo el 2026-12-04. Para repetirlo, lanza
+# las órdenes de abajo tal cual. Las latencias son de una sola tirada y solo indican el orden
+# de magnitud. La mediana de 5 sondas está en simulador_ocular/docs/notas/proveedores-gaia-dr4.md.
+
+## 1. Formato de `data`: filas posicionales (es lo que lee el proxy)
+curl -s -m 30 -G https://gea.esac.esa.int/tap-server/tap/sync --data-urlencode REQUEST=doQuery --data-urlencode LANG=ADQL --data-urlencode FORMAT=json --data-urlencode "QUERY=SELECT TOP 3 ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',250.42,36.46,0.1))"
+# HTTP 200. Tiempos: 5,0 s y 13,6 s en dos tiradas. Final de la respuesta:
+"data":
+[
+[250.52617023925532,36.41655958729814,20.941317,0.3681984,3],
+[250.5241788240543,36.42209106529488,20.754974,1.4943714,3],
+[250.49949124863917,36.42061997377867,20.679296,null,95]
+]
+
+## 2. BP-RP de la ficha: POST con format=csv, como hace bitacora_gaia_bprp
+curl -s -m 30 https://gea.esac.esa.int/tap-server/tap/sync -d request=doQuery -d lang=ADQL -d format=csv --data-urlencode "query=SELECT TOP 1 bp_rp AS bprp FROM gaiadr3.gaia_source WHERE source_id=4295806720 AND bp_rp IS NOT NULL"
+# HTTP 200. Tiempos: 3,2 s, 4,0 s (con un source_id que no existe: solo cabecera) y 6,6 s.
+bprp
+1.0190029

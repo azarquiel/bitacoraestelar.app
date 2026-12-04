@@ -156,27 +156,27 @@ eq(json_decode(trim(cache_lru_log_linea(1.0, 'k', 'miss', 'sonda', 10, 55800.0, 
 
 echo "gaia_proveedor (por host):\n";
 foreach (gaia_proveedores(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq($provs, ['cds', 'gavo', 'ari'], 'las URLs de la sonda son CDS, GAVO y ARI (#629), en ese orden');
+eq($provs, ['cds', 'gavo', 'esa'], 'las URLs de la sonda son CDS, GAVO y ESA (#692), en ese orden');
 eq(gaia_proveedor('https://otro.example.org/tap/sync'), 'otro.example.org', 'host desconocido → el host tal cual');
 
 // #429: la sonda va GAVO primero, CDS de failover; no se quita ninguno.
 $provs = [];
 foreach (gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq(array_values(array_diff($provs, ['ari'])), ['gavo', 'cds'], 'sonda: GAVO primero, CDS de failover');
+eq(array_values(array_diff($provs, ['esa'])), ['gavo', 'cds'], 'sonda: GAVO primero, CDS de failover');
 /* El cliente lee por posición: ra, dec, G, BP-RP en ese orden, en la sonda y
-   en la segura. GAVO y ARI añaden la marca de astrometría (#623,
+   en la segura. GAVO y ESA añaden la marca de astrometría (#623,
    `astrometric_params_solved`: 3 = 2p, 31 = 5p, 95 = 6p). CDS NO la pide: su
    nombre en el TAP de VizieR (`Solved`) no se pudo comprobar (TAP apagado por
    el incidente del CDS, 2026-11), y una columna desconocida tumbaría el
    respaldo entero. Sus filas llegan sin marca: «se desconoce» (AC1 de #623). */
 foreach ([false => 'sonda', true => 'segura'] as $segura => $modo) {
-    [$cds_q, $gavo_q, $ari_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, (bool) $segura);
+    [$cds_q, $gavo_q, $esa_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, (bool) $segura);
     ok(preg_match('/^SELECT TOP \d+ RA_ICRS, DE_ICRS, Gmag, "BP-RP" FROM/', $cds_q) === 1, "$modo CDS: ra, dec, G, BP-RP, sin marca");
     ok(stripos($cds_q, 'Solved') === false, "$modo CDS: no pide Solved (sin comprobar en el TAP)");
     ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved FROM gaia\.dr3lite/', $gavo_q) === 1,
         "$modo GAVO: ra, dec, G, BP-RP, astrometric_params_solved");
-    ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved FROM gaiadr3\.gaia_source/', $ari_q) === 1,
-        "$modo ARI: las mismas 5 columnas sobre gaiadr3.gaia_source");
+    ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved FROM gaiadr3\.gaia_source/', $esa_q) === 1,
+        "$modo ESA: las mismas 5 columnas sobre gaiadr3.gaia_source");
 }
 
 echo "campos densos por TAP asíncrono (#505):\n";
@@ -194,41 +194,44 @@ $provs = [];
 foreach (gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, true) as $u) { $provs[] = gaia_proveedor($u); }
 eq($provs, ['gavo', 'cds'], 'segura síncrona: GAVO primero, CDS de failover');
 
-echo "ARI Heidelberg, tercer proveedor de la sonda (#629):\n";
+echo "ESA, tercer proveedor de la sonda (#692; antes ARI, que retiró DR3 el 2026-12-02):\n";
 $provs = [];
 foreach (gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq($provs, ['gavo', 'ari', 'cds'], 'sonda: GAVO, ARI, CDS');
-eq(gaia_proveedor('https://gaia.ari.uni-heidelberg.de/tap/sync?QUERY=x'), 'ari', 'host de ARI → ari (no gavo, aunque sea uni-heidelberg.de)');
+eq($provs, ['gavo', 'esa', 'cds'], 'sonda: GAVO, ESA, CDS');
+// AC1 de #692: la URL fijada, para que no vuelva ARI ni cambie el endpoint sin querer.
+ok(str_starts_with(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'https://gea.esac.esa.int/tap-server/tap/sync?'), 'tercer proveedor: TAP síncrono de ESA');
+ok(!str_contains(implode(' ', gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)), 'gaia.ari.uni-heidelberg.de'), 'ARI ya no está');
+eq(gaia_proveedor('https://gea.esac.esa.int/tap-server/tap/sync?QUERY=x'), 'esa', 'host de ESA → esa');
 eq(gaia_proveedor('https://dc.zah.uni-heidelberg.de/tap/sync'), 'gavo', 'GAVO sigue siendo gavo');
 // Misma consulta que GAVO salvo la tabla: mismo WHERE, mismas columnas y orden.
-[, $gavo_q, $ari_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, false, 15.0, [10.1, 20.1, 0.01]);
-eq($ari_q, str_replace('gaia.dr3lite', 'gaiadr3.gaia_source', $gavo_q), 'consulta ARI = la de GAVO sobre gaiadr3.gaia_source');
-ok(str_contains($ari_q, 'FROM gaiadr3.gaia_source'), 'ARI consulta gaiadr3.gaia_source');
-ok(stripos(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de ARI lleva MAXREC = techo');
-// Tras el 500 de plazo de GAVO solo queda ARI: CDS tampoco termina (#505), ARI sí en 3 de 5 densos.
+[, $gavo_q, $esa_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, false, 15.0, [10.1, 20.1, 0.01]);
+eq($esa_q, str_replace('gaia.dr3lite', 'gaiadr3.gaia_source', $gavo_q), 'consulta ESA = la de GAVO sobre gaiadr3.gaia_source');
+ok(stripos(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de ESA lleva MAXREC = techo');
+// Tras el 500 de plazo de GAVO solo queda ESA: CDS tampoco termina (#505).
 $cola = gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, false);
-eq(array_map('gaia_proveedor', gaia_tras_plazo(array_slice($cola, 1))), ['ari'], 'tras el plazo de GAVO: solo ARI');
+eq(array_map('gaia_proveedor', gaia_tras_plazo(array_slice($cola, 1))), ['esa'], 'tras el plazo de GAVO: solo ESA');
 eq(gaia_tras_plazo(array_slice(gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, true), 1)), [], 'segura: tras el plazo no queda nadie (como antes)');
-eq(gaia_timeout('ari'), GAIA_ARI_TIMEOUT, 'ARI con su plazo corto');
+eq(gaia_timeout('esa'), GAIA_ESA_TIMEOUT, 'ESA con su plazo corto');
 eq(gaia_timeout('gavo'), GAIA_REQUEST_TIMEOUT, 'GAVO con el plazo de siempre');
-ok(GAIA_ARI_TIMEOUT < GAIA_REQUEST_TIMEOUT, 'el plazo de ARI es menor que el general');
-// ARI devuelve las filas como objetos; el cliente y gaia_corte leen por posición.
-$ari_json = '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"}],'
-    . '"data":[{"ra":193.3,"dec":27.9,"phot_g_mean_mag":19.1,"bprp":0.5},{"ra":193.6,"dec":27.1,"phot_g_mean_mag":18.2,"bprp":null}]}';
-$pos = json_decode((string) gaia_filas_posicionales($ari_json), true);
-eq($pos['data'], [[193.3, 27.9, 19.1, 0.5], [193.6, 27.1, 18.2, null]], 'filas objeto → [ra, dec, G, bprp], BP-RP nulo se conserva');
-eq(gaia_corte((string) gaia_filas_posicionales($ari_json)), 19.1, 'gaia_corte lee la respuesta normalizada');
+ok(GAIA_ESA_TIMEOUT < GAIA_REQUEST_TIMEOUT, 'el plazo de ESA es menor que el general');
+// ESA devuelve filas posicionales (comprobado 2026-12-04): pasan tal cual.
+$esa_json = '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"},{"name":"astrometric_params_solved"}],'
+    . '"data":[[193.3,27.9,19.1,0.5,95],[193.6,27.1,18.2,null,3]]}';
+$pos = json_decode((string) gaia_filas_posicionales($esa_json), true);
+eq($pos['data'], [[193.3, 27.9, 19.1, 0.5, 95], [193.6, 27.1, 18.2, null, 3]], 'filas posicionales → sin tocar, BP-RP nulo se conserva');
+eq(gaia_corte((string) gaia_filas_posicionales($esa_json)), 19.1, 'gaia_corte lee la respuesta');
+// Filas objeto (como servía ARI): se ordenan por metadata.
+$obj = '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"}],'
+    . '"data":[{"phot_g_mean_mag":19.1,"dec":27.9,"ra":193.3}]}';
+eq(json_decode((string) gaia_filas_posicionales($obj), true)['data'], [[193.3, 27.9, 19.1, null]],
+    'filas objeto desordenadas o incompletas → orden de metadata, la que falta a null');
 eq(gaia_num_filas((string) gaia_filas_posicionales('{"metadata":[],"data":[]}')), 0, 'campo vacío → 0 filas');
 eq(gaia_filas_posicionales('<html>mantenimiento</html>'), null, 'no JSON → null (cuenta como fallo del proveedor)');
 eq(gaia_filas_posicionales('{"otro":1}'), null, 'sin data → null');
-$desorden = '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"}],'
-    . '"data":[{"phot_g_mean_mag":19.1,"dec":27.9,"ra":193.3}]}';
-eq(json_decode((string) gaia_filas_posicionales($desorden), true)['data'], [[193.3, 27.9, 19.1, null]],
-    'claves desordenadas o ausentes → orden de metadata, la que falta a null');
 
-echo "failover de la sonda con ARI (#629, AC4):\n";
+echo "failover de la sonda con ESA (#692):\n";
 $GAVO_PLAZO = [500, '<INFO name="QUERY_STATUS" value="ERROR">Query timed out (took too long). Use TAP\'s async mode</INFO>'];
-$ARI_OK = [200, $ari_json];
+$ESA_OK = [200, $esa_json];
 $falso = static function (array $resp, array &$pedidas): callable {
     return static function (string $url, int $timeout) use ($resp, &$pedidas): array {
         $p = gaia_proveedor($url);
@@ -237,27 +240,27 @@ $falso = static function (array $resp, array &$pedidas): callable {
     };
 };
 $cola = gaia_proveedores_gavo_primero(161.0, -59.9, 0.36, 20.0, false);
-// GAVO da el 500 de plazo: se prueba ARI y no CDS; la traza lo anota.
+// GAVO da el 500 de plazo: se prueba ESA y no CDS; la traza lo anota.
 $GLOBALS['cache_lru_traza'] = []; $pedidas = [];
-$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['gavo' => $GAVO_PLAZO, 'ari' => $ARI_OK], $pedidas));
-eq(array_column($pedidas, 0), ['gavo', 'ari'], 'plazo de GAVO → ARI, sin CDS');
-eq($pedidas[1][1], GAIA_ARI_TIMEOUT, 'ARI se pide con su plazo');
-eq(json_decode((string) $r, true)['data'][0], [193.3, 27.9, 19.1, 0.5], 'sirve la respuesta de ARI ya posicional');
-eq(array_column($GLOBALS['cache_lru_traza'], 1), ['gavo', 'ari'], 'la traza anota gavo y ari');
-// GAVO y CDS no responden: ARI responde.
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['gavo' => $GAVO_PLAZO, 'esa' => $ESA_OK], $pedidas));
+eq(array_column($pedidas, 0), ['gavo', 'esa'], 'plazo de GAVO → ESA, sin CDS');
+eq($pedidas[1][1], GAIA_ESA_TIMEOUT, 'ESA se pide con su plazo');
+eq(json_decode((string) $r, true)['data'][0], [193.3, 27.9, 19.1, 0.5, 95], 'sirve la respuesta de ESA');
+eq(array_column($GLOBALS['cache_lru_traza'], 1), ['gavo', 'esa'], 'la traza anota gavo y esa');
+// GAVO y CDS no responden (CDS caído, 2026-12): ESA responde.
 $pedidas = [];
-$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['ari' => $ARI_OK], $pedidas));
-ok($r !== null, 'GAVO sin respuesta → ARI responde');
-// ARI con 200 que no es TAP (página de mantenimiento): se sigue a CDS.
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => $ESA_OK], $pedidas));
+ok($r !== null, 'GAVO sin respuesta → ESA responde');
+// ESA con 200 que no es TAP (página de mantenimiento): se sigue a CDS.
 $pedidas = [];
-$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['ari' => [200, '<html>mantenimiento</html>'], 'cds' => [200, '{"data":[[1,2,3,4]]}']], $pedidas));
-eq(array_column($pedidas, 0), ['gavo', 'ari', 'cds'], 'ARI con HTML → CDS');
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => [200, '<html>mantenimiento</html>'], 'cds' => [200, '{"data":[[1,2,3,4]]}']], $pedidas));
+eq(array_column($pedidas, 0), ['gavo', 'esa', 'cds'], 'ESA con HTML → CDS');
 eq($r, '{"data":[[1,2,3,4]]}', 'sirve CDS');
-// Plazo de GAVO y ARI colgado: null, sin probar CDS.
+// Plazo de GAVO y ESA colgado: null, sin probar CDS.
 $pedidas = [];
 eq(gaia_fetch_urls($cola, 'sonda', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas)), null, 'nadie termina → null');
-eq(array_column($pedidas, 0), ['gavo', 'ari'], 'nadie termina: CDS no se prueba');
-// La segura no lleva ARI: tras el plazo no queda nadie (como antes de #629).
+eq(array_column($pedidas, 0), ['gavo', 'esa'], 'nadie termina: CDS no se prueba');
+// La segura no lleva ESA: tras el plazo no queda nadie (como antes de #629).
 $pedidas = [];
 gaia_fetch_urls(gaia_proveedores_gavo_primero(161.0, -59.9, 0.36, 20.0, true), 'segura', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas));
 eq(array_column($pedidas, 0), ['gavo'], 'segura: plazo de GAVO corta, como antes');
