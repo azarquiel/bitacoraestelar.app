@@ -51,7 +51,7 @@ un bloque HTML.
     (anti-estampida, ETag/304). Las sirve **SkyView** (NASA/GSFC), que las reproyecta
     con el **norte arriba**, la misma orientación que el render de Gaia; si SkyView no
     responde se cae al **archivo del ESO** (ver *Orientación del campo*).
-  - **Estrellas de Gaia DR3 (Canvas 2D)** — posiciones y colores reales de las
+  - **Estrellas de Gaia (Canvas 2D)** — posiciones y colores reales de las
     estrellas, con brillo, tamaño y color según cada estrella, glow de las no
     resueltas y **cruz de difracción** de la araña en los reflectores.
 
@@ -145,7 +145,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia DR3 por TAP (GAVO, ESA o CDS, ver ADR 0042 y su enmienda #692), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ESA; DR3 en GAVO o CDS si ESA falla; ver ADR 0042 y sus enmiendas #692 y #681), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
@@ -163,8 +163,8 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
   paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
   indicador cuenta los segundos y lo explica a partir de los 8. Después queda
-  en la caché del proxy (inmutable: Gaia DR3 es un catálogo fijo) y esa
-  región es instantánea para todos, para siempre.
+  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ESA falló caduca a 1 día) y esa
+  región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
   histograma de profundidad (solo la cabecera de 188 B) de las celdas del
   Avance que tocan el cono, cada una **ponderada por la fracción de su área que
@@ -832,7 +832,7 @@ Gaia). Sus datos salen de un **catálogo unificado** que fusiona tres programas 
 observación (ver *Pipeline de dobles* más abajo).
 
 - **Render por Gaia, sin síntesis**: el par se dibuja con las **posiciones y colores
-  reales** de las componentes que trae Gaia DR3, así que la **separación y el ángulo de
+  reales** de las componentes que trae Gaia, así que la **separación y el ángulo de
   posición son verdaderos** (las fuentes traen la separación, pero no el PA). El catálogo
   de la doble solo se usa para la **ficha** y el **veredicto de resolución**, no para
   colocar estrellas. En dobles muy brillantes o muy cerradas (mag 0–3, sep <1″) Gaia puede
@@ -1028,7 +1028,7 @@ todo el render, por debajo no se baja— y un techo por origen:
 
 | Origen | Techo | Por qué |
 | --- | --- | --- |
-| Gaia DR3 (Canvas 2D) | 1440 px | Solo cuesta CPU: el catálogo ya está en `cacheGaia`, así que **redibujar más grande no baja un solo byte**. |
+| Gaia (Canvas 2D) | 1440 px | Solo cuesta CPU: el catálogo ya está en `cacheGaia`, así que **redibujar más grande no baja un solo byte**. |
 | PanSTARRS (HiPS) | 1200 px | `urlHips` pide `width`/`height` al servidor: los bytes van con el **área**. |
 | DSS | 1200 px | `dss_pixels()` sirve ~1,7″/px (1059 px en un campo de 30′, tope 1200): a 720 se tiraba detalle **ya descargado**. |
 
@@ -1330,7 +1330,7 @@ desplegado con el permiso público.
   `mapa/datos/estrellas_dobles.csv` con `python3 scripts/gen_dobles.py` (no editar el
   `.js` a mano). Física de resolución: ver [`docs/notas/resolucion-dobles.md`](docs/notas/resolucion-dobles.md).
 - **Hipparcos** (`public.hipparcos`, Hp<9) vía el [TAP de Gaia](https://gea.esac.esa.int/tap-server/tap), cruzado en local contra `gaiadr3.gaia_source` para quedarse **solo con lo que Gaia no trae**: `resources/js/estrellas-brillantes-datos.js` se **regenera** con `python3 scripts/gen_hipparcos.py` (no editar el `.js` a mano). Comprobación: `python3 scripts/test_hipparcos.py`. Por qué es un catálogo aparte y no un parche del dibujo: [`docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md`](docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md).
-- **Gaia DR3** vía TAP: GAVO (`gaia.dr3lite`), ESA (`gea.esac.esa.int`, `gaiadr3.gaia_source`, solo en la sonda) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), en ese orden (ADR 0014 y ADR 0042).
+- **Gaia** vía TAP (tablas en `GAIA_TABLAS` de `gaia_proxy.php`): en la sonda, ESA (`gea.esac.esa.int`, `gaiadr4.gaia_source`, DR4) primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura, el fondo y la cadena van solo a GAVO y CDS (ADR 0014 y ADR 0042 con su enmienda #681).
 - **Colores estelares**: J.-V. Harre &amp; R. Heller (2021), *«Digital color codes of
   stars»*, Astron. Nachr. ([arXiv:2101.06254](https://arxiv.org/abs/2101.06254);
   código [spec2col](https://github.com/janvincentharre/spec2col)).
