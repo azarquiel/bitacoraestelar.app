@@ -241,7 +241,7 @@ function bitacora_gaia_bprp( $gaia_dr3_id ) {
         $respuesta = wp_remote_post(
             $p['url'],
             array(
-                'timeout' => 8, // ESA tarda 1,6-5 s; GAVO <1 s (#692)
+                'timeout' => 8, // #692: ESA contestó en 3,2-6,6 s (simulador_ocular/docs/validacion/esa_dr3_692.txt)
                 'body'    => array(
                     'request' => 'doQuery',
                     'lang'    => 'ADQL',

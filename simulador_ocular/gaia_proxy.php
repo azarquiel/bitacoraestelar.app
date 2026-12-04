@@ -57,7 +57,8 @@ const GAIA_CACHE_LOWWATER  = 0.90;                // tras evict, bajar hasta el 
    25 s y volver a empezar. El cliente reintenta una vez, así que con 25 s el
    observador ya esperaba ~56 s para acabar SIN datos. */
 const GAIA_REQUEST_TIMEOUT = 55;                  // s: timeout TOTAL de la petición
-const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda (ADR 0042, enmienda #692); mediana 8,75 s el 2026-12-03
+// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con la traza «esa» del log (ADR 0042, enmienda #692).
+const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda; dispersos, mediana 8,75 s el 2026-12-03
 const GAIA_QUANT_RADEC     = 0.001;               // ° : cuantización del centro (~3,6")
 const GAIA_QUANT_RAD       = 0.01;                // ° : cuantización del radio (se redondea ↑)
 const GAIA_QUANT_MAG       = 0.5;                 // mag: cuantización del límite (se redondea ↑)
@@ -277,8 +278,8 @@ function gaia_proveedores_gavo_primero(float $ra, float $dec, float $rad, float 
 }
 
 /** URLs que siguen tras un 500 de plazo síncrono: solo ESA. CDS tampoco
-    termina (#505); el tercer proveedor (ARI entonces, ESA desde #692) es el
-    único que terminó densos en los que GAVO dio plazo (ADR 0042). Pura. */
+    termina (#505); ARI terminó 3 de 5 densos en los que GAVO dio plazo, y ESA
+    hereda su hueco sin medir en densos (ADR 0042, enmienda #692). Pura. */
 function gaia_tras_plazo(array $restantes): array {
     return array_values(array_filter($restantes, static fn(string $u): bool => gaia_proveedor($u) === 'esa'));
 }
