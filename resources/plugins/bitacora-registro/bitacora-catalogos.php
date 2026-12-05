@@ -207,8 +207,9 @@ function bitacora_simbad( $identificador ) {
  * 0,8 s frente a 4-6 s. Si los dos fallan, sin color. Sin pareja única o sin
  * BP−RP en DR4, el de DR3 como antes: GAVO (gaia.dr3lite), ESA
  * (gaiadr3.gaia_source) y CDS (VizieR I/355/gaiadr3) el último, porque cuando
- * cae se cuelga hasta el timeout (#692). Se cachea 30 días por source_id, con
- * la release en la clave para que lo cacheado de DR3 no tape a DR4.
+ * cae se cuelga hasta el timeout (#692). Se cachea 30 días por source_id, cada
+ * release con su clave para que lo cacheado de DR3 no tape a DR4: la de DR4
+ * guarda el color o 'dr3' (sin pareja única: mirar la de DR3).
  */
 function bitacora_gaia_bprp( $gaia_dr3_id ) {
     $gaia_dr3_id = trim( (string) $gaia_dr3_id );
@@ -217,9 +218,24 @@ function bitacora_gaia_bprp( $gaia_dr3_id ) {
     }
     $cache_key = 'bitacora_bprp_dr4_' . $gaia_dr3_id;
     $cache = get_transient( $cache_key );
-    if ( false !== $cache ) {
-        return is_numeric( $cache ) ? floatval( $cache ) : null; // 'nulo' o 'fallo'
+    if ( false !== $cache && 'dr3' !== $cache ) {
+        return is_numeric( $cache ) ? floatval( $cache ) : null; // 'fallo'
     }
+    if ( false === $cache ) {
+        $bprp = bitacora_gaia_bprp_dr4( $gaia_dr3_id, $cache_key );
+        if ( 'dr3' !== $bprp ) {
+            return $bprp;
+        }
+    }
+    return bitacora_gaia_bprp_dr3( $gaia_dr3_id );
+}
+
+/**
+ * BP−RP de DR4 por la pareja probable única del id de DR3 (ver
+ * bitacora_gaia_bprp): el color, null si fallaron ARI y ESA, o 'dr3' si hay
+ * que caer a DR3. Cachea el resultado en $cache_key.
+ */
+function bitacora_gaia_bprp_dr4( $gaia_dr3_id, $cache_key ) {
 
     $dr4 = 'SELECT TOP 2 g.bp_rp AS bprp FROM gaiadr4.dr3_neighbourhood AS n'
         . ' JOIN gaiadr4.gaia_source AS g ON g.source_id = n.source_id'
@@ -235,10 +251,24 @@ function bitacora_gaia_bprp( $gaia_dr3_id ) {
         bitacora_cachear_ausencia( $cache_key, true );
         return null;
     }
-    if ( null !== $filas && 1 === count( $filas ) && is_numeric( $filas[0] ) ) {
+    if ( null === $filas ) {
+        return 'dr3'; // 4xx de los dos: sin cachear, para no tapar DR4 si era pasajero
+    }
+    if ( 1 === count( $filas ) && is_numeric( $filas[0] ) ) {
         $bprp = floatval( $filas[0] );
         set_transient( $cache_key, (string) $bprp, 30 * DAY_IN_SECONDS );
         return $bprp;
+    }
+    set_transient( $cache_key, 'dr3', 30 * DAY_IN_SECONDS );
+    return 'dr3';
+}
+
+/** BP−RP de DR3 como antes de #682 (ver bitacora_gaia_bprp), con su caché. */
+function bitacora_gaia_bprp_dr3( $gaia_dr3_id ) {
+    $cache_key = 'bitacora_bprp_dr3_' . $gaia_dr3_id;
+    $cache = get_transient( $cache_key );
+    if ( false !== $cache ) {
+        return is_numeric( $cache ) ? floatval( $cache ) : null; // 'nulo' o 'fallo'
     }
 
     $proveedores = array(

@@ -48,8 +48,8 @@ function set_transient($k, $v, $ttl) { global $cache; $cache[$k] = [$v, $ttl]; r
 
 function http($code, $body = '') { return ['code' => $code, 'body' => $body]; }
 function preparar(array $cola): void { global $respuestas, $cache, $peticiones, $pedidas; $respuestas = $cola; $cache = []; $peticiones = 0; $pedidas = []; }
-/** El único [valor, ttl] que quedó en caché. */
-function cacheado(): ?array { global $cache; return count($cache) === 1 ? array_values($cache)[0] : null; }
+/** El [valor, ttl] que se cacheó el último (gaia_bprp deja dos: DR4 y DR3). */
+function cacheado(): ?array { global $cache; return $cache ? end($cache) : null; }
 
 $fallos = 0;
 function eq($a, $b, string $et): void {
@@ -107,11 +107,11 @@ foreach ($consultas as [$nombre, $llamar, $no_esta]) {
     eq(es_fallo_corto(cacheado()), true, "408: marcador 'fallo' de minutos");
 
     // El marcador leído de la caché da null sin pedir nada (y nunca 0.0).
-    preparar([]);
+    preparar(array_fill(0, $n, http(200, $no_esta))); // deja todas las claves de la consulta
     $llamar();
-    $clave = array_key_first($cache);
+    $claves = array_keys($cache);
     preparar([]);
-    $cache[$clave] = ['fallo', 5 * MINUTE_IN_SECONDS];
+    foreach ($claves as $clave) { $cache[$clave] = ['fallo', 5 * MINUTE_IN_SECONDS]; }
     eq($llamar(), null, "'fallo' en caché: null, no 0");
     eq($peticiones, 0, "'fallo' en caché: no repite la petición mientras dura");
 }
@@ -153,7 +153,18 @@ eq(bitacora_gaia_bprp($cyg), 1.4457593, 'ARI caído: el de DR4 llega de ESA');
 preparar([http(200, "bprp\n1.1\n1.3\n"), http(200, "bprp\n1.4626\n")]);
 eq(bitacora_gaia_bprp($cyg), 1.4626, 'varias parejas probables: cae al de DR3, sin elegir una');
 preparar([http(200, "bprp\n\n"), http(200, "bprp\n1.4626\n")]);
-eq(bitacora_gaia_bprp($cyg), 1.4626, 'pareja sin BP-RP en DR4: cae al de DR3');
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'pareja con BP-RP vacío (fila en blanco) en DR4: cae al de DR3');
+preparar([http(400), http(400), http(200, "bprp\n1.4626\n")]);
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'DR4 contesta 400 en los dos: cae al de DR3');
+eq(isset($cache['bitacora_bprp_dr4_' . $cyg]), false, 'y no cachea DR4, por si el 400 era pasajero');
+
+preparar([$sin_pareja, http(200, "bprp\n1.4626\n")]);
+bitacora_gaia_bprp($cyg);
+eq($cache['bitacora_bprp_dr4_' . $cyg][0] ?? null, 'dr3', "sin pareja: la clave de DR4 guarda 'dr3'");
+eq($cache['bitacora_bprp_dr3_' . $cyg][0] ?? null, '1.4626', 'y el color va a la clave de DR3');
+$peticiones = 0;
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'segunda ficha: el de DR3 de la caché');
+eq($peticiones, 0, 'sin pedir nada');
 
 preparar([http(200, "bprp\n1.4457593\n")]);
 $cache['bitacora_bprp_' . $cyg] = ['1.4626', 30 * DAY_IN_SECONDS]; // caché de antes de #682
