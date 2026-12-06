@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090)
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release)
 
 ## Contexto
 
@@ -83,3 +83,23 @@ Avance.
     lo que solo los manda a la sonda. Los tramos de G ≥ 15 no se pueden validar en local
     (no hay filas); se supone que G < 15 es el caso peor, porque las débiles se reparten
     más uniformes que las brillantes de un cúmulo.
+
+## Enmienda #683 (2026-12-06)
+
+Con el proxy en DR4 (ADR 0044, #681) el complemento débil sale de ESA en DR4 y el Avance seguía en
+DR3. La frontera G = 15 solo parte bien una release: en otra, la misma estrella tiene otra posición
+(sale dos veces) y otra G (una de G ≈ 15 cruza la frontera y falta).
+
+1. **El Avance sigue a `GAIA_RELEASE`.** `gen_avance_gaia.py` lee `gaiadr4.gaia_source` en ESA, el
+   único proveedor del failover con DR4 entero (medido el 2026-12-06: un lote de nivel 4 en 8 s y un
+   histograma de nivel 2 en 8 s; ARI no respondió en 5 min). `test_avance_gaia.py` falla si su
+   release o su tabla no son las del proxy.
+2. **El manifiesto dice su release** (`release`) y las celdas van en **otra ruta** (`n6_dr4/`): son
+   inmutables un año en el navegador, así que una release nueva no puede reusar `n6/`.
+3. **El cliente no junta releases distintas.** Si el `release` del complemento no es el del
+   manifiesto (sin él, `dr3`), descarta el Avance y pide sin `desde`, como cuando cae una celda.
+   Una respuesta sin `release` vale como hasta ahora.
+
+Consecuencia: el proxy aún cae a DR3 (GAVO, y la cadena asíncrona de los campos densos vive en GAVO).
+En esos casos la vista es correcta pero sin el ahorro del Avance, y en un campo denso se lanzan dos
+cadenas (con y sin `desde`). Desaparece cuando la cadena pase a un proveedor DR4.
