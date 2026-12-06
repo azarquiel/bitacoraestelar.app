@@ -1,7 +1,7 @@
 # Prerregistro — el brillo de las regiones HII sin fotometría se mide en PS1
 
 Fecha: 2026-12-06
-Estado: ejecutado. **M1 falla ⇒ vía de escape**: las 15 HII sin magnitud salen del catálogo. Ticket: #701.
+Estado: ejecutado. M1 falla; **el dueño decide aplicar la regla igualmente** (post hoc, sección final). Ticket: #701.
 Enmienda a: ADR 0045 (sustituye la μ asumida = 20,0 por una medida en las filas
 que se pintan).
 
@@ -256,9 +256,8 @@ Salida literal en `docs/validacion/hii_mu_asumida_701.md`.
 | M1b, pendiente frente a log10 `r_e` | 0,30 | ≤ 0,47 | pasa |
 | M1c, pendiente frente a `μ_modelo` | 0,029 | ≤ 0,114 | pasa |
 
-Se aplica la vía de escape única: `scripts/gen_nebulosas.py`, el catálogo y el
-informe de texturas vuelven a `main`, y las 15 HII sin magnitud quedan fuera.
-`scripts/test_hii_mu_asumida.js` lo fija. Ningún umbral se ha movido.
+Por el prerregistro tocaba la vía de escape, y se aplicó en `c978126`. El dueño
+la revocó después (abajo).
 
 **Lo que dicen las cifras sin juzgar nada** (post hoc, para el dueño):
 
@@ -276,4 +275,46 @@ informe de texturas vuelven a `main`, y las 15 HII sin magnitud quedan fuera.
 - **Opción para el dueño, no aplicada:** meter solo NGC 1491 con su magnitud
   medida (μ_e ≈ 22,75). Exige un prerregistro nuevo, con un control de la resta
   de fondo en HII grandes. Hoy no hay una regla que lo sostenga.
+
+## Decisión post hoc del dueño (2026-12-06): se salta M1
+
+Tras ver el resultado, se miró si los dos grupos de Δ coincidían con el tipo
+morfológico (n y B/T de la fila; salida en el fichero de validación):
+
+| Grupo | N | Mediana Δ | σ dentro |
+|---|---|---|---|
+| n = 4 (elípticas y lenticulares) | 13 | 0,05 | 0,19 |
+| espirales con B/T ≥ 0,3 | 15 | 0,65 | 0,23 |
+| espirales con B/T < 0,3 | 10 | 0,48 | 0,54 |
+
+Dentro de cada tipo, el método da 0,19–0,23. El 0,52 de M1 es sobre todo un
+desfase de ~0,6 mag entre elípticas y espirales, y viene del catálogo o del
+modelo de galaxias, no de la fotometría. El signo va contra el color esperado
+(una elíptica es más roja en g − V y debería dar Δ mayor). Se abre aparte como
+posible sesgo por tipo en `gen_galaxias.py` (B − V fijo por tipo, modelo n = 4).
+
+Con esto, **el dueño decide aplicar la regla tal cual, sin cambiar ningún otro
+listón**. Es una decisión post hoc, y queda declarada aquí como tal:
+
+| HII | Δ | μ_e |
+|---|---|---|
+| NGC 1491 | 3,21 | 22,75 |
+| IC 2162 | 3,18 | 22,72 |
+| IC 4591 | 3,21 | 22,75 |
+| IC 4954 | 2,98 | 22,52 |
+| IC 417 | 5,36 | 24,90 |
+| IC 1871 | 5,89 | 25,43 |
+| NGC 2359 | 5,90 | 25,44 |
+| IC 1795 | — | fuera: `r_e` 108″ > 104,29″ |
+| IC 2144 | — | fuera: `r_e` 9″ < 9,16″ |
+
+δ_gal = 0,4586. Las 6 sin parche siguen con μ = 20,0 (decisión 3). Va en
+`HII_MU_MEDIDA` y `HII_FUERA` de `scripts/gen_nebulosas.py`, y lo fija
+`scripts/test_hii_mu_asumida.js`.
+
+**Riesgo aceptado y escrito:** IC 417, IC 1871 y NGC 2359 salen casi invisibles
+(Δ > 5). NGC 6888, que tiene magnitud de catálogo, da el mismo Δ (5,95), así que
+en las HII metidas en la nebulosidad de la Vía Láctea el método probablemente
+resta nebulosa como si fuera cielo. Se avisó al dueño antes de decidir. Está
+anotado como `shortcut:` en el generador.
 

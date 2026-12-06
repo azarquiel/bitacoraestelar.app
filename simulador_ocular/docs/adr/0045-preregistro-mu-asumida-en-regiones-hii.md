@@ -3,7 +3,7 @@
 Fecha: 2026-12-06
 Estado: **ejecutado** el 2026-12-06: pasa (9 de 13 juzgadas dentro, 4 fuera por L3). Ticket: #701.
 Enmienda a: ADR 0031 (amplía su μ asumida a una segunda clase).
-Enmendado por: ADR 0046 (su medida falló M1: vía de escape, las 15 HII sin magnitud vuelven a salir; la μ asumida de este ADR no está en vigor).
+Enmendado por: ADR 0046 (las 7 HII que se pintan llevan la μ medida en PS1, aplicada por decisión post hoc del dueño; IC 1795 e IC 2144 salen; las 6 sin parche siguen con la μ asumida de este ADR).
 
 Comprometido ANTES de mirar ningún parche, render o medida de las filas nuevas.
 Ningún listón se retoca tras ver la salida: si un listón falla, las filas que lo

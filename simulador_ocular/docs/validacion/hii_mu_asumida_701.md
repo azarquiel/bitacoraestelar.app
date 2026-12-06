@@ -201,3 +201,18 @@ rango calibrado: μ_PS1 20.61–26.14 · r_e 9.16–104.29″
 VÍA DE ESCAPE: las 15 HII sin magnitud salen del catálogo
 ```
 
+Los JSON de las dos medidas están versionados junto a este fichero:
+`hii_701_fot_gal.json` y `hii_701_fot_hii.json`.
+
+## Δ de las galaxias de control por tipo (post hoc; motiva la decisión del dueño)
+
+```
+node scripts/spike_701_tipo_morfologico.js simulador_ocular/docs/validacion/hii_701_fot_gal.json
+```
+
+```
+n=4 (E/S0)         N 13  mediana 0.05  σ 0.19
+espiral B/T<0.3    N 10  mediana 0.48  σ 0.54
+espiral B/T>=0.3   N 15  mediana 0.65  σ 0.23
+```
+
