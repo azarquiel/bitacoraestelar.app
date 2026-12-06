@@ -188,7 +188,7 @@ function bitacora_simbad( $identificador ) {
 }
 
 /**
- * Índice BP–RP (color de Gaia DR3) de una estrella, o null si no hay coincidencia
+ * Índice BP–RP (color de Gaia) de una estrella, o null si no hay coincidencia
  * o falla la red. Alimenta el color de las estrellas del vecindario solar.
  *
  * Solo consulta cuando $gaia_dr3_id viene informado (identificador que SIMBAD ya
@@ -201,67 +201,95 @@ function bitacora_simbad( $identificador ) {
  * tampoco lo va a acertar mejor una búsqueda por posición del plugin: mejor
  * $bp_rp = null y que el llamador caiga al tipo espectral (sp_type).
  *
- * Consulta Gaia DR3 por TAP con failover: GAVO (gaia.dr3lite), ESA
+ * Primero Gaia DR4 (#682): SIMBAD aún no tiene ids de DR4, así que el de DR3
+ * se cruza con gaiadr4.dr3_neighbourhood (pareja probable única; el 27 % de las
+ * del núcleo de M13 cambian de source_id, nota de #679). ARI antes que ESA:
+ * 0,8 s frente a 4-6 s. Si los dos fallan, sin color. Sin pareja única o sin
+ * BP−RP en DR4, el de DR3 como antes: GAVO (gaia.dr3lite), ESA
  * (gaiadr3.gaia_source) y CDS (VizieR I/355/gaiadr3) el último, porque cuando
- * cae se cuelga hasta el timeout (#692). Se cachea 30 días por source_id.
+ * cae se cuelga hasta el timeout (#692). Se cachea 30 días por source_id, cada
+ * release con su clave para que lo cacheado de DR3 no tape a DR4: la de DR4
+ * guarda el color o 'dr3' (sin pareja única: mirar la de DR3).
  */
 function bitacora_gaia_bprp( $gaia_dr3_id ) {
     $gaia_dr3_id = trim( (string) $gaia_dr3_id );
     if ( '' === $gaia_dr3_id || ! ctype_digit( $gaia_dr3_id ) ) {
         return null;
     }
-    $cache_key = 'bitacora_bprp_' . $gaia_dr3_id;
+    $cache_key = 'bitacora_bprp_dr4_' . $gaia_dr3_id;
+    $cache = get_transient( $cache_key );
+    if ( false !== $cache && 'dr3' !== $cache ) {
+        return is_numeric( $cache ) ? floatval( $cache ) : null; // 'fallo'
+    }
+    if ( false === $cache ) {
+        $bprp = bitacora_gaia_bprp_dr4( $gaia_dr3_id, $cache_key );
+        if ( 'dr3' !== $bprp ) {
+            return $bprp;
+        }
+    }
+    return bitacora_gaia_bprp_dr3( $gaia_dr3_id );
+}
+
+/**
+ * BP−RP de DR4 por la pareja probable única del id de DR3 (ver
+ * bitacora_gaia_bprp): el color, null si fallaron ARI y ESA, o 'dr3' si hay
+ * que caer a DR3. Cachea el resultado en $cache_key.
+ */
+function bitacora_gaia_bprp_dr4( $gaia_dr3_id, $cache_key ) {
+
+    $dr4 = 'SELECT TOP 2 g.bp_rp AS bprp FROM gaiadr4.dr3_neighbourhood AS n'
+        . ' JOIN gaiadr4.gaia_source AS g ON g.source_id = n.source_id'
+        . ' WHERE n.dr3_source_id = ' . $gaia_dr3_id . " AND n.probable_match = 'true'";
+    $fallo_de_red = true;
+    foreach ( array( 'https://gaia.ari.uni-heidelberg.de/tap/sync', 'https://gea.esac.esa.int/tap-server/tap/sync' ) as $url ) {
+        $filas = bitacora_gaia_tap( $url, $dr4, $fallo_de_red );
+        if ( null !== $filas ) {
+            break;
+        }
+    }
+    if ( $fallo_de_red ) {
+        bitacora_cachear_ausencia( $cache_key, true );
+        return null;
+    }
+    if ( null === $filas ) {
+        return 'dr3'; // 4xx de los dos: sin cachear, para no tapar DR4 si era pasajero
+    }
+    if ( 1 === count( $filas ) && is_numeric( $filas[0] ) ) {
+        $bprp = floatval( $filas[0] );
+        set_transient( $cache_key, (string) $bprp, 30 * DAY_IN_SECONDS );
+        return $bprp;
+    }
+    set_transient( $cache_key, 'dr3', 30 * DAY_IN_SECONDS );
+    return 'dr3';
+}
+
+/** BP−RP de DR3 como antes de #682 (ver bitacora_gaia_bprp), con su caché. */
+function bitacora_gaia_bprp_dr3( $gaia_dr3_id ) {
+    $cache_key = 'bitacora_bprp_dr3_' . $gaia_dr3_id;
     $cache = get_transient( $cache_key );
     if ( false !== $cache ) {
         return is_numeric( $cache ) ? floatval( $cache ) : null; // 'nulo' o 'fallo'
     }
 
     $proveedores = array(
-        array(
-            'url'   => 'https://dc.zah.uni-heidelberg.de/tap/sync',
-            'query' => 'SELECT TOP 1 phot_bp_mean_mag-phot_rp_mean_mag AS bprp FROM gaia.dr3lite'
-                . ' WHERE source_id=' . $gaia_dr3_id
-                . ' AND phot_bp_mean_mag IS NOT NULL AND phot_rp_mean_mag IS NOT NULL',
-        ),
-        array(
-            'url'   => 'https://gea.esac.esa.int/tap-server/tap/sync',
-            'query' => 'SELECT TOP 1 bp_rp AS bprp FROM gaiadr3.gaia_source'
-                . ' WHERE source_id=' . $gaia_dr3_id . ' AND bp_rp IS NOT NULL',
-        ),
-        array(
-            'url'   => 'https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync',
-            'query' => 'SELECT TOP 1 "BP-RP" AS bprp FROM "I/355/gaiadr3"'
-                . ' WHERE Source=' . $gaia_dr3_id . ' AND "BP-RP" IS NOT NULL',
-        ),
+        'https://dc.zah.uni-heidelberg.de/tap/sync'
+            => 'SELECT TOP 1 phot_bp_mean_mag-phot_rp_mean_mag AS bprp FROM gaia.dr3lite'
+            . ' WHERE source_id=' . $gaia_dr3_id
+            . ' AND phot_bp_mean_mag IS NOT NULL AND phot_rp_mean_mag IS NOT NULL',
+        'https://gea.esac.esa.int/tap-server/tap/sync'
+            => 'SELECT TOP 1 bp_rp AS bprp FROM gaiadr3.gaia_source'
+            . ' WHERE source_id=' . $gaia_dr3_id . ' AND bp_rp IS NOT NULL',
+        'https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync'
+            => 'SELECT TOP 1 "BP-RP" AS bprp FROM "I/355/gaiadr3"'
+            . ' WHERE Source=' . $gaia_dr3_id . ' AND "BP-RP" IS NOT NULL',
     );
 
     // 'fallo' solo si no contestó ninguno; un «no está» de cualquiera manda.
     $fallo_de_red = true;
-    foreach ( $proveedores as $p ) {
-        $respuesta = wp_remote_post(
-            $p['url'],
-            array(
-                'timeout' => 8, // #692: ESA contestó en 3,2-6,6 s (simulador_ocular/docs/validacion/esa_dr3_692.txt)
-                'body'    => array(
-                    'request' => 'doQuery',
-                    'lang'    => 'ADQL',
-                    'format'  => 'csv',
-                    'query'   => $p['query'],
-                ),
-            )
-        );
-        $fallo_de_red = $fallo_de_red && bitacora_fallo_de_red( $respuesta );
-        if ( is_wp_error( $respuesta ) || 200 !== wp_remote_retrieve_response_code( $respuesta ) ) {
-            continue;
-        }
-        $csv = trim( wp_remote_retrieve_body( $respuesta ) );
-        $lineas = preg_split( '/\r?\n/', $csv );
-        if ( count( $lineas ) < 2 ) {
-            continue; // solo cabecera: sin coincidencia en este proveedor
-        }
-        $val = trim( $lineas[1], " \"\r\n" );
-        if ( is_numeric( $val ) ) {
-            $bprp = floatval( $val );
+    foreach ( $proveedores as $url => $query ) {
+        $filas = bitacora_gaia_tap( $url, $query, $fallo_de_red );
+        if ( $filas && is_numeric( $filas[0] ) ) {
+            $bprp = floatval( $filas[0] );
             set_transient( $cache_key, (string) $bprp, 30 * DAY_IN_SECONDS );
             return $bprp;
         }
@@ -269,6 +297,37 @@ function bitacora_gaia_bprp( $gaia_dr3_id ) {
 
     bitacora_cachear_ausencia( $cache_key, $fallo_de_red );
     return null;
+}
+
+/**
+ * Una consulta ADQL a un TAP de Gaia: las filas de datos del CSV (sin la
+ * cabecera, quizá ninguna), o null si no contestó 200. $fallo_de_red queda
+ * true solo si esta y todas las anteriores fallaron por la red.
+ */
+function bitacora_gaia_tap( $url, $query, &$fallo_de_red ) {
+    $respuesta = wp_remote_post(
+        $url,
+        array(
+            'timeout' => 8, // #692: ESA contestó en 3,2-6,6 s (simulador_ocular/docs/validacion/esa_dr3_692.txt)
+            'body'    => array(
+                'request' => 'doQuery',
+                'lang'    => 'ADQL',
+                'format'  => 'csv',
+                'query'   => $query,
+            ),
+        )
+    );
+    $fallo_de_red = $fallo_de_red && bitacora_fallo_de_red( $respuesta );
+    if ( is_wp_error( $respuesta ) || 200 !== wp_remote_retrieve_response_code( $respuesta ) ) {
+        return null;
+    }
+    $lineas = preg_split( '/\r?\n/', trim( wp_remote_retrieve_body( $respuesta ) ) );
+    return array_map(
+        function ( $l ) {
+            return trim( $l, " \"\r\n" );
+        },
+        array_slice( $lineas, 1 )
+    );
 }
 
 /**
