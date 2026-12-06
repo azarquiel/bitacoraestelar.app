@@ -65,7 +65,8 @@ de 13). No hay amontonamiento en el suelo que haga de 20,0 «el valor de la clas
 | NGC 7635 | control positivo | HII con magnitud; PS1 la ve (#263: 68 % >3σ en el centro) |
 | NGC 2068 (M78) | control positivo | el control del ADR 0031 |
 | NGC 6888 | **caso malo** | HII con magnitud cuya estructura **no está** en los datos de PS1 (#263, en g y en r) |
-| NGC 604 | control de exclusión | nudo de M33: la regla 2 lo deja fuera |
+| NGC 604 | control de exclusión | nudo de M33: la regla 2 lo deja fuera; lo fija un test (no está en el catálogo, M33 sí) |
+| IC 1283 | juzgada, informativa | su campo PS1 incluye NGC 6590 (RfN, ya pintada); se monta con sus vecinos como NGC 2064/2067 junto a M78 en el ADR 0031 |
 
 ## Listones
 
@@ -89,17 +90,24 @@ es lo que replica el harness.
    - todas las estrellas de Gaia (G ≤ `mascaraProf`) quitadas con
      `ps1QuitarEstrellas` y **escena nula**, para que ninguna quede amparada
      (ADR 0038, requisito 1);
-   - referencia: un **campo vacío entero**, el mismo lado y la misma descarga
-     desplazados 3 lados en Dec (hacia el sur si al norte cae otra difusa del
-     catálogo). No es un anillo del propio parche, que en una difusa cae dentro
-     del semieje (ADR 0038, requisito 2);
+   - referencia: **dos campos vacíos enteros**, el mismo lado y la misma
+     descarga, a Dec **± k lados** con el primer k de 3 a 6 en que **ninguno de
+     los dos** tiene una difusa del catálogo en su campo; sin k limpio, el objeto
+     es **no medible**. No es un anillo del propio parche, que en una difusa cae
+     dentro del semieje (ADR 0038, requisito 2);
    - `Z = (med(r < r_e del objeto) − med(M)) / (1,4826·MAD(M))`, donde `M` son
      las medianas de 9 aperturas de radio `r_e` en rejilla 3×3 de paso 2·`r_e`
-     sobre el vacío. Una apertura con menos del 30 % de píxeles válidos no
-     cuenta; con menos de 7 aperturas, o con el interior del objeto bajo el
-     30 %, el objeto es **no medible**;
-   - **pasa** si `Z ≥ 10` **y** `Z ≥ 2·Zvac`, donde `Zvac` es el |Z| máximo de
-     las 9 aperturas del vacío contra su propia mediana.
+     sobre el vacío **norte**;
+   - `Zvac`: el |Z| máximo de las 9 aperturas del vacío norte contra su propia
+     mediana (estructura dentro de un vacío);
+   - `Znulo`: la apertura central del vacío **sur** juzgada con la misma fórmula
+     que el objeto (desnivel de fondo entre dos descargas sin nebulosa que
+     flanquean al objeto en latitud);
+   - fracción válida de una apertura = píxeles válidos / píxeles del círculo
+     **entero**, contando como no válidos los que caen fuera de la imagen. Una
+     apertura del vacío bajo el 30 % no cuenta; con menos de 7, o con el interior
+     del objeto o la apertura nula bajo el 30 %, el objeto es **no medible**;
+   - **pasa** si `Z ≥ máx(10, 2·máx(Zvac, |Znulo|))`.
 
    Falla, o no medible ⇒ esa fila queda fuera.
 
@@ -121,15 +129,17 @@ es lo que replica el harness.
 
 Corrida del harness sobre los controles, ninguno de ellos fila nueva:
 
-| objeto | papel | Z | Zvac | ¿pasa L3? |
-|---|---|---|---|---|
-| NGC 7635 | positivo | 235,6 | 23,2 | sí (≥10 y ≥46,4) |
-| NGC 2068 | positivo | 381,7 | 1,8 | sí |
-| NGC 6888 | caso malo | **2,9** | 0,9 | **no** (2,9 < 10) |
+| objeto | papel | Z | Zvac | Znulo | listón | ¿pasa L3? |
+|---|---|---|---|---|---|---|
+| NGC 7635 | positivo | 235,6 | 23,2 | −5,2 | 46,4 | sí |
+| NGC 2068 | positivo | 381,7 | 1,8 | 0,8 | 10,0 | sí |
+| NGC 6888 | caso malo | **2,9** | 0,9 | 2,1 | 10,0 | **no** |
 
-El umbral 10 deja al caso malo a ×3,4 por debajo. La segunda condición
-(`Z ≥ 2·Zvac`) cubre un vacío con estructura propia: en el de NGC 7635, en plena
-Vía Láctea de Cassiopeia, una apertura del vacío llega a 23,2; un «objeto» que
+El umbral 10 deja al caso malo a ×3,4 por debajo. Los tres nulos vacío contra
+vacío (−5,2, 2,1 y 0,8) son tres muestras más del caso «Z sin nebulosa», y la
+mayor queda a la mitad del suelo de 10. La parte relativa del listón
+(`2·máx(Zvac, |Znulo|)`) cubre el campo con estructura propia: en la Vía Láctea
+de Cassiopeia, una apertura del vacío de NGC 7635 llega a 23,2. Un «objeto» que
 no se despegue el doble de eso no se distingue del campo.
 
 **Potencia en el rango libre:** no hay parámetro que se ajuste. El umbral, el
@@ -146,6 +156,12 @@ prueba de forma; L3 es una detección.
 ## Signo predicho
 
 - Hipótesis «PS1 ve la HII en g»: Z grande y positivo, como NGC 7635.
+- Hipótesis «Z positivo sin nebulosa»: luz de estrellas sin resolver
+  (G > `mascaraProf`, más densa hacia el plano) o un desnivel de cielo entre
+  descargas. Predice el **mismo signo** que la positiva, así que no se separa
+  por el signo sino por la medida: `Znulo` es exactamente ese caso, medido por
+  fila entre dos vacíos que flanquean al objeto en latitud, y el listón exige
+  despegarse el doble de él.
 - Hipótesis contraria «la HII es Hα casi pura y la banda g no la recoge» (la del
   ADR 0026 y #263): Z ≈ 0, como NGC 6888 ⇒ la fila queda fuera. No hay
   republicación en otra banda: #263 midió que r da lo mismo que g.
@@ -167,6 +183,38 @@ prueba de forma; L3 es una detección.
 Si una fila falla L1 o L3, o es no medible, se queda fuera con su cifra. Si
 falla L2 o L4, no entra ninguna HII. En ningún caso se mueve μ, el umbral de L3
 ni el desplazamiento del vacío.
+
+## Cierre de la revisión (2026-12-06)
+
+Revisado el commit `385175f` por un subagente con contexto limpio. Huecos y
+cómo se cierran:
+
+1. **Un solo caso malo, y sin el caso «Z positivo sin nebulosa».** Se añade
+   `Znulo` por fila (vacío sur contra vacío norte) y entra en el listón. Medido
+   en los tres controles: −5,2, 2,1 y 0,8.
+2. **Desnivel de cielo entre descargas no recogido por el denominador.** Lo mide
+   `Znulo`, con los dos vacíos a ±k lados del objeto.
+3. **La fracción válida no contaba los píxeles fuera de la imagen.** Ahora
+   cuenta el círculo entero (`apertura()` en el harness).
+4. **El vacío sur no se comprobaba.** Se exige que los dos estén limpios, k de 3
+   a 6; si no, no medible.
+5. **NGC 604 sin test, y el criterio 4 del ticket sustituido sin decirlo.** El
+   criterio 4 («la luz de M33 no sube») se cumple **por construcción**: la regla
+   de nudos deja NGC 604 fuera del catálogo, así que el campo de M33 recibe las
+   mismas filas que hoy. Lo fija un test.
+6. **El harness solo imprimía L2 y `Zvac`.** Ahora imprime PASA/FALLA de L1, L2
+   y L3 con el listón calculado.
+7. **Luz duplicada con otras nebulosas.** Medido con la geometría de catálogo:
+   de las 13 juzgadas, solo IC 1283 comparte campo PS1 con una difusa ya
+   pintada (NGC 6590). Va como informativa; el montaje con vecinos es el de
+   siempre.
+
+L2 pasa casi por construcción, porque el anclaje escala a `magV`: detecta un
+montaje roto, no juzga la hipótesis. Así se queda.
+
+Orden de los commits: el generador se cambió **después** de `385175f` y
+**antes** de correr L3 sobre ninguna fila nueva. La única corrida previa del
+harness fue sobre los tres controles.
 
 ## Lo que hay que decir aunque todo pase
 

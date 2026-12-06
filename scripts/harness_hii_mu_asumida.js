@@ -10,19 +10,22 @@
    L3 — PS1 ve la nebulosa: significancia Z de la mediana del objeto contra un
         campo vacío. Diseño exigido por el ADR 0038 para todo control negativo:
           · TODAS las estrellas de Gaia quitadas (escena nula: ninguna se ampara);
-          · la referencia es un campo ENTERO fuera del objeto, no un anillo:
-            el mismo lado y la misma descarga, desplazado 3 lados en Dec;
+          · la referencia son DOS campos ENTEROS fuera del objeto, no un anillo:
+            el mismo lado y la misma descarga a Dec ± k lados (primer k de 3 a 6
+            con los dos limpios de difusas del catálogo);
           · el umbral no es «% de píxeles > kσ» sino la significancia de una
             mediana de apertura contra la dispersión de esa misma mediana en el
-            campo vacío, que no depende de la σ por píxel de la descarga.
-        Z = (med(r < r_e del objeto) − med(medianas del vacío)) / (1,4826·MAD(medianas del vacío)),
-        con 9 aperturas de radio r_e en rejilla 3×3 de paso 2·r_e en el vacío.
-        Una apertura con menos del 30 % de píxeles válidos (máscara) no cuenta;
-        con menos de 7 aperturas o con el interior del objeto bajo el 30 %, el
+            vacío norte, que no depende de la σ por píxel de la descarga.
+        Z     = (med(r < r_e del objeto) − med(M)) / (1,4826·MAD(M)), M = medianas
+                de 9 aperturas de radio r_e, rejilla 3×3 de paso 2·r_e, vacío norte;
+        Zvac  = |Z| máximo de esas 9 aperturas contra su mediana;
+        Znulo = la apertura central del vacío SUR juzgada como el objeto.
+        Pasa si Z ≥ máx(10, 2·máx(Zvac, |Znulo|)). Fracción válida sobre el
+        círculo entero (fuera de la imagen = no válido): bajo el 30 % la apertura
+        no cuenta; con menos de 7, o el interior o la nula bajo el 30 %, el
         objeto es NO MEDIBLE.
 
-   Sin veredicto aquí: imprime las cifras; los listones y su vía de escape viven
-   en el ADR. Red: PS1 (lib_bajar_parche, caché en el temporal) y Gaia DR4 (ESA,
+   Imprime PASA/FALLA de L1, L2 y L3; la vía de escape vive en el ADR. Red: PS1 (lib_bajar_parche, caché en el temporal) y Gaia DR4 (ESA,
    ARI de respaldo; caché en $BITACORA_GAIA_DIR o el temporal).
 
    Uso:  node scripts/harness_hii_mu_asumida.js NGC7635 NGC6888 …
@@ -51,7 +54,8 @@ var CAT = PS1.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULO
 var GAIA_DIR = process.env.BITACORA_GAIA_DIR || path.join(os.tmpdir(), 'bitacora-gaia-701');
 fs.mkdirSync(GAIA_DIR, { recursive: true });
 
-var VALIDOS_MIN = 0.30, APERTURAS_MIN = 7, DESPLAZ_LADOS = 3;
+var VALIDOS_MIN = 0.30, APERTURAS_MIN = 7, DESPLAZ_LADOS = 3, DESPLAZ_MAX = 6;
+var Z_MIN = 10, Z_VECES = 2, L2_TOL = 0.3;
 
 function filaNeb(n) {
   var t = window.BITACORA_NEBULOSAS;
@@ -103,12 +107,13 @@ function mediana(a) {
 
 /* Píxeles válidos dentro de un círculo de radio rPx centrado en (cx, cy). */
 function apertura(datos, ancho, alto, cx, cy, rPx) {
+  /* La fracción cuenta el círculo ENTERO: un píxel fuera de la imagen es un
+     píxel no válido, no un píxel que no existe (hueco de la revisión de 385175f). */
   var v = [], n = 0;
-  var x0 = Math.max(0, Math.floor(cx - rPx)), x1 = Math.min(ancho - 1, Math.ceil(cx + rPx));
-  var y0 = Math.max(0, Math.floor(cy - rPx)), y1 = Math.min(alto - 1, Math.ceil(cy + rPx));
-  for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+  for (var y = Math.floor(cy - rPx); y <= Math.ceil(cy + rPx); y++) for (var x = Math.floor(cx - rPx); x <= Math.ceil(cx + rPx); x++) {
     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > rPx * rPx) continue;
     n++;
+    if (x < 0 || y < 0 || x >= ancho || y >= alto) continue;
     var d = datos[y * ancho + x];
     if (d === d) v.push(d);
   }
@@ -125,42 +130,60 @@ function sinEstrellas(F, gal, estrellas) {
   return { datos: limpio, afin: fits.afin };
 }
 
-function vacioDe(gal) {
-  /* Dec + 3 lados; si ahí cae otra difusa del catálogo, Dec − 3 lados. */
-  var d = DESPLAZ_LADOS * gal.ladoArcmin / 60;
-  var arriba = { ra: gal.ra, dec: gal.dec + d };
-  var hay = PS1.ps1GalaxiasDelCampo(CAT, arriba.ra, arriba.dec, gal.ladoArcmin).length;
-  var pos = hay ? { ra: gal.ra, dec: gal.dec - d } : arriba;
-  var g = {}; for (var k in gal) g[k] = gal[k];
-  g.ra = pos.ra; g.dec = pos.dec; g.nombre = gal.nombre + '·vacío';
-  return g;
+/* Los DOS vacíos, a Dec ± k lados con el primer k de 3 a 6 en que ninguno de
+   los dos tiene una difusa del catálogo en su campo. null si no hay k limpio. */
+function vaciosDe(gal) {
+  function en(dec, sufijo) {
+    var g = {}; for (var c in gal) g[c] = gal[c];
+    g.dec = dec; g.nombre = gal.nombre + sufijo;
+    return g;
+  }
+  for (var k = DESPLAZ_LADOS; k <= DESPLAZ_MAX; k++) {
+    var d = k * gal.ladoArcmin / 60;
+    if (Math.abs(gal.dec) + d >= 89) break;
+    var limpio = [gal.dec + d, gal.dec - d].every(function (dec) {
+      return !PS1.ps1GalaxiasDelCampo(CAT, gal.ra, dec, gal.ladoArcmin).length;
+    });
+    if (limpio) return { k: k, norte: en(gal.dec + d, '·vacío+'), sur: en(gal.dec - d, '·vacío−') };
+  }
+  return null;
 }
 
 function L3(gal) {
-  var vac = vacioDe(gal);
+  var vs = vaciosDe(gal);
+  var F0 = B.bajar(gal.ra, gal.dec, gal.ladoArcmin, CFG.salida), G0 = gaia(gal.ra, gal.dec, gal.ladoArcmin);
+  if (!vs) return Promise.all([F0, G0]).then(function (r) { return { medible: false, motivo: 'sin vacío limpio a ±3…6 lados', F: r[0], estrellas: r[1] }; });
   return Promise.all([
-    B.bajar(gal.ra, gal.dec, gal.ladoArcmin, CFG.salida), gaia(gal.ra, gal.dec, gal.ladoArcmin),
-    B.bajar(vac.ra, vac.dec, vac.ladoArcmin, CFG.salida), gaia(vac.ra, vac.dec, vac.ladoArcmin)
+    F0, G0,
+    B.bajar(gal.ra, vs.norte.dec, gal.ladoArcmin, CFG.salida), gaia(gal.ra, vs.norte.dec, gal.ladoArcmin),
+    B.bajar(gal.ra, vs.sur.dec, gal.ladoArcmin, CFG.salida), gaia(gal.ra, vs.sur.dec, gal.ladoArcmin)
   ]).then(function (r) {
     var o = sinEstrellas(r[0], gal, r[1]);
-    var v = sinEstrellas(r[2], vac, r[3]);
+    var n = sinEstrellas(r[2], vs.norte, r[3]);
+    var s = sinEstrellas(r[4], vs.sur, r[5]);
     var rPx = gal.reArcsec / r[0].escalaAs;
-    var ap = apertura(o.datos, r[0].ancho, r[0].alto, o.afin.cx, o.afin.cy, rPx);
-    var meds = [];
-    var paso = 2 * gal.reArcsec / r[2].escalaAs, rV = gal.reArcsec / r[2].escalaAs;
+    /* Referencia: las 9 aperturas del vacío norte. */
+    var meds = [], paso = 2 * gal.reArcsec / r[2].escalaAs, rV = gal.reArcsec / r[2].escalaAs;
     for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++) {
-      var a = apertura(v.datos, r[2].ancho, r[2].alto, v.afin.cx + i * paso, v.afin.cy + j * paso, rV);
+      var a = apertura(n.datos, r[2].ancho, r[2].alto, n.afin.cx + i * paso, n.afin.cy + j * paso, rV);
       if (a.frac >= VALIDOS_MIN) meds.push(mediana(a.valores));
     }
     var c = mediana(meds);
     var mad = 1.4826 * mediana(meds.map(function (m) { return Math.abs(m - c); }));
-    var medible = ap.frac >= VALIDOS_MIN && meds.length >= APERTURAS_MIN && mad > 0;
-    return {
-      Z: medible ? (mediana(ap.valores) - c) / mad : NaN, medible: medible,
-      fracInterior: ap.frac, aperturas: meds.length, mad: mad, vacioDec: vac.dec,
-      ZvacioMax: medible ? Math.max.apply(null, meds.map(function (m) { return Math.abs(m - c) / mad; })) : NaN,
-      F: r[0], estrellas: r[1]
-    };
+    var ap = apertura(o.datos, r[0].ancho, r[0].alto, o.afin.cx, o.afin.cy, rPx);
+    /* El NULO: la apertura central del vacío SUR juzgada como si fuera el objeto.
+       Mide el desnivel entre dos descargas sin nebulosa a ±k lados, que es lo que
+       un fondo distinto en el campo del objeto podría colar como señal. */
+    var apNulo = apertura(s.datos, r[4].ancho, r[4].alto, s.afin.cx, s.afin.cy, rV);
+    var medible = ap.frac >= VALIDOS_MIN && apNulo.frac >= VALIDOS_MIN && meds.length >= APERTURAS_MIN && mad > 0;
+    var res = { medible: medible, k: vs.k, fracInterior: ap.frac, aperturas: meds.length, F: r[0], estrellas: r[1] };
+    if (!medible) { res.motivo = 'interior ' + (100 * ap.frac).toFixed(0) + '%, nulo ' + (100 * apNulo.frac).toFixed(0) + '%, ' + meds.length + ' aperturas, MAD ' + mad; return res; }
+    res.Z = (mediana(ap.valores) - c) / mad;
+    res.Zvac = Math.max.apply(null, meds.map(function (m) { return Math.abs(m - c) / mad; }));
+    res.Znulo = (mediana(apNulo.valores) - c) / mad;
+    res.listonZ = Math.max(Z_MIN, Z_VECES * Math.max(res.Zvac, Math.abs(res.Znulo)));
+    res.pasa = res.Z >= res.listonZ;
+    return res;
   });
 }
 
@@ -191,13 +214,15 @@ function uno(nombre) {
   if (!gal) { console.log(nombre + ': no entra en la capa difusa (puerta de tamaño o de clase)'); return Promise.resolve(); }
   return L3(gal).then(function (m) {
     var l = L1L2(gal, m.F, m.estrellas);
+    var l1 = !l.mordida && l.nanLienzo === 0, d2 = l.integrada - l.esperada, l2 = Math.abs(d2) < L2_TOL;
     console.log([
       nombre.padEnd(9), f[12].padEnd(4), 'mag ' + f[7].toFixed(2), 'lado ' + gal.ladoArcmin.toFixed(1) + '′',
-      '| L1 mordida ' + l.mordida + ' NaN-lienzo ' + l.nanLienzo + ' px ' + l.encendidos,
-      '| L2 ' + l.integrada.toFixed(2) + ' vs ' + l.esperada.toFixed(2) + ' (Δ ' + (l.integrada - l.esperada).toFixed(2) + ')',
-      '| L3 Z ' + (m.medible ? m.Z.toFixed(1) : 'NO MEDIBLE') + ' (interior ' + (100 * m.fracInterior).toFixed(0) +
-        '% válido, ' + m.aperturas + ' aperturas, |Z| máx del vacío ' + (m.ZvacioMax === m.ZvacioMax ? m.ZvacioMax.toFixed(1) : '—') +
-        ', vacío en Dec ' + m.vacioDec.toFixed(3) + ')'
+      '| L1 ' + (l1 ? 'PASA' : 'FALLA') + ' (mordida ' + l.mordida + ', NaN-lienzo ' + l.nanLienzo + ', px ' + l.encendidos + ')',
+      '| L2 ' + (l2 ? 'PASA' : 'FALLA') + ' (Δ ' + d2.toFixed(2) + ')',
+      '| L3 ' + (!m.medible ? 'NO MEDIBLE (' + m.motivo + ')'
+        : (m.pasa ? 'PASA' : 'FALLA') + ' (Z ' + m.Z.toFixed(1) + ' frente a listón ' + m.listonZ.toFixed(1) +
+          '; Zvac ' + m.Zvac.toFixed(1) + ', Znulo ' + m.Znulo.toFixed(1) + ', vacíos a ±' + m.k + ' lados, interior ' +
+          (100 * m.fracInterior).toFixed(0) + '%, ' + m.aperturas + ' aperturas)')
     ].join('  '));
   }).catch(function (e) { console.log(nombre + ': ERROR ' + (e && e.message || e)); });
 }
