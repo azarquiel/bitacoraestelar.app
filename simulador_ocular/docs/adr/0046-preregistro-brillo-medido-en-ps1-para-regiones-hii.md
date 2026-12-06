@@ -1,7 +1,7 @@
 # Prerregistro — el brillo de las regiones HII sin fotometría se mide en PS1
 
 Fecha: 2026-12-06
-Estado: prerregistrado y revisado (sin huecos en `4008c2a`), pendiente de medir. Ticket: #701.
+Estado: ejecutado. **M1 falla ⇒ vía de escape**: las 15 HII sin magnitud salen del catálogo. Ticket: #701.
 Enmienda a: ADR 0045 (sustituye la μ asumida = 20,0 por una medida en las filas
 que se pintan).
 
@@ -244,3 +244,36 @@ umbral. Las filas no medibles o fuera de rango salen una a una.
 Revisiones: `42ade38` (10 huecos), `a016a24` (4 huecos), `f75ec25` (1 hueco
 menor), `fd081bc` (1 hueco y 1 cifra), cerrados en el commit siguiente a cada
 uno; `4008c2a`, sin huecos.
+
+## Resultado
+
+Salida literal en `docs/validacion/hii_mu_asumida_701.md`.
+
+| Listón | Medido | Umbral | Veredicto |
+|---|---|---|---|
+| Galaxias medibles | 38 de 40 (IC 786 y Holmberg V sin señal) | ≥ 30 | pasa |
+| M1, σ_gal | **0,52** (δ_gal 0,46) | ≤ 0,45 | **falla** |
+| M1b, pendiente frente a log10 `r_e` | 0,30 | ≤ 0,47 | pasa |
+| M1c, pendiente frente a `μ_modelo` | 0,029 | ≤ 0,114 | pasa |
+
+Se aplica la vía de escape única: `scripts/gen_nebulosas.py`, el catálogo y el
+informe de texturas vuelven a `main`, y las 15 HII sin magnitud quedan fuera.
+`scripts/test_hii_mu_asumida.js` lo fija. Ningún umbral se ha movido.
+
+**Lo que dicen las cifras sin juzgar nada** (post hoc, para el dueño):
+
+- Aunque M1 falla, el método no es ruido. El caso malo daba σ 1,05, y en las
+  galaxias hay 0,52. Con esa σ, NGC 1491 da `Δ − δ_gal` = 3,21 − 0,46 =
+  **+2,75**, unas 5 σ: la μ = 20,0 la pintaba mucho más brillante de lo que es.
+  Eso coincide con lo que vio el dueño.
+- Las HII grandes salen con Δ de 5,4–6,0: IC 417, IC 1795, IC 1871, NGC 2359 y
+  NGC 6888, esta última con magnitud de catálogo. La Media Luna y el Casco de
+  Thor se ven sin filtro en un 18", así que esas cifras no son su brillo: la
+  resta de fondo de los stacks de PS1 se come la emisión que se extiende más allá
+  del recorte. M1b no lo veía porque las galaxias de control acaban en 104″ y
+  terminan dentro del recorte. Aunque M1 hubiera pasado, la regla habría apagado
+  esas nebulosas sin razón.
+- **Opción para el dueño, no aplicada:** meter solo NGC 1491 con su magnitud
+  medida (μ_e ≈ 22,75). Exige un prerregistro nuevo, con un control de la resta
+  de fondo en HII grandes. Hoy no hay una regla que lo sostenga.
+

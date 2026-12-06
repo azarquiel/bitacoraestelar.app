@@ -121,3 +121,83 @@ NGC2068 (mag fila 9.27, r_e 40.5″) zpt 32.094 asinh false exptime 688
   r 90–120″   μ_g PS1 22.60   μ simulador —   Δ(sim − PS1) NaN
 ```
 
+## ADR 0046: medida prerregistrada (revisada sin huecos en `4008c2a`)
+
+```
+node scripts/harness_hii_fotometria.js --json fot_gal.json "NGC 7808" … "NGC 6015"   # las 40 del spike
+```
+
+```
+NGC 7808   μ_PS1 21.86  μ_modelo 21.02  Δ 0.84  (válidos 100/100%)
+NGC 940    μ_PS1 20.64  μ_modelo 20.23  Δ 0.40  (válidos 100/100%)
+NGC 2314   μ_PS1 20.98  μ_modelo 21.25  Δ -0.27  (válidos 100/100%)
+NGC 3070   μ_PS1 21.26  μ_modelo 21.27  Δ -0.01  (válidos 100/100%)
+NGC 3652   μ_PS1 21.26  μ_modelo 20.45  Δ 0.81  (válidos 100/100%)
+NGC 4087   μ_PS1 20.91  μ_modelo 20.75  Δ 0.16  (válidos 100/100%)
+IC 786     NO MEDIBLE (válidos 100/100%, señal -1.0025156337272694e-11)
+NGC 4648   μ_PS1 20.61  μ_modelo 20.24  Δ 0.37  (válidos 100/100%)
+NGC 5337   μ_PS1 21.45  μ_modelo 20.95  Δ 0.50  (válidos 100/100%)
+A 1717+73  μ_PS1 20.84  μ_modelo 20.08  Δ 0.77  (válidos 100/100%)
+A 2359+23A μ_PS1 22.68  μ_modelo 21.48  Δ 1.21  (válidos 100/100%)
+NGC 1012   μ_PS1 22.43  μ_modelo 22.01  Δ 0.42  (válidos 100/100%)
+IC 2179    μ_PS1 21.83  μ_modelo 21.83  Δ -0.00  (válidos 100/100%)
+NGC 2960   μ_PS1 23.17  μ_modelo 22.37  Δ 0.80  (válidos 100/100%)
+NGC 3485   μ_PS1 21.97  μ_modelo 21.43  Δ 0.54  (válidos 100/100%)
+NGC 4033   μ_PS1 21.63  μ_modelo 21.80  Δ -0.17  (válidos 100/100%)
+NGC 4476   μ_PS1 21.94  μ_modelo 21.92  Δ 0.03  (válidos 100/100%)
+NGC 5061   μ_PS1 20.73  μ_modelo 20.68  Δ 0.05  (válidos 100/100%)
+NGC 5645   μ_PS1 21.74  μ_modelo 21.66  Δ 0.08  (válidos 100/100%)
+NGC 6792   μ_PS1 22.05  μ_modelo 21.46  Δ 0.59  (válidos 100/100%)
+A 2357+47  μ_PS1 22.82  μ_modelo 22.58  Δ 0.24  (válidos 100/100%)
+NGC 799    μ_PS1 23.67  μ_modelo 22.64  Δ 1.03  (válidos 100/100%)
+NGC 1569   μ_PS1 21.95  μ_modelo 21.16  Δ 0.79  (válidos 100/100%)
+NGC 2713   μ_PS1 22.18  μ_modelo 21.99  Δ 0.19  (válidos 100/100%)
+NGC 3294   μ_PS1 21.51  μ_modelo 21.65  Δ -0.14  (válidos 100/100%)
+NGC 3898   μ_PS1 22.28  μ_modelo 21.63  Δ 0.65  (válidos 100/100%)
+A 1222+70  μ_PS1 26.14  μ_modelo 23.46  Δ 2.68  (válidos 100/100%)
+NGC 4691   μ_PS1 22.64  μ_modelo 21.98  Δ 0.66  (válidos 100/100%)
+NGC 5375   μ_PS1 23.25  μ_modelo 22.39  Δ 0.86  (válidos 100/100%)
+NGC 6166   μ_PS1 23.89  μ_modelo 23.72  Δ 0.17  (válidos 100/100%)
+NGC 7814   μ_PS1 23.01  μ_modelo 22.38  Δ 0.63  (válidos 100/100%)
+NGC 1090   μ_PS1 23.40  μ_modelo 22.75  Δ 0.65  (válidos 100/100%)
+NGC 1638   μ_PS1 24.38  μ_modelo 24.39  Δ -0.00  (válidos 94/94%)
+NGC 2742   μ_PS1 22.92  μ_modelo 22.73  Δ 0.19  (válidos 100/100%)
+NGC 3351   μ_PS1 22.96  μ_modelo 22.11  Δ 0.84  (válidos 100/100%)
+NGC 3930   μ_PS1 23.43  μ_modelo 23.59  Δ -0.17  (válidos 99/100%)
+NGC 4314   μ_PS1 23.11  μ_modelo 22.28  Δ 0.83  (válidos 100/100%)
+NGC 4694   μ_PS1 24.64  μ_modelo 23.77  Δ 0.87  (válidos 100/100%)
+Holmberg V NO MEDIBLE (válidos 100/100%, señal -6.261825364381446e-11)
+NGC 6015   μ_PS1 23.01  μ_modelo 22.69  Δ 0.32  (válidos 100/100%)
+```
+
+```
+node scripts/harness_hii_fotometria.js --json fot_hii.json NGC1491 IC0417 IC1795 IC1871 IC2144 IC2162 IC4591 IC4954 NGC2359 IC0063 NGC1982 NGC6888 NGC7635
+```
+
+```
+NGC1491    μ_PS1 22.67  μ_modelo 19.46  Δ 3.21  (válidos 100/100%)
+IC0417     μ_PS1 24.82  μ_modelo 19.47  Δ 5.36  (válidos 100/100%)
+IC1795     μ_PS1 25.04  μ_modelo 19.47  Δ 5.58  (válidos 100/100%)
+IC1871     μ_PS1 25.36  μ_modelo 19.47  Δ 5.89  (válidos 98/100%)
+IC2144     μ_PS1 20.85  μ_modelo 19.47  Δ 1.38  (válidos 100/100%)
+IC2162     μ_PS1 22.65  μ_modelo 19.46  Δ 3.18  (válidos 100/100%)
+IC4591     μ_PS1 22.67  μ_modelo 19.47  Δ 3.21  (válidos 100/100%)
+IC4954     μ_PS1 22.45  μ_modelo 19.46  Δ 2.98  (válidos 100/100%)
+NGC2359    μ_PS1 25.37  μ_modelo 19.47  Δ 5.90  (válidos 100/100%)
+IC0063     NO MEDIBLE (válidos 100/100%, señal -3.7015660603841085e-11)
+NGC1982    NO MEDIBLE (válidos 15/100%, señal -1.3725426030713434e-11)
+NGC6888    μ_PS1 25.77  μ_modelo 19.82  Δ 5.95  (válidos 100/100%)
+NGC7635    μ_PS1 24.45  μ_modelo 22.83  Δ 1.62  (válidos 100/100%)
+```
+
+```
+node scripts/harness_hii_fotometria.js --juicio fot_gal.json fot_hii.json
+```
+
+```
+galaxias medibles 38/40 · δ_gal 0.46 · σ_gal 0.52 → M1 FALLA
+pendiente Δ/log10 r_e 0.30 → M1b PASA · pendiente Δ/μ_modelo 0.029 → M1c PASA
+rango calibrado: μ_PS1 20.61–26.14 · r_e 9.16–104.29″
+VÍA DE ESCAPE: las 15 HII sin magnitud salen del catálogo
+```
+
