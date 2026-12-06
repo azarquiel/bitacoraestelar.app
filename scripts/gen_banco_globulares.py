@@ -76,6 +76,12 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_avance_gaia as av  # noqa: E402  (_http, en_paralelo, escribir_atomico, celdas, HEALPix)
+
+# El banco sigue en Gaia DR3 de GAVO (ADR 0041); el Avance pasó a DR4 (#683)
+# y ya no le presta su fuente.
+TAP = 'https://dc.zah.uni-heidelberg.de/tap'
+TABLA = 'gaia.dr3lite'
+CATALOGO = 'Gaia DR3'
 import spike_601_banco_globular as spike  # noqa: E402  (población Harris ∩ VB21)
 
 RAIZ = av.RAIZ
@@ -181,7 +187,7 @@ def adql_trozo(g, nivel, ipix):
     lo, hi = av.rango_source_id(nivel, ipix)
     return ('SELECT source_id, ra, dec, phot_g_mean_mag AS g, phot_bp_mean_mag-phot_rp_mean_mag AS bprp,'
             ' astrometric_params_solved AS sol FROM %s WHERE source_id BETWEEN %d AND %d AND phot_g_mean_mag<=%r AND %s'
-            % (av.TABLA, lo, hi, G_MAX, cono(g)))
+            % (TABLA, lo, hi, G_MAX, cono(g)))
 
 
 class Plazo(RuntimeError):
@@ -196,7 +202,7 @@ def tap_sync(adql, maxrec):
     error = RuntimeError('tap_sync sin intentos')
     for intento in range(av.REINTENTOS + 1):
         try:
-            return list(csv.reader(io.StringIO(av._http(av.TAP + '/sync', datos, timeout=PLAZO_SYNC_S).decode())))
+            return list(csv.reader(io.StringIO(av._http(TAP + '/sync', datos, timeout=PLAZO_SYNC_S).decode())))
         except urllib.error.HTTPError as e:
             cuerpo = e.read().decode('utf-8', 'replace')
             if e.code >= 500 and 'timed out' in cuerpo.lower():
@@ -332,8 +338,8 @@ def manifiesto(entradas):
         'formato': 'BGLO',
         'regla': REGLA,
         'regla_texto': 'VB21 2021: campo si memberprob < 0,5 y (qflag & 2 o G < 13)',
-        'catalogo': av.CATALOGO,
-        'tabla': av.TABLA + ' (GAVO)',
+        'catalogo': CATALOGO,
+        'tabla': TABLA + ' (GAVO)',
         'rmax': R_MAX,
         'gmax': G_MAX,
         'ruta': carpeta() + '/{archivo}',

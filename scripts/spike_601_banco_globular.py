@@ -54,6 +54,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_avance_gaia as av  # noqa: E402  (ang2pix_nest, tap_async, en_paralelo)
 
+av.TAP = 'https://dc.zah.uni-heidelberg.de/tap'   # el spike midió DR3 en GAVO; el Avance pasó a DR4 (#683)
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'globulares-datos.js')
 SALIDA = os.path.join(RAIZ, 'simulador_ocular', 'docs', 'validacion', 'banco_globular_601.tsv')
