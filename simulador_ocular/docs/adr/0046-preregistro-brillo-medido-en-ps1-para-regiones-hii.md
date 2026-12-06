@@ -95,8 +95,8 @@ malo de un listón de color pasaba (rangos 0,82 y 0,71 frente a 1,0).
 
 1. **M1 — el método mide.** Sobre las galaxias medibles, mínimo **30 de 40**:
    `δ_gal = mediana(Δ)` y `σ_gal = 1,4826·MAD(Δ)` ≤ **0,45 mag**.
-2. **M1b — sin sesgo de tamaño.** Pendiente de la recta de mínimos cuadrados de
-   Δ frente a log10(`r_e`) en las mismas galaxias: |pendiente| ≤
+2. **M1b — sin sesgo de tamaño.** Pendiente de Theil-Sen (mediana de las
+   pendientes de todos los pares; igual en M1c) de Δ frente a log10(`r_e`) en las mismas galaxias: |pendiente| ≤
    **0,47 mag/dex** (0,5 mag de sesgo a lo largo de los 1,06 dex de la
    muestra). Busca la resta de fondo del stack, que se come la emisión extendida
    y haría Δ mayor cuanto más grande es el objeto.
@@ -129,7 +129,9 @@ escape.
   los 4,38 mag/″² de la muestra es una pendiente de **0,228**. M1c (0,114) lo
   rechaza a ×2,0.
 
-**Potencia con ruido.** Error típico de la pendiente por mínimos cuadrados, en
+**Potencia con ruido.** Error típico de la pendiente por mínimos cuadrados con
+ruido normal (Theil-Sen, con una eficiencia asintótica del ~91 % frente a mínimos
+cuadrados, lo amplía ~5 %; a cambio, un atípico no lo arrastra), en
 el peor caso que M1 admite (σ = 0,45, n = 30): **0,28 mag/dex** en M1b y
 **0,077** en M1c (el spike lo imprime). El listón está a mitad de camino entre
 0 y el caso malo, así que cada lado queda a 1,7 errores típicos en M1b y a 1,5
@@ -224,3 +226,14 @@ umbral. Las filas no medibles o fuera de rango salen una a una.
 4. **Cifras sin origen.** Los rangos (1,06 dex, 4,38 mag/″²), las desviaciones
    típicas, los listones, los casos malos y los errores típicos los imprime el
    spike. El «1,09 dex» de la regla desaparece.
+
+## Cierre de la revisión de `f75ec25`
+
+1. **Atípicos en la pendiente.** El error típico daba por hecho un ruido normal,
+   y un Δ atípico (NGC 1569 con su extinción, NGC 6166 con su luz intracúmulo,
+   galaxias débiles) movía una pendiente de mínimos cuadrados más de lo que ese
+   error dice. Se fija antes de medir: **pendiente de Theil-Sen** en M1b y M1c,
+   sin cambiar los umbrales. Nada se recorta: σ ya era MAD, δ ya era mediana.
+
+Revisiones: `42ade38` (10 huecos), `a016a24` (4 huecos), `f75ec25` (1 hueco
+menor), cerrados en el commit siguiente a cada uno.

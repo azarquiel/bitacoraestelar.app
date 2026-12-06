@@ -47,12 +47,16 @@ var args = process.argv.slice(2), iJ = args.indexOf('--json');
 var iJuicio = args.indexOf('--juicio');
 if (iJuicio >= 0) { juicio(JSON.parse(fs.readFileSync(args[iJuicio + 1], 'utf8')), JSON.parse(fs.readFileSync(args[iJuicio + 2], 'utf8'))); process.exit(0); }
 
+/* Pendiente de Theil-Sen: mediana de las pendientes de todos los pares (robusta
+   a atípicos; ADR 0046, cierre de la revisión de f75ec25). */
 function pendiente(xs, ys) {
-  var n = xs.length, mx = 0, my = 0, sxx = 0, sxy = 0, i;
-  for (i = 0; i < n; i++) { mx += xs[i] / n; my += ys[i] / n; }
-  for (i = 0; i < n; i++) { sxx += (xs[i] - mx) * (xs[i] - mx); sxy += (xs[i] - mx) * (ys[i] - my); }
-  return sxy / sxx;
+  var p = [];
+  for (var i = 0; i < xs.length; i++) for (var j = i + 1; j < xs.length; j++)
+    if (xs[j] !== xs[i]) p.push((ys[j] - ys[i]) / (xs[j] - xs[i]));
+  return mediana(p);
 }
+/* autocomprobación: recta exacta con un atípico enorme */
+if (Math.abs(pendiente([1, 2, 3, 4, 5], [2, 4, 6, 8, 100]) - 2) > 1e-9) throw new Error('Theil-Sen roto');
 function juicio(gal, hii) {
   var MU_MIN = 20.0;
   var g = gal.filter(function (r) { return r.medible; });
