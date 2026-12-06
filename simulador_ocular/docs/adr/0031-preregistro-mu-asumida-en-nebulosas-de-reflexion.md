@@ -1,7 +1,9 @@
 # Prerregistro — μ asumida en las nebulosas de reflexión sin fotometría
 
 Fecha: 2026-09-03.
-Enmendado por: ADR 0045 (la misma μ asumida, ampliada a la clase HII). Comprometido ANTES de mirar ningún render de las filas nuevas.
+Enmendado por: ADR 0045 (la misma μ asumida, ampliada a la clase HII).
+
+Comprometido ANTES de mirar ningún render de las filas nuevas.
 Ningún listón se retoca tras ver la salida: si un listón falla, las filas sin
 magnitud se quedan fuera del catálogo, nunca se ajusta el umbral a posteriori
 (disciplina de los ADR 0012, 0015 y 0022).

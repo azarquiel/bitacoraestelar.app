@@ -16,7 +16,10 @@ El simulador no pinta NGC 1491: es `HII` en el OpenNGC, 9′×6′, sin `V-Mag` 
 (ADR 0031: «nada sobre `HII`… cada clase exige su validación»). Sin fila no hay
 capa difusa ni entrada en el buscador «Cualquier objeto».
 
-Contado el 2026-12-06 sobre `mapa/datos/ongc_nebulosas.csv`:
+Contado el 2026-12-06 sobre `mapa/datos/ongc_nebulosas.csv` con
+`python3 scripts/spike_701_hii_censo.py` (salida en
+`docs/validacion/hii_mu_asumida_701.md`, que es la fuente de todas las cifras de
+este ADR):
 
 - **42** filas `HII` sin magnitud. **15** tampoco traen `MajAx` y el generador las
   seguiría descartando (`not maj`): fuera de alcance.
@@ -33,15 +36,15 @@ Contado el 2026-12-06 sobre `mapa/datos/ongc_nebulosas.csv`:
 
 Lo que cambia respecto de las RfN: en la clase HII la magnitud del catálogo
 **sí** se comporta como fotometría de la nebulosa. Las 40 HII con magnitud y
-tamaño dan μ_e cruda de 15,95 a 27,71, **mediana 20,63** y cuartiles ≈19,5 y
-≈21,7; solo **11 de 40** caen bajo el suelo `MU_MIN` = 20,0 (en las RfN eran 12
+tamaño dan μ_e cruda de 15,95 a 27,71, **mediana 20,62** y cuartiles 19,65 y
+22,01; solo **11 de 40** caen bajo el suelo `MU_MIN` = 20,0 (en las RfN eran 12
 de 13). No hay amontonamiento en el suelo que haga de 20,0 «el valor de la clase».
 
 ## Lo que se decide (si pasa)
 
 1. `CLASES_MU_ASUMIDA` pasa a `('RfN', 'HII')`, con la **misma** μ asumida =
    `MU_MIN` = 20,0. No hay parámetro nuevo. 20,0 cae dentro del rango
-   intercuartílico de las HII medidas; es 0,63 mag/″² más brillante que su
+   intercuartílico de las HII medidas; es 0,62 mag/″² más brillante que su
    mediana. Este valor no se interpreta como una medición física.
 2. **Regla de exclusión de nudos**, fijada aquí con la geometría de catálogo y
    sin ver ningún parche: una HII sin magnitud cuyo centro cae a menos de
@@ -167,7 +170,7 @@ prueba de forma; L3 es una detección.
   ADR 0026 y #263): Z ≈ 0, como NGC 6888 ⇒ la fila queda fuera. No hay
   republicación en otra banda: #263 midió que r da lo mismo que g.
 - La μ asumida tiene signo conocido sin medir: 20,0 frente a la mediana medida
-  de la clase (20,63) pinta, en mediana, **0,63 mag/″² más brillante** de lo
+  de la clase (20,62) pinta, en mediana, **0,62 mag/″² más brillante** de lo
   típico. No hay listón que lo juzgue: se dice aquí.
 
 ## Alcance
@@ -244,7 +247,10 @@ harness fue sobre los tres controles.
 
 ## Resultado (2026-12-06), sobre `6e5e18e`
 
-`node scripts/harness_hii_mu_asumida.js NGC1491 IC0417 … NGC7822`. L1 y L2
+`node scripts/harness_hii_mu_asumida.js NGC1491 IC0417 IC0448 IC1274 IC1283 IC1795
+IC1871 IC2144 IC2162 IC4591 IC4954 NGC2359 NGC7822`; salida literal en
+`docs/validacion/hii_mu_asumida_701.md`. Las 13 con k = 3: el rango 4…6 no
+llegó a usarse, así que ningún veredicto depende de él. L1 y L2
 pasan en las 13 (mordida `false`, 0 NaN en el lienzo, |Δ| ≤ 0,00 mag), así que
 la clase entra. L3:
 
@@ -278,3 +284,22 @@ Catálogo: 348 filas (333 + 15 HII). Entran con μ asumida las 9 que pasan y las
 sin juicio. Fijado en `scripts/test_hii_mu_asumida.js`, que en `main` da 19
 fallos y aquí ninguno.
 
+**L4 — pasa.** Sobre el catálogo final: `test_nebulosas_emision_reflexion.js`
+sale con 0 (38 `ok`; M78, NGC 2023, NGC 7635 y NGC 6888 conservan sus cinco
+veredictos), `test_golden_difusas.js` da «todo bit a bit» y
+`bateria.js --rapida` no deja rojos nuevos: los 3 rojos son los de
+`ESPERADOS` (#294, #672), y el único nuevo, `test_dso_texturas.js`, era el
+informe de texturas sin regenerar (ahora cuenta 9 pendientes del banco, servidas
+por el proxy).
+
+**El riesgo 3 del ticket (NGC 1432, la nebulosa de Maia tipada HII).** No se
+pinta: no cabe en el parche (`ps1CabeEnParche` = `false`), así que no hay render
+que medir. Entra al buscador con la mag derivada 4,08, que es el problema general
+de «Lo que hay que decir»: el buscador no distingue una magnitud derivada de una
+medida.
+
+
+**Corrección tras la revisión del código.** La mediana y los cuartiles de las
+HII con magnitud se escribieron a mano en `385175f` (20,63; ≈19,5 y ≈21,7). Ahora
+salen del script (20,62; 19,65 y 22,01). Ninguna regla ni listón dependía de
+ellas: 20,0 sigue dentro del rango intercuartílico.

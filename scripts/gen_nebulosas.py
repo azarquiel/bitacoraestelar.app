@@ -120,9 +120,9 @@ MU_MIN_COMPACTA = 17.5
 # 26 'Cl+N', 4 'EmN', 5 'SNR') y cada una exige su validación.
 #
 # HII (ADR 0045, #701): misma μ asumida. Aquí la magnitud del catálogo SÍ es
-# fotometría de la nebulosa (μ_e mediana 20,63 en las 40 con magnitud, solo 11
+# fotometría de la nebulosa (μ_e mediana 20,62 en las 40 con magnitud, solo 11
 # bajo el suelo), así que 20,0 no es «el valor de la clase»: cae en su rango
-# intercuartílico y pinta 0,63 mag/″² más brillante que la mediana. Dos filtros
+# intercuartílico y pinta 0,62 mag/″² más brillante que la mediana. Dos filtros
 # más que en las RfN, ambos del prerregistro:
 #   · los NUDOS de otra galaxia (centro a < DIST_NUDO_RE r_e de una fila de
 #     galaxias.csv) no reciben μ asumida: su brillo es extragaláctico y su luz ya
