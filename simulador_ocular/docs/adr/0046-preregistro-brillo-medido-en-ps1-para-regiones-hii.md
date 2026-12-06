@@ -69,10 +69,18 @@ que nadie ha medido.
 **Galaxias, para el método.** Las de `galaxias-datos.js` con Dec > −30°,
 `ps1CabeEnParche`, 9″ ≤ `r_e` ≤ 110″ (el rango de las 9 HII que se pintan:
 IC 2144, 9″; IC 1795, 108″) y ninguna otra difusa del catálogo en su campo.
-Son 1504; se toman 20 a paso fijo en AR: A 2357+47, NGC 596, NGC 940,
-NGC 1309, NGC 1888, NGC 2543, NGC 2782, NGC 3115, NGC 3423, NGC 3682, NGC 3976,
-NGC 4210, NGC 4385, NGC 4540, NGC 4754, NGC 5084, NGC 5440, NGC 5792,
-NGC 6269, NGC 7241.
+Son 1504. Se estratifican en 4 tramos de igual anchura en log10(`r_e`) entre
+9″ y 110″ (142, 497, 564 y 301 candidatas), y en cada tramo se toman 10 a paso
+fijo en AR: **40 galaxias**. NGC 7808, NGC 940, NGC 2314, NGC 3070, NGC 3652,
+NGC 4087, IC 786, NGC 4648, NGC 5337, A 1717+73, A 2359+23A, NGC 1012, IC 2179,
+NGC 2960, NGC 3485, NGC 4033, NGC 4476, NGC 5061, NGC 5645, NGC 6792,
+A 2357+47, NGC 799, NGC 1569, NGC 2713, NGC 3294, NGC 3898, A 1222+70,
+NGC 4691, NGC 5375, NGC 6166, NGC 7814, NGC 1090, NGC 1638, NGC 2742,
+NGC 3351, NGC 3930, NGC 4314, NGC 4694, Holmberg V, NGC 6015.
+
+La muestra cubre `r_e` 9,16–104,29″ (1,06 dex, desviación típica de log10 `r_e`
+0,29) y `μ_modelo` 20,08–24,46 mag/″² (4,38; desviación típica 1,09). Todas las
+cifras salen de `node scripts/spike_701_controles_fotometria.js`.
 
 **HII con magnitud medida, solo informativas.** IC 63, NGC 1982, NGC 6888 y
 NGC 7635 (HII con magnitud de catálogo, Dec > −30°, `ps1CabeEnParche`, a más
@@ -85,35 +93,51 @@ malo de un listón de color pasaba (rangos 0,82 y 0,71 frente a 1,0).
 
 ## Listones
 
-1. **M1 — el método mide.** Sobre las galaxias medibles, mínimo **15 de 20**:
+1. **M1 — el método mide.** Sobre las galaxias medibles, mínimo **30 de 40**:
    `δ_gal = mediana(Δ)` y `σ_gal = 1,4826·MAD(Δ)` ≤ **0,45 mag**.
 2. **M1b — sin sesgo de tamaño.** Pendiente de la recta de mínimos cuadrados de
    Δ frente a log10(`r_e`) en las mismas galaxias: |pendiente| ≤
-   **0,5 mag/dex**. Busca la resta de fondo del stack, que se come la emisión
-   extendida y haría Δ mayor cuanto más grande es el objeto.
-3. **M1c — sin sesgo de brillo.** Pendiente de Δ frente a `μ_PS1`: |pendiente| ≤
-   **0,2 mag por mag/″²**. Busca el residuo de cielo, que pesa más cuanto más
-   débil es el objeto (`bitacora-ps1.js`, cabecera).
+   **0,47 mag/dex** (0,5 mag de sesgo a lo largo de los 1,06 dex de la
+   muestra). Busca la resta de fondo del stack, que se come la emisión extendida
+   y haría Δ mayor cuanto más grande es el objeto.
+3. **M1c — sin sesgo de brillo.** Pendiente de Δ frente a `μ_modelo` (no frente
+   a `μ_PS1`, que comparte el error de medida con Δ y daría pendiente positiva
+   aunque el método fuera perfecto): |pendiente| ≤ **0,114 mag por mag/″²**
+   (0,5 mag a lo largo de los 4,38 mag/″² de la muestra). Busca el residuo de
+   cielo, que pesa más cuanto más débil es el objeto (`bitacora-ps1.js`,
+   cabecera).
 4. **Dentro del rango calibrado.** Una de las 9 filas solo toma su magnitud
    medida si su `μ_PS1` cae entre el mínimo y el máximo de `μ_PS1` de las
-   galaxias medibles; si no, queda **fuera** del catálogo.
+   galaxias medibles **y** su `r_e` entre el mínimo y el máximo de las mismas;
+   si no, queda **fuera** del catálogo. Con la muestra prevista (hasta 104,29″),
+   IC 1795 (108″) quedaría fuera por tamaño.
 5. **L4 del ADR 0045, otra vez:** `test_nebulosas_emision_reflexion.js`,
    `test_golden_difusas.js` y la batería rápida, sin rojos nuevos.
 
-Con menos de 15 galaxias medibles, o si falla M1, M1b o M1c, se aplica la vía de
+Con menos de 30 galaxias medibles, o si falla M1, M1b o M1c, se aplica la vía de
 escape.
 
 ## Caso malo rechazado
 
 - **Fotometría que no mide nada.** Daría `Δ = constante − μ_modelo`, con la
-  dispersión del μ del modelo entre las 20 galaxias: **σ = 1,07** (sin red, con
-  el spike). M1 (0,45) la rechaza a ×2,4.
+  dispersión del μ del modelo entre las 40 galaxias: **σ = 1,05** (sin red, con
+  el spike). M1 (0,45) la rechaza a ×2,3.
 - **Resta de fondo que se come lo extendido.** Un sesgo de 1 mag de punta a
-  punta del rango de tamaños (log10 110/9 = 1,09 dex) es una pendiente de
-  0,92 mag/dex. M1b (0,5) lo rechaza a ×1,8.
+  punta de la muestra (1,06 dex) es una pendiente de **0,95 mag/dex**. M1b
+  (0,47) lo rechaza a ×2,0.
 - **Residuo de cielo que crece hacia lo débil.** Un sesgo de 1 mag a lo largo de
-  ~3 mag/″² de rango en `μ_PS1` es una pendiente de 0,33. M1c (0,2) lo rechaza a
-  ×1,7.
+  los 4,38 mag/″² de la muestra es una pendiente de **0,228**. M1c (0,114) lo
+  rechaza a ×2,0.
+
+**Potencia con ruido.** Error típico de la pendiente por mínimos cuadrados, en
+el peor caso que M1 admite (σ = 0,45, n = 30): **0,28 mag/dex** en M1b y
+**0,077** en M1c (el spike lo imprime). El listón está a mitad de camino entre
+0 y el caso malo, así que cada lado queda a 1,7 errores típicos en M1b y a 1,5
+en M1c. Con σ = 0,45 y una pendiente verdadera de 0, un método bueno falla M1b
+~9 % de las veces y M1c ~14 %. El caso malo pasa M1b ~5 % de las veces y M1c
+~7 %. Con σ menor, los dos errores bajan. Se acepta: la muestra no puede crecer
+sin descargas de horas, y el fallo de un método bueno cae en la vía de escape,
+que es la situación de `main`, no un daño.
 
 ## Potencia, referencia, grados de libertad, forma
 
@@ -121,7 +145,7 @@ escape.
   catálogo (que estén limpios), no los datos.
 - **Grados de libertad:** M1 estima la mediana con los datos que juzga; M1b y
   M1c estiman dos parámetros (recta). La MAD y las pendientes llevan dentro esos
-  grados de libertad; con 15–20 galaxias no cambian el veredicto.
+  grados de libertad; el error típico de arriba usa n − 1 con n = 30.
 - **Referencia no degenerada:** `δ_gal` sale de las galaxias y se aplica a las
   HII; ninguna fila se juzga contra sí misma.
 - **Forma frente a amplitud.** Δ compara medianas dentro de `r_e` con el modelo
@@ -173,8 +197,8 @@ umbral. Las filas no medibles o fuera de rango salen una a una.
    su signo (sección propia).
 4. **Signo de los sesgos de método.** Escrito; M1b y el vacío por fila los
    separan.
-5. **Alcance:** controles calibrados ~3 mag/″² más débiles que el modelo de las
-   filas, y tamaños de galaxia que no cubrían 9–30″. Ahora las galaxias van de 9
+5. **Alcance:** controles HII calibrados ~3 mag/″² más débiles que el modelo de
+   las filas, y tamaños de galaxia que no cubrían 9–30″. Ahora las galaxias van de 9
    a 110″, y el listón 4 exige que el `μ_PS1` **medido** de cada fila caiga
    dentro del rango de las galaxias. El régimen que importa es el de la medida,
    no el del modelo, que es justo lo que está en duda.
@@ -186,3 +210,17 @@ umbral. Las filas no medibles o fuera de rango salen una a una.
 9. **Cifras del spike que no estaban en el ADR** (3 `r_e`, `MU_MIN` + 0,01):
    escritas en «Controles».
 10. **El 70 % no cuenta estrellas quitadas.** Escrito en «La medida».
+
+## Cierre de la revisión de `a016a24`
+
+1. **M1b sin potencia.** Con 20 galaxias a paso fijo, la muestra cubría
+   0,88 dex y el error típico (~0,60) se tragaba el listón. Ahora la muestra es
+   de 40, estratificada en log10 `r_e` (1,06 dex, desviación típica 0,29), con
+   el error típico calculado (0,28) y la potencia escrita.
+2. **M1c sesgado por construcción.** La regresión es ahora contra `μ_modelo`, que
+   no comparte el error de medida con Δ.
+3. **Alcance de tamaño.** El listón 4 exige también que `r_e` caiga dentro del
+   rango medido. IC 1795 quedará fuera si la muestra no pasa de 104,29″.
+4. **Cifras sin origen.** Los rangos (1,06 dex, 4,38 mag/″²), las desviaciones
+   típicas, los listones, los casos malos y los errores típicos los imprime el
+   spike. El «1,09 dex» de la regla desaparece.

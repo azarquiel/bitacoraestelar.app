@@ -9,8 +9,8 @@
 
    Galaxias (calibración del método): Dec > −30°, ps1CabeEnParche,
    9″ ≤ r_e ≤ 110″ (el rango de tamaño de las 9 HII que se pintan), sin
-   ninguna otra difusa del catálogo en su campo PS1; ordenadas por AR y tomadas
-   20 a paso fijo (índice round(i·N/20)).
+   ninguna otra difusa del catálogo en su campo PS1; 40, estratificadas en
+   log10(r_e) (ver abajo).
 
    Imprime las listas y la σ_MAD del μ mediano del MODELO dentro de r < r_e:
    es la σ de Δ que daría una fotometría que no mide nada (caso malo de M1).
@@ -69,10 +69,30 @@ var cand = GAL.filter(function (f) {
   var campo = PS1.ps1GalaxiasDelCampo(PS1.ps1CatalogoDifuso(GAL, NEB), f[2], f[3], PS1.ps1LadoDeFila(f));
   return campo.length === 1 && campo[0].nombre === f[0];
 }).sort(function (a, b) { return a[2] - b[2]; });
-var gal = [];
-for (var i = 0; i < 20 && cand.length; i++) gal.push(cand[Math.min(cand.length - 1, Math.round(i * cand.length / 20))]);
+/* Estratificada en log10(r_e): 4 tramos de igual anchura entre 9″ y 110″, y en
+   cada uno 10 a paso fijo en AR (índice round(i·N/10)). Da brazo de palanca a
+   las pendientes de M1b y M1c (revisión de a016a24). */
+var L0 = Math.log10(9), L1 = Math.log10(110), TRAMOS = 4, POR_TRAMO = 10, gal = [];
+for (var t = 0; t < TRAMOS; t++) {
+  var a = L0 + t * (L1 - L0) / TRAMOS, b = L0 + (t + 1) * (L1 - L0) / TRAMOS;
+  var en = cand.filter(function (f) { var l = Math.log10(f[4]); return l >= a && (t === TRAMOS - 1 ? l <= b : l < b); });
+  for (var k = 0; k < POR_TRAMO && en.length; k++) gal.push(en[Math.min(en.length - 1, Math.round(k * en.length / POR_TRAMO))]);
+  console.log('tramo ' + Math.pow(10, a).toFixed(1) + '–' + Math.pow(10, b).toFixed(1) + '″: ' + en.length + ' candidatas');
+}
 console.log('\ngalaxias candidatas: ' + cand.length + '; elegidas: ' + gal.length);
 console.log(gal.map(function (f) { return f[0]; }).join(', '));
-var mg = gal.map(muModelo), mh = ctl.map(muModelo);
+function sd(a) { var m = a.reduce(function (x, y) { return x + y; }, 0) / a.length; return Math.sqrt(a.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / (a.length - 1)); }
+var mg = gal.map(muModelo), mh = ctl.map(muModelo), lr = gal.map(function (f) { return Math.log10(f[4]); });
+var rR = Math.max.apply(null, lr) - Math.min.apply(null, lr), rM = Math.max.apply(null, mg) - Math.min.apply(null, mg);
+console.log('r_e de la muestra: ' + Math.min.apply(null, gal.map(function (f) { return f[4]; })) + '–' +
+  Math.max.apply(null, gal.map(function (f) { return f[4]; })) + '″ (' + rR.toFixed(2) + ' dex, sd ' + sd(lr).toFixed(2) + ')');
+console.log('μ_modelo de la muestra: ' + Math.min.apply(null, mg).toFixed(2) + '–' + Math.max.apply(null, mg).toFixed(2) +
+  ' (' + rM.toFixed(2) + ' mag/″², sd ' + sd(mg).toFixed(2) + ')');
 console.log('σ_MAD de μ_modelo (caso malo de M1): galaxias ' + sigma(mg).toFixed(2) + ' (n ' + mg.length +
   '), HII ' + sigma(mh).toFixed(2) + ' (n ' + mh.length + ')');
+/* Listones de pendiente: 0,5 mag de sesgo de punta a punta del rango; caso
+   malo: 1 mag. Error típico de la pendiente con σ = 0,45 y n = 30 (el mínimo
+   medible), por mínimos cuadrados. */
+var n = 30, eR = 0.45 / (sd(lr) * Math.sqrt(n - 1)), eM = 0.45 / (sd(mg) * Math.sqrt(n - 1));
+console.log('M1b: listón ' + (0.5 / rR).toFixed(2) + ' mag/dex, caso malo ' + (1 / rR).toFixed(2) + ', error típico ' + eR.toFixed(2));
+console.log('M1c: listón ' + (0.5 / rM).toFixed(3) + ' por mag/″², caso malo ' + (1 / rM).toFixed(3) + ', error típico ' + eM.toFixed(3));
