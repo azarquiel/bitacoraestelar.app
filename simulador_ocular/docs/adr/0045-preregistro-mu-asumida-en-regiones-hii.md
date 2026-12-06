@@ -66,7 +66,7 @@ de 13). No hay amontonamiento en el suelo que haga de 20,0 «el valor de la clas
 | NGC 2068 (M78) | control positivo | el control del ADR 0031 |
 | NGC 6888 | **caso malo** | HII con magnitud cuya estructura **no está** en los datos de PS1 (#263, en g y en r) |
 | NGC 604 | control de exclusión | nudo de M33: la regla 2 lo deja fuera; lo fija un test (no está en el catálogo, M33 sí) |
-| IC 1283 | juzgada, informativa | su campo PS1 incluye NGC 6590 (RfN, ya pintada); se monta con sus vecinos como NGC 2064/2067 junto a M78 en el ADR 0031 |
+| IC 1283 | juzgada (entra o sale por su L1/L3, como las otras 12) | su campo PS1 incluye NGC 6590 (RfN, ya pintada) a 410″. La luz de NGC 6590 (≈3,7·`r_e` = 115″) queda a ≥ 295″ del centro, fuera de la apertura de L3 (r < 135″): su Z no puede subir con luz ajena. Se monta con sus vecinos, como NGC 2064/2067 junto a M78 en el ADR 0031 |
 
 ## Listones
 
@@ -92,7 +92,8 @@ es lo que replica el harness.
      (ADR 0038, requisito 1);
    - referencia: **dos campos vacíos enteros**, el mismo lado y la misma
      descarga, a Dec **± k lados** con el primer k de 3 a 6 en que **ninguno de
-     los dos** tiene una difusa del catálogo en su campo; sin k limpio, el objeto
+     los dos** tiene una difusa del catálogo en su campo ni cae al sur de −30°
+     (fuera de PS1); sin k limpio, el objeto
      es **no medible**. No es un anillo del propio parche, que en una difusa cae
      dentro del semieje (ADR 0038, requisito 2);
    - `Z = (med(r < r_e del objeto) − med(M)) / (1,4826·MAD(M))`, donde `M` son
@@ -127,7 +128,7 @@ es lo que replica el harness.
 
 ## Caso malo rechazado (medido sobre controles, antes de fijar el umbral)
 
-Corrida del harness sobre los controles, ninguno de ellos fila nueva:
+Corrida del harness **de `f173799`** (fracción sobre el círculo entero, dos vacíos) sobre los controles, ninguno de ellos fila nueva. En los tres, k = 3 (los dos vacíos limpios al primer intento); Z y Zvac coinciden con los de la primera versión porque ninguna apertura tocaba el borde y el vacío norte es el mismo:
 
 | objeto | papel | Z | Zvac | Znulo | listón | ¿pasa L3? |
 |---|---|---|---|---|---|---|
@@ -215,6 +216,19 @@ montaje roto, no juzga la hipótesis. Así se queda.
 Orden de los commits: el generador se cambió **después** de `385175f` y
 **antes** de correr L3 sobre ninguna fila nueva. La única corrida previa del
 harness fue sobre los tres controles.
+
+### Segunda revisión (sobre `f173799`)
+
+1. **IC 1283, ¿juzgada o informativa?** Juzgada, con las mismas reglas. Su
+   vecina no alcanza la apertura de L3 (cifras en la tabla del banco).
+2. **El test de NGC 604 no existía.** Existe: `scripts/test_hii_mu_asumida.js`.
+   Falla con 8 nudos dentro si se quita la regla (`DIST_NUDO_RE = 0`), y pasa con
+   ella.
+3. **La procedencia de la tabla de controles.** Escrita: harness de `f173799`,
+   con k = 3.
+4. **Vacío sur fuera de PS1.** Un vacío al sur de −30° cuenta como no limpio. De
+   las 13, el vacío sur más meridional a 6 lados queda en −28,9° (IC 4591): no
+   le toca a ninguna, pero la regla queda escrita.
 
 ## Lo que hay que decir aunque todo pase
 

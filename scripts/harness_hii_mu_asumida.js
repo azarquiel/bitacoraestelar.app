@@ -55,6 +55,7 @@ var GAIA_DIR = process.env.BITACORA_GAIA_DIR || path.join(os.tmpdir(), 'bitacora
 fs.mkdirSync(GAIA_DIR, { recursive: true });
 
 var VALIDOS_MIN = 0.30, APERTURAS_MIN = 7, DESPLAZ_LADOS = 3, DESPLAZ_MAX = 6;
+var DEC_MIN_PS1 = -30;   // al sur de aquí PS1 no tiene datos: el vacío no vale
 var Z_MIN = 10, Z_VECES = 2, L2_TOL = 0.3;
 
 function filaNeb(n) {
@@ -142,7 +143,7 @@ function vaciosDe(gal) {
     var d = k * gal.ladoArcmin / 60;
     if (Math.abs(gal.dec) + d >= 89) break;
     var limpio = [gal.dec + d, gal.dec - d].every(function (dec) {
-      return !PS1.ps1GalaxiasDelCampo(CAT, gal.ra, dec, gal.ladoArcmin).length;
+      return dec >= DEC_MIN_PS1 && !PS1.ps1GalaxiasDelCampo(CAT, gal.ra, dec, gal.ladoArcmin).length;
     });
     if (limpio) return { k: k, norte: en(gal.dec + d, '·vacío+'), sur: en(gal.dec - d, '·vacío−') };
   }
