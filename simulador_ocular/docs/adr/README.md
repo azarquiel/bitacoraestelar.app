@@ -89,10 +89,11 @@ Parche, cielo y anclaje:
 | [0036 · El campo vecino se aleja del lado medido](0036-el-campo-vecino-se-aleja-del-lado-medido.md) | decisión | |
 | [0037 · El anclaje a catálogo se mide en la apertura del objeto](0037-el-anclaje-se-mide-en-la-apertura-del-objeto.md) | decisión | |
 | [0038 · El control negativo de NGC 6888 se retira](0038-el-control-negativo-de-ngc-6888-se-retira.md) | decisión | enmienda 0027 |
-| [0045 · μ asumida en regiones HII](0045-preregistro-mu-asumida-en-regiones-hii.md) | prerregistro | enmienda 0031 |
+| [0045 · μ asumida en regiones HII](0045-preregistro-mu-asumida-en-regiones-hii.md) | prerregistro | enmienda 0031; enmendado por 0046 |
+| [0046 · El brillo de las HII sin fotometría se mide en PS1](0046-preregistro-brillo-medido-en-ps1-para-regiones-hii.md) | prerregistro | enmienda 0045 |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0046).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0047).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.

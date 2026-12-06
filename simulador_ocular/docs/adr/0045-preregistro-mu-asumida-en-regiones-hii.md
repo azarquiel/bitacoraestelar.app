@@ -3,6 +3,7 @@
 Fecha: 2026-12-06
 Estado: **ejecutado** el 2026-12-06: pasa (9 de 13 juzgadas dentro, 4 fuera por L3). Ticket: #701.
 Enmienda a: ADR 0031 (amplía su μ asumida a una segunda clase).
+Enmendado por: ADR 0046 (en las filas que se pintan, el brillo se mide en PS1).
 
 Comprometido ANTES de mirar ningún parche, render o medida de las filas nuevas.
 Ningún listón se retoca tras ver la salida: si un listón falla, las filas que lo
