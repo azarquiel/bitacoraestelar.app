@@ -1617,6 +1617,14 @@
     arr.fondo = jj.fondo || null;
     return arr;
   }
+  /* La frontera G = 15 solo parte bien una release (#683): en otra, la misma
+     estrella tiene otra posición (saldría dos veces) y otra G (cruzaría la
+     frontera y faltaría). El proxy anota su `release`; el manifiesto, la suya
+     (sin ella, el Avance de DR3 de antes de #683). Una respuesta sin anotar
+     no se puede comprobar y vale como hasta ahora. */
+  function mismaRelease(man, jj) {
+    return !jj.release || jj.release === (man.release || 'dr3');
+  }
   function cancelada() { var e = new Error('gaia_proxy cancelada'); e.cancelada = true; return e; }
   /* Quien espera una entrada aún sin resolver recibe la provisional, se uniera
      antes o después de que llegase (como avisarPendiente). */
@@ -1876,7 +1884,9 @@
           nueva.avance = filas;
           nueva.alAvance.forEach(function (f) { f(filas); });
         }
-        return complemento.then(function (jj) { return unirConjunto(filas, jj); });
+        return complemento.then(function (jj) {
+          return mismaRelease(man, jj) ? unirConjunto(filas, jj) : sinAvance();
+        });
       }, function () {
         if (nueva.ctrl.signal.aborted) throw cancelada();
         ctrlDesde.abort();

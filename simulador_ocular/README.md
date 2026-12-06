@@ -1169,15 +1169,16 @@ del golden): `docs/validacion/dso_texturas_fase1.md`.
 
 ### Avance de Gaia (`avance/`)
 
-Gaia DR3 con G < 15 (~36,9 M de estrellas, ~445 MB), generado *offline* y
-servido como ficheros estáticos, un fichero por celda HEALPix nested de nivel 6
+Gaia DR4 con G < 15, de la misma release que el complemento débil del proxy
+(`GAIA_RELEASE`, #683; en DR3 eran ~36,9 M de estrellas y ~445 MB), generado
+*offline* desde ESA y servido como ficheros estáticos, un fichero por celda HEALPix nested de nivel 6
 (ADR 0033, #516). Lo usan el proxy (pista de densidad, #517: lee solo las
 cabeceras, siguiendo la `ruta` del manifiesto) y el cliente (vista provisional
 + mitad brillante del conjunto completo, #519).
 
 En `/wp-content/uploads/bitacora/avance/`:
 
-- `n6/<ipix>.bin` — las **49 152** celdas, también las vacías (0 filas): un 404
+- `n6_dr4/<ipix>.bin` — las **49 152** celdas, también las vacías (0 filas): un 404
   significa siempre «Avance no disponible», nunca «celda vacía». Cabecera de
   188 B (firma `BAVG`, versión, nivel, ipix, nº de filas y el histograma de
   profundidad de **toda** la celda: 42 tramos de 0,5 mag, G 0-21) y filas de
@@ -1185,8 +1186,9 @@ En `/wp-content/uploads/bitacora/avance/`:
   (`floor(G·1000)`) y BP−RP en `int16` (×1000, −32768 = nulo). Cada estrella
   va en la celda de su posición, no de su `source_id`. El formato exacto está en
   la cabecera de `scripts/gen_avance_gaia.py`.
-- `manifiesto.json` — versión, catálogo, nivel, frontera (15), total de filas y
-  fecha. Es lo que proxy y cliente consultan para saber que el Avance existe.
+- `manifiesto.json` — versión, catálogo, **release** (`dr4`), nivel, frontera (15),
+  ruta de las celdas, total de filas y fecha. El cliente no junta el Avance con un
+  complemento de otra release: lo pide entero sin `desde` (#683). Es lo que proxy y cliente consultan para saber que el Avance existe.
 - `.htaccess` — los `.bin` con `Cache-Control: public, max-age=31536000,
   immutable` y `application/octet-stream`; el manifiesto con `no-cache`.
 
@@ -1194,28 +1196,37 @@ Vive **fuera** de `cache_gaia/` y no casa con `*.json.gz`: la caché LRU del
 proxy nunca lo ve (`php scripts/test_cache_lru.php` lo fija).
 
 Generar (reanudable: si se corta, se relanza igual y sigue donde iba; nunca más
-de 2 jobs a la vez contra GAVO). El trabajo intermedio va a `.scratch/avance_gaia/`:
+de 2 jobs a la vez contra ESA). El trabajo intermedio va a `.scratch/avance_gaia/`:
 
 ```
 python3 scripts/gen_avance_gaia.py --medir 7          # 7 lotes (112 celdas), M7 y M6 incluidos
 python3 scripts/gen_avance_gaia.py                    # todo → simulador_ocular/avance/
-python3 scripts/gen_avance_gaia.py --verificar        # AC 1 y 3: 49 152 celdas, filas ≈ 36 897 335
-python3 scripts/gen_avance_gaia.py --verificar-campos m7,m13,polo   # AC 4 contra GAVO
+python3 scripts/gen_avance_gaia.py --verificar        # AC 1 y 3: 49 152 celdas, filas = GROUP BY
+python3 scripts/gen_avance_gaia.py --verificar-campos m7,m13,polo   # AC 4 contra ESA
 ```
 
 Test sin red: `python3 scripts/test_avance_gaia.py`.
 
-**Publicarlo: primero `n6/` entero por FTP, después el `.htaccess`, y el
+**Publicarlo: primero `n6_dr4/` entero por FTP, después el `.htaccess`, y el
 manifiesto el ÚLTIMO.** El manifiesto es lo que anuncia el Avance; si llega
 antes que las celdas, los clientes piden ficheros que aún no están.
 Comprobar las cabeceras tras subir:
-`curl -sI https://bitacoraestelar.app/wp-content/uploads/bitacora/avance/n6/0.bin`
+`curl -sI https://bitacoraestelar.app/wp-content/uploads/bitacora/avance/n6_dr4/0.bin`
 → `Cache-Control: public, max-age=31536000, immutable` y
 `Content-Type: application/octet-stream`.
 
 **Las celdas son inmutables durante un año.** Regenerar con otro contenido en
 las mismas rutas no llega a quien ya las tiene en caché: una versión nueva del
 Avance tiene que cambiar de ruta (p. ej. `n6v2/`) y anunciarse en el manifiesto.
+Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
+
+1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan (`?v=`) y
+   `gaia_proxy.php`. Con el manifiesto viejo (sin `release`, DR3) y el proxy en
+   DR4, el cliente ya no junta releases y pide sin `desde`. Correcto, pero sin
+   el ahorro del Avance.
+2. `avance/n6_dr4/` entero.
+3. `avance/manifiesto.json` (el de DR4), el último: desde aquí vuelve el ahorro.
+4. Al día siguiente (una pestaña abierta guarda el manifiesto viejo en memoria hasta recargar), borrar `avance/n6/` (~445 MB).
 
 ---
 
