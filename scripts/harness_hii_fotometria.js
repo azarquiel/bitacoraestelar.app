@@ -45,6 +45,8 @@ var VALIDOS_MIN = 0.70, DESPLAZ = 3, DESPLAZ_MAX = 6, DEC_MIN_PS1 = -30, ESCALA 
 
 var args = process.argv.slice(2), iJ = args.indexOf('--json');
 var iJuicio = args.indexOf('--juicio');
+/* autocomprobación: recta exacta con un atípico enorme */
+if (Math.abs(pendiente([1, 2, 3, 4, 5], [2, 4, 6, 8, 100]) - 2) > 1e-9) throw new Error('Theil-Sen roto');
 if (iJuicio >= 0) { juicio(JSON.parse(fs.readFileSync(args[iJuicio + 1], 'utf8')), JSON.parse(fs.readFileSync(args[iJuicio + 2], 'utf8'))); process.exit(0); }
 
 /* Pendiente de Theil-Sen: mediana de las pendientes de todos los pares (robusta
@@ -55,8 +57,6 @@ function pendiente(xs, ys) {
     if (xs[j] !== xs[i]) p.push((ys[j] - ys[i]) / (xs[j] - xs[i]));
   return mediana(p);
 }
-/* autocomprobación: recta exacta con un atípico enorme */
-if (Math.abs(pendiente([1, 2, 3, 4, 5], [2, 4, 6, 8, 100]) - 2) > 1e-9) throw new Error('Theil-Sen roto');
 function juicio(gal, hii) {
   var MU_MIN = 20.0;
   var g = gal.filter(function (r) { return r.medible; });

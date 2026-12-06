@@ -94,5 +94,14 @@ console.log('σ_MAD de μ_modelo (caso malo de M1): galaxias ' + sigma(mg).toFix
    malo: 1 mag. Error típico de la pendiente con σ = 0,45 y n = 30 (el mínimo
    medible), por mínimos cuadrados. */
 var n = 30, eR = 0.45 / (sd(lr) * Math.sqrt(n - 1)), eM = 0.45 / (sd(mg) * Math.sqrt(n - 1));
+/* Theil-Sen: eficiencia asintótica ~91 % frente a mínimos cuadrados (Sen 1968),
+   error típico ×1/√0,91 ≈ ×1,05. Tasas con aproximación normal. */
+function Phi(z) { var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+  var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+[['M1b', 0.5 / rR, 1 / rR, eR], ['M1c', 0.5 / rM, 1 / rM, eM]].forEach(function (c) {
+  var e = c[3] / Math.sqrt(0.91), z = c[1] / e;
+  console.log(c[0] + ' Theil-Sen: error típico ' + e.toFixed(3) + ', listón a ' + z.toFixed(2) + ' errores típicos de 0 y del caso malo; ' +
+    'método bueno falla ' + (200 * (1 - Phi(z))).toFixed(0) + ' %, caso malo pasa ' + (100 * (1 - Phi((c[2] - c[1]) / e))).toFixed(1) + ' %');
+});
 console.log('M1b: listón ' + (0.5 / rR).toFixed(2) + ' mag/dex, caso malo ' + (1 / rR).toFixed(2) + ', error típico ' + eR.toFixed(2));
 console.log('M1c: listón ' + (0.5 / rM).toFixed(3) + ' por mag/″², caso malo ' + (1 / rM).toFixed(3) + ', error típico ' + eM.toFixed(3));

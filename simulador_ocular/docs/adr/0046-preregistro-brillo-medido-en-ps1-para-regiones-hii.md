@@ -129,17 +129,17 @@ escape.
   los 4,38 mag/″² de la muestra es una pendiente de **0,228**. M1c (0,114) lo
   rechaza a ×2,0.
 
-**Potencia con ruido.** Error típico de la pendiente por mínimos cuadrados con
-ruido normal (Theil-Sen, con una eficiencia asintótica del ~91 % frente a mínimos
-cuadrados, lo amplía ~5 %; a cambio, un atípico no lo arrastra), en
-el peor caso que M1 admite (σ = 0,45, n = 30): **0,28 mag/dex** en M1b y
-**0,077** en M1c (el spike lo imprime). El listón está a mitad de camino entre
-0 y el caso malo, así que cada lado queda a 1,7 errores típicos en M1b y a 1,5
-en M1c. Con σ = 0,45 y una pendiente verdadera de 0, un método bueno falla M1b
-~9 % de las veces y M1c ~14 %. El caso malo pasa M1b ~5 % de las veces y M1c
-~7 %. Con σ menor, los dos errores bajan. Se acepta: la muestra no puede crecer
-sin descargas de horas, y el fallo de un método bueno cae en la vía de escape,
-que es la situación de `main`, no un daño.
+**Potencia con ruido** (lo imprime el spike). Error típico de la pendiente en el
+peor caso que M1 admite (σ = 0,45, n = 30): por mínimos cuadrados con ruido
+normal, 0,28 mag/dex en M1b y 0,077 en M1c. Theil-Sen, con una eficiencia
+asintótica del ~91 % (Sen 1968), lo multiplica por 1/√0,91: **0,297** y
+**0,081**. A cambio, un atípico no arrastra la pendiente. El listón queda a
+**1,59** errores típicos de 0 y del caso malo en M1b, y a **1,41** en M1c. Con
+aproximación normal, un método bueno falla M1b el **11 %** de las veces y M1c el
+**16 %**; el caso malo pasa M1b el **5,6 %** y M1c el **7,9 %**. Con σ menor,
+todas estas tasas bajan. Se acepta: la muestra no puede crecer sin horas de
+descargas, y el fallo de un método bueno cae en la vía de escape, que es la
+situación de `main`, no un daño.
 
 ## Potencia, referencia, grados de libertad, forma
 
@@ -235,5 +235,12 @@ umbral. Las filas no medibles o fuera de rango salen una a una.
    error dice. Se fija antes de medir: **pendiente de Theil-Sen** en M1b y M1c,
    sin cambiar los umbrales. Nada se recorta: σ ya era MAD, δ ya era mediana.
 
+## Cierre de la revisión de `fd081bc`
+
+1. La autocomprobación de Theil-Sen no corría con `--juicio`: ahora va antes.
+2. Las tasas de potencia no recogían el factor de Theil-Sen: ahora las imprime
+   el spike (arriba).
+
 Revisiones: `42ade38` (10 huecos), `a016a24` (4 huecos), `f75ec25` (1 hueco
-menor), cerrados en el commit siguiente a cada uno.
+menor), `fd081bc` (1 hueco y 1 cifra), cerrados en el commit siguiente a cada
+uno.
