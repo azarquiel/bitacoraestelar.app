@@ -91,8 +91,9 @@ DR3. La frontera G = 15 solo parte bien una release: en otra, la misma estrella 
 (sale dos veces) y otra G (una de G ≈ 15 cruza la frontera y falta).
 
 1. **El Avance sigue a `GAIA_RELEASE`.** `gen_avance_gaia.py` lee `gaiadr4.gaia_source` en ESA, el
-   único proveedor del failover con DR4 entero (medido el 2026-12-06: un lote de nivel 4 en 8 s y un
-   histograma de nivel 2 en 8 s; ARI no respondió en 5 min). `test_avance_gaia.py` falla si su
+   único proveedor del failover con DR4 entero (medido el 2026-12-06: un lote de nivel 4 en 8,1 s y un
+   histograma de nivel 2 en 7,9 s; ARI sin respuesta al lote en 13 min; el campo «polo»
+   generado de verdad cuadra 386 = 386 con ESA: `../validacion/avance_dr4_683.txt`). `test_avance_gaia.py` falla si su
    release o su tabla no son las del proxy.
 2. **El manifiesto dice su release** (`release`) y las celdas van en **otra ruta** (`n6_dr4/`): son
    inmutables un año en el navegador, así que una release nueva no puede reusar `n6/`.

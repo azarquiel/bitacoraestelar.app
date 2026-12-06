@@ -1220,13 +1220,13 @@ las mismas rutas no llega a quien ya las tiene en caché: una versión nueva del
 Avance tiene que cambiar de ruta (p. ej. `n6v2/`) y anunciarse en el manifiesto.
 Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
-1. `bitacora-gaia-render.js` y las dos páginas que lo cargan (`?v=`): con el
-   manifiesto viejo (sin `release`, DR3) y el proxy en DR4, el cliente ya no
-   junta releases y pide sin `desde`. Correcto, pero sin el ahorro del Avance.
+1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan (`?v=`) y
+   `gaia_proxy.php`. Con el manifiesto viejo (sin `release`, DR3) y el proxy en
+   DR4, el cliente ya no junta releases y pide sin `desde`. Correcto, pero sin
+   el ahorro del Avance.
 2. `avance/n6_dr4/` entero.
 3. `avance/manifiesto.json` (el de DR4), el último: desde aquí vuelve el ahorro.
-4. `gaia_proxy.php` (solo cambia un comentario) cuando se quiera.
-5. Al día siguiente (una pestaña abierta guarda el manifiesto viejo en memoria hasta recargar), borrar `avance/n6/` (~445 MB).
+4. Al día siguiente (una pestaña abierta guarda el manifiesto viejo en memoria hasta recargar), borrar `avance/n6/` (~445 MB).
 
 ---
 

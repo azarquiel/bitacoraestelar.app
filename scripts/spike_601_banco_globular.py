@@ -54,7 +54,6 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_avance_gaia as av  # noqa: E402  (ang2pix_nest, tap_async, en_paralelo)
 
-av.TAP = 'https://dc.zah.uni-heidelberg.de/tap'   # el spike midió DR3 en GAVO; el Avance pasó a DR4 (#683)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'globulares-datos.js')
@@ -289,6 +288,9 @@ def autocomprobar(pobl):
 
 
 def main():
+    # El spike midió DR3 en GAVO; el Avance pasó a DR4 (#683). Aquí y no al
+    # importar: gen_banco_globulares.py importa este módulo.
+    av.TAP = 'https://dc.zah.uni-heidelberg.de/tap'
     ap = argparse.ArgumentParser(description='#601 · coste de Gaia en globulares')
     ap.add_argument('--zip', required=True, help='clusters.zip de Zenodo 4891252')
     ap.add_argument('--avance', required=True, help='directorio del Avance (con n6/)')
