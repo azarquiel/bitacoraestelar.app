@@ -1,7 +1,7 @@
 # Prerregistro — μ asumida en las regiones HII sin fotometría
 
 Fecha: 2026-12-06
-Estado: prerregistrado, pendiente de revisión. Ticket: #701.
+Estado: **ejecutado** el 2026-12-06: pasa (9 de 13 juzgadas dentro, 4 fuera por L3). Ticket: #701.
 Enmienda a: ADR 0031 (amplía su μ asumida a una segunda clase).
 
 Comprometido ANTES de mirar ningún parche, render o medida de las filas nuevas.
@@ -217,6 +217,10 @@ Orden de los commits: el generador se cambió **después** de `385175f` y
 **antes** de correr L3 sobre ninguna fila nueva. La única corrida previa del
 harness fue sobre los tres controles.
 
+**Revisiones:** `385175f` (7 huecos), `f173799` (3 huecos, 2 riesgos) y
+`6e5e18e` (**sin huecos**). L3 sobre las filas juzgadas se corre sobre
+`6e5e18e`.
+
 ### Segunda revisión (sobre `f173799`)
 
 1. **IC 1283, ¿juzgada o informativa?** Juzgada, con las mismas reglas. Su
@@ -237,3 +241,40 @@ harness fue sobre los tres controles.
   más. No se arregla aquí.
 - L3 prueba que PS1 ve algo donde dice el catálogo; no prueba que su brillo sea
   20,0.
+
+## Resultado (2026-12-06), sobre `6e5e18e`
+
+`node scripts/harness_hii_mu_asumida.js NGC1491 IC0417 … NGC7822`. L1 y L2
+pasan en las 13 (mordida `false`, 0 NaN en el lienzo, |Δ| ≤ 0,00 mag), así que
+la clase entra. L3:
+
+| fila | Z | Zvac | Znulo | listón | L3 |
+|---|---|---|---|---|---|
+| NGC 1491 | 412,2 | 3,9 | 1,9 | 10,0 | **pasa** |
+| IC 417 | 18,5 | 4,5 | −1,2 | 10,0 | pasa |
+| IC 1795 | 101,9 | 13,2 | 6,5 | 26,5 | pasa |
+| IC 1871 | 18,8 | 3,0 | −2,4 | 10,0 | pasa |
+| IC 2144 | 1160,2 | 1,5 | 9,5 | 19,1 | pasa |
+| IC 2162 | 251,3 | 1,4 | 0,1 | 10,0 | pasa |
+| IC 4591 | 856,1 | 4,9 | 187,9 | 375,9 | pasa |
+| IC 4954 | 185,9 | 1,4 | −2,7 | 10,0 | pasa |
+| NGC 2359 | 29,9 | 1,3 | −7,1 | 14,2 | pasa |
+| IC 448 | 12,6 | 1,6 | 12,2 | 24,4 | **fuera** |
+| IC 1274 | 60,5 | 1,0 | 156,8 | 313,5 | **fuera** |
+| IC 1283 | 4,3 | 1,2 | 1,6 | 10,0 | **fuera** |
+| NGC 7822 | −9,8 | 2,2 | −6,5 | 12,9 | **fuera** |
+
+Las cuatro fuera van a `HII_FUERA` en `gen_nebulosas.py`, con su cifra. No se ha
+movido ningún umbral. Lo que dicen:
+
+- IC 1283 y NGC 7822: PS1 no las ve (Z por debajo de 10, como NGC 6888).
+- IC 448 e IC 1274: el objeto se despega del vacío norte, pero el vacío sur se
+  despega igual (`Znulo` 12,2 y 156,8). Con ese desnivel de fondo, la señal no se
+  puede atribuir a la nebulosa. Es justo el caso que el nulo se añadió a cazar.
+- IC 4591 pasa con un `Znulo` de 187,9: su vacío sur también tiene luz, pero el
+  objeto la dobla de largo (856,1 frente a 375,9).
+
+Catálogo: 348 filas (333 + 15 HII). Entran con μ asumida las 9 que pasan y las 6
+sin juicio. Fijado en `scripts/test_hii_mu_asumida.js`, que en `main` da 19
+fallos y aquí ninguno.
+
