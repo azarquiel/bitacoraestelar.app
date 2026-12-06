@@ -90,3 +90,34 @@ suelto después, «todo en orden»):
   test_psf_produccion.js  #672 · §8, 457 frente a 914 mm con la PSF de libro de #547
   test_resolucion_ps1.js  #672 · §10, 457 frente a 914 mm con la PSF de libro de #547
 ```
+
+## Exploratorio: brillo de NGC 1491 frente a PS1 (motiva el ADR 0046, no lo valida)
+
+Tras la observación del dueño (18", 270× y 480×, SQM 21,2, sin filtro: más débil
+que la simulación). Sin prerregistro.
+
+```
+node scripts/spike_701_exploratorio_ngc1491.js NGC7635 NGC1491 NGC2068
+```
+
+```
+NGC7635 (mag fila 10.7, r_e 98.59″) zpt 32.534 asinh false exptime 1032
+  r 0–15″   μ_g PS1 24.18   μ simulador 27.37   Δ(sim − PS1) 3.19
+  r 15–30″   μ_g PS1 23.48   μ simulador 25.58   Δ(sim − PS1) 2.10
+  r 30–60″   μ_g PS1 22.95   μ simulador 24.77   Δ(sim − PS1) 1.82
+  r 60–90″   μ_g PS1 23.29   μ simulador 25.28   Δ(sim − PS1) 1.99
+  r 90–120″   μ_g PS1 24.64   μ simulador —   Δ(sim − PS1) NaN
+NGC1491 (mag fila 8.2, r_e 66.14″) zpt 32.336 asinh false exptime 860
+  r 0–15″   μ_g PS1 21.31   μ simulador 18.83   Δ(sim − PS1) -2.49
+  r 15–30″   μ_g PS1 21.74   μ simulador 19.30   Δ(sim − PS1) -2.44
+  r 30–60″   μ_g PS1 22.68   μ simulador 20.47   Δ(sim − PS1) -2.21
+  r 60–90″   μ_g PS1 23.80   μ simulador 22.94   Δ(sim − PS1) -0.86
+  r 90–120″   μ_g PS1 25.41   μ simulador —   Δ(sim − PS1) NaN
+NGC2068 (mag fila 9.27, r_e 40.5″) zpt 32.094 asinh false exptime 688
+  r 0–15″   μ_g PS1 20.57   μ simulador 20.38   Δ(sim − PS1) -0.19
+  r 15–30″   μ_g PS1 20.42   μ simulador 20.19   Δ(sim − PS1) -0.23
+  r 30–60″   μ_g PS1 20.56   μ simulador 20.37   Δ(sim − PS1) -0.19
+  r 60–90″   μ_g PS1 21.61   μ simulador 22.20   Δ(sim − PS1) 0.60
+  r 90–120″   μ_g PS1 22.60   μ simulador —   Δ(sim − PS1) NaN
+```
+

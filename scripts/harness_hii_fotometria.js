@@ -21,7 +21,12 @@
    (objeto o vacío), o no hay vacío limpio.
 
    Uso:  node scripts/harness_hii_fotometria.js NOMBRE…        (galaxias: 'NGC 5194')
-         node scripts/harness_hii_fotometria.js --json f.json NOMBRE… */
+         node scripts/harness_hii_fotometria.js --json f.json NOMBRE…
+         node scripts/harness_hii_fotometria.js --juicio galaxias.json hii.json
+           → M1 (mín. 15 galaxias medibles, σ_MAD ≤ 0,45), M1b (|pendiente Δ/log10 r_e|
+             ≤ 0,5), M1c (|pendiente Δ/μ_PS1| ≤ 0,2), y por fila HII: dentro del
+             rango de μ_PS1 de las galaxias y mag nueva = mag + (Δ − δ_gal) con el
+             suelo de μ_e = 20,0 (ADR 0046). */
 'use strict';
 
 var fs = require('fs'), path = require('path'), os = require('os'), https = require('https');
@@ -39,6 +44,40 @@ fs.mkdirSync(CACHE, { recursive: true });
 var VALIDOS_MIN = 0.70, DESPLAZ = 3, DESPLAZ_MAX = 6, DEC_MIN_PS1 = -30, ESCALA = 0.25;
 
 var args = process.argv.slice(2), iJ = args.indexOf('--json');
+var iJuicio = args.indexOf('--juicio');
+if (iJuicio >= 0) { juicio(JSON.parse(fs.readFileSync(args[iJuicio + 1], 'utf8')), JSON.parse(fs.readFileSync(args[iJuicio + 2], 'utf8'))); process.exit(0); }
+
+function pendiente(xs, ys) {
+  var n = xs.length, mx = 0, my = 0, sxx = 0, sxy = 0, i;
+  for (i = 0; i < n; i++) { mx += xs[i] / n; my += ys[i] / n; }
+  for (i = 0; i < n; i++) { sxx += (xs[i] - mx) * (xs[i] - mx); sxy += (xs[i] - mx) * (ys[i] - my); }
+  return sxy / sxx;
+}
+function juicio(gal, hii) {
+  var MU_MIN = 20.0;
+  var g = gal.filter(function (r) { return r.medible; });
+  var d = g.map(function (r) { return r.delta; });
+  var delta = mediana(d), sigma = 1.4826 * mediana(d.map(function (x) { return Math.abs(x - delta); }));
+  var pR = pendiente(g.map(function (r) { return Math.log10(r.reArcsec); }), d);
+  var pM = pendiente(g.map(function (r) { return r.muPS1; }), d);
+  var lo = Math.min.apply(null, g.map(function (r) { return r.muPS1; }));
+  var hi = Math.max.apply(null, g.map(function (r) { return r.muPS1; }));
+  var m1 = g.length >= 15 && sigma <= 0.45, m1b = Math.abs(pR) <= 0.5, m1c = Math.abs(pM) <= 0.2;
+  console.log('galaxias medibles ' + g.length + '/' + gal.length + ' · δ_gal ' + delta.toFixed(2) + ' · σ_gal ' + sigma.toFixed(2) +
+    ' → M1 ' + (m1 ? 'PASA' : 'FALLA'));
+  console.log('pendiente Δ/log10 r_e ' + pR.toFixed(2) + ' → M1b ' + (m1b ? 'PASA' : 'FALLA') +
+    ' · pendiente Δ/μ_PS1 ' + pM.toFixed(2) + ' → M1c ' + (m1c ? 'PASA' : 'FALLA'));
+  console.log('rango calibrado de μ_PS1: ' + lo.toFixed(2) + '–' + hi.toFixed(2));
+  if (!(m1 && m1b && m1c)) { console.log('VÍA DE ESCAPE: las 15 HII sin magnitud salen del catálogo'); return; }
+  hii.forEach(function (r) {
+    if (!r.medible) { console.log('  ' + r.nombre.padEnd(9) + ' FUERA (no medible: ' + r.motivo + ')'); return; }
+    if (r.muPS1 < lo || r.muPS1 > hi) { console.log('  ' + r.nombre.padEnd(9) + ' FUERA (μ_PS1 ' + r.muPS1.toFixed(2) + ' fuera del rango)'); return; }
+    var corr = r.delta - delta;
+    var muE = Math.max(MU_MIN, MU_MIN + corr);   // las filas juzgadas entran con μ_e asumida = 20,0
+    console.log('  ' + r.nombre.padEnd(9) + ' Δ ' + r.delta.toFixed(2) + ' · Δ−δ_gal ' + corr.toFixed(2) +
+      ' → μ_e ' + muE.toFixed(2) + ' · mag ' + r.mag.toFixed(2) + ' → ' + (r.mag + (muE - MU_MIN)).toFixed(2));
+  });
+}
 var SALIDA = iJ >= 0 ? args.splice(iJ, 2)[1] : null;
 
 function fila(nombre) {
@@ -97,8 +136,14 @@ function recorte(ra, dec, ladoAs) {
         '&size=' + Math.round(ladoAs / ESCALA) + '&wcs=1');
     }).then(function (buf) {
       var h = cabecera(buf), p = PS1.parseFITS(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-      if (h.BSOFTEN) throw new Error('recorte en asinh: no previsto');
-      return { ancho: p.ancho, alto: p.alto, datos: p.datos, escalaAs: ESCALA, wcs: p.wcs,
+      /* Si el recorte llega comprimido en asinh (BSOFTEN/BOFFSET, convención de
+         los stacks de PS1), se linealiza: flujo = BOFFSET + BSOFTEN·2·sinh(x·ln10/2,5). */
+      var datos = p.datos, bs = parseFloat(h.BSOFTEN), bo = parseFloat(h.BOFFSET);
+      if (bs === bs && bo === bo) {
+        datos = new Float32Array(p.datos.length);
+        for (var i = 0; i < datos.length; i++) datos[i] = bo + bs * 2 * Math.sinh(p.datos[i] * Math.LN10 / 2.5);
+      }
+      return { ancho: p.ancho, alto: p.alto, datos: datos, escalaAs: ESCALA, wcs: p.wcs, asinh: bs === bs,
                zp: 25 + 2.5 * Math.log10(parseFloat(h.EXPTIME)) };
     });
 }

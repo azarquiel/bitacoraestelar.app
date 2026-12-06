@@ -8,7 +8,7 @@
    (las que tocan el suelo llevan una magnitud recortada, no medida).
 
    Galaxias (calibración del método): Dec > −30°, ps1CabeEnParche,
-   30″ ≤ r_e ≤ 110″ (el rango de tamaño de las HII juzgadas con r_e ≥ 30″), sin
+   9″ ≤ r_e ≤ 110″ (el rango de tamaño de las 9 HII que se pintan), sin
    ninguna otra difusa del catálogo en su campo PS1; ordenadas por AR y tomadas
    20 a paso fijo (índice round(i·N/20)).
 
@@ -65,7 +65,7 @@ function muModelo(f) {
 function sigma(a) { var m = mediana(a); return 1.4826 * mediana(a.map(function (x) { return Math.abs(x - m); })); }
 
 var cand = GAL.filter(function (f) {
-  if (f[3] <= -30 || f[4] < 30 || f[4] > 110 || !PS1.ps1CabeEnParche(f)) return false;
+  if (f[3] <= -30 || f[4] < 9 || f[4] > 110 || !PS1.ps1CabeEnParche(f)) return false;
   var campo = PS1.ps1GalaxiasDelCampo(PS1.ps1CatalogoDifuso(GAL, NEB), f[2], f[3], PS1.ps1LadoDeFila(f));
   return campo.length === 1 && campo[0].nombre === f[0];
 }).sort(function (a, b) { return a[2] - b[2]; });
