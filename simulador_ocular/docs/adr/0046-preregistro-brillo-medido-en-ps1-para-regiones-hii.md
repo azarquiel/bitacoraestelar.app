@@ -1,7 +1,7 @@
 # Prerregistro — el brillo de las regiones HII sin fotometría se mide en PS1
 
 Fecha: 2026-12-06
-Estado: prerregistrado, pendiente de revisión. Ticket: #701.
+Estado: prerregistrado y revisado (sin huecos en `4008c2a`), pendiente de medir. Ticket: #701.
 Enmienda a: ADR 0045 (sustituye la μ asumida = 20,0 por una medida en las filas
 que se pintan).
 
@@ -243,4 +243,4 @@ umbral. Las filas no medibles o fuera de rango salen una a una.
 
 Revisiones: `42ade38` (10 huecos), `a016a24` (4 huecos), `f75ec25` (1 hueco
 menor), `fd081bc` (1 hueco y 1 cifra), cerrados en el commit siguiente a cada
-uno.
+uno; `4008c2a`, sin huecos.
