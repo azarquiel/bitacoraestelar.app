@@ -126,7 +126,7 @@ const GAIA_ASYNC_TTL        = 7200 + 600;         // s: el executionduration que
    caché, que no se sirve por HTTP. */
 const GAIA_ESA_LOGIN        = 'https://gea.esac.esa.int/tap-server/login';
 const GAIA_ESA_SESION       = GAIA_CACHE_DIR . '/.esa_sesion';
-const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA; shortcut: plazo de la sesión de ESA no medido, medirlo si la cadena cae al relevo con 401/403
+const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA; shortcut: plazo de la sesión de ESA no medido, medirlo si la cadena cae al relevo con 401/403 (#711)
 const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acabar pasado esto cae al relevo GAVO (ADR 0014, enmienda #703): el histograma de M7 tardó 3277 s en ESA y la cadena entera 480-862 s en GAVO
 /* Pista de densidad (#517, ADR 0033 punto 2): el proxy suma el histograma de
    profundidad de las celdas del Avance que tocan el cono, cada una ponderada
@@ -692,7 +692,7 @@ function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false):
 /** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
     cadena del complemento y la completa que el cliente pide después (su DR3 no
     se junta con el Avance DR4). En la caché, fuera del patrón del LRU. Pura.
-    shortcut: las marcas .relevo no se purgan (una vacía por cono denso), purgarlas si el directorio crece. */
+    shortcut: las marcas .relevo no se purgan (una vacía por cono denso), purgarlas si el directorio crece (#712). */
 function gaia_ruta_relevo(float $ra, float $dec, float $rad, float $mag, ?array $excl): string {
     return GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, $mag, null, $excl) . '.relevo';
 }
