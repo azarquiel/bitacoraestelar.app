@@ -1,6 +1,6 @@
 # 0014 — Adquisición de Gaia por régimen de densidad
 
-Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (tras el plazo de GAVO, la sonda prueba ARI) y por [#691](#enmienda-691-2026-12-04) (techo 175 000)
+Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (tras el plazo de GAVO, la sonda prueba ARI), por [#691](#enmienda-691-2026-12-04) (techo 175 000) y por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo)
 
 ## Contexto
 
@@ -174,3 +174,35 @@ Comprobado al ajustar: ninguna fixture de `scripts/fixtures/gaia/` pasa de 27 00
 filas. En el banco, 79 de los 143 globulares pasan de 175 000 filas en total y 77
 de 200 000. Solo los conos que caen entre 175 000 y 200 000 filas cambian: pasan a
 la segura (40 000 más brillantes + fondo), como el proxy.
+
+## Enmienda (#703, 2026-12-07)
+
+La cadena asíncrona pasa a pedir Gaia DR4 a ESA (`gaiadr4.gaia_source`), con GAVO DR3 de relevo.
+Medidas en `../validacion/cadena_dr4_703.txt`.
+
+- **Orden.** ESA primero, GAVO después. Si ESA no crea el job (429 «cola llena», 5xx, sin
+  respuesta), el primer paso se crea en GAVO. Los tres pasos de una cadena van al mismo
+  proveedor: un corte calculado en DR4 no parte DR3.
+- **Solo con cuenta.** ESA aborta los jobs anónimos a los 60 s; el histograma de M6 y de M7 no
+  termina (abortado a 62 y 63 s). Con cuenta registrada el plazo es 7200 s. El proxy lee
+  `usuario=` y `clave=` de `esa_gaia.ini`, fuera de la raíz web (`BITACORA_ESA_INI`, el
+  directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`), y guarda la cookie de sesión en
+  la caché, que no se sirve por HTTP. **Sin el fichero, la cadena va directa a GAVO**, como antes.
+- **Plazo.** Un paso de ESA que sigue sin acabar a los **600 s** desde que se lanzó cae al
+  relevo, igual que uno en ERROR, ABORTED o 404: la cadena se rehace en GAVO desde el
+  histograma y el job de ESA se borra. Sin error visible para el observador; tarda más.
+  Motivo de la cifra: con cuenta, el histograma de M7 tardó 3277 s en ESA, y la cadena entera
+  de M7 tarda 480-862 s en GAVO. Esperar más a ESA cuesta más de lo que tarda el relevo.
+- **Anotación.** La respuesta lleva `"release":"dr4"` si la cadena acabó en ESA y `"dr3"` si
+  acabó en GAVO. Esta última se cachea como provisional (como la sonda, enmienda #681 del ADR
+  0042) y se vuelve a pedir pasadas 24 h.
+
+Medido con cuenta, 3 repeticiones, de punta a punta (mediana; GAVO solo entre paréntesis):
+núcleo de M13 7,5 s en ESA, `dr4`, 21 300 filas (12,2 s, 15 248 filas); M6 916 s y M7 1103 s,
+los dos por el relevo, `dr3`, mismas filas que GAVO solo (291 s y 822 s).
+
+Consecuencia: los conos densos pequeños, como el núcleo de M13, salen en DR4 y el cliente pide
+una sola cadena, con `desde=15` (ADR 0033, enmienda #683). M6 y M7 no terminan el histograma en
+ESA dentro del plazo: salen en DR3 unos 10 min más tarde, y el cliente descarta el Avance DR4 y
+pide otra cadena sin `desde`. Para que también salgan en DR4 haría falta un histograma más
+barato en ESA (por ejemplo, partido en teselas), no un plazo más largo.

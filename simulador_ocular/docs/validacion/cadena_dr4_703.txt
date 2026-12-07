@@ -36,5 +36,31 @@ El job anónimo de ESA tiene executionduration = 60 s y ESA lo aborta al llegar:
 ARI (gaia.ari.uni-heidelberg.de/tap/async, gaiadr4.gaia_source, executionduration 1800 s):
 el histograma de M7 siguió en QUEUED 30 min y se borró sin arrancar.
 
-Conclusión: en anónimo ningún proveedor DR4 termina la cadena de M6 o M7. Pendiente: medir
-con una cuenta registrada de ESA.
+Conclusión: en anónimo ningún proveedor DR4 termina la cadena de M6 o M7.
+
+## ESA DR4 con cuenta registrada, 2026-12-07
+
+Con cuenta, executionduration = 7200 s (anónimo: 60 s).
+Histograma de M7 suelto (sin plazo del proxy): 3277 s (17:21:21 a 18:15:58 UTC).
+
+## ESA con cuenta + relevo GAVO (lo que hace el proxy: plazo 600 s por paso), 3 repeticiones
+
+proveedor  campo       rep  segundos  release  filas   fondo    peticiones UWS (proveedores)
+esa        M7          1    1301,6    dr3      39486   1662961  564 (esa,gavo)
+esa        M7          2    1102,9    dr3      39486   1662961  475 (esa,gavo)
+esa        M7          3    1066,2    dr3      39486   1662961  472 (esa,gavo)
+esa        M6          1     916,2    dr3      59516   -        411 (esa,gavo)
+esa        M6          2     883,8    dr3      59516   -        399 (esa,gavo)
+esa        M6          3    3444,9    dr3      59516   -        1380 (esa,gavo)
+esa        M13 núcleo  1       7,6    dr4      21300   -          9 (esa)
+esa        M13 núcleo  2       7,5    dr4      21300   -          8 (esa)
+esa        M13 núcleo  3       7,3    dr4      21300   -          8 (esa)
+
+Medianas: M7 1102,9 s (GAVO solo 821,9) · M6 916,2 s (GAVO solo 290,9) · núcleo de M13 7,5 s
+(GAVO solo 12,2).
+M6 rep 3: el paso de datos en GAVO estuvo en QUEUED más de 10 min (cola de GAVO, no de ESA).
+
+Lectura: M6 y M7 no acaban el histograma en ESA en 600 s; caen al relevo con las mismas filas y
+el mismo fondo que GAVO solo, ~600 s más tarde. El núcleo de M13 termina entero en ESA, en DR4,
+más rápido que en GAVO y con +40 % de filas (21 300 frente a 15 248, el efecto ya visto en el
+ADR 0044).
