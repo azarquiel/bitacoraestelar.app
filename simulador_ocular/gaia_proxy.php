@@ -676,6 +676,7 @@ function gaia_esa_ini(): ?string {
     $raiz = $_SERVER['DOCUMENT_ROOT'] ?? '';
     $home = getenv('HOME') ?: '';
     foreach ([getenv('BITACORA_ESA_INI') ?: '', $raiz !== '' ? dirname($raiz) . '/esa_gaia.ini' : '', $home !== '' ? $home . '/.config/bitacora/esa_gaia.ini' : ''] as $r) {
+        // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename — DOCUMENT_ROOT, HOME y BITACORA_ESA_INI los pone el servidor, no la petición; el nombre del fichero es fijo
         if ($r !== '' && is_readable($r)) {
             return $r;
         }
