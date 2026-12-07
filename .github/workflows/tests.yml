@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'   # la versión con la que se desarrolla
@@ -55,12 +55,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # Historia completa: test_version_js_mapa.js compara con el merge-base
           # con origin/main, y con la copia superficial por defecto no lo hay.
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 26
       # Tipos JS: con checkJs false solo mira los ficheros con // @ts-check, pero
@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0   # gitleaks escanea el rango de commits de la PR: con 1 no lo encuentra
 
@@ -99,7 +99,7 @@ jobs:
 
       # 3. ISO 25012 (Calidad de Datos): Valida que ningún JSON generado esté corrupto
       - name: Calidad de Datos — Integridad de JSONs
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 26
       - name: Validar sintaxis de todos los JSON del repo
