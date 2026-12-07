@@ -594,6 +594,22 @@ casos.push(function () {
   });
 });
 
+/* 16 ─ #703: campo denso con el Avance DR4. La cadena asíncrona (202) sale ya
+   de DR4: el cliente pide una sola cadena, con desde, y la vista es el Avance
+   más el complemento. Antes de #703 la cadena era DR3 y se pedía otra sin desde. */
+casos.push(function () {
+  console.log('16. Campo denso con el Avance DR4: una sola cadena, con desde (#703)');
+  var DR4 = Object.assign({}, MANIFIESTO, { catalogo: 'Gaia DR4', release: 'dr4', ruta: 'n6_dr4/{ipix}.bin' });
+  R.reiniciarAvance(DR4);
+  var M = nuevoMundo(70, 40, { release: 'dr4', pendientes: 3 });
+  return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 70, dec: 40, alAvance: function () {} })).then(function (r) {
+    ok(M.eventos.filter(function (e) { return e === '202'; }).length === 3, 'la cadena pasa por sus 202 (' + M.eventos.join(' → ') + ')');
+    ok(proxyPedido(false).length === 0, 'ninguna petición sin desde: una sola cadena');
+    ok(M.eventos.indexOf('proxy-desde') !== -1 && M.eventos.indexOf('proxy') === -1, 'la cadena que acaba es la del complemento');
+    ok(mismoConjunto(r.estrellas, dentro(M, M.brillantes.concat(M.debiles))), 'la vista es el Avance más el complemento');
+  });
+});
+
 (function corre(i) {
   if (i >= casos.length) {
     console.log(fallos ? ('\n' + fallos + ' fallo(s)') : '\nTodo en orden');
