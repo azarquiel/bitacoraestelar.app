@@ -1092,7 +1092,11 @@
     BitacoraBase.api(WP.endpoint + '/' + id)
     .then(function(res){
       if(!res.ok){
-        $('outNote').innerHTML = '<span style="color:var(--rojo)">✗ No se pudo cargar la observación nº ' + id + '.</span>';
+        // id sale de la URL: texto, nunca HTML (XSS).
+        var errF = document.createElement('span');
+        errF.style.color = 'var(--rojo)';
+        errF.textContent = '✗ No se pudo cargar la observación nº ' + id + '.';
+        $('outNote').replaceChildren(errF);
         editandoId = null;
         return;
       }
