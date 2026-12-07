@@ -52,3 +52,6 @@ simulador_ocular/banco_globular/*
 scripts/fixtures/gaia/canales_*.json
 # API keys (written by ccmr init) - never commit
 .env
+
+# Serena: config por checkout (project_name cambia en cada worktree)
+.serena/
