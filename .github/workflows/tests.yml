@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'   # la versión con la que se desarrolla
@@ -55,12 +55,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Historia completa: test_version_js_mapa.js compara con el merge-base
           # con origin/main, y con la copia superficial por defecto no lo hay.
           fetch-depth: 0
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
       # Tipos JS: con checkJs false solo mira los ficheros con // @ts-check, pero
@@ -77,29 +77,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # gitleaks escanea el rango de commits de la PR: con 1 no lo encuentra
 
       # 1. ISO 25010 (Seguridad): Evita que la IA suba claves, rutas locales o tokens
       - name: Seguridad — Detección de secretos (Gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # 2. ISO 25010 (Seguridad y Fiabilidad): Análisis estático para PHP y JS sin dependencias
       - name: Calidad y Seguridad — Análisis estático (Semgrep)
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: >-
-            p/php
-            p/javascript
-            p/xss
-            p/sql-injection
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep scan \
+            --config p/php \
+            --config p/javascript \
+            --config p/xss \
+            --config p/sql-injection \
+            --error
 
       # 3. ISO 25012 (Calidad de Datos): Valida que ningún JSON generado esté corrupto
       - name: Calidad de Datos — Integridad de JSONs
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 26
       - name: Validar sintaxis de todos los JSON del repo
