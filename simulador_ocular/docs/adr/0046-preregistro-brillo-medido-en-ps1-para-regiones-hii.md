@@ -2,6 +2,7 @@
 
 Fecha: 2026-12-06
 Estado: ejecutado. M1 falla; **el dueño decide aplicar la regla igualmente** (post hoc, sección final). Ticket: #701.
+Enmendado por: ADR 0047 (brillo desde el continuo de radio; PS1 resta el borde de las HII extensas).
 Enmienda a: ADR 0045 (sustituye la μ asumida = 20,0 por una medida en las filas
 que se pintan).
 
