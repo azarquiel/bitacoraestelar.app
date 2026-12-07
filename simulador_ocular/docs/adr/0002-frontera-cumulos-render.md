@@ -61,8 +61,11 @@ un punto fijo iterado metería el criterio de parada dentro de la imagen.
 - **La máscara difusa pasa a ser `Float32Array`** con centinela `-1`. Contrato:
   `mask[i] < 0` → flujo no evaluado por un modelo difuso específico; `mask[i] >= 0` → flujo ya
   evaluado, y **el valor es la `t` de `realzarPerceptual`**. PS1 escribe `0` (gamma completa, bit a
-  bit igual que antes); el cúmulo escribe `s_halo`. `t` no *es* `s_halo`: coinciden hoy por
-  diseño, y la API no debe fusionarlas semánticamente. Se exporta `difusoMarcado(mask, i)` para
+  bit igual que antes); el cúmulo escribía `s_halo`. `t` no *es* `s_halo`, y la API no debe
+  fusionarlas semánticamente. **Enmienda (#535, 2026-11-11):** el cúmulo escribe `1` (lineal, sin
+  realce) solo en los píxeles a los que aporta luz. Con `t = s_halo` el realce entraba entero
+  donde el halo roza el umbral y lo pintaba por encima de su nivel lineal (M13, 200 mm/100×:
+  15,5 DN a 6′ frente a 7,8 lineal). Se exporta `difusoMarcado(mask, i)` para
   que los harness no repitan la convención (hoy la tienen copiada a mano en seis sitios).
 - **Despliegue:** el render de cúmulos es solo del simulador. `bitacora-cumulos.js` se carga
   únicamente en `simulador_ocular/ocular-wordpress.html`, antes de `bitacora-gaia-render.js`.
@@ -70,3 +73,15 @@ un punto fijo iterado metería el criterio de parada dentro de la imagen.
   integración**, no como camino alternativo que produzca un cúmulo parcialmente distinto. Deuda
   independiente anotada: `registro/registrar-observacion-wordpress.html:171` carga
   `globulares-datos.js` sin usarlo; no se toca en esta rama.
+  **Enmienda (2026-11-11):** el registro también pinta globulares. `registrar-observacion-wordpress.html`
+  carga `lf-globulares-datos.js` y `bitacora-cumulos.js`; el formulario busca la ficha con
+  `BitacoraCumulos.globularEn(ra, dec)` (por posición, radio 2′) y `render()` la pasa a
+  `vistaGaia` como `cumulo`. La ficha sale de `BitacoraCumulos.fichaDeFila`, la misma que usa el
+  simulador. Sin esto, el modal «Generar imagen» pintaba un globular como un campo de Gaia más.
+- **Enmienda (ADR 0035, #556, 2026-11-14): la forma del perfil radial es de la población.**
+  `bitacora-cumulos.js` decide la forma de Σ(r): la curva `muVf` medida por Trager, King &
+  Djorgovski (1995) para los 124 globulares que la tienen, empalmada más allá del último nodo con
+  la caída del King 1962 de Harris hasta su r_t; King 1962 de Harris para el resto. La curva viaja
+  en la fila del catálogo (`globulares-datos.js`, campo 13) y `fichaDeFila` la pasa como `trager`.
+  El render sigue sin saber qué forma es: solo lee `pob.sigma` y `pob.rtAs`. `perfilKing`/`areaKing`
+  siguen en `bitacora-gaia-render.js` como la ley de King y como el empalme de la curva medida.

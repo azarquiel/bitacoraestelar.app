@@ -76,11 +76,24 @@ var r222 = radioPantalla(x222), r333 = radioPantalla(x333), r667 = radioPantalla
 console.log('       radio de la estrella: ' + r222.toFixed(2) + ' → ' + r333.toFixed(2) + ' → ' + r667.toFixed(2) + ' px');
 ok(r333 > r222, 'a 333× la estrella es MAYOR que a 222×');
 ok(r667 > r333, 'y a 667× mayor que a 333×');
-/* El 20 % es el umbral de "se nota a ojo". No sale más porque el suelo de
-   visibilidad diluye el término físico: a 222× la imagen estelar real son 0,49 px
-   y el suelo 1,78, así que la cuadratura apenas la deja asomar. Subir el efecto
-   pasa por bajar el suelo, y eso es lo que hace desaparecer los globulares. */
-ok(r667 / r222 > 1.20, 'de 222× a 667× engorda al menos un 20 % (×' + (r667 / r222).toFixed(2) + ')');
+/* Cuánto engorda lo fija la cuadratura suelo ⊕ físico. El término físico se
+   calcula aquí desde el libro, sin pasar por radioImagenEstelar: HWHM =
+   √((1,029·λ/D / 2)² + (seeing/2)²) (Born & Wolf §8.5.2; sección 12). El suelo
+   no depende del aumento con este ocular (sin g ni sep). Hasta #547 el listón
+   era «más de un 20 %», sin fuente, y lo cumplía porque el término de Airy era
+   el radio de Rayleigh (1,57″ a 114 mm, un 40 % de más). */
+var LAMBDA_D_2 = 0.55e-6 * 206265 / 1e-3;
+var hwhmLibro = Math.hypot(1.029 * LAMBDA_D_2 / 114 / 2, C.seeingArcsec / 2);
+function engordeEsperado(a, b) {
+  function rtot(eq) {
+    var s = R.sueloEstrella({ arcmin: eq.arcmin, afov: eq.afov, apertura: eq.apertura, size: SIZE });
+    return Math.hypot(s, hwhmLibro * SIZE / (eq.arcmin * 60));
+  }
+  return rtot(b) / rtot(a);
+}
+var esperado = engordeEsperado(x222, x667);
+casi(r667 / r222, esperado, 0.01 * esperado,
+  'de 222× a 667× engorda ×' + (r667 / r222).toFixed(2) + ', lo que da la HWHM de libro con el suelo (×' + esperado.toFixed(2) + ')');
 
 /* ── 3. Cambiar de telescopio cambia el tamaño ────────────────────────────────
    Al MISMO aumento y mismo ocular, más apertura = disco de Airy más pequeño =
@@ -235,32 +248,50 @@ console.log('\n9. El suelo depende del flujo absoluto (magnitud + apertura), no 
 function radioMag(apertura, g, mlim) {
   return R.radioEstrella({ arcmin: 60, afov: 60, size: SIZE, apertura: apertura, g: g, mlim: mlim });
 }
-casi(radioMag(300, 8, 11), radioMag(300, 8, 18), 1e-9,
-  'la misma estrella (mag 8, 300 mm) sale igual con mlim=11 que con mlim=18: mlim ya no interviene en el tamaño');
+function sueloMag(apertura, g, mlim) {
+  return R.sueloEstrella({ arcmin: 60, afov: 60, size: SIZE, apertura: apertura, g: g, mlim: mlim });
+}
+casi(sueloMag(300, 8, 11), sueloMag(300, 8, 18), 1e-9,
+  'el suelo de la misma estrella (mag 8, 300 mm) es igual con mlim=11 que con mlim=18: mlim no interviene en él');
+/* El radio total sí ve mlim, solo por el término físico: r_fís/ρ½(a) y el alfa
+   sale de la rampa (ADR 0043, enmienda de #551). A 60′ de campo ese término es
+   pequeño frente al suelo, así que el bug del equipo somero (engorde en bloque
+   de todo el campo, ×2 y más) no vuelve: 7 mag de mlim mueven el radio un 5 %. */
+ok(Math.abs(radioMag(300, 8, 18) / radioMag(300, 8, 11) - 1) < 0.1,
+  'y el radio total cambia menos de un 10 % (×' + (radioMag(300, 8, 18) / radioMag(300, 8, 11)).toFixed(4) + ')');
 ok(radioMag(457, 6, 15) > radioMag(152, 6, 15),
   'la MISMA estrella (mag 6) sale más gorda en un 18" (' + radioMag(457, 6, 15).toFixed(2) +
   ' px) que en un 6" (' + radioMag(152, 6, 15).toFixed(2) + ' px): más apertura, más fotones');
 
-/* ── Sección 10: dilución de brillo al sobre-aumentar (conservación de flujo) ─
-   Pasado el punto en que el disco físico (Airy+seeing) supera al suelo
-   artístico, más aumento no trae más luz: los mismos fotones se reparten en
-   un disco mayor. `factorDilucion(suelo, Rtot)` diluye el alpha de pico por
-   (suelo/Rtot)² -exacto para este perfil autosimilar, ver dibujarEstrellaColor-
-   en cuanto Rtot supera a suelo·√2 (equivale a fisico > suelo). */
-console.log('\n10. Sobre-aumentar diluye el brillo de pico (conservación de flujo):');
-var eqPoco = equipo(200, 1200, 25, 60);   // aumento bajo: fisico <= suelo
-var oPoco = { arcmin: eqPoco.arcmin, afov: eqPoco.afov, apertura: eqPoco.apertura, size: SIZE, g: 8 };
-var sueloPoco = R.sueloEstrella(oPoco), RtotPoco = R.radioEstrella(oPoco);
-ok(R.factorDilucion(sueloPoco, RtotPoco) === 1,
-  'a poco aumento (suelo=' + sueloPoco.toFixed(2) + ', Rtot=' + RtotPoco.toFixed(2) + '), sin dilución');
-
-var eqMucho = equipo(60, 3000, 1, 60);    // aumento extremo: fisico >> suelo
-var oMucho = { arcmin: eqMucho.arcmin, afov: eqMucho.afov, apertura: eqMucho.apertura, size: SIZE, g: 8 };
-var sueloMucho = R.sueloEstrella(oMucho), RtotMucho = R.radioEstrella(oMucho);
-var dilMucho = R.factorDilucion(sueloMucho, RtotMucho);
-ok(dilMucho < 1, 'a mucho aumento (Rtot=' + RtotMucho.toFixed(2) + ' px), factorDilucion=' + dilMucho.toFixed(4) + ' < 1');
-casi(dilMucho * RtotMucho * RtotMucho, sueloMucho * sueloMucho, 1e-6,
-  'diluido, alfa_pico·Rtot² = suelo² (conserva el flujo total, no crece con el aumento)');
+/* ── Sección 10: sobre-aumentar reparte la luz (ADR 0043, enmienda de #551) ─
+   El aumento no crea luz: el alfa se resuelve para que el flujo del sprite
+   (G(a)·Rtot², G = flujoSprite) sea el de un sprite de radio suelo con el alfa
+   de la rampa. Y el término físico se dibuja como r_fís/ρ½(a): la media altura
+   del sprite EN FLUJO cae en r_fís. Las dos cosas a la vez, sin saltos. */
+console.log('\n10. Sobre-aumentar reparte la luz (ΣF conservado, media altura en r_fís):');
+function imagen(D, focal, ocular) {
+  var eq = equipo(D, focal, ocular, 60);
+  var o = { arcmin: eq.arcmin, afov: eq.afov, apertura: eq.apertura, size: SIZE, g: 8, mlim: 14 };
+  var img = R.imagenEstrella(o), st = R.perfilSprite(R.config.blur);
+  var rf = R.radioImagenEstelar(D) * SIZE / (eq.arcmin * 60);
+  return { img: img, st: st, rf: rf, aR: R.alfaEstrella(8, 14, 0) };
+}
+[[200, 1200, 25], [60, 3000, 1]].forEach(function (c) {
+  var x = imagen(c[0], c[1], c[2]), img = x.img;
+  var F = R.flujoSprite(img.alfa, x.st) * img.Rtot * img.Rtot, F0 = R.flujoSprite(x.aR, x.st) * img.suelo * img.suelo;
+  casi(F / F0, 1, 1e-6, c[0] + '/' + c[1] + ' con ocular de ' + c[2] + ' mm: ΣF del sprite / ΣF a radio suelo con el alfa de la rampa');
+  var r = x.rf / R.rhoMediaFlujo(img.alfa, x.st);
+  casi(img.Rtot * img.Rtot, img.suelo * img.suelo + r * r, 1e-6, '   y Rtot² = suelo² + (r_fís/ρ½(a))²');
+  ok(img.alfa <= x.aR, '   el alfa (' + img.alfa.toFixed(4) + ') no pasa del de la rampa (' + x.aR.toFixed(4) + ')');
+});
+var xMucho = imagen(60, 3000, 1);
+ok(xMucho.img.alfa < 0.5 * xMucho.aR, 'a mucho aumento el reparto muerde: alfa ' + xMucho.img.alfa.toFixed(4) + ' < la mitad de la rampa');
+casi(R.rhoMediaFlujo(xMucho.img.alfa, xMucho.st) * xMucho.img.Rtot / xMucho.rf, 1, 0.05,
+  'a mucho aumento la media altura en flujo cae en r_fís (manda la física)');
+// Sin saltos: un 1 % más de aumento mueve el alfa y el radio menos de un 2 %.
+var xA = imagen(70, 700, 1.01), xB = imagen(70, 700, 1);
+ok(Math.abs(xB.img.alfa / xA.img.alfa - 1) < 0.02 && Math.abs(xB.img.Rtot / xA.img.Rtot - 1) < 0.02,
+  'continuo: +1 % de aumento mueve alfa ×' + (xB.img.alfa / xA.img.alfa).toFixed(4) + ' y Rtot ×' + (xB.img.Rtot / xA.img.Rtot).toFixed(4));
 
 
 /* ── Sección 11: cuánto puede engordar una brillante sobre una débil ─────────
@@ -283,5 +314,25 @@ ok(brillante / debil <= TECHO_ENGORDE,
 ok(debil <= radioPantalla(campoTipico) * 1.08,
   'la mag 13 sigue en el suelo puro (' + debil.toFixed(2) + ' px vs ' +
   radioPantalla(campoTipico).toFixed(2) + ' px sin magnitud): el recorte es solo del extremo brillante');
+/* ── 12. radioImagenEstelar es una HWHM: los dos términos, de la misma clase (#547)
+   Referencia: FWHM = √((1,03·λ/D)² + seeing²). La FWHM del perfil de Airy es
+   1,029·λ/D (Born & Wolf, «Principles of Optics», 7.ª ed., §8.5.2); la del seeing
+   es la propia cifra de seeing. λ/D a 550 nm = 0,55e-6 · 206265 / 1e-3 = 113,45″·mm.
+   Antes se sumaba el RADIO de Rayleigh (1,22·λ/D) con la semianchura del seeing:
+   el doble del radio salía +70 % (70 mm) y +17 % (200 mm) sobre esta FWHM. */
+console.log('\n12. radioImagenEstelar = HWHM de Airy ⊕ seeing (#547):');
+var LAMBDA_D = 0.55e-6 * 206265 / 1e-3;
+var seeingTest = C.seeingArcsec;
+C.seeingArcsec = 2.0;
+[70, 200, 457].forEach(function (D) {
+  var ref = Math.sqrt(Math.pow(1.03 * LAMBDA_D / D, 2) + 4);
+  var fwhm = 2 * R.radioImagenEstelar(D);
+  ok(Math.abs(fwhm / ref - 1) <= 0.02,
+    D + ' mm, seeing 2″: 2·radioImagenEstelar = ' + fwhm.toFixed(3) + '″ frente a FWHM ' +
+    ref.toFixed(3) + '″ (' + (100 * (fwhm / ref - 1)).toFixed(2) + ' %, tope ±2 %)');
+});
+C.seeingArcsec = seeingTest;
+casi(R.radioAiry(114), 138.4 / 114, 1e-9, 'radioAiry sigue siendo el radio de Rayleigh (el de las dobles)');
+
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

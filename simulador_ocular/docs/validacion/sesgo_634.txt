@@ -1,0 +1,5 @@
+  ok   el G por bin del test es el de producción (0 bins distintos)
+k′ = 26.3
+sesgo A, todas: -3.49 puntos (327 celdas)
+sesgo A, G ≤ 19: 1.06 puntos (184 celdas)
+sesgo A, G > 19: -9.35 puntos (143 celdas)

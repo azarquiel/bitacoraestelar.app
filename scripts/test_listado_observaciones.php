@@ -22,6 +22,12 @@ $PLUGIN = $RAIZ . '/resources/plugins/bitacora-registro/bitacora-registro.php';
 function bitacora_nombre_tabla() { return 'wp_bitacora'; }
 function bitacora_nombre_tabla_telescopios() { return 'wp_bitacora_telescopios'; }
 function get_current_user_id() { return 3; }
+function bitacora_nombre_tabla_entradas() { return 'wp_bitacora_entradas'; }
+function bitacora_nombre_tabla_oculares() { return 'wp_bitacora_oculares'; }
+function bitacora_nombre_tabla_auxiliares() { return 'wp_bitacora_auxiliares'; }
+function bitacora_equipo_tabla( $t ) { return array( 'telescopio' => 'wp_bitacora_telescopios', 'ocular' => 'wp_bitacora_oculares', 'auxiliar' => 'wp_bitacora_auxiliares' )[ $t ]; }
+function get_userdata( $id ) { return false; }
+require_once dirname( __DIR__ ) . '/resources/plugins/bitacora-registro/bitacora-equipo-prestado.php';
 
 class WP_REST_Request {
     private $p;
@@ -50,6 +56,9 @@ class WpdbSqlite {
         $this->pdo->exec( 'CREATE TABLE wp_bitacora_telescopios (
             id INTEGER PRIMARY KEY, usuario_id INTEGER, vendor TEXT, modelo TEXT,
             nombre TEXT, optica TEXT, notas TEXT, creado_en TEXT )' );
+        $this->pdo->exec( 'CREATE TABLE wp_bitacora_entradas ( id INTEGER PRIMARY KEY, observacion_id INTEGER, ocular_id INTEGER, auxiliar_id INTEGER, auxiliar2_id INTEGER )' );
+        $this->pdo->exec( 'CREATE TABLE wp_bitacora_oculares ( id INTEGER PRIMARY KEY, usuario_id INTEGER )' );
+        $this->pdo->exec( 'CREATE TABLE wp_bitacora_auxiliares ( id INTEGER PRIMARY KEY, usuario_id INTEGER )' );
         $this->pdo->exec( "INSERT INTO wp_bitacora_telescopios
             (id, usuario_id, vendor, modelo, nombre, optica, notas, creado_en)
             VALUES (7, 3, 'Skywatcher', 'Dobson 200', 'El Faro', 'newton', '', '2026-01-01')" );
@@ -66,7 +75,8 @@ class WpdbSqlite {
             (11, 3, 5, 'M51', '2026-05-01', '2026-05-01', 'visto', NULL, NULL),
             (12, 3, 5, 'M104', '2026-04-01', '2026-04-01', 'detectado_no_visto', 'luna', NULL),
             (13, 4, 6, 'M81', '2026-04-02', '2026-04-02', 'no_visto', 'seeing', NULL),
-            (14, 3, 5, 'M3', '2026-04-03', '2026-04-03', 'no_visto', 'otro', '2026-04-04')" );
+            (14, 3, 5, 'M3', '2026-04-03', '2026-04-03', 'no_visto', 'otro', '2026-04-04'),
+            (15, 4, 6, 'M5', '2026-04-05', '2026-04-05', 'visto', NULL, '2026-04-06')" );
     }
     public function prepare( $sql, ...$args ) {
         if ( 1 === count( $args ) && is_array( $args[0] ) ) { $args = $args[0]; }
@@ -90,11 +100,13 @@ class WpdbSqlite {
 
 // ── La función real, tal cual está en el plugin ──────────────────────────────
 $fuente = file_get_contents( $PLUGIN );
-if ( ! preg_match( '/^function bitacora_listar_observaciones\(.*?^\}/ms', $fuente, $m ) ) {
-    fwrite( STDERR, "No encuentro bitacora_listar_observaciones() en el plugin\n" );
-    exit( 1 );
+foreach ( array( 'bitacora_equipo_piezas', 'bitacora_anotar_equipo_prestado', 'bitacora_listar_observaciones' ) as $fn ) {
+    if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $fuente, $m ) ) {
+        fwrite( STDERR, "No encuentro $fn() en el plugin\n" );
+        exit( 1 );
+    }
+    eval( $m[0] );
 }
-eval( $m[0] );
 
 // ── Comprobaciones ───────────────────────────────────────────────────────────
 $fallos = 0;
@@ -123,6 +135,8 @@ ok( isset( $por_id[1] ) && 'Skywatcher' === $por_id[1]->tel_vendor && 'Dobson 20
 ok( isset( $por_id[2] ) && null === $por_id[2]->tel_nombre, 'la observación vieja (sin flota) se sigue listando' );
 ok( isset( $por_id[2] ) && 'Celestron 114 antiguo' === $por_id[2]->telescopio, 'conservando su texto libre' );
 
+ok( isset( $por_id[1] ) && true === $por_id[1]->calibra && array() === $por_id[1]->equipo_prestado, 'el listado lleva la marca de equipo prestado (#499): telescopio propio calibra' );
+
 // ── #400: filtro «Explorado – no confirmado» ──────────────────────────────────
 function ids( $d ) { $i = array_map( function ( $f ) { return (int) $f->id; }, $d ); sort( $i ); return $i; }
 function nc( $p ) { global $wpdb; $wpdb = new WpdbSqlite(); return bitacora_listar_observaciones( new WP_REST_Request( $p ) )->data; }
@@ -138,6 +152,10 @@ ok( 11 === $por[10]->confirmado_id && '2026-05-01' === $por[10]->confirmado_fech
 ok( ids( nc( array( 'resultado' => 'no_confirmado', 'mias' => '1', 'solo_pendientes' => '1' ) ) ) === array( 12 ), 'solo_pendientes oculta el ya confirmado' );
 ok( 'luna' === $por[12]->motivo_no_visto && 'detectado_no_visto' === $por[12]->resultado, 'la fila lleva subtipo y motivo' );
 ok( count( nc( array() ) ) === 6, 'sin el filtro, el listado normal no cambia' );
+
+// ── La papelera es solo la propia, aunque el cliente no mande mias=1 ──────────
+ok( ids( nc( array( 'borradas' => '1' ) ) ) === array( 14 ), 'borradas sin mias no enseña la papelera de otro' );
+ok( ids( nc( array( 'borradas' => '1', 'mias' => '1' ) ) ) === array( 14 ), 'borradas con mias, igual' );
 
 echo $fallos ? "\n$fallos fallo(s)\n" : "\nTodo correcto\n";
 exit( $fallos ? 1 : 0 );

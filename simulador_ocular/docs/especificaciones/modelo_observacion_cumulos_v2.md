@@ -201,7 +201,7 @@ cielo y ESTE ojo?
 ### 2.1 PSF efectiva — la que ya existe
 
 ```
-FWHM_total = 2 · radioImagenEstelar(D) = 2 · √(radioAiry(D)² + (seeing/2)²)
+FWHM_total = 2 · radioImagenEstelar(D) = √((1,029·λ/D)² + seeing²)   (HWHM ⊕ HWHM desde #547)
 ```
 
 El render la calcula y **se la pasa al módulo como número**. No se añaden `FWHM_ojo(p_exit)` ni

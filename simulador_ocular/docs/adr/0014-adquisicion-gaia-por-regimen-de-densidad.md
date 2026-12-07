@@ -1,12 +1,12 @@
 # 0014 — Adquisición de Gaia por régimen de densidad
 
-Fecha: 2026-08-19 · Estado: aceptada
+Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (tras el plazo de GAVO, la sonda prueba ARI) y por [#691](#enmienda-691-2026-12-04) (techo 175 000)
 
 ## Contexto
 
 La consulta de producción del proxy (`gaia_proxy.php`) era única para todo el
-cielo: `ORDER BY Gmag + TOP 40000`. El estudio preregistrado (ADR 0012, informes
-`informe_gaia_e{1,2_e3,4}.md`) midió que:
+cielo: `ORDER BY Gmag + TOP 40000`. El estudio preregistrado (ADR 0030 — dos ejes de Gaia —, informes
+`0030-dos-ejes-gaia/informe_e{1,2_e3,4}.md`) midió que:
 
 - el coste dominante del TAP es el `ORDER BY`, no el área ni las filas devueltas;
 - ~200 000 filas sin `ORDER BY` llegan en ~2-4 s;
@@ -111,7 +111,7 @@ Decisión:
   un borde de centésima (`b/100`), no en la estrella 40 000. Si el campo cabe
   entero en el TOP, se salta el espacial y no hay fondo. Esto autoriza el
   histograma previo en la vía asíncrona, que el ticket dejaba fuera de alcance
-  como «COUNT previo»; el ADR 0012 lo descartó por coste en síncrono, no aquí.
+  como «COUNT previo»; el ADR 0030 (dos ejes) lo descartó por coste en síncrono, no aquí.
 - **Un job por clave.** El estado de la cadena (paso, URL del job —la del
   `Location` del 303—, corte, momentos y celdas) se guarda como JSON en
   `<clave>.job`, junto a la entrada, con tmp + rename. Se lanza y se avanza con
@@ -159,3 +159,18 @@ Decisión:
 - Equivalencia verificada en vivo (Polo N): sonda y consulta segura devuelven
   el mismo conjunto estrella a estrella cuando no hay truncamiento; rama densa
   verificada en M7 (la sonda toca techo y repliega).
+
+## Enmienda (#691, 2026-12-04)
+
+El techo baja de 200 000 a **175 000** para todos los proveedores: ARI no responde
+con `MAXREC` ≥ 199 999 y sí en 1-2,5 s con 175 000 (medido en #679,
+`simulador_ocular/docs/notas/proveedores-gaia-dr4.md` §2). Es un solo techo porque `gaia_truncada`
+lo compara con las filas recibidas: un `MAXREC` menor solo en ARI recortaría sin
+detectarlo. Con él bajan `GAIA_PISTA_UMBRAL` (techo / 1,1 = 159 090, ADR 0033) y
+`techoBanco` del cliente (ADR 0041). La caché no se invalida: una sonda cacheada
+con menos de 200 000 filas era completa y lo sigue siendo.
+
+Comprobado al ajustar: ninguna fixture de `scripts/fixtures/gaia/` pasa de 27 006
+filas. En el banco, 79 de los 143 globulares pasan de 175 000 filas en total y 77
+de 200 000. Solo los conos que caen entre 175 000 y 200 000 filas cambian: pasan a
+la segura (40 000 más brillantes + fondo), como el proxy.

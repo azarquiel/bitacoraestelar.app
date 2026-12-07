@@ -28,6 +28,7 @@ estructura interna de WordPress. Son portables desde el primer día.
 | `bitacora-listado.css` | Estilos del listado | Servidor, por FTP |
 | `mi-flota-wordpress.html` | Fragmento de "Mi flota" (equipo del observador) | Editor de WordPress |
 | `bitacora-flota.js` | Lógica de "Mi flota" | Servidor, por FTP |
+| `bitacora-compartir-flota.js` | Sección «Compartir mi flota» de "Mi flota" (#497) | Servidor, por FTP |
 | `mis-viajes-wordpress.html` | Fragmento de "Mi bitácora": las salidas con sus objetos, la lista plana de observaciones y la papelera | Editor de WordPress |
 | `bitacora-viajes.js` | Lógica de las salidas (ficha, OAL, desplegable de objetos) | Servidor, por FTP |
 | `plantilla-oal.html` | La **plantilla** que se dan a los compañeros: un único archivo que anota sus noches y escribe el XML | Servidor, por FTP (se descarga desde la página de importar) |
@@ -119,7 +120,7 @@ tiene coordenadas y la entrada usa telescopio y ocular de la flota.
 En la cabecera del modal se elige la **fuente** de la vista, y cambiarla repinta
 el mismo campo para poder compararlas **antes** de decidir:
 
-- **Estrellas de Gaia DR3** — el catálogo dibujado (`BitacoraGaiaRender.render`).
+- **Estrellas de Gaia** — el catálogo dibujado (`BitacoraGaiaRender.render`).
   Manda en cúmulos, dobles y campos estelares.
 - **DSS (placas fotográficas)** — la placa real pasada por la misma cadena
   fotométrica del simulador (`BitacoraGaiaRender.renderPlaca`), con las
@@ -660,8 +661,8 @@ Todas las rutas cuelgan de `/wp-json/bitacora/v1/`.
 | Método | Ruta | Sesión | Qué hace |
 |---|---|---|---|
 | `POST` | `/observaciones` | Sí | Crea una observación. `viajeId` es **obligatorio**; `baseId` solo si ese viaje aún no tiene lugar, y entonces sube a él. `resultado` y `motivo_no_visto` son opcionales (sin `resultado`, `visto`; fuera de lista, `400`) |
-| `GET` | `/observaciones` | Sí | Lista las activas. `?borradas=1` para la papelera, `?mias=1` para filtrar por autor, `?resultado=no_confirmado` para los intentos fallidos (cada uno con `confirmado_despues`) y `&solo_pendientes=1` para quitar los ya confirmados |
-| `GET` | `/observaciones/{id}` | Sí | Devuelve una, para precargar el formulario. `piezas_no_disponibles`: `[{tipo, id, existe}]` con las piezas que su autor ya no puede elegir; `existe: false` es borrada, `true` es que dejaron de compartírsela (#495) |
+| `GET` | `/observaciones` | Sí | Lista las activas. `?borradas=1` para la papelera, `?mias=1` para filtrar por autor, `?resultado=no_confirmado` para los intentos fallidos (cada uno con `confirmado_despues`) y `&solo_pendientes=1` para quitar los ya confirmados. Cada observación lleva `equipo_prestado` (`[{tipo, id, de}]`, `de` = nombre visible del dueño), `equipo_no_disponible` (`[{tipo, id}]`: id guardado cuya fila ya no existe) y `calibra` (`false` si hay alguna de las dos; es la señal que debe respetar cualquier cálculo de calibración del equipo) (#499) |
+| `GET` | `/observaciones/{id}` | Sí | Devuelve una, para precargar el formulario. `piezas_no_disponibles`: `[{tipo, id, existe}]` con las piezas que su autor ya no puede elegir; `existe: false` es borrada, `true` es que dejaron de compartírsela (#495). Lleva también `equipo_prestado`, `equipo_no_disponible` y `calibra`, como el listado (#499) |
 | `PUT` | `/observaciones/{id}` | Sí | La modifica *(solo el autor)* |
 | `DELETE` | `/observaciones/{id}` | Sí | Borrado suave *(solo el autor)* |
 | `POST` | `/observaciones/{id}/restaurar` | Sí | Deshace el borrado *(solo el autor)* |

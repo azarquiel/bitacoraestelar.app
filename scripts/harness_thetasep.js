@@ -4,7 +4,7 @@
 
    La ley que se calibra es `pob.aCrowd` de producción, no una copia (ADR 0008):
 
-     a(m, r) = exp(−n(>= m+Δmag, r) · π θ_sep²),   θ_sep = thetaSepRadios · radioImagenAs
+     a(m, r) = exp(−n(>= m+Δmag, r) · π θ_sep²),   θ_sep = thetaSepHwhm · radioImagenAs
 
    La predicción del modelo en un anillo es Σ a(m_i, r_i) sobre las estrellas
    reales de Gaia visibles en él: cuántas espera ver solas en su beam. Enfrente,
@@ -34,7 +34,7 @@
 
    En el núcleo las dos empujan en el mismo sentido: <=0,25 r_h informa, no decide.
 
-   node scripts/harness_thetasep.js [--sqm N] [--D mm] [--mag N] */
+   node scripts/harness_thetasep.js [--sqm N] [--D mm] [--mag N] [--gaia ruta.csv] */
 'use strict';
 
 global.window = {};
@@ -50,20 +50,23 @@ var C = global.window.BitacoraCumulos;
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
-var THETAS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];     // en radios de imagen estelar
+var THETAS = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0];     // en HWHM de imagen estelar (radios de Rayleigh mixtos hasta #547)
 // (la mitad de estos números eran el θ/FWHM del informe del paso 2: misma rejilla)
 var DMAGS = [0.5, 0.75, 1.0];                    // «comparable»: cuánto más débil mezcla
 var ANILLOS = [0.25, 0.5, 1, 2, 4, 8];
 
 var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === 'NGC 6205'; })[0];
 var M13 = { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7],
-            Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null };
+            Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null, trager: e[13] || null };
 var rhAs = M13.rh * 60;
 
-var gaia = fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv'), 'utf8')
+// --gaia ruta.csv (ra,dec,G[,bp_rp]): otro cono, p. ej. DR3 frente a DR4 (#680).
+var iGaia = process.argv.indexOf('--gaia');
+var FIXTURE = iGaia > 0 ? process.argv[iGaia + 1] : path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv');
+var gaia = fs.readFileSync(FIXTURE, 'utf8')
   .trim().split('\n').slice(1).map(function (l) {
     var c = l.split(',');
-    return [+c[0], +c[1], +c[2], c[3] === '' ? null : +c[3]];
+    return [+c[0], +c[1], +c[2], c[3] == null || c[3] === '' ? null : +c[3]];
   });
 
 var mlim = R.magLimite({ apertura: D, aumentos: MAG, transmision: 0.9, sqm: SQM, pupilaOjo: 7 });
@@ -131,8 +134,8 @@ function densidadPorOmega(rAs, m) {           // n(>=m, r)·Ω_res, adimensional
 /* Predicción del modelo con la CFG puesta: se toca la config y se llama a la ley
    de producción, mismo camino que usaría el render. */
 function modelo(theta, dmag) {
-  var gT = C.config.thetaSepRadios, gD = C.config.dmagCrowd;
-  C.config.thetaSepRadios = theta; C.config.dmagCrowd = dmag;
+  var gT = C.config.thetaSepHwhm, gD = C.config.dmagCrowd;
+  C.config.thetaSepHwhm = theta; C.config.dmagCrowd = dmag;
   try {
     var n = ANILLOS.map(function () { return 0; });
     for (var i = 0; i < visibles.length; i++) {
@@ -140,7 +143,7 @@ function modelo(theta, dmag) {
       n[aI[i]] += pob.aCrowd(visibles[i][2], rI[i], rImg);
     }
     return n;
-  } finally { C.config.thetaSepRadios = gT; C.config.dmagCrowd = gD; }
+  } finally { C.config.thetaSepHwhm = gT; C.config.dmagCrowd = gD; }
 }
 
 var nGaia = ANILLOS.map(function () { return 0; });
@@ -152,7 +155,7 @@ console.log('M13 · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM.toFixed(1) +
 console.log('Gaia con G<=mlim: ' + visibles.length + ' (fixture ' + gaia.length + ')');
 console.log('Referencia: el render viejo con k=' + 30 +
             ' entrega ' + base.estrellas.filter(function (s) {
-              return (s[4] != null ? s[4] : s[2]) <= mlim && anillo(radio(s)) >= 0;
+              return R.magVGaia(s) <= mlim && anillo(radio(s)) >= 0;
             }).length + ' estrellas dentro de 8 r_h\n');
 
 console.log(' Gaia por anillo:' + nGaia.map(function (n) { return String(n).padStart(9); }).join('') +

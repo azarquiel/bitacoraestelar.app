@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Test de INVARIANCIA FRENTE AL TAMAÑO DEL LIENZO
-   (`sueloEstrella` / `radioEstrella` / `factorDilucion` en
+   (`sueloEstrella` / `radioEstrella` / `imagenEstrella` en
    resources/js/bitacora-gaia-render.js).
 
    El fallo que fija: a pantalla completa el lienzo se dibuja con más píxeles
@@ -9,7 +9,7 @@
    visibilidad está en píxeles absolutos, calibrado a 720, mientras que el
    término físico (Airy + seeing) sí va en píxeles de lienzo. Al subir SIZE:
      · el suelo se quedaba quieto → las estrellas salían más pequeñas;
-     · y como factorDilucion = (suelo/Rtot)², el alfa de pico se hundía →
+     · y como la dilución iba con (suelo/Rtot)², el alfa de pico se hundía →
        las estrellas se veían ATENUADAS a pantalla completa.
 
    La fuente de verdad no es el código: es que el lienzo es un muestreo de la
@@ -50,19 +50,20 @@ casi(R.sueloEstrella(o1440) / 1440, R.sueloEstrella(o720) / 720, 1e-9,
   'suelo de visibilidad en fracción del lienzo');
 
 /* ── 2. Y el BRILLO tampoco: es el bug del informe ─────────────────────────── */
-console.log('\nEl brillo de pico (factorDilucion) a pantalla completa:');
-var dil720 = R.factorDilucion(R.sueloEstrella(o720), R.radioEstrella(o720));
-var dil1440 = R.factorDilucion(R.sueloEstrella(o1440), R.radioEstrella(o1440));
-casi(dil1440, dil720, 1e-9, 'la dilución del alfa de pico no cambia con SIZE');
+console.log('\nEl alfa repartido (imagenEstrella, ΣF conservado) a pantalla completa:');
+var dil720 = R.imagenEstrella(o720).alfa;
+var dil1440 = R.imagenEstrella(o1440).alfa;
+casi(dil1440, dil720, 1e-8, 'el alfa de la estrella no cambia con SIZE');
 
 /* A mucho aumento el término físico manda y la dilución SÍ muerde: ahí es donde
    el fallo se ve, porque solo el físico crecía con SIZE. */
 var ALTO = { apertura: 200, arcmin: 3, afov: 100, g: 11, mlim: 13.5 };
 function alto(size) { var o = { size: size }; for (var k in ALTO) o[k] = ALTO[k]; return o; }
-var dilAlto720 = R.factorDilucion(R.sueloEstrella(alto(720)), R.radioEstrella(alto(720)));
-var dilAlto1440 = R.factorDilucion(R.sueloEstrella(alto(1440)), R.radioEstrella(alto(1440)));
-ok(dilAlto720 < 1, 'a 2000× la dilución muerde a 720 px (' + dilAlto720.toFixed(4) + ')');
-casi(dilAlto1440, dilAlto720, 1e-9, 'y vale lo mismo a 1440 px');
+var dilAlto720 = R.imagenEstrella(alto(720)).alfa;
+var dilAlto1440 = R.imagenEstrella(alto(1440)).alfa;
+var rampaAlto = R.alfaEstrella(ALTO.g, ALTO.mlim, 0);
+ok(dilAlto720 < rampaAlto, 'a 2000× el reparto muerde a 720 px (' + dilAlto720.toFixed(4) + ' < ' + rampaAlto.toFixed(4) + ')');
+casi(dilAlto1440, dilAlto720, 1e-8, 'y vale lo mismo a 1440 px');
 
 // Los dos techos del lienzo que usa el simulador (PROC_MAX_PLACA=1200 para las
 // placas, PROC_MAX_GAIA=1440 para el Canvas-2D) y un caso de doble, donde el
@@ -70,8 +71,7 @@ casi(dilAlto1440, dilAlto720, 1e-9, 'y vale lo mismo a 1440 px');
 console.log('\nMismo control en los dos techos y con el suelo recortado por una doble:');
 [1200, 1440].forEach(function (s) {
   var o = conTamano(s);
-  casi(R.factorDilucion(R.sueloEstrella(o), R.radioEstrella(o)), dil720, 1e-9,
-    'dilución a ' + s + ' px');
+  casi(R.imagenEstrella(o).alfa, dil720, 1e-8, 'alfa a ' + s + ' px');
 });
 var dobl720 = conTamano(720, { sep: 3 }), dobl1440 = conTamano(1440, { sep: 3 });
 casi(R.sueloEstrella(dobl1440) / 1440, R.sueloEstrella(dobl720) / 720, 1e-9,

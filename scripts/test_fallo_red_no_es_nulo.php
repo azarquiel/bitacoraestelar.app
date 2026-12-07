@@ -22,6 +22,11 @@ define('DAY_IN_SECONDS', 86400);
 
 function add_action(...$a) {}
 function register_activation_hook(...$a) {}
+// La versión sale de la cabecera del plugin, como en WordPress.
+function get_file_data( $archivo, $cabeceras ) {
+    preg_match( '/^[ \t\/*#@]*Version:(.*)$/mi', (string) file_get_contents( $archivo ), $m );
+    return array( 'v' => trim( $m[1] ?? '' ) );
+}
 
 require __DIR__ . '/../resources/plugins/bitacora-registro/bitacora-registro.php';
 
@@ -31,8 +36,9 @@ function is_wp_error($x) { return $x instanceof WP_Error; }
 // ── Red y caché de mentira ──────────────────────────────────────────────────
 $respuestas = [];   // cola: lo que devuelve cada wp_remote_* en orden
 $peticiones = 0;
+$pedidas = [];      // [host, timeout] de cada wp_remote_post, en orden
 $cache = [];        // clave => [valor, ttl]
-function wp_remote_post($url, $args = []) { global $respuestas, $peticiones; $peticiones++; return array_shift($respuestas); }
+function wp_remote_post($url, $args = []) { global $respuestas, $peticiones, $pedidas; $peticiones++; $pedidas[] = [parse_url($url, PHP_URL_HOST), $args['timeout'] ?? null, $args['body']['query'] ?? '']; return array_shift($respuestas); }
 function wp_remote_get($url, $args = [])  { global $respuestas, $peticiones; $peticiones++; return array_shift($respuestas); }
 function wp_remote_retrieve_response_code($r) { return is_array($r) ? $r['code'] : ''; }
 function wp_remote_retrieve_body($r) { return is_array($r) ? $r['body'] : ''; }
@@ -41,9 +47,9 @@ function get_transient($k) { global $cache; return isset($cache[$k]) ? $cache[$k
 function set_transient($k, $v, $ttl) { global $cache; $cache[$k] = [$v, $ttl]; return true; }
 
 function http($code, $body = '') { return ['code' => $code, 'body' => $body]; }
-function preparar(array $cola): void { global $respuestas, $cache, $peticiones; $respuestas = $cola; $cache = []; $peticiones = 0; }
-/** El único [valor, ttl] que quedó en caché. */
-function cacheado(): ?array { global $cache; return count($cache) === 1 ? array_values($cache)[0] : null; }
+function preparar(array $cola): void { global $respuestas, $cache, $peticiones, $pedidas; $respuestas = $cola; $cache = []; $peticiones = 0; $pedidas = []; }
+/** El [valor, ttl] que se cacheó el último (gaia_bprp deja dos: DR4 y DR3). */
+function cacheado(): ?array { global $cache; return $cache ? end($cache) : null; }
 
 $fallos = 0;
 function eq($a, $b, string $et): void {
@@ -63,10 +69,17 @@ $consultas = [
     ['bitacora_gaia_bprp',      fn() => bitacora_gaia_bprp('123'),           "bprp\n"],
 ];
 
+// El CDS no contesta y CfA sí: SIMBAD resuelve con el segundo (Barnard 361, 2026-10-31).
+echo "bitacora_simbad · respaldo CfA:\n";
+preparar([new WP_Error(), http(200, "ra,dec,morph_type,otype_txt,sp_type,dist,unit,plx_value,plx_err,id\n318.05,47.39,,DNe,,,,,,\n")]);
+$r = bitacora_simbad('Barnard 361');
+eq(is_array($r) && abs($r['ra'] - 318.05) < 1e-6, true, 'CDS caído: coordenadas del espejo');
+eq($GLOBALS['peticiones'], 2, 'y fueron dos peticiones');
+
 foreach ($consultas as [$nombre, $llamar, $no_esta]) {
     echo "$nombre:\n";
-    // bitacora_gaia_bprp tiene dos proveedores: el fallo tiene que ser de los dos.
-    $n = $nombre === 'bitacora_gaia_bprp' ? 2 : 1;
+    // simbad tiene dos proveedores; gaia_bprp, dos de DR4 y tres de DR3 (#682).
+    $n = ['bitacora_gaia_bprp' => 4, 'bitacora_simbad' => 2][$nombre] ?? 1;
 
     preparar(array_fill(0, $n, new WP_Error()));
     eq($llamar(), null, 'WP_Error: devuelve null');
@@ -94,19 +107,69 @@ foreach ($consultas as [$nombre, $llamar, $no_esta]) {
     eq(es_fallo_corto(cacheado()), true, "408: marcador 'fallo' de minutos");
 
     // El marcador leído de la caché da null sin pedir nada (y nunca 0.0).
-    preparar([]);
+    preparar(array_fill(0, $n, http(200, $no_esta))); // deja todas las claves de la consulta
     $llamar();
-    $clave = array_key_first($cache);
+    $claves = array_keys($cache);
     preparar([]);
-    $cache[$clave] = ['fallo', 5 * MINUTE_IN_SECONDS];
+    foreach ($claves as $clave) { $cache[$clave] = ['fallo', 5 * MINUTE_IN_SECONDS]; }
     eq($llamar(), null, "'fallo' en caché: null, no 0");
     eq($peticiones, 0, "'fallo' en caché: no repite la petición mientras dura");
 }
 
+$sin_pareja = http(200, "bprp\n"); // DR4 contesta: ese id de DR3 no tiene pareja probable
+
 echo "bitacora_gaia_bprp · un proveedor que contesta «no está» manda:\n";
-preparar([new WP_Error(), http(200, "bprp\n")]);
+preparar([new WP_Error(), $sin_pareja, new WP_Error(), new WP_Error(), http(200, "bprp\n")]);
 bitacora_gaia_bprp('123');
-eq(es_nulo_un_dia(cacheado()), true, "CDS caído y GAVO «no está»: 'nulo' 24 h");
+eq(es_nulo_un_dia(cacheado()), true, "sin pareja en DR4, dos de DR3 caídos y el tercero «no está»: 'nulo' 24 h");
+
+// #692: CDS caído (2026-12) se colgaba 20 s por ficha. Ninguno espera más de 8 s.
+echo "bitacora_gaia_bprp · orden y plazo corto (#682, #692):\n";
+preparar(array_fill(0, 5, new WP_Error()));
+eq(bitacora_gaia_bprp('123'), null, 'DR4 caído en ARI y ESA: sin color, sin excepción');
+eq(array_column($pedidas, 0), ['gaia.ari.uni-heidelberg.de', 'gea.esac.esa.int'], 'DR4: ARI y luego ESA; sin ellos no se pregunta a DR3');
+eq(es_fallo_corto(cacheado()), true, "DR4 caído: marcador 'fallo' de minutos");
+preparar([$sin_pareja, new WP_Error(), new WP_Error(), new WP_Error()]);
+bitacora_gaia_bprp('123');
+eq(array_column($pedidas, 0), ['gaia.ari.uni-heidelberg.de', 'dc.zah.uni-heidelberg.de', 'gea.esac.esa.int', 'tapvizier.cds.unistra.fr'], 'sin pareja en DR4: DR3 como hoy, GAVO, ESA, CDS');
+eq(max(array_column($pedidas, 1)) <= 8, true, 'timeout de cada proveedor ≤ 8 s');
+preparar([$sin_pareja, new WP_Error(), http(200, "bprp\n1.0190029\n")]);
+eq(bitacora_gaia_bprp('4295806720'), 1.0190029, 'GAVO caído: el BP-RP de DR3 llega de ESA');
+eq($peticiones, 3, 'sin llegar a preguntar a CDS');
+
+// #682: 61 Cyg A, respuesta real de ARI y ESA el 2026-12-05 (DR3 daba 1,4626).
+echo "bitacora_gaia_bprp · BP-RP de DR4 por dr3_neighbourhood (#682):\n";
+$cyg = '1872046609345556480';
+preparar([http(200, "bprp\n1.4457593\n")]);
+$v = bitacora_gaia_bprp($cyg);
+eq(abs($v - 1.4458) <= 1e-4, true, '61 Cyg A: 1,4458 ± 0,0001 de DR4');
+eq($peticiones, 1, 'una sola petición');
+$q = $pedidas[0][2];
+eq(str_contains($q, 'gaiadr4.dr3_neighbourhood') && str_contains($q, 'gaiadr4.gaia_source'), true, 'cruce por gaiadr4.dr3_neighbourhood');
+eq(str_contains($q, "dr3_source_id = $cyg") && str_contains($q, "probable_match = 'true'"), true, 'id de DR3 y probable_match cierto');
+preparar([new WP_Error(), http(200, "bprp\n1.4457593\n")]);
+eq(bitacora_gaia_bprp($cyg), 1.4457593, 'ARI caído: el de DR4 llega de ESA');
+
+preparar([http(200, "bprp\n1.1\n1.3\n"), http(200, "bprp\n1.4626\n")]);
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'varias parejas probables: cae al de DR3, sin elegir una');
+preparar([http(200, "bprp\n\n"), http(200, "bprp\n1.4626\n")]);
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'pareja con BP-RP vacío (fila en blanco) en DR4: cae al de DR3');
+preparar([http(400), http(400), http(200, "bprp\n1.4626\n")]);
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'DR4 contesta 400 en los dos: cae al de DR3');
+eq(isset($cache['bitacora_bprp_dr4_' . $cyg]), false, 'y no cachea DR4, por si el 400 era pasajero');
+
+preparar([$sin_pareja, http(200, "bprp\n1.4626\n")]);
+bitacora_gaia_bprp($cyg);
+eq($cache['bitacora_bprp_dr4_' . $cyg][0] ?? null, 'dr3', "sin pareja: la clave de DR4 guarda 'dr3'");
+eq($cache['bitacora_bprp_dr3_' . $cyg][0] ?? null, '1.4626', 'y el color va a la clave de DR3');
+$peticiones = 0;
+eq(bitacora_gaia_bprp($cyg), 1.4626, 'segunda ficha: el de DR3 de la caché');
+eq($peticiones, 0, 'sin pedir nada');
+
+preparar([http(200, "bprp\n1.4457593\n")]);
+$cache['bitacora_bprp_' . $cyg] = ['1.4626', 30 * DAY_IN_SECONDS]; // caché de antes de #682
+eq(bitacora_gaia_bprp($cyg), 1.4457593, 'la caché de DR3 no tapa el dato de DR4');
+eq(isset($cache['bitacora_bprp_dr4_' . $cyg]), true, 'la clave de caché lleva la release');
 
 echo "bitacora_simbad · el id de Gaia DR3 viaja en la misma consulta (#468):\n";
 $cab = "ra,dec,morph,otype,sp,dist,unit,plx,plx_err,id\n";

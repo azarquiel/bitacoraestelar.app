@@ -1018,6 +1018,12 @@
     // si no casa con la flota, se ofrece como opción heredada "(fuera de tu flota)").
     telescopioNombre = obs.telescopio || '';
     telescopioIdPendiente = obs.telescopio_id ? obs.telescopio_id : null;
+    // Detalle (#499): qué equipo ajeno lleva y por qué no calibra. Editar es solo del autor.
+    var ajeno = $('equipoAjenoObs');
+    if (ajeno) {
+      var et = BitacoraEquipo.etiquetasEquipoAjeno(obs).map(function (e) { return '⇄ ' + e.texto; }).join(' · ');
+      ajeno.textContent = et ? et + '. ' + BitacoraEquipo.motivoExclusion(obs, true) : '';
+    }
     if($('fechaObs') && obs.fecha_observacion) $('fechaObs').value = obs.fecha_observacion;
     if($('horaObs') && obs.hora_observacion) $('horaObs').value = obs.hora_observacion;
     if($('cieloSqm') && obs.cielo_sqm != null && obs.cielo_sqm !== '') {
@@ -1086,7 +1092,11 @@
     BitacoraBase.api(WP.endpoint + '/' + id)
     .then(function(res){
       if(!res.ok){
-        $('outNote').innerHTML = '<span style="color:var(--rojo)">✗ No se pudo cargar la observación nº ' + id + '.</span>';
+        // id sale de la URL: texto, nunca HTML (XSS).
+        var errF = document.createElement('span');
+        errF.style.color = 'var(--rojo)';
+        errF.textContent = '✗ No se pudo cargar la observación nº ' + id + '.';
+        $('outNote').replaceChildren(errF);
         editandoId = null;
         return;
       }
@@ -1180,6 +1190,16 @@
     return d+'º '+m+'′';
   }
   function textoPlano(html){ var d=document.createElement('div'); d.innerHTML=html||''; return (d.textContent||'').trim(); }
+  // Pegar texto de un PDF: une los renglones cortados (BitacoraBase.htmlDeTextoPegado).
+  function pegadoLimpio(ed){
+    if(!ed || !window.BitacoraBase || !BitacoraBase.htmlDeTextoPegado) return;
+    ed.addEventListener('paste', function(ev){
+      var html=BitacoraBase.htmlDeTextoPegado(ev.clipboardData && ev.clipboardData.getData('text/plain'));
+      if(html===null) return;
+      ev.preventDefault();
+      try{ document.execCommand('insertHTML', false, html); }catch(_e){}
+    });
+  }
 
   function renumerarEntradas(){
     var i=0;
@@ -1273,6 +1293,8 @@
     var D=parseFloat(telescopioSel.apertura_mm);
     return {
       ra:resolved.ra, dec:resolved.dec, carbono:(resolved.tipo==='carbono'),
+      // Globular del catálogo en esa posición: el mismo render que el simulador.
+      cumulo:(window.BitacoraCumulos?BitacoraCumulos.globularEn(resolved.ra, resolved.dec):null),
       carbonoMag:(resolved.tipo==='carbono'?resolved.mag:null),
       apertura:D, aumentos:opt.aumento, afov:parseFloat(ocular.campo_aparente),
       arcmin:opt.campoReal*60,
@@ -1296,7 +1318,7 @@
         '<div class="sim-gen-head"><strong>Imagen del simulador</strong>'+
           '<label class="sim-gen-fuente"><span>Fuente</span>'+
             '<select class="sim-gen-origen">'+
-              '<option value="gaia">Estrellas de Gaia DR3</option>'+
+              '<option value="gaia">Estrellas de Gaia</option>'+
               '<option value="dss">DSS (placas fotográficas)</option>'+
             '</select></label>'+
           '<label class="sim-gen-fuente"><span>SQM</span>'+
@@ -1305,7 +1327,7 @@
           '<button type="button" class="sim-gen-x" title="Cerrar">×</button></div>'+
         '<div class="sim-gen-info"></div>'+
         '<div class="sim-gen-vista"><canvas class="sim-gen-canvas" width="900" height="900" tabindex="0"></canvas>'+
-          '<div class="sim-gen-spin">consultando estrellas de Gaia DR3…</div>'+
+          '<div class="sim-gen-spin">consultando estrellas de Gaia…</div>'+
           // Marca de borde (#269): cuando el desplazamiento saca el objeto del
           // campo, una punta apunta hacia él y dice a cuánto quedó del centro.
           // Es DOM, no píxel: lo que se sube sigue siendo solo el cielo.
@@ -1530,21 +1552,43 @@
     // Las flechas NO se deshabilitan mientras carga (encadenar es el uso real):
     // quien no ve el aviso se entera por aria-busy.
     n.vista.setAttribute('aria-busy', 'true');
-    spin.textContent=(fuente==='dss') ? 'descargando la placa del DSS…' : 'consultando estrellas de Gaia DR3…';
+    spin.textContent=(fuente==='dss') ? 'descargando la placa del DSS…' : 'consultando estrellas de Gaia…';
     // Al desplazar NO se borra el lienzo: deslizarSim ya movió lo pintado y el
     // aviso de carga se aparta al borde para no tapar el campo.
     spin.classList.toggle('suave', !!conservar);
+    spin.classList.remove('provisional');
     if(!conservar){ ctx.fillStyle='#000'; ctx.fillRect(0,0,900,900); }
     var D=diametroSim(d);
     var off=document.createElement('canvas'); off.width=off.height=D;
+    var pendiente=false;   // ¿ya avisó el campo denso? (alPendiente)
+    // El círculo del ocular, recortado del lienzo de trabajo: lo usan la
+    // provisional y la completa.
+    function volcar(){
+      BitacoraGaiaRender.volcarCirculo(ctx, off, D);   // sin drawImage (#587)
+    }
     var opciones={
       ra:centro.ra, dec:centro.dec, arcmin:arcmin, apertura:d.apertura, aumentos:d.aumentos,
       optica:d.optica, arana:d.arana, sqm:sqmSim, pupilaSalida:d.pupilaSalida, pupilaOjo:7,
       // El campo aparente fija el tamaño de las estrellas: el lienzo se muestra a
       // un diámetro ∝ afov, así que el radio en píxeles va con 1/afov.
-      afov:d.afov, carbono:d.carbono, carbonoMag:d.carbonoMag, conGlow:true,
+      afov:d.afov, carbono:d.carbono, carbonoMag:d.carbonoMag, cumulo:d.cumulo, conGlow:true,
       // Campo denso pedido por partes (#505): que el observador sepa por qué tarda.
-      alPendiente:function(info){ if(pet===_simPeticion) spin.textContent=BitacoraGaiaRender.textoPendiente(info); }
+      alPendiente:function(info){
+        if(pet!==_simPeticion) return;
+        pendiente=true;
+        spin.textContent=BitacoraGaiaRender.textoPendiente(info);
+      },
+      /* Vista provisional del Avance de Gaia (#529, ADR 0033): las brillantes
+         se enseñan ya, con el aviso centrado pero transparente y tenue. «Usar»
+         sigue desactivado: lo que se sube es siempre la completa. Si el campo
+         denso ya avisó, su texto manda. Solo la vista de Gaia la tiene. */
+      alAvance:function(){
+        if(pet!==_simPeticion) return;
+        volcar();
+        spin.classList.remove('suave');
+        spin.classList.add('provisional');
+        if(!pendiente) spin.textContent='cargando estrellas…';
+      }
     };
     var pet=++_simPeticion;
     var promesa=(fuente==='dss')
@@ -1554,20 +1598,20 @@
       if(pet!==_simPeticion) return;   // el observador ya cambió de fuente
       // SkyView caído: el respaldo del ESO no pasa de 2° y hay que decirlo.
       if(fuente==='dss' && r.arcmin<arcmin) n.info.innerHTML+=' · placa del ESO recortada a '+fmtCampo(r.arcmin/60);
-      ctx.fillStyle='#000'; ctx.fillRect(0,0,900,900);
-      ctx.save(); ctx.beginPath(); ctx.arc(450,450,D/2,0,7); ctx.clip();
-      ctx.drawImage(off, 450-D/2, 450-D/2);
-      ctx.restore();
+      volcar();
+      spin.classList.remove('provisional');
       spin.style.display='none'; usar.disabled=false;
       n.vista.setAttribute('aria-busy', 'false');
       _simUsar=function(){ usarImagenGenerada(canvas, el, d, fuente); };
     }).catch(function(){
       if(pet!==_simPeticion) return;
+      // La provisional ya no vale: el aviso de error vuelve a tapar el campo.
+      spin.classList.remove('provisional');
       spin.style.display='flex';
       n.vista.setAttribute('aria-busy', 'false');
       spin.textContent=(fuente==='dss')
         ? 'No se pudo cargar la placa del DSS. Prueba con las estrellas de Gaia.'
-        : 'Gaia DR3 no respondió. Prueba con el DSS o inténtalo de nuevo.';
+        : 'Gaia no respondió. Prueba con el DSS o inténtalo de nuevo.';
     });
   }
 
@@ -1698,6 +1742,7 @@
     el.querySelector('.e-pupila').value  = (datos.pupila_salida!==undefined&&datos.pupila_salida!==null&&datos.pupila_salida!=='')?datos.pupila_salida:'';
     el.querySelector('.e-titulo').value  = datos.titulo||'';
     el.querySelector('.e-desc').innerHTML = datos.descripcion||'';
+    pegadoLimpio(el.querySelector('.e-desc'));
 
     // Equipo de la entrada: preselección guardada (modo edición) + poblado de los
     // selects (cuando la flota esté cargada) + recálculo al cambiar de pieza.
@@ -1820,6 +1865,7 @@
   // Es una entrada especial: se envía como { esExploracion:true, titulo:
   // "<objeto>. Exploración", descripcion }, sin aumento/campo/pupila ni imágenes.
   var explDesc = $('explDesc'), explToolbar = $('explToolbar'), explNombre = $('explNombre');
+  pegadoLimpio(explDesc);
   if(explToolbar && explDesc){
     try{ document.execCommand('defaultParagraphSeparator', false, 'p'); }catch(_e){}
     explToolbar.querySelectorAll('button').forEach(function(btn){
@@ -1902,21 +1948,31 @@
     .then(function(res){
       submitBtn.disabled=false;
       if(res.ok && res.data && res.data.ok){
-        var txt = '✓ ' + BitacoraBase.avisoGuardado(payload.resultado==='visto', res.data.id, editando);
-        txt += ' <a href="' + BitacoraBase.urlMapa(res.data.objeto || payload.objeto) + '">Ver en el mapa</a>';
+        // Con nodos y textContent, no con HTML concatenado: los avisos son texto
+        // del servidor (mensajes de error que pueden repetir el nombre del objeto).
+        var nota = document.createElement('span'), enlace = document.createElement('a');
+        nota.style.color = 'var(--verde)';
+        nota.textContent = '✓ ' + BitacoraBase.avisoGuardado(payload.resultado==='visto', res.data.id, editando) + ' ';
+        enlace.href = BitacoraBase.urlMapa(res.data.objeto || payload.objeto);
+        enlace.textContent = 'Ver en el mapa';
+        nota.appendChild(enlace);
+        function avisoAmbar(t){
+          var a = document.createElement('span');
+          a.style.color = 'var(--ambar,#c88)';
+          a.textContent = ' ' + t;
+          nota.appendChild(a);
+        }
         // Si el objeto no se pudo colocar en el mapa (p. ej. ninguna base de datos
         // tiene su distancia), se guarda igual, se avisa y se ofrece escribir a
         // mano lo que falta, que es lo único que separa al objeto del mapa.
         if(res.data.aviso){
-          txt += ' <span style="color:var(--ambar,#c88)">El objeto no se ha podido situar en el mapa automáticamente: ' + res.data.aviso + '</span>';
+          avisoAmbar('El objeto no se ha podido situar en el mapa automáticamente: ' + res.data.aviso);
           pedirDistancia(res.data.objeto);
         } else if(distCaja){
           distCaja.hidden = true;
         }
-        if(res.data.aviso_ficha){
-          txt += ' <span style="color:var(--ambar,#c88)">' + res.data.aviso_ficha + '</span>';
-        }
-        $('outNote').innerHTML='<span style="color:var(--verde)">'+txt+'</span>';
+        if(res.data.aviso_ficha) avisoAmbar(res.data.aviso_ficha);
+        $('outNote').replaceChildren(nota);
         if(!editando) claveIdem = nuevaClaveIdem();
         // Si esta observación ha dicho el lugar, el servidor lo sube al viaje: hay
         // que releerlo para que el selector de base desaparezca sin recargar. El

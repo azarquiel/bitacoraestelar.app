@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Genera los CSV de Gaia PINEADOS del golden de difusas
-   (scripts/fixtures/gaia/*.csv). Misma consulta que gaia_proxy.php (CDS,
-   I/355/gaiadr3, ORDER BY Gmag) con G ≤ PS1.mascaraProf, radio 0,75·lado del
-   parche (cubre las esquinas del recorte cuadrado con margen).
+   (scripts/fixtures/gaia/*.csv). Gaia DR4 desde #681, la release que pide
+   gaia_proxy.php (ESA, gaiadr4.gaia_source, ORDER BY G) con G ≤ PS1.mascaraProf,
+   radio 0,75·lado del parche (cubre las esquinas del recorte cuadrado con margen).
 
    Se versionan porque el golden exige entrada estable: una consulta TAP viva
    puede cambiar de orden o de contenido entre corridas.
@@ -17,6 +17,7 @@ var RAIZ = path.join(__dirname, '..');
 global.window = {};
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js'));
+require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'nebulosas-datos.js'));
 var R = global.window.BitacoraGaiaRender, PS1 = window.BitacoraPS1.cfg;
@@ -74,25 +75,19 @@ function fila(fuente, nombre) {
   throw new Error('no está en el catálogo: ' + nombre);
 }
 
-/* Dos servidores, el MISMO failover que gaia_proxy.php en producción: CDS
-   (VizieR I/355/gaiadr3) y, si falla, GAVO (gaia.dr3lite). VizieR responde 403 a
-   ráfagas según la IP que consulte, y sin la alternativa un fixture nuevo no se
-   puede generar desde según qué máquina. Es el mismo DR3 con otros nombres de
-   columna. */
+/* Dos servidores con Gaia DR4 (#679): ESA y, si falla (429 «cola llena» a
+   ráfagas), ARI. Misma tabla y mismas columnas. TOP 175000: ARI no responde con
+   MAXREC ≥ 199 999 (#691). */
 function consultas(ra, dec, radDeg) {
+  var adql = 'SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source' +
+    ' WHERE phot_g_mean_mag <= ' + PS1.mascaraProf +
+    ' AND 1=CONTAINS(POINT(\'ICRS\', ra, dec),' +
+    ' CIRCLE(\'ICRS\',' + ra + ',' + dec + ',' + radDeg + ')) ORDER BY phot_g_mean_mag';
   return [
-    { nombre: 'CDS',
-      url: 'https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?request=doQuery&lang=adql&format=json&query=',
-      adql: 'SELECT TOP 200000 RA_ICRS, DE_ICRS, Gmag FROM "I/355/gaiadr3"' +
-        ' WHERE Gmag <= ' + PS1.mascaraProf +
-        ' AND 1=CONTAINS(POINT(\'ICRS\', RA_ICRS, DE_ICRS),' +
-        ' CIRCLE(\'ICRS\',' + ra + ',' + dec + ',' + radDeg + ')) ORDER BY Gmag' },
-    { nombre: 'GAVO',
-      url: 'https://dc.zah.uni-heidelberg.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=',
-      adql: 'SELECT TOP 200000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite' +
-        ' WHERE phot_g_mean_mag <= ' + PS1.mascaraProf +
-        ' AND 1=CONTAINS(POINT(\'ICRS\', ra, dec),' +
-        ' CIRCLE(\'ICRS\',' + ra + ',' + dec + ',' + radDeg + ')) ORDER BY phot_g_mean_mag' }
+    { nombre: 'ESA', adql: adql,
+      url: 'https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=' },
+    { nombre: 'ARI', adql: adql,
+      url: 'https://gaia.ari.uni-heidelberg.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&MAXREC=175000&QUERY=' }
   ];
 }
 
@@ -112,7 +107,9 @@ function pedir(c) {
 
 function bajar(o) {
   var f = fila(o.fuente, o.cat);
-  var lado = window.BitacoraPS1.ps1LadoArcmin(f[4]);
+  /* El lado de la TEXTURA (ADR 0034), el mismo con el que el runtime pinta:
+     con lado medido ya no sale de r_e, y M78 pasó de 4,05′ a 20′. */
+  var lado = window.BitacoraPS1.ps1LadoDeFila(f);
   var radDeg = (lado * 0.75) / 60;
   var cs = consultas(f[2], f[3], radDeg);
   return pedir(cs[0])
@@ -122,8 +119,11 @@ function bajar(o) {
     })
     .then(function (j) {
       var lineas = ['ra,dec,g'];
+      var cols = (j.metadata || []).map(function (m) { return m.name; });
       for (var i = 0; i < j.data.length; i++) {
         var d = j.data[i];
+        // ARI sirve filas objeto ({"ra": …}): al orden de metadata.
+        if (!Array.isArray(d)) { var obj = d; d = cols.map(function (c) { return obj[c]; }); }
         if (d[2] == null) continue;
         lineas.push(d[0] + ',' + d[1] + ',' + d[2]);
       }

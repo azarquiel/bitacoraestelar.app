@@ -121,15 +121,25 @@
     return String(Math.round(n * 10) / 10);
   }
 
-  /* Lista de telescopios a ofrecer al observador: SU flota delante, el catálogo
-     global detrás. Las piezas propias se copian marcadas con `esFlota:true` (la
+  /* Lista de piezas a ofrecer al observador: SU flota delante, luego lo que le
+     comparten (`de` = dueño, el mismo orden de procedencias que el selector del
+     registro) y el catálogo global detrás. Las piezas propias se copian marcadas con `esFlota:true` (la
      entrada no se toca: es la respuesta de la API, que otros ya están leyendo).
      No hace falta descartar repetidos: flota y catálogo salen de la misma tabla
      —solo cambia el usuario_id—, así que el id no puede estar en las dos. */
   function flotaPrimero(flota, catalogo) {
-    return (flota || [])
-      .map(function (p) { return Object.assign({}, p, { esFlota: true }); })
-      .concat(catalogo || []);
+    var propias = [], compartidas = [];
+    (flota || []).forEach(function (p) {
+      if (p.de) compartidas.push(p);
+      else propias.push(Object.assign({}, p, { esFlota: true }));
+    });
+    // Agrupadas por dueño, dueños en orden de aparición: como los <optgroup> del formulario.
+    var duenos = [];
+    compartidas.forEach(function (p) { var k = p.de + '\u0000' + p.usuario_id; if (duenos.indexOf(k) < 0) duenos.push(k); });
+    compartidas.sort(function (a, b) {
+      return duenos.indexOf(a.de + '\u0000' + a.usuario_id) - duenos.indexOf(b.de + '\u0000' + b.usuario_id);
+    });
+    return propias.concat(compartidas, catalogo || []);
   }
 
   /* ── Selector unificado del formulario de registro (#496) ──
@@ -137,8 +147,12 @@
      visible del dueño). El catálogo (usuario_id null) no viaja por /equipo, pero el
      selector lo soporta por si se le pasa. Un <select> nativo: teclado, lector de
      pantalla y selector del móvil gratis. */
+  // Copia propia a propósito: este módulo se carga también en el mapa, donde no
+  // está bitacora-base.js. Misma regla que BitacoraBase.esc, comillas incluidas.
   function esc(t) {
-    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function nombrePieza(p) {
@@ -224,6 +238,34 @@
     return 'Equipo de ' + duenos.join(' y ') + '. Esta observación no entrará en la calibración de tu equipo.';
   }
 
+  /* Etiquetas de una observación leída del servidor (#499): `equipo_prestado`
+     ([{tipo, id, de}]) y `equipo_no_disponible` ([{tipo, id}]). Dos estados con
+     texto distinto: a lo que no se puede comprobar no se le llama «prestado». */
+  function etiquetasEquipoAjeno(obs) {
+    var out = [];
+    var duenos = [];
+    ((obs && obs.equipo_prestado) || []).forEach(function (p) { if (duenos.indexOf(p.de) < 0) duenos.push(p.de); });
+    if (duenos.length) out.push({ estado: 'prestado', texto: 'Equipo de ' + duenos.join(' y ') });
+    if (obs && obs.equipo_no_disponible && obs.equipo_no_disponible.length) out.push({ estado: 'no-disponible', texto: 'Equipo no disponible' });
+    return out;
+  }
+
+  /* Frase visible del detalle: por qué la observación no calibra. Solo para su
+     autor: «tu equipo» no es verdad para quien lee la de otro. */
+  function motivoExclusion(obs, esAutor) {
+    if (!esAutor || !obs || obs.calibra !== false) return '';
+    var et = etiquetasEquipoAjeno(obs).filter(function (e) { return e.estado === 'prestado'; })[0];
+    var hay = obs.equipo_no_disponible && obs.equipo_no_disponible.length;
+    var frase = et ? 'Hecha con el ' + et.texto.charAt(0).toLowerCase() + et.texto.slice(1) + ', por eso no entra en la calibración de tu equipo.' : '';
+    if (hay) frase += (frase ? ' ' : '') + 'Una pieza ya no existe y no se sabe de quién era' + (et ? '.' : ', por eso no entra en la calibración de tu equipo.');
+    return frase;
+  }
+
+  /* Cuántas de MIS observaciones quedan fuera de la calibración por el equipo (UX-3). */
+  function excluidasCalibracion(filas) {
+    return (filas || []).filter(function (o) { return o.mia && o.calibra === false; }).length;
+  }
+
   function hayCompartido(flota) {
     return ['telescopios', 'oculares', 'auxiliares'].some(function (c) {
       return ((flota && flota[c]) || []).some(function (p) { return !!p.de; });
@@ -248,6 +290,9 @@
     gruposPiezas: gruposPiezas,
     opcionesHtml: opcionesHtml,
     avisoPrestada: avisoPrestada,
+    etiquetasEquipoAjeno: etiquetasEquipoAjeno,
+    motivoExclusion: motivoExclusion,
+    excluidasCalibracion: excluidasCalibracion,
     hayCompartido: hayCompartido,
     mensajeRechazo: mensajeRechazo,
     focalEfectiva: focalEfectiva,

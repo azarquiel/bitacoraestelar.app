@@ -83,13 +83,8 @@
           constelacion: '', ra: degAHms(e[2]), dec: degADms(e[3]),
           tipo: 'cúmulo globular', carbono: false, doble: false, globular: true,
           rCore: rc, rTidal: rc * Math.pow(10, c), muV0: e[7],
-          /* Ficha física para bitacora-cumulos.js: es la MISMA fila del catálogo,
-             sin recortar. Harris no publica ángulo de posición, así que el perfil
-             se evalúa en radio circular (pa nulo). */
-          cumulo: {
-            id: e[0], ra: e[2], dec: e[3], rc: rc, rh: e[5], c: c, muV0: e[7],
-            Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null
-          }
+          // Ficha física para bitacora-cumulos.js: la MISMA que usa el registro.
+          cumulo: window.BitacoraCumulos ? window.BitacoraCumulos.fichaDeFila(e) : null
         };
       });
       // Códigos de catálogo -> nombre largo (fuente: mapa/datos/catalogos_dobles.csv).
@@ -220,10 +215,13 @@
 
       /* ══════════════════ CATÁLOGO DE EQUIPO ══════════════════ */
       function num(v) { if (v == null || v === '') return null; var n = parseFloat(v); return isNaN(n) ? null : n; }
-      function nombrePieza(p) { return ((p.vendor ? p.vendor + ' ' : '') + (p.modelo || p.nombre || '')).trim() || '(sin nombre)'; }
+      function nombrePieza(p) { return conDueno(p, ((p.vendor ? p.vendor + ' ' : '') + (p.modelo || p.nombre || '')).trim() || '(sin nombre)'); }
       // Rótulo del telescopio: su nombre propio de Mi flota si lo tiene (helper
       // compartido con la flota), o "vendor modelo" en su defecto.
-      function nombreTele(p) { return BitacoraEquipo.nombreTelescopio(p) || '(sin nombre)'; }
+      // La pieza prestada EMPIEZA por su dueño («B · Dobson 12"»), como en el
+      // selector del formulario: la propiedad no puede perderse al cortar el texto.
+      function conDueno(p, t) { return p.de ? p.de + ' · ' + t : t; }
+      function nombreTele(p) { return conDueno(p, BitacoraEquipo.nombreTelescopio(p) || '(sin nombre)'); }
       function itemPorId(cat, id) { var arr = catalogo[cat] || []; for (var i = 0; i < arr.length; i++) { if (String(arr[i].id) === String(id)) return arr[i]; } return null; }
       // Características del telescopio: apertura y focal. Las piezas de Mi flota
       // se etiquetan como tales, que si no un nombre propio ("El de viaje") no
@@ -259,8 +257,40 @@
         if (!haySesion() || !WP.endpoint) return Promise.resolve(null);
         var API = WP.endpoint.replace(/observaciones\/?$/, 'equipo');
         return fetch(API, { credentials: 'same-origin', headers: { 'X-WP-Nonce': WP.nonce } })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .catch(function () { return null; });
+          .then(function (r) { return r.ok ? r.json() : false; })
+          .catch(function () { return false; });
+      }
+      // `false` = con sesión pero /equipo falló (distinto de `null`, sin sesión):
+      // el simulador avisa de que solo ofrece el catálogo y deja reintentar.
+      var catalogoGlobal = null;   // respuesta del catálogo, para recomponer la lista al reintentar
+      function aplicarFlota(flota) {
+        var d = catalogoGlobal;
+        var mios = (flota && flota.telescopios) || [];
+        // Oculares: solo los compartidos conmigo van delante. Los propios no se
+        // ofrecían (el simulador los toma del catálogo) y siguen sin ofrecerse.
+        var ocPrestados = ((flota && flota.oculares) || []).filter(function (p) { return !!p.de; });
+        hayFlota = mios.length > 0;
+        catalogo = {
+          telescopios: BitacoraEquipo.flotaPrimero(mios, d.telescopios || []),
+          oculares: BitacoraEquipo.flotaPrimero(ocPrestados, d.oculares || []),
+          auxiliares: d.auxiliares || []
+        };
+        var hint = $('sim-eq-hint');
+        if (!hint) return;
+        var hayPrestado = mios.concat(ocPrestados).some(function (p) { return !!p.de; });
+        hint.textContent = flota === false
+          ? 'No se pudo leer tu equipo: solo se muestra el catálogo. '
+          : hayPrestado
+            ? 'Salen primero tus telescopios de Mi flota, luego el equipo que te comparten (con el nombre de su dueño delante) y detrás el catálogo.'
+            : hayFlota
+              ? 'Tus telescopios de Mi flota salen los primeros de la lista; detrás, el catálogo de equipo.'
+              : 'Telescopio y ocular elegidos del catálogo de equipo.';
+        if (flota === false) {
+          var reintento = document.createElement('button');
+          reintento.type = 'button'; reintento.className = 'link-manual'; reintento.textContent = 'Reintentar';
+          reintento.addEventListener('click', function () { cargarFlota().then(aplicarFlota); });
+          hint.appendChild(reintento);
+        }
       }
 
       function cargarCatalogo() {
@@ -275,21 +305,11 @@
           .then(function (res) {
             var d = res[0], flota = res[1];
             if (!d || (!(d.telescopios || []).length && !(d.oculares || []).length)) { usarEjemplo('No se pudo leer el catálogo de equipo. Se usa un equipo de ejemplo.'); return; }
-            // Telescopios: los de Mi flota delante del catálogo global (helper
-            // compartido con la flota). Oculares y auxiliares siguen saliendo del
-            // catálogo global tal cual.
-            var mios = (flota && flota.telescopios) || [];
-            hayFlota = mios.length > 0;
-            catalogo = {
-              telescopios: BitacoraEquipo.flotaPrimero(mios, d.telescopios || []),
-              oculares: d.oculares || [], auxiliares: d.auxiliares || []
-            };
-            var hint = $('sim-eq-hint');
-            if (hint) {
-              hint.textContent = hayFlota
-                ? 'Tus telescopios de Mi flota salen los primeros de la lista; detrás, el catálogo de equipo.'
-                : 'Telescopio y ocular elegidos del catálogo de equipo.';
-            }
+            // Telescopios y oculares: lo de Mi flota y lo compartido conmigo delante
+            // del catálogo global (helper compartido con el formulario). Los
+            // auxiliares siguen saliendo del catálogo global tal cual.
+            catalogoGlobal = d;
+            aplicarFlota(flota);
             poblarEquipo();
           })
           .catch(function () { usarEjemplo('No se pudo leer el catálogo de equipo. Se usa un equipo de ejemplo.'); });
@@ -313,7 +333,8 @@
           // tecleando la marca, así que hay que poder verlos sin buscar. Sin
           // flota no se lista nada: el catálogo global es enorme y las 12
           // primeras entradas no le sirven a nadie.
-          todosSiVacio: hayFlota,
+          // Getter: tras "Reintentar" hayFlota cambia y el buscador ya está montado.
+          get todosSiVacio() { return hayFlota; },
           onElegir: function (it) { teleSel = it; $('sim-tele-input').value = nombreTele(it); limpiarTeleManual(); actualizar(); }
         });
         BitacoraBase.montarBuscadorCatalogo({
@@ -344,9 +365,10 @@
         montarAux('sim-aux-input', 'sim-aux-sugg', 'sim-aux-clear', function (it) { auxSel = it; });
         montarAux('sim-aux2-input', 'sim-aux2-sugg', 'sim-aux2-clear', function (it) { aux2Sel = it; });
 
-        var t0 = (catalogo.telescopios || []).find(function (p) { return num(p.focal_mm) && num(p.apertura_mm); });
+        // La pieza de arranque nunca es una prestada: se elige a propósito.
+        var t0 = (catalogo.telescopios || []).find(function (p) { return !p.de && num(p.focal_mm) && num(p.apertura_mm); });
         if (t0) { teleSel = t0; $('sim-tele-input').value = nombreTele(t0); }
-        var o0 = (catalogo.oculares || []).find(function (p) { return num(p.focal_mm); });
+        var o0 = (catalogo.oculares || []).find(function (p) { return !p.de && num(p.focal_mm); });
         if (o0) { ocularSel = o0; $('sim-ocular-input').value = nombrePieza(o0); }
         actualizar();
       }
@@ -481,7 +503,17 @@
       }
 
       /* ══════════════════ RENDER CENTRALIZADO ══════════════════ */
+      // «Equipo de B.» junto al resultado mientras haya una pieza prestada elegida.
+      // Sin la advertencia de calibración del formulario: el simulador no registra.
+      function pintarPrestado() {
+        var el = $('sim-eq-prestado'); if (!el) return;
+        var duenos = [];
+        [teleSel, ocularSel].forEach(function (p) { if (p && p.de && duenos.indexOf(p.de) < 0) duenos.push(p.de); });
+        el.textContent = duenos.length ? 'Equipo de ' + duenos.join(' y ') + '.' : '';
+        el.hidden = !duenos.length;
+      }
       function actualizar() {
+        pintarPrestado();
         var aviso = $('sim-aviso');
         // El veredicto de resolución de una doble depende del equipo (apertura y
         // aumento): se recalcula en cada actualización, también si falta equipo.
@@ -564,6 +596,7 @@
         var conservar = conservarVista;
         conservarVista = false;
         cargando.classList.toggle('suave', conservar);
+        cargando.classList.remove('provisional');   // la vista nueva aún no tiene nada pintado
         cargando.style.display = 'flex';
         cargando.textContent = 'solicitando imagen…';
         elVista.setAttribute('aria-busy', 'true');
@@ -704,7 +737,7 @@
         var fondo = nivelFondoCielo(datosOcular().pupila);
         var colorFondo = 'rgb(' + fondo + ',' + fondo + ',' + fondo + ')';
         if (!conservar) { ctx.fillStyle = colorFondo; ctx.fillRect(0, 0, PROC, PROC); }
-        cargando.style.display = 'flex'; cargando.textContent = 'consultando estrellas de Gaia DR3…';
+        cargando.style.display = 'flex'; cargando.textContent = 'consultando estrellas de Gaia…';
         // La primera consulta de un campo muy rico tarda hasta un minuto en el
         // servidor (luego queda cacheada). Si ni así termina, el proxy la pide
         // por partes (#505) y avisa: ver alPendiente abajo.
@@ -722,6 +755,7 @@
            resuelve también cuando el parche falla (nunca rechaza), y cualquier
            render posterior lo mata al entrar en actualizar(). */
         var procesando = $('sim-procesando');
+        var pendiente = false;   // ¿ya avisó el campo denso? (alPendiente)
         var hayDifuso = BitacoraPS1.galaxiasImagen && BitacoraPS1
           .ps1GalaxiasDelCampo(catDifuso, ra0, dec0, arcmin).length > 0;
         /* Toda la cadena (fondo → consulta → velo → magnitud límite → cúmulo →
@@ -746,9 +780,23 @@
              texto nuevo, que si no lo pisa en el siguiente segundo. */
           alPendiente: function (info) {
             if (!peticion.vivo()) return;
+            pendiente = true;
             var texto = BitacoraGaiaRender.textoPendiente(info);
             if (cargando.textContent.indexOf(texto) === 0) return;
             cargando.textContent = texto;
+            contarSegundos(peticion, null);
+          },
+          /* Vista provisional (Avance de Gaia, ADR 0033): las brillantes ya
+             están pintadas. El aviso sigue centrado pero transparente y más
+             tenue (.provisional) para no taparlas, y dice que es parcial; el
+             del campo denso, si ya está, manda (más informativo). La completa
+             la sustituye entera y finCarga lo quita. */
+          alAvance: function () {
+            if (!peticion.vivo()) return;
+            cargando.classList.remove('suave');
+            cargando.classList.add('provisional');
+            if (pendiente) return;
+            cargando.textContent = 'cargando estrellas…';
             contarSegundos(peticion, null);
           }
         }).then(function (r) {
@@ -787,8 +835,10 @@
           }
           // Gaia (VizieR) no respondió tras los reintentos: en vez de dejar el
           // canvas en negro, mostramos la placa DSS del mismo campo como respaldo.
+          // La provisional, si la hubo, ya no vale: el aviso vuelve a tapar.
+          cargando.classList.remove('suave', 'provisional');
           cargando.style.display = 'flex';
-          cargando.textContent = 'Gaia DR3 no responde (CDS/GAVO); mostrando placa DSS…';
+          cargando.textContent = 'Gaia no responde (ESA/GAVO/CDS); mostrando placa DSS…';
           renderDSS(arcmin, peticion, centro);
         });
       }
@@ -931,7 +981,7 @@
         gaia.then(function (estrellas) { if (!pet.vivo()) return; dibujarGaia(canvas.getContext('2d'), estrellas, ra0, dec0, arcmin, mlim, false, !!objetoSel.carbono); }).catch(function (err) {
           // El fallo de una vista vieja no pisa el aviso de la nueva (#462).
           if (!pet.vivo()) return;
-          if (BitacoraPeticionVista.clasificar(err) === 'red') { $('sim-aviso').textContent = 'No se pudo consultar Gaia DR3: se muestra solo la imagen.'; return; }
+          if (BitacoraPeticionVista.clasificar(err) === 'red') { $('sim-aviso').textContent = 'No se pudo consultar Gaia: se muestra solo la imagen.'; return; }
           console.error('[Bitácora] Error al superponer Gaia sobre la placa:', err);
           $('sim-aviso').textContent = 'Error del simulador al superponer las estrellas (' +
             ((err && err.message) || err) + '): se muestra solo la imagen.';
@@ -1297,7 +1347,7 @@
             var mag = (o.mag != null) ? ('mag ≈ ' + String(o.mag).replace('.', ',')) : '';
             meta.innerHTML =
               '<span class="obj-tags">' + BitacoraBase.esc([mag, o.tipo].filter(Boolean).join('  ·  ')) + '</span>' +
-              '<span class="obj-color">Estrella de carbono: busca su intenso tono rojo-anaranjado. Se aprecia mejor en la vista «Estrellas de Gaia DR3» (color real).</span>';
+              '<span class="obj-color">Estrella de carbono: busca su intenso tono rojo-anaranjado. Se aprecia mejor en la vista «Estrellas de Gaia» (color real).</span>';
             meta.hidden = false;
           } else if (o.doble) {
             var fot = [];
@@ -1354,11 +1404,21 @@
         return sign + pad2(dd) + ' ' + pad2(mm) + ' ' + pad2(ss);
       }
       function libreEstado(txt, cls) { var e = $('sim-libre-estado'); if (e) { e.textContent = txt || ''; e.className = 'sim-libre-estado' + (cls ? ' ' + cls : ''); } }
+      // Globular de Harris a menos de 1′ (o de su r_c, si es mayor) de RA/Dec.
+      function globularEn(raDeg, decDeg) {
+        return CATALOGO_GLOBULARES.find(function (g) {
+          var c = g.cumulo, dRa = (((raDeg - c.ra + 540) % 360) - 180) * Math.cos(decDeg * Math.PI / 180);
+          return Math.hypot(dRa, decDeg - c.dec) * 60 < Math.max(1, c.rc);
+        }) || null;
+      }
       // Construye y activa el objeto libre desde los campos RA/Dec.
       function fijarObjetoLibre(nombre, tipo) {
         var raDeg = BitacoraBase.parseRA($('sim-libre-ra').value);
         var decDeg = BitacoraBase.parseDec($('sim-libre-dec').value);
         if (raDeg == null || decDeg == null) { libreEstado('Introduce una RA y una Dec válidas (o busca un nombre en SIMBAD).'); return; }
+        // Un globular de Harris se pinta igual venga de su pestaña o de aquí.
+        var glob = globularEn(raDeg, decDeg);
+        if (glob) { libreEstado('✓ ' + glob.nombre + '  ·  AR ' + glob.ra + '  ·  Dec ' + glob.dec, 'ok'); elegirObjeto(glob); return; }
         var o = { nombre: (nombre || 'Objeto libre'), constelacion: '', ra: degAHms(raDeg), dec: degADms(decDeg), tipo: tipo || '', carbono: false, doble: false };
         libreEstado('✓ ' + o.nombre + '  ·  AR ' + o.ra + '  ·  Dec ' + o.dec, 'ok');
         elegirObjeto(o);
@@ -1495,6 +1555,15 @@
         BitacoraPS1.galaxiasImagen = capaGal.checked;
         capaGal.addEventListener('change', function () {
           BitacoraPS1.galaxiasImagen = capaGal.checked;
+          actualizar();
+        });
+      }
+      // Casilla del halo de los globulares (#660): mismo patrón que la de galaxias.
+      var capaCampo = $('sim-capa-campo');
+      if (capaCampo) {
+        BitacoraGaiaRender.campoEstadistico = capaCampo.checked;
+        capaCampo.addEventListener('change', function () {
+          BitacoraGaiaRender.campoEstadistico = capaCampo.checked;
           actualizar();
         });
       }

@@ -63,6 +63,10 @@ ok(G.version(M51, 1024) === v0, 'mismo objeto y mismos parámetros, mismo hash')
   ok(G.version(otro, 1024) !== v0, 'cambiar ' + par[0] + ' cambia el hash');
 });
 ok(G.version(M51, 2048) !== v0, 'cambiar la resolución de salida cambia el hash');
+/* #370: el camino nativo cambia los píxeles con los mismos parámetros, así que
+   entra en el hash; el de `fitscut` no, para no republicar el banco por él. */
+ok(G.version(M51, 1024, 'nativo') !== v0, 'el camino nativo cambia el hash');
+ok(G.version(M51, 1024, 'fitscut') === v0, 'el camino de fitscut deja el hash de siempre');
 
 console.log('\nEncontrar el objeto en el catálogo:');
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js'));
@@ -199,6 +203,116 @@ var sobran = Object.keys(enRepo).filter(function (id) {
   return !B.GOLDEN.some(function (n) { return PS1.ps1IdTextura(n) === id; });
 });
 ok(!sobran.length, 'y no hay ninguna textura de más' + (sobran.length ? ': ' + sobran.join(', ') : ''));
+
+/* El lado con que se pinta es el de la textura (ADR 0034): la columna 7 del
+   manifiesto tiene que ser EXACTAMENTE el `ladoArcmin` del sidecar de su
+   versión —el que entró en el hash—, y el campo tiene que pintar con ella y no
+   con la regla del catálogo. Sin lo primero, un lado medido se perdería al
+   regenerar; sin lo segundo, el parche no encajaría en el lienzo. */
+console.log('\nEl lado del manifiesto es el de la textura:');
+var MAN = (new Function('window', fs.readFileSync(G.MANIFIESTO, 'utf8') + ';return window.BITACORA_DSO_TEXTURAS;'))({});
+var ladoMal = MAN.filter(function (r) {
+  if (r[1] !== 'imagen') return false;
+  var id = PS1.ps1IdTextura(r[0]), sc = null;
+  [G.DSO, G.FIXTURES].forEach(function (d) {
+    var p = path.join(d, id + '.' + r[2] + '.json');
+    if (!sc && fs.existsSync(p)) sc = JSON.parse(fs.readFileSync(p, 'utf8'));
+  });
+  return !sc || r[7] !== sc.ladoArcmin;
+}).map(function (r) { return r[0]; });
+ok(!ladoMal.length, 'cada fila de imagen lleva el ladoArcmin exacto de su sidecar' +
+   (ladoMal.length ? ': ' + ladoMal.join(', ') : ''));
+(function () {
+  var guardado = window.BITACORA_DSO_TEXTURAS;
+  var neb = window.BITACORA_NEBULOSAS.filter(function (f) { return f[0] === 'NGC2068'; })[0];
+  var catalogo = [neb], regla = PS1.ps1LadoArcmin(neb[4]);
+  window.BITACORA_DSO_TEXTURAS = [['NGC2068', 'imagen', 'x', 1, 0.5, 0, '', 12.345]];
+  var conLado = PS1.ps1GalaxiasDelCampo(catalogo, neb[2], neb[3], 10)[0];
+  window.BITACORA_DSO_TEXTURAS = [['NGC2068', 'imagen', 'x', 1, 0.5, 0, '']];
+  var sinLado = PS1.ps1GalaxiasDelCampo(catalogo, neb[2], neb[3], 10)[0];
+  window.BITACORA_DSO_TEXTURAS = [['NGC2068', 'fila', '', 0, 0, 0, 'no-cabe', 12.345]];
+  var deFila = PS1.ps1GalaxiasDelCampo(catalogo, neb[2], neb[3], 10)[0];
+  window.BITACORA_DSO_TEXTURAS = guardado;
+  ok(conLado && conLado.ladoArcmin === 12.345, 'el campo pinta con el lado de la fila de imagen');
+  ok(sinLado && sinLado.ladoArcmin === regla, 'sin columna, el lado sale del catálogo, como antes');
+  ok(deFila && deFila.ladoArcmin === regla, 'una fila sin imagen no impone lado');
+})();
+
+/* La ley del lado medido (ADR 0034), sin red. */
+console.log('\nEl lado medido:');
+(function () {
+  var esc = PS1.ps1EscaleraLados(4.05).map(function (l) { return +l.toFixed(3); });
+  ok(JSON.stringify(esc) === JSON.stringify([4.05, 6.075, 9.112, 13.669, 20]),
+     'la escalera es ×1,5 desde el lado de catálogo y acaba en el tope (' + esc.join(', ') + ')');
+  /* Los peldaños derivados no pueden arrastrar coma flotante al ceil de la
+     salida: 1,80·1,5² = 4,050000000000001 daba 487 px (0,499″/px) y el
+     generador no podía juzgar ese peldaño contra un vecino a 0,500, así que
+     cinco nebulosas se quedaron a 2,70′ sin llegar al cielo. */
+  var peorEsc = 0;
+  [1.5, 1.8, 2.21, 2.7, 3.12, 4.05, 4.409000000000001, 6.36, 9, 12.73].forEach(function (l0) {
+    PS1.ps1EscaleraLados(l0).slice(1).forEach(function (l) {
+      /* Los que tocan el tope de píxeles (≥ 17,07′ y el de 20′) cambian de
+         escala a propósito (regla C); ahí el vecino se re-pide a su escala. */
+      var s = PS1.ps1SalidaParche(l);
+      if (s >= PS1.cfg.salidaMax) return;
+      var e = l * 60 / s;
+      peorEsc = Math.max(peorEsc, Math.abs(e - PS1.cfg.escalaObjetivoAs) / PS1.cfg.escalaObjetivoAs);
+    });
+  });
+  ok(peorEsc < 0.002, 'ningún peldaño bajo el tope se aparta de 0,5″/px más de un 0,2 % (' +
+     (100 * peorEsc).toFixed(3) + ' %)');
+  ok(PS1.ps1EscaleraLados(1.8)[2] === 4.05, 'y 1,80·1,5² es 4,05 exacto, no 4,050000000000001');
+  ok(PS1.ps1LadoSeMide('RfN') && PS1.ps1LadoSeMide('HII') && PS1.ps1LadoSeMide('EmN') &&
+     !PS1.ps1LadoSeMide('PN') && !PS1.ps1LadoSeMide('SNR') && !PS1.ps1LadoSeMide(''),
+     'se mide el lado de las difusas sin borde real, no el de compactas ni galaxias');
+  /* El caso de NGC 2064: un tramo encendido de una quinta parte de un lado. La
+     mediana del lado entero lo deja pasar; la ley, por cuadrados, no. */
+  var W = 200, d = new Float32Array(W * W), y, x;
+  ok(PS1.ps1MarcoLlegaAlCielo(d, W, W, 0, 10).llega, 'un marco de cielo llega');
+  for (y = 80; y < 120; y++) for (x = 0; x < 12; x++) d[y * W + x] = 100;
+  var m = PS1.ps1MarcoLlegaAlCielo(d, W, W, 0, 10);
+  ok(!m.llega && m.peor.E >= 100 && m.peor.O < m.suelo,
+     'un tramo encendido en un solo lado basta para que no llegue (y se ve en qué lado)');
+})();
+
+/* Quién cubre a quién: sobre sidecars de mentira, con nombres reales del
+   catálogo para que la clase sea la suya (NGC2064/2067 RfN, NGC6720 PN). */
+(function () {
+  function sc(nombre, ra, dec, lado, llega) {
+    return { nombre: nombre, ra: ra, dec: dec, ladoArcmin: lado, version: 'x',
+             marco: llega === undefined ? undefined : { regla: 'lado-medido', llega: llega } };
+  }
+  var c = G.cubiertas([sc('NGC2068', 10, 0, 20, true), sc('NGC2064', 10.1, 0.05, 9, false),
+                       sc('NGC6720', 9.95, 0, 2, undefined)]);
+  ok(c.NGC2064 === 'NGC2068' && !c.NGC6720 && !c.NGC2068,
+     'el parche medido cubre a la difusa cuyo centro contiene, no a la compacta ni a sí mismo');
+  var c2 = G.cubiertas([sc('NGC2064', 10, 0, 20, false), sc('NGC2068', 10.05, 0, 20, true)]);
+  ok(c2.NGC2064 === 'NGC2068' && !c2.NGC2068,
+     'con dos que se contienen, manda el que llega al cielo aunque el nombre vaya después');
+  /* 2068 (20′) va primero por lado y cubre a 2067 (a 7,2′); 2064 está a 15′
+     de 2068 —fuera de su caja— y a 7,8′ de 2067, dentro de la de 2067. */
+  var c3 = G.cubiertas([sc('NGC2068', 10, 0, 20, true), sc('NGC2067', 10.12, 0, 19, true),
+                        sc('NGC2064', 10.25, 0, 9, false)]);
+  ok(c3.NGC2067 === 'NGC2068' && !c3.NGC2064,
+     'una cubierta no cubre a nadie: lo que solo ella contenía sigue pintando');
+  ok(!Object.keys(G.cubiertas([sc('NGC2068', 10, 0, 4.05, undefined), sc('NGC2067', 10.01, 0, 4.4, undefined)])).length,
+     'sin lado medido no hay cobertura: el banco anterior a la ley no cambia');
+})();
+
+/* Reanudar no puede dar por buena una textura de la ley vieja en una clase
+   que se mide: su nombre coincide con el del primer peldaño, pero nadie miró
+   su marco. */
+(function () {
+  var tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-0034-'));
+  fs.writeFileSync(path.join(tmp, 'NGC_X.v1.png'), 'x');
+  fs.writeFileSync(path.join(tmp, 'NGC_X.v1.json'), JSON.stringify({ nombre: 'NGC X', vecino: {} }));
+  var viejo = G.yaResuelto(tmp, 'NGC_X', 'v1', true), sinExigir = G.yaResuelto(tmp, 'NGC_X', 'v1', false);
+  fs.writeFileSync(path.join(tmp, 'NGC_X.v1.json'), JSON.stringify({ nombre: 'NGC X', vecino: {}, marco: { regla: 'lado-medido' } }));
+  var nuevo = G.yaResuelto(tmp, 'NGC_X', 'v1', true);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  ok(!viejo && !!sinExigir && !!nuevo,
+     'una textura sin `marco` no reanuda una clase de lado medido; con `marco`, sí');
+})();
 
 /* La regla de #229: si el objeto no tiene imagen DONDE ESTÁ EL OBJETO, no hay
    imagen. Se prueba sobre parches sintéticos —la regla es geométrica y no
@@ -588,6 +702,29 @@ ok(vFuera.difusaDentro === null,
    'una difusa pequeña a esa misma distancia no toca el campo (' + vFuera.difusaDentro + ')');
 ok(ic59.v.difusaDentro === null,
    'y el campo vecino de IC 0059, el que midió #274, sigue siendo cielo');
+
+/* ── El vecino se aleja del lado PUBLICADO (#320, ADR 0036) ────────────────
+   Objeto de 10′ de catálogo con lado medido de 22,5′: el vecino se coloca a
+   1,5 × 22,5′ = 33,75′, pero el recorte sigue siendo de 10′. Sin lado
+   publicado, o con el mismo de catálogo, todo queda como estaba. */
+var vHoy = PS1.ps1CampoVecino(centro, 60, []);
+ok(JSON.stringify(PS1.ps1CampoVecino(centro, 60, [], 10)) === JSON.stringify(vHoy),
+   'con el lado publicado igual al de catálogo, el vecino no se mueve');
+var vMed = PS1.ps1CampoVecino(centro, 60, [], 22.5);
+ok(Math.abs(vMed.offsetArcmin - 33.75) < 1e-9 && vMed.ladoArcmin === 10,
+   'con lado medido de 22,5′ se aleja a 33,75′ y el recorte sigue de 10′ (' +
+   vMed.offsetArcmin + '′, ' + vMed.ladoArcmin + '′)');
+ok(Math.abs(Math.abs(vMed.dec - centro.dec) * 60 + Math.abs(vMed.ra - centro.ra) * 60 - 33.75) < 1e-9,
+   'y su centro está ahí de verdad, no solo declarado');
+/* La difusa que se mete se juzga con el cuadrado que se BAJA (10′), no con uno
+   de 22,5′: a 33,75′ al norte, una difusa de 1′ a 7′ del centro del campo cae
+   fuera del recorte de 10′ y dentro del de 22,5′. */
+var vCaja = PS1.ps1CampoVecino(centro, 60, [difusaRe('n', 10, 33.75 / 60 + 7 / 60, RE_CHICA),
+                                            difusaRe('s', 10, -33.75 / 60, RE_CHICA),
+                                            difusaRe('e', 10 + 33.75 / 60, 0, RE_CHICA),
+                                            difusaRe('o', 10 - 33.75 / 60, 0, RE_CHICA)], 22.5);
+ok(vCaja.dir === 'N' && vCaja.difusaDentro === null,
+   'la vecina se juzga con el recorte de catálogo (' + vCaja.dir + ', ' + vCaja.difusaDentro + ')');
 
 var png = fs.readFileSync(path.join(G.FIXTURES, PS1.ps1IdTextura('NGC 5194') + '.' + vBanco + '.png'));
 P16.leer(png).then(function (img) {

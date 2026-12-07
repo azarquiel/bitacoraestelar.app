@@ -4,13 +4,16 @@
  * ¿Qué estrellas existen en este cúmulo y dónde están? Nada más. Aquí no hay
  * ojo, ni telescopio, ni canvas: solo el cúmulo tal y como es.
  *
- * De un cúmulo del catálogo de Harris (V_t, d, E(B-V), [Fe/H], geometría de
- * King) y de una función de luminosidad de isócrona salen:
+ * De un cúmulo del catálogo de Harris (V_t, d, E(B-V), [Fe/H], r_c y c), de su
+ * curva de Trager 1995 si la tiene, y de una función de luminosidad de
+ * isócrona salen:
  *
  *   - N_tot        número total de estrellas, DERIVADO del flujo integrado
  *   - S1(m_lim)    flujo de las estrellas más débiles que m_lim
  *   - S2(m_lim)    suma de sus flujos AL CUADRADO: la varianza del grano (SBF)
- *   - Sigma(r)     perfil de King normalizado a 1 sobre el cielo (1/arcsec²)
+ *   - Sigma(r)     perfil radial normalizado a 1 sobre el cielo (1/arcsec²):
+ *                  la curva medida de Trager 1995 si el globular la tiene, si no
+ *                  King 1962 con r_c y c de Harris (ADR 0035)
  *   - m_crowd(r)   hasta dónde llega la resolución por aglomeración
  *   - sintéticas   las estrellas brillantes que Gaia no trae (núcleo aglomerado)
  *
@@ -26,7 +29,8 @@
  *
  * Depende de: lf-globulares-datos.js (window.BITACORA_LF_GLOBULARES) y, en
  * tiempo de llamada, de BitacoraGaiaRender.perfilKing/areaKing — el perfil de
- * King es una sola ley y vive en un solo sitio.
+ * King es una sola ley y vive en un solo sitio. Lo usan los globulares sin
+ * curva de Trager y el empalme más allá del último radio medido.
  * =========================================================================== */
 (function () {
   'use strict';
@@ -39,15 +43,17 @@
     // existe: ningún k global reproduce la forma radial medida
     // (simulador_ocular/docs/experimentos/diagnostico_estrellas_perdidas.md).
     //
-    // Separación mínima resoluble, en RADIOS de imagen estelar
-    // (`radioImagenEstelar` = Airy ⊕ seeing, bitacora-gaia-render.js). El 1,0 es
-    // el criterio de Rayleigh literal —el centro de una estrella cae en el
-    // primer anillo oscuro de la otra— aplicado a la imagen que el render dibuja
-    // de verdad, y es el mismo eje óptico con el que `resolucionDoble` juzga una
-    // doble. No es un ajuste: ver simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md.
-    // Antes esto era `thetaSepFwhm: 1.0` medido en un "FWHM" que valía el doble
-    // de este radio, así que equivalía a 2× Rayleigh.
-    thetaSepRadios: 1.0,
+    // Separación mínima resoluble, en HWHM de imagen estelar
+    // (`radioImagenEstelar` = HWHM de Airy ⊕ HWHM del seeing, desde #547).
+    // El ancla es el criterio de Rayleigh literal —el centro de una estrella cae
+    // en el primer anillo oscuro de la otra—, que era `thetaSepRadios: 1.0`
+    // cuando `radioImagenEstelar` sumaba el radio de Rayleigh con la HWHM del
+    // seeing. Reexpresado (#547) para valer los mismos ″ que entonces en M13 con
+    // 457 mm y seeing 2″ (cociente 1,0364). En aperturas pequeñas queda por
+    // debajo del ancla vieja, sin mover el recuento de M13: cifras en
+    // simulador_ocular/docs/validacion/ancla_thetasep_547.txt y explicación en
+    // simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md, apartado 8.
+    thetaSepHwhm: 1.036,
     // Salto de magnitud a partir del cual una vecina deja de fundir a la débil.
     // SIN ANCLA PROPIA: el barrido del paso 2 no lo distingue y la literatura de
     // dobles solo ofrece penalizaciones heurísticas por Δm. Declarado, no medido.
@@ -65,10 +71,15 @@
     // adelanta la propia aglomeración (m_crowd con el beam de Gaia), así que el
     // "endurecimiento con la densidad local" no trae constante nueva.
     //
-    // El k = 30 de aquí abajo es de GAIA, no del render: es el criterio con el
+    // El k de aquí abajo es de GAIA, no del render: es el criterio con el
     // que el CATÁLOGO deja de separar fuentes en su beam de 0,6". Sobrevive al
     // ADR 0012 porque describe otro instrumento, no la vista por el ocular.
-    gaiaCrowdingK: 30,
+    //
+    // k = 75 (#595): completitud de Gaia EDR3 contra HST en 24 globulares SIN
+    // M13 (Fabricius et al. 2021, Tabla A.1): sesgo −0,4 puntos, rms plano
+    // entre 70 y 90. Solo cuenta k·FWHM²: el 0,6″ se queda. ADR 0039 «Parámetros»;
+    // lo fija scripts/test_completitud_fabricius.js.
+    gaiaCrowdingK: 75,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,
     gaiaFwhmAs: 0.6,
@@ -90,7 +101,7 @@
 
   function render() {
     var R = window.BitacoraGaiaRender;
-    if (!R || !R.perfilKing) throw new Error('BitacoraCumulos necesita BitacoraGaiaRender (perfil de King)');
+    if (!R || !R.perfilKing) throw new Error('BitacoraCumulos necesita BitacoraGaiaRender (perfil de King, también empalme de Trager)');
     return R;
   }
 
@@ -178,6 +189,40 @@
     return Math.sqrt(u * u + (v / (1 - elip)) * (v / (1 - elip)));
   }
 
+  /* ── Forma radial medida (ADR 0035) ─────────────────────────────────────── */
+
+  /* Perfil relativo (1 en el centro) desde la curva muVf de Trager 1995 que
+     trae la fila del catálogo: [log r0, log r1, [muVf...]], equiespaciada en
+     log r (gen_globulares.py). Dentro de lo medido, lineal en log r y plana por
+     dentro del primer nodo. Más allá del último nodo se empalma con la caída
+     del King 1962 de Harris, Σ(r1)·K(r)/K(r1), sin inventar pendiente propia.
+     Cero desde r_t de Harris, aunque Trager mida más lejos. */
+  function formaTrager(t, rcAs, rtAs) {
+    var R = render(), l0 = t[0], l1 = t[1], mu = t[2], n = mu.length - 1;
+    var paso = (l1 - l0) / n, rUlt = Math.pow(10, l1);
+    function flujo(x) {                         // x = log10 r, dentro de [l0, l1]
+      var u = (x - l0) / paso, j = Math.min(n - 1, Math.max(0, Math.floor(u)));
+      return Math.pow(10, -0.4 * (mu[j] + (u - j) * (mu[j + 1] - mu[j]) - mu[0]));
+    }
+    var fUlt = flujo(l1), kUlt = R.perfilKing(rUlt, rcAs, rtAs);
+    return function (rAs) {
+      if (rAs >= rtAs) return 0;
+      if (rAs <= rUlt) return flujo(rAs > 0 ? Math.max(l0, Math.log10(rAs)) : l0);
+      return fUlt * R.perfilKing(rAs, rcAs, rtAs) / kUlt;
+    };
+  }
+
+  /* ∫0^rt perfil(r)·2πr dr por Simpson, 20 000 tramos: la cuadratura del spike
+     #537. Una vez por población (poblacionCacheada). */
+  function areaNumerica(perfil, rtAs) {
+    var N = 20000, h = rtAs / N, acu = 0;
+    for (var i = 0; i < N; i++) {
+      var a = i * h, b = a + h, m = a + h / 2;
+      acu += (perfil(a) * a + 4 * perfil(m) * m + perfil(b) * b) * h / 6;
+    }
+    return 2 * Math.PI * acu;
+  }
+
   /* ── Población ──────────────────────────────────────────────────────────── */
 
   /* cumulo: { id, rc, rh, c, muV0, Vt, dkpc, ebv, feh, elip, pa }
@@ -211,10 +256,11 @@
 
     // Sumas de cola (de la más débil hacia arriba) para S1/S2, y acumulada por
     // el otro lado para los conteos de aglomeración.
-    var cola1 = new Float64Array(n + 1), cola2 = new Float64Array(n + 1);
+    var cola1 = new Float64Array(n + 1), cola2 = new Float64Array(n + 1), cola4 = new Float64Array(n + 1);
     for (i = n - 1; i >= 0; i--) {
       cola1[i] = cola1[i + 1] + num[i] * f[i];
       cola2[i] = cola2[i + 1] + num[i] * f[i] * f[i];
+      cola4[i] = cola4[i + 1] + num[i] * Math.pow(f[i], 4);
     }
     var acum = new Float64Array(n + 1);   // acum[i] = estrellas más brillantes que el bin i
     for (i = 0; i < n; i++) acum[i + 1] = acum[i] + num[i];
@@ -281,12 +327,23 @@
 
     var rcAs = cumulo.rc * 60, rtAs = rcAs * Math.pow(10, cumulo.c);
     var kKing = rtAs / rcAs;
-    // Normalización del perfil: perfilKing integra areaKing(k)·r_c² sobre el
-    // cielo, así que Sigma(r) sale en fracción de estrellas por arcsec².
-    var normPerfil = R.areaKing(kKing) * rcAs * rcAs;
+    /* Forma radial (ADR 0035): la curva medida de Trager 1995 si el globular la
+       tiene; si no, King 1962 con r_c y c de Harris. r_t es siempre el de
+       Harris. Las dos son relativas: Sigma(r) = perfil/normPerfil sale en
+       fracción de estrellas por arcsec², y la usan igual el velo, el crowding,
+       el punto fijo de m_res y el muestreo de las sintéticas. */
+    var perfil, normPerfil;
+    if (cumulo.trager) {
+      perfil = formaTrager(cumulo.trager, rcAs, rtAs);
+      normPerfil = areaNumerica(perfil, rtAs);
+    } else {
+      perfil = function (rAs) { return R.perfilKing(rAs, rcAs, rtAs); };
+      // perfilKing integra areaKing(k)·r_c² sobre el cielo.
+      normPerfil = R.areaKing(kKing) * rcAs * rcAs;
+    }
 
     function sigma(rAs) {
-      return R.perfilKing(rAs, rcAs, rtAs) / normPerfil;
+      return perfil(rAs) / normPerfil;
     }
 
     /* Aglomeración con umbral duro: hasta qué magnitud se distinguen puntos
@@ -332,18 +389,29 @@
     function aCrowd(m, rAs, radioImagenAs) {
       var s = sigma(rAs);
       if (!(s > 0) || !(radioImagenAs > 0)) return 1;
-      var thSep = CFG.thetaSepRadios * radioImagenAs;
+      var thSep = CFG.thetaSepHwhm * radioImagenAs;
       var masBrillantes = colaN[0] - cola(colaN, m + CFG.dmagCrowd);
       return Math.exp(-s * masBrillantes * Math.PI * thSep * thSep);
     }
 
     /* Completitud de Gaia. El codo es el del catálogo en campo abierto, salvo
        que la aglomeración lo adelante: en el núcleo Gaia pierde estrellas mucho
-       antes que en el halo, y eso ya lo dice m_crowd con el beam de Gaia. */
+       antes que en el halo, y eso ya lo dice m_crowd con el beam de Gaia.
+
+       `gCorte` (opcional, #594): la G hasta la que se PIDIÓ el catálogo, magQ
+       (magConsultaGaia cuantizada 0,5 hacia arriba, la que llega al proxy y al
+       banco; `estrellas.corte` en consultar). Por encima Gaia no trae nada:
+       c·[G(m) ≤ G_c], con G − V del color sintético del tramo de la LF (el
+       mismo que llevan las sintéticas) e interpolado dentro del bin como `cola`.
+       Sin gCorte, la c de siempre. Las sintéticas NO lo usan (ADR 0039
+       «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
-    function completitud(m, rAs) {
+    function completitud(m, rAs, gCorte) {
       var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK));
-      return 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
+      var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
+      if (!(gCorte < Infinity)) return c;
+      var g = m + R.gMenosV(bprp(m - dm));
+      return c * Math.max(0, Math.min(1, (gCorte - g) / lf.paso + 0.5));
     }
 
     /* Muestreo radial: CDF numérica de 2·pi·r·perfil(r) sobre 1024 tramos. */
@@ -354,7 +422,7 @@
       var h = rtAs / PASOS_CDF, acu = 0;
       for (var j = 0; j < PASOS_CDF; j++) {
         var r0 = j * h, r1 = r0 + h;
-        acu += (R.perfilKing(r0, rcAs, rtAs) * r0 + R.perfilKing(r1, rcAs, rtAs) * r1) / 2 * h;
+        acu += (perfil(r0) * r0 + perfil(r1) * r1) / 2 * h;
         cdf[j + 1] = acu;
       }
       for (j = 0; j <= PASOS_CDF; j++) cdf[j] /= acu;
@@ -421,6 +489,19 @@
       S1: function (mlim) { return cola(cola1, mlim); },
       // Suma de flujos al cuadrado: la varianza del grano por unidad de perfil.
       S2: function (mlim) { return cola(cola2, mlim); },
+      // Momento cuarto: el ruido de Poisson de una suma de flujos al cuadrado (ADR 0039 §0 quater).
+      S4: function (mlim) { return cola(cola4, mlim); },
+      /* Velo del catálogo (ADR 0039, pregunta 4): la parte de la LF que el
+         catálogo no trae, Σ_{m_k > mCut} num·f^exp·(1 − c), por unidad de perfil.
+         Por encima de mCut la luz la traen catálogo y sintéticas. `c` por defecto
+         es la completitud de Gaia; se pasa otra para contrafactuales y tests. */
+      velo: function (rAs, exp, c, mCut) {
+        c = c || completitud;
+        mCut = mCut == null ? CFG.mCutGeneracion : mCut;
+        for (var k = 0, s = 0; k < n; k++)
+          if (mAp[k] > mCut) s += num[k] * Math.pow(f[k], exp) * (1 - c(mAp[k], rAs));
+        return s;
+      },
       // Flujo de las estrellas más brillantes que m_lim (las que se dibujan). Es
       // el complemento exacto de S1: lo que no va al campo se dibuja, sin que se
       // pierda ni se duplique el bin que m_lim parte.
@@ -451,7 +532,9 @@
      la LF. */
   var cache = {};
   function poblacionCacheada(cumulo, realization) {
-    var clave = [cumulo.id, versionLF(), realization || 0].join('|');
+    // La forma entra en la clave: el mismo id con y sin curva de Trager son dos
+    // poblaciones distintas (los arneses comparan una contra otra).
+    var clave = [cumulo.id, versionLF(), realization || 0].join('|') + (cumulo.trager ? '|trager' : '');
     if (!cache[clave]) cache[clave] = poblacion(cumulo);
     return cache[clave];
   }
@@ -477,8 +560,37 @@
     return h / 4294967296;
   }
 
+  /* Ficha física de una fila de window.BITACORA_GLOBULARES (Harris 1996, rev.
+     2010), la que espera `poblacion`. Harris no publica ángulo de posición:
+     el perfil se evalúa en radio circular (pa nulo). `trager` es la curva
+     medida de la forma radial (ADR 0035), o null. */
+  function fichaDeFila(e) {
+    return { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7],
+             Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null,
+             trager: e[13] || null };
+  }
+
+  /* El globular del catálogo a menos de `radioArcmin` (2′ por defecto) de
+     (ra, dec) en grados, o null. Por posición y no por nombre: así vale para
+     M 13, NGC 6205 o unas coordenadas a mano. Las posiciones de Messier y de
+     Harris difieren < 1′, y dos globulares nunca están a 2′. */
+  function globularEn(ra, dec, radioArcmin) {
+    var filas = window.BITACORA_GLOBULARES || [], lim = (radioArcmin || 2) / 60;
+    var d2r = Math.PI / 180, mejor = null, dMin = Infinity;
+    for (var i = 0; i < filas.length; i++) {
+      var e = filas[i];
+      var cosd = Math.sin(dec * d2r) * Math.sin(e[3] * d2r) +
+                 Math.cos(dec * d2r) * Math.cos(e[3] * d2r) * Math.cos((ra - e[2]) * d2r);
+      var d = Math.acos(Math.min(1, cosd)) / d2r;
+      if (d < dMin) { dMin = d; mejor = e; }
+    }
+    return (mejor && dMin <= lim) ? fichaDeFila(mejor) : null;
+  }
+
   window.BitacoraCumulos = {
     config: CFG,
+    fichaDeFila: fichaDeFila,
+    globularEn: globularEn,
     versionLF: versionLF,
     lfInterpolada: lfInterpolada,
     radioPropio: radioPropio,

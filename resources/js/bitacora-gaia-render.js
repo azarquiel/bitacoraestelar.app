@@ -25,7 +25,9 @@
  *           sqm,                // brillo de cielo (mag/arcsec²)
  *           pupilaSalida, pupilaOjo,  // para el gris de fondo
  *           carbono,            // bool: realce rojo de la estrella central
- *           conGlow }           // bool (def. true): glow de estrellas no resueltas
+ *           conGlow,            // bool (def. true): glow de estrellas no resueltas
+ *           alPendiente,        // fn(info): campo denso pedido por partes
+ *           alAvance }          // fn(r): vista provisional ya en el lienzo (#529)
  *   BitacoraGaiaRender.renderPlaca(canvas, opts) → Promise<{fuente}>
  *       La MISMA vista, pero con la placa fotográfica del DSS (vía dss-proxy.php)
  *       en vez del catálogo: mismas opts, más { dssProxy, fuente, conGaia }.
@@ -36,10 +38,15 @@
  *   BitacoraGaiaRender.marcaBorde({ pasoX, pasoY, arcmin }) → null | { angulo, grados, texto }
  *   BitacoraGaiaRender.radioMarca({ ancho, alto, circulo, caja }) → % del lado donde cabe la marca
  *   BitacoraGaiaRender.consultar(ra, dec, arcmin, mag) → Promise<estrellas[]>  (prefetch)
+ *       Con el Avance de Gaia publicado (avance/manifiesto.json, ADR 0033) es
+ *       Avance ∪ complemento débil (desde=15); sin él, la consulta de siempre.
+ *   BitacoraGaiaRender.cacheAvance / reiniciarAvance(m) → celdas del Avance en memoria
+ *   BitacoraGaiaRender.cacheBanco / reiniciarBanco(m)   → banco del globular en memoria (#583)
  *   BitacoraGaiaRender.precalentar(opts) → void   (la consulta de render(), disparada antes)
  *   BitacoraGaiaRender.dibujar(ctx, estrellas, opts)   (dibujo puro, sin fondo ni query)
  *   BitacoraGaiaRender.magLimite({ apertura, aumentos, transmision, sqm }) → number|null
  *   BitacoraGaiaRender.magConsultaGaia(apertura, transmision, aumentos) → number (profundidad de consulta)
+ *   BitacoraGaiaRender.radioConsulta(arcmin) → number (radio del cono a Gaia, °; lo lee el spike #601)
  *   BitacoraGaiaRender.profundidadConsulta(apertura, transmision, aumentos, paraCapa) → number
  *   BitacoraGaiaRender.nivelFondo({ pupilaSalida, pupilaOjo, sqm }) → 0..255
  *   BitacoraGaiaRender.transmisionOptica(optica) → number|null
@@ -373,8 +380,14 @@
     if (FOT.SB_SUELO_PINTADO != null && SBe > FOT.SB_SUELO_PINTADO) {
       FcieloPintado = Math.pow(10, -0.4 * FOT.SB_SUELO_PINTADO) / (dim * T);
     }
+    /* La estrella no lleva esa guarda (ADR 0043, P4): una fuente puntual con
+       d ≤ P_eye no pierde luz con dim, así que comprimirla con un cielo que sí
+       la pierde contaba dos veces el fondo oscuro, que ya está en mlim. Su tope
+       contra un cielo irreal va sobre sqm, sin dim. */
+    var FcieloEstrella = (FOT.SB_SUELO_PINTADO != null && sqm > FOT.SB_SUELO_PINTADO)
+      ? Math.pow(10, -0.4 * FOT.SB_SUELO_PINTADO) : Fcielo;
     return {
-      Fcielo: Fcielo, FcieloPintado: FcieloPintado, Fref: Fref, Cmin: Cmin, dim: dim, T: T,
+      Fcielo: Fcielo, FcieloPintado: FcieloPintado, FcieloEstrella: FcieloEstrella, Fref: Fref, Cmin: Cmin, dim: dim, T: T,
       SBe: SBe, nivelFondo: nivelCielo(SBe),
       rango: FOT.SB_NEGRO - FOT.SB_BLANCO
     };
@@ -576,8 +589,8 @@
 
      Un solo array para todas las capas difusas con desvanecido propio, y el
      valor lleva información en vez de un simple sí/no: PS1 escribe 0 (gamma
-     completa, exactamente lo que hacía con el flag) y el cúmulo escribe su
-     s_halo. La convención vive aquí y no copiada a mano en cada harness. */
+     completa, exactamente lo que hacía con el flag) y el cúmulo escribe 1
+     (lineal, #535) donde pinta luz. La convención vive aquí y no copiada a mano en cada harness. */
   function difusoMarcado(mask, i) {
     return !!(mask && mask[i] >= 0);
   }
@@ -609,8 +622,8 @@
     // s = visibilidadDifusa ya calculada en pintarFot (0 = justo en el umbral,
     // 1 = ya totalmente visible). Sin ella (llamadas antiguas), boost completo
     // como siempre. Con ella, el boost decae hacia gamma=1 (sin boost) según
-    // crece s: rescata lo que roza el umbral, no infla lo que ya se ve bien
-    // -un núcleo de cúmulo globular resuelto no debe quemarse a blanco-.
+    // crece s: rescata lo que roza el umbral, no infla lo que ya se ve bien.
+    // El cúmulo globular ya no usa este decaimiento: pasa t = 1 (#535).
     var t = (s == null) ? 0 : Math.max(0, Math.min(1, s));
     var gammaEfectiva = 1 + (FOT.GAMMA_PERCEPTUAL - 1) * (1 - t);
     var nivel = valorDeFlujo(F, Fcielo, rango);
@@ -644,8 +657,7 @@
          visibilidadDifusa es contar dos veces el mismo umbral, y entre las dos
          lo dejaban en 0 DN sobre el cielo en cualquier pupila. Aquí manda el
          modelo: sin s, y con el realce a la t que ese modelo haya escrito (0 en
-         PS1 = gamma completa; s_halo en el cúmulo, para que el realce decaiga
-         donde el velo ya se ve bien). Si otra capa difusa cae en el mismo
+         PS1 = gamma completa; 1 en el cúmulo = lineal, #535). Si otra capa difusa cae en el mismo
          píxel, su luz entra en este trato; son unos pocos píxeles y ninguno
          decide nada. */
       var t = o.difusoMask ? o.difusoMask[i] : -1;
@@ -688,7 +700,13 @@
              más oscuro-, en vez de cancelarse siempre. */
           if (v > 0) F += flujoDeValor(v, c.Fref, c.rango);
         }
-        salida[ch][i] = c.nivelFondo + valorDeFlujo(F, c.FcieloPintado, c.rango);
+        /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
+           FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
+           valorDeFlujo(F, Fcielo) de siempre. */
+        salida[ch][i] = c.nivelFondo + (c.FcieloEstrella === c.FcieloPintado
+          ? valorDeFlujo(F, c.FcieloPintado, c.rango)
+          : valorDeFlujo(difuso, c.FcieloPintado, c.rango)
+            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(difuso, c.FcieloEstrella, c.rango));
       }
     }
     var im = ctx.createImageData(SIZE, SIZE), k, j;
@@ -765,8 +783,8 @@
     var t = (o.transmision > 0) ? o.transmision : TRANSMISION_DEFECTO;
     // Apertura efectiva: si la pupila de salida (d_ep = D/MAG) supera la del ojo,
     // el ojo recorta el haz y se desperdicia apertura → D_eff = D·min(1, d_eye/d_ep).
-    // Solo en la captación de luz (D²); el término de cielo SB0T conserva su propio
-    // clamp (min(1,dim)) en el render, sin doble recorte.
+    // Solo en la captación de luz (D²). El fondo SB0T se congela aparte en
+    // d = P_eye (fondoMagLimite, #549): son dos términos distintos, sin doble recorte.
     var dEye = o.pupilaOjo || 7;
     var Deff = D * Math.min(1, dEye / (D / MAG));
     return -22.81 + 1.792 * SB0T - 0.02949 * SB0T * SB0T + 2.5 * Math.log10(Deff * Deff * t);
@@ -791,10 +809,14 @@
        con el aumento real, así que cuando d0 > p (cielos más oscuros que
        ~25) un cielo mejor no puede enseñar menos estrellas.
        Prerregistro: simulador_ocular/docs/experimentos/prerregistro_corte_crumey.md. */
-    var MAGfondo = MAG;
+    /* Con d > P_eye el ojo recorta el haz y el fondo ya no se aclara: se
+       congela en el de d = P_eye (#549). La Ec. 5 lleva su 7,5 mm propio y sin
+       esto se saturaba en 7,5/√t, no en P_eye: mlim caía 0,21 mag de más. Va
+       antes del min de Crumey para no deshacer su plano cuando d0 > P_eye. */
+    var MAGfondo = Math.max(MAG, D / (o.pupilaOjo || 7));
     if (FOT.SB_FONDO_NULO != null) {
       var d0 = (o.pupilaOjo || 7) * Math.pow(10, -0.2 * (FOT.SB_FONDO_NULO - sqm)) / Math.sqrt(t);
-      MAGfondo = Math.min(MAG, D / d0);
+      MAGfondo = Math.min(MAGfondo, D / d0);
     }
     var SB0T = sqm + 5 * Math.log10(7.5 * MAGfondo / (D * Math.sqrt(t)));
     /* Suelo = SB0 (el ocular no oscurece el fondo por debajo del de ojo
@@ -820,6 +842,10 @@
        del fotón, no de lo que ese equipo concreto es capaz de detectar).
        blur = el tope (estrellas brillantes); blurMin = el suelo (al límite). */
     blur: 1.1, blurMin: 0.15,
+    /* Banco del globular (#583): si en el cono pasa de techoBanco filas, se
+       sirve como la segura del proxy, las topBanco más brillantes y el resto
+       como fondo. Son GAIA_TECHO_FILAS y GAIA_MAX_ROWS de gaia_proxy.php. */
+    techoBanco: 175000, topBanco: 40000,
     // Ver fraccionFlujo(): potencia que levanta la fracción de flujo compartida
     // por blur y saturación de color para brillos medios (cúmulos típicos),
     // sin tocar los extremos ni la calibración de aureolaAlfaMax/AlfaK.
@@ -1000,11 +1026,6 @@
     // dispersada, proporcional a lo que recoge el objetivo (∝ D²), así que se escala
     // por (apertura/aureolaAperturaRef)². Sin dato de apertura, factor 1 (sin cambio).
     aureolaAperturaRef: 200,
-    /* Truco HDR de capaEstrellas: segunda pasada del lienzo entero para
-       rescatar núcleos saturados (ver TONO más abajo). Cuesta un render
-       completo + getImageData extra, así que por defecto va OFF -una sola
-       pasada-; actívalo solo si hace falta rescatar núcleos recortados. */
-    hdrRescate: false,
     /* longRef son los px de brazo de una estrella justo en magMax, y la ley que
        lo estira es L ∝ √flujo = 10^(0,2·(magMax − g)) -ver dibujarSpikes-, no
        la rampa lineal en magnitud de antes (longMag, retirada): la envolvente
@@ -1075,7 +1096,7 @@
      Prerregistro y medida: harness_niebla_abiertos.js — la mancha es real en
      M11/NGC 7789 (exceso local sobre el campo) y nula en Pléyades/NGC 1664.
      Devuelve el flujo total enrutado SIN el parche estético (unidades de
-     estrella G=0): el contador sigue siendo fotometría real, y lo que se
+     estrella V=0, #579): el contador sigue siendo fotometría real, y lo que se
      desvía de ella es solo lo pintado. Ver FOT.NIEBLA_GANANCIA_ESTETICA. */
   /* Escala a la que la niebla se suaviza Y se juzga: θ_R(SBe) proyectada al
      cielo (ADR 0023). Es la misma regla que ya usa el grano SBF en
@@ -1117,7 +1138,9 @@
        y esto solo decide con qué Cmin se mira lo ya suavizado. */
     var mx = 0, my = 0, mr2 = 0;
     for (var i = 0; i < estrellas.length; i++) {
-      var g = estrellas[i][2];
+      // En V, como el glow de planEstrellas (#579): si no, una fila con
+      // G ≤ corte < V no la pintaría ninguno de los dos.
+      var g = magVGaia(estrellas[i]);
       if (!(g > corte)) continue;
       var x = SIZE / 2 - (((estrellas[i][0] - o.ra0 + 540) % 360) - 180) * cos0 * escv;
       var y = SIZE / 2 - (estrellas[i][1] - o.dec0) * escv;
@@ -1269,7 +1292,7 @@
      Abortarlo es cancelar, y cancelar no es un fallo de red: el error sale con
      `cancelada` y sin `falloRed`, y no se reintenta. El timeout de 60 s sí es
      red, y se reintenta. */
-  function fetchGaiaUnaVez(ra, dec, rad, mag, cancel) {
+  function fetchGaiaUnaVez(ra, dec, rad, mag, cancel, desde, excl) {
     var ctrl = new AbortController();
     var id = setTimeout(function () { ctrl.abort(); }, GAIA_FETCH_TIMEOUT);
     var alCancelar = function () { ctrl.abort(); };
@@ -1282,11 +1305,12 @@
       if (cancel) cancel.signal.removeEventListener('abort', alCancelar);
     }
     var url = PROXY_URL + '?ra=' + encodeURIComponent(ra) + '&dec=' + encodeURIComponent(dec) +
-              '&rad=' + encodeURIComponent(rad) + '&mag=' + encodeURIComponent(mag);
+              '&rad=' + encodeURIComponent(rad) + '&mag=' + encodeURIComponent(mag) +
+              (desde ? '&desde=' + desde : '') + (excl ? '&excl=' + excl.join(',') : '');
     return fetch(url, { signal: ctrl.signal }).then(function (r) {
       suelta();
       if (!r.ok) throw new Error('gaia_proxy ' + r.status);
-      return r.json();
+      return r.json().then(filasProxy);
     }, function (err) { suelta(); throw err; }).catch(function (err) {
       err = err || new Error('gaia_proxy');
       if (cancel && cancel.signal.aborted) { err.cancelada = true; throw err; }
@@ -1295,6 +1319,18 @@
       err.falloRed = true;
       throw err;
     });
+  }
+  /* Fila del proxy [ra, dec, G, BP−RP, astrometric_params_solved] → la del
+     cliente [ra, dec, G, BP−RP, campo, 5/6p] (#623): 3 es 2p; 31 y 95, 5/6p.
+     Una respuesta de 4 columnas (caché anterior a #623) se queda igual: sin
+     marca, que es «se desconoce». */
+  function filasProxy(jj) {
+    if (jj && Array.isArray(jj.data)) {
+      jj.data = jj.data.map(function (f) {
+        return f.length > 4 && typeof f[4] === 'number' ? [f[0], f[1], f[2], f[3], false, f[4] > 3] : f;
+      });
+    }
+    return jj;
   }
   function esFalloRed(err) { return !!(err && err.falloRed); }
   function esCancelada(err) { return !!(err && err.cancelada); }
@@ -1308,9 +1344,7 @@
       }, (s > 0 ? s : 10) * 1000);
       function alCancelar() {
         clearTimeout(id);
-        var err = new Error('gaia_proxy cancelada');
-        err.cancelada = true;
-        rechazar(err);
+        rechazar(cancelada());
       }
       if (!cancel) return;
       if (cancel.signal.aborted) alCancelar();
@@ -1326,10 +1360,12 @@
   // preguntar, sin gastar el reintento, hasta que llegan los datos. Es `r.ok`:
   // sin esto llegaba como una lista vacía. `alPendiente(info)` se llama en
   // cada 202.
-  function fetchGaia(ra, dec, rad, mag, cancel, alPendiente) {
+  // `desde` ('15' o nada): con él, solo el complemento débil (#518).
+  // `excl` ([ra, dec, r] o nada): con él, solo la franja fuera del banco (#583).
+  function fetchGaia(ra, dec, rad, mag, cancel, alPendiente, desde, excl) {
     var reintentado = false;
     function intento() {
-      return fetchGaiaUnaVez(ra, dec, rad, mag, cancel).then(function (jj) {
+      return fetchGaiaUnaVez(ra, dec, rad, mag, cancel, desde, excl).then(function (jj) {
         if (!jj || !jj.pendiente) return jj;
         if (alPendiente) alPendiente(jj);
         return esperarPendiente(jj.reintentar_en, cancel).then(intento);
@@ -1351,7 +1387,7 @@
      El progreso solo avanza mientras alguien vuelve a preguntar, de ahí lo de
      la página abierta; no se promete un tiempo (hay una sola medida). */
   function textoPendiente(info) {
-    return 'Campo muy denso: Gaia DR3 no lo sirve al momento y se está pidiendo por partes (paso ' +
+    return 'Campo muy denso: Gaia no lo sirve al momento y se está pidiendo por partes (paso ' +
       ((info && info.paso) || 1) + ' de ' + ((info && info.pasos) || 3) + '). La primera vez puede tardar ' +
       'bastantes minutos: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
   }
@@ -1413,8 +1449,377 @@
       .catch(function () {});
   }
 
+  /* ── Avance de Gaia (ADR 0033, #516/#519) ──────────────────────────────────
+     Gaia DR3 con G < 15 en ficheros estáticos, uno por celda HEALPix nested de
+     nivel 6 (formato en la cabecera de scripts/gen_avance_gaia.py). Con él,
+     consultar() pide a la vez las celdas que tocan el cono y el COMPLEMENTO
+     DÉBIL al proxy (desde=15), y resuelve el CONJUNTO COMPLETO (la unión): lo
+     único que entra en la física. Las filas del Avance solas son la VISTA
+     PROVISIONAL, que solo se entrega por `alAvance` y nunca se cachea aquí.
+     Sin manifiesto, o con una celda caída o ilegible, se pide sin `desde`,
+     como antes del Avance. */
+  var AVANCE_URL       = '/wp-content/uploads/bitacora/avance/';
+  var AVANCE_NIVEL     = 6;
+  var AVANCE_FRONTERA  = 15;          // G < 15 en el Avance; el proxy solo admite «15»
+  var AVANCE_CABECERA  = 188;
+  var AVANCE_FILA      = 12;
+  var AVANCE_SIN_BPRP  = -32768;
+  var AVANCE_MAX_CELDAS = 2000;       // celdas en memoria (~10 kB de media cada una)
+  var avanceManifiesto;               // undefined: sin saber; null: no hay; objeto: publicado
+  var avanceManifiestoPromesa = null;
+  /* Caché de celdas en window (regla de red): ipix → {promise<ArrayBuffer>, n,
+     ctrl, lista}. Se comparte entre vistas con la misma cuenta de usuarios que
+     cacheGaia (`unirse`): una celda solo se aborta cuando la deja el último. */
+  var cacheAvance = new Map();
+
+  function manifiestoAvance() {
+    if (avanceManifiesto !== undefined) return Promise.resolve(avanceManifiesto);
+    if (avanceManifiestoPromesa) return avanceManifiestoPromesa;
+    avanceManifiestoPromesa = Promise.resolve().then(function () {
+      return fetch(AVANCE_URL + 'manifiesto.json');
+    }).then(function (r) {
+      if (!r || !r.ok) return null;              // 404: Avance no publicado
+      return r.json().then(function (m) {
+        return (m && m.version === 1 && m.nivel === AVANCE_NIVEL && m.frontera === AVANCE_FRONTERA &&
+                typeof m.ruta === 'string' && m.ruta.indexOf('{ipix}') >= 0) ? m : null;
+      });
+    }).then(function (m) { avanceManifiesto = m; return m; }, function () {
+      avanceManifiestoPromesa = null;            // red: lo reintenta la próxima consulta
+      return null;
+    });
+    return avanceManifiestoPromesa;
+  }
+
+  /* ipix HEALPix NESTED (Górski et al. 2005): port de gaia_ang2pix_nest
+     (gaia_proxy.php) y de ang2pix_nest (gen_avance_gaia.py), misma celda. */
+  function ang2pixNest(nivel, ra, dec) {
+    var nside = 1 << nivel, z = Math.sin(dec * Math.PI / 180), za = Math.abs(z);
+    var tt = ((((ra % 360) + 360) % 360) / 90) % 4;
+    var face, ix, iy;
+    if (za <= 2 / 3) {
+      var t1 = nside * (0.5 + tt), t2 = nside * (z * 0.75);
+      var jp = Math.floor(t1 - t2), jm = Math.floor(t1 + t2);
+      var ifp = jp >> nivel, ifm = jm >> nivel;
+      face = (ifp === ifm) ? (ifp & 3) + 4 : ((ifp < ifm) ? ifp & 3 : (ifm & 3) + 8);
+      ix = jm & (nside - 1);
+      iy = nside - 1 - (jp & (nside - 1));
+    } else {
+      var ntt = Math.min(Math.floor(tt), 3), tp = tt - ntt;
+      var tmp = nside * Math.sqrt(3 * (1 - za));
+      var jpp = Math.min(Math.floor(tp * tmp), nside - 1), jmp = Math.min(Math.floor((1 - tp) * tmp), nside - 1);
+      if (z >= 0) { face = ntt; ix = nside - jmp - 1; iy = nside - jpp - 1; }
+      else { face = ntt + 8; ix = jpp; iy = jmp; }
+    }
+    var pix = 0;
+    for (var b = 0; b < nivel; b++) {
+      pix |= ((ix >> b) & 1) << (2 * b);
+      pix |= ((iy >> b) & 1) << (2 * b + 1);
+    }
+    return face * nside * nside + pix;
+  }
+  function vectorDe(ra, dec) {
+    var a = ra * Math.PI / 180, d = dec * Math.PI / 180;
+    return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+  }
+  /* Celdas que tocan el cono: rejilla de paso lado/32 girada como vectores 3D
+     sobre la base local norte/este (la de gaia_fracciones_cono, sin
+     singularidad en el polo), hasta 3 pasos MÁS ALLÁ del radio: una celda que
+     solo roza el borde cae siempre en algún punto. Sobran celdas, no faltan;
+     las filas se recortan luego al cono exacto. */
+  function celdasDelCono(ra, dec, rad) {
+    var paso = Math.sqrt(41253 / (12 * Math.pow(4, AVANCE_NIVEL))) / 32;
+    var r = rad + 3 * paso;
+    var a = ra * Math.PI / 180, d = dec * Math.PI / 180;
+    var sa = Math.sin(a), ca = Math.cos(a), sd = Math.sin(d), cd = Math.cos(d);
+    var c = [cd * ca, cd * sa, sd], no = [-sd * ca, -sd * sa, cd], es = [-sa, ca, 0];
+    var n = Math.ceil(r / paso), vistas = {}, lista = [];
+    for (var i = -n; i <= n; i++) {
+      for (var j = -n; j <= n; j++) {
+        var rho = Math.sqrt(i * i + j * j) * paso;
+        if (rho > r) continue;
+        var p = rho * Math.PI / 180, th = Math.atan2(i, j);
+        var cp = Math.cos(p), sn = Math.sin(p) * Math.cos(th), se = Math.sin(p) * Math.sin(th);
+        var x = cp * c[0] + sn * no[0] + se * es[0], y = cp * c[1] + sn * no[1] + se * es[1];
+        var zz = Math.max(-1, Math.min(1, cp * c[2] + sn * no[2] + se * es[2]));
+        var ip = ang2pixNest(AVANCE_NIVEL, Math.atan2(y, x) * 180 / Math.PI, Math.asin(zz) * 180 / Math.PI);
+        if (!vistas[ip]) { vistas[ip] = true; lista.push(ip); }
+      }
+    }
+    return lista.sort(function (u, v) { return u - v; });
+  }
+  /* El cono que de verdad consulta el proxy (gaia_cuantizar): centro al
+     0,001° más cercano (PHP round: mitades lejos del cero) y radio al 0,01°
+     por arriba. El Avance se recorta a ESTE cono, o la unión no coincidiría
+     en el borde con la consulta sin `desde`. */
+  function conoProxy(ra, dec, rad) {
+    function centro(x) { var y = x / 0.001; return +((y < 0 ? -1 : 1) * Math.round(Math.abs(y)) * 0.001).toFixed(3); }
+    return { ra: centro(ra), dec: centro(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
+  }
+  // Nº de filas de una celda íntegra de `ipix`, o -1.
+  function filasCeldaAvance(buf, ipix) {
+    if (!buf || buf.byteLength < AVANCE_CABECERA) return -1;
+    var v = new DataView(buf);
+    if (v.getUint32(0, false) !== 0x42415647 || v.getUint16(4, true) !== 1 ||   // 'BAVG', versión 1
+        v.getUint8(6) !== AVANCE_NIVEL || v.getUint32(8, true) !== ipix) return -1;
+    var filas = v.getUint32(12, true);
+    return buf.byteLength === AVANCE_CABECERA + AVANCE_FILA * filas ? filas : -1;
+  }
+  function celdaAvance(man, ipix, signal) {
+    var ent = cacheAvance.get(ipix);
+    if (!ent || (!ent.lista && ent.ctrl.signal.aborted)) {
+      var nueva = ent = { n: 0, ctrl: new AbortController(), lista: false };
+      ent.promise = fetch(AVANCE_URL + man.ruta.replace('{ipix}', ipix), { signal: ent.ctrl.signal }).then(function (r) {
+        if (!r.ok) throw new Error('avance ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        if (filasCeldaAvance(buf, ipix) < 0) throw new Error('avance ilegible ' + ipix);
+        nueva.lista = true;
+        // La más reciente al final; se expulsan las listas más viejas.
+        cacheAvance.delete(ipix); cacheAvance.set(ipix, nueva);
+        for (var k of cacheAvance.keys()) {
+          if (cacheAvance.size <= AVANCE_MAX_CELDAS) break;
+          if (cacheAvance.get(k).lista) cacheAvance.delete(k);
+        }
+        return buf;
+      });
+      ent.promise.catch(function () { if (cacheAvance.get(ipix) === nueva) cacheAvance.delete(ipix); });
+      cacheAvance.set(ipix, ent);
+    }
+    unirse(ent, signal);
+    return ent.promise;
+  }
+  /* Filas del Avance dentro del cono del proxy, con la forma de las del proxy:
+     [ra, dec, G, BP−RP|null]. Rechaza si falta o no se lee alguna celda. */
+  function avanceDelCono(man, ra, dec, rad, signal) {
+    var cono = conoProxy(ra, dec, rad);
+    var celdas = celdasDelCono(cono.ra, cono.dec, cono.rad);
+    return Promise.all(celdas.map(function (ip) { return celdaAvance(man, ip, signal); })).then(function (bufs) {
+      var c = vectorDe(cono.ra, cono.dec), cosR = Math.cos(cono.rad * Math.PI / 180), filas = [];
+      bufs.forEach(function (buf) {
+        var v = new DataView(buf), n = (buf.byteLength - AVANCE_CABECERA) / AVANCE_FILA;
+        for (var k = 0, off = AVANCE_CABECERA; k < n; k++, off += AVANCE_FILA) {
+          var ra1 = v.getFloat32(off, true), de1 = v.getFloat32(off + 4, true);
+          var p = vectorDe(ra1, de1);
+          if (p[0] * c[0] + p[1] * c[1] + p[2] * c[2] < cosR) continue;
+          var bprp = v.getInt16(off + 10, true);
+          filas.push([ra1, de1, v.getUint16(off + 8, true) / 1000, bprp === AVANCE_SIN_BPRP ? null : bprp / 1000]);
+        }
+      });
+      return filas;
+    });
+  }
+  /* Conjunto completo = Avance ∪ complemento. La frontera G = 15 los separa por
+     construcción; el filtro del complemento solo blinda contra un proxy que
+     ignorase `desde` (devolvería también las brillantes: saldrían dos veces). */
+  function unirConjunto(brillantes, jj) {
+    var debiles = (jj.data || []).filter(function (f) { return f[2] != null && f[2] >= AVANCE_FRONTERA; });
+    var arr = brillantes.concat(debiles);
+    arr.fondo = jj.fondo || null;
+    return arr;
+  }
+  /* La frontera G = 15 solo parte bien una release (#683): en otra, la misma
+     estrella tiene otra posición (saldría dos veces) y otra G (cruzaría la
+     frontera y faltaría). El proxy anota su `release`; el manifiesto, la suya
+     (sin ella, el Avance de DR3 de antes de #683). Una respuesta sin anotar
+     no se puede comprobar y vale como hasta ahora. */
+  function mismaRelease(man, jj) {
+    return !jj.release || jj.release === (man.release || 'dr3');
+  }
+  function cancelada() { var e = new Error('gaia_proxy cancelada'); e.cancelada = true; return e; }
+  /* Quien espera una entrada aún sin resolver recibe la provisional, se uniera
+     antes o después de que llegase (como avisarPendiente). */
+  function avisarAvance(ent, alAvance) {
+    if (!alAvance || ent.asentada) return;
+    ent.alAvance.push(alAvance);
+    if (ent.avance) alAvance(ent.avance);
+  }
+
+  /* ── Banco del globular (ADR 0041, #583) ────────────────────────────────────
+     Gaia DR3 con G ≤ 20 hasta R_MAX = 1,08° de cada globular, con la marca de
+     estrella de campo de VB21, un fichero por globular (formato en la cabecera
+     de scripts/gen_banco_globulares.py). Si el cono toca el círculo de un
+     banco, lo de dentro sale del fichero y al proxy solo se le pide la franja
+     de fuera (`excl`); si el cono cabe dentro, no se pide nada a Gaia. Sin
+     manifiesto, sin fichero o con uno ilegible, el camino de siempre.
+     El fichero va ordenado por G: se pide por Range solo hasta la magnitud de
+     la vista. La ruta lleva la versión de la regla de pertenencia (r1/…), así
+     que cada .bin es inmutable y lo invalida el manifiesto (criterio 7). */
+  var BANCO_URL      = '/wp-content/uploads/bitacora/banco_globular/';
+  var BANCO_CABECERA = 212;
+  var BANCO_MARGEN   = 0.01;          // °: el círculo excluido queda dentro del banco pese a cuantizar su centro
+  var BANCO_CAMPO    = 0x8000;        // bit alto de G: estrella de campo
+  var BANCO_ESPACIAL_N = 8;           // celdas del velo espacial: GAIA_ESPACIAL_N del proxy
+  var bancoManifiesto;                // undefined: sin saber; null: no hay; objeto: publicado
+  var bancoManifiestoPromesa = null;
+  /* Caché en window (regla de red): archivo → {tramos, promise<{v: DataView,
+     n}>}. Superconjunto por magnitud: una vista más honda vuelve a pedir. */
+  var cacheBanco = new Map();
+
+  function manifiestoBanco() {
+    if (bancoManifiesto !== undefined) return Promise.resolve(bancoManifiesto);
+    if (bancoManifiestoPromesa) return bancoManifiestoPromesa;
+    bancoManifiestoPromesa = Promise.resolve().then(function () {
+      return fetch(BANCO_URL + 'manifiesto.json');
+    }).then(function (r) {
+      if (!r || !r.ok) return null;
+      return r.json().then(function (m) {
+        return (m && (m.version === 1 || m.version === 2) && m.formato === 'BGLO' && m.rmax > BANCO_MARGEN &&
+                typeof m.ruta === 'string' && m.ruta.indexOf('{archivo}') >= 0 && Array.isArray(m.globulares)) ? m : null;
+      });
+    }).then(function (m) { bancoManifiesto = m; return m; }, function () {
+      bancoManifiestoPromesa = null;
+      return null;
+    });
+    return bancoManifiestoPromesa;
+  }
+  function centro3(x) { var y = x / 0.001; return +((y < 0 ? -1 : 1) * Math.round(Math.abs(y)) * 0.001).toFixed(3); }
+  function separacion(ra1, de1, ra2, de2) {
+    var a = vectorDe(ra1, de1), b = vectorDe(ra2, de2);
+    return Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180 / Math.PI;
+  }
+  /* El globular cuyo banco toca el cono, el más cercano, con su círculo
+     excluido [ra, dec, r]. shortcut: un solo banco por vista; en las parejas
+     del bulbo (NGC 6522/6528, a 0,27°) el segundo llega por la franja sin
+     marca de campo. Si molesta, unir varios círculos excluidos. */
+  function bancoDelCono(man, cono) {
+    var mejor = null, dmin = Infinity, r = man.rmax - BANCO_MARGEN;
+    man.globulares.forEach(function (g) {
+      var ex = [centro3(g.ra), centro3(g.dec), +r.toFixed(2)];
+      var d = separacion(cono.ra, cono.dec, ex[0], ex[1]);
+      if (d - cono.rad < ex[2] && d < dmin) { dmin = d; mejor = { g: g, excl: ex, dentro: d + cono.rad <= ex[2] }; }
+    });
+    return mejor;
+  }
+  /* ¿Toca el cono el círculo de R_MAX de algún globular del catálogo Harris
+     (window.BITACORA_GLOBULARES: [id, nombre, ra, dec, …])? Sin catálogo
+     cargado, no: la página no tiene globulares que pintar. */
+  var BANCO_RMAX_PREVIO = 1.08;       // ° (ADR 0041), hasta que llega el manifiesto
+  function cercaDeGlobular(cono) {
+    var cat = window.BITACORA_GLOBULARES;
+    if (!cat || !cat.length) return false;
+    for (var i = 0; i < cat.length; i++) {
+      if (separacion(cono.ra, cono.dec, cat[i][2], cat[i][3]) < cono.rad + BANCO_RMAX_PREVIO) return true;
+    }
+    return false;
+  }
+  /* Cabecera íntegra y de la misma regla de pertenencia que anuncia el
+     manifiesto (criterio 7): una marca de otra regla no se usa. El formato 2
+     (#623) añade a la fila un byte con la marca de astrometría 5/6p; el 1 no
+     la trae y sus filas llegan sin ella (se desconoce). */
+  function cabeceraBanco(buf, regla) {
+    if (!buf || buf.byteLength < BANCO_CABECERA) return null;
+    var v = new DataView(buf), ver = v.getUint16(4, true);
+    if (v.getUint32(0, false) !== 0x42474C4F || (ver !== 1 && ver !== 2) ||   // 'BGLO', versión 1 o 2
+        v.getUint16(6, true) !== regla || v.getUint16(40, true) !== 42 || v.getUint16(42, true) !== 500) return null;
+    var hist = [];
+    for (var k = 0; k < 42; k++) hist.push(v.getUint32(44 + 4 * k, true));
+    return { n: v.getUint32(32, true), hist: hist, fila: ver === 2 ? 13 : 12 };
+  }
+  /* Filas del banco hasta el tramo `tramos` (excluido): DataView cuya fila 0
+     empieza en el byte `off`. Dos Range; un servidor sin Range (200) da el
+     fichero entero, y vale igual. Rechaza si falta o no se lee. */
+  function filasBanco(man, g, tramos) {
+    var ent = cacheBanco.get(g.archivo);
+    if (ent && ent.tramos >= tramos) return ent.promise;
+    var url = BANCO_URL + man.ruta.replace('{archivo}', g.archivo);
+    function pedir(desde, hasta) { return fetch(url, { headers: { Range: 'bytes=' + desde + '-' + hasta } }); }
+    var nueva = { tramos: tramos };
+    nueva.promise = pedir(0, BANCO_CABECERA - 1).then(function (r) {
+      if (!r.ok) throw new Error('banco ' + r.status);
+      return r.arrayBuffer().then(function (buf) {
+        var cab = cabeceraBanco(buf, man.regla);
+        if (!cab) throw new Error('banco ilegible ' + g.archivo);
+        if (r.status !== 206) {                      // sin Range: ya está entero
+          if (buf.byteLength !== BANCO_CABECERA + cab.fila * cab.n) throw new Error('banco truncado ' + g.archivo);
+          nueva.tramos = 42;
+          return { v: new DataView(buf), off: BANCO_CABECERA, n: cab.n, fila: cab.fila };
+        }
+        var n = 0;
+        for (var k = 0; k < Math.min(tramos, 42); k++) n += cab.hist[k];
+        if (n === 0) return { v: null, off: 0, n: 0, fila: cab.fila };
+        return pedir(BANCO_CABECERA, BANCO_CABECERA + cab.fila * n - 1).then(function (r2) {
+          if (r2.status !== 206 && !r2.ok) throw new Error('banco ' + r2.status);
+          return r2.arrayBuffer().then(function (b2) {
+            var off = r2.status === 206 ? 0 : BANCO_CABECERA;
+            if (b2.byteLength < off + cab.fila * n) throw new Error('banco truncado ' + g.archivo);
+            return { v: new DataView(b2), off: off, n: n, fila: cab.fila };
+          });
+        });
+      });
+    });
+    nueva.promise.catch(function () { if (cacheBanco.get(g.archivo) === nueva) cacheBanco.delete(g.archivo); });
+    cacheBanco.set(g.archivo, nueva);
+    return nueva.promise;
+  }
+  /* Filas del banco dentro del cono Y del círculo excluido, con G < mag (mag
+     ya cuantizada a 0,5, como el proxy), en la forma del proxy más la marca:
+     [ra, dec, G, BP−RP|null] o [ra, dec, G, BP−RP|null, true] si es de campo;
+     con el formato 2, [ra, dec, G, BP−RP|null, campo, 5/6p] (#623).
+     Ordenadas por G (las trae así el fichero). Por encima de techoBanco se
+     corta como la segura del proxy: las topBanco más brillantes, y el resto
+     en `fondo` (momentos y velo espacial, mismas unidades que el proxy). */
+  function bancoEnCono(datos, cono, excl, mag) {
+    var c = vectorDe(cono.ra, cono.dec), cosR = Math.cos(cono.rad * Math.PI / 180);
+    var e = vectorDe(excl[0], excl[1]), cosE = Math.cos(excl[2] * Math.PI / 180);
+    var filas = [], gTope = Math.round(mag * 1000), v = datos.v;
+    var fondo = null, celdas = null, N = BANCO_ESPACIAL_N;
+    for (var k = 0, off = datos.off; k < datos.n; k++, off += datos.fila) {
+      var gc = v.getUint16(off + 8, true), gm = gc & 0x7FFF;
+      if (gm >= gTope) break;                         // ordenado por G
+      var ra1 = v.getFloat32(off, true), de1 = v.getFloat32(off + 4, true), p = vectorDe(ra1, de1);
+      if (p[0] * c[0] + p[1] * c[1] + p[2] * c[2] < cosR || p[0] * e[0] + p[1] * e[1] + p[2] * e[2] < cosE) continue;
+      var G = gm / 1000;
+      if (filas.length < CFG.topBanco || !fondo && filas.length < CFG.techoBanco) {
+        var bprp = v.getInt16(off + 10, true);
+        var f = [ra1, de1, G, bprp === AVANCE_SIN_BPRP ? null : bprp / 1000];
+        if (datos.fila === 13) f.push((gc & BANCO_CAMPO) !== 0, v.getUint8(off + 12) === 1);
+        else if (gc & BANCO_CAMPO) f.push(true);
+        filas.push(f);
+        continue;
+      }
+      if (!fondo) {
+        // Pasa del techo: lo de detrás de las topBanco primeras pasa a fondo.
+        fondo = { corte: 0, n: 0, flujo: 0, m2: 0, rad: cono.rad };
+        celdas = {};
+        filas.splice(CFG.topBanco).forEach(function (x) { acumular(x[0], x[1], x[2]); });
+      }
+      acumular(ra1, de1, G);
+    }
+    function acumular(ra, dec, G) {
+      var fl = Math.pow(10, -0.4 * G), cl = Math.floor(ra * N) + ',' + Math.floor(dec * N);
+      fondo.n++; fondo.flujo += fl; fondo.m2 += fl * fl;
+      var x = celdas[cl] || (celdas[cl] = [Math.floor(ra * N), Math.floor(dec * N), 0, 0, 0]);
+      x[2]++; x[3] += fl; x[4] += fl * fl;
+    }
+    if (fondo) {
+      fondo.corte = filas.length ? filas[filas.length - 1][2] : 0;
+      fondo.espacial = { N: N, celdas: Object.keys(celdas).map(function (k) { return celdas[k]; }) };
+    }
+    filas.fondo = fondo;
+    return filas;
+  }
+  /* Une el fondo del banco y el de la franja: los momentos se suman (misma
+     área, el cono) y las celdas del velo se suman por celda. */
+  function unirFondos(a, b) {
+    if (!a || !b) return a || b || null;
+    var u = { corte: Math.min(a.corte, b.corte), n: a.n + b.n, flujo: a.flujo + b.flujo, m2: (a.m2 || 0) + (b.m2 || 0), rad: a.rad };
+    var esp = {};
+    [a, b].forEach(function (f) {
+      ((f.espacial && f.espacial.celdas) || []).forEach(function (c) {
+        var k = c[0] + ',' + c[1], x = esp[k] || (esp[k] = [c[0], c[1], 0, 0, 0]);
+        x[2] += c[2]; x[3] += c[3]; x[4] += c[4] || 0;
+      });
+    });
+    var celdas = Object.keys(esp).map(function (k) { return esp[k]; });
+    if (celdas.length) u.espacial = { N: BANCO_ESPACIAL_N, celdas: celdas };
+    return u;
+  }
+
   /* `o.signal` (opcional): aborta la petición si se queda sin usuarios (ver
-     `unirse`). Sin él, la consulta no se cancela nunca. */
+     `unirse`). Sin él, la consulta no se cancela nunca.
+     `o.alAvance(filas)` (opcional): las filas del Avance recortadas al cono,
+     ANTES de que llegue el complemento; solo para pintar la provisional. La
+     promesa resuelve siempre el conjunto completo. */
   function consultar(ra0, dec0, arcmin, mag, o) {
     var signal = o && o.signal;
     var rad = radioConsulta(arcmin || GAIA_ARCMIN_DEFECTO);
@@ -1427,6 +1832,7 @@
     if (ent && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
       unirse(ent, signal);
       avisarPendiente(ent, o && o.alPendiente);
+      avisarAvance(ent, o && o.alAvance);
       return ent.promise;
     }
     // Superconjunto monotónico (ADR 0014): funde con lo ya cacheado ANTES de
@@ -1436,28 +1842,126 @@
       rad = Math.max(rad, ent.rad);
       prof = Math.max(prof, ent.mag);
     }
-    var nueva = { rad: rad, mag: prof, n: 0, ctrl: new AbortController(), avisos: [], pendiente: null };
+    var nueva = { rad: rad, mag: prof, n: 0, ctrl: new AbortController(), avisos: [], pendiente: null,
+                  alAvance: [], avance: null, asentada: false };
     unirse(nueva, signal);
     avisarPendiente(nueva, o && o.alPendiente);
-    nueva.promise = fetchGaia(ra0.toFixed(5), dec0.toFixed(5), rad.toFixed(5), prof.toFixed(2), nueva.ctrl, function (info) {
+    avisarAvance(nueva, o && o.alAvance);
+    /* Se pide ya cuantizado como gaia_cuantizar: la URL es entonces la clave
+       del disco, y la caché del navegador (Cache-Control del proxy) acierta
+       lo mismo que la del servidor (lección 5 de eliminar-cache-proxy.md).
+       Radio y mag por arriba: superconjunto de lo pedido. */
+    var cono = conoProxy(ra0, dec0, rad), magQ = Math.ceil(prof / 0.5 - 1e-9) * 0.5;
+    var sRa = cono.ra.toFixed(3), sDec = cono.dec.toFixed(3), sRad = cono.rad.toFixed(2), sMag = magQ.toFixed(2);
+    function alPendiente(info) {
       nueva.pendiente = info;
       nueva.avisos.forEach(function (f) { f(info); });
-    }).then(function (jj) {
-      var arr = (jj.data || []).filter(function (f) { return f[2] != null; });
-      // Campo denso: el proxy manda los momentos de la banda truncada
-      // (ADR 0014). Cuelgan del array para que viajen con las estrellas
-      // sin cambiar la firma de nadie.
-      arr.fondo = jj.fondo || null;
-      return arr;
-    });
+    }
+    function sinAvance() {
+      return fetchGaia(sRa, sDec, sRad, sMag, nueva.ctrl, alPendiente).then(function (jj) {
+        var arr = (jj.data || []).filter(function (f) { return f[2] != null; });
+        // Campo denso: el proxy manda los momentos de la banda truncada
+        // (ADR 0014). Cuelgan del array para que viajen con las estrellas
+        // sin cambiar la firma de nadie.
+        arr.fondo = jj.fondo || null;
+        return arr;
+      });
+    }
+    /* Avance y complemento salen A LA VEZ. El complemento lleva su propio
+       controlador, encadenado al de la entrada, para poder descartarlo solo él
+       si el Avance cae (y pedir entonces sin `desde`). */
+    function conAvance(man) {
+      if (!man) return sinAvance();
+      if (nueva.ctrl.signal.aborted) return Promise.reject(cancelada());
+      var ctrlDesde = new AbortController();
+      nueva.ctrl.signal.addEventListener('abort', function () { ctrlDesde.abort(); }, { once: true });
+      var listo = false;
+      var complemento = fetchGaia(sRa, sDec, sRad, sMag, ctrlDesde, alPendiente, String(AVANCE_FRONTERA));
+      complemento.then(function () { listo = true; }, function () {});
+      var brillantes = avanceDelCono(man, +sRa, +sDec, +sRad, nueva.ctrl.signal);
+      return brillantes.then(function (filas) {
+        if (!listo && !nueva.ctrl.signal.aborted) {
+          nueva.avance = filas;
+          nueva.alAvance.forEach(function (f) { f(filas); });
+        }
+        return complemento.then(function (jj) {
+          return mismaRelease(man, jj) ? unirConjunto(filas, jj) : sinAvance();
+        });
+      }, function () {
+        if (nueva.ctrl.signal.aborted) throw cancelada();
+        ctrlDesde.abort();
+        complemento.catch(function () {});
+        return sinAvance();
+      });
+    }
+    /* El Avance solo vale si la vista pide más allá de su frontera; por debajo
+       el complemento estaría vacío y la consulta de siempre es más corta.
+       Con el manifiesto ya conocido todo sale en este mismo turno (el
+       precalentado y `lanzar` cuentan con ello); la primera vez espera a él. */
+    function caminoDeSiempre() {
+      return (prof <= AVANCE_FRONTERA) ? sinAvance()
+        : (avanceManifiesto !== undefined) ? conAvance(avanceManifiesto)
+        : manifiestoAvance().then(conAvance);
+    }
+    /* Banco del globular (#583): dentro de su círculo, las filas del fichero
+       (con la marca de campo); fuera, solo la franja al proxy, sin `desde`:
+       es campo lejano y el núcleo no se pide nunca. Las filas del banco son
+       la vista provisional mientras llega la franja (sustituyen al Avance:
+       traen hasta G ≤ 20 al instante). Un banco que falla → el camino de
+       siempre. */
+    function conBanco(man) {
+      var b = man && bancoDelCono(man, cono);
+      if (!b) return caminoDeSiempre();
+      return filasBanco(man, b.g, Math.ceil(magQ * 2 - 1e-9)).then(function (datos) {
+        if (nueva.ctrl.signal.aborted) throw cancelada();
+        var dentro = bancoEnCono(datos, cono, b.excl, magQ);
+        if (b.dentro) return dentro;
+        nueva.avance = dentro;
+        nueva.alAvance.forEach(function (f) { f(dentro); });
+        return fetchGaia(sRa, sDec, sRad, sMag, nueva.ctrl, alPendiente, null, b.excl).then(function (jj) {
+          /* Solo lo de fuera del círculo: blinda contra un proxy viejo que
+             ignore `excl` (devolvería el cono entero y el núcleo saldría dos
+             veces), como unirConjunto con `desde`. */
+          var e = vectorDe(b.excl[0], b.excl[1]), cosE = Math.cos(b.excl[2] * Math.PI / 180);
+          var arr = dentro.concat((jj.data || []).filter(function (f) {
+            var p = vectorDe(f[0], f[1]);
+            return f[2] != null && p[0] * e[0] + p[1] * e[1] + p[2] * e[2] < cosE;
+          }));
+          arr.fondo = unirFondos(dentro.fondo, jj.fondo || null);
+          return arr;
+        });
+      }, function () {
+        if (nueva.ctrl.signal.aborted) throw cancelada();
+        return caminoDeSiempre();
+      });
+    }
+    /* Con el manifiesto aún en vuelo solo espera una vista que toca un
+       globular: las demás salen en este mismo turno, a la vez que la placa
+       (scripts/test_peticion_vista.js). */
+    nueva.promise = ((bancoManifiesto !== undefined) ? conBanco(bancoManifiesto)
+      : cercaDeGlobular(cono) ? manifiestoBanco().then(conBanco)
+      : caminoDeSiempre()).then(function (arr) {
+        /* Corte del catálogo (#594): lo que se PIDIÓ, magQ, por todos los
+           caminos. Con banco por encima del techo NO es fondo.corte: la banda
+           (fondo.corte, magQ] ya entra por veloSB y el velo (1 − c) no puede
+           llevarla otra vez. */
+        arr.corte = magQ;
+        return arr;
+      });
     cacheGaia[clave] = nueva;
     // Resuelta (o caída), ya no está pendiente: una vista posterior no debe
-    // recibir el aviso viejo, ni la entrada retener sus oyentes.
-    var asentar = function () { nueva.pendiente = null; nueva.avisos = []; };
+    // recibir el aviso viejo ni la provisional, ni la entrada retener oyentes.
+    var asentar = function () {
+      nueva.pendiente = null; nueva.avisos = [];
+      nueva.avance = null; nueva.alAvance = []; nueva.asentada = true;
+    };
     nueva.promise.then(asentar, asentar);
     nueva.promise.catch(function () { if (cacheGaia[clave] === nueva) delete cacheGaia[clave]; });
     return nueva.promise;
   }
+  // En el navegador el manifiesto sale ya al cargar, para que la primera vista
+  // no lo espere. (Los tests cargan el módulo sin fetch en window.)
+  if (typeof window.fetch === 'function') { manifiestoAvance(); manifiestoBanco(); }
 
   /* ── Placas del DSS: URL del proxy ──────────────────────────────────────────
      Fuente única de la petición a dss-proxy.php, compartida por el simulador y
@@ -1466,6 +1970,8 @@
      escriben en sexagesimal llano. Una coordenada que ya viene en texto (el
      catálogo del simulador) pasa tal cual. */
   var DSS_PROXY_URL   = '/wp-content/uploads/bitacora/dss-proxy.php';
+  // Casilla «Halo de los globulares» (#660): false apaga el campo estadístico.
+  var CAMPO_ESTADISTICO = true;
   /* Tope de campo por fuente, medido sobre M42 el 2026-09-26 (#383). SkyView
      une las placas en su servidor y sirve 3° de cielo limpio; a 4° ya se ve la
      costura. El ESO, que es el respaldo, devuelve HTML de error por encima de
@@ -1702,16 +2208,23 @@
     g.fillRect(0, 0, c.width, c.height);
     return (SPIKE_TINT[key] = c);
   }
-  function dibujarSpikes(ctx, x, y, g, escala, rgb) {
+  /* Largo de cada brazo en píxeles de lienzo; 0 si la estrella no lleva espigas. */
+  function largoSpikes(g, escala) {
     var cf = CFG.spikes, sobre = cf.magMax - g;
-    if (sobre <= 0) return;
+    if (sobre <= 0) return 0;
     /* L ∝ √flujo. El brazo difracta como una rendija (Babinet) y la envolvente
        del sinc² cae como 1/u², así que la espiga se ve hasta donde esa cola
        supera el umbral: ×10 de flujo alarga ×√10, no ×10. 10^(0,2·sobre) es
        justo √(10^(0,4·sobre)) = la raíz del flujo relativo a magMax.
        Como el radio: el tope, sobre la longitud nominal; la escala, después. */
     var L = Math.min(cf.longMax, cf.longRef * Math.pow(10, 0.2 * sobre)) * escala;
-    if (L < 3) return;
+    return (L < 3) ? 0 : L;
+  }
+  /* L: el de largoSpikes, calculado una vez en planEstrellas (el mismo que
+     fija el radio de solape de la estrella). */
+  function dibujarSpikes(ctx, x, y, g, L, rgb) {
+    var cf = CFG.spikes, sobre = cf.magMax - g;
+    if (!L) return;
     var alpha = Math.min(1, cf.intensidad * (sobre / cf.rango));
     var sp = spriteSpikeColor(rgb), H = cf.grosor, paso = 2 * Math.PI / cf.brazos;
     ctx.save();
@@ -1754,7 +2267,7 @@
      diámetro en pantalla, así que a pantalla completa (1200/1440 px) esos
      píxeles valen menos ángulo. Sin este factor las estrellas salían más
      pequeñas Y más apagadas —el término físico de radioEstrella sí va en
-     píxeles de lienzo, así que factorDilucion hundía el alfa de pico—.
+     píxeles de lienzo, así que la dilución hundía el alfa de pico—.
 
      Solo AMPLÍA: tamLienzo nunca baja de TAM_LIENZO_MIN, así que por debajo de
      esa cifra no hay caso real que compensar —y encogerlo cambiaría el dibujo
@@ -1821,6 +2334,8 @@
        · es un ángulo de CIELO fijo → el aumento lo agranda, así que las estrellas
          ENGORDAN con el aumento. Es la sensación del ocular, y es real.
 
+     `radioAiry` es ese radio de Rayleigh; `radioImagenEstelar`, abajo, la HWHM.
+
      El seeing entra en cuadratura porque son dos borrones independientes. Con
      apertura grande es el que manda: es lo que impide que un 400 mm dé estrellas
      cuatro veces más finas que un 100 mm. */
@@ -1829,11 +2344,18 @@
     if (!D) return null;
     return CFG.airyArcsec / D;
   }
+  /* Devuelve la HWHM (semianchura a media altura) de la imagen estelar, en ″: el
+     doble es su FWHM. Los dos términos de la cuadratura son HWHM: la del perfil
+     de Airy (su FWHM es 1,029·λ/D, Born & Wolf §8.5.2, frente a 1,22·λ/D del radio
+     de Rayleigh) y la del seeing. Hasta #547 se sumaba el radio de Rayleigh con la
+     HWHM del seeing, dos clases distintas: +70 % a 70 mm, +17 % a 200 mm. */
+  var AIRY_FWHM_SOBRE_RAYLEIGH = 1.029 / 1.22;
   function radioImagenEstelar(aperturaMm) {
     var rAiry = radioAiry(aperturaMm);
     if (rAiry == null) return null;
-    var rSeeing = (CFG.seeingArcsec > 0 ? CFG.seeingArcsec : 0) / 2;   // FWHM → radio
-    return Math.sqrt(rAiry * rAiry + rSeeing * rSeeing);
+    var hAiry = rAiry * AIRY_FWHM_SOBRE_RAYLEIGH / 2;                  // HWHM de Airy
+    var hSeeing = (CFG.seeingArcsec > 0 ? CFG.seeingArcsec : 0) / 2;   // HWHM del seeing
+    return Math.sqrt(hAiry * hAiry + hSeeing * hSeeing);
   }
 
   /* Radio con el que se DIBUJA una estrella, en píxeles del lienzo.
@@ -1868,25 +2390,81 @@
     }
     return suelo;
   }
-  function radioEstrella(o) {
+  /* Perfil del sprite de una estrella: stops [ρ, alpha] del gradiente radial,
+     con ρ en fracción del radio dibujado. Lo usan el dibujo
+     (dibujarEstrellaColor) y la fotometría de imagenEstrella, para que no se
+     separen. dCore al cuadrado, no lineal: ver dibujarEstrellaColor. */
+  function perfilSprite(blur) {
+    var d = 1 / Math.pow(1 + (blur != null ? blur : CFG.blur), 2);
+    return [[0, 1], [d * 0.55, 0.9], [d, 0.6], [d + (1 - d) * 0.35, 0.18], [1, 0]];
+  }
+  // Flujo de la capa por unidad de v/255·alpha: F/Fref = 10^(K·a·p) − 1 (pintarFot).
+  function kFlujoCapa() { return (FOT.SB_NEGRO - FOT.SB_BLANCO) / 2.5; }
+  /* Flujo del sprite por unidad de área del disco, en Fref:
+     G(a) = ∫₀¹ (10^(K·a·p(ρ)) − 1)·2ρ dρ. Cerrada por tramos (p lineal en ρ):
+     ∫ρ·e^(bρ) dρ = e^(bρ)·(ρ/b − 1/b²); con |b| pequeño, la serie, para no
+     restar dos números enormes. */
+  function flujoSprite(a, stops) {
+    var c = a * kFlujoCapa() * Math.LN10, total = 0;
+    for (var i = 1; i < stops.length; i++) {
+      var r0 = stops[i - 1][0], p0 = stops[i - 1][1], r1 = stops[i][0], p1 = stops[i][1];
+      if (!(r1 > r0)) continue;
+      var m = (p1 - p0) / (r1 - r0), b = c * m, A = Math.exp(c * (p0 - m * r0));
+      total += A * (Math.abs(b) < 1e-3
+        ? (r1 * r1 - r0 * r0) / 2 + b * (r1 * r1 * r1 - r0 * r0 * r0) / 3 + b * b * (Math.pow(r1, 4) - Math.pow(r0, 4)) / 8
+        : Math.exp(b * r1) * (r1 / b - 1 / (b * b)) - Math.exp(b * r0) * (r0 / b - 1 / (b * b)));
+    }
+    return 2 * total - 1;
+  }
+  /* Radio (en fracción del sprite) donde el FLUJO de la capa cae a la mitad del
+     central. Con a alto, flujoDeValor es muy convexa y el perfil lineal sale
+     mucho más estrecho que el de v (ADR 0043, enmienda de #551). a → 0 da el
+     de v (p = 0,5). */
+  function rhoMediaFlujo(a, stops) {
+    var x = a * kFlujoCapa();
+    var pm = (x > 1e-6) ? Math.log10(1 + (Math.pow(10, x) - 1) / 2) / x : 0.5;
+    for (var i = 1; i < stops.length; i++) {
+      var p0 = stops[i - 1][1], p1 = stops[i][1];
+      if (pm >= p1) return stops[i - 1][0] + (pm - p0) * (stops[i][0] - stops[i - 1][0]) / (p1 - p0);
+    }
+    return 1;
+  }
+  /* Tamaño y alpha de una estrella resuelta (ADR 0043, P3 y enmienda de #551).
+
+     · Tamaño: Rtot = √(suelo² + (r_fís/ρ½(a))²). r_fís es la HWHM física en px de
+       lienzo; dividida por ρ½(a) pasa a radio de sprite, así que donde manda la
+       física la media altura LINEAL del sprite cae en r_fís (FWHM física). El
+       suelo sigue siendo el radio dibujado de siempre.
+     · Alpha: conserva ΣF. G(a)·Rtot² = G(a_rampa)·suelo²: el aumento reparte la
+       luz que tendría un sprite de radio suelo, no la crea ni la destruye.
+
+     Hay un solo a en (0, a_rampa] que cumple las dos: φ(a) = G0/G(a) − suelo² −
+     (r_fís/ρ½(a))² baja con a. Bisección.
+
+     `o.mlim` y `o.g` dan a_rampa (rama A). Sin ellos, o con la rama B, no hay
+     perfil lineal que calibrar: Rtot = √(suelo² + r_fís²), como antes de #551,
+     y el alpha no se toca. */
+  function imagenEstrella(o) {
     var suelo = sueloEstrella(o);
-    var arcmin = +o.arcmin, size = +o.size;
-    var theta = radioImagenEstelar(o.apertura);
-    if (theta == null || !(arcmin > 0) || !(size > 0)) return suelo;   // sin equipo, como antes
-    var fisico = theta * size / (arcmin * 60);                        // ″ → px de lienzo
-    return Math.sqrt(suelo * suelo + fisico * fisico);
+    var blur = (o.blur != null) ? o.blur : CFG.blur, stops = perfilSprite(blur);
+    var arcmin = +o.arcmin, size = +o.size, theta = radioImagenEstelar(o.apertura);
+    var conRampa = !CFG.alfaPorFlujo && o.g != null && o.mlim != null;
+    var aR = conRampa ? alfaEstrella(o.g, o.mlim, 0) : null;
+    if (theta == null || !(arcmin > 0) || !(size > 0)) return { suelo: suelo, Rtot: suelo, alfa: aR };   // sin equipo, como antes
+    var rf = theta * size / (arcmin * 60);                                // HWHM física, px de lienzo
+    if (!conRampa) return { suelo: suelo, Rtot: Math.sqrt(suelo * suelo + rf * rf), alfa: null };
+    var G0 = flujoSprite(aR, stops) * suelo * suelo, lo = 0, hi = aR;
+    for (var i = 0; i < 30; i++) {   // 2^-30: a exacto a 1e-9
+      var m = (lo + hi) / 2, rm = rf / rhoMediaFlujo(m, stops);
+      if (G0 / flujoSprite(m, stops) - suelo * suelo - rm * rm > 0) lo = m; else hi = m;
+    }
+    var a = (lo + hi) / 2, r = rf / rhoMediaFlujo(a, stops);
+    return { suelo: suelo, Rtot: Math.sqrt(suelo * suelo + r * r), alfa: a };
   }
-  /* Sobre-aumentar más allá de lo que el disco de Airy+seeing justifica no
-     trae más luz real: la misma cantidad de fotones se reparte en un disco
-     mayor. Diluimos el alpha de pico por (suelo/Rtot)² -conserva el flujo
-     total exacto para este perfil de gradiente autosimilar- en cuanto el
-     término físico supera al suelo artístico (Rtot > suelo·√2 equivale a
-     fisico > suelo, por la cuadratura suelo²+fisico²=Rtot²). */
-  function factorDilucion(suelo, Rtot) {
-    return (Rtot > suelo * Math.SQRT2) ? (suelo * suelo) / (Rtot * Rtot) : 1;
-  }
-  /* Alpha del DISCO de una estrella resuelta. radioArcsec es el radio DIBUJADO
-     (Rtot) en segundos de arco; dilucion, el factor de reparto de radioEstrella.
+  function radioEstrella(o) { return imagenEstrella(o).Rtot; }
+  /* Alpha del DISCO de una estrella resuelta, antes del reparto (la rampa).
+     radioArcsec es el radio DIBUJADO (Rtot) en segundos de arco; solo lo usa la
+     rama B. El reparto por el aumento lo hace imagenEstrella conservando ΣF.
 
      Rama A (por defecto): rampa lineal en el margen de detección (mlim - g).
      Es un margen, no un brillo: la misma estrella cambia de alpha cuando cambia
@@ -1924,10 +2502,9 @@
     if (!b) return x / CFG.magBlanco;
     return (Math.pow(10, 0.4 * b * x) - 1) / (Math.pow(10, 0.4 * b * CFG.magBlanco) - 1);
   }
-  function alfaEstrella(g, mlim, radioArcsec, dilucion) {
-    var d = (dilucion > 0) ? dilucion : 1;
+  function alfaEstrella(g, mlim, radioArcsec) {
     if (!CFG.alfaPorFlujo) {
-      return Math.min(1, Math.max(CFG.alfaMin, CFG.brillo * rampaEstrella(mlim - g))) * d;
+      return Math.min(1, Math.max(CFG.alfaMin, CFG.brillo * rampaEstrella(mlim - g)));
     }
     var area = Math.PI * radioArcsec * radioArcsec;
     if (!(area > 0)) return CFG.alfaMin;
@@ -1993,19 +2570,15 @@
        el ocular-. Elevar al cuadrado empuja el núcleo denso muy por debajo
        solo cuando blur es alto (brillantes), y apenas toca a las tenues -su
        Rtot ya es tan pequeño que la diferencia no se nota-. */
-    var dCore = 1 / Math.pow(1 + (blur != null ? blur : CFG.blur), 2);
+    var st = perfilSprite(blur);   // los stops, compartidos con la fotometría de imagenEstrella
     var gr = ctx.createRadialGradient(x, y, 0, x, y, Rtot);
-    gr.addColorStop(0, 'rgba(' + centro + ',1)');
-    gr.addColorStop(dCore * 0.55, 'rgba(' + col + ',0.9)');
-    gr.addColorStop(dCore, 'rgba(' + col + ',0.6)');
     /* Sin este stop intermedio, dCore→1 es UN solo tramo lineal: con blur alto
        (18"+brillante) dCore ronda 0,5, así que medio radio -3/4 del área del
        disco- queda ≥0,6 de alfa y el resto cae en línea recta, muy por encima
        de la caída real de un glare (≈1/r²). Se ve disco sólido con anillo, no
        halo. Este stop dobla la curva: cae deprisa nada más pasar dCore y deja
        una cola larga y tenue hasta Rtot. */
-    gr.addColorStop(dCore + (1 - dCore) * 0.35, 'rgba(' + col + ',0.18)');
-    gr.addColorStop(1, 'rgba(' + col + ',0)');
+    for (var k = 0; k < st.length; k++) gr.addColorStop(st[k][0], 'rgba(' + (k ? col : centro) + ',' + st[k][1] + ')');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, Rtot, 0, 7); ctx.fill();
   }
   /* Aureola (glare) teñida del color de la estrella -mismos stops que el
@@ -2462,13 +3035,10 @@
     if (!C || !o.cielo) return null;
     var pob = C.poblacionCacheada(cumulo, o.realization);
     if (!pob) return null;
-    /* La escala del beam es el RADIO de la imagen estelar, Airy ⊕ seeing, el
-       mismo `radioImagenEstelar` con el que se dibujan las estrellas. Hasta aquí
-       se llamaba `fwhmAs` y valía el doble, pero no era una FWHM: `radioAiry` es
-       el radio del primer anillo oscuro (Rayleigh), así que el doble era el
-       DIÁMETRO de ese anillo. Todos los usos de abajo lo dividían por 2 o lo
-       elevaban al cuadrado entre 4 para deshacerlo. Ver
-       simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md. */
+    /* La escala del beam es la HWHM de la imagen estelar, Airy ⊕ seeing, el
+       mismo `radioImagenEstelar` con el que se dibujan las estrellas; el doble
+       es su FWHM. Antes de #547 su término de Airy era el radio de Rayleigh, no
+       una HWHM. Ver simulador_ocular/docs/adr/0012-crowding/ancla_thetasep.md. */
     var radioImagenAs = radioImagenEstelar(o.apertura);
     if (!(radioImagenAs > 0)) return null;
 
@@ -2544,6 +3114,9 @@
     var alcance = pob.rtAs * pxPorAs;
     var x0 = Math.max(0, Math.floor(cx - alcance)), x1 = Math.min(SIZE - 1, Math.ceil(cx + alcance));
     var y0 = Math.max(0, Math.floor(cy - alcance)), y1 = Math.min(SIZE - 1, Math.ceil(cy + alcance));
+    /* Campo estadístico apagado (#660): caja vacía, así que ni luz en `difuso` ni máscara.
+       Las estrellas siguen saliendo de estrellasCumulo, que no lee la caja. */
+    if (o.campoEstadistico === false) y1 = y0 - 1;
     var Fmedio = 0, Fpintado = 0, Fsingrano = 0, FpintadoGrano = 0;
     var renormGrano = FOT.RENORM_ANILLO_GRANO && tabla.granoActivo;
     /* Renormalización por anillo (issue #98). El recorte `if (!(I > 0)) I = 0`
@@ -2600,7 +3173,6 @@
         if (rAs >= pob.rtAs) continue;
         var Im = interpTabla(tabla, tabla.I, rAs);
         if (!(Im > 0)) continue;
-        var sig = interpTabla(tabla, tabla.sigma, rAs);
         var sH = interpTabla(tabla, tabla.sHalo, rAs);
         var sG = interpTabla(tabla, tabla.sGrano, rAs);
         var sLn = interpTabla(tabla, tabla.lnS, rAs);
@@ -2623,9 +3195,13 @@
         if (o.campoCrudo) o.campoCrudo[idx] = crudo;
         if (o.campoGranoI) o.campoGranoI[idx] = I;
         difuso[idx] += I;
-        // La t del realce es s_halo: donde el velo ya se ve bien, el realce se
-        // retira y el núcleo no se quema a blanco (ver difusoMarcado).
-        if (sH > mascara[idx]) mascara[idx] = sH;
+        /* t = 1 (sin realce, lineal) donde el cúmulo pinta luz (#535): la gamma
+           con t = s_halo entraba entera donde el halo roza el umbral y lo
+           pintaba ×10 sobre su nivel lineal a 6′. Un píxel bajo el umbral no se
+           pinta por encima de su nivel lineal. Solo donde I > 0: marcar con 0
+           un píxel sin luz del cúmulo le daría a la de otra capa la gamma
+           completa sin pasar por el umbral (ver difusoMarcado). */
+        if (I > 0) mascara[idx] = 1;
       }
     }
 
@@ -2633,8 +3209,37 @@
       tabla: tabla, poblacion: pob, radioImagenAs: radioImagenAs, cHalo: cHalo, cGrano: cGrano,
       omegaBeam: omegaBeam, omegaRes: omegaRes, thBeamAs: thBeamAs, thGranoAs: thGranoAs, atenGrano: atenGrano,
       Fmedio: Fmedio, Fpintado: Fpintado, Fsingrano: Fsingrano, FpintadoGrano: FpintadoGrano,
-      estrellas: estrellasCumulo(pob, cumulo, tabla, o, C, radioImagenAs)
+      estrellas: estrellasCumulo(pob, cumulo, tabla, o, C, radioImagenAs),
+      // Filas del catálogo que entran en G por falta de color válido (#574).
+      filasEnG: (o.estrellas || []).filter(function (f) { return gMenosV(f[3]) == null; }).length
     };
+  }
+
+  /* G − V de Gaia EDR3 con BP−RP (doc. CU5, tabla 5.7; Riello et al. 2021),
+     σ = 0,030 mag, válida en −0,5 < BP−RP < 5. Sin color o fuera de rango no
+     hay conversión publicada: null, y la fila se queda en G (#574). */
+  function gMenosV(x) {
+    if (typeof x !== 'number' || !(x > -0.5 && x < 5)) return null;
+    return -0.02704 + 0.01424 * x - 0.2156 * x * x + 0.01426 * x * x * x;
+  }
+  // V de una fila de Gaia [ra, dec, G, BP−RP]: la banda de la LF de los cúmulos.
+  function magVGaia(fila) {
+    var d = gMenosV(fila[3]);
+    return d == null ? fila[2] : fila[2] - d;
+  }
+
+  /* Fila de Gaia [ra, dec, G, BP−RP, campo?]: `true` en la 5ª casilla marca una
+     estrella que NO es del cúmulo (pertenencia de Vasiliev & Baumgardt 2021,
+     simulador_ocular/docs/notas/pertenencia-vb21.md, #575). Sin marca, miembro. */
+  function esCampo(fila) { return fila[4] === true; }
+
+  /* ¿Cuenta la fila en la completitud `c`? Astrometría 5/6p (6ª casilla) y
+     BP−RP, el criterio de la Tabla A.1 de Fabricius (ADR 0039, #619, #621).
+     null si la fila no trae la marca (banco del formato 1, Avance, caché del
+     proxy anterior a #623): se desconoce y no se aplica el criterio; tratarla
+     como «no cumple» borraría el catálogo entero de los bancos viejos. */
+  function cuentaEnC(fila) {
+    return typeof fila[5] === 'boolean' ? fila[5] && fila[3] != null : null;
   }
 
   /* Las estrellas del cúmulo que este equipo dibuja. Se juzga por estrella y CON
@@ -2658,20 +3263,43 @@
      aumentos dentro, MEDIDO a 61/120/173/250×: 0 parpadeos de 1971—. */
   function estrellasCumulo(pob, cumulo, tabla, o, C, radioImagenAs) {
     var cos0 = Math.cos(o.dec0 * Math.PI / 180);
+    var nCatalogo = (o.estrellas || []).length;
     var lista = (o.estrellas || []).concat(pob.sinteticas({
       ra: cumulo.ra, dec: cumulo.dec, realization: o.realization
     }));
     var fuera = [];
     for (var i = 0; i < lista.length; i++) {
-      var e = lista[i], m = e[2];
+      // El catálogo, a V: m_res y aCrowd salen de la LF, que está en V (#574).
+      var e = lista[i], m = i < nCatalogo ? magVGaia(e) : e[2];
+      /* Lo que sale va a planEstrellas, que pasa a V toda fila con magVGaia
+         (#579). La sintética nace en V: sale en G (V + (G − V)) para que esa
+         conversión le devuelva su V y no la convierta dos veces. */
+      var sale = i < nCatalogo ? e : [e[0], e[1], e[2] + (gMenosV(e[3]) || 0), e[3]];
       var dxAs = (((e[0] - cumulo.ra + 540) % 360) - 180) * cos0 * 3600;
       var dyAs = (e[1] - cumulo.dec) * 3600;
       var rAs = pob.radioPropio(dxAs, dyAs);
       var mRes = mResEn(tabla, rAs);
-      if (!isFinite(mRes)) { fuera.push(e); continue; }    // fuera del cúmulo: ni velo ni mezcla
-      if (m > mRes) continue;                              // el cielo local no la levanta
+      if (!isFinite(mRes)) { fuera.push(sale); continue; }    // fuera del cúmulo: ni velo ni mezcla
+      /* Fila de CAMPO (5º elemento `true`, pertenencia de Vasiliev & Baumgardt
+         2021, #575): no es luz del cúmulo, sale como fuera de r_t. Es una
+         propiedad de la estrella, no del ocular: no cambia de canal (#575). */
+      if (i < nCatalogo && esCampo(e)) { fuera.push(sale); continue; }
+      /* Fila miembro que `c` no cuenta (2p o sin BP−RP, #623): su luz ya la
+         ponen las sintéticas y el velo por (1 − c); dibujarla como catálogo
+         la contaba dos veces. Sin marca, se desconoce: sigue el camino. */
+      if (i < nCatalogo && cuentaEnC(e) === false) continue;
+      /* La cola del glow (m > mlim) de una fila de CATÁLOGO pasa como fuera de
+         r_t (#570): Gaia no separa miembros de campo, y cortarla dibujaba un
+         disco oscuro del tamaño de r_t. Los miembros de esa cola ya están en
+         S1campo y se cuentan dos veces: riesgo asumido y medido en #570
+         (scripts/harness_doble_conteo_cola.js). Las sintéticas son miembros
+         por construcción y siguen cortándose. Sin `o.mlim` (arneses que
+         llaman a pintarCumulo a pelo) `m > undefined` es false: corte viejo. */
+      // En V, el mismo corte que la rama del glow de planEstrellas (#579).
+      var colaCampo = i < nCatalogo && m > o.mlim;
+      if (m > mRes && !colaCampo) continue;                // el cielo local no la levanta
       if (!(C.sorteo(e[0], e[1], o.realization) < pob.aCrowd(m, rAs, radioImagenAs))) continue;
-      fuera.push(e);                                       // entera: sin m_eff, sin banda
+      fuera.push(sale);                                    // entera: sin m_eff, sin banda
     }
     return fuera;
   }
@@ -2696,21 +3324,24 @@
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, radio, 0, 7); ctx.fill();
   }
 
-  /* ── Dibujo de las estrellas (tamaño = ctx.canvas.width, cuadrado) ── */
-  function dibujar(ctx, estrellas, o) {
+  /* ── Dibujo de las estrellas (tamaño = ctx.canvas.width, cuadrado) ──
+     planEstrellas decide QUÉ se pinta y dónde: una entrada por estrella con su
+     centro, `r` (radio del sprite más grande: glow, aureola, disco o espigas) y
+     lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
+     no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
+     lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */
+  function planEstrellas(estrellas, o, SIZE) {
     // Estrellas que Gaia DR3 no trae (satura por arriba: Vega, Arturo, Rigel...)
     // se concatenan aquí, no en consultar() -esa alimenta también la capa
     // difusa, y meterle otro catálogo rompería su función de luminosidad-.
     // Sin solapamiento que arbitrar: el fichero solo trae lo que Gaia no trae.
     // Issue #130 (azarquiel/bitacoraestelar.app).
     estrellas = estrellas.concat(window.BITACORA_ESTRELLAS_BRILLANTES || []);
-    var SIZE = ctx.canvas.width;
     var ra0 = o.ra, dec0 = o.dec, arcmin = o.arcmin, mlim = o.mlim;
     var conGlow = (o.conGlow !== false), objetoCarbono = !!o.carbono, arana = !!o.arana;
     var escv = SIZE / (arcmin / 60);
     var cos0 = Math.cos(dec0 * Math.PI / 180);
     function deltaRA(ra) { return ((ra - ra0 + 540) % 360) - 180; }
-    var glow = spriteGlow();
     // Umbral de color relativo al límite de ESTE equipo/cielo, no una magnitud
     // absoluta: ver CFG.margenColorMag.
     var magColorEfectivo = mlim - CFG.margenColorMag;
@@ -2731,20 +3362,18 @@
       var tolPx2 = Math.pow(TOL_ARCSEC * escv / 3600, 2);
       var mejorD2 = Infinity, mejorDMag = Infinity;
       for (var c = 0; c < estrellas.length; c++) {
-        if (estrellas[c][2] >= magColorEfectivo) continue;
+        var vC = magVGaia(estrellas[c]);   // carbonoMag es visual: se empata en V
+        if (vC >= magColorEfectivo) continue;
         var cx = SIZE / 2 - deltaRA(estrellas[c][0]) * cos0 * escv;
         var cy = SIZE / 2 - (estrellas[c][1] - dec0) * escv;
         var d2 = (cx - SIZE / 2) * (cx - SIZE / 2) + (cy - SIZE / 2) * (cy - SIZE / 2);
         if (o.carbonoMag != null) {
           if (d2 > tolPx2) continue;
-          var dMag = Math.abs(estrellas[c][2] - o.carbonoMag);
+          var dMag = Math.abs(vC - o.carbonoMag);
           if (dMag < mejorDMag) { mejorDMag = dMag; idxCarbono = c; }
         } else if (d2 < mejorD2) { mejorD2 = d2; idxCarbono = c; }
       }
     }
-    // Ganancia global del dibujo: la usa la capa de rango extendido para hacer
-    // una segunda pasada atenuada que rescate los núcleos recortados.
-    ganActual = (o.ganancia > 0) ? o.ganancia : 1;
     // Tamaños APARENTES: van con el campo aparente del ocular, no con el real.
     var escala = escalaEstrellas(o.afov, SIZE);
     // El glow de las que no llegan a la magnitud límite se queda en el suelo
@@ -2752,26 +3381,21 @@
     // físico de una resuelta sería contarlas dos veces.
     var Rg = CFG.glowRadio * escala;
     var spikesOn = conGlow && arana;
-    ctx.globalCompositeOperation = 'lighter';
+    var plan = [];
     for (var i = 0; i < estrellas.length; i++) {
-      var ra = estrellas[i][0], dec = estrellas[i][1], g = estrellas[i][2], bprp = estrellas[i][3];
-      /* Magnitud con la que se DECIDE si la estrella se ve, separada de la que
-         se DIBUJA. Solo difieren en la banda de transición de un globular, que
-         entrega su m original en la 5ª casilla (ver estrellasCumulo): esa
-         estrella ya pasó el umbral del cielo una vez y no puede volver a
-         juzgarse con la magnitud atenuada que la propia atenuación produce. */
-      var gDet = (estrellas[i][4] != null) ? estrellas[i][4] : g;
-      if (gDet > mlim && !conGlow) continue;
+      // `g` es la V de la fila (#579): mlim es visual, y alfa, tamaño, blur,
+      // aureola y espigas son brillo para el ojo. Sin color, se queda en G.
+      var ra = estrellas[i][0], dec = estrellas[i][1], g = magVGaia(estrellas[i]), bprp = estrellas[i][3];
+      if (g > mlim && !conGlow) continue;
       var x = SIZE / 2 - deltaRA(ra) * cos0 * escv;
       var y = SIZE / 2 - (dec - dec0) * escv;
       if (x < -3 || y < -3 || x > SIZE + 3 || y > SIZE + 3) continue;
-      if (gDet > mlim) {
+      if (g > mlim) {
         // Ancla en alfaMin (el suelo de la rama resuelta) para que el cruce en
         // g=mlim sea continuo: nada de "aparecer" más brillante al cruzar.
         var aGlow = CFG.alfaMin * Math.pow(10, -0.4 * (g - mlim));
         if (aGlow < CFG.glowCorte) continue;
-        ctx.globalAlpha = Math.min(1, aGlow) * ganActual;
-        ctx.drawImage(glow, x - Rg, y - Rg, Rg * 2, Rg * 2);
+        plan.push({ x: x, y: y, r: Rg, aGlow: aGlow });
         continue;
       }
       // Halo (blur) según el brillo ABSOLUTO -ver blurEstrella()-, no relativo
@@ -2787,8 +3411,7 @@
       // Tamaño = imagen estelar física (Airy + seeing, que crece con el aumento y
       // se aprieta con la apertura) en cuadratura con el suelo de visibilidad.
       var oRadio = { afov: o.afov, apertura: o.apertura, arcmin: arcmin, size: SIZE, sep: o.sep, g: g, blur: blurG, mlim: mlim };
-      var Rtot = radioEstrella(oRadio);
-      var dilucion = factorDilucion(sueloEstrella(oRadio), Rtot);
+      var img = imagenEstrella(oRadio), Rtot = img.Rtot;
       var esCarbono = (i === idxCarbono);
       var colEstrella = ((g < magColorEfectivo && bprp != null) || esCarbono)
         ? colorEstrella(bprp, esCarbono, g, o.apertura) : [255, 255, 255];
@@ -2799,72 +3422,138 @@
       // ('lighter') al disco de color y lo lavaba hacia blanco -justo las
       // estrellas donde más se nota el color real (p. ej. las B/A de M39)-.
       var aAur = alfaAureola(g, o.apertura);
-      if (aAur > 0.004) {
-        var Ra = CFG.aureolaRadio * escala;
-        dibujarAureola(ctx, x, y, Ra, colEstrella, aAur * ganActual);
-      }
-      ctx.globalAlpha = alfaEstrella(g, mlim, Rtot * arcmin * 60 / SIZE, dilucion) * ganActual;
-      dibujarEstrellaColor(ctx, x, y, Rtot, colEstrella, blurG, esCarbono);
-      if (spikesOn && g < CFG.spikes.magMax) dibujarSpikes(ctx, x, y, g, escala, colEstrella);
+      var Ra = (aAur > 0.004) ? CFG.aureolaRadio * escala : 0;
+      var L = (spikesOn && g < CFG.spikes.magMax) ? largoSpikes(g, escala) : 0;
+      plan.push({
+        x: x, y: y, g: g, Rtot: Rtot, blur: blurG, col: colEstrella, carbono: esCarbono,
+        aAur: aAur, Ra: Ra, L: L,
+        alfa: (img.alfa != null) ? img.alfa : alfaEstrella(g, mlim, Rtot * arcmin * 60 / SIZE),
+        // El brazo es un rectángulo de L × grosor que arranca en el centro.
+        r: Math.max(Rtot, Ra, L ? Math.sqrt(L * L + CFG.spikes.grosor * CFG.spikes.grosor / 4) : 0)
+      });
     }
+    return plan;
+  }
+
+  function pintarEstrella(ctx, e, glow) {
+    if (e.aGlow != null) {
+      ctx.globalAlpha = Math.min(1, e.aGlow) * ganActual;
+      ctx.drawImage(glow, e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
+      return;
+    }
+    if (e.Ra) dibujarAureola(ctx, e.x, e.y, e.Ra, e.col, e.aAur * ganActual);
+    ctx.globalAlpha = e.alfa * ganActual;
+    dibujarEstrellaColor(ctx, e.x, e.y, e.Rtot, e.col, e.blur, e.carbono);
+    if (e.L) dibujarSpikes(ctx, e.x, e.y, e.g, e.L, e.col);
+  }
+
+  function pintarPlan(ctx, plan) {
+    var glow = spriteGlow();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < plan.length; i++) pintarEstrella(ctx, plan[i], glow);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  function dibujar(ctx, estrellas, o) {
+    // Ganancia global del dibujo (o.ganancia, 1 por defecto).
+    ganActual = (o.ganancia > 0) ? o.ganancia : 1;
+    pintarPlan(ctx, planEstrellas(estrellas, o, ctx.canvas.width));
+  }
+
   /* ═══════════ CAPA DE ESTRELLAS EN RANGO EXTENDIDO ═══════════════════════════
      Las estrellas se dibujan sumando sprites con 'lighter' sobre un lienzo de 8
-     bits. En el núcleo de un cúmulo se solapan cientos y la suma se RECORTA a
-     255: ahí se pierde la información, y ningún posprocesado la recupera porque
-     el recorte ya ocurrió al dibujar. Por eso un globular a pocos aumentos salía
-     como una mancha blanca sin estrellas distinguibles.
+     bits. Antes de #541 todo el campo iba al mismo lienzo y en el núcleo de un
+     cúmulo la suma se RECORTABA a 255; hoy el solape entre estrellas se suma en
+     flujo (ver capasSinSolape) y lo único que puede recortar es una estrella
+     muy brillante por sí sola (disco + aureola + espigas). El rescate HDR de
+     ese recorte (segunda pasada a 1/16) se borró en #667: metía +12-17 % de
+     ΣF sin rescatar nada visible (recorte_estrellas_546.txt). */
 
-     Dos pasadas sobre el mismo dibujo:
-       · ganancia 1 conserva lo tenue (el glow de las no resueltas baja a α≈0,004);
-       · ganancia reducida rescata solo donde la primera satura.
-     El empalme se hace con una transición suave, para que no se vea la costura.
+  /* ═══════════ SOLAPE ENTRE ESTRELLAS: SE SUMA EN FLUJO (#541) ════════════════
+     La capa está en dominio logarítmico (pintarFot la relee con flujoDeValor),
+     así que sumar DN con 'lighter' entre dos estrellas es MULTIPLICAR flujos:
+     el solape salía más brillante que en el ocular. Entre estrellas se suma en
+     flujo; DENTRO de una estrella (disco, aureola, glow, espigas) se sigue
+     sumando con 'lighter', que es como están calibradas (ADR 0019).
 
-     Devuelve valores de pantalla (0..255·1/ganancia) por canal RGB, que pintarFot
-     convierte a flujo y mapea junto con las capas difusas. */
-  var TONO = {
-    ganancia: 1 / 16,   // 4 pasos de margen sobre el recorte
-    desde: 230, hasta: 252   // banda donde se cruza de la pasada alta a la baja
-  };
+     capasSinSolape reparte el plan en capas donde ningún par comparte píxel:
+     dos sprites no se tocan si sus centros distan más que la suma de radios +
+     MARGEN_SOLAPE cada uno (el antialias alcanza ~0,71 px fuera del radio). La
+     rejilla solo sirve para encontrar vecinas. */
+  var MARGEN_SOLAPE = 1, CELDA_SOLAPE = 32;
+  function capasSinSolape(plan, SIZE) {
+    var nc = Math.ceil(SIZE / CELDA_SOLAPE) + 2, rej = new Array(nc * nc), capas = [];
+    function celda(v) { return Math.max(0, Math.min(nc - 1, Math.floor(v / CELDA_SOLAPE) + 1)); }
+    for (var i = 0; i < plan.length; i++) {
+      var e = plan[i], r = e.r + MARGEN_SOLAPE, ocupada = [];
+      var cx0 = celda(e.x - r), cx1 = celda(e.x + r), cy0 = celda(e.y - r), cy1 = celda(e.y + r), cx, cy, k;
+      for (cy = cy0; cy <= cy1; cy++) for (cx = cx0; cx <= cx1; cx++) {
+        var lista = rej[cy * nc + cx];
+        if (!lista) continue;
+        for (k = 0; k < lista.length; k++) {
+          var f = lista[k], d = r + f.r + MARGEN_SOLAPE, dx = e.x - f.x, dy = e.y - f.y;
+          if (dx * dx + dy * dy < d * d) ocupada[f.capa] = true;
+        }
+      }
+      for (k = 0; ocupada[k]; k++) {}
+      e.capa = k;
+      (capas[k] || (capas[k] = [])).push(e);
+      for (cy = cy0; cy <= cy1; cy++) for (cx = cx0; cx <= cx1; cx++) (rej[cy * nc + cx] || (rej[cy * nc + cx] = [])).push(e);
+    }
+    return capas;
+  }
 
-  function lienzoEstrellas(estrellas, o, SIZE, ganancia) {
+  /* Devuelve valores de pantalla por canal RGB, que pintarFot convierte a flujo.
+     Cada capa sin solape se pinta en el MISMO lienzo (negro opaco, como antes),
+     se lee solo su recuadro y se vuelve a dejar en negro. La primera capa entra
+     tal cual; las siguientes se suman en flujo donde caen sobre algo ya pintado.
+     Un píxel de una sola estrella sale con el mismo DN que con 'lighter', y el
+     solape ya no se recorta a 255 (el valor puede pasar de 255: pintarFot lo
+     decodifica igual). */
+  function capaEstrellas(estrellas, o, SIZE) {
+    var plan = planEstrellas(estrellas, o, SIZE), capas = capasSinSolape(plan, SIZE);
     var c = document.createElement('canvas'); c.width = c.height = SIZE;
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
-    var op = { ganancia: ganancia };
-    for (var kk in o) if (Object.prototype.hasOwnProperty.call(o, kk)) op[kk] = o[kk];
-    op.ganancia = ganancia;
-    dibujar(ctx, estrellas, op);
-    return ctx.getImageData(0, 0, SIZE, SIZE).data;
-  }
-
-  function capaEstrellas(estrellas, o, SIZE) {
-    var alta = lienzoEstrellas(estrellas, o, SIZE, 1);
-    var n = SIZE * SIZE, out = new Float32Array(n * 3);
-    if (!CFG.hdrRescate) {
-      // Sin el truco HDR: una sola pasada, se copia tal cual (sin blend).
-      for (var j0 = 0; j0 < n; j0++) {
-        var p0 = j0 * 4;
-        out[j0 * 3] = alta[p0]; out[j0 * 3 + 1] = alta[p0 + 1]; out[j0 * 3 + 2] = alta[p0 + 2];
-      }
-      return out;
+    var out = new Float32Array(SIZE * SIZE * 3), rango = FOT.SB_NEGRO - FOT.SB_BLANCO;
+    var ganPrevia = ganActual;
+    function leer(capa, x0, y0, w, h, ganancia) {
+      ganActual = ganancia;
+      pintarPlan(ctx, capa);
+      var d = ctx.getImageData(x0, y0, w, h).data;
+      ctx.fillStyle = '#000'; ctx.fillRect(x0, y0, w, h);
+      return d;
     }
-    var baja = lienzoEstrellas(estrellas, o, SIZE, TONO.ganancia);
-    var inv = 1 / TONO.ganancia;
-    for (var j = 0; j < n; j++) {
-      // El cruce se decide por el canal más alto: si uno satura, el píxel está
-      // recortado aunque los otros no, y hay que rescatar los tres a la vez para
-      // no torcer el color.
-      var p = j * 4;
-      var pico = Math.max(alta[p], Math.max(alta[p + 1], alta[p + 2]));
-      var t = suave((pico - TONO.desde) / (TONO.hasta - TONO.desde));
-      for (var ch = 0; ch < 3; ch++) {
-        out[j * 3 + ch] = alta[p + ch] * (1 - t) + baja[p + ch] * inv * t;
+    // ganActual es global del módulo: si algo lanza a medias, no puede quedarse
+    // con la ganancia de esta lectura y cambiar el siguiente dibujar().
+    try {
+    for (var k = 0; k < capas.length; k++) {
+      var capa = capas[k], x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0;
+      for (var i = 0; i < capa.length; i++) {
+        var e = capa[i], r = e.r + MARGEN_SOLAPE;
+        x0 = Math.min(x0, Math.floor(e.x - r)); x1 = Math.max(x1, Math.ceil(e.x + r));
+        y0 = Math.min(y0, Math.floor(e.y - r)); y1 = Math.max(y1, Math.ceil(e.y + r));
+      }
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(SIZE, x1); y1 = Math.min(SIZE, y1);
+      var w = x1 - x0, h = y1 - y0;
+      if (w <= 0 || h <= 0) continue;
+      var alta = leer(capa, x0, y0, w, h, 1);
+      for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+        var p = (yy * w + xx) * 4;
+        if (!(alta[p] | alta[p + 1] | alta[p + 2])) continue;   // casi todo el recuadro es negro
+        var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
+        for (var ch = 0; ch < 3; ch++) {
+          var v = alta[p + ch];
+          if (!(v > 0)) continue;
+          var prev = out[q + ch];
+          out[q + ch] = prev > 0
+            ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango)
+            : v;
+        }
       }
     }
+    } finally { ganActual = ganPrevia; }
     return out;
   }
 
@@ -2890,6 +3579,12 @@
      `alPendiente(info)` (opcional, también en render y renderPlaca): campo
      denso que el proxy está pidiendo por partes (#505); el texto para el
      observador lo da textoPendiente(info). La promesa sigue esperando.
+     `alAvance(r)` (opcional, solo el simulador): con el Avance de Gaia (ADR
+     0033) pinta antes la VISTA PROVISIONAL —las G < 15 del cono, solo
+     estrellas: sin capa difusa, sin velo y con la magnitud límite del equipo—
+     y la entrega con `r.provisional`. La completa la sustituye entera; la
+     promesa sigue significando «vista completa». Una vista superada (`vivo()`
+     falso) no pinta ninguna de las dos.
      Con `vivo()` falso resuelve { cancelada: true } sin volver a tocar el ctx:
      cancelar NO es un error — el rechazo de esta promesa significa «Gaia no
      responde» y en el simulador dispara el respaldo DSS.
@@ -2920,7 +3615,33 @@
     var mlim = limite();
     var P = window.BitacoraPS1;
     if (!P) throw new Error('BitacoraGaiaRender necesita BitacoraPS1 (capa de galaxias desde imagen); carga bitacora-ps1.js');
-    return consultar(o.ra, o.dec, o.arcmin, profundidadConsulta(o.apertura, t, o.aumentos, true), { signal: o.signal, alPendiente: o.alPendiente }).then(function (estrellas) {
+    function opEstrellas(m) {
+      return {
+        ra: o.ra, dec: o.dec, arcmin: o.arcmin, mlim: m, afov: o.afov,
+        apertura: o.apertura,   // el disco de Airy va como 1/D
+        conGlow: (o.conGlow !== false), carbono: !!o.carbono,
+        carbonoMag: (o.carbono && o.carbonoMag != null) ? o.carbonoMag : null,
+        arana: arana
+      };
+    }
+    /* Vista provisional (ADR 0033 punto 5): el Avance solo, al instante. Solo
+       estrellas: sin capa difusa (ni niebla, ni cúmulo, ni galaxias), sin velo
+       y con la magnitud límite DEL EQUIPO, la que no sale de las filas. Es
+       parcial y quien la recibe lo dice. La sustituye entera la completa, que
+       repinta todo el lienzo. */
+    var mlimEquipo = mlim, fondoEquipo = fondo;
+    var alAvance = o.alAvance && function (filas) {
+      if (!vivo()) return;
+      var capa = capaEstrellas(filas, opEstrellas(mlimEquipo), SIZE);
+      pintarFot(new Float32Array(SIZE * SIZE), ctx, {
+        pupilaSalida: cielo.pupilaSalida, pupilaOjo: cielo.pupilaOjo, sqm: cielo.sqm,
+        transmision: t, aumentos: cielo.aumentos, perceptual: true
+      }, capa, 0);
+      o.alAvance({ provisional: true, estrellas: filas, estrellasDibujo: filas,
+                   mlim: mlimEquipo, fondo: fondoEquipo, avisoCampo: '' });
+    };
+    return consultar(o.ra, o.dec, o.arcmin, profundidadConsulta(o.apertura, t, o.aumentos, true),
+                     { signal: o.signal, alPendiente: o.alPendiente, alAvance: alAvance }).then(function (estrellas) {
       if (!vivo()) return { cancelada: true };
       /* Campo denso: la banda truncada llega como momentos y entra como velo
          (cielo extra) en toda la cadena, incluida la magnitud límite (ADR
@@ -2956,7 +3677,8 @@
       var cum = o.cumulo
         ? pintarCumulo(difuso, o.cumulo, {
             ra0: o.ra, dec0: o.dec, arcmin: o.arcmin, size: SIZE,
-            cielo: cielo, apertura: o.apertura, estrellas: estrellasDibujo
+            cielo: cielo, apertura: o.apertura, estrellas: estrellasDibujo, mlim: mlim,
+            campoEstadistico: CAMPO_ESTADISTICO
           })
         : null;
       if (cum) estrellasDibujo = cum.estrellas;
@@ -2985,19 +3707,16 @@
          cada celda sobre la media se pinta como capa difusa; la media queda en
          el cielo (cielo.veloSB). Mutuamente excluyente con la niebla (un campo
          denso no tiene estrellas en la banda de niebla). */
-      if (velo != null && estrellas.fondo && estrellas.fondo.espacial) {
+      /* Con cúmulo no: su luz ya la pinta pintarCumulo y aquí salía dos veces, en
+         bloques de celda y con un arco en el borde de r_t (M22 a 52×, medido en
+         el navegador: apagarlo entero es lo único que lo deja limpio). */
+      if (!cum && velo != null && estrellas.fondo && estrellas.fondo.espacial) {
         var rVelo = veloEspacial(difuso, estrellas.fondo.espacial, {
           ra0: o.ra, dec0: o.dec, arcmin: o.arcmin, size: SIZE, veloSB: velo
         });
         if (rVelo && !(thNiebla > 0)) thNiebla = rVelo.thetaArcmin;
       }
-      var opEst = {
-        ra: o.ra, dec: o.dec, arcmin: o.arcmin, mlim: mlim, afov: o.afov,
-        apertura: o.apertura,   // el disco de Airy va como 1/D
-        conGlow: (o.conGlow !== false), carbono: !!o.carbono,
-        carbonoMag: (o.carbono && o.carbonoMag != null) ? o.carbonoMag : null,
-        arana: arana
-      };
+      var opEst = opEstrellas(mlim);
       var capaEst = capaEstrellas(estrellasDibujo, opEst, SIZE);
       pintarFot(difuso, ctx, cielo, capaEst, thNiebla);
       var galaxias = P.ps1CapaGalaxias(difuso, ctx, cielo, capaEst, {
@@ -3023,7 +3742,14 @@
       apertura: o.apertura, aumentos: o.aumentos, transmision: o.transmision,
       optica: o.optica, arana: o.arana, sqm: o.sqm,
       pupilaSalida: o.pupilaSalida, pupilaOjo: o.pupilaOjo, afov: o.afov,
-      conGlow: o.conGlow, carbono: o.carbono, carbonoMag: o.carbonoMag, alPendiente: o.alPendiente
+      conGlow: o.conGlow, carbono: o.carbono, carbonoMag: o.carbonoMag, alPendiente: o.alPendiente,
+      // Ficha Harris del globular (BitacoraCumulos.globularEn): sin ella, el cúmulo
+      // se pinta como un campo de Gaia más, sin velo ni grano.
+      cumulo: o.cumulo || null,
+      /* Vista provisional en el lienzo (#529): el modal la enseña mientras
+         llega el resto. La promesa sigue esperando la completa con su capa de
+         galaxias, que es la única que se sube. */
+      alAvance: o.alAvance
     }).then(function (r) {
       if (r.cancelada) return r;
       return r.galaxias.then(function (capa) {
@@ -3101,7 +3827,53 @@
     });
   }
 
+  /* ¿Copia drawImage de canvas a canvas en este lienzo? Firefox 160 + GPU AMD
+     no (#587): el destino se queda como estaba. Se prueba con la reproducción
+     del issue (cuadrado rojo de 50 px) sobre el propio lienzo, una vez por
+     lienzo; el negro de después borra la prueba. */
+  var drawImageCopia = new WeakMap();
+  function copiaDrawImage(ctx) {
+    if (!drawImageCopia.has(ctx)) {
+      var sana = false;
+      try {
+        var p = document.createElement('canvas'); p.width = p.height = 50;
+        var pc = p.getContext('2d'); pc.fillStyle = '#f00'; pc.fillRect(0, 0, 50, 50);
+        ctx.drawImage(p, 0, 0);
+        sana = ctx.getImageData(10, 10, 1, 1).data[0] > 200;
+      } catch (e) { /* sin prueba posible: el camino por píxeles siempre vale */ }
+      drawImageCopia.set(ctx, sana);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 50, 50);
+    }
+    return drawImageCopia.get(ctx);
+  }
+
+  /* Vuelca el lienzo de trabajo `off` (D×D) al círculo del ocular, centrado en
+     el lienzo de 900 px del modal, sobre negro. Con drawImage si el navegador
+     copia; si no (#587), por píxeles: el borde lleva medio píxel de suavizado,
+     como el clip con arc, y la transparencia de `off` se compone sobre negro.
+     Por píxeles cuesta ~30 ms en escritorio con D = 900; drawImage, < 1 ms. */
+  function volcarCirculo(ctx, off, D) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 900, 900);
+    var r = D / 2;
+    if (copiaDrawImage(ctx)) {
+      ctx.save(); ctx.beginPath(); ctx.arc(450, 450, r, 0, 7); ctx.clip();
+      ctx.drawImage(off, 450 - r, 450 - r);
+      ctx.restore();
+      return;
+    }
+    var im = off.getContext('2d').getImageData(0, 0, D, D), d = im.data;
+    for (var j = 0; j < D; j++) {
+      for (var i = 0; i < D; i++) {
+        var k = (j * D + i) * 4;
+        var a = Math.min(1, Math.max(0, r + 0.5 - Math.hypot(i + 0.5 - r, j + 0.5 - r))) * d[k + 3] / 255;
+        d[k] *= a; d[k + 1] *= a; d[k + 2] *= a; d[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(im, Math.round(450 - r), Math.round(450 - r));
+  }
+
   window.BitacoraGaiaRender = {
+    volcarCirculo: volcarCirculo,
     config: CFG,
     fot: FOT,
     consultar: consultar,
@@ -3112,7 +3884,20 @@
     precalentar: precalentar,
     profundidadConsulta: profundidadConsulta,
     cacheGaia: cacheGaia,
+    cacheAvance: cacheAvance,
+    manifiestoAvance: manifiestoAvance,
+    celdasDelCono: celdasDelCono,
+    ang2pixNest: ang2pixNest,
+    conoProxy: conoProxy,
+    /* Olvida el manifiesto y las celdas (sin argumento: se vuelve a preguntar,
+       p. ej. tras publicar el Avance con la página abierta) o fija uno ya
+       sabido (`null`: sin Avance). Para tests y consola. */
+    reiniciarAvance: function (m) { avanceManifiesto = m; avanceManifiestoPromesa = null; cacheAvance.clear(); },
+    /* Lo mismo para el banco del globular (#583). */
+    cacheBanco: cacheBanco,
+    reiniciarBanco: function (m) { bancoManifiesto = m; bancoManifiestoPromesa = null; cacheBanco.clear(); },
     dibujar: dibujar,
+    planEstrellas: planEstrellas,
     vistaGaia: vistaGaia,
     render: render,
     magLimite: magLimite, fondoMagLimite: fondoMagLimite,
@@ -3125,15 +3910,23 @@
     veloEspacial: veloEspacial,
     sumaSB: sumaSB,
     magConsultaGaia: magConsultaGaia,
+    radioConsulta: radioConsulta,
     nivelFondo: nivelFondo,
     tamLienzo: tamLienzo,
     capaEstrellas: capaEstrellas,
+    magVGaia: magVGaia,
+    gMenosV: gMenosV,
+    esCampo: esCampo,
+    cuentaEnC: cuentaEnC,
     escalaEstrellas: escalaEstrellas,
     radioAiry: radioAiry,
     radioImagenEstelar: radioImagenEstelar,
     radioEstrella: radioEstrella,
+    imagenEstrella: imagenEstrella,
     sueloEstrella: sueloEstrella,
-    factorDilucion: factorDilucion,
+    perfilSprite: perfilSprite,
+    flujoSprite: flujoSprite,
+    rhoMediaFlujo: rhoMediaFlujo,
     alfaEstrella: alfaEstrella,
     rampaEstrella: rampaEstrella,
     alfaAureola: alfaAureola,
@@ -3178,6 +3971,8 @@
     esoMaxArcmin: ESO_MAX_ARCMIN,
     ladoPlaca: ladoPlaca,
     set dssProxyUrl(u) { DSS_PROXY_URL = u; },
-    get dssProxyUrl() { return DSS_PROXY_URL; }
+    get dssProxyUrl() { return DSS_PROXY_URL; },
+    set campoEstadistico(v) { CAMPO_ESTADISTICO = !!v; },
+    get campoEstadistico() { return CAMPO_ESTADISTICO; }
   };
 })();

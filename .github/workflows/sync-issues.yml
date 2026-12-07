@@ -1,0 +1,84 @@
+name: Exportar Tickets a Google Drive
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled]
+  issue_comment:
+    types: [created, edited, deleted]
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  issues: read
+
+jobs:
+  export-to-drive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generar los 4 archivos Markdown
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p salida_tickets
+          python3 - << 'EOF'
+          import subprocess, json, os
+          from datetime import datetime, timezone, timedelta
+
+          cmd = ["gh", "issue", "list", "--repo", os.environ["GH_REPO"], "--state", "all", "--limit", "5000", "--json", "number,title,state,author,labels,body,comments,createdAt,closedAt,url"]
+          raw = subprocess.check_output(cmd).decode("utf-8")
+          issues = json.loads(raw)
+
+          ahora = datetime.now(timezone.utc)
+          limite_abiertos = ahora - timedelta(days=60)
+          limite_cerrados = ahora - timedelta(days=90)
+
+          grupos = {
+              "TICKETS_ABIERTOS_RECIENTES.md": ("Tickets Abiertos Recientes (< 60 días)", []),
+              "TICKETS_ABIERTOS_BACKLOG.md": ("Tickets Abiertos Backlog (> 60 días)", []),
+              "TICKETS_CERRADOS_RECIENTES.md": ("Tickets Cerrados Recientes (< 90 días)", []),
+              "TICKETS_CERRADOS_HISTORICO.md": ("Tickets Cerrados Histórico (> 90 días)", [])
+          }
+
+          for i in issues:
+              creado = datetime.fromisoformat(i["createdAt"].replace("Z", "+00:00"))
+              if i["state"] == "OPEN":
+                  clave = "TICKETS_ABIERTOS_RECIENTES.md" if creado >= limite_abiertos else "TICKETS_ABIERTOS_BACKLOG.md"
+              else:
+                  cerrado_str = i.get("closedAt") or i["createdAt"]
+                  cerrado = datetime.fromisoformat(cerrado_str.replace("Z", "+00:00"))
+                  clave = "TICKETS_CERRADOS_RECIENTES.md" if cerrado >= limite_cerrados else "TICKETS_CERRADOS_HISTORICO.md"
+              grupos[clave][1].append(i)
+
+          for archivo, (titulo, lista) in grupos.items():
+              with open(f"salida_tickets/{archivo}", "w", encoding="utf-8") as f:
+                  f.write(f"# {titulo} (Total: {len(lista)})\n\n")
+                  for i in sorted(lista, key=lambda x: x["number"], reverse=True):
+                      labels = ", ".join([l["name"] for l in i["labels"]]) or "Sin etiquetas"
+                      autor = i["author"]["login"] if i["author"] else "Desconocido"
+                      f.write(f"## #{i['number']} - {i['title']}\n")
+                      f.write(f"- **Estado:** {i['state']} | **Autor:** {autor} | **Creado:** {i['createdAt'][:10]} | **Etiquetas:** {labels}\n")
+                      if i.get("closedAt"):
+                          f.write(f"- **Cerrado:** {i['closedAt'][:10]}\n")
+                      f.write(f"- **URL:** {i['url']}\n\n")
+                      cuerpo = i["body"] or "Sin descripción."
+                      f.write(f"### Descripción:\n{cuerpo}\n\n")
+                      if i["comments"]:
+                          f.write("### Comentarios:\n")
+                          for c in i["comments"]:
+                              c_autor = c["author"]["login"] if c["author"] else "Desconocido"
+                              f.write(f"- **{c_autor}** ({c['createdAt'][:10]}): {c['body']}\n")
+                      f.write("\n---\n\n")
+          EOF
+
+
+      - name: Instalar rclone y subir los 4 archivos a Google Drive
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y rclone
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          rclone copy salida_tickets/ gdrive: --drive-root-folder-id "$FOLDER_ID" -v

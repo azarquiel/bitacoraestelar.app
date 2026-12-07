@@ -1,0 +1,10 @@
+  ok   el G por bin del test es el de producción (0 bins distintos)
+  ok   atajo = celdas() del test en 20.00 / 0.40
+gruesa (gaiaM50 19-21 × gaiaAncho 0,1-1.5, paso 0,1): gaiaM50 20.90, gaiaAncho 1.50: sesgo 6.10, rms 15.05 puntos (119 celdas)
+  borde: se amplía la rejilla
+gruesa (gaiaM50 19-21 × gaiaAncho 0,1-2.5, paso 0,1): gaiaM50 21.00, gaiaAncho 2.40: sesgo 1.77, rms 14.15 puntos (119 celdas)
+  borde: se amplía la rejilla
+gruesa (gaiaM50 19-22 × gaiaAncho 0,1-2.5, paso 0,1): gaiaM50 21.00, gaiaAncho 2.40: sesgo 1.77, rms 14.15 puntos (119 celdas)
+fina (±0,1, paso 0,02): gaiaM50 21.00, gaiaAncho 2.36: sesgo 1.97, rms 14.15 puntos (119 celdas)
+  ok   atajo = celdas() del test en 21.00 / 2.36
+caso malo (20 / 0,4): sesgo 4.07, rms 22.80 puntos (119 celdas)

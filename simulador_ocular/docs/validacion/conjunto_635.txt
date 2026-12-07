@@ -1,0 +1,18 @@
+  ok   el G por bin del test es el de producción (0 bins distintos)
+conjunto: 119 celdas, de 2 regiones { core: 30, out: 89 }
+por bin de G: {
+  '11-13': 4,
+  '12-14': 8,
+  '14-16': 22,
+  '15-17': 17,
+  '16-18': 12,
+  '17-19': 9,
+  '18-20': 10,
+  '19-21': 10,
+  '20-22': 10,
+  '13-15': 17
+}
+caso malo (gaiaM50 20, gaiaAncho 0,4): sesgo 4.07, rms 22.80 puntos (119 celdas)
+c_campo(G 18,5) con 20 / 0.4: 1.000
+c_campo(G 18,5) con 19.5 / 0.6: 0.979
+c_campo(G 18,5) con 21 / 2.36: 0.920

@@ -321,7 +321,8 @@ for tipo, _codes, _color in reglas + [("estrella", [], ""), ("desconocido", [], 
 # bitacora_tipo_por_color(). Si un color de la semilla no está en la tabla, ese
 # objeto entra al mapa con el tipo vacío (le pasaba a las cinco planetarias).
 import json
-importador = PHP[PHP.index("function bitacora_importar_objetos_seed"):]
+ADMIN = (RAIZ / "resources/plugins/bitacora-registro/bitacora-admin.php").read_text(encoding="utf-8")
+importador = ADMIN[ADMIN.index("function bitacora_importar_objetos_seed"):]
 importador = importador[:importador.index("\n}\n")]
 check("bitacora_tipo_por_color" in importador, "el importador de la semilla deriva el tipo del color")
 por_color = {color: tipo for tipo, _c, color in reglas}

@@ -57,6 +57,13 @@ eq($where($gavo_sonda), $where($gavo_segura), 'sonda y segura GAVO comparten WHE
 ok(stripos($url_sonda, 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de sonda lleva MAXREC = techo');
 
 echo "gaia_truncada (tocar el techo = truncamiento posible):\n";
+// ARI no responde con MAXREC ≥ 199 999 y sí con 175 000 (#679, #691).
+eq(GAIA_TECHO_FILAS, 175000, 'techo = 175 000, por debajo del cuelgue de ARI');
+foreach (gaia_proveedores(56.75, 24.115, 0.36, 16.5, false) as $u) {
+    ok(preg_match('/MAXREC=(\d+)/', $u, $m) && (int) $m[1] < 199999, 'MAXREC de la sonda < 199 999: ' . parse_url($u, PHP_URL_HOST));
+}
+ok(gaia_truncada(175000), '175 000 filas (el techo exacto) → truncada');
+ok(!gaia_truncada(174999), '174 999 filas → completa');
 ok(gaia_truncada(GAIA_TECHO_FILAS), 'filas == techo → truncada');
 ok(gaia_truncada(GAIA_TECHO_FILAS + 1), 'filas > techo → truncada');
 ok(!gaia_truncada(GAIA_TECHO_FILAS - 1), 'filas < techo → completa');
@@ -149,17 +156,29 @@ eq(json_decode(trim(cache_lru_log_linea(1.0, 'k', 'miss', 'sonda', 10, 55800.0, 
 
 echo "gaia_proveedor (por host):\n";
 foreach (gaia_proveedores(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq($provs, ['cds', 'gavo'], 'las URLs de la sonda son CDS y GAVO, en ese orden');
+eq($provs, ['cds', 'gavo', 'esa'], 'las URLs de la sonda son CDS, GAVO y ESA (#692), en ese orden');
 eq(gaia_proveedor('https://otro.example.org/tap/sync'), 'otro.example.org', 'host desconocido → el host tal cual');
 
-// #429: la sonda va GAVO primero, CDS de failover; no se quita ninguno.
+// #429: en la sonda GAVO va antes que CDS; no se quita ninguno.
 $provs = [];
-foreach (gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq($provs, ['gavo', 'cds'], 'sonda: GAVO primero, CDS de failover');
-// El cliente lee por posición: las dos consultas devuelven ra, dec, G, BP-RP en ese orden.
-[$cds_q, $gavo_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, false);
-ok(preg_match('/^SELECT TOP \d+ RA_ICRS, DE_ICRS, Gmag, "BP-RP" FROM/', $cds_q) === 1, 'columnas CDS: ra, dec, G, BP-RP');
-ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp FROM/', $gavo_q) === 1, 'columnas GAVO: ra, dec, G, BP-RP');
+foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
+eq(array_values(array_diff($provs, ['esa'])), ['gavo', 'cds'], 'sonda: GAVO antes que CDS');
+/* El cliente lee por posición: ra, dec, G, BP-RP en ese orden, en la sonda y
+   en la segura. GAVO y ESA añaden la marca de astrometría (#623,
+   `astrometric_params_solved`: 3 = 2p, 31 = 5p, 95 = 6p). CDS NO la pide: su
+   nombre en el TAP de VizieR (`Solved`) no se pudo comprobar (TAP apagado por
+   el incidente del CDS, 2026-11), y una columna desconocida tumbaría el
+   respaldo entero. Sus filas llegan sin marca: «se desconoce» (AC1 de #623). */
+foreach ([false => 'sonda', true => 'segura'] as $segura => $modo) {
+    [$cds_q, $gavo_q, $esa_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, (bool) $segura);
+    ok(preg_match('/^SELECT TOP \d+ RA_ICRS, DE_ICRS, Gmag, "BP-RP" FROM/', $cds_q) === 1, "$modo CDS: ra, dec, G, BP-RP, sin marca");
+    ok(stripos($cds_q, 'Solved') === false, "$modo CDS: no pide Solved (sin comprobar en el TAP)");
+    ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved FROM gaia\.dr3lite/', $gavo_q) === 1,
+        "$modo GAVO: ra, dec, G, BP-RP, astrometric_params_solved");
+    // DR4 llama `astrometric_params` a la marca (mismos códigos 3/31/95, medido en M13 el 2026-12-04).
+    ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params AS astrometric_params_solved FROM gaiadr4\.gaia_source/', $esa_q) === 1,
+        "$modo ESA: las mismas 5 columnas sobre gaiadr4.gaia_source (#681)");
+}
 
 echo "campos densos por TAP asíncrono (#505):\n";
 // El job lo crea dc.zah… pero vive en dc.g-vo.org: también es GAVO en la traza.
@@ -173,8 +192,116 @@ ok(!gaia_es_plazo_sync(0, ''), 'sin respuesta (red) → no corta el failover');
 // La segura síncrona va GAVO primero: la única densa que terminó en producción
 // la sirvió GAVO en 16 s, y CDS colgado costaría 55 s antes del 202.
 $provs = [];
-foreach (gaia_proveedores_gavo_primero(10.0, 20.0, 0.5, 16.0, true) as $u) { $provs[] = gaia_proveedor($u); }
+foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, true) as $u) { $provs[] = gaia_proveedor($u); }
 eq($provs, ['gavo', 'cds'], 'segura síncrona: GAVO primero, CDS de failover');
+
+echo "ESA, proveedor DR4 de la sonda (#692, #681):\n";
+$provs = [];
+foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
+eq($provs, ['esa', 'gavo', 'cds'], 'sonda: ESA (DR4) primero, luego GAVO y CDS (DR3) (#681)');
+// AC1 de #692: la URL fijada, para que no vuelva ARI ni cambie el endpoint sin querer.
+ok(str_starts_with(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'https://gea.esac.esa.int/tap-server/tap/sync?'), 'tercer proveedor: TAP síncrono de ESA');
+ok(!str_contains(implode(' ', gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)), 'gaia.ari.uni-heidelberg.de'), 'ARI ya no está');
+eq(gaia_proveedor('https://gea.esac.esa.int/tap-server/tap/sync?QUERY=x'), 'esa', 'host de ESA → esa');
+eq(gaia_proveedor('https://dc.zah.uni-heidelberg.de/tap/sync'), 'gavo', 'GAVO sigue siendo gavo');
+// Misma consulta que GAVO salvo la tabla y el nombre de la marca: mismo WHERE, mismas columnas y orden.
+[, $gavo_q, $esa_q] = gaia_consultas(10.0, 20.0, 0.5, 16.0, false, 15.0, [10.1, 20.1, 0.01]);
+eq($esa_q, str_replace(['gaia.dr3lite', ',astrometric_params_solved'], ['gaiadr4.gaia_source', ',astrometric_params AS astrometric_params_solved'], $gavo_q),
+    'consulta ESA = la de GAVO sobre gaiadr4.gaia_source');
+ok(stripos(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de ESA lleva MAXREC = techo');
+// Tras el 500 de plazo de GAVO solo seguiría ESA, que ya va primero: CDS tampoco termina (#505).
+$cola = gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false);
+eq(gaia_tras_plazo(array_slice($cola, 2)), [], 'tras el plazo de GAVO: no queda nadie (ESA ya se probó)');
+eq(array_map('gaia_proveedor', gaia_tras_plazo($cola)), ['esa'], 'gaia_tras_plazo conserva a ESA si sigue en la cola');
+eq(gaia_tras_plazo(array_slice(gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, true), 1)), [], 'segura: tras el plazo no queda nadie (como antes)');
+eq(gaia_timeout('esa'), GAIA_ESA_TIMEOUT, 'ESA con su plazo corto');
+eq(gaia_timeout('gavo'), GAIA_REQUEST_TIMEOUT, 'GAVO con el plazo de siempre');
+ok(GAIA_ESA_TIMEOUT < GAIA_REQUEST_TIMEOUT, 'el plazo de ESA es menor que el general');
+// ESA devuelve filas posicionales (comprobado 2026-12-04): pasan tal cual.
+$esa_json = '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"},{"name":"astrometric_params_solved"}],'
+    . '"data":[[193.3,27.9,19.1,0.5,95],[193.6,27.1,18.2,null,3]]}';
+$pos = json_decode((string) gaia_filas_posicionales($esa_json), true);
+eq($pos['data'], [[193.3, 27.9, 19.1, 0.5, 95], [193.6, 27.1, 18.2, null, 3]], 'filas posicionales → sin tocar, BP-RP nulo se conserva');
+eq(gaia_corte((string) gaia_filas_posicionales($esa_json)), 19.1, 'gaia_corte lee la respuesta');
+// Filas objeto (como servía ARI): se ordenan por metadata.
+$obj = '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"}],'
+    . '"data":[{"phot_g_mean_mag":19.1,"dec":27.9,"ra":193.3}]}';
+eq(json_decode((string) gaia_filas_posicionales($obj), true)['data'], [[193.3, 27.9, 19.1, null]],
+    'filas objeto desordenadas o incompletas → orden de metadata, la que falta a null');
+eq(gaia_num_filas((string) gaia_filas_posicionales('{"metadata":[],"data":[]}')), 0, 'campo vacío → 0 filas');
+eq(gaia_filas_posicionales('<html>mantenimiento</html>'), null, 'no JSON → null (cuenta como fallo del proveedor)');
+eq(gaia_filas_posicionales('{"otro":1}'), null, 'sin data → null');
+
+echo "failover de la sonda: ESA (DR4) primero, GAVO y CDS (DR3) detrás (#692, #681):\n";
+$GAVO_PLAZO = [500, '<INFO name="QUERY_STATUS" value="ERROR">Query timed out (took too long). Use TAP\'s async mode</INFO>'];
+$ESA_OK = [200, $esa_json];
+$GAVO_OK = [200, '{"metadata":[],"data":[[1,2,3,4,31]]}'];
+$falso = static function (array $resp, array &$pedidas): callable {
+    return static function (string $url, int $timeout) use ($resp, &$pedidas): array {
+        $p = gaia_proveedor($url);
+        $pedidas[] = [$p, $timeout];
+        return $resp[$p] ?? [0, false];
+    };
+};
+$cola = gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, false);
+// ESA responde: sirve DR4 y no se pregunta a nadie más.
+$GLOBALS['cache_lru_traza'] = []; $pedidas = [];
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => $ESA_OK, 'gavo' => $GAVO_OK], $pedidas));
+eq(array_column($pedidas, 0), ['esa'], 'ESA responde → solo ESA');
+eq($pedidas[0][1], GAIA_ESA_TIMEOUT, 'ESA se pide con su plazo');
+eq(json_decode((string) $r, true)['data'][0], [193.3, 27.9, 19.1, 0.5, 95], 'sirve la respuesta de ESA');
+eq(json_decode((string) $r, true)['release'], 'dr4', 'la respuesta de ESA va anotada como DR4');
+eq(array_column($GLOBALS['cache_lru_traza'], 1), ['esa'], 'la traza anota esa');
+// ESA con 429 «cola llena» (7 de 10 el 2026-12-02): GAVO responde con DR3, anotado.
+$pedidas = [];
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => [429, 'cola llena'], 'gavo' => $GAVO_OK], $pedidas));
+eq(array_column($pedidas, 0), ['esa', 'gavo'], 'ESA 429 → GAVO');
+eq(json_decode((string) $r, true)['release'], 'dr3', 'la respuesta de GAVO va anotada como DR3');
+eq(json_decode((string) $r, true)['data'], [[1, 2, 3, 4, 31]], 'GAVO: datos intactos tras anotar');
+// ESA con 200 que no es TAP (página de mantenimiento) y GAVO caído: CDS, DR3.
+$pedidas = [];
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => [200, '<html>mantenimiento</html>'], 'cds' => [200, '{"data":[[1,2,3,4]]}']], $pedidas));
+eq(array_column($pedidas, 0), ['esa', 'gavo', 'cds'], 'ESA con HTML, GAVO sin respuesta → CDS');
+eq(json_decode((string) $r, true), ['release' => 'dr3', 'data' => [[1, 2, 3, 4]]], 'sirve CDS anotado como DR3');
+// ESA colgado y plazo de GAVO: null, sin probar CDS (#505).
+$pedidas = [];
+eq(gaia_fetch_urls($cola, 'sonda', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas)), null, 'nadie termina → null');
+eq(array_column($pedidas, 0), ['esa', 'gavo'], 'nadie termina: CDS no se prueba');
+// Un 500 «timed out» de ESA no corta el failover: GAVO aún puede terminar (#681).
+$pedidas = [];
+$r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => $GAVO_PLAZO, 'gavo' => $GAVO_OK], $pedidas));
+eq(array_column($pedidas, 0), ['esa', 'gavo'], 'plazo de ESA → se prueba GAVO');
+eq(json_decode((string) $r, true)['release'], 'dr3', 'plazo de ESA → sirve GAVO en DR3');
+// La segura no lleva ESA: tras el plazo no queda nadie (como antes de #629).
+$pedidas = [];
+gaia_fetch_urls(gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, true), 'segura', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas));
+eq(array_column($pedidas, 0), ['gavo'], 'segura: plazo de GAVO corta, como antes');
+
+echo "release DR4 (#681):\n";
+eq(GAIA_RELEASE, 'dr4', 'la release que pide el proxy es DR4');
+eq(array_map(static fn($t) => $t['release'], GAIA_TABLAS), ['cds' => 'dr3', 'gavo' => 'dr3', 'esa' => 'dr4'],
+    'DR4 solo en ESA; CDS (caído, sin comprobar) y GAVO (sin DR4) siguen en DR3 (#679)');
+// AC1: cada tabla escrita una sola vez en el código del proxy (en GAIA_TABLAS).
+$fuente = (string) file_get_contents(__DIR__ . '/../simulador_ocular/gaia_proxy.php');
+foreach (["'gaia.dr3lite'", "'\"I/355/gaiadr3\"'", "'gaiadr4.gaia_source'"] as $lit) {
+    eq(substr_count($fuente, $lit), 1, "tabla $lit: un único sitio");
+}
+ok(preg_match('/FROM (gaia\.dr3lite|"I\/355|gaiadr[34]\.)/', $fuente) === 0, 'ninguna consulta lleva la tabla escrita a mano');
+eq(gaia_anotar_release('{"data":[]}', 'gavo'), '{"release":"dr3","data":[]}', 'anotar: clave release delante');
+eq(gaia_anotar_release('<html>', 'gavo'), '<html>', 'anotar: lo que no es objeto JSON pasa tal cual');
+eq(gaia_anotar_release('{"data":[]}', 'otro.example.org'), '{"data":[]}', 'anotar: proveedor desconocido → sin anotar');
+// La cadena asíncrona vive en GAVO: su respuesta final es DR3.
+$fin = gaia_cadena_avance(['paso' => 'datos', 'n' => 1, 'b' => null], '{"data":[[1,2,3,4,31]]}', 0.5, 16.0);
+// Spec de #681 (revisión): una sonda en DR3 por fallo de ESA no se queda para siempre.
+eq(gaia_release_de(gaia_anotar_release('{"data":[]}', 'gavo')), 'dr3', 'release_de lee la anotación DR3');
+eq(gaia_release_de(gaia_anotar_release('{"data":[]}', 'esa')), 'dr4', 'release_de lee la anotación DR4');
+eq(gaia_release_de('{"data":[]}'), null, 'sin anotar (caché vieja) → null');
+eq(gaia_ruta_provisional('abc'), substr(gaia_ruta_job('abc'), 0, -4) . '.provisional', 'la marca provisional va junto a la entrada');
+ok(!gaia_provisional_caducada(GAIA_PROVISIONAL_TTL - 1), 'provisional reciente → se sirve');
+ok(gaia_provisional_caducada(GAIA_PROVISIONAL_TTL), 'provisional pasado el plazo → se vuelve a pedir');
+gaia_purgar_provisional('../../etc/passwd');   // no es una clave: no toca nada ni lanza
+ok(true, 'purgar con algo que no es clave sha1 → no hace nada');
+eq(json_decode($fin['listo'], true)['release'], 'dr3', 'cadena asíncrona (GAVO) → anotada DR3');
 
 echo "cadena asíncrona de un campo denso (#505): histograma → espacial → datos:\n";
 /* Ningún paso lleva ORDER BY: la segura ordenada no terminó ni en 2 h de job
@@ -189,8 +316,8 @@ ok(strpos($h, 'phot_g_mean_mag<=19.5') !== false, 'histograma: acotado por el ma
 $d = gaia_cadena_consulta('datos', 268.463, -34.793, 0.89, 19.5, 1520);
 ok(stripos($d, 'ORDER BY') === false, 'datos: sin ORDER BY');
 ok(strpos($d, 'FLOOR(phot_g_mean_mag*100)<1520') !== false, 'datos: G por debajo de la celda de corte');
-ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp FROM/', $d) === 1,
-    'datos: mismas 4 columnas, mismo orden que la segura de hoy');
+ok(preg_match('/^SELECT TOP \d+ ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,astrometric_params_solved FROM/', $d) === 1,
+    'datos: mismas 5 columnas (marca 5/6p incluida, #623), mismo orden que la segura');
 ok(strpos(gaia_cadena_consulta('datos', 10.0, 20.0, 0.5, 16.0, null), 'FLOOR') === false, 'datos sin corte: todo hasta mag');
 $e = gaia_cadena_consulta('espacial', 268.463, -34.793, 0.89, 19.5, 1520);
 ok(strpos($e, 'FLOOR(phot_g_mean_mag*100)>=1520') !== false && strpos($e, 'GROUP BY rx, dy') !== false,
@@ -212,7 +339,8 @@ eq([$c['b'], $c['n'], $c['fondo']], [null, 300, null], 'todo cabe en el TOP → 
 
 // La máquina de pasos, pura.
 $e0 = ['paso' => 'hist'];
-$hjson = json_encode(['data' => $hist]);
+// Más un tramo débil que lleva el cono por encima del techo: solo entonces se corta (#517).
+$hjson = json_encode(['data' => array_merge($hist, [[1900, GAIA_TECHO_FILAS, 1.0, 1.0]])]);
 $a = gaia_cadena_avance($e0, $hjson, 0.89, 19.5);
 eq([$a['lanzar'] ?? null, $a['estado']['b'] ?? null, $a['estado']['n'] ?? null], ['espacial', 1530, 35000], 'hist listo → lanza espacial con el corte');
 ok(isset(gaia_cadena_avance($e0, null, 0.89, 19.5)['error']), 'hist en ERROR → 502');
@@ -233,8 +361,31 @@ eq($j['fondo']['espacial']['celdas'] ?? null, [[2147, -279, 9, 0.1, 0.001]], 'fo
 ok(isset(gaia_cadena_avance($e2, '{"data":[[1,2,15.1,0.5]]}', 0.89, 19.5)['error']), 'filas ≠ las del histograma → error, no truncado silencioso');
 ok(isset(gaia_cadena_avance($e2, null, 0.89, 19.5)['error']), 'datos en ERROR → 502');
 eq(json_decode(gaia_cadena_avance(['paso' => 'datos', 'b' => null, 'n' => 1], '{"data":[[1,2,15.1,0.5]]}', 0.5, 16.0)['listo'], true),
-    ['data' => [[1, 2, 15.1, 0.5]]], 'sin corte → sin fondo');
+    ['release' => 'dr3', 'data' => [[1, 2, 15.1, 0.5]]], 'sin corte → sin fondo (anotada DR3, #681)');
 eq(array_map('gaia_cadena_paso_num', ['hist', 'espacial', 'datos']), [1, 2, 3], 'paso N de 3 para el aviso');
+
+/* Salvaguarda de la pista (#517): la pista puede equivocarse (×0,86-1,04 medido
+   con la ponderación por área, más en conos pequeños) y puede mandar a la cadena un campo que la sonda traía entero. Si el
+   histograma del cono cabe bajo el techo de la sonda, la cadena lo trae entero,
+   sin corte ni velo: una pista errónea solo cuesta tiempo, nunca estrellas. */
+echo "cadena: un campo que la sonda traería entero no se corta (salvaguarda de la pista):\n";
+$hbajo = [];
+for ($g = 600; $g < 2000; $g++) { $hbajo[] = [$g, 76, 1e-7, 1e-14]; }   // 106 400 filas
+$a = gaia_cadena_avance(['paso' => 'hist'], json_encode(['data' => $hbajo]), 0.89, 20.0);
+$valor_o_x = static fn(array $x, string $k) => array_key_exists($k, $x) ? $x[$k] : 'x';
+eq([$a['lanzar'] ?? null, $valor_o_x($a['estado'] ?? [], 'b'), $a['estado']['n'] ?? null, $valor_o_x($a['estado'] ?? [], 'fondo')],
+    ['datos', null, 106400, null], '106 400 filas (< techo) → datos sin corte, sin espacial ni fondo');
+$hjusto = [[1500, GAIA_TECHO_FILAS - 1, 1.0, 1.0]];
+eq($valor_o_x(gaia_cadena_avance(['paso' => 'hist'], json_encode(['data' => $hjusto]), 0.89, 20.0)['estado'] ?? [], 'b'), null,
+    'techo − 1 → entero (lo mismo que la sonda: solo tocar el techo es truncado)');
+$htecho = [[1500, 30000, 1.0, 1.0], [1600, GAIA_TECHO_FILAS - 30000, 1.0, 1.0]];
+$a = gaia_cadena_avance(['paso' => 'hist'], json_encode(['data' => $htecho]), 0.89, 20.0);
+eq([$a['lanzar'] ?? null, $a['estado']['b'] ?? null, $a['estado']['n'] ?? null], ['espacial', 1600, 30000],
+    'en el techo → corte en el TOP de 40 000, como antes');
+$dsin = gaia_cadena_consulta('datos', 268.463, -34.793, 0.89, 20.0, null);
+ok(strpos($dsin, 'SELECT TOP ' . GAIA_TECHO_FILAS . ' ') === 0, 'datos sin corte: TOP = techo de la sonda');
+eq(gaia_job_parametros('datos', 268.463, -34.793, 0.89, 20.0, null)['MAXREC'], GAIA_TECHO_FILAS, 'datos sin corte: MAXREC = techo');
+ok(strpos($d, 'SELECT TOP ' . GAIA_MAX_ROWS . ' ') === 0, 'datos con corte: sigue el TOP de 40 000');
 // Qué hacer con la fase del job.
 eq(gaia_job_decision(200, "COMPLETED\n"), 'listo', 'COMPLETED → recoger');
 eq(gaia_job_decision(200, 'EXECUTING'), 'pendiente', 'EXECUTING → 202');
@@ -379,6 +530,272 @@ ok(!fnmatch('*.json.gz', '.htaccess') && !fnmatch('*.lock', '.htaccess') && !fnm
 
 // La expulsión LRU y la limpieza ya no son de este proxy: son la política
 // compartida con el del DSS. Su test es scripts/test_cache_lru.php.
+
+echo "\npista de densidad (#517, ADR 0033 punto 2):\n";
+/* ipix de nivel 6 calculados con ang2pix_nest de scripts/gen_avance_gaia.py
+   (contrastado con ivo_healpix_index de GAVO): RA 0/360, polos, la frontera
+   za = 2/3 (|dec| ≈ 41,81°) y bordes de cara. */
+foreach ([[0, 0, 18090], [359.999, 0, 18773], [0.0, 89.9, 4095], [123.4, -89.9, 36864],
+          [45, 41.81, 1023], [45, 41.82, 3072], [200, -41.81, 43606], [200, -41.82, 43606],
+          [90, 0, 22186], [268.447, -34.841, 28711], [250.423, 36.46, 9436],
+          [192.86, 27.13, 28149], [135, -60, 37680], [315.5, 10.2, 12480]] as [$pra, $pdec, $pix]) {
+    eq(gaia_ang2pix_nest(6, (float) $pra, (float) $pdec), $pix, "ang2pix_nest(6, $pra, $pdec)");
+}
+/* Fracción de cada celda dentro del cono (opción B de #517): la pista pondera
+   cada histograma por área(celda ∩ cono) / área(celda). */
+$area_celda = GAIA_CIELO_DEG2 / (12 * 4 ** 6);
+$area_cono = static fn(float $r): float => 2 * M_PI * (1 - cos(deg2rad($r))) * (180 / M_PI) ** 2;
+$fm7 = gaia_fracciones_cono(268.447, -34.841, 0.89);
+ok(abs(array_sum($fm7) * $area_celda / $area_cono(0.89) - 1) < 1e-9, 'Σ fracción × área de celda = área del cono');
+ok(min($fm7) > 0 && max($fm7) <= 1.0 + 0.05, 'fracciones en (0, 1] (± muestreo)');
+eq(array_values(array_diff([28709, 28710, 28711, 28716, 28717, 28722], array_keys($fm7))), [],
+    'M7 0,89°: están las celdas que el cono cubre de verdad (generador)');
+$fpeq = gaia_fracciones_cono(268.447, -34.841, 0.05);
+eq(array_keys($fpeq), [28711], 'cono pequeño dentro de una celda → solo esa');
+ok(abs($fpeq[28711] - $area_cono(0.05) / $area_celda) < 1e-9, '... con fracción = área del cono / área de la celda');
+$fgr = gaia_fracciones_cono(268.447, -34.841, 3.0);
+ok(max($fgr) > 0.95 && max($fgr) < 1.05, 'cono grande: las celdas interiores valen ≈ 1');
+$fpolo = gaia_fracciones_cono(10.0, 89.95, 0.5);
+ok(count($fpolo) >= 4 && abs(array_sum($fpolo) * $area_celda / $area_cono(0.5) - 1) < 1e-9, 'cono sobre el polo: varias celdas y el área cuadra');
+/* Centro justo en el polo (dec ±90 cuantizada es válida): cos(dec) ≈ 6e-17 y el
+   rumbo esférico colapsaba la RA de todos los puntos. Las 4 celdas que tocan el
+   polo norte (4095, 8191, 12287, 16383) valen lo mismo. */
+foreach ([[90.0, [4095, 8191, 12287, 16383]], [-90.0, null]] as [$pdec, $esperadas]) {
+    $fp = gaia_fracciones_cono(10.0, $pdec, 0.5);
+    if ($esperadas !== null) {
+        eq(array_keys($fp), $esperadas, "dec $pdec: las 4 celdas del polo");
+    }
+    ok(max($fp) <= 1.0 + 0.05 && max($fp) / min($fp) < 1.1, "dec $pdec: fracciones simétricas y ≤ 1");
+}
+ok(max(gaia_fracciones_cono(10.0, -90.0, 1.0)) <= 1.05, 'dec −90, rad 1°: ninguna fracción > 1');
+$t0 = microtime(true);
+gaia_fracciones_cono(268.447, -34.841, GAIA_MAX_RAD);
+$ms = (microtime(true) - $t0) * 1000;
+ok($ms < 50, sprintf('fracciones a %.1f° en %.1f ms (listón: < 50 ms)', GAIA_MAX_RAD, $ms));
+$cm7 = array_keys($fm7);
+
+// Cabecera de celda de mentira, mismo formato que bytes_celda del generador.
+$cab = static fn(int $ipix, array $hist, string $firma = 'BAVG', int $ver = 1, int $nivel = 6, int $n = 0): string =>
+    pack('a4vCCVVvv', $firma, $ver, $nivel, 0, $ipix, $n, 42, 500)
+    . pack('V*', ...array_pad($hist, 42, 0));
+eq(strlen($cab(1, [])), GAIA_AVANCE_CABECERA, 'cabecera de 188 B');
+$h = array_fill(0, 42, 1);
+eq(gaia_avance_hist($cab(7, $h), 7), $h, 'cabecera válida → histograma');
+eq(gaia_avance_hist($cab(7, $h), 8), null, 'ipix distinto → ilegible');
+eq(gaia_avance_hist($cab(7, $h, 'XXXX'), 7), null, 'firma rota → ilegible');
+eq(gaia_avance_hist($cab(7, $h, 'BAVG', 2), 7), null, 'versión desconocida → ilegible');
+eq(gaia_avance_hist($cab(7, $h, 'BAVG', 1, 5), 7), null, 'nivel distinto → ilegible');
+eq(gaia_avance_hist(substr($cab(7, $h), 0, 100), 7), null, 'truncada → ilegible');
+eq(gaia_avance_hist('', 7), null, 'vacía → ilegible');
+
+// Tramos [k/2, (k+1)/2): con `mag` cuantizada a 0,5 casan sin interpolar.
+$h = range(1, 42);   // tramo k vale k+1
+eq(gaia_pista_tramos($h, 0.0, 20.0), array_sum(range(1, 40)), 'G ≤ 20 → tramos 0-39 (40 y 41 fuera)');
+eq(gaia_pista_tramos($h, 0.0, 16.5), array_sum(range(1, 33)), 'G ≤ 16,5 → tramos 0-32');
+eq(gaia_pista_tramos($h, 15.0, 20.0), array_sum(range(31, 40)), 'con desde = 15 (#518) → tramos 30-39');
+eq(gaia_pista_tramos($h, 0.0, 25.0), array_sum($h), 'mag por encima del histograma → todos');
+
+eq(GAIA_PISTA_UMBRAL, intdiv(GAIA_TECHO_FILAS * 10, 11), 'umbral = techo / 1,1 (ponderada medida ×0,86-1,04)');
+eq(GAIA_PISTA_UMBRAL, 159090, 'umbral = 175 000 / 1,1 = 159 090');
+ok(!gaia_pista_densa(159090), '159 090 → flujo de hoy (sonda)');
+ok(gaia_pista_densa(159091), '159 091 → directo a la cadena asíncrona');
+ok(!gaia_pista_densa(null), 'sin previsión → flujo de hoy');
+
+// Suma ponderada, pura.
+$hu = array_fill(0, 42, 0);
+$hu[39] = 1000;
+eq(gaia_pista_suma([1 => $hu, 2 => $hu], [1 => 1.0, 2 => 0.25], 0.0, 20.0), 1250, 'Σ tramos × fracción');
+eq(gaia_pista_suma([1 => $hu], [1 => 0.5], 0.0, 19.5), 0, 'fuera de [desde, mag] no cuenta');
+eq(gaia_pista_suma([], [], 0.0, 20.0), 0, 'sin celdas → 0');
+
+// Avance de mentira en disco con las celdas del cono de M7.
+$av = sys_get_temp_dir() . '/test_gaia_avance_' . getmypid();
+@mkdir($av . '/n6', 0775, true);
+$manif = static fn(string $ruta = 'n6/{ipix}.bin') =>
+    file_put_contents($av . '/manifiesto.json', json_encode(['version' => 1, 'nivel' => 6, 'frontera' => 15.0, 'ruta' => $ruta]));
+$manif();
+$poner = static function (int $porCelda) use ($av, $cm7, $cab): void {
+    foreach ($cm7 as $c) {
+        $hh = array_fill(0, 42, 0);
+        $hh[39] = $porCelda;                 // G 19,5-20: dentro a mag 20
+        $hh[41] = 999999;                    // G 20,5-21: fuera a mag 20
+        // Filas basura detrás: el proxy no las lee.
+        file_put_contents("$av/n6/$c.bin", $cab($c, $hh, 'BAVG', 1, 6, 3) . str_repeat("\xff", 36));
+    }
+};
+$esperada = static fn(int $porCelda): int => (int) round($porCelda * array_sum($fm7));
+$poner(100000);
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), $esperada(100000), 'previsión = Σ tramos × fracción del cono');
+ok($esperada(100000) < 100000 * count($cm7), '... menor que la suma de celdas enteras');
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 15.0, $av), $esperada(100000), 'desde = 15: G 19,5-20 es complemento');
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 19.5, 0.0, $av), 0, 'mag 19,5: G 19,5-20 queda fuera');
+// #526 (AC 0): en la misma pasada, la previsión del cono entero (G ≤ 21).
+$cono = -1;
+gaia_pista_prevision(268.447, -34.841, 0.89, 16.0, 0.0, $av, $cono);
+eq($cono, (int) round((100000 + 999999) * array_sum($fm7)), 'prevision_cono = todos los tramos, sea cual sea mag');
+$cono = -1;
+gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av . '/no-existe', $cono);
+eq($cono, null, 'sin Avance → prevision_cono null');
+// Celda ausente: sin pista, nunca una suma parcial.
+rename("$av/n6/{$cm7[3]}.bin", "$av/aparte.bin");
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), null, 'celda ausente → sin pista');
+rename("$av/aparte.bin", "$av/n6/{$cm7[3]}.bin");
+// Cabecera corrupta.
+file_put_contents("$av/n6/{$cm7[2]}.bin", 'BAVG basura');
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), null, 'cabecera corrupta → sin pista');
+$poner(100000);
+// Fichero de otra celda copiado en el sitio equivocado.
+copy("$av/n6/{$cm7[0]}.bin", "$av/n6/{$cm7[1]}.bin");
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), null, 'celda con el ipix de otra → sin pista');
+$poner(100000);
+// Manifiesto: ausente, ilegible o con una ruta que no es la de una celda.
+foreach (['n6/../../x/{ipix}.bin', '/etc/{ipix}.bin', 'n6/fijo.bin'] as $mala) {
+    $manif($mala);
+    eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), null, "ruta del manifiesto «{$mala}» → sin pista");
+}
+file_put_contents($av . '/manifiesto.json', '{roto');
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), null, 'manifiesto ilegible → sin pista');
+unlink($av . '/manifiesto.json');
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), null, 'sin manifiesto → sin pista');
+// Una versión nueva del Avance se anuncia cambiando la ruta (README: n6v2/).
+@mkdir($av . '/n6v2', 0775, true);
+foreach ($cm7 as $c) { rename("$av/n6/$c.bin", "$av/n6v2/$c.bin"); }
+$manif('n6v2/{ipix}.bin');
+eq(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av), $esperada(100000), 'sigue la ruta del manifiesto (n6v2/)');
+ok(gaia_pista_prevision(268.447, -34.841, 0.89, 20.0, 0.0, $av . '/no-existe') === null, 'sin directorio del Avance → sin pista');
+array_map('unlink', array_merge(glob("$av/n6/*") ?: [], glob("$av/n6v2/*") ?: [], glob("$av/*.json") ?: []));
+@rmdir("$av/n6"); @rmdir("$av/n6v2"); @rmdir($av);
+
+echo "pista en el log (AC4):\n";
+$sin = cache_lru_log_linea(1.0, 'k', 'hit', null, 1, 1.0);
+eq(cache_lru_log_linea(1.0, 'k', 'hit', null, 1, 1.0, null, []), $sin, 'sin extra → línea idéntica a la de hoy');
+$con = json_decode(cache_lru_log_linea(1.0, 'k', 'pendiente', 'async', 0, 900.0, [['async', 'gavo', 303, 400.0]],
+    ['prevision' => 245000, 'pista' => true]), true);
+eq([$con['prevision'], $con['pista']], [245000, true], 'la línea lleva previsión y si se usó la pista');
+eq(gaia_pista_log(null, false), ['prevision' => null, 'pista' => false, 'prevision_cono' => null], 'sin Avance → previsión null');
+eq(gaia_pista_log(4000, false, false, 90000), ['prevision' => 4000, 'pista' => false, 'prevision_cono' => 90000],
+    'la línea lleva también la previsión del cono entero (#526)');
+eq(gaia_pista_log(245000, true, false, 900000), ['prevision' => 245000, 'pista' => true, 'prevision_cono' => 900000],
+    'también cuando se usa la pista');
+eq(gaia_pista_log(245000, false, true), ['prevision' => 245000, 'pista' => false, 'pista_fallida' => true, 'prevision_cono' => null],
+    'denso pero la cadena no se lanzó → marcado (no cuenta como fallo de la pista en el AC5)');
+$mix = gaia_log_agregado(cache_lru_log_linea(1.0, 'v', 'miss', 'sonda', 10, 900.0)
+    . cache_lru_log_linea(2.0, 'n', 'pendiente', 'async', 0, 800.0, null, gaia_pista_log(245000, true))
+    . cache_lru_log_linea(3.0, 'n', 'miss', 'sonda', 10, 900.0, null, gaia_pista_log(4000, false)));
+eq([$mix['peticiones'], $mix['pista']], [3, 1], 'stats mezcla líneas viejas y nuevas y cuenta las que usaron la pista');
+
+/* ═══════════ Complemento débil: desde=15 (#518, ADR 0033 puntos 3 y 4) ═══════════ */
+echo "gaia_desde (solo admite 15; AC7):\n";
+eq(gaia_desde(null), null, 'sin desde → null (contrato de hoy)');
+eq(gaia_desde('15'), 15.0, '«15» → 15');
+foreach (['14', 'abc', '', '15abc', ' 15', '16', '-15', '1e1', '15.0'] as $malo) {
+    eq(gaia_desde($malo), false, "«{$malo}» → inválido (400)");
+}
+eq(gaia_desde(['15']), false, 'desde[]=15 (array) → inválido, sin TypeError');
+eq(gaia_desde(15), false, 'un entero no llega nunca de $_GET: inválido');
+
+echo "gaia_clave con desde (AC5):\n";
+/* AC2 de #681: la clave lleva la release. La de DR3 (fijada antes de #681)
+   ya no sale nunca, así que una región cacheada con DR3 no se sirve. */
+ok(gaia_clave(56.75, 24.115, 0.36, 16.5) !== '5146bcd58673a597e7b911681caafef8f14ab630', 'la clave de DR3 ya no sale');
+eq(gaia_clave(56.75, 24.115, 0.36, 16.5), sha1('56.750_24.115_0.36_16.50_rdr4'), 'sin desde: la clave lleva la release, fijada');
+eq(gaia_clave(56.75, 24.115, 0.36, 16.5, null), gaia_clave(56.75, 24.115, 0.36, 16.5), 'desde null = sin desde');
+ok(gaia_clave(56.75, 24.115, 0.36, 16.5, 15.0) !== gaia_clave(56.75, 24.115, 0.36, 16.5), 'con desde → otra clave (y otro ETag)');
+eq(gaia_clave(56.75, 24.115, 0.36, 16.5, 15.0), gaia_clave(56.75, 24.115, 0.36, 16.5, 15.0), 'con desde: determinista');
+
+echo "consultas con desde (AC1, AC2):\n";
+foreach ([false, true] as $seg) {
+    $nom = $seg ? 'segura' : 'sonda';
+    [$c0, $g0] = gaia_consultas(56.75, 24.115, 0.36, 16.5, $seg);
+    eq(gaia_consultas(56.75, 24.115, 0.36, 16.5, $seg), gaia_consultas(56.75, 24.115, 0.36, 16.5, $seg, null), "$nom: desde null = consulta de hoy");
+    ok(stripos($c0 . $g0, '>=15') === false, "$nom: sin desde no hay frontera");
+    [$c1, $g1] = gaia_consultas(56.75, 24.115, 0.36, 16.5, $seg, 15.0);
+    ok(strpos($c1, 'Gmag>=15 AND') !== false, "$nom CDS: Gmag>=15");
+    ok(strpos($g1, 'phot_g_mean_mag>=15 AND') !== false, "$nom GAVO: phot_g_mean_mag>=15");
+    eq(str_replace('Gmag>=15 AND ', '', $c1), $c0, "$nom CDS: solo cambia la frontera");
+    eq(str_replace('phot_g_mean_mag>=15 AND ', '', $g1), $g0, "$nom GAVO: solo cambia la frontera");
+    eq(gaia_proveedores_en_orden(56.75, 24.115, 0.36, 16.5, $seg), gaia_proveedores_en_orden(56.75, 24.115, 0.36, 16.5, $seg, null),
+        "$nom: URLs sin desde, las de hoy");
+    $urls = gaia_proveedores_en_orden(56.75, 24.115, 0.36, 16.5, $seg, 15.0);
+    ok(array_filter($urls, static fn($u) => strpos(rawurldecode($u), 'mag>=15') === false) === [],
+        "$nom: todas las URLs llevan la frontera");
+}
+// Campos densos (AC4): el TOP ordenado se aplica al complemento.
+[$cs] = gaia_consultas(268.447, -34.841, 0.89, 19.5, true, 15.0);
+ok(strpos($cs, 'TOP ' . GAIA_MAX_ROWS) !== false && stripos($cs, 'ORDER BY Gmag') !== false, 'segura con desde: TOP 40000 ORDER BY sobre el complemento');
+
+echo "cadena asíncrona con desde (todos los pasos, incluido hist):\n";
+foreach (['hist' => null, 'espacial' => 1700, 'datos' => 1700] as $paso => $b) {
+    $q0 = gaia_cadena_consulta($paso, 268.447, -34.841, 0.89, 19.5, $b);
+    eq(gaia_cadena_consulta($paso, 268.447, -34.841, 0.89, 19.5, $b, null), $q0, "$paso: desde null = consulta de hoy");
+    $q1 = gaia_cadena_consulta($paso, 268.447, -34.841, 0.89, 19.5, $b, 15.0);
+    ok(strpos($q1, 'phot_g_mean_mag>=15 AND') !== false, "$paso: lleva phot_g_mean_mag>=15");
+    eq(str_replace('phot_g_mean_mag>=15 AND ', '', $q1), $q0, "$paso: solo cambia la frontera");
+    eq(gaia_job_parametros($paso, 268.447, -34.841, 0.89, 19.5, $b, 15.0)['QUERY'], $q1, "$paso: el job lleva la frontera");
+}
+ok(strpos(gaia_cadena_consulta('datos', 268.447, -34.841, 0.89, 19.5, null, 15.0), 'phot_g_mean_mag>=15') !== false,
+    'datos sin corte (cabe entero) también lleva la frontera');
+
+echo "log con mag y desde (AC6):\n";
+eq(gaia_log_peticion(16.5, null), ['mag' => 16.5, 'desde' => null], 'sin desde → desde null');
+eq(gaia_log_peticion(18.0, 15.0), ['mag' => 18.0, 'desde' => 15.0], 'con desde');
+$lin = json_decode(cache_lru_log_linea(1.0, 'k', 'miss', 'sonda', 1, 1.0, null,
+    gaia_pista_log(4000, false, false, 9000) + gaia_log_peticion(18.0, 15.0)), true);
+eq([$lin['mag'], $lin['desde'], $lin['prevision']], [18, 15, 4000], 'la línea lleva mag, desde y la pista');
+
+/* #583, ADR 0041: fuera de R_MAX solo la franja ocular ∖ círculo del banco. */
+echo "excl: validación y cuantización (#583):\n";
+eq(gaia_excl(null), null, 'sin excl → null (el contrato de hoy)');
+eq(gaia_excl('250.4236,36.4613,1.07'), [250.424, 36.461, 1.07], 'centro al 0,001°');
+eq(gaia_excl('250.42,36.46,1.079'), [250.42, 36.46, 1.07], 'radio redondea HACIA ABAJO: nunca abre un hueco con el banco');
+foreach (['', '1,2', '1,2,3,4', 'a,2,1', '361,0,1', '10,91,1', '10,0,0', '10,0,-1', '10,0,' . (GAIA_MAX_RAD + 1), '10,0,0.004'] as $malo) {
+    eq(gaia_excl($malo), false, "excl «{$malo}» → 400");
+}
+eq(gaia_excl(['1,2,3']), false, 'excl[] (array) → 400');
+
+echo "excl en la clave (#583):\n";
+$k0 = gaia_clave(250.5, 36.9, 0.72, 17.0);
+eq(gaia_clave(250.5, 36.9, 0.72, 17.0, null, null), $k0, 'excl null → la clave de hoy');
+$kx = gaia_clave(250.5, 36.9, 0.72, 17.0, null, [250.424, 36.461, 1.07]);
+ok($kx !== $k0, 'franja y cono con el mismo centro → claves distintas');
+ok($kx !== gaia_clave(250.5, 36.9, 0.72, 17.0, 15.0, [250.424, 36.461, 1.07]), 'franja con y sin desde → claves distintas');
+ok($kx !== gaia_clave(250.5, 36.9, 0.72, 17.0, null, [250.424, 36.461, 1.06]), 'otro círculo → otra clave');
+
+echo "excl en todas las consultas (#583):\n";
+$EX = [250.424, 36.461, 1.07];
+$frx = "0=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',250.424,36.461,1.07))";
+$frc = "0=CONTAINS(POINT('ICRS',RA_ICRS,DE_ICRS), CIRCLE('ICRS',250.424,36.461,1.07))";
+foreach ([false, true] as $seg) {
+    [$c0, $g0] = gaia_consultas(250.5, 36.9, 1.2, 17.0, $seg, 15.0);
+    [$c1, $g1] = gaia_consultas(250.5, 36.9, 1.2, 17.0, $seg, 15.0, $EX);
+    eq(gaia_consultas(250.5, 36.9, 1.2, 17.0, $seg, 15.0, null), gaia_consultas(250.5, 36.9, 1.2, 17.0, $seg, 15.0), ($seg ? 'segura' : 'sonda') . ': excl null = consulta de hoy');
+    ok(strpos($g1, $frx) !== false && strpos($c1, $frc) !== false, ($seg ? 'segura' : 'sonda') . ': GAVO y CDS excluyen el círculo');
+    eq(str_replace(' AND ' . $frx, '', $g1), $g0, ($seg ? 'segura' : 'sonda') . ' GAVO: solo cambia la exclusión');
+}
+[$fc, $fg] = gaia_fondo_consultas(250.5, 36.9, 1.2, 17.0, 16.0, $EX);
+ok(strpos($fg, $frx) !== false && strpos($fc, $frc) !== false, 'fondo: excluye el círculo');
+[$ec, $eg] = gaia_espacial_consultas(250.5, 36.9, 1.2, 17.0, 16.0, 8, $EX);
+ok(strpos($eg, $frx) !== false && strpos($ec, $frc) !== false, 'espacial: excluye el círculo');
+foreach (['hist' => null, 'espacial' => 1700, 'datos' => 1700] as $paso => $b) {
+    $q0 = gaia_cadena_consulta($paso, 250.5, 36.9, 1.2, 17.0, $b, 15.0);
+    $q1 = gaia_cadena_consulta($paso, 250.5, 36.9, 1.2, 17.0, $b, 15.0, $EX);
+    eq(str_replace(' AND ' . $frx, '', $q1), $q0, "cadena $paso: solo cambia la exclusión");
+    ok(strpos($q1, $frx) !== false, "cadena $paso: excluye el círculo");
+    eq(gaia_job_parametros($paso, 250.5, 36.9, 1.2, 17.0, $b, 15.0, $EX)['QUERY'], $q1, "cadena $paso: el job lleva la exclusión");
+}
+
+echo "excl: franja vacía y pista (#583):\n";
+ok(gaia_franja_vacia(250.5, 36.9, 0.36, $EX), 'cono dentro del círculo → franja vacía (no se pregunta al TAP)');
+ok(!gaia_franja_vacia(250.5, 36.9, 1.2, $EX), 'cono que se sale → hay franja');
+ok(!gaia_franja_vacia(250.5, 36.9, 0.36, null), 'sin excl → nunca vacía');
+$fsin = array_sum(gaia_fracciones_cono(268.447, -34.841, 0.89));
+$fcon = array_sum(gaia_fracciones_cono(268.447, -34.841, 0.89, GAIA_AVANCE_NIVEL, [268.447, -34.841, 0.63]));
+$esperada = 1 - (1 - cos(deg2rad(0.63))) / (1 - cos(deg2rad(0.89)));   // fracción de área fuera del círculo
+ok(abs($fcon / $fsin - $esperada) < 0.03, sprintf('pista: las fracciones solo cuentan la franja (%.3f, área %.3f)', $fcon / $fsin, $esperada));
+eq(gaia_log_peticion(17.0, null, $EX), ['mag' => 17.0, 'desde' => null, 'excl' => $EX], 'el log lleva el círculo excluido');
+
+echo "tope de la caché (AC8):\n";
+eq(GAIA_CACHE_MAX_BYTES, 1536 * 1024 * 1024, 'GAIA_CACHE_MAX_BYTES = 1,5 GB');
 
 if ($fallos) { echo "\n$fallos fallo(s).\n"; exit(1); }
 echo "\nTodo verde.\n";

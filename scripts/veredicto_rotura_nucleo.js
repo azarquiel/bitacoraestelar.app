@@ -59,7 +59,7 @@ var BANCO18 = [
 function nBrillantes(pob, m, rAs, radioImagenAs) {
   var s = pob.sigma(rAs);
   if (!(s > 0) || !(radioImagenAs > 0)) return 0;
-  var thSep = C.config.thetaSepRadios * radioImagenAs;
+  var thSep = C.config.thetaSepHwhm * radioImagenAs;
   var a = pob.aCrowd(m, rAs, radioImagenAs);
   if (a >= 1) return 0;
   return -Math.log(Math.max(a, Number.MIN_VALUE)) / (s * Math.PI * thSep * thSep);

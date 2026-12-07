@@ -29,7 +29,7 @@
      ============================================================ -->
 
 <link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css?v=20260831_1200" />
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-ocular.css?v=20261016_1200" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-ocular.css?v=20261111_1200" />
 
 <!-- Filtro de respuesta del ojo según la pupila de salida (modo de reserva
      sin canvas): y = pendiente·x + desplazamiento. -->
@@ -229,14 +229,16 @@
                  norte arriba, y el archivo del ESO queda de respaldo automático
                  (fuente=eso). De quién vengan no es cosa del observador. -->
             <option value="dss">DSS (placas fotográficas)</option>
-            <option value="canvas-2d">Estrellas de Gaia DR3 (Canvas 2D)</option>
+            <option value="canvas-2d">Estrellas de Gaia (Canvas 2D)</option>
           </select></label>
-        <!-- Una sola casilla, no la barra de capas que se retiró en d0a3641: la
-             única capa difusa que hay es esta. Se apaga (esta-off) fuera de la
-             vista de Gaia, donde la placa ya trae la galaxia en la imagen. -->
+        <!-- Una casilla por capa difusa (galaxias; halo de los globulares, #660),
+             no la barra de capas que se retiró en d0a3641. El grupo se apaga
+             (esta-off) fuera de la vista de Gaia, donde la placa ya trae la luz. -->
         <div class="capa-grupo" id="sim-capa-grupo">
           <label class="capa" title="Galaxias del campo con su imagen real de PanSTARRS, anclada a la magnitud del catálogo RC3. Solo en la vista de Gaia: en las placas la galaxia ya viene en la propia imagen.">
             <input type="checkbox" id="sim-capa-galaxias" checked> Galaxias con imagen real</label>
+          <label class="capa" title="Luz de las estrellas que el equipo no separa en un cúmulo globular. Apágalo para ver solo las estrellas que se dibujan una a una.">
+            <input type="checkbox" id="sim-capa-campo" checked> Halo de los globulares</label>
         </div>
       </div>
 
@@ -252,6 +254,7 @@
 
       <p class="hint hint-maglim">★ Magnitud estelar límite (rango <strong>típico–óptimo</strong>) para el ocular y el cielo actuales, según el método de Torres Lapasió.</p>
 
+      <p class="hint" id="sim-eq-prestado" role="status" hidden></p>
       <div class="aviso" id="sim-aviso" role="status"></div>
 
     </main>
@@ -278,21 +281,21 @@
 
 </div>
 </div>
-<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20261016_2100" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20261124_2200" defer></script>
 <script src="/wp-content/uploads/bitacora/estrellas-carbono-datos.js?v=20260721_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/estrellas-dobles-datos.js?v=20260730_1400" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-gaia-color.js?v=20260902_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/globulares-datos.js?v=20260729_1600" defer></script>
+<script src="/wp-content/uploads/bitacora/globulares-datos.js?v=20261114_0900" defer></script>
 <script src="/wp-content/uploads/bitacora/cumulos-abiertos-datos.js?v=20260802_1000" defer></script>
-<script src="/wp-content/uploads/bitacora/galaxias-datos.js?v=20261004_1600" defer></script>
-<script src="/wp-content/uploads/bitacora/nebulosas-datos.js?v=20260729_1600" defer></script>
+<script src="/wp-content/uploads/bitacora/galaxias-datos.js?v=20261110_1200" defer></script>
+<script src="/wp-content/uploads/bitacora/nebulosas-datos.js?v=20261207_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/lf-globulares-datos.js?v=20260817_0100" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-cumulos.js?v=20260817_0100" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-cumulos.js?v=20261201_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/estrellas-brillantes-datos.js?v=20260826_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-gaia-render.js?v=20261024_1200" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-gaia-render.js?v=20261206_1400" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-png16.js?v=20260906_1700" defer></script>
-<script src="/wp-content/uploads/bitacora/dso-texturas-datos.js?v=20260913_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-ps1.js?v=20261022_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-equipo.js?v=20260807_1200" defer></script>
+<script src="/wp-content/uploads/bitacora/dso-texturas-datos.js?v=20261115_2300" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-ps1.js?v=20261115_2300" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-equipo.js?v=20261110_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-peticion-vista.js?v=20261022_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-ocular.js?v=20261024_1200" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-ocular.js?v=20261204_2200" defer></script>

@@ -1,0 +1,128 @@
+# Los tests del repo, en cada PR y en cada push a main.
+#
+# Son scripts sueltos, sin framework ni dependencias: cada `scripts/test_*.php`
+# y `scripts/test_*.js` es un proceso que sale con 0 si pasa. Aquí solo se lanzan.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Un push nuevo a la misma rama cancela la tirada anterior.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: Backend (PHP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'   # la versión con la que se desarrolla
+          extensions: pdo_sqlite, dom, zip, curl, mbstring
+          coverage: none
+      - name: Sintaxis
+        run: |
+          fallos=0
+          for f in resources/plugins/bitacora-registro/*.php simulador_ocular/*.php scripts/*.php; do
+            php -l "$f" > /dev/null || fallos=1
+          done
+          exit $fallos
+      - name: Tests
+        run: |
+          fallos=0
+          for f in scripts/test_*.php; do
+            if php "$f" > salida.txt 2>&1; then
+              echo "  ok    $f"
+            else
+              echo "::error file=$f::falla $f"
+              cat salida.txt
+              fallos=1
+            fi
+          done
+          exit $fallos
+
+  node:
+    name: Frontend (Node, batería rápida)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Historia completa: test_version_js_mapa.js compara con el merge-base
+          # con origin/main, y con la copia superficial por defecto no lo hay.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # Tipos JS: con checkJs false solo mira los ficheros con // @ts-check, pero
+      # rompe si jsconfig.json deja de cargar (le pasó a baseUrl con TS 7, y vtsls
+      # se quedó sin proyecto sin que nada avisara). Misma versión que el tsc local.
+      - name: Tipos JS (tsc)
+        run: npx -y -p typescript@7.0.2 tsc -p jsconfig.json
+      # --rapida salta los 13 tests de más de 30 s (ver LENTOS en bateria.js):
+      # esos siguen siendo cosa de lanzarlos a mano antes de dar una rama por buena.
+      - run: node scripts/bateria.js --rapida
+
+  iso-audit:
+    name: Auditoría ISO 25010 / 25012
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # gitleaks escanea el rango de commits de la PR: con 1 no lo encuentra
+
+      # 1. ISO 25010 (Seguridad): Evita que la IA suba claves, rutas locales o tokens
+      - name: Seguridad — Detección de secretos (Gitleaks)
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2. ISO 25010 (Seguridad y Fiabilidad): Análisis estático para PHP y JS sin dependencias
+      - name: Calidad y Seguridad — Análisis estático (Semgrep)
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep scan \
+            --config p/php \
+            --config p/javascript \
+            --config p/xss \
+            --config p/sql-injection \
+            --error
+
+      # 3. ISO 25012 (Calidad de Datos): Valida que ningún JSON generado esté corrupto
+      - name: Calidad de Datos — Integridad de JSONs
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Validar sintaxis de todos los JSON del repo
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            let errores = 0;
+            function recorrer(dir) {
+              for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (item.name === ".git" || item.name === "node_modules") continue;
+                const ruta = path.join(dir, item.name);
+                if (item.isDirectory()) recorrer(ruta);
+                else if (item.name.endsWith(".json")) {
+                  try {
+                    JSON.parse(fs.readFileSync(ruta, "utf8"));
+                  } catch (e) {
+                    console.error(`::error file=${ruta}::JSON corrupto: ${e.message}`);
+                    errores++;
+                  }
+                }
+              }
+            }
+            recorrer(".");
+            process.exit(errores);
+          '
