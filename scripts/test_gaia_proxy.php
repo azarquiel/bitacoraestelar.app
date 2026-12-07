@@ -402,6 +402,57 @@ ok(gaia_job_valido('https://dc.g-vo.org/__system__/tap/run/async/pji8zt1g'), 'jo
 ok(!gaia_job_valido(''), '.job vacío → no válido');
 ok(!gaia_job_valido('https://otro.example.org/job/1'), 'job fuera de GAVO → no válido (no se pide a otro host)');
 ok(!gaia_job_caducado(60) && gaia_job_caducado(GAIA_ASYNC_TTL + 1), 'un paso sin acabar caduca pasado el plazo del job');
+
+/* #703: la cadena pide Gaia DR4 a ESA y, si ESA no puede seguir, vuelve a
+   empezar en GAVO (DR3) desde el histograma: un corte de DR4 no parte DR3. */
+echo "cadena asíncrona en DR4 (ESA primero, GAVO de relevo, #703):\n";
+eq(array_keys(GAIA_ASYNC_URLS), ['esa', 'gavo'], 'orden de la cadena: ESA (DR4) y luego GAVO (DR3)');
+eq(gaia_proveedor(GAIA_ASYNC_URLS['esa']), 'esa', 'la URL async de ESA es de ESA');
+eq(gaia_proveedor(GAIA_ASYNC_URLS['gavo']), 'gavo', 'la URL async de GAVO es de GAVO');
+foreach (['hist' => null, 'espacial' => 1520, 'datos' => 1520] as $paso => $b) {
+    $qe = gaia_cadena_consulta($paso, 268.463, -34.793, 0.89, 19.5, $b, 15.0, null, 'esa');
+    ok(strpos($qe, 'FROM ' . GAIA_TABLAS['esa']['tabla'] . ' ') !== false && strpos($qe, 'dr3lite') === false, "$paso en ESA: tabla gaiadr4.gaia_source");
+    eq(str_replace(GAIA_TABLAS['esa']['tabla'], GAIA_TABLAS['gavo']['tabla'], str_replace(GAIA_TABLAS['esa']['marca'], GAIA_TABLAS['gavo']['marca'], $qe)),
+        gaia_cadena_consulta($paso, 268.463, -34.793, 0.89, 19.5, $b, 15.0), "$paso en ESA: misma consulta que en GAVO salvo tabla y marca");
+    eq(gaia_job_parametros($paso, 268.463, -34.793, 0.89, 19.5, $b, 15.0, null, 'esa')['QUERY'], $qe, "$paso en ESA: el job lleva la consulta de ESA");
+}
+ok(strpos(gaia_cadena_consulta('datos', 10.0, 20.0, 0.5, 16.0, null, null, null, 'esa'), 'astrometric_params AS astrometric_params_solved') !== false,
+    'datos en ESA: la marca DR4 renombrada, el cliente no cambia');
+$fin = gaia_cadena_avance(['paso' => 'datos', 'n' => 1, 'b' => null, 'job' => 'https://gea.esac.esa.int/tap-server/tap/async/1-O'], '{"data":[[1,2,15.1,0.5,31]]}', 0.5, 16.0);
+eq(json_decode($fin['listo'], true)['release'], 'dr4', 'cadena en ESA → anotada DR4');
+$fin = gaia_cadena_avance(['paso' => 'datos', 'n' => 1, 'b' => null, 'job' => 'https://dc.g-vo.org/__system__/tap/run/async/x'], '{"data":[[1,2,15.1,0.5,31]]}', 0.5, 16.0);
+eq(json_decode($fin['listo'], true)['release'], 'dr3', 'cadena en GAVO (relevo) → anotada DR3');
+ok(gaia_job_valido('https://gea.esac.esa.int/tap-server/tap/async/65bec248-O'), 'job de ESA → válido');
+ok(!gaia_job_caducado(GAIA_ESA_ASYNC_TTL, 'esa') && gaia_job_caducado(GAIA_ESA_ASYNC_TTL + 1, 'esa'), 'un paso de ESA caduca a los GAIA_ESA_ASYNC_TTL s');
+ok(GAIA_ESA_ASYNC_TTL < GAIA_ASYNC_TTL, 'el plazo de ESA es más corto que el de GAVO: antes se cae al relevo');
+eq(gaia_cadena_relevo('esa'), ['paso' => 'hist', 'prov' => 'gavo'], 'ESA no puede seguir → relevo en GAVO desde el histograma');
+eq(gaia_cadena_relevo('gavo'), null, 'GAVO no puede seguir → 502, como hoy');
+// ESA anónimo aborta los jobs a 60 s: la cadena solo va a ESA con cuenta (#703).
+$ini = tempnam(sys_get_temp_dir(), 'esa');
+file_put_contents($ini, "usuario=u1\nclave=\"c;2=x\"\n");
+eq(gaia_esa_credenciales($ini), ['u1', 'c;2=x'], 'credenciales: usuario y clave del .ini');
+file_put_contents($ini, "usuario=u1\n");
+eq(gaia_esa_credenciales($ini), null, 'credenciales: sin clave → null');
+unlink($ini);
+eq(gaia_esa_credenciales($ini), null, 'credenciales: sin fichero → null');
+eq(gaia_esa_credenciales(null), null, 'credenciales: sin ruta → null');
+eq(gaia_cadena_provs(true), ['esa', 'gavo'], 'con cuenta de ESA: ESA y luego GAVO');
+eq(gaia_cadena_provs(false), ['gavo'], 'sin cuenta de ESA: directo a GAVO, como antes de #703');
+ok(gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL + 1) && !gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL - 1), 'la sesión de ESA se renueva pasado su plazo');
+ok(gaia_esa_sesion_caducada(PHP_INT_MAX), 'sin sesión (edad infinita) → login');
+// Revisión de #703: un login fallido no se repite en cada petición (bloquearía la cuenta).
+ok(gaia_esa_login_en_espera(GAIA_ESA_SESION_TTL - 1) && !gaia_esa_login_en_espera(GAIA_ESA_SESION_TTL + 1) && !gaia_esa_login_en_espera(PHP_INT_MAX),
+    'tras un login fallido se espera GAIA_ESA_SESION_TTL antes de volver a entrar');
+// Un cono que ya cayó al relevo no vuelve a esperar a ESA: la cadena sin desde que pide el cliente va directa a GAVO.
+$r1 = gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null);
+eq($r1, gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null), 'marca de relevo: estable por cono');
+ok($r1 !== gaia_ruta_relevo(250.422, 36.461, 0.06, 19.5, null), 'marca de relevo: otro cono, otra marca');
+ok(str_starts_with($r1, GAIA_CACHE_DIR . '/') && !str_ends_with($r1, '.json.gz'), 'marca de relevo: en la caché, fuera del LRU');
+eq(gaia_cadena_provs(true, true), ['gavo'], 'con cuenta pero el cono cayó al relevo hace poco → directo a GAVO');
+eq(gaia_job_decision_prov(401, '', 'esa'), 'error', 'ESA 401 (sesión perdida) → error, relevo sin esperar el plazo');
+eq(gaia_job_decision_prov(403, '', 'esa'), 'error', 'ESA 403 → error');
+eq(gaia_job_decision_prov(503, '', 'esa'), 'pendiente', 'ESA 5xx → se vuelve a preguntar');
+eq(gaia_job_decision_prov(401, '', 'gavo'), 'pendiente', 'GAVO 401 → como hoy');
 // Fondo y espacial van GAVO primero: los recoge la petición que tiene el lock.
 eq(gaia_proveedor(gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)[0]), 'gavo', 'fondo: GAVO primero');
 eq(gaia_proveedor(gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)[0]), 'gavo', 'espacial: GAVO primero');
