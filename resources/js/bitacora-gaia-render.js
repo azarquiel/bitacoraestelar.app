@@ -3330,13 +3330,32 @@
      lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
      no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
      lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */
+  /* Las filas del catálogo aparte que este catálogo de Gaia no trae. El fichero
+     se cruzó con DR3; DR4 sí trae 40 de las 108 (#684), y el cliente recibe una
+     u otra release según el camino. Sobra la fila con una fuente de Gaia G < 10,5
+     a ≤ 2″: el radio y el corte con que gen_hipparcos.py cruzó DR3 (ADR 0018,
+     decisión 5; ADR 0048). */
+  var BRILLANTE_RADIO = 2 / 3600, BRILLANTE_G = 10.5;
+  function brillantesQueFaltan(estrellas) {
+    var filas = window.BITACORA_ESTRELLAS_BRILLANTES || [];
+    var gaia = estrellas.filter(function (s) { return s[2] != null && s[2] < BRILLANTE_G; });
+    if (!gaia.length) return filas;
+    return filas.filter(function (f) {
+      var cos = Math.cos(f[1] * Math.PI / 180);
+      return !gaia.some(function (s) {
+        var dra = (((s[0] - f[0] + 540) % 360) - 180) * cos, dde = s[1] - f[1];
+        return dra * dra + dde * dde <= BRILLANTE_RADIO * BRILLANTE_RADIO;
+      });
+    });
+  }
+
   function planEstrellas(estrellas, o, SIZE) {
     // Estrellas que Gaia DR3 no trae (satura por arriba: Vega, Arturo, Rigel...)
     // se concatenan aquí, no en consultar() -esa alimenta también la capa
     // difusa, y meterle otro catálogo rompería su función de luminosidad-.
     // Sin solapamiento que arbitrar: el fichero solo trae lo que Gaia no trae.
     // Issue #130 (azarquiel/bitacoraestelar.app).
-    estrellas = estrellas.concat(window.BITACORA_ESTRELLAS_BRILLANTES || []);
+    estrellas = estrellas.concat(brillantesQueFaltan(estrellas));
     var ra0 = o.ra, dec0 = o.dec, arcmin = o.arcmin, mlim = o.mlim;
     var conGlow = (o.conGlow !== false), objetoCarbono = !!o.carbono, arana = !!o.arana;
     var escv = SIZE / (arcmin / 60);
