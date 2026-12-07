@@ -440,6 +440,19 @@ eq(gaia_cadena_provs(true), ['esa', 'gavo'], 'con cuenta de ESA: ESA y luego GAV
 eq(gaia_cadena_provs(false), ['gavo'], 'sin cuenta de ESA: directo a GAVO, como antes de #703');
 ok(gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL + 1) && !gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL - 1), 'la sesión de ESA se renueva pasado su plazo');
 ok(gaia_esa_sesion_caducada(PHP_INT_MAX), 'sin sesión (edad infinita) → login');
+// Revisión de #703: un login fallido no se repite en cada petición (bloquearía la cuenta).
+ok(gaia_esa_login_en_espera(GAIA_ESA_SESION_TTL - 1) && !gaia_esa_login_en_espera(GAIA_ESA_SESION_TTL + 1) && !gaia_esa_login_en_espera(PHP_INT_MAX),
+    'tras un login fallido se espera GAIA_ESA_SESION_TTL antes de volver a entrar');
+// Un cono que ya cayó al relevo no vuelve a esperar a ESA: la cadena sin desde que pide el cliente va directa a GAVO.
+$r1 = gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null);
+eq($r1, gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null), 'marca de relevo: estable por cono');
+ok($r1 !== gaia_ruta_relevo(250.422, 36.461, 0.06, 19.5, null), 'marca de relevo: otro cono, otra marca');
+ok(str_starts_with($r1, GAIA_CACHE_DIR . '/') && !str_ends_with($r1, '.json.gz'), 'marca de relevo: en la caché, fuera del LRU');
+eq(gaia_cadena_provs(true, true), ['gavo'], 'con cuenta pero el cono cayó al relevo hace poco → directo a GAVO');
+eq(gaia_job_decision_prov(401, '', 'esa'), 'error', 'ESA 401 (sesión perdida) → error, relevo sin esperar el plazo');
+eq(gaia_job_decision_prov(403, '', 'esa'), 'error', 'ESA 403 → error');
+eq(gaia_job_decision_prov(503, '', 'esa'), 'pendiente', 'ESA 5xx → se vuelve a preguntar');
+eq(gaia_job_decision_prov(401, '', 'gavo'), 'pendiente', 'GAVO 401 → como hoy');
 // Fondo y espacial van GAVO primero: los recoge la petición que tiene el lock.
 eq(gaia_proveedor(gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)[0]), 'gavo', 'fondo: GAVO primero');
 eq(gaia_proveedor(gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)[0]), 'gavo', 'espacial: GAVO primero');

@@ -194,8 +194,15 @@ Medidas en `../validacion/cadena_dr4_703.txt`.
   Motivo de la cifra: con cuenta, el histograma de M7 tardó 3277 s en ESA, y la cadena entera
   de M7 tarda 480-862 s en GAVO. Esperar más a ESA cuesta más de lo que tarda el relevo.
 - **Anotación.** La respuesta lleva `"release":"dr4"` si la cadena acabó en ESA y `"dr3"` si
-  acabó en GAVO. Esta última se cachea como provisional (como la sonda, enmienda #681 del ADR
-  0042) y se vuelve a pedir pasadas 24 h.
+  acabó en GAVO. La DR3 es definitiva, como antes: a diferencia de la sonda (enmienda #681 del
+  ADR 0042) no se cachea como provisional, porque rehacer una cadena de M6 o M7 cuesta 5-20 min
+  y en ellas el relevo es lo normal.
+- **Un solo plazo por cono.** Al pasar al relevo se deja la marca `<clave sin desde>.relevo` en la
+  caché. Durante un día, una cadena nueva de ese cono va directa a GAVO. Así la cadena sin
+  `desde`, que el cliente pide al descartar el complemento DR3, no espera otros 600 s a ESA.
+- **Sesión.** Un 401 o 403 de ESA al preguntar la fase, o un login fallido, pasan al relevo sin
+  esperar el plazo. Tras un login fallido no se vuelve a entrar hasta pasados 900 s, para no
+  bloquear la cuenta.
 
 Medido con cuenta, 3 repeticiones, de punta a punta (mediana; GAVO solo entre paréntesis):
 núcleo de M13 7,5 s en ESA, `dr4`, 21 300 filas (12,2 s, 15 248 filas); M6 916 s y M7 1103 s,
@@ -204,5 +211,5 @@ los dos por el relevo, `dr3`, mismas filas que GAVO solo (291 s y 822 s).
 Consecuencia: los conos densos pequeños, como el núcleo de M13, salen en DR4 y el cliente pide
 una sola cadena, con `desde=15` (ADR 0033, enmienda #683). M6 y M7 no terminan el histograma en
 ESA dentro del plazo: salen en DR3 unos 10 min más tarde, y el cliente descarta el Avance DR4 y
-pide otra cadena sin `desde`. Para que también salgan en DR4 haría falta un histograma más
+pide otra cadena sin `desde`, que ya va directa a GAVO. Para que también salgan en DR4 haría falta un histograma más
 barato en ESA (por ejemplo, partido en teselas), no un plazo más largo.

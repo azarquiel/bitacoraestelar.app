@@ -82,10 +82,11 @@ const GAIA_TECHO_FILAS     = 175000;
    3/31/95 (M13, `docs/validacion/dr4_681/astrometric_params_m13.txt`); se renombra para que el cliente no
    cambie. CDS no la pide (ver gaia_consultas). */
 const GAIA_RELEASE = 'dr4'; // ADR 0044 (#680) decide migrar; ADR 0042, enmienda #681
-/* Una sonda o una cadena que no contestó ESA (429, caído) sale de GAVO o CDS
-   en DR3, pero ESA sí la habría servido en DR4. Se cachea como provisional y,
-   pasado este plazo, se vuelve a pedir (#681, #703). La segura no: ahí solo
-   hay DR3 y la entrada es definitiva. */
+/* Una sonda que no contestó ESA (429, caído) sale de GAVO o CDS en DR3, pero
+   ESA sí la habría servido en DR4. Se cachea como provisional y, pasado este
+   plazo, se vuelve a pedir (#681). La segura y la cadena no: la segura solo
+   tiene DR3, y una cadena DR3 (sin cuenta de ESA, o por el relevo de #703,
+   que en M6 y M7 es lo normal) costaría 5-20 min rehacerla cada día. */
 const GAIA_PROVISIONAL_TTL = 86400; // s: = GAIA_CLIENT_MAXAGE
 const GAIA_TABLAS  = [
     'cds'  => ['tabla' => '"I/355/gaiadr3"',      'release' => 'dr3', 'marca' => null],
@@ -108,8 +109,8 @@ const GAIA_LOG_FILE        = GAIA_CACHE_DIR . '/.hits.log';   // log de aciertos
    cada pregunta cuesta un GET de la fase a GAVO. */
 /* Desde #703 la cadena va primero a ESA (DR4) y, si ESA no puede seguir, se
    rehace entera en GAVO (DR3). ESA medido el 2026-12-06: un GROUP BY de nivel
-   2 en 7,9 s (docs/validacion/avance_dr4_683.txt); su job anuncia
-   executionduration 60 s. */
+   2 en 7,9 s (docs/validacion/avance_dr4_683.txt). El job anónimo de ESA
+   aborta a 60 s; con cuenta, 7200 s (ver GAIA_ESA_LOGIN). */
 const GAIA_ASYNC_URLS       = [
     'esa'  => 'https://gea.esac.esa.int/tap-server/tap/async',
     'gavo' => 'https://dc.zah.uni-heidelberg.de/tap/async',
@@ -126,7 +127,7 @@ const GAIA_ASYNC_TTL        = 7200 + 600;         // s: el executionduration que
 const GAIA_ESA_LOGIN        = 'https://gea.esac.esa.int/tap-server/login';
 const GAIA_ESA_SESION       = GAIA_CACHE_DIR . '/.esa_sesion';
 const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA; shortcut: plazo de la sesión de ESA no medido, medirlo si la cadena cae al relevo con 401/403
-const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acabar pasado esto cae al relevo GAVO (ADR 0014, enmienda #703): el histograma de M7 tardó 3277 s en ESA y la cadena entera 480-860 s en GAVO
+const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acabar pasado esto cae al relevo GAVO (ADR 0014, enmienda #703): el histograma de M7 tardó 3277 s en ESA y la cadena entera 480-862 s en GAVO
 /* Pista de densidad (#517, ADR 0033 punto 2): el proxy suma el histograma de
    profundidad de las celdas del Avance que tocan el cono, cada una ponderada
    por la fracción de su área que cae dentro, y, si la previsión pasa del
@@ -669,10 +670,12 @@ function gaia_esa_credenciales(?string $ruta): ?array {
     return (is_array($c) && ($c['usuario'] ?? '') !== '' && ($c['clave'] ?? '') !== '') ? [$c['usuario'], trim($c['clave'], '"')] : null;
 }
 
-/** Ruta del .ini de ESA: la primera legible de las tres que da el comentario de GAIA_ESA_LOGIN. */
+/** Ruta del .ini de ESA, la primera legible de: BITACORA_ESA_INI, junto a la
+    raíz web (su directorio padre) y ~/.config/bitacora/ (CLI). */
 function gaia_esa_ini(): ?string {
     $raiz = $_SERVER['DOCUMENT_ROOT'] ?? '';
-    foreach ([getenv('BITACORA_ESA_INI') ?: '', $raiz !== '' ? dirname($raiz) . '/esa_gaia.ini' : '', getenv('HOME') . '/.config/bitacora/esa_gaia.ini'] as $r) {
+    $home = getenv('HOME') ?: '';
+    foreach ([getenv('BITACORA_ESA_INI') ?: '', $raiz !== '' ? dirname($raiz) . '/esa_gaia.ini' : '', $home !== '' ? $home . '/.config/bitacora/esa_gaia.ini' : ''] as $r) {
         if ($r !== '' && is_readable($r)) {
             return $r;
         }
@@ -680,9 +683,30 @@ function gaia_esa_ini(): ?string {
     return null;
 }
 
-/** Proveedores de una cadena nueva: ESA solo con cuenta (#703). Pura. */
-function gaia_cadena_provs(bool $esa_con_cuenta): array {
-    return $esa_con_cuenta ? array_keys(GAIA_ASYNC_URLS) : ['gavo'];
+/** Proveedores de una cadena nueva: ESA solo con cuenta y si el cono no cayó
+    al relevo hace poco (#703). Pura. */
+function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false): array {
+    return ($esa_con_cuenta && !$relevo_reciente) ? array_keys(GAIA_ASYNC_URLS) : ['gavo'];
+}
+
+/** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
+    cadena del complemento y la completa que el cliente pide después (su DR3 no
+    se junta con el Avance DR4). En la caché, fuera del patrón del LRU. Pura.
+    shortcut: las marcas .relevo no se purgan (una vacía por cono denso), purgarlas si el directorio crece. */
+function gaia_ruta_relevo(float $ra, float $dec, float $rad, float $mag, ?array $excl): string {
+    return GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, $mag, null, $excl) . '.relevo';
+}
+
+/** ¿Cayó el cono al relevo hace menos de un día? Entonces ESA tampoco
+    terminará ahora y la cadena va directa a GAVO. */
+function gaia_relevo_reciente(string $ruta): bool {
+    return is_file($ruta) && time() - (int) filemtime($ruta) < GAIA_PROVISIONAL_TTL;
+}
+
+/** ¿Hay que esperar antes de volver a entrar en ESA? `$edad` del último login
+    fallido, en s: repetirlo en cada petición podría bloquear la cuenta. Pura. */
+function gaia_esa_login_en_espera(int $edad): bool {
+    return $edad <= GAIA_ESA_SESION_TTL;
 }
 
 /** ¿Hay que volver a entrar en ESA? `$edad` de la cookie, en s. Pura. */
@@ -696,10 +720,13 @@ function gaia_esa_sesion(): bool {
     if (!gaia_esa_sesion_caducada($edad)) {
         return true;
     }
+    $fallo = GAIA_ESA_SESION . '.fallo';
     $cred = gaia_esa_credenciales(gaia_esa_ini());
-    if ($cred === null) {
+    if ($cred === null || gaia_esa_login_en_espera(is_file($fallo) ? time() - (int) filemtime($fallo) : PHP_INT_MAX)) {
         return false;
     }
+    $tmp = GAIA_ESA_SESION . '.tmp' . getmypid();
+    $umask = umask(0077);   // la cookie nace 0600
     $t0 = microtime(true);
     $ch = curl_init(GAIA_ESA_LOGIN);
     curl_setopt_array($ch, [
@@ -707,18 +734,21 @@ function gaia_esa_sesion(): bool {
         CURLOPT_CONNECTTIMEOUT => CACHE_LRU_CONNECT_TIMEOUT,
         CURLOPT_TIMEOUT        => GAIA_UWS_TIMEOUT,
         CURLOPT_USERAGENT      => 'simulador-ocular/1.0',
-        CURLOPT_COOKIEJAR      => GAIA_ESA_SESION,
+        CURLOPT_COOKIEJAR      => $tmp,
         CURLOPT_POSTFIELDS     => http_build_query(['username' => $cred[0], 'password' => $cred[1]]),
     ]);
     curl_exec($ch);
     $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     unset($ch);   // escribe el COOKIEJAR
+    umask($umask);
     cache_lru_traza('async', 'esa', $http, $t0);
-    if ($http !== 200) {
-        @unlink(GAIA_ESA_SESION);
+    // tmp + rename: dos logins a la vez no se pisan la cookie.
+    if ($http !== 200 || !@rename($tmp, GAIA_ESA_SESION)) {
+        @unlink($tmp);
+        @touch($fallo);
         return false;
     }
-    @chmod(GAIA_ESA_SESION, 0600);
+    @unlink($fallo);
     return true;
 }
 
@@ -775,6 +805,13 @@ function gaia_job_decision(int $http, string $fase): string {
         'QUEUED', 'EXECUTING', 'HELD', 'SUSPENDED' => 'pendiente',
         default => 'error',
     };
+}
+
+/** gaia_job_decision, más: en ESA un 401/403 es la sesión de la cuenta
+    perdida, y el job no se puede seguir sin ella (relevo, sin esperar el
+    plazo). Pura. */
+function gaia_job_decision_prov(int $http, string $fase, string $prov): string {
+    return ($prov === 'esa' && ($http === 401 || $http === 403)) ? 'error' : gaia_job_decision($http, $fase);
 }
 
 /** Mediana de una lista de números (0.0 si está vacía). */
@@ -1067,8 +1104,7 @@ function gaia_json_headers(): void {
 function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_job, ?string &$etapa = null, ?int $prevision = null, ?float $desde = null, ?array $excl = null): string|false|null {
     $etapa = 'async';
     if (is_file($ruta_job)) {
-        $json = gaia_cadena_avanzar($ruta_job, $ra, $dec, $rad, $mag, $desde, $excl);
-        return is_string($json) ? gaia_marcar_provisional($json, $ruta_job) : $json;
+        return gaia_cadena_avanzar($ruta_job, $ra, $dec, $rad, $mag, $desde, $excl);
     }
     /* Pista de densidad (#517): previsión > umbral → directo a la cadena, sin
        sonda ni segura. Si no se puede lanzar, el flujo de siempre: la pista
@@ -1107,8 +1143,8 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
     return gaia_cadena_lanzar($ruta_job, ['paso' => 'hist'], $ra, $dec, $rad, $mag, $desde, $excl) ? false : null;
 }
 
-/** ESA no contestó (sonda o cadena): la respuesta es DR3 de respaldo y su
-    entrada caduca (#681, #703). Devuelve el JSON tal cual. */
+/** ESA no contestó la sonda: la respuesta es DR3 de respaldo y su entrada
+    caduca (#681). Devuelve el JSON tal cual. */
 function gaia_marcar_provisional(string $json, string $ruta_job): string {
     $prov = substr($ruta_job, 0, -4) . '.provisional';
     if (gaia_release_de($json) !== GAIA_RELEASE) {
@@ -1130,7 +1166,8 @@ function gaia_marcar_provisional(string $json, string $ruta_job): string {
 function gaia_cadena_lanzar(string $ruta_job, array $e, float $ra, float $dec, float $rad, float $mag, ?float $desde = null, ?array $excl = null): bool {
     /* Sin `prov`, cadena nueva: ESA y, si no crea el job (429 «cola llena»,
        5xx, plazo), GAVO. Con `prov`, el paso sigue en el proveedor de la cadena. */
-    $provs = isset($e['prov']) ? [$e['prov']] : gaia_cadena_provs(gaia_esa_credenciales(gaia_esa_ini()) !== null);
+    $provs = isset($e['prov']) ? [$e['prov']]
+        : gaia_cadena_provs(gaia_esa_credenciales(gaia_esa_ini()) !== null, gaia_relevo_reciente(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl)));
     unset($e['prov']);
     foreach ($provs as $prov) {
         if ($prov === 'esa' && !gaia_esa_sesion()) {
@@ -1170,11 +1207,10 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     }
     $job = $e['job'];
     $prov = gaia_cadena_prov($e);
-    if ($prov === 'esa') {
-        gaia_esa_sesion();   // el job es de la cuenta: fase y resultado van con su cookie
-    }
+    // El job es de la cuenta: fase y resultado van con su cookie; sin sesión, relevo.
+    $sin_sesion = $prov === 'esa' && !gaia_esa_sesion();
     [$http, $fase] = gaia_uws($job . '/phase', null, GAIA_UWS_TIMEOUT);
-    $decision = gaia_job_decision($http, $fase);
+    $decision = $sin_sesion ? 'error' : gaia_job_decision_prov($http, $fase, $prov);
     /* La caducidad solo cuenta mientras no hay respuesta definitiva: un paso
        COMPLETED se recoge aunque nadie preguntara en horas (GAVO guarda el
        resultado ~48 h). */
@@ -1214,9 +1250,10 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     $relevo = gaia_cadena_relevo($prov);
     if ($relevo !== null) {
         gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT);   // no deja el job ocupando la cola de la cuenta
-    }
-    if ($relevo !== null && gaia_cadena_lanzar($ruta_job, $relevo, $ra, $dec, $rad, $mag, $desde, $excl)) {
-        return false;
+        @touch(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl));
+        if (gaia_cadena_lanzar($ruta_job, $relevo, $ra, $dec, $rad, $mag, $desde, $excl)) {
+            return false;
+        }
     }
     @unlink($ruta_job);
     return null;
