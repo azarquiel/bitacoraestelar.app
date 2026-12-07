@@ -9,7 +9,14 @@
    Imprime flujos, residuos, razones y magnitudes. NUNCA cuentas de estrellas
    dibujadas: el ADR prohíbe usarlas como argumento.
 
-   node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--atribucion] */
+   node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--atribucion]
+          [--cumulo 'NGC 6752'] [--gaia cono.csv --release dr4] [--k N] [--rmax-rh R]
+
+   --gaia (#684): un cono ra,dec,g,bp_rp,p56 (scripts/spike_684_descargar.py) en
+   vez del fixture de M13 (DR3, G ≤ 18,5). Sin pertenencia para esas filas:
+   fuerza --todas. El criterio de recuento sale de su columna p56. --release solo etiqueta la cabecera. --k cambia el k de la
+   completitud (las sintéticas y el velo). --rmax-rh deja fuera del veredicto
+   de la conservación los anillos que el cono no cubre enteros. */
 'use strict';
 
 global.window = {};
@@ -23,24 +30,28 @@ var R = global.window.BitacoraGaiaRender;
 var C = global.window.BitacoraCumulos;
 
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
+function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; }
+var GAIA = argS('gaia', null), RELEASE = argS('release', GAIA ? '?' : 'dr3'), RMAX_RH = arg('rmax-rh', Infinity);
+if (process.argv.indexOf('--k') > 0) C.config.gaiaCrowdingK = arg('k');
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
 
-var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === 'NGC 6205'; })[0];
-var M13 = { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7],
+var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === argS('cumulo', 'NGC 6205'); })[0];
+var CUM = { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7],
             Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null, trager: e[13] || null };
-var rhAs = M13.rh * 60;
+var rhAs = CUM.rh * 60;
 
 /* Pertenencia (#575): filas de campo según Vasiliev & Baumgardt 2021
    (scripts/gen_m13_pertenencia.py). --todas reproduce el arnés sin separar
    miembros, que es lo que midió el ADR 0039. */
-var TODAS = process.argv.indexOf('--todas') > 0;
+var TODAS = !!GAIA || process.argv.indexOf('--todas') > 0;
 var CAMPO = new Set(fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_vb21_campo.csv'), 'utf8')
   .trim().split('\n').slice(1).map(function (l) { var c = l.split(','); return c[0] + ',' + c[1]; }));
-var gaia = fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv'), 'utf8')
+var gaia = fs.readFileSync(GAIA || path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv'), 'utf8')
   .trim().split('\n').slice(1).map(function (l) {
     var c = l.split(',');
     var f = [+c[0], +c[1], +c[2], c[3] === '' ? null : +c[3]];
+    if (GAIA) f.p56 = c[4] === '1';
     if (!TODAS && CAMPO.has(c[0] + ',' + c[1])) f.push(true);   // campo (#575): 5º elemento
     return f;
   });
@@ -56,7 +67,7 @@ var CRITERIO = arg('criterio', 1);
 var RUWE = new Set(fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3_mezcla.csv'), 'utf8')
   .trim().split('\n').slice(1).filter(function (l) { return l.split(',')[2] !== ''; })
   .map(function (l) { var c = l.split(','); return c[0] + ',' + c[1]; }));
-function cuentaComoCatalogo(g) { return !CRITERIO || (RUWE.has(g[0] + ',' + g[1]) && g[3] != null); }
+function cuentaComoCatalogo(g) { return !CRITERIO || ((GAIA ? g.p56 : RUWE.has(g[0] + ',' + g[1])) && g[3] != null); }
 
 /* Banda del catálogo: V por defecto, la de producción desde #574 (magVGaia,
    G − V de Gaia EDR3; sin color o fuera de rango, G). --banda G reproduce la
@@ -66,8 +77,8 @@ function magCatalogo(g) { return BANDA_G ? g[2] : R.magVGaia(g); }
 
 var cielo = { pupilaSalida: D / MAG, pupilaOjo: 7, sqm: SQM, transmision: 0.9,
               aumentos: MAG, perceptual: true };
-var res = R.pintarCumulo(new Float32Array(PROC * PROC), M13, {
-  ra0: M13.ra, dec0: M13.dec, arcmin: ARCMIN, size: PROC, cielo: cielo, apertura: D, estrellas: gaia
+var res = R.pintarCumulo(new Float32Array(PROC * PROC), CUM, {
+  ra0: CUM.ra, dec0: CUM.dec, arcmin: ARCMIN, size: PROC, cielo: cielo, apertura: D, estrellas: gaia
 });
 /* Lo que producción dibuja hoy, LEÍDO de su salida (ADR 0008): estrellasCumulo
    devuelve las mismas filas de catálogo que recibe; las sintéticas las
@@ -93,7 +104,7 @@ var TH = C.config.thetaSepHwhm * res.radioImagenAs;      // θ_sep, arcsec
    (ADR 0039, pregunta 4). MBORDE es el borde de bin que parte ese corte: las
    sintéticas nacen en el centro de su bin. */
 var MCUT = C.config.mCutGeneracion;
-var sint = pob.sinteticas({ ra: M13.ra, dec: M13.dec });
+var sint = pob.sinteticas({ ra: CUM.ra, dec: CUM.dec });
 var MBORDE = MCUT;
 for (var b0 = 0; b0 + 1 < pob.magnitudes.length; b0++)
   if (pob.magnitudes[b0] <= MCUT && pob.magnitudes[b0 + 1] > MCUT)
@@ -168,10 +179,10 @@ function integralAnillo(k, g) {
 function campo(nombre) { return function (r) { return mom(r)[nombre]; }; }
 
 /* ── Catálogo en el plano del cielo ───────────────────────────────────────── */
-var cos0 = Math.cos(M13.dec * Math.PI / 180);
+var cos0 = Math.cos(CUM.dec * Math.PI / 180);
 var est = [];
 function mete(g, m) {
-  var x = (((g[0] - M13.ra + 540) % 360) - 180) * cos0 * 3600, y = (g[1] - M13.dec) * 3600;
+  var x = (((g[0] - CUM.ra + 540) % 360) - 180) * cos0 * 3600, y = (g[1] - CUM.dec) * 3600;
   var r = pob.radioPropio(x, y);
   if (!(r < pob.rtAs) || anillo(r) < 0) return;
   est.push({ fila: g, x: x, y: y, r: r, m: m, F: Math.pow(10, -0.4 * m) });
@@ -299,7 +310,8 @@ function residuos(L, repartoAnillo) {
 }
 
 function e1(x) { return x.toExponential(1).padStart(9); }
-console.log('M13 · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
+console.log(CUM.id + ' · Gaia ' + RELEASE.toUpperCase() + (GAIA ? ' (' + path.basename(GAIA) + ')' : ' (fixture m13_gaia_dr3.csv)') +
+            ' · G→V EDR3 · k = ' + C.config.gaiaCrowdingK + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
             '"  dentro de 8 r_h: ' + nCat + ' filas del catálogo + ' +
             (est.length - nCat) + ' sintéticas (mCutGeneracion = ' + MCUT + ', borde de bin ' + MBORDE.toFixed(3) + ')');
 console.log('\n── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)');
@@ -340,6 +352,10 @@ function juzgaCons(q, mod, s2) {
   filaV += (!pot ? 'sin pot.' : ok ? 'PASA' : 'NO PASA').padStart(9);
 }
 for (k = 0; k < NA; k++) {
+  if (ANILLOS[k + 1] > RMAX_RH * rhAs) {          // el cono no cubre el anillo entero (#684)
+    filaC += '—'.padStart(9); filaS += '—'.padStart(9); filaV += 'fuera'.padStart(9); filaCf += '—'.padStart(9);
+    continue;
+  }
   var modelo = integralAnillo(k, function (r) { return pob.sigma(r) * S1tot; });
   var s2an = integralAnillo(k, function (r) { return pob.sigma(r) * S2lf; });
   var obs = T.anillo[k] + V1an[k];
