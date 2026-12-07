@@ -54,6 +54,12 @@ prevista: la causa es la PSF en HWHM de #547 (`ps1ThetaAdd` lee una FWHM
 menor), no el catálogo de texturas. Cambian los dos `difuso`; `parche.datos`,
 `thetaIntArcmin` y los NaN, no.
 
+**R7 está hecha** (2026-12-04): la tabla de deltas vive en
+`simulador_ocular/docs/validacion/recaptura_r7_gaia_dr4.md`. La causa es la
+migración a Gaia DR4 (#681): los CSV de `scripts/fixtures/gaia/` salen de
+`gaiadr4.gaia_source`. Cambian `parche.datos` y los dos `difuso` en menos de
+5·10⁻⁵ de la suma; `thetaIntArcmin` y el tamaño, no.
+
 R1 no estaba prevista en el objetivo: apareció al medir la fase 0
 (`docs/validacion/dso_texturas_fase0.md`, discrepancia 6). Va **antes** que R2 y
 en su propio commit, porque si entran juntas no hay forma de saber si un delta lo

@@ -1,7 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Genera el Avance de Gaia: Gaia DR3 con G < 15, un fichero por celda HEALPix
+"""Genera el Avance de Gaia: Gaia DR4 con G < 15, un fichero por celda HEALPix
 nested de nivel 6 (#516, ADR 0033 «Avance de Gaia y complemento débil»,
 simulador_ocular/docs/adr/0033-avance-de-gaia-y-complemento-debil.md).
+
+Release (#683): la misma que el complemento débil del proxy (GAIA_RELEASE de
+gaia_proxy.php), leída de ESA, el único proveedor del failover con DR4 entero
+(simulador_ocular/docs/notas/proveedores-gaia-dr4.md). El manifiesto la dice
+(`release`) y las celdas van en una ruta con ella (n6_dr4/): son inmutables un
+año en la caché del navegador, así que otra release no puede reusar la ruta.
 
 Glosario (simulador_ocular/CONTEXT.md): Avance de Gaia, celda, histograma de
 profundidad, pista de densidad.
@@ -30,7 +36,7 @@ fichero (por posición), así que su suma es exactamente el nº de filas. Los de
 G ≥ 15 salen del GROUP BY (por source_id): para una pista de densidad, la
 diferencia en los bordes es irrelevante.
 
-Formato de una celda (little-endian), avance/n6/<ipix>.bin:
+Formato de una celda (little-endian), avance/n6_dr4/<ipix>.bin:
   cabecera (188 B):
     firma   4s  b'BAVG'
     versión u16 VERSION_FORMATO
@@ -47,7 +53,7 @@ Formato de una celda (little-endian), avance/n6/<ipix>.bin:
                                           cruzar la frontera G = 15.
     BP−RP i16 = round(BP−RP·1000), CENTINELA_BPRP (−32768) si es nulo.
 
-GAVO es un servicio universitario: nunca más de MAX_JOBS_GAVO (2) jobs a la vez,
+El TAP es un servicio público: nunca más de MAX_JOBS (2) jobs a la vez,
 espera bloqueante de UWS (WAIT) en vez de sondear, y cada job se borra al
 recoger su resultado.
 
@@ -56,11 +62,11 @@ Uso:
   python3 scripts/gen_avance_gaia.py --medir 7          # mide 7 lotes (112 celdas), incl. densos
   python3 scripts/gen_avance_gaia.py --campos m7,m13,polo   # solo lo que cubre esos campos
   python3 scripts/gen_avance_gaia.py --verificar        # AC 1 y 3 sobre lo generado
-  python3 scripts/gen_avance_gaia.py --verificar-campos m7,m13,polo   # AC 4 contra GAVO
+  python3 scripts/gen_avance_gaia.py --verificar-campos m7,m13,polo   # AC 4 contra el TAP
 Opciones: --salida DIR (simulador_ocular/avance) · --trabajo DIR (.scratch/avance_gaia)
 
-Publicar (ver simulador_ocular/README.md): primero avance/n6/ por FTP a
-wp-content/uploads/bitacora/avance/n6/, y el manifiesto el ÚLTIMO.
+Publicar (ver simulador_ocular/README.md): primero avance/n6_dr4/ por FTP a
+wp-content/uploads/bitacora/avance/n6_dr4/, y el manifiesto el ÚLTIMO.
 """
 import argparse
 import concurrent.futures
@@ -86,9 +92,10 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.join(RAIZ, 'simulador_ocular', 'avance')
 TRABAJO = os.path.join(RAIZ, '.scratch', 'avance_gaia')
 
-TAP = 'https://dc.zah.uni-heidelberg.de/tap'
-TABLA = 'gaia.dr3lite'
-CATALOGO = 'Gaia DR3'
+TAP = 'https://gea.esac.esa.int/tap-server/tap'
+TABLA = 'gaiadr4.gaia_source'
+CATALOGO = 'Gaia DR4'
+RELEASE = 'dr4'                      # = GAIA_RELEASE de gaia_proxy.php (#683)
 
 NIVEL = 6
 NIVEL_LOTE = 4
@@ -106,7 +113,7 @@ TAM_CABECERA = CABECERA.size + 4 * NTRAMOS        # 188
 DTYPE_FILA = np.dtype([('ra', '<f4'), ('dec', '<f4'), ('g', '<u2'), ('bprp', '<i2')])
 assert DTYPE_FILA.itemsize == 12
 
-MAX_JOBS_GAVO = 2
+MAX_JOBS = 2
 MAXREC_LOTE = 3_000_000
 MAXREC_HIST = 1_000_000
 PLAZO_JOB_S = 7200
@@ -290,7 +297,7 @@ def leer_celda(datos):
 
 
 def ruta_celda(salida, ipix, nivel=NIVEL):
-    return os.path.join(salida, 'n%d' % nivel, '%d.bin' % ipix)
+    return os.path.join(salida, 'n%d_%s' % (nivel, RELEASE), '%d.bin' % ipix)
 
 
 def escribir_atomico(ruta, datos):
@@ -359,11 +366,11 @@ def celdas_hijas(nivel_padre, ipix, nivel=NIVEL):
 
 # ───────────────────────── Concurrencia ─────────────────────────
 
-def en_paralelo(fn, tareas, max_jobs=MAX_JOBS_GAVO):
+def en_paralelo(fn, tareas, max_jobs=MAX_JOBS):
     """Ejecuta fn(t) para cada tarea con a lo sumo max_jobs a la vez (≤ 2 por
-    GAVO). Devuelve [(tarea, resultado | excepción)] en orden de llegada."""
-    if not 1 <= max_jobs <= MAX_JOBS_GAVO:
-        raise ValueError('GAVO: como mucho %d jobs simultáneos' % MAX_JOBS_GAVO)
+    del TAP). Devuelve [(tarea, resultado | excepción)] en orden de llegada."""
+    if not 1 <= max_jobs <= MAX_JOBS:
+        raise ValueError('TAP: como mucho %d jobs simultáneos' % MAX_JOBS)
     out = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_jobs) as ex:
         futs = {ex.submit(fn, t): t for t in tareas}
@@ -409,7 +416,7 @@ class JobFallido(RuntimeError):
 
 
 def tap_async(adql, maxrec):
-    """Un job UWS en GAVO: crea, lanza, espera (WAIT bloqueante), recoge el CSV
+    """Un job UWS en el TAP: crea, lanza, espera (WAIT bloqueante), recoge el CSV
     y borra el job. Reintenta con espera exponencial."""
     for intento in range(REINTENTOS + 1):
         job = None
@@ -647,14 +654,15 @@ def manifiesto(total):
     return {
         'version': VERSION_FORMATO,
         'catalogo': CATALOGO,
-        'tabla': TABLA + ' (GAVO)',
+        'tabla': TABLA + ' (ESA)',
+        'release': RELEASE,
         'nivel': NIVEL,
         'esquema': 'HEALPix nested',
         'celdas': nceldas(NIVEL),
         'frontera': FRONTERA,
         'filas': int(total),
         'tramos': {'n': NTRAMOS, 'paso': PASO_MIL / 1000.0, 'desde': 0.0},
-        'ruta': 'n%d/{ipix}.bin' % NIVEL,
+        'ruta': 'n%d_%s/{ipix}.bin' % (NIVEL, RELEASE),
         'fecha': datetime.date.today().isoformat(),
     }
 
@@ -666,11 +674,8 @@ def escribir_manifiesto(salida, total):
 
 # ───────────────────────── Verificación (AC 1, 3 y 4) ─────────────────────────
 
-ESPERADO_G15 = 36_897_335      # GAVO dr3lite, 2026-11-08 (#516)
-
-
 def recuento_group_by(trabajo, nivel=NIVEL):
-    """Suma de los tramos G < 15 de los histogramas que devolvió GAVO (pasada 1),
+    """Suma de los tramos G < 15 de los histogramas que devolvió el TAP (pasada 1),
     por source_id. Es la cifra independiente para el AC 1: la cabecera de cada
     celda la recalcula de sus propias filas, así que compararla con las filas
     sería tautológico. None si falta alguna región."""
@@ -684,8 +689,8 @@ def recuento_group_by(trabajo, nivel=NIVEL):
 
 
 def verificar_salida(salida, nivel=NIVEL):
-    """AC 1 y 3: todas las celdas existen e íntegras y suma de filas ≈ esperado.
-    (El cruce con el GROUP BY lo hace recuento_group_by.)"""
+    """AC 1 y 3: todas las celdas existen e íntegras. El total de filas se
+    cruza con el GROUP BY (recuento_group_by): DR4 no tiene cifra medida aparte."""
     faltan, malas, filas, hist15, vacias = [], [], 0, 0, 0
     for c in range(nceldas(nivel)):
         try:
@@ -703,8 +708,7 @@ def verificar_salida(salida, nivel=NIVEL):
         filas += d['n']
         hist15 += int(d['hist'][:TRAMOS_AVANCE].sum())
         vacias += d['n'] == 0
-    return {'faltan': faltan, 'malas': malas, 'filas': filas, 'hist15': hist15, 'vacias': vacias,
-            'desvio': (filas - ESPERADO_G15) / ESPERADO_G15}
+    return {'faltan': faltan, 'malas': malas, 'filas': filas, 'hist15': hist15, 'vacias': vacias}
 
 
 def leer_cono(salida, ra, dec, radio):
@@ -761,17 +765,16 @@ def main():
     ap.add_argument('--campos', help='genera solo lo que cubre estos campos (%s)' % ','.join(CAMPOS))
     ap.add_argument('--medir', type=int, metavar='N', help='mide N lotes (densos incluidos) y estima el total')
     ap.add_argument('--verificar', action='store_true', help='AC 1 y 3 sobre la salida')
-    ap.add_argument('--verificar-campos', metavar='CAMPOS', help='AC 4: compara con GAVO')
+    ap.add_argument('--verificar-campos', metavar='CAMPOS', help='AC 4: compara con el TAP')
     a = ap.parse_args()
 
     if a.verificar:
         v = verificar_salida(a.salida)
         print('celdas que faltan: %d · corruptas: %d · vacías: %d' % (len(v['faltan']), len(v['malas']), v['vacias']))
-        print('filas: %d (esperado %d, desvío %+.4f %%) · histogramas G<15: %d'
-              % (v['filas'], ESPERADO_G15, 100 * v['desvio'], v['hist15']))
+        print('filas: %d · histogramas G<15: %d' % (v['filas'], v['hist15']))
         gb = recuento_group_by(a.trabajo)
-        print('GROUP BY de GAVO, G<15: %s' % ('sin histogramas en ' + a.trabajo if gb is None else gb))
-        ok = (not v['faltan'] and not v['malas'] and abs(v['desvio']) <= 0.001
+        print('GROUP BY del TAP, G<15: %s' % ('sin histogramas en ' + a.trabajo if gb is None else gb))
+        ok = (not v['faltan'] and not v['malas']
               and v['hist15'] == v['filas'] and gb == v['filas'])
         print('AC 1 y 3:', 'PASA' if ok else 'NO PASA')
         sys.exit(0 if ok else 1)
@@ -791,7 +794,7 @@ def main():
             av_in = distancia_angular(av['ra'], av['dec'], ra, dec) <= RADIO_CONTROL - franja
             ctl_in = distancia_angular(c_ra, c_dec, ra, dec) <= RADIO_CONTROL - franja
             sin_av, sin_ctl = emparejar(c_ra[ctl_in], c_dec[ctl_in], av['ra'][av_in], av['dec'][av_in])
-            print('%s: Avance %d · GAVO %d · de GAVO sin pareja %d · del Avance sin pareja %d'
+            print('%s: Avance %d · TAP %d · del TAP sin pareja %d · del Avance sin pareja %d'
                   % (nombre, av_in.sum(), ctl_in.sum(), sin_av, sin_ctl), flush=True)
             ok &= sin_av == 0 and sin_ctl == 0 and av_in.sum() == ctl_in.sum()
         print('AC 4:', 'PASA' if ok else 'NO PASA')
@@ -815,7 +818,7 @@ def main():
         s = time.time() - t0
         print('Medida: %d lotes (%d celdas) en %.0fs → estimación de los %d lotes: %.1f h a %d jobs'
               % (len(lotes), 16 * len(lotes), s, nceldas(NIVEL_LOTE),
-                 r['s_lotes'] * nceldas(NIVEL_LOTE) / len(lotes) / 3600, MAX_JOBS_GAVO))
+                 r['s_lotes'] * nceldas(NIVEL_LOTE) / len(lotes) / 3600, MAX_JOBS))
         return
 
     generar(a.salida, a.trabajo, range(nceldas(NIVEL_LOTE)))

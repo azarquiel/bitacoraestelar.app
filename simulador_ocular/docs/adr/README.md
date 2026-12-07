@@ -59,13 +59,14 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 
 | ADR | Tipo | Estado |
 |---|---|---|
-| [0014 · Adquisición de Gaia por régimen de densidad](0014-adquisicion-gaia-por-regimen-de-densidad.md) | decisión | derogada en parte por 0033 |
+| [0014 · Adquisición de Gaia por régimen de densidad](0014-adquisicion-gaia-por-regimen-de-densidad.md) | decisión | derogada en parte por 0033; enmienda #691: techo 175 000 (enmienda 0033 y 0041) |
 | [0015 · El color de una estrella se resuelve por identidad de Gaia](0015-color-de-estrella-por-identidad-no-por-posicion.md) | decisión | |
 | [0018 · Las estrellas que Gaia DR3 no trae son un catálogo aparte](0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md) | decisión | |
 | [0030 · Dos ejes ortogonales para Gaia](0030-dos-ejes-gaia-preregistro-de-listones.md) · [informes](0030-dos-ejes-gaia/) | prerregistro | cerrado: NO PASA |
-| [0033 · Avance de Gaia y complemento débil](0033-avance-de-gaia-y-complemento-debil.md) | decisión | |
+| [0033 · Avance de Gaia y complemento débil](0033-avance-de-gaia-y-complemento-debil.md) | decisión | enmienda #683: el Avance sigue la release del proxy (DR4) |
 | [0041 · Banco del globular: qué pasa fuera de r_t](0041-banco-del-globular.md) | prerregistro y decisión | la regla de #601 da (A); el dueño amplía a 1,25 GB y elige (C); formato 2: fila de 13 B con marca 5/6p (#623) |
-| [0042 · ARI, tercer proveedor de la sonda (ESA desde #692)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014 |
+| [0042 · ARI, tercer proveedor de la sonda (ESA desde #692, DR4 y primero desde #681)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014 |
+| [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -83,14 +84,17 @@ Parche, cielo y anclaje:
 |---|---|---|
 | [0027 · De dónde salen el cielo y la σ de un parche](0027-preregistro-de-donde-sale-el-cielo-y-la-sigma-de-un-parche.md) | prerregistro | enmendado por 0038 |
 | [0028 · El cielo de un parche se mide fuera del objeto](0028-el-cielo-de-un-parche-se-mide-fuera-del-objeto.md) | decisión | |
-| [0031 · μ asumida en nebulosas de reflexión](0031-preregistro-mu-asumida-en-nebulosas-de-reflexion.md) | prerregistro | |
+| [0031 · μ asumida en nebulosas de reflexión](0031-preregistro-mu-asumida-en-nebulosas-de-reflexion.md) | prerregistro | enmendado por 0045 |
 | [0034 · El lado de una difusa sin borde se mide](0034-el-lado-de-una-difusa-sin-borde-se-mide.md) | decisión | |
 | [0036 · El campo vecino se aleja del lado medido](0036-el-campo-vecino-se-aleja-del-lado-medido.md) | decisión | |
 | [0037 · El anclaje a catálogo se mide en la apertura del objeto](0037-el-anclaje-se-mide-en-la-apertura-del-objeto.md) | decisión | |
 | [0038 · El control negativo de NGC 6888 se retira](0038-el-control-negativo-de-ngc-6888-se-retira.md) | decisión | enmienda 0027 |
+| [0045 · μ asumida en regiones HII](0045-preregistro-mu-asumida-en-regiones-hii.md) | prerregistro | enmienda 0031; enmendado por 0046 |
+| [0046 · El brillo de las HII sin fotometría se mide en PS1](0046-preregistro-brillo-medido-en-ps1-para-regiones-hii.md) | prerregistro (M1 saltado por el dueño, post hoc) | enmienda 0045; enmendado por 0047 |
+| [0047 · El brillo de las HII sin magnitud sale de su continuo de radio](0047-preregistro-brillo-de-radio-para-regiones-hii.md) | decisión del dueño (post hoc) | enmienda 0046 |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0044).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0048).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.

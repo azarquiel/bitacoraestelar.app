@@ -1,5 +1,5 @@
 Fecha: 2026-11-25
-Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI
+Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI; y (#681): ESA con DR4, primero en la sonda
 Enmienda a: 0014 (tras el 500 de plazo de GAVO, la sonda ya no se corta en seco)
 
 # ARI, tercer proveedor de la sonda
@@ -45,6 +45,24 @@ ARI retiró `gaiadr3.gaia_source` el 2026-12-02 (solo sirve `gaiadr4.*`), así q
 
 **Riesgo nuevo — límite de 50 trabajos anónimos en cola.** ESA respondió 429 «50 trabajos en cola» en 7 de 10 intentos el 2026-12-02 (día del release de DR4); el 3 ya no (nota, §2). En un día de carga, ESA falla y la sonda sigue a CDS, igual que con un proveedor caído. No empeora nada respecto a antes de la enmienda, cuando ese hueco fallaba siempre.
 
-**La ficha también usa ESA:** `bitacora_gaia_bprp` (plugin) pregunta GAVO → ESA → CDS con 8 s de plazo cada uno; ESA contestó el BP-RP en 3,2-6,6 s (`esa_dr3_692.txt` §2), cerca del plazo. Antes era CDS → GAVO con 20 s, y un CDS colgado hacía esperar 20 s a cada ficha sin caché.
+**La ficha también usa ESA:** `bitacora_gaia_bprp` (plugin) pregunta GAVO → ESA → CDS con 8 s de plazo cada uno; ESA contestó el BP-RP en 3,2-6,6 s (`esa_dr3_692.txt` §2), cerca del plazo. Antes era CDS → GAVO con 20 s, y un CDS colgado hacía esperar 20 s a cada ficha sin caché. Desde #682 ese orden es solo el respaldo DR3: la ficha pide antes el BP−RP de DR4 a ARI → ESA por `gaiadr4.dr3_neighbourhood` (ver «Color» en `mapa/CONTEXT.md`).
 
 Para deshacerlo: volver a subir el `gaia_proxy.php` anterior (y el plugin anterior para la ficha).
+
+## Enmienda (2026-12-04, #681): ESA con DR4, primero en la sonda
+
+#680 (ADR 0044) decidió migrar a Gaia DR4. Hoy solo ESA sirve DR4 entre los proveedores del proxy: GAVO no lo tiene y CDS sigue caído sin comprobar (#679). ARI también lo sirve y vuelve en #697.
+
+**Cambio:**
+
+- ESA pide `gaiadr4.gaia_source`. La marca de astrometría se llama `astrometric_params` en DR4, con los mismos códigos 3/31/95 (M13, 0,05°, 2026-12-04: 3 509 / 2 181 / 21 315 filas, `simulador_ocular/docs/validacion/dr4_681/astrometric_params_m13.txt`); la consulta la renombra a `astrometric_params_solved` y el cliente no cambia.
+- **La sonda va ESA → GAVO → CDS.** Con GAVO primero, casi todo seguiría saliendo en DR3 y la migración no se vería. Un 429 de ESA falla al instante y cae a GAVO. Esa respuesta DR3 queda marcada como provisional (`<clave>.provisional`) y, pasado `GAIA_PROVISIONAL_TTL` (1 día), se vuelve a pedir; las de la segura y la cadena, donde solo hay DR3, no caducan.
+- La segura, el fondo, el espacial y la cadena asíncrona siguen en GAVO y CDS, con DR3.
+- Cada respuesta lleva `"release": "dr3"` o `"dr4"`, según el proveedor que contestó (`gaia_anotar_release`). La tabla y la release de cada proveedor están en `GAIA_TABLAS`, el único sitio con nombres de tabla.
+- La clave de caché lleva `GAIA_RELEASE` (`_rdr4`): las regiones cacheadas con DR3 dejan de servirse y el LRU las expulsa.
+
+**Coste:** en un fallo de caché de un campo disperso, la sonda pasa de ~1,4 s (GAVO) a ~8 s (ESA), medianas del 2026-12-03 en `simulador_ocular/docs/notas/proveedores-gaia-dr4.md`. En un campo que ESA no termina, se pierden hasta 40 s (`GAIA_ESA_TIMEOUT`, sin medir en densos, #693) antes de GAVO. La pista de densidad (ADR 0033) sigue mandando los más densos directos a la cadena de GAVO, que es DR3. Además, al cambiar la clave, la caché entera se vacía de golpe y cada región se vuelve a pedir una vez.
+
+**Mezcla de releases:** si la sonda de ESA toca el techo, la segura (GAVO) sirve DR3 para ese campo. Un campo puede salir en DR4 y su vecino en DR3; el campo `release` lo dice. El Avance (G < 15) y el banco de globulares siguen en DR3.
+
+Para deshacerlo: volver a subir el `gaia_proxy.php` anterior. La caché vieja ya no existirá (el LRU la habrá expulsado), así que la vuelta también la vacía.

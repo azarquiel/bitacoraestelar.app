@@ -1,0 +1,21 @@
+Marca de astrometría en Gaia DR4 (#681). Medido el 2026-12-04 en ESA.
+
+DR4 no tiene `astrometric_params_solved` (DR3). ESA responde 400:
+  Unknown column "astrometric_params_solved"
+La columna de DR4 es `astrometric_params` («Bitwise code describing which
+astrometric parameters are provided», tipo short).
+
+Consulta (TAP síncrono de ESA, https://gea.esac.esa.int/tap-server/tap/sync):
+  SELECT astrometric_params, COUNT(*) AS n FROM gaiadr4.gaia_source
+  WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',250.42,36.46,0.05))
+  GROUP BY astrometric_params ORDER BY astrometric_params
+
+Respuesta (M13, cono de 0,05°):
+  astrometric_params,n
+  3,3509
+  31,2181
+  95,21315
+
+Solo salen los códigos 3 (2p), 31 (5p) y 95 (6p), los mismos que
+`astrometric_params_solved` en DR3 (#623). El proxy pide
+`astrometric_params AS astrometric_params_solved` y el cliente no cambia.

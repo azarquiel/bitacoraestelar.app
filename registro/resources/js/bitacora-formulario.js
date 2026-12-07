@@ -1314,7 +1314,7 @@
         '<div class="sim-gen-head"><strong>Imagen del simulador</strong>'+
           '<label class="sim-gen-fuente"><span>Fuente</span>'+
             '<select class="sim-gen-origen">'+
-              '<option value="gaia">Estrellas de Gaia DR3</option>'+
+              '<option value="gaia">Estrellas de Gaia</option>'+
               '<option value="dss">DSS (placas fotográficas)</option>'+
             '</select></label>'+
           '<label class="sim-gen-fuente"><span>SQM</span>'+
@@ -1323,7 +1323,7 @@
           '<button type="button" class="sim-gen-x" title="Cerrar">×</button></div>'+
         '<div class="sim-gen-info"></div>'+
         '<div class="sim-gen-vista"><canvas class="sim-gen-canvas" width="900" height="900" tabindex="0"></canvas>'+
-          '<div class="sim-gen-spin">consultando estrellas de Gaia DR3…</div>'+
+          '<div class="sim-gen-spin">consultando estrellas de Gaia…</div>'+
           // Marca de borde (#269): cuando el desplazamiento saca el objeto del
           // campo, una punta apunta hacia él y dice a cuánto quedó del centro.
           // Es DOM, no píxel: lo que se sube sigue siendo solo el cielo.
@@ -1548,7 +1548,7 @@
     // Las flechas NO se deshabilitan mientras carga (encadenar es el uso real):
     // quien no ve el aviso se entera por aria-busy.
     n.vista.setAttribute('aria-busy', 'true');
-    spin.textContent=(fuente==='dss') ? 'descargando la placa del DSS…' : 'consultando estrellas de Gaia DR3…';
+    spin.textContent=(fuente==='dss') ? 'descargando la placa del DSS…' : 'consultando estrellas de Gaia…';
     // Al desplazar NO se borra el lienzo: deslizarSim ya movió lo pintado y el
     // aviso de carga se aparta al borde para no tapar el campo.
     spin.classList.toggle('suave', !!conservar);
@@ -1607,7 +1607,7 @@
       n.vista.setAttribute('aria-busy', 'false');
       spin.textContent=(fuente==='dss')
         ? 'No se pudo cargar la placa del DSS. Prueba con las estrellas de Gaia.'
-        : 'Gaia DR3 no respondió. Prueba con el DSS o inténtalo de nuevo.';
+        : 'Gaia no respondió. Prueba con el DSS o inténtalo de nuevo.';
     });
   }
 

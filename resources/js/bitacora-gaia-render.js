@@ -845,7 +845,7 @@
     /* Banco del globular (#583): si en el cono pasa de techoBanco filas, se
        sirve como la segura del proxy, las topBanco más brillantes y el resto
        como fondo. Son GAIA_TECHO_FILAS y GAIA_MAX_ROWS de gaia_proxy.php. */
-    techoBanco: 200000, topBanco: 40000,
+    techoBanco: 175000, topBanco: 40000,
     // Ver fraccionFlujo(): potencia que levanta la fracción de flujo compartida
     // por blur y saturación de color para brillos medios (cúmulos típicos),
     // sin tocar los extremos ni la calibración de aureolaAlfaMax/AlfaK.
@@ -1387,7 +1387,7 @@
      El progreso solo avanza mientras alguien vuelve a preguntar, de ahí lo de
      la página abierta; no se promete un tiempo (hay una sola medida). */
   function textoPendiente(info) {
-    return 'Campo muy denso: Gaia DR3 no lo sirve al momento y se está pidiendo por partes (paso ' +
+    return 'Campo muy denso: Gaia no lo sirve al momento y se está pidiendo por partes (paso ' +
       ((info && info.paso) || 1) + ' de ' + ((info && info.pasos) || 3) + '). La primera vez puede tardar ' +
       'bastantes minutos: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
   }
@@ -1616,6 +1616,14 @@
     var arr = brillantes.concat(debiles);
     arr.fondo = jj.fondo || null;
     return arr;
+  }
+  /* La frontera G = 15 solo parte bien una release (#683): en otra, la misma
+     estrella tiene otra posición (saldría dos veces) y otra G (cruzaría la
+     frontera y faltaría). El proxy anota su `release`; el manifiesto, la suya
+     (sin ella, el Avance de DR3 de antes de #683). Una respuesta sin anotar
+     no se puede comprobar y vale como hasta ahora. */
+  function mismaRelease(man, jj) {
+    return !jj.release || jj.release === (man.release || 'dr3');
   }
   function cancelada() { var e = new Error('gaia_proxy cancelada'); e.cancelada = true; return e; }
   /* Quien espera una entrada aún sin resolver recibe la provisional, se uniera
@@ -1876,7 +1884,9 @@
           nueva.avance = filas;
           nueva.alAvance.forEach(function (f) { f(filas); });
         }
-        return complemento.then(function (jj) { return unirConjunto(filas, jj); });
+        return complemento.then(function (jj) {
+          return mismaRelease(man, jj) ? unirConjunto(filas, jj) : sinAvance();
+        });
       }, function () {
         if (nueva.ctrl.signal.aborted) throw cancelada();
         ctrlDesde.abort();
