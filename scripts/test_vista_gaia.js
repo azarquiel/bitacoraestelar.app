@@ -275,7 +275,7 @@ function servidor(url, init) {
   if (/avance\/manifiesto\.json$/.test(url)) {
     return Promise.resolve(M.manifiesto ? respuesta(200, M.manifiesto) : respuesta(404, null));
   }
-  var celda = /avance\/n6\/(\d+)\.bin$/.exec(url);
+  var celda = /avance\/n6[a-z0-9_]*\/(\d+)\.bin$/.exec(url);
   if (celda) {
     var ipix = +celda[1];
     if (M.sinRed[ipix]) return tras(M.retCelda, init.signal, function () { throw new TypeError('Failed to fetch'); });
@@ -294,11 +294,13 @@ function servidor(url, init) {
       return respuesta(202, { pendiente: true, reintentar_en: 0.01, paso: 1, pasos: 3 });
     }
     M.eventos.push(q.desde ? 'proxy-desde' : 'proxy');
-    var data = M.brillantes.concat(M.debiles).filter(function (s) {
+    // brillantesProxy: las mismas estrellas en otra release (#683), con otra astrometría.
+    var data = (M.brillantesProxy || M.brillantes).concat(M.debiles).filter(function (s) {
       return distancia(cono.ra, cono.dec, s[0], s[1]) <= cono.rad && s[2] <= mag && (!q.desde || s[2] >= +q.desde);
     });
     if (M.invertir) data = data.slice().reverse();
-    return respuesta(200, { data: data, fondo: M.fondo });
+    var cuerpo = { data: data, fondo: M.fondo };
+    return respuesta(200, M.release ? Object.assign({ release: M.release }, cuerpo) : cuerpo);
   });
 }
 function dentro(M, lista) {
@@ -552,6 +554,43 @@ casos.push(function () {
          sin.ultima.every(function (x, i) { return x === con.ultima[i]; }),
          'la imagen final es idéntica a la de render() sin alAvance, píxel a píxel');
     });
+  });
+});
+
+/* 15 ─ #683: Avance y complemento de la misma release, o no se juntan. Con
+   releases distintas la misma estrella tiene otra posición (saldría dos veces)
+   y otra G (una de G ≈ 15 cruzaría la frontera y faltaría): se pide sin desde. */
+casos.push(function () {
+  console.log('15. Misma release en el Avance y el complemento (#683)');
+  var DR4 = Object.assign({}, MANIFIESTO, { catalogo: 'Gaia DR4', release: 'dr4', ruta: 'n6_dr4/{ipix}.bin' });
+  function otraRelease(M) {
+    M.brillantesProxy = M.brillantes.map(function (s) { return [s[0], Math.fround(s[1] + 0.5 / 3600), s[2], s[3]]; });
+    return M;
+  }
+  R.reiniciarAvance(DR4);
+  var M = nuevoMundo(30, 40, { release: 'dr4', retProxy: 30 });
+  return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 30, dec: 40, alAvance: function () {} })).then(function (r) {
+    ok(proxyPedido(true).length === 1 && proxyPedido(false).length === 0, 'misma release (dr4): solo el complemento');
+    ok(mismoConjunto(r.estrellas, dentro(M, M.brillantes.concat(M.debiles))), 'y la unión es el conjunto completo');
+    R.reiniciarAvance(DR4);
+    M = otraRelease(nuevoMundo(40, 40, { release: 'dr3', retProxy: 30 }));
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 40, dec: 40, alAvance: function () {} }));
+  }).then(function (r) {
+    ok(proxyPedido(true).length === 1 && proxyPedido(false).length === 1, 'complemento en dr3 con Avance dr4: se vuelve a pedir sin desde');
+    var proxy = dentro(M, M.brillantesProxy.concat(M.debiles));
+    ok(mismoConjunto(r.estrellas, proxy), 'la vista es la de una sola release, sin filas del Avance (' + r.estrellas.length + ' de ' + proxy.length + ')');
+    // Avance publicado antes de #683 (sin `release`): era DR3.
+    R.reiniciarAvance(MANIFIESTO);
+    M = otraRelease(nuevoMundo(50, 40, { release: 'dr4', retProxy: 30 }));
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 50, dec: 40, alAvance: function () {} }));
+  }).then(function (r) {
+    ok(proxyPedido(false).length === 1 && mismoConjunto(r.estrellas, dentro(M, M.brillantesProxy.concat(M.debiles))),
+       'manifiesto sin release (el de DR3) con complemento dr4: tampoco se juntan');
+    R.reiniciarAvance(MANIFIESTO);
+    M = nuevoMundo(60, 40, { release: 'dr3', retProxy: 30 });
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
+  }).then(function () {
+    ok(proxyPedido(false).length === 0, 'manifiesto sin release con complemento dr3: sí se juntan');
   });
 });
 

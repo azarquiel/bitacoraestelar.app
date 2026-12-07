@@ -15,6 +15,7 @@ Ejecutar:  python3 scripts/test_avance_gaia.py"""
 import json
 import os
 import random
+import re
 import shutil
 import sys
 import tempfile
@@ -243,7 +244,7 @@ def trabajo(t):
 
 res = G.en_paralelo(trabajo, range(40))
 ok(pico[0] <= 2 and len(res) == 40, 'nunca más de 2 jobs a la vez (pico %d)' % pico[0])
-ok(G.MAX_JOBS_GAVO == 2, 'el tope es una constante: 2')
+ok(G.MAX_JOBS == 2, 'el tope es una constante: 2')
 try:
     G.en_paralelo(trabajo, [1], max_jobs=3)
     ok(False, 'pedir 3 jobs se rechaza')
@@ -265,8 +266,25 @@ ok(set(x >> 4 for x in celdas) <= set(lotes), 'los lotes cubren las celdas del c
 # ─── Manifiesto y .htaccess (AC 6) ───
 print('Manifiesto y .htaccess:')
 mf = G.manifiesto(36897335)
-ok(mf['nivel'] == 6 and mf['frontera'] == 15.0 and mf['catalogo'] == 'Gaia DR3' and mf['filas'] == 36897335
+ok(mf['nivel'] == 6 and mf['frontera'] == 15.0 and mf['catalogo'] == 'Gaia DR4' and mf['filas'] == 36897335
    and mf['celdas'] == 49152 and 'fecha' in mf and 'version' in mf, 'manifiesto: versión, catálogo, nivel, frontera, filas, fecha')
+
+# ─── Release (#683): el Avance sale de la misma release que el complemento ───
+print('Release (#683):')
+PROXY = open(os.path.join(os.path.dirname(AQUI), 'simulador_ocular', 'gaia_proxy.php')).read()
+m_rel = re.search(r"const GAIA_RELEASE = '(dr\d)'", PROXY)
+rel_proxy = m_rel.group(1) if m_rel else None
+ok(mf['release'] == G.RELEASE == rel_proxy, 'el manifiesto dice su release (%s), la misma que GAIA_RELEASE del proxy (%s)'
+   % (mf.get('release'), rel_proxy))
+tablas_proxy = set(re.findall(r"'tabla' => '([^']+)',\s*'release' => '%s'" % rel_proxy, PROXY))
+ok(G.TABLA in tablas_proxy, 'lee la misma tabla que el proxy usa para esa release (%s en %s)' % (G.TABLA, sorted(tablas_proxy)))
+ok(all(G.TABLA in q for q in (G.adql_lote(0), G.adql_hist(0), G.adql_cono(0, 0, 1))),
+   'lotes, histogramas y campos de control van a esa tabla')
+# Celdas inmutables un año (.htaccess): otra release va en otra ruta, o un
+# navegador con las celdas viejas en caché mezclaría releases.
+ok(mf['ruta'] == 'n6_%s/{ipix}.bin' % G.RELEASE, 'la ruta de las celdas lleva la release (%s)' % mf['ruta'])
+ok(re.match(r'^[a-z0-9_]+/\{ipix\}\.bin$', mf['ruta']) is not None, 'y la acepta la pista de densidad del proxy')
+ok(G.ruta_celda('/x', 7) == '/x/' + mf['ruta'].replace('{ipix}', '7'), 'el generador escribe donde dice el manifiesto')
 hta = open(os.path.join(os.path.dirname(AQUI), 'simulador_ocular', 'avance', '.htaccess')).read()
 ok('public, max-age=31536000, immutable' in hta and 'application/octet-stream' in hta, '.htaccess: immutable y octet-stream')
 ok('\\.bin$' in hta and 'manifiesto' in hta, '.htaccess: immutable solo para *.bin; el manifiesto se revalida')

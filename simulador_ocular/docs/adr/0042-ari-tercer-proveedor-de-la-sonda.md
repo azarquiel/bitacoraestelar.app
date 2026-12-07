@@ -45,7 +45,7 @@ ARI retiró `gaiadr3.gaia_source` el 2026-12-02 (solo sirve `gaiadr4.*`), así q
 
 **Riesgo nuevo — límite de 50 trabajos anónimos en cola.** ESA respondió 429 «50 trabajos en cola» en 7 de 10 intentos el 2026-12-02 (día del release de DR4); el 3 ya no (nota, §2). En un día de carga, ESA falla y la sonda sigue a CDS, igual que con un proveedor caído. No empeora nada respecto a antes de la enmienda, cuando ese hueco fallaba siempre.
 
-**La ficha también usa ESA:** `bitacora_gaia_bprp` (plugin) pregunta GAVO → ESA → CDS con 8 s de plazo cada uno; ESA contestó el BP-RP en 3,2-6,6 s (`esa_dr3_692.txt` §2), cerca del plazo. Antes era CDS → GAVO con 20 s, y un CDS colgado hacía esperar 20 s a cada ficha sin caché.
+**La ficha también usa ESA:** `bitacora_gaia_bprp` (plugin) pregunta GAVO → ESA → CDS con 8 s de plazo cada uno; ESA contestó el BP-RP en 3,2-6,6 s (`esa_dr3_692.txt` §2), cerca del plazo. Antes era CDS → GAVO con 20 s, y un CDS colgado hacía esperar 20 s a cada ficha sin caché. Desde #682 ese orden es solo el respaldo DR3: la ficha pide antes el BP−RP de DR4 a ARI → ESA por `gaiadr4.dr3_neighbourhood` (ver «Color» en `mapa/CONTEXT.md`).
 
 Para deshacerlo: volver a subir el `gaia_proxy.php` anterior (y el plugin anterior para la ficha).
 

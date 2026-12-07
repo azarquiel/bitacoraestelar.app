@@ -129,7 +129,8 @@ const GAIA_AVANCE_PASO_MIL  = 500;               // milésimas de mag por tramo
 const GAIA_CIELO_DEG2       = 41253.0;           // área de la esfera en grados²
 /* Complemento débil (#518, ADR 0033 punto 3): la frontera del Avance (G < 15).
    Es el único `desde` que se admite; la consulta pide entonces G ≥ 15, la
-   negación exacta del filtro del Avance (gen_avance_gaia.py, GAVO dr3lite). */
+   negación exacta del filtro del Avance (gen_avance_gaia.py, ESA DR4 desde #683:
+   la release de GAIA_RELEASE; el cliente no junta releases distintas). */
 const GAIA_DESDE            = 15.0;
 
 // ───────────────────────── FUNCIONES PURAS (testables) ───────────────────────
