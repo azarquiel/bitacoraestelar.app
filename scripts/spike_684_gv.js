@@ -9,9 +9,14 @@
      G − V = (G − G_BP) + (G_BP − G_RP) − (V − G_RP)
    https://gea.esac.esa.int/archive/documentation/GDR4/Data_processing/chap_cu5pho/cu5pho_sec_photSystem/cu5pho_ssec_photRelations.html
 
-   La diferencia se pesa con los colores de las filas que magVGaia convierte en
-   el núcleo de los dos globulares: conos DR4 de M13 y NGC 6752, G ≤ 20, con
-   BP−RP dentro del rango de validez de las dos relaciones (−0,5 a 4,2).
+   Dos condiciones (ADR 0048), las dos con la σ publicada de EDR3 (0,030):
+     a) rms(EDR3 − DR4) ≤ σ sobre los colores de las filas de los conos DR4 de
+        M13 y NGC 6752, G ≤ 20, BP−RP en −0,5..4,2 (validez de las dos);
+     b) |EDR3 − DR4| ≤ 2σ en toda la rejilla de BP−RP −0,5..4,2 (paso 0,01):
+        magVGaia convierte todo el cielo, no solo los globulares.
+   De 4,2 a 5 DR4 no publica relación: allí sigue EDR3.
+
+   node scripts/spike_684_gv.js --solo-malos   (caso malo, sin la curva DR4)
 
    node scripts/spike_684_gv.js > simulador_ocular/docs/validacion/dr4_684/g_v.txt */
 'use strict';
@@ -20,7 +25,7 @@ global.window = {};
 require('../resources/js/bitacora-gaia-render.js');
 var R = global.window.BitacoraGaiaRender;
 
-var SIGMA_EDR3 = 0.030, FRACCION = 0.90, X0 = -0.5, X1 = 4.2;   // listones del ADR 0048
+var SIGMA_EDR3 = 0.030, X0 = -0.5, X1 = 4.2;   // listones del ADR 0048
 
 function gvDr4(x) {
   var gGbp = 0.00290 - 0.31481 * x - 0.10157 * x * x + 0.00533 * x * x * x;
@@ -35,20 +40,26 @@ var xs = [];
     if (v[3] !== '' && +v[2] <= 20 && +v[3] > X0 && +v[3] < X1) xs.push(+v[3]);
   });
 });
-var d = xs.map(function (x) { return R.gMenosV(x) - gvDr4(x); });
-var rms = Math.sqrt(d.reduce(function (a, y) { return a + y * y; }, 0) / d.length);
-var dentro = d.filter(function (y) { return Math.abs(y) <= SIGMA_EDR3; }).length / d.length;
+function rmsDe(f) { return Math.sqrt(xs.reduce(function (a, x) { var y = f(x); return a + y * y; }, 0) / xs.length); }
+var rejilla = []; for (var x = X0; x <= X1 + 1e-9; x += 0.01) rejilla.push(x);
+function maxDe(f) { return Math.max.apply(null, rejilla.map(function (x) { return Math.abs(f(x)); })); }
 function f3(x) { return (x >= 0 ? '+' : '') + x.toFixed(3).replace('.', ','); }
+function juzga(f) { return { rms: rmsDe(f), max: maxDe(f), vale: rmsDe(f) <= SIGMA_EDR3 && maxDe(f) <= 2 * SIGMA_EDR3 }; }
 
-console.log('G − V: EDR3 (producción) frente a DR4 compuesta (GDR4 §5.5.1, tabla 5.3). #684, ADR 0048.\n');
-console.log('BP−RP    EDR3     DR4      EDR3 − DR4');
+console.log('G − V: EDR3 (producción) frente a DR4 compuesta (GDR4 §5.5.1, tabla 5.3). #684, ADR 0048.');
+console.log('Filas (M13 + NGC 6752 DR4, G ≤ 20, BP−RP en ' + X0 + '..' + X1 + '): ' + xs.length + '\n');
+// Caso malo: G como V (#574). Tiene que salir «no vale» con la misma regla.
+var malo = juzga(function (x) { return R.gMenosV(x); });
+console.log('Caso malo (G como V): rms ' + malo.rms.toFixed(3) + ', máx en la rejilla ' + malo.max.toFixed(3) + ' → ' + (malo.vale ? 'vale: la regla no sirve' : 'no vale'));
+if (malo.vale) throw new Error('el caso malo pasa la regla');
+if (process.argv.indexOf('--solo-malos') > 0) return;
+
+console.log('\nBP−RP    EDR3     DR4      EDR3 − DR4');
 [-0.5, 0, 0.5, 0.75, 1.0, 1.35, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0].forEach(function (x) {
   console.log(x.toFixed(2).padStart(5) + '  ' + f3(R.gMenosV(x)) + '  ' + f3(gvDr4(x)) + '   ' + f3(R.gMenosV(x) - gvDr4(x)));
 });
-var orden = xs.slice().sort(function (a, b) { return a - b; });
-console.log('\nFilas DR4 (M13 + NGC 6752, G ≤ 20, BP−RP en ' + X0 + '..' + X1 + '): ' + xs.length +
-            '; BP−RP p5/p50/p95 = ' + [0.05, 0.5, 0.95].map(function (q) { return orden[Math.floor(q * (orden.length - 1))].toFixed(2); }).join(' / '));
-console.log('rms(EDR3 − DR4) = ' + rms.toFixed(3) + ' mag; |EDR3 − DR4| ≤ ' + SIGMA_EDR3 + ': ' + (100 * dentro).toFixed(1) + ' % de las filas');
+var j = juzga(function (x) { return R.gMenosV(x) - gvDr4(x); });
+console.log('\na) rms(EDR3 − DR4) sobre las filas = ' + j.rms.toFixed(3) + ' (listón ' + SIGMA_EDR3 + ')');
+console.log('b) máx |EDR3 − DR4| en la rejilla = ' + j.max.toFixed(3) + ' (listón ' + (2 * SIGMA_EDR3).toFixed(3) + ')');
 console.log('Corrección de pasabanda de DR4 (G_true = G_archivo + 0,0036): informativa, no entra en la regla.');
-var vale = rms <= SIGMA_EDR3 && dentro >= FRACCION;
-console.log('VEREDICTO: ' + (vale ? 'la G − V de EDR3 sigue valiendo para DR4' : 'se sustituye por la DR4 compuesta'));
+console.log('VEREDICTO: ' + (j.vale ? 'la G − V de EDR3 sigue valiendo para DR4' : 'se sustituye por la DR4 compuesta en las filas de DR4'));

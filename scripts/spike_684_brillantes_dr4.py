@@ -38,8 +38,9 @@ def filas():
     return json.loads(re.sub(r',\s*\]$', ']', cuerpo))   # coma final del JS
 
 
-def consulta(ra, dec):
-    q = ("SELECT ra, dec, pmra, pmdec, ref_epoch, phot_g_mean_mag FROM gaiadr4.gaia_source "
+def consulta(ra, dec, release='dr4'):
+    q = ("SELECT ra, dec, pmra, pmdec, ref_epoch, phot_g_mean_mag FROM gaia%s.gaia_source " % release +
+         
          "WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',%.7f,%.7f,%.6f))" % (ra, dec, BUSCA / 3600))
     datos = urllib.parse.urlencode({'REQUEST': 'doQuery', 'LANG': 'ADQL', 'FORMAT': 'csv', 'QUERY': q}).encode()
     req = urllib.request.Request(URL, data=datos, headers={'User-Agent': UA})
@@ -86,6 +87,13 @@ def main():
             ('%.2f″ (G %s)' % mejor) if mejor else 'ninguna a <= %.0f″' % BUSCA, marca,
             G_GAIA, ('%.2f″' % crudo) if crudo is not None else '—'))
     print('\nFilas que duplican una fuente DR4 a <= %.1f″: %d de %d' % (TOL, dup, len(fs)))
+    # Control (ADR 0048, H14): con DR3 la regla del cliente no borra ninguna fila.
+    borra3 = 0
+    for f in fs:
+        if any(float(s['phot_g_mean_mag']) < G_GAIA and separacion(f[0], f[1], float(s['ra']), float(s['dec'])) <= TOL
+               for s in consulta(f[0], f[1], 'dr3')):
+            borra3 += 1
+    print('Control DR3: filas que la regla del cliente (G < %.1f a <= %.1f″) borraría con DR3: %d de %d' % (G_GAIA, TOL, borra3, len(fs)))
 
 
 if __name__ == '__main__':

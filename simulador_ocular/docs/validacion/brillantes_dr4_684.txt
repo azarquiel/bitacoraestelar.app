@@ -112,3 +112,4 @@ Filas: 108
   88.813900  +76.874039  G  8.87  medida     DR4 más cercana: 7.47″ (G 11.448881)  | sin propagar, G < 10.5: —
 
 Filas que duplican una fuente DR4 a <= 2.0″: 40 de 108
+Control DR3: filas que la regla del cliente (G < 10.5 a <= 2.0″) borraría con DR3: 7 de 108

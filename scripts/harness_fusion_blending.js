@@ -31,6 +31,8 @@ var C = global.window.BitacoraCumulos;
 
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
 function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; }
+// La G − V con que magVGaia pasa el catálogo a V (#574). Si el ADR 0048 la cambia, cambia aquí.
+var RELACION_GV = 'EDR3';
 var GAIA = argS('gaia', null), RELEASE = argS('release', GAIA ? '?' : 'dr3'), RMAX_RH = arg('rmax-rh', Infinity);
 if (process.argv.indexOf('--k') > 0) C.config.gaiaCrowdingK = arg('k');
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
@@ -311,7 +313,7 @@ function residuos(L, repartoAnillo) {
 
 function e1(x) { return x.toExponential(1).padStart(9); }
 console.log(CUM.id + ' · Gaia ' + RELEASE.toUpperCase() + (GAIA ? ' (' + path.basename(GAIA) + ')' : ' (fixture m13_gaia_dr3.csv)') +
-            ' · G→V EDR3 · k = ' + C.config.gaiaCrowdingK + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
+            ' · G→V ' + RELACION_GV + ' · k = ' + C.config.gaiaCrowdingK + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
             '"  dentro de 8 r_h: ' + nCat + ' filas del catálogo + ' +
             (est.length - nCat) + ' sintéticas (mCutGeneracion = ' + MCUT + ', borde de bin ' + MBORDE.toFixed(3) + ')');
 console.log('\n── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)');
@@ -345,8 +347,10 @@ console.log('\n── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / �
 var S1tot = pob.S1(-Infinity), S2lf = pob.S2(-Infinity);   // flujo y flujo² de toda la LF, Capa 1
 var filaC = 'medida         ', filaCf = 'contrafactual  ', filaS = '2σ             ', filaV = '               ';
 var pasaCons = true, potCons = false, sObs = 0, sMod = 0, sS2 = 0;
+var excesos = [];                 // criterio 5 de #684 (ADR 0048): una cola, todo anillo juzgado y el total
 function juzgaCons(q, mod, s2) {
   var dosSigma = 2 * Math.sqrt(s2) / mod, pot = dosSigma < DERIVA, ok = Math.abs(q - 1) <= dosSigma;
+  excesos.push(q <= 1 + dosSigma);
   if (pot) { potCons = true; pasaCons = pasaCons && ok; }
   filaC += q.toFixed(3).padStart(9); filaS += dosSigma.toFixed(3).padStart(9);
   filaV += (!pot ? 'sin pot.' : ok ? 'PASA' : 'NO PASA').padStart(9);
@@ -368,6 +372,8 @@ console.log('               ' + ETQ.concat('total').map(function (s) { return s.
 console.log(filaC); console.log(filaS); console.log(filaV);
 console.log(filaCf + '   (V1 sin (1 − c): informativo)');
 console.log('potencia: 2σ < ' + DERIVA.toFixed(3) + ' (deriva del modelo del 10 %); sin potencia no cuenta');
+console.log('ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → ' +
+            (excesos.every(Boolean) ? 'PASA (no hay doble conteo)' : 'NO PASA (doble conteo)'));
 
 /* ── Criterio 3: el grano no cuenta dos veces la luz catalogada ─────────────
    Prerregistro §0 quater (#599), que sustituye al listón de una cola de §0 bis.

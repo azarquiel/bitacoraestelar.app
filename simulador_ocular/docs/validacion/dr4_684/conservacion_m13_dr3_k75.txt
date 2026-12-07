@@ -15,6 +15,7 @@ medida             1.106    0.951    0.926    0.929        —        —    0.9
                 sin pot. sin pot.     PASA     PASA    fuera    fuera  NO PASA
 contrafactual      1.106    0.951    0.929    1.007        —        —   (V1 sin (1 − c): informativo)
 potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
 
 ── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
 banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 12614 de 21656
