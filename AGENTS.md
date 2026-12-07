@@ -34,6 +34,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 ### Integraciones y Datos Externos
 - Formato de entrada/salida para observaciones: Open Astronomy Log (OAL) en XML.
 - APIs Astronómicas consultadas: SIMBAD, VizieR, Gaia, NED, Open Astronomy Catalog y Pan-STARRS (PS1 para imágenes).
+- Credenciales de ESA (cadena DR4 de `simulador_ocular/gaia_proxy.php`): `esa_gaia.ini` con `usuario=` y `clave=`, creado a mano en el servidor fuera de la raíz web (directorio padre de `DOCUMENT_ROOT`, `~/.config/bitacora/` o la ruta de `BITACORA_ESA_INI`). Nunca en el repo ni en la raíz web. Sin él, la cadena va a GAVO DR3.
 
 Reglas de frontend (selectores, bucle de render, caché de APIs): `CODING_STANDARDS.md` § Frontend.
 
