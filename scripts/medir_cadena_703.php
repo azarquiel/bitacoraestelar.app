@@ -25,7 +25,7 @@ foreach ($campos as $nombre => [$ra, $dec, $rad]) {
         $ruta = $dir . '/' . md5($nombre . $r) . '.job';
         $GLOBALS['cache_lru_traza'] = [];
         $t0 = microtime(true);
-        $res = gaia_cadena_lanzar($ruta, ['paso' => 'hist', 'prov' => $prov], $ra, $dec, $rad, 19.5, 15.0) ? false : null;
+        $res = gaia_cadena_lanzar($ruta, $prov === 'esa' ? ['paso' => 'hist'] : ['paso' => 'hist', 'prov' => 'gavo'], $ra, $dec, $rad, 19.5, 15.0) ? false : null;
         while ($res === false && microtime(true) - $t0 < 3 * 3600) {
             sleep(2);
             $res = gaia_cadena_avanzar($ruta, $ra, $dec, $rad, 19.5, 15.0);

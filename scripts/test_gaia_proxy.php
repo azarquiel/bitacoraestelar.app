@@ -427,6 +427,19 @@ ok(!gaia_job_caducado(GAIA_ESA_ASYNC_TTL, 'esa') && gaia_job_caducado(GAIA_ESA_A
 ok(GAIA_ESA_ASYNC_TTL < GAIA_ASYNC_TTL, 'el plazo de ESA es más corto que el de GAVO: antes se cae al relevo');
 eq(gaia_cadena_relevo('esa'), ['paso' => 'hist', 'prov' => 'gavo'], 'ESA no puede seguir → relevo en GAVO desde el histograma');
 eq(gaia_cadena_relevo('gavo'), null, 'GAVO no puede seguir → 502, como hoy');
+// ESA anónimo aborta los jobs a 60 s: la cadena solo va a ESA con cuenta (#703).
+$ini = tempnam(sys_get_temp_dir(), 'esa');
+file_put_contents($ini, "usuario=u1\nclave=\"c;2=x\"\n");
+eq(gaia_esa_credenciales($ini), ['u1', 'c;2=x'], 'credenciales: usuario y clave del .ini');
+file_put_contents($ini, "usuario=u1\n");
+eq(gaia_esa_credenciales($ini), null, 'credenciales: sin clave → null');
+unlink($ini);
+eq(gaia_esa_credenciales($ini), null, 'credenciales: sin fichero → null');
+eq(gaia_esa_credenciales(null), null, 'credenciales: sin ruta → null');
+eq(gaia_cadena_provs(true), ['esa', 'gavo'], 'con cuenta de ESA: ESA y luego GAVO');
+eq(gaia_cadena_provs(false), ['gavo'], 'sin cuenta de ESA: directo a GAVO, como antes de #703');
+ok(gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL + 1) && !gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL - 1), 'la sesión de ESA se renueva pasado su plazo');
+ok(gaia_esa_sesion_caducada(PHP_INT_MAX), 'sin sesión (edad infinita) → login');
 // Fondo y espacial van GAVO primero: los recoge la petición que tiene el lock.
 eq(gaia_proveedor(gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)[0]), 'gavo', 'fondo: GAVO primero');
 eq(gaia_proveedor(gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)[0]), 'gavo', 'espacial: GAVO primero');
