@@ -34,6 +34,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 ### Integraciones y Datos Externos
 - Formato de entrada/salida para observaciones: Open Astronomy Log (OAL) en XML.
 - APIs Astronómicas consultadas: SIMBAD, VizieR, Gaia, NED, Open Astronomy Catalog y Pan-STARRS (PS1 para imágenes).
+- PS1 (stacks 3π) resta el fondo a escala de ~150–200″ (Waters+2020, §3.7): sirve para la forma de objetos más pequeños, pero no para el brillo absoluto de una nebulosa o galaxia extensa, que pierde el borde (#701, `simulador_ocular/docs/notas/brillo-visual-hii-sin-magnitud.md`).
 
 Reglas de frontend (selectores, bucle de render, caché de APIs): `CODING_STANDARDS.md` § Frontend.
 

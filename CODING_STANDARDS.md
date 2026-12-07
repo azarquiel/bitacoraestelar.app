@@ -45,6 +45,12 @@ demuestra.
   historia. Si la historia deja algo fuera (un rango, un régimen), el
   conjunto sobre el que se juzga también lo deja fuera, por escrito. En
   #634, el sesgo A suspendió por celdas G > 19 que la historia no tocaba.
+- **Controles del mismo régimen.** Los controles comparten con las filas que
+  se juzgan el modo de fallo que se teme: tamaño, entorno y tipo de luz. Si no
+  pueden compartirlo, el listón no habla de esas filas. En #701, 40 galaxias
+  fuera del plano galáctico y de hasta 104″ calibraron PS1 para HII de la Vía
+  Láctea. No podían ver la resta de fondo de PS1 ni la nebulosa en el vacío, y
+  NGC 2359 salió 5,9 mag más débil.
 
 ## Frontend
 
