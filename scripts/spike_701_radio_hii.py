@@ -55,7 +55,8 @@ def em_gauss(s_jy, theta_arcmin, nu_ghz, te):
 
 def lineas(em, t4, r5007, a_v):
     """Brillo de cada línea, erg s⁻¹ cm⁻² ″⁻², ya extinguido."""
-    i_hb = em / (2.75 * t4 ** 0.9) / 2.86                      # Rayleigh
+    # Rayleigh = fotones; 2,86 es cociente de ENERGÍA ⇒ en fotones Hα/Hβ = 2,86·6563/4861
+    i_hb = em / (2.75 * t4 ** 0.9) / (2.86 * 6563 / 4861)      # Rayleigh
     hb = i_hb * 1e6 / (4 * math.pi) * (6.626e-27 * 2.998e10 / 4.861e-5) / ARCS2
     lin = {4861: hb, 5007: hb * r5007, 4959: hb * r5007 / 2.98, 6563: hb * 2.86}
     return {l: f * 10 ** (-0.4 * A_CARDELLI[l] * a_v) for l, f in lin.items()}

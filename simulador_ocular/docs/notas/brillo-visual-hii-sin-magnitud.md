@@ -7,6 +7,13 @@ ADR** sin antes pasarlos a `scripts/spike_*.py` (CODING_STANDARDS.md, «Cifras d
 un ADR»). **[Fuente]** es lo que dice una fuente primaria. **[Inferencia]** es
 razonamiento mío.
 
+> **Errata (2026-12-07, revisión del ADR 0047).** La cadena dividía I(Hα), en
+> rayleigh (fotones), entre 2,86, que es un cociente de energía. En fotones el
+> divisor es 2,86·6563/4861, así que todas las μ de líneas de esta nota salen
+> **0,33 mag más brillantes** de la cuenta. Corregido en
+> `scripts/spike_701_radio_hii.py`: NGC 1491 da μ_e 22,46 (22,12–22,81) y un
+> diámetro visible a 270× de 5,0–6,5′. Las conclusiones cualitativas no cambian.
+
 ## Resumen ejecutivo
 
 1. **Recomendación:** dar a NGC 1491 un brillo sacado del **continuo de radio**
