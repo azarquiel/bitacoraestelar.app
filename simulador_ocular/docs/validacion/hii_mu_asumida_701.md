@@ -216,3 +216,31 @@ espiral B/T<0.3    N 10  mediana 0.48  σ 0.54
 espiral B/T>=0.3   N 15  mediana 0.65  σ 0.23
 ```
 
+## ADR 0047: brillo y forma desde el radio de NGC 1491 (decisión del dueño)
+
+```
+python3 scripts/spike_701_radio_hii.py
+```
+
+```
+NGC 1491 por radio (T_e 8000 K, [O III]/Hβ 2.85):
+  A_V 3.6  μ_e(n=0,5, r_e 123″) 22.12   μ_g AB mediana r ≤ 30″ 22.04
+  A_V 3.9  μ_e(n=0,5, r_e 123″) 22.46   μ_g AB mediana r ≤ 30″ 22.39
+  A_V 4.2  μ_e(n=0,5, r_e 123″) 22.81   μ_g AB mediana r ≤ 30″ 22.73
+  sensibilidad T_e 7000 K (A_V 3,9): μ_e 22.38
+  sensibilidad T_e 9500 K (A_V 3,9): μ_e 22.57
+Casos malos:
+  A_V = 0            μ_e 18.01   μ_g(r ≤ 30″) 17.93
+  A_V 1 mag de menos μ_e 21.32   μ_g(r ≤ 30″) 21.25
+Umbral de Crumey a 270×, 457 mm, SQM 21,2 (t 0,8–0,9, F 1–2): μ_lim 22.82–23.61
+  ADR 0045: n 1, r_e 66″, μ_e 20,00    centro 18.18  diámetro visible 5.6–6.6′
+  ADR 0046: n 1, r_e 66″, μ_e 22,75    centro 20.93  diámetro visible 2.3–3.2′
+  radio:    n 0,5, r_e 123″, μ_e 22.46 centro 21.72  diámetro visible 5.0–6.5′
+  ADR 0045: n 1, r_e 66″, μ_e 20,00    μ_g(r ≤ 30″) 19.41
+  ADR 0046: n 1, r_e 66″, μ_e 22,75    μ_g(r ≤ 30″) 22.16
+NGC 1491 final: A_V (B−V) 4.18, (J−K) 3.82, media 4.00 → μ_e 22.58, n 0,5, r_e 123.0″
+  diámetro visible a 270×: 4.7–6.3′
+  r_e / semieje de catálogo en NGC 1491: 0.558
+g − V_escot de un espectro de líneas: +0.65
+```
+

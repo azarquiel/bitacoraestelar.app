@@ -145,6 +145,20 @@ def main():
     # μ_g(r ≤ 30″) de las filas viejas, V → g con el color de líneas (g − V_escot = +0,65)
     for txt, mu_e, re, n in filas[:2]:
         print("  %-36s μ_g(r ≤ 30″) %.2f" % (txt, mu_r(mu_e, re, n, 30 / math.sqrt(2)) + 0.65))
+    # ── fila final de NGC 1491 (ADR 0047, decisión del dueño) ──
+    # BD+50 886, O4V((fc)): B 12,27, V 11,22, J−K 0,44 (SIMBAD, en la nota);
+    # (B−V)₀ −0,30, (J−K)₀ −0,21 (Martins & Plez 2006).
+    av_bv = 3.1 * ((12.27 - 11.22) - (-0.30))
+    av_jk = (0.44 - (-0.21)) / 0.170
+    av = (av_bv + av_jk) / 2
+    mu_fin, _ = fila_radio(S206_S, S206_THETA, av)
+    print("NGC 1491 final: A_V (B−V) %.2f, (J−K) %.2f, media %.2f → μ_e %.2f, n 0,5, r_e %.1f″"
+          % (av_bv, av_jk, av, mu_fin, RE_RADIO))
+    a, b = diametro_visible(mu_fin, RE_RADIO, 0.5, lo), diametro_visible(mu_fin, RE_RADIO, 0.5, hi)
+    print("  diámetro visible a 270×: %.1f–%.1f′" % (a, b))
+    # r_e de las HII sin radio: la misma fracción del semieje de catálogo que NGC 1491
+    semieje_1491 = 66.14 / 0.30
+    print("  r_e / semieje de catálogo en NGC 1491: %.3f" % (RE_RADIO / semieje_1491))
     # color de un espectro de líneas
     v, g = mags(lineas(1e5, 0.8, R5007, 3.9))
     print("g − V_escot de un espectro de líneas: %+.2f" % (g - v))

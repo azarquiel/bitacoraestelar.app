@@ -2,11 +2,12 @@
 /* Regiones HII sin fotometría (ADR 0045 y 0046, #701). Sin red.
 
    Qué fija:
-   - las 7 que se pintan llevan la μ_e MEDIDA en PS1 (ADR 0046, regla aplicada
-     por decisión del dueño aunque M1 falló), no la asumida = 20,0;
+   - las 9 que pasan L3 del ADR 0045 llevan perfil gaussiano (n = 0,5) y
+     μ_e 22,58: la del continuo de radio de NGC 1491 (ADR 0047, decisión del
+     dueño); NGC 1491 con r_e = θ/2 de radio, 123″;
    - las 6 sin parche siguen con μ asumida = 20,0;
-   - fuera: las que fallaron L3 (ADR 0045), IC 1795 e IC 2144 (fuera del rango
-     calibrado del ADR 0046) y los nudos HII de otras galaxias (NGC 604 en M33).
+   - fuera: las que fallaron L3 (ADR 0045)
+     y los nudos HII de otras galaxias (NGC 604 en M33).
 
    Uso:  node scripts/test_hii_mu_asumida.js */
 'use strict';
@@ -29,13 +30,13 @@ function muEfectivo(f) {
   return f[7] + 2.5 * Math.log10(f[4] * f[4] * 2 * Math.PI * n * Math.exp(b) / Math.pow(b, 2 * n) * f[5]);
 }
 
-console.log('Las 7 que se pintan llevan la μ_e medida en PS1 (ADR 0046):');
-var MEDIDA = { NGC1491: 22.75, IC0417: 24.90, IC1871: 25.43, IC2162: 22.72, IC4591: 22.75, IC4954: 22.52, NGC2359: 25.44 };
-Object.keys(MEDIDA).forEach(function (n) {
+console.log('Las 9 que pasan L3 son gaussianas con μ_e 22,58 (ADR 0047):');
+['NGC1491', 'IC0417', 'IC1795', 'IC1871', 'IC2144', 'IC2162', 'IC4591', 'IC4954', 'NGC2359'].forEach(function (n) {
   var f = fila(n);
-  ok(!!f && f[12] === 'HII' && Math.abs(muEfectivo(f) - MEDIDA[n]) < 0.01,
-    n + ' μ_e ' + MEDIDA[n] + ' (' + (f ? muEfectivo(f).toFixed(3) : 'falta') + ')');
+  ok(!!f && f[12] === 'HII' && f[8] === 0.5 && Math.abs(muEfectivo(f) - 22.58) < 0.01,
+    n + ' n ' + (f && f[8]) + ' μ_e ' + (f ? muEfectivo(f).toFixed(3) : 'falta'));
 });
+ok(fila('NGC1491') && fila('NGC1491')[4] === 123, 'NGC 1491 con r_e de radio = 123″');
 var cat = PS1.ps1CatalogoDifuso(GAL, NEB), f1491 = fila('NGC1491');
 ok(!!f1491 && PS1.ps1GalaxiasDelCampo(cat, f1491[2], f1491[3], 20)
   .some(function (g) { return g.nombre === 'NGC1491'; }), 'NGC 1491 entra en la capa difusa de su campo (el bug de #701)');
@@ -47,7 +48,7 @@ console.log('Las 6 sin parche siguen con μ asumida = 20,0:');
 });
 
 console.log('Fuera del catálogo:');
-['IC0448', 'IC1274', 'IC1283', 'NGC7822', 'IC1795', 'IC2144',
+['IC0448', 'IC1274', 'IC1283', 'NGC7822',
  'NGC0604', 'NGC0595', 'IC0135', 'NGC1737', 'NGC1760', 'NGC1899', 'NGC1935', 'NGC2032'].forEach(function (n) {
   ok(!fila(n), n);
 });

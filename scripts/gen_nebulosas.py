@@ -139,21 +139,23 @@ HII_FUERA = {
     'IC1274': 'L3: Z 60,5 frente a listón 313,5 (Znulo 156,8: el fondo no se distingue)',
     'IC1283': 'L3: Z 4,3 frente a listón 10,0 (PS1 no la ve, como NGC 6888)',
     'NGC7822': 'L3: Z −9,8 frente a listón 12,9 (PS1 no la ve)',
-    # ADR 0046, listón 4: fuera del rango de r_e de las galaxias de control (9,16–104,29″).
-    'IC1795': 'ADR 0046: r_e 108″ fuera del rango calibrado',
-    'IC2144': 'ADR 0046: r_e 9″ fuera del rango calibrado',
 }
-# ADR 0046: μ_e MEDIDA en PS1 g = 20,0 + (Δ − δ_gal), δ_gal 0,46, con
-# scripts/harness_hii_fotometria.js (salida en
-# simulador_ocular/docs/validacion/hii_mu_asumida_701.md). M1 falló (σ_gal 0,52 >
-# 0,45) y el dueño decidió aplicar la regla igualmente (post hoc, en el ADR).
-# Las 6 HII sin parche (no caben o al sur) siguen con MU_ASUMIDA.
-# shortcut: IC0417, IC1871 y NGC2359 (Δ > 5) salen casi invisibles; el vacío de
-# la Vía Láctea tiene nebulosidad (NGC 6888 da lo mismo). Revisar con otro método.
-HII_MU_MEDIDA = {
-    'NGC1491': 22.75, 'IC0417': 24.90, 'IC1871': 25.43, 'IC2162': 22.72,
-    'IC4591': 22.75, 'IC4954': 22.52, 'NGC2359': 25.44,
-}
+# ADR 0047 (decisión del dueño, post hoc): las 9 HII que pasan L3 del ADR 0045
+# llevan perfil GAUSSIANO (n = 0,5). PS1 restaba el borde (Waters+2020 §3.7) y
+# la exponencial no cuadraba lo observado. Cifras de
+# scripts/spike_701_radio_hii.py:
+#   · NGC 1491: continuo de radio (Paladini+2003, 17,3 Jy, θ 4,1′) → Hβ+[O III],
+#     A_V 4,00 de BD+50 886 → μ_e 22,58, r_e = θ/2 = 123″;
+#   · las otras 8 (sin A_V o sin radio): misma μ_e, r_e = 0,558·semieje (la
+#     fracción de NGC 1491).
+# Las 6 HII sin parche siguen con MU_ASUMIDA y n = 1.
+# shortcut: un solo ancla (NGC 1491) para 8 filas; cuando haya A_V de sus estrellas
+# (SIMBAD caído el 2026-12-07), IC 2162 por radio (Paladini 1,4 Jy, θ 2,7′).
+HII_GAUSS = ('NGC1491', 'IC0417', 'IC1795', 'IC1871', 'IC2144', 'IC2162', 'IC4591', 'IC4954', 'NGC2359')
+HII_GAUSS_N = 0.5
+HII_GAUSS_MU = 22.58
+HII_GAUSS_RE_SOBRE_SEMIEJE = 0.558
+HII_RADIO_RE = {'NGC1491': 123.0}
 
 # B−V típico para pasar la magnitud azul a visual cuando falta V. La emisión
 # nebular reparte luz entre Hβ/[OIII] (verde-azul) y Hα, así que sale casi neutra.
@@ -441,12 +443,17 @@ def main(refrescar_v84=False):
         compacta = c['Type'] in COMPACTAS
         escala = RE_SOBRE_SEMIEJE_COMPACTA if compacta else RE_SOBRE_SEMIEJE
         re_arcsec = escala * semieje * 60.0
+        n_fila = SERSIC_N
+        if mu_asumida and limpia_nombre(c['Name']) in HII_GAUSS:
+            n_fila = HII_GAUSS_N
+            re_arcsec = HII_RADIO_RE.get(limpia_nombre(c['Name']), HII_GAUSS_RE_SOBRE_SEMIEJE * semieje * 60.0)
         suelo = MU_MIN_COMPACTA if compacta else MU_MIN
         if mu_asumida:
             # No hay magnitud que recortar: se ENTRA por el brillo superficial.
-            mag_v = mag_desde_mu(HII_MU_MEDIDA.get(limpia_nombre(c['Name']), MU_ASUMIDA), re_arcsec, q, SERSIC_N)
+            mu_fila = HII_GAUSS_MU if n_fila == HII_GAUSS_N else MU_ASUMIDA
+            mag_v = mag_desde_mu(mu_fila, re_arcsec, q, n_fila)
             asumidas += 1
-        mu = mu_efectivo(mag_v, re_arcsec, q, SERSIC_N)
+        mu = mu_efectivo(mag_v, re_arcsec, q, n_fila)
         if mu < suelo:
             mag_v += suelo - mu
             recortadas += 1
@@ -465,7 +472,7 @@ def main(refrescar_v84=False):
             'razon_ejes': round(q, 3),
             'pa_grados': int(pa),
             'mag_v': round(mag_v, 2),
-            'sersic_n': SERSIC_N,
+            'sersic_n': n_fila,
             'frac_bulbo': 0,
             'polvo': 0,
             'clase': c['Type'],
@@ -530,7 +537,7 @@ def main(refrescar_v84=False):
         fh.write('];\n')
 
     print('nebulosas: %d  (redondas por falta de PA %d; recortadas por brillo %d; '
-          'con mu asumida %d; descartadas %d; HII nudo de galaxia %d; HII fuera por ADR 0045 y 0046 %d)'
+          'con mu asumida %d; descartadas %d; HII nudo de galaxia %d; HII fuera por ADR 0045 %d)'
           % (len(filas), redondas, recortadas, asumidas, sin_datos, nudos, fuera_hii))
     pn = [f for f in filas if f['clase'] in CLASES_LINEAS]
     print('líneas V/84 en las %d PN: ' % len(pn) + ', '.join(
