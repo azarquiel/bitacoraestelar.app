@@ -1,7 +1,7 @@
 # Brillo y forma de las regiones HII sin magnitud: perfil gaussiano anclado en el radio de NGC 1491
 
 Fecha: 2026-12-07
-Estado: **decisión del dueño, post hoc. No es un prerregistro validado.** Ticket: #701.
+Estado: **decisión del dueño, post hoc. No es un prerregistro validado.** Aceptada por el dueño el 2026-12-07. Ticket: #701.
 Enmienda a: ADR 0046 (sustituye la μ medida en PS1 de las 9 HII que pasan L3
 del ADR 0045).
 
