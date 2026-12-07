@@ -1967,7 +1967,7 @@
         // mano lo que falta, que es lo único que separa al objeto del mapa.
         if(res.data.aviso){
           avisoAmbar('El objeto no se ha podido situar en el mapa automáticamente: ' + res.data.aviso);
-          pedirDistancia(res.data.objeto);
+          pedirDistancia(res.data.objeto, payload.ra, payload.dec);
         } else if(distCaja){
           distCaja.hidden = true;
         }
@@ -2020,13 +2020,16 @@
   // Ni SIMBAD ni VizieR saben a qué distancia está buena parte de las nebulosas
   // galácticas, y sin distancia el mapa no tiene dónde pintarlas. El observador
   // la escribe y el objeto se da de alta por POST /objetos, que resuelve por su
-  // cuenta todo lo demás (coordenadas, tipo y color).
+  // cuenta el tipo y el color; las coordenadas van con la observación.
   // ═══════════════════════════════════════════════════════════════════════
   var distCaja = $('distCaja'), distBtn = $('distBtn'), distNota = $('distNota');
-  var objetoSinSituar = '';
+  var objetoSinSituar = '', coordsSinSituar = {};
 
-  function pedirDistancia(objeto){
+  // ra/dec: las de la observación guardada. Sin ellas el servidor solo tiene
+  // SIMBAD, y si no contesta el objeto no se puede situar.
+  function pedirDistancia(objeto, ra, dec){
     objetoSinSituar = objeto || '';
+    coordsSinSituar = { ra:ra, dec:dec };
     if(!distCaja || !WP || !WP.objetos) return;
     // Sin objeto pendiente no hay nada que situar: la caja se cierra en vez de
     // quedarse abierta con el objeto de la observación anterior.
@@ -2047,7 +2050,7 @@
       distNota.textContent = 'Situando…';
       BitacoraBase.api(WP.objetos, {
         method:'POST', timeout:ESCRITURA_MS,
-        body:{ id:objetoSinSituar, label:objetoSinSituar, dist_al:al }
+        body:{ id:objetoSinSituar, label:objetoSinSituar, dist_al:al, ra:coordsSinSituar.ra, dec:coordsSinSituar.dec }
       })
       .then(function(res){
         distBtn.disabled = false;
