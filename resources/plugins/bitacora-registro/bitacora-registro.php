@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bitácora Registro
  * Description: Almacena observaciones astronómicas en una tabla propia (SQL estándar, portable). Expone un endpoint REST protegido por sesión de WordPress.
- * Version:     1.41.0
+ * Version:     1.41.1
  * Author:      Israel Pérez de Tudela Vázquez
  * License:     GPL-2.0-or-later
  *
@@ -4208,9 +4208,9 @@ function bitacora_listar_objetos( WP_REST_Request $peticion ) {
  * POST /objetos — registra un objeto nuevo en el mapa a partir de su
  * identificador (p. ej. "M63"), resolviéndolo en SIMBAD y calculando su
  * posición automáticamente. Cuerpo JSON:
- *   { "id": "M63", "label": "M63", "name": "...", "dist_al": 29300000, "ficha": "" }
+ *   { "id": "M63", "label": "M63", "name": "...", "dist_al": 29300000, "ficha": "", "ra": 189.0, "dec": 42.0 }
  * Solo "id" (o "label") es obligatorio. "dist_al" es la distancia en años luz a
- * usar si SIMBAD no la tiene. Devuelve la fila creada o un error explicativo
+ * usar si SIMBAD no la tiene; "ra"/"dec" (grados), las coordenadas a usar en vez de las de SIMBAD. Devuelve la fila creada o un error explicativo
  * (p. ej. si no hay coordenadas ni distancia para colocarlo).
  */
 function bitacora_crear_objeto( WP_REST_Request $peticion ) {
@@ -4246,7 +4246,12 @@ function bitacora_crear_objeto( WP_REST_Request $peticion ) {
     }
     $dist_manual = isset( $d['dist_al'] ) && '' !== $d['dist_al'] ? floatval( $d['dist_al'] ) : null;
 
-    $calc = bitacora_completar_objeto( $ident, $dist_manual );
+    // RA/Dec de la observación, si vienen: sin ellas, con SIMBAD caído, un objeto
+    // con coordenadas en el formulario no se podía situar.
+    $ra  = isset( $d['ra'] ) && is_numeric( $d['ra'] ) ? floatval( $d['ra'] ) : null;
+    $dec = isset( $d['dec'] ) && is_numeric( $d['dec'] ) ? floatval( $d['dec'] ) : null;
+
+    $calc = bitacora_completar_objeto( $ident, $dist_manual, $ra, $dec );
     if ( is_wp_error( $calc ) ) {
         $calc->add_data( array( 'status' => 422 ) );
         return $calc;
