@@ -62,7 +62,7 @@ const GAIA_CACHE_LOWWATER  = 0.90;                // tras evict, bajar hasta el 
 const GAIA_REQUEST_TIMEOUT = 55;                  // s: timeout TOTAL de la petición
 // shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con la traza «esa» del log (ADR 0042, enmienda #692). (#693)
 const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda; dispersos, mediana 8,75 s el 2026-12-03
-const GAIA_ARI_TIMEOUT     = 40;                  // s: ARI en la sonda (#697); dispersos, mediana 0,53 s el 2026-12-08
+const GAIA_ARI_TIMEOUT     = 40;                  // s: ARI en la sonda (#697); M13, mediana 0,87 s el 2026-12-07; densos en frío hasta 28,56 s (docs/validacion/sonda_ari_697.txt)
 const GAIA_QUANT_RADEC     = 0.001;               // ° : cuantización del centro (~3,6")
 const GAIA_QUANT_RAD       = 0.01;                // ° : cuantización del radio (se redondea ↑)
 const GAIA_QUANT_MAG       = 0.5;                 // mag: cuantización del límite (se redondea ↑)
@@ -345,7 +345,7 @@ function gaia_proveedores(float $ra, float $dec, float $rad, float $mag, bool $s
 }
 
 /* Sonda: ARI y ESA primero, porque son los proveedores con DR4: ARI delante,
-   ~15 veces más rápido en los dispersos (#697, ADR 0042); luego GAVO
+   ~9 veces más rápido en los dispersos (#697, ADR 0042); luego GAVO
    y CDS, con DR3. GAVO antes que CDS (#429): CDS se cuelga de forma errática
    hasta el timeout de 55 s (4 de 6 campos el 2026-10-11) y GAVO responde en
    ≤3,4 s. Un 429 de ESA («cola llena») falla al momento y cae a GAVO. La

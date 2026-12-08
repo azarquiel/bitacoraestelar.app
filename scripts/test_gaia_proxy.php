@@ -308,7 +308,7 @@ foreach (['colgado' => [0, false], 'HTML' => [200, '<html>mantenimiento</html>']
     eq(array_column($pedidas, 0), ['ari', 'esa'], "ARI $caso → ESA");
     eq(json_decode((string) $r, true)['release'], 'dr4', "ARI $caso → ESA sirve DR4");
 }
-// Todos los anteriores caídos: el failover llega a ARI aunque fuera el último (orden ARI → ESA → GAVO → CDS).
+// Todos caídos: se prueban los cuatro en orden ARI → ESA → GAVO → CDS (un cuelgue de ARI no corta el failover).
 $pedidas = [];
 $r = gaia_fetch_urls($colaA, 'sonda', true, $falso(['ari' => [0, false], 'esa' => [429, 'cola llena'], 'gavo' => [0, false], 'cds' => [0, false]], $pedidas));
 eq([array_column($pedidas, 0), $r], [['ari', 'esa', 'gavo', 'cds'], null], 'todos caídos → se prueban los cuatro, null');

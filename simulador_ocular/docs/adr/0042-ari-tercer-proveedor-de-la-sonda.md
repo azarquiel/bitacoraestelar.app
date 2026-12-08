@@ -69,13 +69,13 @@ Para deshacerlo: volver a subir el `gaia_proxy.php` anterior. La caché vieja ya
 
 ## Enmienda (2026-12-08, #697): ARI vuelve, delante de ESA
 
-ARI sirve `gaiadr4.gaia_source` y responde a la sonda unas 15 veces más rápido que ESA en los dispersos (mediana 0,53 s frente a 8,22 s el 2026-12-08, `simulador_ocular/docs/notas/proveedores-gaia-dr4.md` §2.1). Las dos dan las mismas filas en M13 (9 644).
+ARI sirve `gaiadr4.gaia_source` y responde a la sonda unas 9 veces más rápido que ESA en los dispersos: en M13 (0,5°, G ≤ 18), mediana 0,87 s con la URL del proxy (2026-12-07, `simulador_ocular/docs/validacion/sonda_ari_697.txt`) frente a 8,22 s de ESA DR4 (2026-12-03, `simulador_ocular/docs/notas/proveedores-gaia-dr4.md` §2, donde ARI DR4 dio 1,27 s). Las dos dan las mismas filas en M13 (9 644).
 
 **Decisión: ARI se suma a ESA, no la sustituye.** La sonda va **ARI → ESA → GAVO → CDS**. ARI y ESA sirven DR4; GAVO y CDS quedan como respaldo DR3. Se mantiene ESA porque es el único otro proveedor DR4 y porque ARI ya cayó una vez sin aviso (retiró DR3 el día del release de DR4).
 
 **Cambio:**
 
-- `GAIA_TABLAS['ari']` = la misma entrada que ESA (`GAIA_DR4`): tabla `gaiadr4.gaia_source`, release `dr4`, marca `astrometric_params AS astrometric_params_solved`. Con eso desaparece el 400 «Unknown column» de #691 y se conserva la marca 5/6p de #623 (comprobado el 2026-12-08: ARI devuelve `astrometric_params_solved` = 95 con el alias).
+- `GAIA_TABLAS['ari']` = la misma entrada que ESA (`GAIA_DR4`): tabla `gaiadr4.gaia_source`, release `dr4`, marca `astrometric_params AS astrometric_params_solved`. Con eso desaparece el 400 «Unknown column» de #691 y se conserva la marca 5/6p de #623 (comprobado el 2026-12-07 en M13: ARI devuelve `astrometric_params_solved` = 95 con el alias; `sonda_ari_697.txt`, sección AC1).
 - ARI devuelve filas objeto; `gaia_filas_posicionales` las pasa a posicionales, como hacía en la decisión original.
 - Plazo propio de 40 s (`GAIA_ARI_TIMEOUT`). Un 500, un cuelgue o un 200 que no es TAP en ARI caen a ESA: solo el 500 de plazo de GAVO corta el failover.
 - La respuesta de ARI se anota `"release": "dr4"` y no queda provisional.

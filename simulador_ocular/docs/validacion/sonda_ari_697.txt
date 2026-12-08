@@ -1,6 +1,7 @@
 # #697 — sonda de Gaia contra ARI (DR4), URL tal cual de gaia_proveedores_en_orden (MAXREC=175000).
 # Comandos: php scripts/medir_sonda_ari_697.php disperso 5 60
 #           php scripts/medir_sonda_ari_697.php densos 2 60
+# AC2: mediana 0,87 s. AC1 (marca), al final: curl a mano con la consulta de ARI del proxy.
 # Máquina de desarrollo; plazo de curl 60 s (el proxy corta ARI a 40 s, GAIA_ARI_TIMEOUT).
 
 ## AC2: M13, cono 0,5°, G ≤ 18 — 5/5 con 200 en < 5 s
@@ -25,3 +26,12 @@ m7_036	1	200	25.66	80007
 m7_036	2	200	1.77	80007
 m7_089	1	0	60.00	null
 m7_089	2	200	19.55	88938
+
+## AC1: ARI acepta la marca DR4 renombrada (2026-12-07, curl, 200 en 2,04 s, MAXREC=175000, FORMAT=json)
+# SELECT TOP 3 ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,
+#   astrometric_params AS astrometric_params_solved FROM gaiadr4.gaia_source
+#   WHERE phot_g_mean_mag<=18 AND 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',250.4235,36.4613,0.05))
+# Filas objeto devueltas por ARI:
+{"ra":250.39372086189027,"dec":36.43500303767434,"phot_g_mean_mag":17.936552,"bprp":0.7656784,"astrometric_params_solved":95}
+{"ra":250.39232642432378,"dec":36.43679735875493,"phot_g_mean_mag":17.880035,"bprp":0.603508,"astrometric_params_solved":95}
+{"ra":250.39114562205987,"dec":36.436479020873634,"phot_g_mean_mag":17.759693,"bprp":null,"astrometric_params_solved":95}
