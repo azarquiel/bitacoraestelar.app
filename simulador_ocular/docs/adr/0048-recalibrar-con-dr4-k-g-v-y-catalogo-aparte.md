@@ -106,6 +106,10 @@ celda, y k_DR4 < 75. Un k_DR4 mayor se descarta.
 | B1 | DR4 = DR3 | no mueve k | no lo mueve (k = 75) |
 | B2 | DR4 = DR3 con ruido de Poisson, 20 réplicas | mueve en ≤ 2 de 20 | 0 de 20 |
 | P | DR4 con el cambio que daría k = 30 (el de antes de #595), con ruido, 20 réplicas | mueve en ≥ 18 de 20 | 20 de 20; k recuperado 52-58, mediana 57 |
+
+P recupera 57 y no 30: el cambio de k = 75 a 30 tiene otra forma que un desplazamiento en logit,
+así que la transferencia en logit sesga la recuperación hacia 75. Como el ajuste ya no vota, no
+cambia nada; se declara.
 | P2 | DR4 con +0,20 de completitud **medida** en cada celda informativa, con ruido | mueve en ≥ 18 de 20 | **0 de 20**; k 69-71 |
 
 B2 sortea también el suelo con su N.
@@ -188,6 +192,12 @@ lo que el catálogo ya trae), con las dos releases:
 q crece con k. En k = 400 M13 lo rechaza y NGC 6752 no (1,080 contra 1,091): la regla exige
 los dos campos, así que k = 400 no pasa. **Límite declarado:** un doble conteo de menos de
 2σ (0,155 en ≤0,25 r_h de M13; 0,049 en su total; 0,091 en el total de NGC 6752) no se ve.
+
+**Si DR4 con k = 75 no pasa.** k no se puede mover (criterio 1, sin potencia), así que no hay
+otro k de reserva. El criterio 5 del ticket queda **no cumplido**, la cifra se escribe aquí tal
+cual, y se abre un ticket de seguimiento: la forma del modelo de completitud en el núcleo
+(el fallo ×10-100 del criterio 1), que es lo que dejaría bajar las sintéticas donde DR4 ya
+trae las estrellas. No se toca producción para forzar el paso.
 
 **Cota inferior.** Un k demasiado bajo deja el núcleo sin sintéticas y sale con déficit, que
 el listón de una cola no ve (k = 1 «pasa» con q = 0,700 y 0,609). Se exige además, en el total

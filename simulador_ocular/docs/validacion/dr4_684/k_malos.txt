@@ -16,6 +16,6 @@ Caso malo B2 (DR4 = DR3 con ruido de Poisson): mueve k en 0 de 20 (listón ≤ 2
 Control positivo P (k = 30 inyectado con ruido): mueve k en 20 de 20 (listón ≥ 18); k recuperado mediana 57, rango 52-58
 Control positivo P2 (+0.20 de completitud medida en las celdas informativas): mueve k en 0 de 20 (listón ≥ 18); k mediana 70, rango 69-71
 Celdas informativas con DR3: 2 de 8
-Potencia: NO: la regla no distingue k = 30 de k = 75 con estas celdas; k no se puede recalibrar con ellas
+Potencia: NO: un cambio medido de +0,20 (P2) no mueve k; k no se puede recalibrar con estas celdas y sigue en 75
 
 (--solo-malos: sin DR4)

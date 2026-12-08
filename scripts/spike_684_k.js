@@ -195,7 +195,7 @@ console.log('Control positivo P2 (+' + SUBIDA_P2.toFixed(2) + ' de completitud m
             ' (listón ≥ ' + MOVIDAS_MIN_P + '); k mediana ' + ksP2[REPLICAS >> 1] + ', rango ' + ksP2[0] + '-' + ksP2[REPLICAS - 1]);
 console.log('Celdas informativas con DR3: ' + inf3.filter(Boolean).length + ' de ' + cs.length);
 var potencia = movidasP >= MOVIDAS_MIN_P && movidasP2 >= MOVIDAS_MIN_P;
-console.log('Potencia: ' + (potencia ? 'sí' : 'NO: la regla no distingue k = 30 de k = 75 con estas celdas; k no se puede recalibrar con ellas'));
+console.log('Potencia: ' + (potencia ? 'sí' : 'NO: un cambio medido de +0,20 (P2) no mueve k; k no se puede recalibrar con estas celdas y sigue en 75'));
 if (SOLO_MALOS) { console.log('\n(--solo-malos: sin DR4)'); return; }
 
 // ── Medida DR4 y veredicto ──
