@@ -15,6 +15,9 @@
    Atajo de velocidad del ajuste: m_crowd(r; k) se redondea a 0,01 mag por
    píxel del campo ACS; se comprueba contra `celdas()` de fabricius_tabla.js.
 
+   Corre sobre el commit 72dd428 (gaiaAnchoCrowding, retirado de main después:
+   no se adoptó, ADR 0049). Hacer checkout de ese commit antes.
+
    node scripts/spike_716.js --solo-malos   (casos malos, antes de ajustar)
    node scripts/spike_716.js                (regla, AC1, forma, A y B) */
 'use strict';

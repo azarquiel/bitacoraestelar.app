@@ -1,5 +1,5 @@
 Fecha: 2026-12-08
-Estado: prerregistro revisado (4fd9445) y medido: **no se adopta** (#716)
+Estado: prerregistro revisado (4fd9445) y medido: **no se adopta** (#716). Código retirado de main
 
 # La forma de la completitud de Gaia en el núcleo de los globulares
 

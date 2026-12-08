@@ -82,9 +82,6 @@
     gaiaCrowdingK: 75,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,
-    // #716 (ADR 0049): ancho propio de la caída por aglomeración. null = forma
-    // de siempre (un solo codo, min(gaiaM50, m_crowd), ancho gaiaAncho).
-    gaiaAnchoCrowding: null,
     gaiaFwhmAs: 0.6,
     // Profundidad de generación de estrellas sintéticas. La realización se
     // genera UNA vez, con el instrumento más profundo que el simulador admite
@@ -410,10 +407,8 @@
        «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
     function completitud(m, rAs, gCorte) {
-      var mc = mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK), w = CFG.gaiaAnchoCrowding, c;
-      if (w == null) c = 1 / (1 + Math.pow(10, (m - Math.min(CFG.gaiaM50, mc)) / CFG.gaiaAncho));
-      // ADR 0049: campo abierto × aglomeración, dos pérdidas independientes.
-      else c = 1 / ((1 + Math.pow(10, (m - CFG.gaiaM50) / CFG.gaiaAncho)) * (1 + Math.pow(10, (m - mc) / w)));
+      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK));
+      var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
       if (!(gCorte < Infinity)) return c;
       var g = m + R.gMenosV(bprp(m - dm));
       return c * Math.max(0, Math.min(1, (gCorte - g) / lf.paso + 0.5));

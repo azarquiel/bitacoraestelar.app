@@ -10,7 +10,7 @@
    dibujadas: el ADR prohíbe usarlas como argumento.
 
    node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--atribucion]
-          [--cumulo 'NGC 6752'] [--gaia cono.csv --release dr4] [--k N] [--ancho-crowding w] [--rmax-rh R] [--q-ref q]
+          [--cumulo 'NGC 6752'] [--gaia cono.csv --release dr4] [--k N] [--rmax-rh R] [--q-ref q]
 
    --gaia (#684): un cono ra,dec,g,bp_rp,p56 (scripts/spike_684_descargar.py) en
    vez del fixture de M13 (DR3, G ≤ 18,5). Sin pertenencia para esas filas:
@@ -38,7 +38,6 @@ var GAIA = argS('gaia', null), RELEASE = argS('release', GAIA ? '?' : 'dr3'), RM
 // La G − V con que magVGaia pasa el catálogo a V: la de su release (#574; DR4 desde el ADR 0048).
 var RELACION_GV = RELEASE === 'dr4' ? 'DR4 (GDR4 tabla 5.3)' : 'EDR3';
 if (process.argv.indexOf('--k') > 0) C.config.gaiaCrowdingK = arg('k');
-if (process.argv.indexOf('--ancho-crowding') > 0) C.config.gaiaAnchoCrowding = arg('ancho-crowding');   // #716, ADR 0049
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
 
@@ -318,7 +317,7 @@ function residuos(L, repartoAnillo) {
 
 function e1(x) { return x.toExponential(1).padStart(9); }
 console.log(CUM.id + ' · Gaia ' + RELEASE.toUpperCase() + (GAIA ? ' (' + path.basename(GAIA) + ')' : ' (fixture m13_gaia_dr3.csv)') +
-            ' · G→V ' + RELACION_GV + ' · k = ' + C.config.gaiaCrowdingK + (C.config.gaiaAnchoCrowding == null ? '' : ' · ancho crowding ' + C.config.gaiaAnchoCrowding) + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
+            ' · G→V ' + RELACION_GV + ' · k = ' + C.config.gaiaCrowdingK + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
             '"  dentro de 8 r_h: ' + nCat + ' filas del catálogo + ' +
             (est.length - nCat) + ' sintéticas (mCutGeneracion = ' + MCUT + ', borde de bin ' + MBORDE.toFixed(3) + ')');
 console.log('\n── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)');
