@@ -156,13 +156,13 @@ eq(json_decode(trim(cache_lru_log_linea(1.0, 'k', 'miss', 'sonda', 10, 55800.0, 
 
 echo "gaia_proveedor (por host):\n";
 foreach (gaia_proveedores(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq($provs, ['cds', 'gavo', 'esa'], 'las URLs de la sonda son CDS, GAVO y ESA (#692), en ese orden');
+eq($provs, ['cds', 'gavo', 'esa', 'ari'], 'las URLs de la sonda son CDS, GAVO, ESA (#692) y ARI (#697), en ese orden');
 eq(gaia_proveedor('https://otro.example.org/tap/sync'), 'otro.example.org', 'host desconocido → el host tal cual');
 
 // #429: en la sonda GAVO va antes que CDS; no se quita ninguno.
 $provs = [];
 foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq(array_values(array_diff($provs, ['esa'])), ['gavo', 'cds'], 'sonda: GAVO antes que CDS');
+eq(array_values(array_diff($provs, ['esa', 'ari'])), ['gavo', 'cds'], 'sonda: GAVO antes que CDS');
 /* El cliente lee por posición: ra, dec, G, BP-RP en ese orden, en la sonda y
    en la segura. GAVO y ESA añaden la marca de astrometría (#623,
    `astrometric_params_solved`: 3 = 2p, 31 = 5p, 95 = 6p). CDS NO la pide: su
@@ -198,10 +198,9 @@ eq($provs, ['gavo', 'cds'], 'segura síncrona: GAVO primero, CDS de failover');
 echo "ESA, proveedor DR4 de la sonda (#692, #681):\n";
 $provs = [];
 foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
-eq($provs, ['esa', 'gavo', 'cds'], 'sonda: ESA (DR4) primero, luego GAVO y CDS (DR3) (#681)');
+eq($provs, ['ari', 'esa', 'gavo', 'cds'], 'sonda: ARI y ESA (DR4) primero, luego GAVO y CDS (DR3) (#681, #697)');
 // AC1 de #692: la URL fijada, para que no vuelva ARI ni cambie el endpoint sin querer.
 ok(str_starts_with(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'https://gea.esac.esa.int/tap-server/tap/sync?'), 'tercer proveedor: TAP síncrono de ESA');
-ok(!str_contains(implode(' ', gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)), 'gaia.ari.uni-heidelberg.de'), 'ARI ya no está');
 eq(gaia_proveedor('https://gea.esac.esa.int/tap-server/tap/sync?QUERY=x'), 'esa', 'host de ESA → esa');
 eq(gaia_proveedor('https://dc.zah.uni-heidelberg.de/tap/sync'), 'gavo', 'GAVO sigue siendo gavo');
 // Misma consulta que GAVO salvo la tabla y el nombre de la marca: mismo WHERE, mismas columnas y orden.
@@ -211,7 +210,7 @@ eq($esa_q, str_replace(['gaia.dr3lite', ',astrometric_params_solved'], ['gaiadr4
 ok(stripos(gaia_proveedores(10.0, 20.0, 0.5, 16.0, false)[2], 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de ESA lleva MAXREC = techo');
 // Tras el 500 de plazo de GAVO solo seguiría ESA, que ya va primero: CDS tampoco termina (#505).
 $cola = gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false);
-eq(gaia_tras_plazo(array_slice($cola, 2)), [], 'tras el plazo de GAVO: no queda nadie (ESA ya se probó)');
+eq(gaia_tras_plazo(array_slice($cola, 3)), [], 'tras el plazo de GAVO: no queda nadie (ARI y ESA ya se probaron)');
 eq(array_map('gaia_proveedor', gaia_tras_plazo($cola)), ['esa'], 'gaia_tras_plazo conserva a ESA si sigue en la cola');
 eq(gaia_tras_plazo(array_slice(gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, true), 1)), [], 'segura: tras el plazo no queda nadie (como antes)');
 eq(gaia_timeout('esa'), GAIA_ESA_TIMEOUT, 'ESA con su plazo corto');
@@ -243,7 +242,8 @@ $falso = static function (array $resp, array &$pedidas): callable {
         return $resp[$p] ?? [0, false];
     };
 };
-$cola = gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, false);
+// Sin ARI (#697), que va delante: así se ve lo que pasa cuando ARI ya falló.
+$cola = array_slice(gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, false), 1);
 // ESA responde: sirve DR4 y no se pregunta a nadie más.
 $GLOBALS['cache_lru_traza'] = []; $pedidas = [];
 $r = gaia_fetch_urls($cola, 'sonda', true, $falso(['esa' => $ESA_OK, 'gavo' => $GAVO_OK], $pedidas));
@@ -277,10 +277,46 @@ $pedidas = [];
 gaia_fetch_urls(gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, true), 'segura', true, $falso(['gavo' => $GAVO_PLAZO], $pedidas));
 eq(array_column($pedidas, 0), ['gavo'], 'segura: plazo de GAVO corta, como antes');
 
+echo "ARI, primer proveedor DR4 de la sonda (#697):\n";
+$u = gaia_proveedores(10.0, 20.0, 0.5, 16.0, false);
+ok(str_starts_with($u[3], 'https://gaia.ari.uni-heidelberg.de/tap/sync?'), 'cuarto proveedor: TAP síncrono de ARI');
+eq(gaia_proveedor($u[3]), 'ari', 'host de ARI → ari, no gavo (los dos son uni-heidelberg.de)');
+ok(stripos($u[3], 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de ARI lleva MAXREC = techo (175 000, #691)');
+// AC1: ARI no tiene astrometric_params_solved (400 «Unknown column», #691); pide la de DR4 renombrada.
+parse_str((string) parse_url($u[3], PHP_URL_QUERY), $qs);
+eq($qs['QUERY'], gaia_consultas(10.0, 20.0, 0.5, 16.0, false)[2], 'ARI lleva la misma consulta que ESA');
+ok(str_contains($qs['QUERY'], 'astrometric_params AS astrometric_params_solved FROM gaiadr4.gaia_source'), 'ARI: marca DR4 renombrada, sin columna desconocida');
+eq(GAIA_TABLAS['ari'], GAIA_TABLAS['esa'], 'ARI y ESA: misma tabla, release y marca');
+ok(!str_contains(implode(' ', gaia_proveedores(10.0, 20.0, 0.5, 16.0, true)), 'gaia.ari'), 'la segura no lleva ARI (ORDER BY sin medir)');
+eq(gaia_timeout('ari'), GAIA_ARI_TIMEOUT, 'ARI con su plazo propio');
+ok(GAIA_ARI_TIMEOUT < GAIA_REQUEST_TIMEOUT, 'el plazo de ARI es menor que el general');
+// ARI devuelve filas objeto (comprobado 2026-12-08); el proxy las pasa a posicionales.
+$ARI_OK = [200, '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"},{"name":"astrometric_params_solved"}],'
+    . '"data":[{"ra":250.39,"dec":36.43,"phot_g_mean_mag":17.9,"bprp":null,"astrometric_params_solved":95}]}'];
+$colaA = gaia_proveedores_en_orden(161.0, -59.9, 0.36, 20.0, false);
+$GLOBALS['cache_lru_traza'] = []; $pedidas = [];
+$r = gaia_fetch_urls($colaA, 'sonda', true, $falso(['ari' => $ARI_OK, 'esa' => $ESA_OK], $pedidas));
+eq($pedidas, [['ari', GAIA_ARI_TIMEOUT]], 'ARI responde → solo ARI, con su plazo');
+eq(json_decode((string) $r, true)['data'], [[250.39, 36.43, 17.9, null, 95]], 'ARI: filas objeto → posicionales, marca 5/6p conservada');
+eq(json_decode((string) $r, true)['release'], 'dr4', 'la respuesta de ARI va anotada como DR4');
+eq(gaia_release_de((string) $r), GAIA_RELEASE, 'ARI cachea con la release DR4: no queda provisional');
+eq(array_column($GLOBALS['cache_lru_traza'], 1), ['ari'], 'la traza anota ari');
+// AC3: ARI cuelga (plazo de curl) o da HTML → ESA, sigue en DR4.
+foreach (['colgado' => [0, false], 'HTML' => [200, '<html>mantenimiento</html>'], '500 de plazo' => $GAVO_PLAZO] as $caso => $resp) {
+    $pedidas = [];
+    $r = gaia_fetch_urls($colaA, 'sonda', true, $falso(['ari' => $resp, 'esa' => $ESA_OK], $pedidas));
+    eq(array_column($pedidas, 0), ['ari', 'esa'], "ARI $caso → ESA");
+    eq(json_decode((string) $r, true)['release'], 'dr4', "ARI $caso → ESA sirve DR4");
+}
+// Todos los anteriores caídos: el failover llega a ARI aunque fuera el último (orden ARI → ESA → GAVO → CDS).
+$pedidas = [];
+$r = gaia_fetch_urls($colaA, 'sonda', true, $falso(['ari' => [0, false], 'esa' => [429, 'cola llena'], 'gavo' => [0, false], 'cds' => [0, false]], $pedidas));
+eq([array_column($pedidas, 0), $r], [['ari', 'esa', 'gavo', 'cds'], null], 'todos caídos → se prueban los cuatro, null');
+
 echo "release DR4 (#681):\n";
 eq(GAIA_RELEASE, 'dr4', 'la release que pide el proxy es DR4');
-eq(array_map(static fn($t) => $t['release'], GAIA_TABLAS), ['cds' => 'dr3', 'gavo' => 'dr3', 'esa' => 'dr4'],
-    'DR4 solo en ESA; CDS (caído, sin comprobar) y GAVO (sin DR4) siguen en DR3 (#679)');
+eq(array_map(static fn($t) => $t['release'], GAIA_TABLAS), ['cds' => 'dr3', 'gavo' => 'dr3', 'esa' => 'dr4', 'ari' => 'dr4'],
+    'DR4 en ESA y ARI (#697); CDS (caído, sin comprobar) y GAVO (sin DR4) siguen en DR3 (#679)');
 // AC1: cada tabla escrita una sola vez en el código del proxy (en GAIA_TABLAS).
 $fuente = (string) file_get_contents(__DIR__ . '/../simulador_ocular/gaia_proxy.php');
 foreach (["'gaia.dr3lite'", "'\"I/355/gaiadr3\"'", "'gaiadr4.gaia_source'"] as $lit) {

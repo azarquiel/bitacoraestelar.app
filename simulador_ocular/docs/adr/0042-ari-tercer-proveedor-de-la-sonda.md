@@ -1,5 +1,5 @@
 Fecha: 2026-11-25
-Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI; y (#681): ESA con DR4, primero en la sonda
+Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI; y (#681): ESA con DR4, primero en la sonda; y (#697): ARI vuelve con DR4, delante de ESA
 Enmienda a: 0014 (tras el 500 de plazo de GAVO, la sonda ya no se corta en seco)
 
 # ARI, tercer proveedor de la sonda
@@ -66,3 +66,35 @@ Para deshacerlo: volver a subir el `gaia_proxy.php` anterior (y el plugin anteri
 **Mezcla de releases:** si la sonda de ESA toca el techo, la segura (GAVO) sirve DR3 para ese campo. Un campo puede salir en DR4 y su vecino en DR3; el campo `release` lo dice. El Avance (G < 15) y el banco de globulares siguen en DR3.
 
 Para deshacerlo: volver a subir el `gaia_proxy.php` anterior. La caché vieja ya no existirá (el LRU la habrá expulsado), así que la vuelta también la vacía.
+
+## Enmienda (2026-12-08, #697): ARI vuelve, delante de ESA
+
+ARI sirve `gaiadr4.gaia_source` y responde a la sonda unas 15 veces más rápido que ESA en los dispersos (mediana 0,53 s frente a 8,22 s el 2026-12-08, `simulador_ocular/docs/notas/proveedores-gaia-dr4.md` §2.1). Las dos dan las mismas filas en M13 (9 644).
+
+**Decisión: ARI se suma a ESA, no la sustituye.** La sonda va **ARI → ESA → GAVO → CDS**. ARI y ESA sirven DR4; GAVO y CDS quedan como respaldo DR3. Se mantiene ESA porque es el único otro proveedor DR4 y porque ARI ya cayó una vez sin aviso (retiró DR3 el día del release de DR4).
+
+**Cambio:**
+
+- `GAIA_TABLAS['ari']` = la misma entrada que ESA (`GAIA_DR4`): tabla `gaiadr4.gaia_source`, release `dr4`, marca `astrometric_params AS astrometric_params_solved`. Con eso desaparece el 400 «Unknown column» de #691 y se conserva la marca 5/6p de #623 (comprobado el 2026-12-08: ARI devuelve `astrometric_params_solved` = 95 con el alias).
+- ARI devuelve filas objeto; `gaia_filas_posicionales` las pasa a posicionales, como hacía en la decisión original.
+- Plazo propio de 40 s (`GAIA_ARI_TIMEOUT`). Un 500, un cuelgue o un 200 que no es TAP en ARI caen a ESA: solo el 500 de plazo de GAVO corta el failover.
+- La respuesta de ARI se anota `"release": "dr4"` y no queda provisional.
+- Solo en la sonda: la segura, el fondo, el espacial y la cadena no cambian.
+
+**Medida** (`simulador_ocular/docs/validacion/sonda_ari_697.txt`, URL tal cual de `gaia_proveedores_en_orden`, `MAXREC=175000`, 2026-12-07 23:44 UTC):
+
+| Campo | Frío | Caliente | Filas |
+|---|---|---|---|
+| M13, 0,5°, G ≤ 18 (5 intentos) | 2,48 s | 0,74–1,02 s | 9 644 |
+| Carina | 7,67 s | 1,11 s | 57 696 |
+| M11 | 18,66 s | 1,53 s | 96 503 |
+| M6 | 28,56 s | 1,80 s | 62 718 |
+| M7 a 0,36° | 25,66 s | 1,77 s | 80 007 |
+| M7 a 0,89° | sin respuesta a 60 s | 19,55 s | 88 938 |
+
+- **Dispersos (AC2 de #691 y #697):** 5 de 5 con 200 en menos de 5 s.
+- **Densos:** en frío, 4 de 5 terminan; el más lento, 28,56 s. Por eso el plazo queda en 40 s. M7 a 0,89° no termina en frío y pierde 40 s antes de ESA; en caliente termina en 19,55 s. Una sola tirada: el «caliente» es la caché del servidor de ARI, no la del proxy.
+
+**Coste:** si ARI se cuelga, la sonda pierde hasta 40 s antes de ESA, que a su vez puede perder otros 40 s antes de GAVO. Peor caso de la sonda: 40 + 40 + 55 + 55 s. La pista de densidad (ADR 0033) sigue mandando los campos más densos directos a la cadena.
+
+Para deshacerlo: volver a subir el `gaia_proxy.php` anterior. La clave de caché no cambia: lo cacheado de ARI es DR4, igual que lo de ESA.

@@ -1,0 +1,27 @@
+# #697 — sonda de Gaia contra ARI (DR4), URL tal cual de gaia_proveedores_en_orden (MAXREC=175000).
+# Comandos: php scripts/medir_sonda_ari_697.php disperso 5 60
+#           php scripts/medir_sonda_ari_697.php densos 2 60
+# Máquina de desarrollo; plazo de curl 60 s (el proxy corta ARI a 40 s, GAIA_ARI_TIMEOUT).
+
+## AC2: M13, cono 0,5°, G ≤ 18 — 5/5 con 200 en < 5 s
+# 2026-12-07T23:44:15+00:00 plazo=60s techo=175000
+# campo	rep	http	segundos	filas
+m13_05	1	200	2.48	9644
+m13_05	2	200	1.02	9644
+m13_05	3	200	0.87	9644
+m13_05	4	200	0.77	9644
+m13_05	5	200	0.74	9644
+
+## AC4: densos (campos de scripts/sonda_respaldo_gaia_628.py); rep 1 en frío, rep 2 en caliente
+# 2026-12-07T23:44:26+00:00 plazo=60s techo=175000
+# campo	rep	http	segundos	filas
+carina	1	200	7.67	57696
+carina	2	200	1.11	57696
+m11	1	200	18.66	96503
+m11	2	200	1.53	96503
+m6	1	200	28.56	62718
+m6	2	200	1.80	62718
+m7_036	1	200	25.66	80007
+m7_036	2	200	1.77	80007
+m7_089	1	0	60.00	null
+m7_089	2	200	19.55	88938
