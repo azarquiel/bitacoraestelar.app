@@ -8,7 +8,7 @@
    de la Tabla A.1 SIN M13 NI NGC 6752 con el bin acabando en G ≤ 19. Rejilla
    log k 0-3 paso 0,01 × w 0,10-3,00 paso 0,05.
 
-   AC1 (fuera de muestra): |modelo − medida| ≤ 10 puntos en las 8 celdas del
+   AC1 (fuera de muestra): |modelo − medida| < 10 puntos en las 8 celdas del
    núcleo de M13 y NGC 6752: Tabla A.1 «core» G 15-17 y 16-18, y la medida HST
    de dr4_684 con DR3 (r ≤ 0,25 r_h) en G 16-17 y 17-18.
 

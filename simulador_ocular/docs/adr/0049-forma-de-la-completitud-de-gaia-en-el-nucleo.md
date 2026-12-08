@@ -295,10 +295,13 @@ Conservación con DR4 (órdenes del ADR 0048, mismas `--q-ref`):
 | M13, 1 + 2σ | | 1,155 | 1,108 | 1,082 | 1,084 | 1,049 | | ≥ 0,901 |
 | M13 | `main`, k 75 (ADR 0048) | 1,218 | 1,044 | 1,013 | 1,007 | 1,038 | no pasa | pasa |
 | M13 | (97,72; 2,20) | 1,322 | 1,122 | 1,018 | 1,031 | 1,074 | **no pasa** | pasa |
+| M13, DR3 (control) | (97,72; 2,20) | 1,210 | 1,030 | 0,931 | 0,954 | 0,987 | no pasa | pasa |
 | M13 | `main`, k 50 | 1,141 | 1,009 | 0,982 | 0,964 | 0,997 | pasa | pasa |
 | NGC 6752 | (97,72; 2,20) | 1,033 | 0,966 | 1,039 | — | 1,015 | pasa | pasa |
 | NGC 6752 | `main`, k 50 | 0,987 | 0,935 | 0,971 | — | 0,965 | pasa | pasa |
 
+- El control DR3 con la forma ajustada (`dr4_716/info_m13_dr3_ajuste.txt`) también sube en
+  ≤ 0,25 r_h: 1,210 frente a 1,106 con `main`, y ya no pasa la cola. La subida no es de DR4.
 - La forma ajustada **empeora** el núcleo de M13 (1,322 frente a 1,218): el signo predicho para
   q no se cumple. Con k̂ = 97,7 el codo m_crowd se adelanta, y fuera de G 15-17 la forma ancha
   no compensa: hay más sintéticas en ≤ 0,25 r_h, no menos.
