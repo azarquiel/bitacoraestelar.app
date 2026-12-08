@@ -1,5 +1,5 @@
 Fecha: 2026-12-08
-Estado: prerregistro (#684), revisado
+Estado: medido y decidido (#684). Prerregistro revisado en d311e3a
 
 # Recalibrar con DR4 lo que se midió sobre DR3: k, G → V y el catálogo aparte
 
@@ -315,3 +315,71 @@ Tercera revisión, sobre a70b024:
 | N7 suelo mayor que la bruta; celdas en c = 0 como paredes del χ² | solo celdas informativas (bruta > suelo + 2σ), mínimo 1 por campo |
 | N8 B2 no sortea el suelo | lo sortea |
 | `--q-ref` fuera de la orden | añadido |
+
+## Medida (2026-12-08)
+
+Después de d311e3a. Las órdenes son las de cada criterio; los ficheros, en
+`simulador_ocular/docs/validacion/dr4_684/`.
+
+### Criterio 2: G → V (`g_v.txt`)
+
+| | valor | listón | |
+|---|---|---|---|
+| a) rms(EDR3 − DR4) en 30 189 filas DR4 de los dos conos | 0,015 | ≤ 0,030 | pasa |
+| b) máx \|EDR3 − DR4\| en BP−RP −0,49 a 4,2 | 0,070 | ≤ 0,060 | **no pasa** |
+
+El máximo está en el extremo azul (BP−RP −0,4: −0,061; −0,49: 0,070); en la cola roja llega a
+0,047 (BP−RP 3). **Veredicto: la G − V de EDR3 no vale para DR4 en todo el rango.**
+Producción usa la DR4 compuesta en las filas de DR4 (`gMenosVDr4`, `magVGaia`), y EDR3 en las de
+DR3 y fuera de −0,5 < BP−RP < 4,2.
+
+Arreglo del script tras la primera corrida (no cambia la regla): la rejilla empezaba en
+BP−RP = −0,5 exacto, donde `gMenosV` no está definida (intervalo abierto). La corrida falló con
+una excepción antes de imprimir el veredicto. Ahora empieza en −0,49.
+
+### Criterio 1: k (`k.txt`, informativo, no vota)
+
+Con DR4, las celdas informativas en las dos releases son G 16-17 de los dos campos (DR4 también
+informa en G 17-18, pero DR3 no). Mejor ajuste k_DR4 = 65, intervalo 61-400, Δχ²(75) = 19,3
+frente a un umbral de 40,7: no rechaza 75. **Veredicto: k = 75 para DR4.** Ya estaba fijado
+por la falta de potencia (P2), y la medida tampoco pide moverlo. Producción no cambia `k`.
+
+La conversión de HST a V del modelo (`vDeG`) usa el color sintético de la LF, no una fila de
+Gaia: el cambio de G → V no le afecta.
+
+### Criterio 5: conservación, DR4, k = 75, G → V de DR4
+
+| Campo | ≤0,25 | ≤0,5 | ≤1 | ≤2 | total | una cola | cota inferior |
+|---|---|---|---|---|---|---|---|
+| M13, 1 + 2σ | 1,155 | 1,108 | 1,082 | 1,084 | 1,049 | | |
+| M13, DR3 (control) | 1,106 | 0,951 | 0,926 | 0,929 | 0,950 | pasa | pasa |
+| M13, DR4 | **1,218** | 1,044 | 1,013 | 1,007 | 1,038 | **no pasa** | pasa (≥ 0,901) |
+| NGC 6752, 1 + 2σ | 1,172 | 1,165 | 1,140 | — | 1,091 | | |
+| NGC 6752, DR3 (control) | 0,923 | 0,856 | 0,934 | — | 0,908 | pasa | pasa |
+| NGC 6752, DR4 | 1,034 | 0,963 | 1,019 | — | 1,006 | pasa | pasa (≥ 0,817) |
+
+Ficheros `conservacion_<campo>_dr4_k75.txt`. Con la G → V de EDR3 (primera corrida, antes de
+cambiarla por el criterio 2) salía lo mismo: M13 ≤0,25 1,208 y total 1,028; NGC 6752 total 0,996.
+
+El signo predicho se cumple: q_DR4 > q_DR3 en ≤0,25 y ≤0,5 r_h de los dos campos.
+
+**Veredicto: el criterio 5 de #684 no se cumple.** En el núcleo de M13 (≤0,25 r_h) el catálogo
+DR4 más las sintéticas de k = 75 dan un 21,8 % más de flujo que el modelo, 0,063 por encima de
+1 + 2σ. El total de los dos cúmulos y el núcleo de NGC 6752 sí quedan dentro. Por la rama
+prerregistrada no se toca producción para forzar el paso: k no puede moverse con estos datos
+(criterio 1), y lo que lo resolvería es la forma del modelo de completitud en el núcleo, que
+queda ×10-100 por debajo de lo que Gaia trae (también con DR3 y contra Fabricius). Es el
+ticket de seguimiento.
+
+Riesgo que queda en producción: un globular denso dibujado con DR4 puede salir algo más
+brillante en el centro (r ≤ 0,25 r_h). En M13 son 0,11 por encima de lo que ya daba DR3
+(1,218 frente a 1,106), y ese 1,106 ya estaba dentro del ruido.
+
+### Criterio 3: catálogo aparte
+
+Medido antes del prerregistro (arriba): la regla del cliente borra las 40 filas que DR4 trae, y
+7 con DR3 que ya se duplicaban. Test: `test_estrellas_brillantes.js`, caso 6.
+
+### Criterio 4: release en la cabecera
+
+Los informes de `dr4_684/conservacion_*` dicen en su primera línea la release y la G → V usada.

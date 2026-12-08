@@ -31,9 +31,9 @@ var C = global.window.BitacoraCumulos;
 
 function arg(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : def; }
 function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; }
-// La G − V con que magVGaia pasa el catálogo a V (#574). Si el ADR 0048 la cambia, cambia aquí.
-var RELACION_GV = 'EDR3';
 var GAIA = argS('gaia', null), RELEASE = argS('release', GAIA ? '?' : 'dr3'), RMAX_RH = arg('rmax-rh', Infinity);
+// La G − V con que magVGaia pasa el catálogo a V: la de su release (#574; DR4 desde el ADR 0048).
+var RELACION_GV = RELEASE === 'dr4' ? 'DR4 (GDR4 tabla 5.3)' : 'EDR3';
 if (process.argv.indexOf('--k') > 0) C.config.gaiaCrowdingK = arg('k');
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
@@ -54,6 +54,7 @@ var gaia = fs.readFileSync(GAIA || path.join(__dirname, '../simulador_ocular/doc
     var c = l.split(',');
     var f = [+c[0], +c[1], +c[2], c[3] === '' ? null : +c[3]];
     if (GAIA) f.p56 = c[4] === '1';
+    if (RELEASE === 'dr4') f.release = 'dr4';   // magVGaia usa la G − V de DR4 (ADR 0048)
     if (!TODAS && CAMPO.has(c[0] + ',' + c[1])) f.push(true);   // campo (#575): 5º elemento
     return f;
   });
@@ -418,7 +419,7 @@ function modeloC3(k) {            // solo modelo: σ y valores esperados de los 
   return { sd: sd, Edc: (integralAnillo(k, campo('v2cf')) + cat) / D, Eup: der(1.1), Edn: der(0.9) };
 }
 console.log('\n── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo');
-console.log('banda del catálogo: ' + (BANDA_G ? 'G tratada como V (prerregistrada en §0)' : 'V (G→V EDR3, producción #574)') +
+console.log('banda del catálogo: ' + (BANDA_G ? 'G tratada como V (prerregistrada en §0)' : 'V (G→V ' + RELACION_GV + ', producción #574)') +
             '; filas en G por falta de color: ' + res.filasEnG + ' de ' + gaia.length);
 console.log('dominio del velo m > ' + MBORDE.toFixed(3) + '; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil');
 console.log('anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado');

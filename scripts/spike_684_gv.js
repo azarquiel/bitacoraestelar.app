@@ -41,7 +41,8 @@ var xs = [];
   });
 });
 function rmsDe(f) { return Math.sqrt(xs.reduce(function (a, x) { var y = f(x); return a + y * y; }, 0) / xs.length); }
-var rejilla = []; for (var x = X0; x <= X1 + 1e-9; x += 0.01) rejilla.push(x);
+// gMenosV vale en −0,5 < BP−RP (intervalo abierto): la rejilla empieza en −0,49.
+var rejilla = []; for (var x = X0 + 0.01; x <= X1 + 1e-9; x += 0.01) rejilla.push(x);
 function maxDe(f) { return Math.max.apply(null, rejilla.map(function (x) { return Math.abs(f(x)); })); }
 function f3(x) { return (x >= 0 ? '+' : '') + x.toFixed(3).replace('.', ','); }
 function juzga(f) { return { rms: rmsDe(f), max: maxDe(f), vale: rmsDe(f) <= SIGMA_EDR3 && maxDe(f) <= 2 * SIGMA_EDR3 }; }
@@ -55,7 +56,7 @@ if (malo.vale) throw new Error('el caso malo pasa la regla');
 if (process.argv.indexOf('--solo-malos') > 0) return;
 
 console.log('\nBP−RP    EDR3     DR4      EDR3 − DR4');
-[-0.5, 0, 0.5, 0.75, 1.0, 1.35, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0].forEach(function (x) {
+[-0.4, 0, 0.5, 0.75, 1.0, 1.35, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0].forEach(function (x) {
   console.log(x.toFixed(2).padStart(5) + '  ' + f3(R.gMenosV(x)) + '  ' + f3(gvDr4(x)) + '   ' + f3(R.gMenosV(x) - gvDr4(x)));
 });
 var j = juzga(function (x) { return R.gMenosV(x) - gvDr4(x); });

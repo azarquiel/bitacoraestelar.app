@@ -572,6 +572,8 @@ casos.push(function () {
   return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 30, dec: 40, alAvance: function () {} })).then(function (r) {
     ok(proxyPedido(true).length === 1 && proxyPedido(false).length === 0, 'misma release (dr4): solo el complemento');
     ok(mismoConjunto(r.estrellas, dentro(M, M.brillantes.concat(M.debiles))), 'y la unión es el conjunto completo');
+    ok(r.estrellas.length > 0 && r.estrellas.every(function (f) { return f.release === 'dr4'; }),
+       'las filas de DR4, del Avance y del complemento, llevan su release (#684: magVGaia elige la G − V)');
     R.reiniciarAvance(DR4);
     M = otraRelease(nuevoMundo(40, 40, { release: 'dr3', retProxy: 30 }));
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 40, dec: 40, alAvance: function () {} }));
@@ -591,6 +593,9 @@ casos.push(function () {
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
   }).then(function () {
     ok(proxyPedido(false).length === 0, 'manifiesto sin release con complemento dr3: sí se juntan');
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
+  }).then(function (r) {
+    ok(r.estrellas.every(function (f) { return f.release !== 'dr4'; }), 'las filas de DR3 no llevan la marca de DR4');
   });
 });
 
