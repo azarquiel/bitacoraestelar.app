@@ -106,11 +106,11 @@ celda, y k_DR4 < 75. Un k_DR4 mayor se descarta.
 | B1 | DR4 = DR3 | no mueve k | no lo mueve (k = 75) |
 | B2 | DR4 = DR3 con ruido de Poisson, 20 réplicas | mueve en ≤ 2 de 20 | 0 de 20 |
 | P | DR4 con el cambio que daría k = 30 (el de antes de #595), con ruido, 20 réplicas | mueve en ≥ 18 de 20 | 20 de 20; k recuperado 52-58, mediana 57 |
+| P2 | DR4 con +0,20 de completitud **medida** en cada celda informativa, con ruido | mueve en ≥ 18 de 20 | **0 de 20**; k 69-71 |
 
 P recupera 57 y no 30: el cambio de k = 75 a 30 tiene otra forma que un desplazamiento en logit,
 así que la transferencia en logit sesga la recuperación hacia 75. Como el ajuste ya no vota, no
 cambia nada; se declara.
-| P2 | DR4 con +0,20 de completitud **medida** en cada celda informativa, con ruido | mueve en ≥ 18 de 20 | **0 de 20**; k 69-71 |
 
 B2 sortea también el suelo con su N.
 
@@ -245,7 +245,8 @@ entra. DR4 no publica el σ de sus ajustes; la regla no lo usa.
 ### Criterio 3: el catálogo aparte
 
 **Regla.** Ninguna fila de `estrellas-brillantes-datos.js` se dibuja si el catálogo de Gaia del
-campo trae una fuente con G < 10,5 a ≤ 2″. El radio es el de la decisión 5 del ADR 0018; el
+campo trae una fuente con G < 10,5 a ≤ 2″. El corte en G es más estrecho que «cualquier fuente»; la medida
+comprueba que las 40 filas que DR4 duplica (en cualquier G) caen todas dentro de él. El radio es el de la decisión 5 del ADR 0018; el
 corte G < 10,5 es el de `gen_hipparcos.py`, con el que se hizo ese cruce. Se aplica en el
 cliente, al concatenar (`brillantesQueFaltan`), porque el cliente recibe DR3 o DR4 según el
 camino.
@@ -318,8 +319,10 @@ Tercera revisión, sobre a70b024:
 
 ## Medida (2026-12-08)
 
-Después de d311e3a. Las órdenes son las de cada criterio; los ficheros, en
-`simulador_ocular/docs/validacion/dr4_684/`.
+Después del prerregistro (d311e3a). Las cifras de los criterios 2, 1 y 5 salen del código de
+**b7ebba5** (la G → V de DR4 en `magVGaia` y en el arnés), con las órdenes de cada criterio
+(la del criterio 5, con `--k 75 --q-ref 0.950` en M13 y `--q-ref 0.908` en NGC 6752). Los
+ficheros están en `simulador_ocular/docs/validacion/dr4_684/`.
 
 ### Criterio 2: G → V (`g_v.txt`)
 
