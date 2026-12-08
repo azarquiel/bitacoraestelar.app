@@ -68,6 +68,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0042 · ARI, tercer proveedor de la sonda (ESA desde #692, DR4 y primero desde #681, ARI vuelve delante desde #697)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014 |
 | [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
 | [0048 · Recalibrar con DR4: k, G → V y el catálogo aparte](0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md) | prerregistro y medida | #684: k sigue en 75 (sin potencia); G → V de DR4 en sus filas; el catálogo aparte no duplica DR4; el núcleo de M13 con DR4 supera la conservación (1,218 frente a 1,155) |
+| [0049 · La forma de la completitud de Gaia en el núcleo](0049-forma-de-la-completitud-de-gaia-en-el-nucleo.md) | prerregistro | #716: ancho propio w para la caída por aglomeración, ajustado a la Tabla A.1 sin M13 ni NGC 6752 |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 

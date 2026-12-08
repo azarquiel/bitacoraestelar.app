@@ -137,6 +137,8 @@ function azar() { semilla = (semilla * 1103515245 + 12345) % 2147483648; return 
 function binomial(n, p) { for (var i = 0, k = 0; i < n; i++) if (azar() < p) k++; return k; }
 function f3(x) { return x.toFixed(3).replace('.', ','); }
 
+module.exports = { celdas: celdas, corrige: corrige };   // #716: las mismas celdas, sin correr la regla
+if (require.main !== module) return;
 var SOLO_MALOS = process.argv.indexOf('--solo-malos') > 0;   // solo DR3: los casos malos, antes de ver DR4
 var cs = celdas('m13', 'dr3').concat(celdas('ngc6752', 'dr3'));
 var c3 = cs.map(function (c) { return c.obs; });
