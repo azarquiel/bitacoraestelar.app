@@ -180,7 +180,7 @@ lo que el catálogo ya trae), con las dos releases:
 | NGC 6752 | DR3, 1e9 (caso malo) | 1,477 | 1,555 | 1,700 | — | 1,594 | no pasa |
 | NGC 6752 | DR4, 1e9 (caso malo) | 1,579 | 1,652 | 1,773 | — | 1,683 | no pasa |
 
-**Potencia en los extremos de la rejilla de k** (DR3; `conservacion_<campo>_dr3_k<1|400>.txt`):
+**Potencia en los extremos de la rejilla de k** (DR3; `conservacion_m13_dr3_k1.txt`, `conservacion_m13_dr3_k400.txt`, `conservacion_ngc6752_dr3_k1.txt` y `conservacion_ngc6752_dr3_k400.txt`):
 
 | Campo | k | ≤0,25 | ≤0,5 | ≤1 | ≤2 | total | veredicto |
 |---|---|---|---|---|---|---|---|
@@ -204,7 +204,7 @@ el listón de una cola no ve (k = 1 «pasa» con q = 0,700 y 0,609). Se exige ad
 de cada campo: q_total(DR4, k) ≥ q_total(DR3, 75) − 2σ_total, con el control DR3 como
 referencia (`--q-ref 0.950` en M13, `--q-ref 0.908` en NGC 6752). Resultado con DR3: k = 75
 pasa (es la referencia), k = 1 no pasa (0,700 < 0,901; 0,609 < 0,817). Ficheros
-`conservacion_<campo>_dr3_k<1|75>.txt`.
+`conservacion_m13_dr3_k1.txt`, `conservacion_m13_dr3_k75.txt`, `conservacion_ngc6752_dr3_k1.txt` y `conservacion_ngc6752_dr3_k75.txt`.
 
 **Signo predicho.** A k fijo (75), DR4 trae más flujo que DR3 en el núcleo y las sintéticas no
 cambian: q_DR4 > q_DR3 en ≤0,25 y ≤0,5 r_h de los dos campos. Con el k recalibrado (menor),
@@ -361,7 +361,7 @@ Gaia: el cambio de G → V no le afecta.
 | NGC 6752, DR3 (control) | 0,923 | 0,856 | 0,934 | — | 0,908 | pasa | pasa |
 | NGC 6752, DR4 | 1,034 | 0,963 | 1,019 | — | 1,006 | pasa | pasa (≥ 0,817) |
 
-Ficheros `conservacion_<campo>_dr4_k75.txt`. Con la G → V de EDR3 (primera corrida, antes de
+Ficheros `conservacion_m13_dr4_k75.txt` y `conservacion_ngc6752_dr4_k75.txt`. Con la G → V de EDR3 (primera corrida, antes de
 cambiarla por el criterio 2) salía lo mismo: M13 ≤0,25 1,208 y total 1,028; NGC 6752 total 0,996.
 
 El signo predicho se cumple: q_DR4 > q_DR3 en ≤0,25 y ≤0,5 r_h de los dos campos.
