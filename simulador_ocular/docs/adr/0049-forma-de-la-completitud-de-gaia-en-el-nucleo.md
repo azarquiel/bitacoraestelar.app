@@ -28,7 +28,7 @@ La regla, los listones y los casos malos no cambian después de correr el ajuste
   **Corrección del ticket.** El «7,6 % frente a 35 % en G 16-18» del ticket es la celda
   **G 15-17**. En G 16-18 la tabla da 7 % y el modelo 0,1 %: ya está dentro de 10 puntos.
 - Los casos malos de abajo, calculados con el código de este commit antes de ajustar
-  (`node scripts/spike_716.js --solo-malos`, `dr4_716/malos.txt`, y los `dr4_716/malo_*.txt`
+  (`node scripts/spike_716.js --solo-malos`, `dr4_716/malos.txt`, y los ficheros `malo_` de `dr4_716/`
   del arnés). Incluyen AC1 en dos puntos de la rejilla (k = 75 con w = 0,10 y w = 3,00).
 - El sesgo A de la Tabla A.1 restringido a G ≤ 19 con la forma de `main`: +5,96 en 184 celdas.
 - **No** se ha visto: el ajuste, AC1 en ningún otro punto, ni la conservación con la forma nueva
@@ -171,7 +171,7 @@ juzgado (≤0,25, ≤0,5, ≤1, ≤2 r_h en M13; ≤0,25, ≤0,5, ≤1 en NGC 67
 q_total ≥ q_ref − 2σ_total. Es la línea «ADR 0048 (#684, criterio 5)» y «cota inferior» del
 arnés.
 
-**Casos malos en los extremos de la rejilla de w** (`dr4_716/malo_<campo>_dr4_k<k>_w<w>.txt`):
+**Casos malos en los extremos de la rejilla de w** (ficheros `malo_<campo>_dr4_k<k>_w<w>` de `dr4_716/`, p. ej. `dr4_716/malo_m13_dr4_k1e9_w3.txt`):
 
 Doble conteo completo (k = 1e9: c ≈ 0, las sintéticas rellenan todo) y déficit (k = 1, el
 extremo bajo de la rejilla: c alto, faltan sintéticas), con w en los dos bordes:
@@ -286,7 +286,7 @@ no hace falta para él.
 amplitud y B. Producción sigue con la forma de `main` y k = 75. El criterio 2 del ticket
 (conservación con DR4) queda como en el ADR 0048: no cumplido en ≤ 0,25 r_h de M13 (1,218).
 
-### Informativo, sin voto (`dr4_716/info_*.txt`)
+### Informativo, sin voto (ficheros `info_` de `dr4_716/`, p. ej. `dr4_716/info_m13_dr4_k50main.txt`)
 
 Conservación con DR4 (órdenes del ADR 0048, mismas `--q-ref`):
 
