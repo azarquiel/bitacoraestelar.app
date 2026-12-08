@@ -53,9 +53,10 @@
        escala salía a lado/512 —2,35″/px en una galaxia de 20′— y a esa escala la
        PSF del telescopio (ps1PsfParche) es literalmente la identidad: con
        σ = 0,14 px el kernel gaussiano en float32 sale [8e-12, 1, 8e-12], así que
-       un 457 y un 914 mm daban la MISMA imagen, bit a bit. A 1024 la diferencia
-       entre esos dos ya aparece a 1–3 σ del ruido de cielo, 213× el suelo de
-       sensibilidad del método; la regla la sube otro tanto sin tocar el lado. */
+       un 80 y un 914 mm daban la MISMA imagen, bit a bit. A 1024 la diferencia
+       entre esos dos aparece a 5–18 σ del ruido de cielo; la regla la sube otro
+       tanto sin tocar el lado. 457 y 914 ya no se separan (0,2–0,65 σ): con la
+       PSF de libro y seeing 2″ los iguala el seeing (ADR 0024, enmienda de #672). */
     escalaObjetivoAs: 0.5, // ″/px a los que se guarda un objeto: Nyquist del seeing del stack (1,1″)
     /* Tope duro de la regla Y tope del proxy (PS1_SALIDA_MAX, ps1-proxy.php:46):
        son el mismo número escrito dos veces porque viven en lenguajes distintos,

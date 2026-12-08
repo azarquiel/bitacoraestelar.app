@@ -378,6 +378,11 @@ producción: a 0,67″/px σ(80) = 1,38 px y σ(914) = 1,02 px, Δθ_add = 0,56�
 cuatro galaxias de §8 deben pasar de 0,5 σ**. Si alguna no pasa, la enmienda
 falla y se reabre #672; no se baja el umbral.
 
+**Resultado (2026-12-08, tras el commit de la predicción).** RMS(80 − 914) =
+13,30 σ en M51, 9,71 en M81, 5,23 en M101 y 17,54 en NGC 205: las cuatro
+pasan de 0,5. §10: σ(80) = 1,38 px frente a 1,02, Δθ_add = 0,559″ (0,83 px);
+a 2,35″/px σ = 0,28 y 0,09. **La enmienda se cumple.**
+
 ### L2.4 medida (memoria) (2026-09-22, #324)
 
 Medida en Chrome, con las dos condiciones de memoria del listón —el resto de

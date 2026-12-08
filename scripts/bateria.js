@@ -62,8 +62,6 @@ var LENTOS = [
      fichero esperado también puede romperse un assert que estaba verde (#551). */
 var ESPERADOS = {
   'test_halo_v7_e5.js': { fallas: 1, motivo: '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17' },
-  'test_psf_produccion.js': { fallas: 3, motivo: '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547' },
-  'test_resolucion_ps1.js': { fallas: 2, motivo: '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547' },
   'test_calibracion_k_veredicto.js': { fallas: 9, motivo: '#676 · K (energía y Minkowski) no reproduce el valor documentado' },
   'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' }
 };
