@@ -6,7 +6,7 @@ Orden cronológico de ejecución:
 
 1. `e0_referencia.txt` (2026-08-17)
 2. `trager1995.tsv` (2026-08-17)
-3. `matriz_v7.json` (2026-08-17)
+3. `matriz_v7.json` (2026-08-17, regenerada 2026-12-08 en #294) — foto de la iteración v7; E5 ya no la lee, mide en vivo. Se regenera al cerrar cada iteración del halo (cabecera de `scripts/matriz_halo_v7.js`)
 4. `m13_gaia_dr3.csv` (2026-08-17)
 5. `dso_texturas_fase0.md` (2026-09-04) — medidas de la fase 0 del catálogo de texturas DSO
 6. `recaptura_r1_wcs.md` (2026-09-06) — deltas de la recaptura R1 del golden difuso (WCS del recorte)

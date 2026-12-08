@@ -260,6 +260,38 @@ function escalones(perfil) {
   return { peor: peor, rAs: peorEn, lista: lista };
 }
 
+/* Estructura anular: cuánto salta S1(m_res) por cada magnitud que se mueve
+   m_res entre dos nodos vecinos de la tabla. Un anillo es un salto sin causa;
+   una pendiente es la LF haciendo su trabajo (listón en E4.2).
+
+   Solo se juzga donde hay salto que juzgar, con dos puertas:
+   - d < SALTO_VISIBLE: por debajo de 1e-3 mag no hay discontinuidad visible.
+   - m_res idéntica en los dos nodos: no hay borde de bin que cruzar y el
+     cociente es d/0. A 514× y cielo oscuro m_res sale exactamente plana desde
+     el punto fijo del crowding (a27be58, ADR 0012 paso 4): cociente 161 con
+     saltos de 1,6e-4 mag. Desde #342 los saltos llegan a 1,07e-3 y daba 1072.
+   E4.2 y la matriz de E5 leen esta función: la copia que tenía la matriz, sin
+   ninguna de las dos puertas, es lo que puso E5.4 en rojo (#294). */
+var SALTO_VISIBLE = 1e-3, M_RES_PLANA = 1e-9;
+function cocienteAnular(m) {
+  var t = m.tabla, r = { peor: 0, rAs: 0, salto: 0, nodos: 0, juzgados: 0, planos: 0 };
+  for (var i = 1; i < t.r.length; i++) {
+    // Cerca de r_t el truncamiento de King lleva Σ a cero: I/Σ es 0/0 numérico.
+    if (t.r[i] > 0.98 * m.rtAs) break;
+    var s0 = m.sigmaEn(t.r[i - 1]), s1 = m.sigmaEn(t.r[i]);
+    if (!(t.I[i] > 0) || !(t.I[i - 1] > 0) || !(s0 > 0) || !(s1 > 0)) continue;
+    r.nodos++;
+    var d = Math.abs(-2.5 * Math.log10((t.I[i] / s1) / (t.I[i - 1] / s0)));
+    if (d < SALTO_VISIBLE) continue;
+    var dm = Math.abs(t.mRes[i] - t.mRes[i - 1]);
+    if (dm < M_RES_PLANA) { r.planos++; continue; }
+    r.juzgados++;
+    var q = d / Math.max(dm, 1e-6);
+    if (q > r.peor) { r.peor = q; r.rAs = t.r[i]; r.salto = d; }
+  }
+  return r;
+}
+
 /* Una medida ya hecha no se vuelve a hacer — pero solo si quien llama lo pide.
 
    `medir` pinta el cúmulo dos veces y recorre el campo entero: ~12 s por
@@ -291,7 +323,8 @@ function medirMemo(cum, cfg) {
 
 module.exports = {
   cumulo: cumulo, anillos: anillos, medir: medir, medirMemo: medirMemo,
-  escalones: escalones
+  escalones: escalones, cocienteAnular: cocienteAnular,
+  SALTO_VISIBLE: SALTO_VISIBLE, M_RES_PLANA: M_RES_PLANA
 };
 
 /* ── Volcado de la matriz de v7 ──────────────────────────────────────────── */
