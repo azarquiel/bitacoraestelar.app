@@ -383,6 +383,27 @@ falla y se reabre #672; no se baja el umbral.
 pasan de 0,5. §10: σ(80) = 1,38 px frente a 1,02, Δθ_add = 0,559″ (0,83 px);
 a 2,35″/px σ = 0,28 y 0,09. **La enmienda se cumple.**
 
+**Umbral de L2.2.** La tabla dice «≥ 1σ» y el guardián de la batería (§8)
+comprueba > 0,5 σ desde antes de esta enmienda; no se armonizan aquí. 80/914
+pasa los dos (mínimo 5,23 σ, M101).
+
+**Alcance.** Con seeing 2″ el régimen dominado por el seeing (D ≥ 457 mm) queda
+fuera de L2.2: ningún listón duro vigila ya que 203, 457 y 914 se separen
+entre sí. Una regresión que solo borre esas diferencias seguiría en verde.
+
+**Origen de las cifras.**
+- 457/914 en §8 (0,48 / 0,35 / 0,20 / 0,65 σ) y en §10 (σ 1,03 / 1,02 px,
+  0,015″, 0,02 px): commit `6f81bce` (main antes de esta enmienda), con
+  `PS1_HARNESS_DIR=<caché de parches> node scripts/test_psf_produccion.js` y
+  `node scripts/test_resolucion_ps1.js`; la caché la deja
+  `scripts/lib_bajar_parche.js` en el temporal del sistema.
+- 80/914 (predicción y resultado): los mismos dos tests en el commit de esta
+  enmienda; §10 y §8 imprimen σ, Δθ_add y RMS.
+- FWHM 2,016″/2,004″ y Δθ_add a 1,17″/px: `2 * radioImagenEstelar(D)` y
+  `ps1ThetaAdd(D, 20,03·60/1024)` de `resources/js/bitacora-gaia-render.js` y
+  `resources/js/bitacora-ps1.js` en ese commit. Los valores de antes (2,090″ y
+  2,023″) son los del cuerpo de #672, con el `radioImagenEstelar` previo a #547.
+
 ### L2.4 medida (memoria) (2026-09-22, #324)
 
 Medida en Chrome, con las dos condiciones de memoria del listón —el resto de

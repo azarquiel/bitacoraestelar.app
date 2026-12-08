@@ -163,11 +163,11 @@ function correr(parches) {
     casi(peor, 0, 0, 'y lo recalcula desde parche.datos, no desde el de 457 mm');
   }
 
-  console.log('\n— 8. A 1024 px, 80 y 914 mm siguen siendo distintos —');
-  /* Era la razón del cambio. A 512 px esto daba 0 exacto porque el kernel es la
-     identidad en float32. La pareja son los extremos de APERTURAS (ADR 0024,
-     enmienda de #672): con la PSF de libro y seeing 2″, 457 y 914 los iguala el
-     seeing, no el muestreo. */
+  console.log('\n— 8. A 1024 px, 80 y 914 mm son distintos —');
+  /* Era la razón del cambio. A 512 px, 457 y 914 daban 0 exacto porque el kernel
+     era la identidad en float32; 80 y 914 eran subpíxel las dos. La pareja son
+     los extremos de APERTURAS (ADR 0024, enmienda de #672): con la PSF de libro
+     y seeing 2″, 457 y 914 los iguala el seeing, no el muestreo. */
   OBJETOS.forEach(function (o) {
     var p = parches[o.nombre];
     if (!p) return;
