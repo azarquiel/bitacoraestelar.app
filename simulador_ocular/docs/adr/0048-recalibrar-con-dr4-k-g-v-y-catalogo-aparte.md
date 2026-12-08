@@ -372,7 +372,7 @@ DR4 más las sintéticas de k = 75 dan un 21,8 % más de flujo que el modelo, 0,
 prerregistrada no se toca producción para forzar el paso: k no puede moverse con estos datos
 (criterio 1), y lo que lo resolvería es la forma del modelo de completitud en el núcleo, que
 queda ×10-100 por debajo de lo que Gaia trae (también con DR3 y contra Fabricius). Es el
-ticket de seguimiento.
+ticket de seguimiento #716.
 
 Riesgo que queda en producción: un globular denso dibujado con DR4 puede salir algo más
 brillante en el centro (r ≤ 0,25 r_h). En M13 son 0,11 por encima de lo que ya daba DR3
