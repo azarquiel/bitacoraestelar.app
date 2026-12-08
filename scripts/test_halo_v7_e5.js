@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* E5 · Verificación fenomenológica sobre la matriz archivada.
+/* E5 · Verificación fenomenológica sobre la matriz de v7, medida en vivo.
 
    Aquí NO se comprueban igualdades numéricas —de eso van E1-E4—, sino el orden
    en que las cosas desaparecen, que es lo que un observador reconoce:
@@ -9,16 +9,13 @@
      3. El grano nunca sobrevive a la mancha.
      4. Ningún cúmulo de la matriz muestra estructura anular.
 
-   Lee simulador_ocular/docs/validacion/matriz_v7.json, que produce scripts/matriz_halo_v7.js con
-   semillas fijas. Si el JSON no está o se ha quedado viejo, se regenera con:
-
-     node scripts/matriz_halo_v7.js
+   Calcula las 18 corridas con scripts/matriz_halo_v7.js (semillas fijas, ~110 s)
+   en cada pasada. Antes leía el JSON archivado y medía el archivo, no el
+   código (#294); el JSON sigue siendo la foto de la iteración y su cadencia
+   está en la cabecera del generador.
 
    node scripts/test_halo_v7_e5.js */
 'use strict';
-
-var fs = require('fs');
-var path = require('path');
 
 var fallos = 0;
 function ok(cond, etiqueta) {
@@ -26,8 +23,7 @@ function ok(cond, etiqueta) {
   else { fallos++; console.error('  FALLA ' + etiqueta); }
 }
 
-var M = JSON.parse(fs.readFileSync(
-  path.join(__dirname, '..', 'simulador_ocular', 'docs', 'validacion', 'matriz_v7.json'), 'utf8'));
+var M = require('./matriz_halo_v7.js').calcular(false);
 var filas = M.filas;
 
 console.log('\nE5 · matriz ' + M.version + ' (' + M.generado + '): ' + filas.length +
@@ -99,10 +95,23 @@ ok(sinGrano === filas.length,
 
 console.log('\nE5.4 · ningún cúmulo de la matriz muestra estructura anular');
 
-var peorQ = 0, peorDe = '';
+/* Mismo criterio que E4.2 (H.cocienteAnular): solo cuentan los saltos visibles
+   (≥ 1e-3 mag) entre nodos donde m_res se mueve. Sin la segunda puerta, a 514×
+   y SQM 21,5 m_res sale plana y d/1e-6 daba ~1000 con saltos de 0,001 mag (#294). */
+/* Referencia no degenerada (CODING_STANDARDS): cada combinación juzga al menos
+   MIN_JUZGADOS saltos; si una no llega, E5.4 sale rojo para esa corrida en vez
+   de darla por limpia. Medido el 2026-12-08: el mínimo es 28 (M13 514× SQM 21,5). */
+var MIN_JUZGADOS = 20;
+var peorQ = 0, peorDe = '', vacias = [], planos = 0;
 filas.forEach(function (f) {
-  if (f.anularQ > peorQ) { peorQ = f.anularQ; peorDe = f.nombre + ' ' + f.MAG + '× SQM ' + f.sqm; }
+  var de = f.nombre + ' ' + f.MAG + '× SQM ' + f.sqm;
+  planos += f.anularPlanos;
+  if (f.anularJuzgados < MIN_JUZGADOS) vacias.push(de + ' (' + f.anularJuzgados + ')');
+  if (f.anularQ > peorQ) { peorQ = f.anularQ; peorDe = de; }
 });
+ok(vacias.length === 0, 'las ' + filas.length + ' corridas juzgan al menos ' + MIN_JUZGADOS +
+  ' saltos visibles cada una (' + planos + ' con m_res plana, fuera del cociente)' +
+  (vacias.length ? '; se quedan cortas: ' + vacias.join(', ') : ''));
 ok(peorQ < 1.5, 'el peor cociente de salto de S1 por magnitud de m_res es ' +
   peorQ.toFixed(3) + ' (' + peorDe + '); con la cola escalonada de antes de E4 se iba a 4,3');
 
