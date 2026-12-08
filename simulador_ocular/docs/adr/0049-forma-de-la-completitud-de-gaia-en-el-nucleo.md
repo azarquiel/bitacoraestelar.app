@@ -1,5 +1,5 @@
 Fecha: 2026-12-08
-Estado: prerregistro (#716), revisado; sin ajustar
+Estado: prerregistro revisado (4fd9445) y medido: **no se adopta** (#716)
 
 # La forma de la completitud de Gaia en el núcleo de los globulares
 
@@ -245,3 +245,71 @@ Segunda revisión, sobre ffb95d8: H1-H10 cerrados.
 | N1 el conjunto D de #635 cambiaba con w | `SELECCION_635` fija `gaiaAnchoCrowding: null`; 119 celdas en todo w |
 | N2 regla de adopción sin el signo nuevo | actualizada |
 | N3 qué pasa con B en el test | A y B a G ≤ 19 si se adopta; B recorta la forma ancha, declarado |
+
+## Resultado (2026-12-08)
+
+Después del prerregistro revisado (4fd9445). Código del ajuste en el commit de este resultado;
+el interruptor `gaiaAnchoCrowding` y `--ancho-crowding` se retiran en el siguiente. Para
+reproducir, `git checkout` de este commit y, desde la raíz,
+`node scripts/spike_716.js > simulador_ocular/docs/validacion/dr4_716/ajuste.txt` (~2,5 min).
+
+**Ajuste.** k̂ = 97,72 (log 1,99), ŵ = 2,20; rms 14,81 puntos en 172 celdas. Atajo en el
+mínimo: 0,019 puntos (≤ 0,5). Sin borde, sin degeneración (w = 0,10 da ×1,351 el mínimo).
+**Signo: pasa** (todo w ≤ 0,40 queda ≥ ×1,3 por encima). La Tabla A.1 sin M13 ni NGC 6752 sí
+pide una caída por aglomeración más lenta que la del campo abierto; el valle es plano entre
+w ≈ 1,9 y 2,5 (≤ ×1,008).
+
+**AC1: no pasa** (6 de 8):
+
+| celda | modelo | medida | dif |
+|---|---|---|---|
+| M13 Tabla A.1 core G 15-17 | 18,2 | 35,0 | **−16,8** |
+| M13 Tabla A.1 core G 16-18 | 7,0 | 7,0 | 0,0 |
+| NGC 6752 Tabla A.1 core G 15-17 | 15,1 | 14,0 | +1,1 |
+| NGC 6752 Tabla A.1 core G 16-18 | 7,5 | 3,0 | +4,5 |
+| M13 HST DR3 G 16-17 | 14,4 | 30,6 | **−16,2** |
+| M13 HST DR3 G 17-18 | 5,0 | 0,0 | +5,0 |
+| NGC 6752 HST DR3 G 16-17 | 10,9 | 8,4 | +2,5 |
+| NGC 6752 HST DR3 G 17-18 | 4,9 | 0,0 | +4,9 |
+
+La forma ancha reparte bien NGC 6752 y las celdas de medida 0, pero en M13 se queda a mitad de
+camino (de −27 / −30 con `main` a −17 / −16).
+
+**Forma frente a amplitud: no se demuestra.** Con la forma de `main` y solo k libre, k = 49-50
+pasa AC1; con el producto y w = 0,4, también 49-50. La amplitud sola basta para AC1: la forma
+no hace falta para él.
+
+**A y B:** A (184 celdas, G ≤ 19) −1,01, pasa (caso malo 12,10, rechazado). **B (M13, G ≤ 19)
+15,3: no pasa** (≤ 10). Informativo: A con todas las G −4,54 (327), D −6,92 (119).
+
+**Veredicto (regla de adopción): no se adopta.** Fallan AC1, la puerta de forma frente a
+amplitud y B. Producción sigue con la forma de `main` y k = 75. El criterio 2 del ticket
+(conservación con DR4) queda como en el ADR 0048: no cumplido en ≤ 0,25 r_h de M13 (1,218).
+
+### Informativo, sin voto (`dr4_716/info_*.txt`)
+
+Conservación con DR4 (órdenes del ADR 0048, mismas `--q-ref`):
+
+| campo | modelo | ≤0,25 | ≤0,5 | ≤1 | ≤2 | total | una cola | cota inferior |
+|---|---|---|---|---|---|---|---|---|
+| M13, 1 + 2σ | | 1,155 | 1,108 | 1,082 | 1,084 | 1,049 | | ≥ 0,901 |
+| M13 | `main`, k 75 (ADR 0048) | 1,218 | 1,044 | 1,013 | 1,007 | 1,038 | no pasa | pasa |
+| M13 | (97,72; 2,20) | 1,322 | 1,122 | 1,018 | 1,031 | 1,074 | **no pasa** | pasa |
+| M13 | `main`, k 50 | 1,141 | 1,009 | 0,982 | 0,964 | 0,997 | pasa | pasa |
+| NGC 6752 | (97,72; 2,20) | 1,033 | 0,966 | 1,039 | — | 1,015 | pasa | pasa |
+| NGC 6752 | `main`, k 50 | 0,987 | 0,935 | 0,971 | — | 0,965 | pasa | pasa |
+
+- La forma ajustada **empeora** el núcleo de M13 (1,322 frente a 1,218): el signo predicho para
+  q no se cumple. Con k̂ = 97,7 el codo m_crowd se adelanta, y fuera de G 15-17 la forma ancha
+  no compensa: hay más sintéticas en ≤ 0,25 r_h, no menos.
+- `main` con k = 50 pasa AC1 y la conservación con DR4 en los dos campos (con DR3, M13 total
+  0,909, por encima de la cota 0,901 por poco). **Es post-hoc**: k se miró sobre las celdas
+  juzgadas. Y rompe el sesgo A de #595 con todas las G: +4,38 frente a ±3 (k = 75 da −0,44;
+  B 9,1). La Tabla A.1 en conjunto y el núcleo de M13 piden k distintos con la forma de `main`.
+
+**Lectura.** El núcleo de M13 se separa del resto de la Tabla A.1 en el mismo sentido con las
+dos formas: ningún (k, w) ajustado al resto lo alcanza, y lo que lo alcanza (k ≈ 50) desplaza
+el resto. Es la misma tensión entre la tabla promediada y M13 que vieron #634 y #636. Lo que
+queda por probar, en otra historia y con prerregistro propio: k por release o por régimen de
+densidad, con el núcleo de M13 y NGC 6752 como datos de ajuste y otro conjunto fuera de muestra
+(p. ej. M3 o M15 con HST), que hoy no existe.
