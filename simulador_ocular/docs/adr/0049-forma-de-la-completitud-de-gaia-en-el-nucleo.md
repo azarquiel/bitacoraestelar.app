@@ -16,7 +16,8 @@ La regla, los listones y los casos malos no cambian después de correr el ajuste
 
 - Todo el ADR 0048 y sus ficheros (`dr4_684/`): la medida HST por celda con DR3 y DR4, la
   conservación con DR3 y DR4 en k = 75 y los casos malos.
-- Las filas de M13 y NGC 6752 de la Tabla A.1 y el modelo de `main` en ellas (sesión de #716):
+- Las filas de M13 y NGC 6752 de la Tabla A.1 y el modelo de `main` en ellas
+  (`node scripts/spike_716_main.js > simulador_ocular/docs/validacion/dr4_716/main.txt`):
 
   | celda «core» | M13 tabla | M13 modelo | NGC 6752 tabla | NGC 6752 modelo |
   |---|---|---|---|---|
@@ -248,10 +249,34 @@ Segunda revisión, sobre ffb95d8: H1-H10 cerrados.
 
 ## Resultado (2026-12-08)
 
-Después del prerregistro revisado (4fd9445). Código del ajuste en el commit de este resultado;
-el interruptor `gaiaAnchoCrowding` y `--ancho-crowding` se retiran en el siguiente. Para
-reproducir, `git checkout` de este commit y, desde la raíz,
-`node scripts/spike_716.js > simulador_ocular/docs/validacion/dr4_716/ajuste.txt` (~2,5 min).
+Después del prerregistro revisado (4fd9445). El interruptor `gaiaAnchoCrowding` y
+`--ancho-crowding` están en **72dd428** y se retiran en 29f04af. Para reproducir, desde la
+raíz, `git checkout 72dd428` y, con `V=simulador_ocular/docs/validacion` y
+`D=$V/dr4_684`, `O=$V/dr4_716`:
+
+- `node scripts/spike_716.js --solo-malos > $O/malos.txt` (casos malos, 2 s);
+- `node scripts/spike_716.js > $O/ajuste.txt` (regla, AC1, A y B; ~2,5 min);
+- arnés (casos malos de AC2 e informativos):
+
+```
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.13 --k 1e9 --ancho-crowding 0.1 --q-ref 0.950 > $O/malo_m13_dr4_k1e9_w0.1.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6752' --gaia $D/ngc6752_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.88 --k 1e9 --ancho-crowding 0.1 --q-ref 0.908 > $O/malo_ngc6752_dr4_k1e9_w0.1.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.13 --k 1e9 --ancho-crowding 3 --q-ref 0.950 > $O/malo_m13_dr4_k1e9_w3.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6752' --gaia $D/ngc6752_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.88 --k 1e9 --ancho-crowding 3 --q-ref 0.908 > $O/malo_ngc6752_dr4_k1e9_w3.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.13 --k 1 --ancho-crowding 0.1 --q-ref 0.950 > $O/malo_m13_dr4_k1_w0.1.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6752' --gaia $D/ngc6752_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.88 --k 1 --ancho-crowding 0.1 --q-ref 0.908 > $O/malo_ngc6752_dr4_k1_w0.1.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.13 --k 1 --ancho-crowding 3 --q-ref 0.950 > $O/malo_m13_dr4_k1_w3.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6752' --gaia $D/ngc6752_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.88 --k 1 --ancho-crowding 3 --q-ref 0.908 > $O/malo_ngc6752_dr4_k1_w3.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.13 --k 97.72 --ancho-crowding 2.2 --q-ref 0.950 > $O/info_m13_dr4_ajuste.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6752' --gaia $D/ngc6752_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.88 --k 97.72 --ancho-crowding 2.2 --q-ref 0.908 > $O/info_ngc6752_dr4_ajuste.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr3.csv --release dr3 --corte-g 99 --rmax-rh 2.13 --k 97.72 --ancho-crowding 2.2 --q-ref 0.950 > $O/info_m13_dr3_ajuste.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.13 --k 50 --q-ref 0.950 > $O/info_m13_dr4_k50main.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6752' --gaia $D/ngc6752_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.88 --k 50 --q-ref 0.908 > $O/info_ngc6752_dr4_k50main.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6205' --gaia $D/m13_dr3.csv --release dr3 --corte-g 99 --rmax-rh 2.13 --k 50 --q-ref 0.950 > $O/info_m13_dr3_k50main.txt
+```
+
+Las cifras con la forma de `main` (k = 50 en el test de #595) salen en `main`, sin checkout:
+`node scripts/spike_716_main.js > $O/main.txt`.
 
 **Ajuste.** k̂ = 97,72 (log 1,99), ŵ = 2,20; rms 14,81 puntos en 172 celdas. Atajo en el
 mínimo: 0,019 puntos (≤ 0,5). Sin borde, sin degeneración (w = 0,10 da ×1,351 el mínimo).
@@ -308,7 +333,7 @@ Conservación con DR4 (órdenes del ADR 0048, mismas `--q-ref`):
 - `main` con k = 50 pasa AC1 y la conservación con DR4 en los dos campos (con DR3, M13 total
   0,909, por encima de la cota 0,901 por poco). **Es post-hoc**: k se miró sobre las celdas
   juzgadas. Y rompe el sesgo A de #595 con todas las G: +4,38 frente a ±3 (k = 75 da −0,44;
-  B 9,1). La Tabla A.1 en conjunto y el núcleo de M13 piden k distintos con la forma de `main`.
+  B 9,1; `dr4_716/main.txt`). La Tabla A.1 en conjunto y el núcleo de M13 piden k distintos con la forma de `main`.
 
 **Lectura.** El núcleo de M13 se separa del resto de la Tabla A.1 en el mismo sentido con las
 dos formas: ningún (k, w) ajustado al resto lo alcanza, y lo que lo alcanza (k ≈ 50) desplaza
