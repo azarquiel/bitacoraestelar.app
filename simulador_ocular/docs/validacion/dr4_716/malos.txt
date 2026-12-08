@@ -62,7 +62,7 @@ Extremo de la rejilla: k 75, w 3,00
 A (sin M13, G ≤ 19) y B (M13, G ≤ 19); caso malo k = 75 × 0,4 = 30:
    k 75, w main:  A   5.96 (184)  B   9.3 (12)   informativo: A todas las G -0.44 (327), D 4.07 (119)
    k 30, w main:  A  20.52 (184)  B  24.3 (12)   informativo: A todas las G 10.18 (327), D 4.85 (119)
-   k 75, w 0.10:  A   6.20 (184)  B  10.2 (12)   informativo: A todas las G -0.55 (327), D 6.68 (122)
-   k 30, w 0.10:  A  20.75 (184)  B  25.3 (12)   informativo: A todas las G 9.99 (327), D 7.59 (122)
-   k 75, w 3.00:  A   1.49 (184)  B  12.5 (12)   informativo: A todas las G -2.21 (327), D -3.72 (42)
-   k 30, w 3.00:  A  12.89 (184)  B  20.1 (12)   informativo: A todas las G 6.30 (327), D -1.04 (42)
+   k 75, w 0.10:  A   6.20 (184)  B  10.2 (12)   informativo: A todas las G -0.55 (327), D 4.40 (119)
+   k 30, w 0.10:  A  20.75 (184)  B  25.3 (12)   informativo: A todas las G 9.99 (327), D 4.86 (119)
+   k 75, w 3.00:  A   1.49 (184)  B  12.5 (12)   informativo: A todas las G -2.21 (327), D -8.28 (119)
+   k 30, w 3.00:  A  12.89 (184)  B  20.1 (12)   informativo: A todas las G 6.30 (327), D -1.91 (119)

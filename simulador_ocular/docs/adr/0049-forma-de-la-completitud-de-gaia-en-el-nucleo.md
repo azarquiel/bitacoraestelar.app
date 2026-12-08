@@ -1,5 +1,5 @@
 Fecha: 2026-12-08
-Estado: prerregistro (#716), sin ajustar
+Estado: prerregistro (#716), revisado; sin ajustar
 
 # La forma de la completitud de Gaia en el núcleo de los globulares
 
@@ -148,13 +148,19 @@ juzgadas.
 |---|---|---|---|---|
 | 75, `main` | 5,96 | 9,3 | −0,44 | 4,07 (119) |
 | 30, `main` | **20,52** | **24,3** | 10,18 | 4,85 |
-| 75, 0,10 | 6,20 | 10,2 | −0,55 | 6,68 (122) |
-| 30, 0,10 | **20,75** | **25,3** | 9,99 | 7,59 |
-| 75, 3,00 | 1,49 | 12,5 | −2,21 | −3,72 (42) |
-| 30, 3,00 | **12,89** | **20,1** | 6,30 | −1,04 |
+| 75, 0,10 | 6,20 | 10,2 | −0,55 | 4,40 |
+| 30, 0,10 | **20,75** | **25,3** | 9,99 | 4,86 |
+| 75, 3,00 | 1,49 | 12,5 | −2,21 | −8,28 |
+| 30, 3,00 | **12,89** | **20,1** | 6,30 | −1,91 |
 
-El caso malo sale fuera de A y de B en los dos bordes. D cambia de conjunto con w (se elige con
-el factor de crowding del CFG del momento): por eso no vota.
+El caso malo sale fuera de A y de B en los dos bordes. El conjunto D se elige siempre con la
+forma de `main` (`SELECCION_635` lleva `gaiaAnchoCrowding: null`): 119 celdas en todo w.
+
+**B recorta la forma ancha.** Con G ≤ 19, B da 9,3 con `main` (0,7 del listón) y 12,5 con
+w = 3,00: B vota también contra un w demasiado ancho. Se declara.
+
+**El test, si se adopta.** `test_completitud_fabricius.js` pasa A y B a G ≤ 19 (los alcances de
+arriba), con los casos malos en k̂ × 0,4. Lo demás del test no cambia.
 
 ### AC2: conservación con DR4 (ADR 0048, criterio 5, sin tocarla)
 
@@ -200,7 +206,8 @@ Si se adopta, la forma entra en producción y la batería se corre entera:
 
 ### Regla de adopción
 
-Se adopta (k̂, ŵ) en producción solo si: atajo ≤ 0,5 puntos en el mínimo, sin borde, sin degeneración, signo ŵ > 0,4, AC1 pasa,
+Se adopta (k̂, ŵ) en producción solo si: atajo ≤ 0,5 puntos en el mínimo, sin borde, sin degeneración, signo (ŵ > 0,4 y todo
+w ≤ 0,40 con rms > 1,05 · rms_min), AC1 pasa,
 ningún k con w fijo pasa AC1, A y B pasan con sus casos malos rechazados, AC2 pasa y la batería
 no cambia ningún veredicto. Si no, producción sigue con la forma de `main` y se escribe la
 cifra.
@@ -230,3 +237,11 @@ Revisor con contexto limpio sobre 367c769 (`CODING_STANDARDS.md` § Prerregistro
 | H8 ≤ frente a «a menos de» | < 10 |
 | H9 atajo sin tolerancia | ≤ 0,5 puntos o no se adopta |
 | H10 origen del 1,05 | heredado de #636, declarado |
+
+Segunda revisión, sobre ffb95d8: H1-H10 cerrados.
+
+| Hueco | Cierre |
+|---|---|
+| N1 el conjunto D de #635 cambiaba con w | `SELECCION_635` fija `gaiaAnchoCrowding: null`; 119 celdas en todo w |
+| N2 regla de adopción sin el signo nuevo | actualizada |
+| N3 qué pasa con B en el test | A y B a G ≤ 19 si se adopta; B recorta la forma ancha, declarado |

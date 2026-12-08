@@ -76,7 +76,7 @@ function rms(d) { return Math.sqrt(media(d.map(function (x) { return x * x; })))
    factor = c_modelo / c_modelo sin crowding (k = 0: m_crowd = ∞). Se eligen con
    el modelo vigente al prerregistrar (k 75, gaiaM50 20, gaiaAncho 0,4) y no con
    el CFG del momento: ajustar el límite no puede mover el conjunto (ADR 0039). */
-var SELECCION_635 = { gaiaCrowdingK: 75, gaiaM50: 20, gaiaAncho: 0.4 };
+var SELECCION_635 = { gaiaCrowdingK: 75, gaiaM50: 20, gaiaAncho: 0.4, gaiaAnchoCrowding: null };   // forma de main (#716)
 function conjuntoCampoAbierto() {
   return conCfg(SELECCION_635, function () {
     var claves = {};
