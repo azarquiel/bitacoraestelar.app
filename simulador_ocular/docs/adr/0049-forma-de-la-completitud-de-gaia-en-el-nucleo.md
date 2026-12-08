@@ -49,10 +49,18 @@ c_campo(m) = 1 / (1 + 10^((m − gaiaM50) / gaiaAncho))      (20 y 0,4, sin toca
   se retira si se adopta).
 - El corte de la consulta (#594) multiplica igual que antes.
 
-**Signo predicho.** ŵ > 0,4: la caída por aglomeración es más lenta que la del campo abierto.
-Con (k̂, ŵ), en el núcleo de M13 sube c en G 15-17 (Tabla A.1) y en G 16-17 (HST); q baja en
-≤ 0,25 r_h de M13 con DR4 (desde 1,218) y con DR3 (desde 1,106), porque hay menos sintéticas.
-Si ŵ ≤ 0,4, la hipótesis de forma se descarta y la historia no pasa.
+**Signo predicho (vota).** ŵ > 0,4 **y** todo w ≤ 0,40 de la rejilla con rms(w) > 1,05 ·
+rms_min: la caída por aglomeración es más lenta que la del campo abierto, y la tabla lo dice con
+margen, no con una estimación puntual. Si no, la hipótesis de forma se descarta y la historia
+no pasa.
+
+**Signos por celda (informan, no votan; los acota AC1).** Con (k̂, ŵ), en el núcleo:
+- sube c en las celdas medias: Tabla A.1 G 15-17 de los dos (35 y 14) y HST G 16-17 (30,6 y 8,4);
+- baja c en las brillantes: G 13-15 (M13 94,9 → hacia 89; NGC 6752 84,0 → hacia 61);
+- sube c en las celdas de medida ≈ 0 (HST G 17-18; tabla G 16-18 = 7 y 3): es el signo malo
+  de la forma ancha, y lo acota el listón de 10 de AC1 (con w = 3,00 lo rompe, tabla abajo);
+- q baja en ≤ 0,25 r_h de M13 con DR4 (desde 1,218): menos sintéticas. Con DR3 también (desde
+  1,106); el de DR3 se imprime y no vota.
 
 **Candidata descartada sin ajustar.** La forma de Poisson de #634/#636: su caída en m la da la
 LF y no tiene ancho propio; ya falló el gradiente radial de ≤ 1 r_h (ADR 0039, #636).
@@ -70,11 +78,15 @@ amplía.
   w de la rejilla, la tabla no fija la forma: no se adopta.
 - **Atajo.** El spike redondea m_crowd a 0,01 mag por píxel del campo ACS. Se comprueba
   contra `fabricius_tabla.celdas()` (producción): máx |Δ| 0,085 puntos en (75; 0,4) y 0,036 en
-  (75; 1,5); en el mínimo se imprime.
+  (75; 1,5). En el mínimo tiene que quedar ≤ 0,5 puntos (5 % del listón de AC1); si no, no se
+  adopta.
+- **Origen del 1,05.** Es el de la regla de degeneración de #636 (ADR 0039), heredado sin
+  medir el ruido de la tabla: un 5 % del rms. Se declara; no tiene caso malo propio.
 
 ### AC1: el núcleo a menos de 10 puntos de la medida (fuera de muestra)
 
-Ocho celdas, M13 y NGC 6752, |c_modelo − c_medida| ≤ 10 puntos en **cada una**, con (k̂, ŵ):
+Ocho celdas, M13 y NGC 6752, |c_modelo − c_medida| < 10 puntos en **cada una**, con (k̂, ŵ).
+Si no llegan las ocho (una celda HST con N < 100), AC1 no se decide y no se adopta:
 
 - Tabla A.1, región «core» (r < 30″), G 15-17 y G 16-18: las dos celdas de 2 mag que cubren
   G 16-18 (los bins se solapan). Modelo promediado como `fabricius_tabla.celdas()`.
@@ -84,11 +96,14 @@ Ocho celdas, M13 y NGC 6752, |c_modelo − c_medida| ≤ 10 puntos en **cada una
 
 **Por qué DR3 y no DR4 en AC1.** La Tabla A.1 es EDR3; el modelo es uno para las dos releases
 (hoy no hay `c` por release). Que el núcleo con DR4 no cuente dos veces es AC2. La medida DR4
-de `dr4_684` se imprime y no vota.
+de `dr4_684` se imprime y no vota (con `main`: M13 G 16-17 0,3 frente a 73,9).
 
-**El 10.** Es el del ticket. La σ binomial de la celda HST de M13 G 16-17 (N = 130, c = 0,306)
-es 4 puntos; la diferencia entre las dos medidas en la misma zona (Tabla A.1 G 16-18 = 7;
-HST G 16-17 y 17-18 = 30,6 y 0,0) es de ese orden.
+**El 10.** Es el del ticket. Como referencia, la σ binomial de la celda HST de M13 G 16-17
+(N = 130, c = 0,306) es 4 puntos.
+
+**Dónde está la potencia.** Contra la forma de `main` rechazan solo las dos celdas de M13
+(tabla G 15-17, −27,4; HST G 16-17, −30,3). Las de NGC 6752 y las de medida ≈ 0 solo ponen
+techo a la forma ancha (rechazan w = 3,00).
 
 **Casos malos** (`dr4_716/malos.txt`):
 
@@ -99,6 +114,11 @@ HST G 16-17 y 17-18 = 30,6 y 0,0) es de ese orden.
 | c = 1 en el núcleo | 0 de 8 | +100 | no pasa |
 | extremo w = 0,10 (k 75) | 6 de 8 | −30,6 | no pasa |
 | extremo w = 3,00 (k 75) | 2 de 8 | +14,2 | no pasa |
+
+**Mismo régimen.** Con `main`, el G de aglomeración del núcleo (r = 15″) es 15,1 en M13 y 14,9
+en NGC 6752. En el ajuste entran siete cúmulos del mismo régimen (≤ 16,1): NGC 104 (13,7),
+1851 (15,3), 5139 (16,1), 5272 (15,2), 5286 (15,6), 6397 (16,1) y 7099 (15,7), unas 14 celdas
+core G 15-18 de las 172. El rms global lo dominan las otras; se declara.
 
 **Forma frente a amplitud.** AC1 juzga los dos parámetros juntos. Para saber si hace falta la
 forma, se deja libre la amplitud con los datos que se juzgan: con w fijo (la forma de `main` y
@@ -114,9 +134,27 @@ juzgadas.
   campo abierto, que esta historia no toca. **Con la forma de `main` da +5,96: no pasaría.** El
   test se actualiza a este alcance si se adopta. Caso malo: k̂ × 0,4 con ŵ, tiene que salir
   fuera.
-- **B**, rms de M13 en todas sus celdas ≤ 10 puntos (guardia; su fila ya se miró). Caso malo:
-  k̂ × 0,4 con ŵ, tiene que salir fuera (#636 perdió aquí la potencia).
-- D sigue informativo.
+- **B**, rms de M13 con G ≤ 19 (12 celdas) ≤ 10 puntos (guardia; su fila ya se miró). Mismo
+  alcance que A. Con `main` da 9,3. Caso malo: k̂ × 0,4 con ŵ, tiene que salir fuera (#636
+  perdió aquí la potencia).
+- Informativo, sin voto: A con todas las G (el listón actual del test, 327 celdas) y D de #635.
+  **La forma toca G > 19**: el factor de aglomeración multiplica en todo m, y fuera del núcleo
+  de los densos m_crowd cae en G 20-22. Se imprime para verlo; el codo del campo abierto
+  (`gaiaM50`, `gaiaAncho`) no se ajusta aquí.
+
+**Potencia de A y B en los bordes de w** (`dr4_716/malos.txt`; caso malo k = 30):
+
+| k, w | A (184) | B (12) | A todas las G (327) | D |
+|---|---|---|---|---|
+| 75, `main` | 5,96 | 9,3 | −0,44 | 4,07 (119) |
+| 30, `main` | **20,52** | **24,3** | 10,18 | 4,85 |
+| 75, 0,10 | 6,20 | 10,2 | −0,55 | 6,68 (122) |
+| 30, 0,10 | **20,75** | **25,3** | 9,99 | 7,59 |
+| 75, 3,00 | 1,49 | 12,5 | −2,21 | −3,72 (42) |
+| 30, 3,00 | **12,89** | **20,1** | 6,30 | −1,04 |
+
+El caso malo sale fuera de A y de B en los dos bordes. D cambia de conjunto con w (se elige con
+el factor de crowding del CFG del momento): por eso no vota.
 
 ### AC2: conservación con DR4 (ADR 0048, criterio 5, sin tocarla)
 
@@ -162,7 +200,7 @@ Si se adopta, la forma entra en producción y la batería se corre entera:
 
 ### Regla de adopción
 
-Se adopta (k̂, ŵ) en producción solo si: sin borde, sin degeneración, signo ŵ > 0,4, AC1 pasa,
+Se adopta (k̂, ŵ) en producción solo si: atajo ≤ 0,5 puntos en el mínimo, sin borde, sin degeneración, signo ŵ > 0,4, AC1 pasa,
 ningún k con w fijo pasa AC1, A y B pasan con sus casos malos rechazados, AC2 pasa y la batería
 no cambia ningún veredicto. Si no, producción sigue con la forma de `main` y se escribe la
 cifra.
@@ -173,4 +211,22 @@ cifra.
   todo globular y a todo radio; fuera del núcleo la juzgan A y B.
 - Un modelo para DR3 y DR4. Si con DR4 queda doble conteo por debajo de 2σ, no se ve (límite
   del ADR 0048).
-- El codo del campo abierto (`gaiaM50`, `gaiaAncho`) no se toca.
+- El codo del campo abierto (`gaiaM50`, `gaiaAncho`) no se ajusta; su producto con la forma
+  nueva sí cambia c en G > 19 (informativo arriba).
+
+### Revisión
+
+Revisor con contexto limpio sobre 367c769 (`CODING_STANDARDS.md` § Prerregistros):
+
+| Hueco | Cierre |
+|---|---|
+| H1 signo con una estimación puntual | todo w ≤ 0,40 con rms > 1,05·mín; signos por celda escritos; el de DR3 no vota |
+| H2 B juzgaba G > 19 | B con G ≤ 19 (12 celdas), como A |
+| H3 «G > 19 no se toca» era falso | corregido; A con todas las G y D se imprimen sin voto |
+| H4 potencia de A/B solo con `main` | caso malo k = 30 en w = 0,10 y 3,00: rechazado (tabla) |
+| H5 la medida DR4 no se imprimía | se imprime sin voto |
+| H6 mismo régimen sin escribir | siete cúmulos listados |
+| H7 AC1 podía juzgar menos de 8 celdas | si no hay 8, no se decide; potencia en 2 celdas de M13, escrito |
+| H8 ≤ frente a «a menos de» | < 10 |
+| H9 atajo sin tolerancia | ≤ 0,5 puntos o no se adopta |
+| H10 origen del 1,05 | heredado de #636, declarado |

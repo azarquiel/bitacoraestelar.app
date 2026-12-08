@@ -29,7 +29,8 @@ var FUERA = { NGC6205: 1, NGC6752: 1 }; // los dos juzgados en AC1
 var LOGK = [], ANCHOS = [];
 for (var j = 0; j <= 300; j++) LOGK.push(j / 100);
 for (j = 0; j <= 58; j++) ANCHOS.push(Math.round((0.10 + j * 0.05) * 100) / 100);
-var DEGENERA = 1.05;                  // rms(w) ≤ 1,05 · rms_min en todo w: la tabla no fija w
+var DEGENERA = 1.05;                  // rms(w) ≤ 1,05 · rms_min en todo w: la tabla no fija w (el de #636)
+var ATAJO_MAX = 0.5;                  // puntos: el atajo en el mínimo, o no se adopta
 var A_MAX = 3, B_MAX = 10, MALO_K = 0.4;
 var CELDAS_FAB_AC1 = [4, 5];          // b de G 15-17 y 16-18 (G0 = 11)
 var G0 = 11, BMAX = G_MAX_AJUSTE - G0 - 2, LADO = 202, H = 4, REGIONES = { core: [0, 30], out: [30, 132] };
@@ -54,7 +55,8 @@ function ac1(cfg, fijo) {
       var mod = fijo != null ? fijo : c.hst.reduce(function (a, s) { return a + c.pob.completitud(s.v, s.r); }, 0) / c.hst.length;
       out.push({ q: c.id + ' HST dr4_684 DR3 G' + c.g[0] + '-' + c.g[1], mod: 100 * mod, med: 100 * c.obs });
     });
-    out.forEach(function (x) { x.pasa = Math.abs(x.mod - x.med) <= LISTON_AC1; });
+    if (out.length !== 8) throw new Error('AC1 necesita 8 celdas y hay ' + out.length + ': no se decide');
+    out.forEach(function (x) { x.pasa = Math.abs(x.mod - x.med) < LISTON_AC1; });
     return out;
   });
 }
@@ -65,21 +67,35 @@ function imprimeAC1(titulo, filas) {
                 '  dif ' + p1(x.mod - x.med).padStart(6) + (x.pasa ? '' : '   FUERA'));
   });
   var n = filas.filter(function (x) { return x.pasa; }).length;
-  console.log('   → ' + n + ' de ' + filas.length + ' dentro de ±' + LISTON_AC1 + ': ' + (n === filas.length ? 'PASA' : 'NO PASA'));
+  console.log('   → ' + n + ' de ' + filas.length + ' a menos de ' + LISTON_AC1 + ': ' + (n === filas.length ? 'PASA' : 'NO PASA'));
   return n === filas.length;
+}
+
+// Medida HST con DR4 (sin voto): se imprime junto a AC1.
+var hst4 = K.celdas('m13', 'dr4').concat(K.celdas('ngc6752', 'dr4'))
+  .filter(function (c) { return c.g[0] === 16 || c.g[0] === 17; });
+function imprimeDR4(cfg) {
+  conCfg(cfg, function () {
+    hst4.forEach(function (c) {
+      var mod = c.hst.reduce(function (a, s) { return a + c.pob.completitud(s.v, s.r); }, 0) / c.hst.length;
+      console.log('   (sin voto) ' + (c.id + ' HST dr4_684 DR4 G' + c.g[0] + '-' + c.g[1]).padEnd(32) + ' modelo ' + (100 * mod).toFixed(1).padStart(5) +
+                  '  medida ' + (100 * c.obs).toFixed(1).padStart(5));
+    });
+  });
 }
 
 // ── A y B de la Tabla A.1 (test_completitud_fabricius.js, A con G ≤ 19) ──
 function AB(cfg) {
   return conCfg(cfg, function () {
-    var resto = [], m13 = [];
+    var resto = [], m13 = [], todas = [];
     F.filas.forEach(function (t) {
       F.celdas(t).forEach(function (x) {
-        if (t.n === 'NGC6205') m13.push(x.mod - x.tab);
-        else if (x.b <= BMAX) resto.push(x.mod - x.tab);
+        if (t.n === 'NGC6205') { if (x.b <= BMAX) m13.push(x.mod - x.tab); }
+        else { todas.push(x.mod - x.tab); if (x.b <= BMAX) resto.push(x.mod - x.tab); }
       });
     });
-    return { A: media(resto), nA: resto.length, B: rms(m13) };
+    var d = F.enConjunto(F.conjuntoCampoAbierto()).map(function (x) { return x.mod - x.tab; });
+    return { A: media(resto), nA: resto.length, B: rms(m13), nB: m13.length, Atodas: media(todas), nAt: todas.length, D: media(d), nD: d.length };
   });
 }
 
@@ -169,9 +185,13 @@ if (process.argv.indexOf('--solo-malos') > 0) {
   imprimeAC1('Caso malo: c = 1 en el núcleo', ac1({}, 1));
   imprimeAC1('Extremo de la rejilla: k 75, w 0,10', ac1({ gaiaAnchoCrowding: 0.1 }));
   imprimeAC1('Extremo de la rejilla: k 75, w 3,00', ac1({ gaiaAnchoCrowding: 3 }));
-  var ab = AB({ gaiaAnchoCrowding: null }), abm = AB({ gaiaAnchoCrowding: null, gaiaCrowdingK: 75 * MALO_K });
-  console.log('\nA y B con la forma de main: A ' + ab.A.toFixed(2) + ' (' + ab.nA + ' celdas), B ' + ab.B.toFixed(1) +
-              '; caso malo k × 0,4: A ' + abm.A.toFixed(2) + ', B ' + abm.B.toFixed(1));
+  imprimeDR4({ gaiaAnchoCrowding: null });
+  console.log('\nA (sin M13, G ≤ 19) y B (M13, G ≤ 19); caso malo k = 75 × 0,4 = 30:');
+  [[75, null], [30, null], [75, 0.1], [30, 0.1], [75, 3], [30, 3]].forEach(function (p) {
+    var ab = AB({ gaiaCrowdingK: p[0], gaiaAnchoCrowding: p[1] });
+    console.log('   k ' + String(p[0]).padStart(2) + ', w ' + (p[1] == null ? 'main' : p[1].toFixed(2)).padEnd(4) + ':  A ' + ab.A.toFixed(2).padStart(6) + ' (' + ab.nA +
+                ')  B ' + ab.B.toFixed(1).padStart(5) + ' (' + ab.nB + ')   informativo: A todas las G ' + ab.Atodas.toFixed(2) + ' (' + ab.nAt + '), D ' + ab.D.toFixed(2) + ' (' + ab.nD + ')');
+  });
   return;
 }
 
@@ -189,18 +209,21 @@ ANCHOS.forEach(function (w) {
 var kHat = Math.round(Math.pow(10, mejor.lk) * 100) / 100, wHat = mejor.w;
 console.log('Ajuste (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s): k = ' + kHat + ' (log ' + mejor.lk.toFixed(2) + '), w = ' + wHat.toFixed(2) +
             ', rms ' + mejor.rms.toFixed(2) + ' puntos');
-console.log('atajo contra celdas() en el mínimo: máx |Δ| ' + compruebaAtajo(kHat, wHat).toExponential(1) + ' puntos');
+var errAtajo = compruebaAtajo(kHat, wHat), atajoOk = errAtajo <= ATAJO_MAX;
+console.log('atajo contra celdas() en el mínimo: máx |Δ| ' + errAtajo.toExponential(1) + ' puntos (≤ ' + ATAJO_MAX + ': ' + (atajoOk ? 'vale' : 'NO VALE') + ')');
 var bordeK = mejor.lk === LOGK[0] || mejor.lk === LOGK[LOGK.length - 1];
 var bordeW = wHat === ANCHOS[0] || wHat === ANCHOS[ANCHOS.length - 1];
 console.log('perfil rms(w) con k libre:');
 ANCHOS.forEach(function (w) { console.log('   w ' + w.toFixed(2) + '  k ' + Math.pow(10, perfil[w].lk).toFixed(1).padStart(7) + '  rms ' + perfil[w].rms.toFixed(2) + '  ×' + (perfil[w].rms / mejor.rms).toFixed(3)); });
 var degenera = ANCHOS.every(function (w) { return perfil[w].rms <= DEGENERA * mejor.rms; });
-var signo = wHat > 0.4;
+// Signo: ŵ > 0,4 y todo w ≤ 0,40 peor que el mínimo en más de un 5 %.
+var signo = wHat > 0.4 && ANCHOS.filter(function (w) { return w <= 0.4; }).every(function (w) { return perfil[w].rms > DEGENERA * mejor.rms; });
 console.log('borde de k: ' + (bordeK ? 'SÍ' : 'no') + '   borde de w: ' + (bordeW ? 'SÍ' : 'no') + '   degenerado: ' + (degenera ? 'SÍ' : 'no') +
-            '   signo w > 0,4: ' + (signo ? 'sí' : 'NO') + '\n');
+            '   signo (w > 0,4 y todo w ≤ 0,4 > 1,05·mín): ' + (signo ? 'sí' : 'NO') + '\n');
 
 var cfg = { gaiaCrowdingK: kHat, gaiaAnchoCrowding: wHat };
 var pasaAC1 = imprimeAC1('AC1 con (k ' + kHat + ', w ' + wHat.toFixed(2) + ')', ac1(cfg));
+imprimeDR4(cfg);
 
 // Forma frente a amplitud: con el ancho de main, ¿algún k pasa AC1?
 function ksQuePasan(form) {
@@ -215,10 +238,11 @@ var forma = !amp1.length && !amp2.length;
 
 var ab = AB(cfg), abm = AB({ gaiaCrowdingK: kHat * MALO_K, gaiaAnchoCrowding: wHat });
 var pasaA = Math.abs(ab.A) <= A_MAX, pasaB = ab.B <= B_MAX, maloA = Math.abs(abm.A) > A_MAX, maloB = abm.B > B_MAX;
+console.log('informativo: A con todas las G ' + ab.Atodas.toFixed(2) + ' (' + ab.nAt + '), D ' + ab.D.toFixed(2) + ' (' + ab.nD + ')');
 console.log('A sesgo sin M13, G ≤ 19 (' + ab.nA + '): ' + ab.A.toFixed(2) + ' (±' + A_MAX + ': ' + (pasaA ? 'pasa' : 'NO PASA') + '); caso malo k × 0,4: ' +
             abm.A.toFixed(2) + (maloA ? ' rechazado' : ' NO rechazado'));
-console.log('B rms de M13: ' + ab.B.toFixed(1) + ' (≤ ' + B_MAX + ': ' + (pasaB ? 'pasa' : 'NO PASA') + '); caso malo k × 0,4: ' +
+console.log('B rms de M13, G ≤ 19 (' + ab.nB + '): ' + ab.B.toFixed(1) + ' (≤ ' + B_MAX + ': ' + (pasaB ? 'pasa' : 'NO PASA') + '); caso malo k × 0,4: ' +
             abm.B.toFixed(1) + (maloB ? ' rechazado' : ' NO rechazado'));
 
-var adopta = !bordeK && !bordeW && !degenera && signo && pasaAC1 && forma && pasaA && pasaB && maloA && maloB;
+var adopta = atajoOk && !bordeK && !bordeW && !degenera && signo && pasaAC1 && forma && pasaA && pasaB && maloA && maloB;
 console.log('\nVEREDICTO (regla del ADR 0049, sin el arnés de AC2): ' + (adopta ? 'se adopta (k ' + kHat + ', w ' + wHat.toFixed(2) + ')' : 'NO se adopta'));
