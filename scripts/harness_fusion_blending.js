@@ -14,7 +14,10 @@
 
    --gaia (#684): un cono ra,dec,g,bp_rp,p56 (scripts/spike_684_descargar.py) en
    vez del fixture de M13 (DR3, G ≤ 18,5). Sin pertenencia para esas filas:
-   fuerza --todas. El criterio de recuento sale de su columna p56. --release solo etiqueta la cabecera. --k cambia el k de la
+   fuerza --todas. El criterio de recuento sale de su columna p56. --release va a la cabecera y, con dr4, marca las
+   filas para que magVGaia use la G − V de DR4 (ADR 0048).
+   shortcut: con --gaia no hay pertenencia de VB21 y entra todo (--todas); añadirla
+   si un cono llega lejos del núcleo, donde el campo deja de ser despreciable. --k cambia el k de la
    completitud (las sintéticas y el velo). --rmax-rh deja fuera del veredicto
    de la conservación los anillos que el cono no cubre enteros. */
 'use strict';
