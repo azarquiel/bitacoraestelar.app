@@ -62,8 +62,6 @@ var LENTOS = [
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
 var ESPERADOS = {
-  'test_psf_produccion.js': { fallas: 3, motivo: '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547' },
-  'test_resolucion_ps1.js': { fallas: 2, motivo: '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547' },
   'test_calibracion_k_veredicto.js': { fallas: 9, motivo: '#676 · K (energía y Minkowski) no reproduce el valor documentado' },
   'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' }
 };
