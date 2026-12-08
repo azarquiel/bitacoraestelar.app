@@ -161,19 +161,21 @@ console.log('\n— 9. A la resolución propuesta, la PSF ya es dibujable —');
 ok(P.sigmaPx(203, 2.35, null) < 0.5, 'y a la de hoy (2,35″/px) un 203 mm da σ = ' +
   P.sigmaPx(203, 2.35, null).toFixed(2) + ' px: subpíxel, irrepresentable');
 
-console.log('\n— 10. Y 457/914 dejan de ser indistinguibles por culpa del muestreo —');
-/* Hoy son iguales hasta la cuarta cifra porque su θ_add cae por debajo del
-   píxel. La prueba no es que se separen mucho: es que se separen MÁS que el
-   píxel, que es lo que hace falta para que la diferencia exista en la imagen. */
-var d457 = P.thetaAdd(457, OBJETIVO), d914 = P.thetaAdd(914, OBJETIVO);
-ok(Math.abs(P.sigmaPx(457, OBJETIVO, null) - P.sigmaPx(914, OBJETIVO, null)) > 0.02,
-  'a ' + OBJETIVO + '″/px, σ(457) = ' + P.sigmaPx(457, OBJETIVO, null).toFixed(2) +
+console.log('\n— 10. Y 80/914 dejan de ser indistinguibles por culpa del muestreo —');
+/* A 2,35″/px las dos quedan por debajo del píxel. La prueba
+   no es que se separen mucho: es que se separen MÁS que el píxel, que es lo
+   que hace falta para que la diferencia exista en la imagen. La pareja son los
+   extremos de {80, 203, 457, 914} (ADR 0024, enmienda de #672): con la PSF de
+   libro y seeing 2″, 457 y 914 los iguala el seeing, no el muestreo. */
+var d80 = P.thetaAdd(80, OBJETIVO), d914 = P.thetaAdd(914, OBJETIVO);
+ok(Math.abs(P.sigmaPx(80, OBJETIVO, null) - P.sigmaPx(914, OBJETIVO, null)) > 0.02,
+  'a ' + OBJETIVO + '″/px, σ(80) = ' + P.sigmaPx(80, OBJETIVO, null).toFixed(2) +
   ' vs σ(914) = ' + P.sigmaPx(914, OBJETIVO, null).toFixed(2) + ' px');
-ok(Math.abs(d457 - d914) / OBJETIVO > 0.05, 'y su θ_add se separa ' +
-  Math.abs(d457 - d914).toFixed(3) + '″, o sea ' +
-  (Math.abs(d457 - d914) / OBJETIVO).toFixed(2) + ' px: existe en la imagen');
-ok(P.sigmaPx(457, 2.35, null) < 0.5 && P.sigmaPx(914, 2.35, null) < 0.5,
-  'mientras que a 2,35″/px las dos son subpíxel: por eso hoy salen iguales');
+ok(Math.abs(d80 - d914) / OBJETIVO > 0.05, 'y su θ_add se separa ' +
+  Math.abs(d80 - d914).toFixed(3) + '″, o sea ' +
+  (Math.abs(d80 - d914) / OBJETIVO).toFixed(2) + ' px: existe en la imagen');
+ok(P.sigmaPx(80, 2.35, null) < 0.5 && P.sigmaPx(914, 2.35, null) < 0.5,
+  'mientras que a 2,35″/px las dos son subpíxel: a 512 px la apertura apenas se dibujaba');
 
 console.log('\n— 11. La regla C decide el tamaño, y lo decide el objeto —');
 /* §4.2 del objetivo: salida(lado) = clamp(ceil(lado·60/0,5), 128, 2048). Los tres
