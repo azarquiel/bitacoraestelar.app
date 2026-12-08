@@ -121,5 +121,18 @@ ok(np2.length === 2, 'núcleo de catálogo + núcleo de Gaia (' + np2.length + '
 ok(np2.length === 2 && Math.abs(np2[0].r - np2[1].r) < 1e-9,
   'a igual G, igual radio que la vecina de Gaia (' + (np2.length === 2 ? np2[0].r + ' vs ' + np2[1].r : '-') + ')');
 
+console.log('\n6. Una fila que Gaia ya trae no se dibuja dos veces (#684, ADR 0048)');
+// DR4 trae 40 de las 108 filas (Vega, Arturo…). La fila sobra si Gaia tiene
+// una fuente con G < 10,5 a ≤ 2″: el radio y el corte del ADR 0018.
+var dDec = function (as) { return otroDec + as / 3600; };
+global.window.BITACORA_ESTRELLAS_BRILLANTES = [[otroRa, otroDec, 2, 0.6]];
+[[0.3, 2.1, 1, 'fuente G 2,1 a 0,3″: la fila sobra'],
+ [2.5, 2.1, 2, 'fuente G 2,1 a 2,5″: es otra estrella'],
+ [0.3, 10.6, 2, 'fuente G 10,6 a 0,3″: más débil que el corte, la fila se queda']].forEach(function (c) {
+  gradientes = [];
+  R.dibujar(fakeCtx(lienzo()), [[otroRa, dDec(c[0]), c[1], 0.6]], Object.assign({ ra: otroRa, dec: otroDec }, base));
+  ok(nucleos(gradientes) === c[2], c[3] + ' (' + nucleos(gradientes) + ' núcleos)');
+});
+
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

@@ -1366,7 +1366,7 @@
     var reintentado = false;
     function intento() {
       return fetchGaiaUnaVez(ra, dec, rad, mag, cancel, desde, excl).then(function (jj) {
-        if (!jj || !jj.pendiente) return jj;
+        if (!jj || !jj.pendiente) return marcarRelease(jj, jj && jj.data);
         if (alPendiente) alPendiente(jj);
         return esperarPendiente(jj.reintentar_en, cancel).then(intento);
       }, function (err) {
@@ -1588,6 +1588,12 @@
     unirse(ent, signal);
     return ent.promise;
   }
+  /* Marca cada fila de DR4 con su release (#684): magVGaia elige con ella la
+     G − V. Las de DR3 (banco, proxy viejo) van sin marca. Devuelve `x`. */
+  function marcarRelease(x, filas, release) {
+    if ((release || (x && x.release)) === 'dr4' && filas) filas.forEach(function (f) { f.release = 'dr4'; });
+    return x;
+  }
   /* Filas del Avance dentro del cono del proxy, con la forma de las del proxy:
      [ra, dec, G, BP−RP|null]. Rechaza si falta o no se lee alguna celda. */
   function avanceDelCono(man, ra, dec, rad, signal) {
@@ -1605,7 +1611,7 @@
           filas.push([ra1, de1, v.getUint16(off + 8, true) / 1000, bprp === AVANCE_SIN_BPRP ? null : bprp / 1000]);
         }
       });
-      return filas;
+      return marcarRelease(filas, filas, man.release);
     });
   }
   /* Conjunto completo = Avance ∪ complemento. La frontera G = 15 los separa por
@@ -3222,9 +3228,22 @@
     if (typeof x !== 'number' || !(x > -0.5 && x < 5)) return null;
     return -0.02704 + 0.01424 * x - 0.2156 * x * x + 0.01426 * x * x * x;
   }
-  // V de una fila de Gaia [ra, dec, G, BP−RP]: la banda de la LF de los cúmulos.
+  /* G − V de Gaia DR4. La documentación (GDR4 §5.5.1, tabla 5.3) no la publica en
+     BP−RP; sí G − G_BP y V − G_RP en G_BP − G_RP, que se componen:
+     G − V = (G − G_BP) + (G_BP − G_RP) − (V − G_RP). Válida en −0,5 < BP−RP < 4,2;
+     fuera, la de EDR3. Difiere de EDR3 hasta 0,07 mag en el extremo azul (ADR 0048).
+     shortcut: con 4,2 ≤ BP−RP < 5 una fila de DR4 usa la G − V de EDR3, porque DR4
+     no publica relación ahí; cambiarla cuando la documentación de DR4 la publique. */
+  function gMenosVDr4(x) {
+    if (typeof x !== 'number' || !(x > -0.5 && x < 4.2)) return gMenosV(x);
+    return (0.00290 - 0.31481 * x - 0.10157 * x * x + 0.00533 * x * x * x) + x -
+           (-0.00035 + 0.72659 * x + 0.06687 * x * x);
+  }
+  /* V de una fila de Gaia [ra, dec, G, BP−RP]: la banda de la LF de los cúmulos.
+     La fila de DR4 lleva `release = 'dr4'` (la marca quien la recibe: proxy y
+     Avance, #684); sin marca, EDR3. */
   function magVGaia(fila) {
-    var d = gMenosV(fila[3]);
+    var d = fila.release === 'dr4' ? gMenosVDr4(fila[3]) : gMenosV(fila[3]);
     return d == null ? fila[2] : fila[2] - d;
   }
 
@@ -3330,13 +3349,32 @@
      lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
      no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
      lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */
+  /* Las filas del catálogo aparte que este catálogo de Gaia no trae. El fichero
+     se cruzó con DR3; DR4 sí trae 40 de las 108 (#684), y el cliente recibe una
+     u otra release según el camino. Sobra la fila con una fuente de Gaia G < 10,5
+     a ≤ 2″: el radio y el corte con que gen_hipparcos.py cruzó DR3 (ADR 0018,
+     decisión 5; ADR 0048). */
+  var BRILLANTE_RADIO = 2 / 3600, BRILLANTE_G = 10.5;
+  function brillantesQueFaltan(estrellas) {
+    var filas = window.BITACORA_ESTRELLAS_BRILLANTES || [];
+    var gaia = estrellas.filter(function (s) { return s[2] != null && s[2] < BRILLANTE_G; });
+    if (!gaia.length) return filas;
+    return filas.filter(function (f) {
+      var cos = Math.cos(f[1] * Math.PI / 180);
+      return !gaia.some(function (s) {
+        var dra = (((s[0] - f[0] + 540) % 360) - 180) * cos, dde = s[1] - f[1];
+        return dra * dra + dde * dde <= BRILLANTE_RADIO * BRILLANTE_RADIO;
+      });
+    });
+  }
+
   function planEstrellas(estrellas, o, SIZE) {
     // Estrellas que Gaia DR3 no trae (satura por arriba: Vega, Arturo, Rigel...)
     // se concatenan aquí, no en consultar() -esa alimenta también la capa
     // difusa, y meterle otro catálogo rompería su función de luminosidad-.
     // Sin solapamiento que arbitrar: el fichero solo trae lo que Gaia no trae.
     // Issue #130 (azarquiel/bitacoraestelar.app).
-    estrellas = estrellas.concat(window.BITACORA_ESTRELLAS_BRILLANTES || []);
+    estrellas = estrellas.concat(brillantesQueFaltan(estrellas));
     var ra0 = o.ra, dec0 = o.dec, arcmin = o.arcmin, mlim = o.mlim;
     var conGlow = (o.conGlow !== false), objetoCarbono = !!o.carbono, arana = !!o.arana;
     var escv = SIZE / (arcmin / 60);

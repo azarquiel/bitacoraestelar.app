@@ -257,6 +257,11 @@ function imprimir(r) {
   console.log('  voto completitud: ' + r.vC + '   voto pares: ' + r.vP + '   guarda de pureza: ' + r.guardaPureza);
 }
 
+// Lo que reutiliza el ajuste de k de #684 (scripts/spike_684_k.js), con require.
+module.exports = { CAMPOS: CAMPOS, DIR: DIR, plano: plano, leerGaia: leerGaia, prepararHst: prepararHst,
+  pareja: pareja, R_M: R_M, CELDAS_G: CELDAS_G, N_MIN_CELDA: N_MIN_CELDA, NUCLEO: NUCLEO };
+if (require.main !== module) return;
+
 // ── Main ────────────────────────────────────────────────────────────────────
 var hayDr4 = fs.existsSync(path.join(DIR, 'm13_dr4.csv')) && process.argv.indexOf('--solo-malos') < 0;
 var datos = {};

@@ -1,0 +1,124 @@
+Catálogo aparte (ADR 0018) contra Gaia DR4 (gaiadr4.gaia_source, ESA), #684 criterio 3
+Release comparada: DR4. Tolerancia: fuente DR4 a <= 2.0″ en época 2016.0.
+Filas: 108
+
+ 101.284622  -16.721552  G -1.46  medida     DR4 más cercana: 7.27″ (G 8.551901)  | sin propagar, G < 10.5: 6.22″
+  95.988104  -52.695555  G -0.66  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  88.793061   +7.407111  G -0.60  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 247.351870  -26.432106  G -0.44  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 213.910154  +19.173524  G -0.41  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 219.868520  -60.831834  G -0.15  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  79.172813  +45.996093  G -0.11  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 279.235881  +38.784969  G  0.01  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  78.634477   -8.201643  G  0.16  medida     DR4 más cercana: 9.53″ (G 6.6285467)  | sin propagar, G < 10.5: 9.53″
+  68.980452  +16.508460  G  0.26  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 114.822295   +5.220395  G  0.31  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  24.429250  -57.236936  G  0.43  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 187.791726  -57.114386  G  0.51  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 210.955547  -60.373151  G  0.58  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 297.698244   +8.870035  G  0.72  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 186.649218  -63.099157  G  0.74  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 340.667760  -46.884597  G  0.81  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 116.325810  +28.025994  G  0.91  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 201.298054  -11.161463  G  0.95  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 186.651537  -63.099602  G  1.13  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 219.863329  -60.832926  G  1.14  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 344.414377  -29.622966  G  1.14  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 191.929838  -59.688821  G  1.22  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 310.357988  +45.280345  G  1.22  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 152.091828  +11.967229  G  1.34  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 345.944519  +28.083401  G  1.40  medida     DR4 más cercana: 0.34″ (G 1.5033786)  DUPLICA  | sin propagar, G < 10.5: 0.34″
+  17.433975  +35.620059  G  1.42  medida     DR4 más cercana: 0.32″ (G 1.4136091)  DUPLICA  | sin propagar, G < 10.5: 0.32″
+ 252.166450  -69.027861  G  1.43  medida     DR4 más cercana: 0.06″ (G 1.4903556)  DUPLICA  | sin propagar, G < 10.5: 0.06″
+ 104.656465  -28.972074  G  1.48  medida     DR4 más cercana: 7.79″ (G 8.39449)  | sin propagar, G < 10.5: 7.79″
+ 125.628260  -59.509382  G  1.53  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 165.930671  +61.750877  G  1.54  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 141.896782   -8.658455  G  1.54  medida     DR4 más cercana: 0.03″ (G 1.5324329)  DUPLICA  | sin propagar, G < 10.5: 0.07″
+ 113.648348  +31.887618  G  1.56  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 222.675834  +74.155558  G  1.58  medida     DR4 más cercana: 0.02″ (G 1.5675308)  DUPLICA  | sin propagar, G < 10.5: 0.05″
+ 263.402117  -37.103954  G  1.60  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 136.998852  -43.432526  G  1.61  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  81.282724   +6.349643  G  1.62  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  81.573090  +28.606676  G  1.63  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 138.297876  -69.716724  G  1.65  medida     DR4 más cercana: 0.00″ (G 1.6778524)  DUPLICA  | sin propagar, G < 10.5: 0.29″
+  30.975063  +42.329499  G  1.66  medida     DR4 más cercana: 9.55″ (G 5.054347)  | sin propagar, G < 10.5: 9.56″
+  51.080876  +49.861064  G  1.67  medida     DR4 más cercana: 0.02″ (G 1.6901478)  DUPLICA  | sin propagar, G < 10.5: 0.04″
+  84.053396   -1.201925  G  1.67  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 154.994612  +19.840809  G  1.67  medida     DR4 más cercana: 4.66″ (G 3.2921684)  | sin propagar, G < 10.5: 5.18″
+  31.794287  +23.461775  G  1.69  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 107.097837  -26.393185  G  1.69  medida     DR4 más cercana: 0.02″ (G 1.7001879)  DUPLICA  | sin propagar, G < 10.5: 0.02″
+ 269.151480  +51.488793  G  1.71  medida     DR4 más cercana: 0.01″ (G 1.6879424)  DUPLICA  | sin propagar, G < 10.5: 0.04″
+  85.189714   -1.942561  G  1.72  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 122.383087  -47.336544  G  1.73  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  45.569831   +4.089384  G  1.74  medida     DR4 más cercana: 0.06″ (G 1.7599427)  DUPLICA  | sin propagar, G < 10.5: 0.07″
+ 276.042780  -34.385167  G  1.77  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 264.329748  -42.997828  G  1.78  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  10.898467  -17.986459  G  1.78  medida     DR4 más cercana: 0.34″ (G 1.7968243)  DUPLICA  | sin propagar, G < 10.5: 0.34″
+ 211.667752  -36.372256  G  1.80  medida     DR4 más cercana: 0.03″ (G 1.8301042)  DUPLICA  | sin propagar, G < 10.5: 1.12″
+  37.969819  +89.264057  G  1.82  medida     DR4 más cercana: 0.12″ (G 1.8746786)  DUPLICA  | sin propagar, G < 10.5: 0.08″
+  89.881825  +44.947429  G  1.88  medida     DR4 más cercana: 0.12″ (G 1.9236044)  DUPLICA  | sin propagar, G < 10.5: 0.12″
+ 131.176165  -54.709284  G  1.91  medida     DR4 más cercana: 0.64″ (G 2.0025854)  DUPLICA  | sin propagar, G < 10.5: 0.54″
+  99.427912  +16.398955  G  1.91  medida     DR4 más cercana: 1.29″ (G 1.94234)  DUPLICA  | sin propagar, G < 10.5: 1.29″
+ 326.046628   +9.875017  G  1.92  medida     DR4 más cercana: 0.05″ (G 1.9371976)  DUPLICA  | sin propagar, G < 10.5: 0.01″
+ 306.411970  -56.735473  G  1.92  medida     DR4 más cercana: 0.14″ (G 1.9209496)  DUPLICA  | sin propagar, G < 10.5: 0.14″
+  95.674923  -17.955920  G  1.96  medida     DR4 más cercana: 0.02″ (G 2.028755)  DUPLICA  | sin propagar, G < 10.5: 0.02″
+ 283.816426  -26.296956  G  2.03  medida     DR4 más cercana: 0.05″ (G 2.0782912)  DUPLICA  | sin propagar, G < 10.5: 0.14″
+   2.097601  +29.089708  G  2.05  medida     DR4 más cercana: 0.03″ (G 2.0739734)  DUPLICA  | sin propagar, G < 10.5: 0.29″
+  47.042229  +40.955641  G  2.07  medida     DR4 más cercana: 0.01″ (G 2.1166403)  DUPLICA  | sin propagar, G < 10.5: 0.02″
+ 177.262615  +14.571555  G  2.12  medida     DR4 más cercana: 0.05″ (G 2.141976)  DUPLICA  | sin propagar, G < 10.5: 0.73″
+ 204.971801  -53.466451  G  2.27  medida     DR4 más cercana: 0.33″ (G 2.2656832)  DUPLICA  | sin propagar, G < 10.5: 0.40″
+ 240.083318  -22.621874  G  2.27  medida     DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 218.876554  -42.157969  G  2.31  medida     DR4 más cercana: 0.01″ (G 2.3594747)  DUPLICA  | sin propagar, G < 10.5: 0.07″
+ 258.661879  +14.390479  G  2.46  medida     DR4 más cercana: 0.22″ (G 1.2123067)  DUPLICA  | sin propagar, G < 10.5: 0.22″
+ 208.884566  -47.288574  G  2.53  medida     DR4 más cercana: 0.02″ (G 2.5108614)  DUPLICA  | sin propagar, G < 10.5: 0.09″
+ 183.950799  -17.541830  G  2.56  medida     DR4 más cercana: 0.33″ (G 2.5872169)  DUPLICA  | sin propagar, G < 10.5: 0.33″
+  28.660496  +20.807551  G  2.61  medida     DR4 más cercana: 0.00″ (G 2.6436193)  DUPLICA  | sin propagar, G < 10.5: 0.22″
+  89.930522  +37.212258  G  2.63  medida     DR4 más cercana: 0.04″ (G 2.6361265)  DUPLICA  | sin propagar, G < 10.5: 0.12″
+ 262.690959  -37.295940  G  2.68  medida     DR4 más cercana: 0.03″ (G 2.6603854)  DUPLICA  | sin propagar, G < 10.5: 0.08″
+ 154.995733  +19.840098  G  2.82  derivada   DR4 más cercana: 0.27″ (G 3.2921684)  DUPLICA  | sin propagar, G < 10.5: 0.63″
+ 213.910131  +19.173457  G  2.92  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 125.628448  -59.509468  G  3.49  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  85.189899   -1.943207  G  3.85  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 210.955151  -60.373293  G  3.95  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+  44.568026  -40.304558  G  4.32  derivada   DR4 más cercana: 0.24″ (G 4.337302)  DUPLICA  | sin propagar, G < 10.5: 0.21″
+ 240.083307  -22.621839  G  4.49  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 264.328011  -42.996558  G  5.17  derivada   DR4 más cercana: ninguna a <= 10″  | sin propagar, G < 10.5: —
+ 131.176195  -54.709080  G  5.49  derivada   DR4 más cercana: 0.28″ (G 2.0025854)  DUPLICA  | sin propagar, G < 10.5: 0.32″
+ 259.744478  -34.990196  G  5.55  medida     DR4 más cercana: 9.11″ (G 18.544691)  | sin propagar, G < 10.5: —
+   0.546200  +27.078173  G  5.61  medida     DR4 más cercana: 2.44″ (G 5.6532297)  | sin propagar, G < 10.5: 4.26″
+ 146.777999  -65.072846  G  6.11  derivada   DR4 más cercana: 0.04″ (G 6.2044525)  DUPLICA  | sin propagar, G < 10.5: 0.05″
+ 131.692013   +6.418916  G  6.36  derivada   DR4 más cercana: 1.21″ (G 6.684597)  DUPLICA  | sin propagar, G < 10.5: 0.95″
+  40.823873   +3.235512  G  6.62  derivada   DR4 más cercana: 2.56″ (G 3.544544)  | sin propagar, G < 10.5: 2.49″
+ 296.243193  +45.130557  G  6.65  derivada   DR4 más cercana: 2.49″ (G 2.904595)  | sin propagar, G < 10.5: 2.59″
+ 122.060780  -61.076207  G  6.69  medida     DR4 más cercana: 5.65″ (G 8.820588)  | sin propagar, G < 10.5: 5.66″
+  48.019502  -28.984315  G  6.95  derivada   DR4 más cercana: 1.07″ (G 6.6411996)  DUPLICA  | sin propagar, G < 10.5: 1.68″
+  65.073303  +27.347830  G  7.07  derivada   DR4 más cercana: 0.97″ (G 8.599594)  DUPLICA  | sin propagar, G < 10.5: 0.95″
+ 319.964295  -53.449661  G  7.09  derivada   DR4 más cercana: 0.66″ (G 6.8979454)  DUPLICA  | sin propagar, G < 10.5: 0.61″
+  37.264483  +67.402165  G  7.10  derivada   DR4 más cercana: 0.91″ (G 6.8501625)  DUPLICA  | sin propagar, G < 10.5: 0.91″
+  90.079476  -31.024201  G  7.49  medida     DR4 más cercana: 5.90″ (G 16.800758)  | sin propagar, G < 10.5: —
+ 241.110131  -11.447801  G  7.82  asumida    DR4 más cercana: 8.47″ (G 7.8184896)  | sin propagar, G < 10.5: 8.47″
+ 324.750364  +57.489255  G  8.06  asumida    DR4 más cercana: 5.78″ (G 16.315947)  | sin propagar, G < 10.5: —
+ 216.998247   -1.769367  G  8.13  medida     DR4 más cercana: 2.09″ (G 8.133778)  | sin propagar, G < 10.5: 2.14″
+ 200.641853  -22.952165  G  8.18  medida     DR4 más cercana: 4.41″ (G 8.180488)  | sin propagar, G < 10.5: 4.39″
+  88.196666  +29.769906  G  8.30  medida     DR4 más cercana: 2.97″ (G 8.919102)  | sin propagar, G < 10.5: 3.00″
+  96.941759  +20.783021  G  8.33  medida     DR4 más cercana: 2.26″ (G 8.040943)  | sin propagar, G < 10.5: 2.27″
+ 193.493983  -18.034331  G  8.40  medida     DR4 más cercana: 3.62″ (G 8.2854185)  | sin propagar, G < 10.5: 3.57″
+  77.440129  +28.033875  G  8.45  medida     DR4 más cercana: 3.19″ (G 9.432286)  | sin propagar, G < 10.5: 3.27″
+  97.915515   +5.769498  G  8.48  medida     DR4 más cercana: 2.63″ (G 8.971884)  | sin propagar, G < 10.5: 2.63″
+ 219.339957  -46.124082  G  8.48  medida     DR4 más cercana: 5.57″ (G 17.622503)  | sin propagar, G < 10.5: —
+ 195.869129  +25.797011  G  8.66  medida     DR4 más cercana: 6.06″ (G 8.666636)  | sin propagar, G < 10.5: 6.06″
+ 336.169459  -41.440852  G  8.67  medida     DR4 más cercana: 8.90″ (G 8.303483)  | sin propagar, G < 10.5: 8.87″
+  24.984169  +15.259198  G  8.81  medida     DR4 más cercana: 2.37″ (G 8.706235)  | sin propagar, G < 10.5: 2.71″
+  88.813900  +76.874039  G  8.87  medida     DR4 más cercana: 7.47″ (G 11.448881)  | sin propagar, G < 10.5: —
+
+Filas que duplican una fuente DR4 a <= 2.0″: 40 de 108
+
+Control DR3 (ADR 0048, H14): filas con fuente DR3 G < 10.5 a <= 2.0″
+  44.568026  -40.304558  G  4.32  derivada   DR3 a 0.24″ (G 4.32)
+ 146.777999  -65.072846  G  6.11  derivada   DR3 a 0.04″ (G 6.20)
+ 131.692013   +6.418916  G  6.36  derivada   DR3 a 1.21″ (G 6.67)
+  48.019502  -28.984315  G  6.95  derivada   DR3 a 1.07″ (G 6.63)
+  65.073303  +27.347830  G  7.07  derivada   DR3 a 0.97″ (G 8.59)
+ 319.964295  -53.449661  G  7.09  derivada   DR3 a 0.66″ (G 6.88)
+  37.264483  +67.402165  G  7.10  derivada   DR3 a 0.90″ (G 6.84)
+Control DR3: filas que la regla del cliente (G < 10.5 a <= 2.0″) borraría con DR3: 7 de 108
