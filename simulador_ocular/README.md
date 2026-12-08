@@ -163,7 +163,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
   paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
   indicador cuenta los segundos y lo explica a partir de los 8. Después queda
-  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ESA falló caduca a 1 día) y esa
+  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ARI y ESA fallaron caduca a 1 día) y esa
   región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
   histograma de profundidad (solo la cabecera de 188 B) de las celdas del
@@ -1341,7 +1341,7 @@ desplegado con el permiso público.
   `mapa/datos/estrellas_dobles.csv` con `python3 scripts/gen_dobles.py` (no editar el
   `.js` a mano). Física de resolución: ver [`docs/notas/resolucion-dobles.md`](docs/notas/resolucion-dobles.md).
 - **Hipparcos** (`public.hipparcos`, Hp<9) vía el [TAP de Gaia](https://gea.esac.esa.int/tap-server/tap), cruzado en local contra `gaiadr3.gaia_source` para quedarse **solo con lo que Gaia no trae**: `resources/js/estrellas-brillantes-datos.js` se **regenera** con `python3 scripts/gen_hipparcos.py` (no editar el `.js` a mano). Comprobación: `python3 scripts/test_hipparcos.py`. Por qué es un catálogo aparte y no un parche del dibujo: [`docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md`](docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md).
-- **Gaia** vía TAP (tablas en `GAIA_TABLAS` de `gaia_proxy.php`): en la sonda, ESA (`gea.esac.esa.int`, `gaiadr4.gaia_source`, DR4) primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con su enmienda #681). La cadena asíncrona va a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, va a GAVO (ADR 0014, enmienda #703).
+- **Gaia** vía TAP (tablas en `GAIA_TABLAS` de `gaia_proxy.php`): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, va a GAVO (ADR 0014, enmienda #703).
 - **Colores estelares**: J.-V. Harre &amp; R. Heller (2021), *«Digital color codes of
   stars»*, Astron. Nachr. ([arXiv:2101.06254](https://arxiv.org/abs/2101.06254);
   código [spec2col](https://github.com/janvincentharre/spec2col)).
