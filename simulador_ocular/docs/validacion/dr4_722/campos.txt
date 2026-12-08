@@ -1,0 +1,73 @@
+Arp 2     G_crowd(15″) 22,77   G_crowd(0,125 r_h) 22,77
+E 3       G_crowd(15″) 23,30   G_crowd(0,125 r_h) 23,31
+IC 4499   G_crowd(15″) 20,28   G_crowd(0,125 r_h) 20,26
+Lynga 7   sin fila de Harris
+NGC 104   G_crowd(15″) 13,71   G_crowd(0,125 r_h) 13,91   ELEGIDO
+NGC 288   G_crowd(15″) 18,87   G_crowd(0,125 r_h) 18,88
+NGC 362   G_crowd(15″) 14,69   G_crowd(0,125 r_h) 13,75   ELEGIDO
+NGC 1261  G_crowd(15″) 16,41   G_crowd(0,125 r_h) 16,20
+NGC 1851  G_crowd(15″) 15,33   G_crowd(0,125 r_h) 13,83   ELEGIDO
+NGC 2298  G_crowd(15″) 18,35   G_crowd(0,125 r_h) 17,71
+NGC 2808  G_crowd(15″) 14,54   G_crowd(0,125 r_h) 14,18   ELEGIDO
+NGC 3201  G_crowd(15″) 17,85   G_crowd(0,125 r_h) 17,86
+NGC 4147  G_crowd(15″) 18,79   G_crowd(0,125 r_h) 16,54
+NGC 4590  G_crowd(15″) 17,77   G_crowd(0,125 r_h) 17,68
+NGC 4833  G_crowd(15″) 17,79   G_crowd(0,125 r_h) 17,84
+NGC 5024  G_crowd(15″) 16,40   G_crowd(0,125 r_h) 16,37
+NGC 5053  G_crowd(15″) 20,83   G_crowd(0,125 r_h) 20,85
+NGC 5139  G_crowd(15″) 16,05   G_crowd(0,125 r_h) 16,17   ELEGIDO
+NGC 5272  G_crowd(15″) 15,15   G_crowd(0,125 r_h) 15,19   ELEGIDO
+NGC 5286  G_crowd(15″) 15,60   G_crowd(0,125 r_h) 15,08   ELEGIDO
+NGC 5466  G_crowd(15″) 20,35   G_crowd(0,125 r_h) 20,32
+NGC 5904  G_crowd(15″) 14,80   G_crowd(0,125 r_h) 14,77   ELEGIDO
+NGC 5927  G_crowd(15″) 16,83   G_crowd(0,125 r_h) 16,76
+NGC 5986  G_crowd(15″) 16,13   G_crowd(0,125 r_h) 16,09   ELEGIDO
+NGC 6093  G_crowd(15″) 15,48   G_crowd(0,125 r_h) 14,26   ELEGIDO
+NGC 6101  G_crowd(15″) 19,24   G_crowd(0,125 r_h) 19,25
+NGC 6121  G_crowd(15″) 16,81   G_crowd(0,125 r_h) 17,03
+NGC 6144  G_crowd(15″) 19,81   G_crowd(0,125 r_h) 19,77
+NGC 6171  G_crowd(15″) 17,96   G_crowd(0,125 r_h) 17,88
+NGC 6205  G_crowd(15″) 15,12   G_crowd(0,125 r_h) 15,06   fuera (juzgado en #716)
+NGC 6218  G_crowd(15″) 17,11   G_crowd(0,125 r_h) 17,08
+NGC 6254  G_crowd(15″) 17,17   G_crowd(0,125 r_h) 17,16
+NGC 6304  G_crowd(15″) 16,43   G_crowd(0,125 r_h) 16,21
+NGC 6341  G_crowd(15″) 14,77   G_crowd(0,125 r_h) 14,48   ELEGIDO
+NGC 6352  G_crowd(15″) 18,05   G_crowd(0,125 r_h) 18,06
+NGC 6362  G_crowd(15″) 18,46   G_crowd(0,125 r_h) 18,45
+NGC 6366  G_crowd(15″) 20,21   G_crowd(0,125 r_h) 20,26
+NGC 6388  G_crowd(15″) 15,03   G_crowd(0,125 r_h) 14,58   ELEGIDO
+NGC 6397  G_crowd(15″) 16,06   G_crowd(0,125 r_h) 16,27   ELEGIDO
+NGC 6426  G_crowd(15″) 20,51   G_crowd(0,125 r_h) 19,26
+NGC 6441  G_crowd(15″) 15,59   G_crowd(0,125 r_h) 15,19   ELEGIDO
+NGC 6496  G_crowd(15″) 18,23   G_crowd(0,125 r_h) 18,04
+NGC 6535  G_crowd(15″) 19,28   G_crowd(0,125 r_h) 19,08
+NGC 6541  G_crowd(15″) 14,89   G_crowd(0,125 r_h) 14,22   ELEGIDO
+NGC 6584  G_crowd(15″) 16,43   G_crowd(0,125 r_h) 16,06
+NGC 6624  G_crowd(15″) 16,03   G_crowd(0,125 r_h) 15,48   ELEGIDO
+NGC 6637  G_crowd(15″) 15,89   G_crowd(0,125 r_h) 15,76   ELEGIDO
+NGC 6652  G_crowd(15″) 16,25   G_crowd(0,125 r_h) 15,11
+NGC 6656  G_crowd(15″) 16,72   G_crowd(0,125 r_h) 16,77
+NGC 6681  G_crowd(15″) 15,89   G_crowd(0,125 r_h) 15,04   ELEGIDO
+NGC 6715  G_crowd(15″) 15,86   G_crowd(0,125 r_h) 15,26   ELEGIDO
+NGC 6717  G_crowd(15″) 18,53   G_crowd(0,125 r_h) 16,41
+NGC 6723  G_crowd(15″) 16,82   G_crowd(0,125 r_h) 16,76
+NGC 6752  G_crowd(15″) 14,87   G_crowd(0,125 r_h) 14,79   fuera (juzgado en #716)
+NGC 6779  G_crowd(15″) 17,45   G_crowd(0,125 r_h) 16,80
+NGC 6809  G_crowd(15″) 17,97   G_crowd(0,125 r_h) 17,96
+NGC 6838  G_crowd(15″) 17,68   G_crowd(0,125 r_h) 17,66
+NGC 6934  G_crowd(15″) 16,64   G_crowd(0,125 r_h) 16,32
+NGC 6981  G_crowd(15″) 17,96   G_crowd(0,125 r_h) 17,62
+NGC 7006  G_crowd(15″) 18,26   G_crowd(0,125 r_h) 17,24
+NGC 7078  G_crowd(15″) 14,73   G_crowd(0,125 r_h) 14,03   ELEGIDO
+NGC 7089  G_crowd(15″) 15,05   G_crowd(0,125 r_h) 14,70   ELEGIDO
+NGC 7099  G_crowd(15″) 15,72   G_crowd(0,125 r_h) 14,79   ELEGIDO
+Pal 1     G_crowd(15″) 21,13   G_crowd(0,125 r_h) 20,08
+Pal 12    G_crowd(15″) 20,99   G_crowd(0,125 r_h) 21,02
+Pal 15    G_crowd(15″) 23,89   G_crowd(0,125 r_h) 23,86
+Pal 2     G_crowd(15″) 20,93   G_crowd(0,125 r_h) 19,33
+Pyxis     sin fila de Harris
+Rup 106   G_crowd(15″) 20,85   G_crowd(0,125 r_h) 20,80
+Terzan 7  G_crowd(15″) 20,73   G_crowd(0,125 r_h) 20,78
+Terzan 8  G_crowd(15″) 21,92   G_crowd(0,125 r_h) 21,86
+
+22 elegidos -> dr4_722/campos.json
