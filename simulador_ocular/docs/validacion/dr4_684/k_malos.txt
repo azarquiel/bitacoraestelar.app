@@ -2,18 +2,20 @@ k de la completitud de Gaia (#684, ADR 0048). Núcleo r ≤ 0.25 r_h, celdas con
 Cuentan las filas 5/6p con BP−RP. En Gaia: fuente a ≤ 0.4″ no más de 0,75 mag más débil.
 Suelo casual: HST desplazadas 3″ en 4 direcciones; c = (bruta − suelo)/(1 − suelo). k en 1-400.
 
-   m13      16-17     130   DR3  bruta 0,323  suelo 0,025  c 0,306   modelo k=75 0,003
+   m13      16-17     130   DR3  bruta 0,323  suelo 0,025  c 0,306   modelo k=75 0,003   informa
    m13      17-18     417   DR3  bruta 0,026  suelo 0,034  c 0,000   modelo k=75 0,000
    m13      18-19    1565   DR3  bruta 0,024  suelo 0,042  c 0,000   modelo k=75 0,000
    m13      19-20    2348   DR3  bruta 0,016  suelo 0,039  c 0,000   modelo k=75 0,000
-   ngc6752  16-17     422   DR3  bruta 0,111  suelo 0,030  c 0,084   modelo k=75 0,009
+   ngc6752  16-17     422   DR3  bruta 0,111  suelo 0,030  c 0,084   modelo k=75 0,009   informa
    ngc6752  17-18    1191   DR3  bruta 0,024  suelo 0,039  c 0,000   modelo k=75 0,000
    ngc6752  18-19    1491   DR3  bruta 0,026  suelo 0,035  c 0,000   modelo k=75 0,000
    ngc6752  19-20    1237   DR3  bruta 0,020  suelo 0,031  c 0,000   modelo k=75 0,000
 
 Caso malo B1 (DR4 = DR3): k = 75, mueve → no
 Caso malo B2 (DR4 = DR3 con ruido de Poisson): mueve k en 0 de 20 (listón ≤ 2)
-Control positivo P (k = 30 inyectado con ruido): mueve k en 20 de 20 (listón ≥ 18); k recuperado mediana 31, rango 30-33
-Potencia: sí
+Control positivo P (k = 30 inyectado con ruido): mueve k en 20 de 20 (listón ≥ 18); k recuperado mediana 57, rango 52-58
+Control positivo P2 (+0.20 de completitud medida en las celdas informativas): mueve k en 0 de 20 (listón ≥ 18); k mediana 70, rango 69-71
+Celdas informativas con DR3: 2 de 8
+Potencia: NO: la regla no distingue k = 30 de k = 75 con estas celdas; k no se puede recalibrar con ellas
 
 (--solo-malos: sin DR4)

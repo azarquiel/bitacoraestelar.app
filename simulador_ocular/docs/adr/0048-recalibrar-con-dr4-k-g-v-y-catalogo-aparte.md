@@ -64,12 +64,20 @@ desplazadas 3″ en cuatro direcciones (fuera del radio de pareja, misma densida
 c = max(0, (c_bruta − f)/(1 − f)). Con DR3, f vale 0,025-0,042 y las celdas G 17-20 quedan en
 c = 0 (`k_malos.txt`).
 
-**Transferencia.** El modelo de producción está anclado en k = 75 por #595. Lo que se pasa al
-modelo es el cambio medido de DR3 a DR4, celda a celda:
+**Celdas informativas.** Solo se juzgan las celdas con bruta > suelo + 2σ en las dos releases
+(σ de la bruta y del suelo, binomiales). Con DR3 informan 2 de 8: G 16-17 de los dos campos. En
+G 17-20 el suelo medido a 3″ supera a la bruta (las HST débiles se detectan lejos de las
+brillantes): esas celdas no dicen nada y no entran. Mínimo: 1 celda informativa por campo; si
+no se alcanza, k no se mueve.
+
+**Transferencia.** El modelo de producción está anclado en k = 75 por #595, pero en estas celdas
+queda ×10-100 por debajo de la medida (0,003 frente a 0,306 en M13; 0,009 frente a 0,084 en
+NGC 6752). Sumar el cambio no tiene sentido entre niveles tan distintos. Como el modelo es una
+sigmoide, el cambio se transfiere en logit, donde no depende del nivel:
 
 ```
-objetivo_i = c_modelo,i(75) + (c_DR4,i − c_DR3,i)
-χ²(k) = Σ (c_modelo,i(k) − objetivo_i)² / (σ²_DR3,i + σ²_DR4,i),   σ² = (c(1 − c) + 1/N)/N
+logit(objetivo_i) = logit(c_modelo,i(75)) + logit(c_DR4,i) − logit(c_DR3,i)
+χ²(k) = Σ (c_modelo,i(k) − objetivo_i)² / σ²_i      (σ del objetivo, propagada desde σ_DR3 y σ_DR4)
 ```
 
 Rejilla k = 1-400, paso 1; umbral Δχ² ≤ 4 · max(1, χ²_min/g.l.), g.l. = celdas − 1. `gaiaM50` y
@@ -97,12 +105,24 @@ celda, y k_DR4 < 75. Un k_DR4 mayor se descarta.
 |---|---|---|---|
 | B1 | DR4 = DR3 | no mueve k | no lo mueve (k = 75) |
 | B2 | DR4 = DR3 con ruido de Poisson, 20 réplicas | mueve en ≤ 2 de 20 | 0 de 20 |
-| P | DR4 con el cambio que daría k = 30 (el de antes de #595), con ruido, 20 réplicas | mueve en ≥ 18 de 20 | 20 de 20; k recuperado 30-33, mediana 31 |
+| P | DR4 con el cambio que daría k = 30 (el de antes de #595), con ruido, 20 réplicas | mueve en ≥ 18 de 20 | 20 de 20; k recuperado 52-58, mediana 57 |
+| P2 | DR4 con +0,20 de completitud **medida** en cada celda informativa, con ruido | mueve en ≥ 18 de 20 | **0 de 20**; k 69-71 |
+
+B2 sortea también el suelo con su N.
 
 El 2 de 20 y el 18 de 20 son el 10 % de falsas alarmas y de fallos, el mismo orden que la
-falsa alarma del 13 % que el ADR 0039 §0 ter acepta con tres filas juzgadas. P muestra que, con
-el umbral escalado, la regla sí puede mover k: un cambio del tamaño de 75 → 30 se detecta y se
-recupera. Un cambio menor (75 → 60, p. ej.) puede no detectarse; se declara.
+falsa alarma del 13 % que el ADR 0039 §0 ter acepta con tres filas juzgadas.
+
+**Potencia: no hay** (visto con DR3, antes de DR4). Una subida de 0,20 en la completitud medida,
+del tamaño de la que vio el ADR 0044 en M13 G 17-18 (+0,31), solo lleva k de 75 a ~70 en logit,
+dentro del intervalo. Con 2 celdas y el modelo tan por debajo de la medida, estos datos no
+pueden recalibrar k. Por la regla (paso 1), **k sigue en 75 para DR4**, se mida lo que se mida.
+El ajuste con DR4 se corre igual y se informa sin voto. La prueba del doble conteo es el
+criterio 5 con k = 75, que es lo que pide el criterio 5 del ticket.
+
+Queda abierto, como seguimiento: el modelo de completitud da en el núcleo de M13 y NGC 6752
+×10-100 menos que la medida (también con DR3 y contra Fabricius: 7,6 % frente a 35 % en
+G 16-18 del núcleo de M13). Es un fallo de forma del modelo, no de k.
 
 **Forma frente a amplitud.** k es el único parámetro libre: la prueba no separa forma de
 amplitud y no dice nada de la forma. χ²_min/g.l. se informa (y escala el umbral); no vota.
@@ -122,7 +142,7 @@ en NGC 6752):
 ```
 node scripts/harness_fusion_blending.js --cumulo '<NGC 6205|NGC 6752>' \
   --gaia simulador_ocular/docs/validacion/dr4_684/<m13|ngc6752>_<release>.csv --release <release> \
-  --corte-g 99 --rmax-rh <R> --k <k> > simulador_ocular/docs/validacion/dr4_684/conservacion_<campo>_<release>_k<k>.txt
+  --corte-g 99 --rmax-rh <R> --k <k> --q-ref <0.950|0.908> > simulador_ocular/docs/validacion/dr4_684/conservacion_<campo>_<release>_k<k>.txt
 ```
 
 - `--corte-g 99`: los conos se bajaron sin corte en G.
@@ -276,3 +296,12 @@ Segunda revisión, sobre cf7fb8c:
 | N3 sin control positivo; 2 de 20 sin fuente | P (k = 30 inyectado) 20 de 20; listones del 10 % con su referencia |
 | N4 ningún listón rechaza un k bajo | cota inferior contra el control DR3; k = 1 no pasa |
 | Nota H12 | el 0,060 de b) queda a 0,01 de la cuenta a mano; se declara |
+
+Tercera revisión, sobre a70b024:
+
+| Hueco | Cierre |
+|---|---|
+| N6 transferencia aditiva entre niveles ×100 distintos; P con la forma del modelo | logit; control P2 con +0,20 sobre la medida. Resultado: sin potencia, k sigue en 75 |
+| N7 suelo mayor que la bruta; celdas en c = 0 como paredes del χ² | solo celdas informativas (bruta > suelo + 2σ), mínimo 1 por campo |
+| N8 B2 no sortea el suelo | lo sortea |
+| `--q-ref` fuera de la orden | añadido |
