@@ -89,10 +89,14 @@ def main():
     print('\nFilas que duplican una fuente DR4 a <= %.1f″: %d de %d' % (TOL, dup, len(fs)))
     # Control (ADR 0048, H14): con DR3 la regla del cliente no borra ninguna fila.
     borra3 = 0
+    print('\nControl DR3 (ADR 0048, H14): filas con fuente DR3 G < %.1f a <= %.1f″' % (G_GAIA, TOL))
     for f in fs:
-        if any(float(s['phot_g_mean_mag']) < G_GAIA and separacion(f[0], f[1], float(s['ra']), float(s['dec'])) <= TOL
-               for s in consulta(f[0], f[1], 'dr3')):
-            borra3 += 1
+        for s in consulta(f[0], f[1], 'dr3'):
+            d = separacion(f[0], f[1], float(s['ra']), float(s['dec']))
+            if float(s['phot_g_mean_mag']) < G_GAIA and d <= TOL:
+                borra3 += 1
+                print('%11.6f %+11.6f  G %5.2f  %-9s  DR3 a %.2f″ (G %.2f)' % (f[0], f[1], f[2], f[5], d, float(s['phot_g_mean_mag'])))
+                break
     print('Control DR3: filas que la regla del cliente (G < %.1f a <= %.1f″) borraría con DR3: %d de %d' % (G_GAIA, TOL, borra3, len(fs)))
 
 

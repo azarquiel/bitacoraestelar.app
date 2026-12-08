@@ -10,7 +10,8 @@ una condición: con DR4, las sintéticas de `pob.completitud` (k = 75, calibrado
 
 ## Prerregistro
 
-Primera versión en c46e644; esta versión cierra los huecos de su revisión (abajo, «Revisión»).
+Primera versión en c46e644; segunda en cf7fb8c; esta cierra los huecos de las dos revisiones
+(abajo, «Revisión»).
 La regla, los listones y los casos malos no cambian después de correr la medida con DR4.
 
 ### Lo que ya se había visto al escribirlo (se declara)
@@ -21,9 +22,11 @@ La regla, los listones y los casos malos no cambian después de correr la medida
   criterio 3).
 - La conservación con los conos **DR3** en k = 1, 75, 400 y 1e9, y con los conos **DR4** en
   k = 1e9 (el caso malo). No se ha visto la conservación con DR4 en ningún k de la rejilla.
-- Los casos malos del criterio 1, que corren solo con DR3 (`dr4_684/k_malos.txt`): con ellos
-  se ve el ajuste de k con DR3 (k_DR3 = 46, intervalo 36-69, χ²_min = 171 con 7 g.l.) y que el
-  control «75 dentro del intervalo» **no pasa**. La regla de abajo ya preveía esa rama.
+- Con la regla de cf7fb8c (ya retirada), el ajuste directo de k a DR3 daba k_DR3 = 46
+  (intervalo 36-69, χ²_min = 171 con 7 g.l.): el método no reproducía 75. Por eso la regla de
+  abajo ya no ajusta k a la medida, sino el cambio de DR3 a DR4 sobre el modelo en 75.
+- Los casos malos y el control positivo del criterio 1 con la regla de abajo, que corren solo
+  con DR3 (`dr4_684/k_malos.txt`), con la completitud DR3 corregida por el suelo casual.
 - Una cuenta a mano de G − V, EDR3 frente a DR4 compuesta, en BP−RP 0,75, 1,35, 2 y 3:
   diferencias de +0,01 a +0,05 mag. El listón (la σ publicada de EDR3) no se eligió con ella.
 - **Ejecución accidental:** tras c46e644, una orden de comprobación corrió `spike_684_k.js` y
@@ -46,57 +49,70 @@ La regla, los listones y los casos malos no cambian después de correr la medida
 
 **Por qué no el arnés de #595 tal cual.** #595 ajustó k contra la Tabla A.1 de Fabricius et al.
 2021 (EDR3 frente a HST en 26 globulares, `test_completitud_fabricius.js`). No hay tabla
-equivalente para DR4. Se repite la medida con HST en los dos núcleos densos del ADR 0044, y se
-corre igual con DR3 como control: así lo que se transfiere es el cambio de DR3 a DR4, no la
-métrica.
+equivalente para DR4. Se mide con HST en los dos núcleos densos del ADR 0044, con las dos
+releases, y se transfiere solo el cambio.
 
 **Métrica.** En el núcleo (r ≤ 0,25 r_h) de M13 y NGC 6752, por celda de G de HST (16-17,
 17-18, 18-19, 19-20) con N_HST ≥ 100: fracción de estrellas HST que están en Gaia. Una HST está
 en Gaia si hay una fuente que cuenta a ≤ 0,4″ que **no** es más de 0,75 mag más débil que ella;
 más brillante, sin límite. Así una mezcla cuenta como una sola fuente que lleva dentro el flujo
-de todas sus HST (ticket #684): la luz ya está en el catálogo y una sintética no debe ponerla
-otra vez. El modelo se evalúa estrella a estrella: `pob.completitud(V, r)` con el radio de la
-estrella y la V que da su G con el color sintético del tramo de la LF.
+de sus HST (ticket #684).
 
-**Ajuste.** χ²(k) = Σ (c_modelo − c_medida)² / σ², σ² = (c(1 − c) + 1/N)/N, sobre las celdas de
-los dos campos a la vez. Rejilla k = 1-400, paso 1. Un parámetro libre: g.l. = celdas − 1.
-`gaiaM50` y `gaiaAncho` no se tocan (codo de campo abierto; el control M67 del ADR 0044 no
-cambió con G ≤ 19). **Umbral escalado:** el intervalo es Δχ² ≤ 4 · max(1, χ²_min/g.l.) (el
-escalado habitual cuando el modelo no ajusta al nivel del ruido). Sin escalar, con χ²/g.l. ≈ 24
-y las celdas de c ≈ 0 con σ ≈ 1/N, la regla movería k por la forma del χ² y no por los datos.
+**Suelo casual.** Esa pareja acierta también por casualidad: en un núcleo denso cualquier punto
+tiene a menudo una fuente más brillante a ≤ 0,4″. El suelo f se mide con las mismas HST
+desplazadas 3″ en cuatro direcciones (fuera del radio de pareja, misma densidad local), y
+c = max(0, (c_bruta − f)/(1 − f)). Con DR3, f vale 0,025-0,042 y las celdas G 17-20 quedan en
+c = 0 (`k_malos.txt`).
 
-**Regla.**
+**Transferencia.** El modelo de producción está anclado en k = 75 por #595. Lo que se pasa al
+modelo es el cambio medido de DR3 a DR4, celda a celda:
 
-1. Se ajusta k_DR3 y k_DR4, cada uno con sus conos.
-2. **Celdas mínimas:** cada campo aporta al menos 2 celdas con N_HST ≥ 100 en las dos releases.
-   Si no, k no se mueve.
-3. **Control:** el método reproduce #595 si 75 está dentro del intervalo de k_DR3.
-4. **Mover k** solo si los datos DR4 rechazan k_DR3 (χ²_DR4(k_DR3) − χ²_DR4,min > umbral
-   escalado de DR4) y el signo es el predicho (k_DR4 < k_DR3).
-5. Si se mueve: k = k_DR4 si el control pasa; si no, k = 75 · k_DR4 / k_DR3. Se transfiere el
-   cociente, anclado a la calibración de #595.
-6. Si no se mueve, DR4 sigue con 75.
+```
+objetivo_i = c_modelo,i(75) + (c_DR4,i − c_DR3,i)
+χ²(k) = Σ (c_modelo,i(k) − objetivo_i)² / (σ²_DR3,i + σ²_DR4,i),   σ² = (c(1 − c) + 1/N)/N
+```
 
-**Signo predicho.** DR4 es más completo en el núcleo (ADR 0044), así que pide menos
-aglomeración: k_DR4 < k_DR3, y c_modelo(k_DR4) ≥ c_modelo(k_DR3) en cada celda. Un k_DR4 mayor
-se descarta sin adoptarlo. El signo del ADR 0044 se midió contando todas las fuentes; con el
-criterio 5/6p + BP−RP puede cambiar, y la regla lo absorbe (paso 4).
+Rejilla k = 1-400, paso 1; umbral Δχ² ≤ 4 · max(1, χ²_min/g.l.), g.l. = celdas − 1. `gaiaM50` y
+`gaiaAncho` no se tocan. Con DR4 = DR3 el objetivo es el modelo en 75 y k no se mueve por
+construcción. No se supone ninguna ley de escala entre métricas: si la medida de DR3 y la de
+Fabricius difieren, la diferencia está en las dos releases y se cancela en el cambio (es el
+supuesto, y se declara).
 
-**Casos malos** (`node scripts/spike_684_k.js --solo-malos > simulador_ocular/docs/validacion/dr4_684/k_malos.txt`, solo DR3):
+**Regla.** Se mueve k a k_DR4 solo si:
 
-- **B1, DR4 = DR3:** la regla no mueve k (Δχ² = 0). Resultado: no lo mueve.
-- **B2, DR4 = DR3 más ruido de Poisson:** en cada celda, k ~ Binomial(N, c_DR3); 20 réplicas.
-  Listón: la regla mueve k como mucho en 2 de 20. Resultado: 0 de 20. Es el fallo que se teme
-  (mover k por ruido), y el script se para si pasa del listón.
+1. el control positivo P da potencia (abajo);
+2. los datos rechazan 75: χ²(75) − χ²_min > umbral;
+3. el signo es el predicho: k_DR4 < 75;
+4. k_DR4 no cae en el borde de la rejilla (1 o 400): en el borde, el veredicto es «no se puede
+   decidir» y k sigue en 75.
+
+Si no, DR4 sigue con 75.
+
+**Signo predicho.** DR4 es más completo en el núcleo (ADR 0044): objetivo ≥ modelo(75) en cada
+celda, y k_DR4 < 75. Un k_DR4 mayor se descarta.
+
+**Casos malos y control positivo** (`node scripts/spike_684_k.js --solo-malos > simulador_ocular/docs/validacion/dr4_684/k_malos.txt`, solo DR3):
+
+| Caso | Qué simula | Listón | Resultado |
+|---|---|---|---|
+| B1 | DR4 = DR3 | no mueve k | no lo mueve (k = 75) |
+| B2 | DR4 = DR3 con ruido de Poisson, 20 réplicas | mueve en ≤ 2 de 20 | 0 de 20 |
+| P | DR4 con el cambio que daría k = 30 (el de antes de #595), con ruido, 20 réplicas | mueve en ≥ 18 de 20 | 20 de 20; k recuperado 30-33, mediana 31 |
+
+El 2 de 20 y el 18 de 20 son el 10 % de falsas alarmas y de fallos, el mismo orden que la
+falsa alarma del 13 % que el ADR 0039 §0 ter acepta con tres filas juzgadas. P muestra que, con
+el umbral escalado, la regla sí puede mover k: un cambio del tamaño de 75 → 30 se detecta y se
+recupera. Un cambio menor (75 → 60, p. ej.) puede no detectarse; se declara.
 
 **Forma frente a amplitud.** k es el único parámetro libre: la prueba no separa forma de
 amplitud y no dice nada de la forma. χ²_min/g.l. se informa (y escala el umbral); no vota.
 
-**Alcance.** El k se mide en dos núcleos (r ≤ 0,25 r_h, G 16-20) y se aplica a todo globular
+**Alcance.** El k se mide en dos núcleos (r ≤ 0,25 r_h, G 16-20) y se aplicaría a todo globular
 servido en DR4. Es una extrapolación, como la de #595, que juzgó un k global con 24 cúmulos;
-aquí solo se puede con dos. Se declara. **Solo las filas de DR4 cambian de k:** el banco del
-globular y los caminos que siguen en DR3 se quedan con 75 (producción elige k por la release
-del catálogo que dibuja).
+aquí solo hay dos. Se declara. Si k se mueve, solo cambia para las filas de DR4: el banco del
+globular y los caminos que siguen en DR3 se quedan con 75. Hoy producción tiene un k único
+(`bitacora-cumulos.js`, `gaiaCrowdingK`); elegirlo por release es trabajo de esta historia
+**solo si** k se mueve.
 
 ### Criterio 5: conservación con DR4 (`scripts/harness_fusion_blending.js`)
 
@@ -153,6 +169,13 @@ q crece con k. En k = 400 M13 lo rechaza y NGC 6752 no (1,080 contra 1,091): la 
 los dos campos, así que k = 400 no pasa. **Límite declarado:** un doble conteo de menos de
 2σ (0,155 en ≤0,25 r_h de M13; 0,049 en su total; 0,091 en el total de NGC 6752) no se ve.
 
+**Cota inferior.** Un k demasiado bajo deja el núcleo sin sintéticas y sale con déficit, que
+el listón de una cola no ve (k = 1 «pasa» con q = 0,700 y 0,609). Se exige además, en el total
+de cada campo: q_total(DR4, k) ≥ q_total(DR3, 75) − 2σ_total, con el control DR3 como
+referencia (`--q-ref 0.950` en M13, `--q-ref 0.908` en NGC 6752). Resultado con DR3: k = 75
+pasa (es la referencia), k = 1 no pasa (0,700 < 0,901; 0,609 < 0,817). Ficheros
+`conservacion_<campo>_dr3_k<1|75>.txt`.
+
 **Signo predicho.** A k fijo (75), DR4 trae más flujo que DR3 en el núcleo y las sintéticas no
 cambian: q_DR4 > q_DR3 en ≤0,25 y ≤0,5 r_h de los dos campos. Con el k recalibrado (menor),
 q baja respecto de k = 75. Se informa la tabla DR4 en k = 75 y en el k adoptado.
@@ -202,9 +225,10 @@ camino.
 - DR4: 40 de 108 filas tienen una fuente DR4 a ≤ 2″ (posición propagada a 2016,0). Con las
   posiciones de DR4 sin propagar (lo que ve el cliente) y G < 10,5, las 40 quedan a ≤ 1,68″ y
   ninguna no duplicada a menos de 2,14″. La regla del cliente borra exactamente esas 40.
-- **Control DR3:** la regla borra 7 filas con DR3. No es un fallo de la regla: las 7 son
-  compañeras `derivada` (0,04-1,21″ de una fuente DR3 de G parecida) que el generador colocó
-  donde DR3 ya tenía la estrella. Hoy ya se dibujan dos veces; la regla las arregla también.
+- **Control DR3:** la regla borra 7 filas con DR3, listadas en el mismo fichero. No es un fallo
+  de la regla: las 7 son compañeras `derivada`, a 0,04-1,21″ de una fuente DR3 de G parecida
+  (|ΔG| ≤ 0,33 salvo una, 7,07 frente a 8,59), que el generador colocó donde DR3 ya tenía la
+  estrella. Hoy ya se dibujan dos veces; la regla las arregla también.
   Las 101 restantes no se tocan con DR3.
 
 Un test del render (`test_estrellas_brillantes.js`, caso 6) fija que una fila con fuente G 2,1
@@ -240,3 +264,15 @@ cierre:
 | H12 el 90 % sin fuente | retirado; condición b) con 2σ de la σ publicada |
 | H13 qué pasa si G → V cambia | criterios 1 y 5 se rehacen; cabecera desde `RELACION_GV` |
 | H14 sin control DR3 del catálogo aparte | medido: 7 filas, explicadas |
+
+Segunda revisión, sobre cf7fb8c:
+
+| Hueco | Cierre |
+|---|---|
+| H4/N5 k por release en presente | en futuro y condicionado a que k se mueva |
+| H14 detalle de las 7 filas fuera del fichero | el script las lista con su separación y G |
+| N1 suelo casual de la pareja de una cola | medido con HST desplazadas 3″ y restado |
+| N2 transferencia del cociente sin apoyo; borde de la rejilla | se transfiere el cambio de c sobre el modelo en 75; el borde no se adopta |
+| N3 sin control positivo; 2 de 20 sin fuente | P (k = 30 inyectado) 20 de 20; listones del 10 % con su referencia |
+| N4 ningún listón rechaza un k bajo | cota inferior contra el control DR3; k = 1 no pasa |
+| Nota H12 | el 0,060 de b) queda a 0,01 de la cuenta a mano; se declara |

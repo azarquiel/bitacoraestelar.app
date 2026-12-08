@@ -16,6 +16,7 @@ medida             0.701    0.625    0.664    0.783        —        —    0.7
 contrafactual      0.921    0.845    0.884    1.004        —        —   (V1 sin (1 − c): informativo)
 potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
 ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.700 ≥ 0.95 − 2σ (0.901) → NO PASA (faltan sintéticas)
 
 ── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
 banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 12614 de 21656

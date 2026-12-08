@@ -1,19 +1,19 @@
 k de la completitud de Gaia (#684, ADR 0048). Núcleo r ≤ 0.25 r_h, celdas con N_HST ≥ 100.
-Filas de Gaia que cuentan: 5/6p y BP−RP. En Gaia: fuente a ≤ 0.4″ no más de 0,75 mag más débil (mezcla = una fuente). k en 1-400 de 1 en 1.
+Cuentan las filas 5/6p con BP−RP. En Gaia: fuente a ≤ 0.4″ no más de 0,75 mag más débil.
+Suelo casual: HST desplazadas 3″ en 4 direcciones; c = (bruta − suelo)/(1 − suelo). k en 1-400.
 
-── DR3: k = 46  (Δχ² ≤ 97.9: 36-69)  χ²_min = 171.3 con 7 g.l.  χ²(75) = 278.4
-   campo     G      N_HST   medida   modelo k=75   modelo k=46
-   m13      16-17     130   0,323        0,003         0,345
-   m13      17-18     417   0,026        0,000         0,002
-   m13      18-19    1565   0,024        0,000         0,000
-   m13      19-20    2348   0,016        0,000         0,000
-   ngc6752  16-17     422   0,111        0,009         0,099
-   ngc6752  17-18    1191   0,024        0,000         0,002
-   ngc6752  18-19    1491   0,026        0,000         0,000
-   ngc6752  19-20    1237   0,020        0,000         0,000
+   m13      16-17     130   DR3  bruta 0,323  suelo 0,025  c 0,306   modelo k=75 0,003
+   m13      17-18     417   DR3  bruta 0,026  suelo 0,034  c 0,000   modelo k=75 0,000
+   m13      18-19    1565   DR3  bruta 0,024  suelo 0,042  c 0,000   modelo k=75 0,000
+   m13      19-20    2348   DR3  bruta 0,016  suelo 0,039  c 0,000   modelo k=75 0,000
+   ngc6752  16-17     422   DR3  bruta 0,111  suelo 0,030  c 0,084   modelo k=75 0,009
+   ngc6752  17-18    1191   DR3  bruta 0,024  suelo 0,039  c 0,000   modelo k=75 0,000
+   ngc6752  18-19    1491   DR3  bruta 0,026  suelo 0,035  c 0,000   modelo k=75 0,000
+   ngc6752  19-20    1237   DR3  bruta 0,020  suelo 0,031  c 0,000   modelo k=75 0,000
 
-Control DR3 (75 dentro del intervalo de DR3): no pasa
-Caso malo B1 (DR4 = DR3): mueve k → no
-Caso malo B2 (DR3 con ruido de Poisson, 20 réplicas): mueve k en 0 (listón ≤ 2)
+Caso malo B1 (DR4 = DR3): k = 75, mueve → no
+Caso malo B2 (DR4 = DR3 con ruido de Poisson): mueve k en 0 de 20 (listón ≤ 2)
+Control positivo P (k = 30 inyectado con ruido): mueve k en 20 de 20 (listón ≥ 18); k recuperado mediana 31, rango 30-33
+Potencia: sí
 
 (--solo-malos: sin DR4)

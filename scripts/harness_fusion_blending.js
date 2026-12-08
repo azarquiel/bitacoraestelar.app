@@ -10,7 +10,7 @@
    dibujadas: el ADR prohíbe usarlas como argumento.
 
    node scripts/harness_fusion_blending.js [--sqm N] [--D mm] [--mag N] [--banda G] [--todas] [--corte-g G] [--criterio 0] [--atribucion]
-          [--cumulo 'NGC 6752'] [--gaia cono.csv --release dr4] [--k N] [--rmax-rh R]
+          [--cumulo 'NGC 6752'] [--gaia cono.csv --release dr4] [--k N] [--rmax-rh R] [--q-ref q]
 
    --gaia (#684): un cono ra,dec,g,bp_rp,p56 (scripts/spike_684_descargar.py) en
    vez del fixture de M13 (DR3, G ≤ 18,5). Sin pertenencia para esas filas:
@@ -347,10 +347,11 @@ console.log('\n── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / �
 var S1tot = pob.S1(-Infinity), S2lf = pob.S2(-Infinity);   // flujo y flujo² de toda la LF, Capa 1
 var filaC = 'medida         ', filaCf = 'contrafactual  ', filaS = '2σ             ', filaV = '               ';
 var pasaCons = true, potCons = false, sObs = 0, sMod = 0, sS2 = 0;
-var excesos = [];                 // criterio 5 de #684 (ADR 0048): una cola, todo anillo juzgado y el total
+var excesos = [], ultimo = null;  // criterio 5 de #684 (ADR 0048): una cola, todo anillo juzgado y el total
 function juzgaCons(q, mod, s2) {
   var dosSigma = 2 * Math.sqrt(s2) / mod, pot = dosSigma < DERIVA, ok = Math.abs(q - 1) <= dosSigma;
   excesos.push(q <= 1 + dosSigma);
+  ultimo = { q: q, dosSigma: dosSigma };
   if (pot) { potCons = true; pasaCons = pasaCons && ok; }
   filaC += q.toFixed(3).padStart(9); filaS += dosSigma.toFixed(3).padStart(9);
   filaV += (!pot ? 'sin pot.' : ok ? 'PASA' : 'NO PASA').padStart(9);
@@ -374,6 +375,12 @@ console.log(filaCf + '   (V1 sin (1 − c): informativo)');
 console.log('potencia: 2σ < ' + DERIVA.toFixed(3) + ' (deriva del modelo del 10 %); sin potencia no cuenta');
 console.log('ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → ' +
             (excesos.every(Boolean) ? 'PASA (no hay doble conteo)' : 'NO PASA (doble conteo)'));
+/* Cota inferior (ADR 0048, N4): con --q-ref (el total de DR3 con k = 75 en el
+   mismo cono), un k que deja el núcleo sin sintéticas no pasa:
+   q_total ≥ q_ref − 2σ_total. */
+var Q_REF = arg('q-ref', null);
+if (Q_REF != null) console.log('ADR 0048 (#684, cota inferior): q_total ' + ultimo.q.toFixed(3) + ' ≥ ' + Q_REF + ' − 2σ (' +
+  (Q_REF - ultimo.dosSigma).toFixed(3) + ') → ' + (ultimo.q >= Q_REF - ultimo.dosSigma ? 'PASA' : 'NO PASA (faltan sintéticas)'));
 
 /* ── Criterio 3: el grano no cuenta dos veces la luz catalogada ─────────────
    Prerregistro §0 quater (#599), que sustituye al listón de una cola de §0 bis.

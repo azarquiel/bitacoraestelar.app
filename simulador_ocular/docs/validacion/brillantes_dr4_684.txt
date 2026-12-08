@@ -112,4 +112,13 @@ Filas: 108
   88.813900  +76.874039  G  8.87  medida     DR4 más cercana: 7.47″ (G 11.448881)  | sin propagar, G < 10.5: —
 
 Filas que duplican una fuente DR4 a <= 2.0″: 40 de 108
+
+Control DR3 (ADR 0048, H14): filas con fuente DR3 G < 10.5 a <= 2.0″
+  44.568026  -40.304558  G  4.32  derivada   DR3 a 0.24″ (G 4.32)
+ 146.777999  -65.072846  G  6.11  derivada   DR3 a 0.04″ (G 6.20)
+ 131.692013   +6.418916  G  6.36  derivada   DR3 a 1.21″ (G 6.67)
+  48.019502  -28.984315  G  6.95  derivada   DR3 a 1.07″ (G 6.63)
+  65.073303  +27.347830  G  7.07  derivada   DR3 a 0.97″ (G 8.59)
+ 319.964295  -53.449661  G  7.09  derivada   DR3 a 0.66″ (G 6.88)
+  37.264483  +67.402165  G  7.10  derivada   DR3 a 0.90″ (G 6.84)
 Control DR3: filas que la regla del cliente (G < 10.5 a <= 2.0″) borraría con DR3: 7 de 108

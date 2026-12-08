@@ -1,26 +1,29 @@
 #!/usr/bin/env node
 /* #684 · k de la completitud de Gaia con DR4 (prerregistro: ADR 0048).
 
-   La completitud de producción (pob.completitud, bitacora-cumulos.js) se compara
-   con la medida contra HST/ACS en el núcleo (r ≤ 0,25 r_h) de M13 y NGC 6752,
-   por celda de G de HST, la misma métrica del ADR 0044 (pareja a ≤ 0,4″ con
-   |ΔG| ≤ 0,75), pero contando solo las filas de Gaia que cuenta `c`: astrometría
-   5/6p y BP−RP (Tabla A.1 de Fabricius, #619, #621).
+   Medida: completitud contra HST/ACS en el núcleo (r ≤ 0,25 r_h) de M13 y
+   NGC 6752, por celda de G de HST (las del ADR 0044), contando solo las filas de
+   Gaia que cuenta `c`: astrometría 5/6p y BP−RP (Tabla A.1 de Fabricius, #619).
 
    Una mezcla cuenta como una sola fuente (ticket #684): la HST está en Gaia si
    hay una fuente que cuenta a ≤ 0,4″ y no más de 0,75 mag MÁS DÉBIL que ella;
-   más brillante, sin límite (la fuente lleva su flujo dentro).
+   más brillante, sin límite. Esa pareja de una cola acierta también por
+   casualidad: el suelo f se mide con las HST desplazadas 3″ en cuatro
+   direcciones, y c = (c_bruta − f) / (1 − f).
 
-   El modelo se evalúa estrella a estrella de HST: c(V, r) con su radio y la V
-   que da su G con el color sintético del tramo de la LF (el de `completitud`).
+   Lo que se transfiere es el CAMBIO de DR3 a DR4, sobre el modelo de producción
+   anclado en k = 75 (#595): objetivo_i = c_modelo,i(75) + (c_DR4,i − c_DR3,i),
+   y k_DR4 es el k cuyo modelo mejor reproduce ese objetivo. Con DR4 = DR3 el
+   objetivo es el modelo en 75 y k no se mueve por construcción.
 
+   node scripts/spike_684_k.js --solo-malos > simulador_ocular/docs/validacion/dr4_684/k_malos.txt   (solo DR3)
    node scripts/spike_684_k.js > simulador_ocular/docs/validacion/dr4_684/k.txt
 
    Conos: simulador_ocular/docs/validacion/dr4_684/<campo>_<release>.csv
    (scripts/spike_684_descargar.py). HST fuera del repo, como en spike_680_dr4.js. */
 'use strict';
 var fs = require('fs'), path = require('path');
-var S = require('./spike_680_dr4.js');           // alineado HST → Gaia y pareja, sin tocar
+var S = require('./spike_680_dr4.js');           // alineado HST → Gaia, sin tocar
 var F = require('./flujo_hst.js');
 require('../resources/js/bitacora-gaia-render.js');
 require('../resources/js/lf-globulares-datos.js');
@@ -30,8 +33,11 @@ var R = global.window.BitacoraGaiaRender, C = global.window.BitacoraCumulos;
 // ── Listones del ADR 0048 (prerregistro): no se tocan después del commit ──
 var K_REJILLA = []; for (var kk = 1; kk <= 400; kk++) K_REJILLA.push(kk);
 var DCHI2 = 4;                    // 2σ con un parámetro, escalado por max(1, χ²_min/g.l.)
-var CELDAS_MIN = 2;               // celdas con N ≥ 100 por campo; si no, k no se mueve
-var REPLICAS = 20, MOVIMIENTOS_MAX = 2;   // caso malo B2: ruido de Poisson sobre DR3
+var DESPLAZA = 3;                 // ″ de las HST desplazadas para medir el suelo casual
+var REPLICAS = 20;
+var MOVIDAS_MAX_B2 = 2;           // B2 (ruido): mueve k en ≤ 2 de 20
+var MOVIDAS_MIN_P = 18;           // P (k = 30 inyectado): mueve k en ≥ 18 de 20
+var K_INYECTADO = 30;             // el k de antes de #595
 var K_DR3 = C.config.gaiaCrowdingK; // 75, #595
 
 var DIR684 = path.join(__dirname, '../simulador_ocular/docs/validacion/dr4_684');
@@ -48,27 +54,33 @@ function vDeG(g, dm) {            // V con G = V + (G − V)(color del tramo): p
   for (var i = 0; i < 4; i++) v = g - R.gMenosV(bprp(v - dm));
   return v;
 }
-
-function enGaia(idx, s) {
-  return F.vecinas(s, idx, S.R_M).some(function (p) {
-    return Math.hypot(p.x - s.x, p.y - s.y) <= S.R_M && p.g - s.g <= 0.75;
+function enGaia(idx, s, dx, dy) {
+  var q = { x: s.x + dx, y: s.y + dy };
+  return F.vecinas(q, idx, S.R_M).some(function (p) {
+    return Math.hypot(p.x - q.x, p.y - q.y) <= S.R_M && p.g - s.g <= 0.75;
   });
 }
-// Celdas medidas y, para cada una, las HST (V, r) con las que se evalúa el modelo.
+var DESPLAZAMIENTOS = [[DESPLAZA, 0], [-DESPLAZA, 0], [0, DESPLAZA], [0, -DESPLAZA]];
+
+var hstCache = {};
 function celdas(id, release) {
-  var c = S.CAMPOS[id], h = S.prepararHst(c, S.leerGaia(c, path.join(S.DIR, id + '_dr3.csv')));
-  var cat = leerCono(c, path.join(DIR684, id + '_' + release + '.csv'));
-  var idx = F.indice(cat, S.R_M);
+  var c = S.CAMPOS[id];
+  var h = hstCache[id] || (hstCache[id] = S.prepararHst(c, S.leerGaia(c, path.join(S.DIR, id + '_dr3.csv'))));
+  var idx = F.indice(leerCono(c, path.join(DIR684, id + '_' + release + '.csv')), S.R_M);
   var fila = global.window.BITACORA_GLOBULARES.filter(function (x) { return x[0] === c.harris; })[0];
   var pob = C.poblacion(C.fichaDeFila(fila));
   var nuc = h.hst.filter(function (s) { return s.r <= S.NUCLEO * c.rhAs; });
   return S.CELDAS_G.map(function (b) {
     var en = nuc.filter(function (s) { return s.g >= b[0] && s.g < b[1]; });
-    var k = en.filter(function (s) { return enGaia(idx, s); }).length;
-    return { id: id, g: b, n: en.length, obs: en.length ? k / en.length : NaN, pob: pob,
+    var bruta = en.filter(function (s) { return enGaia(idx, s, 0, 0); }).length / en.length;
+    var suelo = DESPLAZAMIENTOS.reduce(function (a, d) {
+      return a + en.filter(function (s) { return enGaia(idx, s, d[0], d[1]); }).length / en.length;
+    }, 0) / DESPLAZAMIENTOS.length;
+    return { id: id, g: b, n: en.length, bruta: bruta, suelo: suelo, obs: corrige(bruta, suelo), pob: pob,
              hst: en.map(function (s) { return { v: vDeG(s.g, pob.dm), r: s.r }; }) };
   }).filter(function (x) { return x.n >= S.N_MIN_CELDA; });
 }
+function corrige(bruta, suelo) { return Math.max(0, (bruta - suelo) / (1 - suelo)); }
 function modelo(cel, k) {
   cel.cache = cel.cache || {};
   if (cel.cache[k] != null) return cel.cache[k];
@@ -78,83 +90,91 @@ function modelo(cel, k) {
     return (cel.cache[k] = cel.hst.reduce(function (a, s) { return a + cel.pob.completitud(s.v, s.r); }, 0) / cel.hst.length);
   } finally { C.config.gaiaCrowdingK = guardado; }
 }
-function chi2(cs, k, obs) {
-  return cs.reduce(function (a, cel, i) {
-    var o = obs ? obs[i] : cel.obs;
-    var var_ = (o * (1 - o) + 1 / cel.n) / cel.n;
-    var d = modelo(cel, k) - o;
-    return a + d * d / var_;
-  }, 0);
+function varianza(o, n) { return (o * (1 - o) + 1 / n) / n; }
+
+/* La regla con c3 y c4 (completitudes corregidas por celda; mismas celdas de HST
+   en las dos releases): ajusta k al objetivo y dice si lo mueve. */
+function regla(cs, c3, c4) {
+  var obj = cs.map(function (cel, i) { return modelo(cel, K_DR3) + c4[i] - c3[i]; });
+  var vr = cs.map(function (cel, i) { return varianza(c3[i], cel.n) + varianza(c4[i], cel.n); });
+  var t = K_REJILLA.map(function (k) {
+    return cs.reduce(function (a, cel, i) { var d = modelo(cel, k) - obj[i]; return a + d * d / vr[i]; }, 0);
+  });
+  var best = 0;
+  t.forEach(function (x, i) { if (x < t[best]) best = i; });
+  var umbral = DCHI2 * Math.max(1, t[best] / Math.max(1, cs.length - 1));
+  var dentro = K_REJILLA.filter(function (k, i) { return t[i] - t[best] <= umbral; });
+  var k = K_REJILLA[best];
+  var rechaza = t[K_DR3 - 1] - t[best] > umbral;
+  var borde = k === K_REJILLA[0] || k === K_REJILLA[K_REJILLA.length - 1];
+  return { k: k, chi2: t[best], umbral: umbral, lo: dentro[0], hi: dentro[dentro.length - 1], obj: obj,
+           dchi75: t[K_DR3 - 1] - t[best], rechaza: rechaza, signo: k < K_DR3, borde: borde,
+           mueve: rechaza && k < K_DR3 && !borde };
 }
-function ajuste(cs, obs) {
-  var t = K_REJILLA.map(function (k) { return { k: k, x: chi2(cs, k, obs) }; });
-  var best = t.reduce(function (a, b) { return b.x < a.x ? b : a; });
-  var escala = Math.max(1, best.x / Math.max(1, cs.length - 1));   // ajuste malo: intervalo más ancho
-  var umbral = DCHI2 * escala;
-  var dentro = t.filter(function (p) { return p.x - best.x <= umbral; });
-  return { k: best.k, chi2: best.x, lo: dentro[0].k, hi: dentro[dentro.length - 1].k, tabla: t, umbral: umbral,
-           en: function (k) { return t[k - 1].x; } };
-}
-function votan(cs) {              // cada campo aporta al menos CELDAS_MIN celdas
-  return ['m13', 'ngc6752'].every(function (id) { return cs.filter(function (c) { return c.id === id; }).length >= CELDAS_MIN; });
-}
-// La regla entera: ¿mueve k desde k3 con estos datos?
-function mueve(cs, k3, obs) {
-  var a = ajuste(cs, obs);
-  return { a: a, rechaza: a.en(k3) - a.chi2 > a.umbral, signo: a.k < k3 };
-}
+
 var semilla = 684;
 function azar() { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; }
 function binomial(n, p) { for (var i = 0, k = 0; i < n; i++) if (azar() < p) k++; return k; }
 function f3(x) { return x.toFixed(3).replace('.', ','); }
 
 var SOLO_MALOS = process.argv.indexOf('--solo-malos') > 0;   // solo DR3: los casos malos, antes de ver DR4
-var RELEASES = SOLO_MALOS ? ['dr3'] : ['dr3', 'dr4'];
-var datos = {}, aj = {};
-RELEASES.forEach(function (rel) {
-  datos[rel] = celdas('m13', rel).concat(celdas('ngc6752', rel));
-  aj[rel] = ajuste(datos[rel]);
-});
+var cs = celdas('m13', 'dr3').concat(celdas('ngc6752', 'dr3'));
+var c3 = cs.map(function (c) { return c.obs; });
 
 console.log('k de la completitud de Gaia (#684, ADR 0048). Núcleo r ≤ ' + S.NUCLEO + ' r_h, celdas con N_HST ≥ ' + S.N_MIN_CELDA + '.');
-console.log('Filas de Gaia que cuentan: 5/6p y BP−RP. En Gaia: fuente a ≤ ' + S.R_M + '″ no más de 0,75 mag más débil (mezcla = una fuente). k en ' +
-            K_REJILLA[0] + '-' + K_REJILLA[K_REJILLA.length - 1] + ' de 1 en 1.\n');
-RELEASES.forEach(function (rel) {
-  var a = aj[rel];
-  console.log('── ' + rel.toUpperCase() + ': k = ' + a.k + '  (Δχ² ≤ ' + a.umbral.toFixed(1) + ': ' + a.lo + '-' + a.hi + ')  χ²_min = ' + a.chi2.toFixed(1) +
-              ' con ' + (datos[rel].length - 1) + ' g.l.  χ²(75) = ' + a.en(75).toFixed(1));
-  console.log('   campo     G      N_HST   medida   modelo k=75   modelo k=' + a.k);
-  datos[rel].forEach(function (cel) {
-    console.log('   ' + cel.id.padEnd(8) + ' ' + cel.g[0] + '-' + cel.g[1] + '  ' + String(cel.n).padStart(6) + '   ' + f3(cel.obs) +
-                '        ' + f3(modelo(cel, 75)) + '         ' + f3(modelo(cel, a.k)));
-  });
-});
-var k3 = aj.dr3.k;
-var control = aj.dr3.lo <= K_DR3 && K_DR3 <= aj.dr3.hi;
-console.log('\nControl DR3 (75 dentro del intervalo de DR3): ' + (control ? 'pasa' : 'no pasa'));
-
-// Caso malo B1: DR4 = DR3. La regla no puede mover k.
-var b1 = mueve(datos.dr3, k3);
-console.log('Caso malo B1 (DR4 = DR3): mueve k → ' + (b1.rechaza && b1.signo ? 'sí: la regla no vale' : 'no'));
-if (b1.rechaza && b1.signo) throw new Error('el caso malo B1 mueve k');
-/* Caso malo B2: DR4 = DR3 más ruido de Poisson (cada celda, k ~ Binomial(N, c_DR3)).
-   La regla no puede mover k por ruido: como mucho MOVIMIENTOS_MAX de REPLICAS. */
-var movidas = 0;
-for (var rep = 0; rep < REPLICAS; rep++) {
-  var obs = datos.dr3.map(function (c) { return binomial(c.n, c.obs) / c.n; });
-  var mr = mueve(datos.dr3, k3, obs);
-  if (mr.rechaza && mr.signo) movidas++;
+console.log('Cuentan las filas 5/6p con BP−RP. En Gaia: fuente a ≤ ' + S.R_M + '″ no más de 0,75 mag más débil.');
+console.log('Suelo casual: HST desplazadas ' + DESPLAZA + '″ en 4 direcciones; c = (bruta − suelo)/(1 − suelo). k en 1-400.\n');
+function tabla(rel, cel) {
+  console.log('   ' + cel.id.padEnd(8) + ' ' + cel.g[0] + '-' + cel.g[1] + '  ' + String(cel.n).padStart(6) + '   ' + rel +
+              '  bruta ' + f3(cel.bruta) + '  suelo ' + f3(cel.suelo) + '  c ' + f3(cel.obs) + '   modelo k=75 ' + f3(modelo(cel, K_DR3)));
 }
-console.log('Caso malo B2 (DR3 con ruido de Poisson, ' + REPLICAS + ' réplicas): mueve k en ' + movidas + ' (listón ≤ ' + MOVIMIENTOS_MAX + ')');
-if (movidas > MOVIMIENTOS_MAX) throw new Error('el caso malo B2 mueve k por ruido');
+cs.forEach(function (cel) { tabla('DR3', cel); });
+
+/* Ruido de Poisson sobre una completitud corregida: se sortea la bruta y se
+   corrige con el mismo suelo. */
+function ruido(cel, c) { return corrige(binomial(cel.n, c * (1 - cel.suelo) + cel.suelo) / cel.n, cel.suelo); }
+
+// B1: DR4 = DR3.
+var b1 = regla(cs, c3, c3);
+console.log('\nCaso malo B1 (DR4 = DR3): k = ' + b1.k + ', mueve → ' + (b1.mueve ? 'sí: la regla no vale' : 'no'));
+if (b1.mueve) throw new Error('B1 mueve k');
+// B2: DR4 = DR3 más ruido de Poisson.
+var movidasB2 = 0;
+for (var rep = 0; rep < REPLICAS; rep++) {
+  if (regla(cs, c3, cs.map(function (cel, i) { return ruido(cel, c3[i]); })).mueve) movidasB2++;
+}
+console.log('Caso malo B2 (DR4 = DR3 con ruido de Poisson): mueve k en ' + movidasB2 + ' de ' + REPLICAS + ' (listón ≤ ' + MOVIDAS_MAX_B2 + ')');
+if (movidasB2 > MOVIDAS_MAX_B2) throw new Error('B2 mueve k por ruido');
+// P: control positivo. DR4 = DR3 con el cambio que daría k = 30, más ruido.
+var movidasP = 0, ksP = [];
+for (rep = 0; rep < REPLICAS; rep++) {
+  var c4p = cs.map(function (cel, i) {
+    var c = Math.min(1, Math.max(0, c3[i] + modelo(cel, K_INYECTADO) - modelo(cel, K_DR3)));
+    return ruido(cel, c);
+  });
+  var rp = regla(cs, c3, c4p);
+  if (rp.mueve) movidasP++;
+  ksP.push(rp.k);
+}
+ksP.sort(function (a, b) { return a - b; });
+console.log('Control positivo P (k = ' + K_INYECTADO + ' inyectado con ruido): mueve k en ' + movidasP + ' de ' + REPLICAS +
+            ' (listón ≥ ' + MOVIDAS_MIN_P + '); k recuperado mediana ' + ksP[REPLICAS >> 1] + ', rango ' + ksP[0] + '-' + ksP[REPLICAS - 1]);
+var potencia = movidasP >= MOVIDAS_MIN_P;
+console.log('Potencia: ' + (potencia ? 'sí' : 'NO: la regla no distingue k = 30 de k = 75 con estas celdas; k no se puede recalibrar con ellas'));
 if (SOLO_MALOS) { console.log('\n(--solo-malos: sin DR4)'); return; }
 
-// ── Regla del ADR 0048 ──
-var k4 = aj.dr4.k;
-var m4 = mueve(datos.dr4, k3);
-var rechazaK3 = m4.rechaza, signo = m4.signo, votanTodos = votan(datos.dr3) && votan(datos.dr4);
-console.log('\nCeldas por campo ≥ ' + CELDAS_MIN + ' en las dos releases: ' + (votanTodos ? 'sí' : 'no (k no se mueve)'));
-console.log('DR4 rechaza k_DR3 = ' + k3 + ': Δχ² = ' + (aj.dr4.en(k3) - aj.dr4.chi2).toFixed(1) + ' contra ' + m4.a.umbral.toFixed(1) + ' → ' + (rechazaK3 ? 'sí' : 'no'));
-console.log('Signo predicho (k_DR4 < k_DR3): ' + (signo ? 'sí' : 'no'));
-var kNuevo = !(votanTodos && rechazaK3 && signo) ? K_DR3 : control ? k4 : Math.round(K_DR3 * k4 / k3);
-console.log('VEREDICTO: k para DR4 = ' + kNuevo + (kNuevo === K_DR3 ? ' (se queda el de DR3)' : control ? ' (k_DR4 directo)' : ' (75 · k_DR4 / k_DR3)'));
+// ── Medida DR4 y veredicto ──
+var cs4 = celdas('m13', 'dr4').concat(celdas('ngc6752', 'dr4'));
+console.log('');
+cs4.forEach(function (cel) { tabla('DR4', cel); });
+var c4 = cs4.map(function (c) { return c.obs; });
+var r = regla(cs, c3, c4);
+console.log('\nObjetivo por celda (modelo(75) + c_DR4 − c_DR3) y modelo en k = ' + r.k + ':');
+cs.forEach(function (cel, i) {
+  console.log('   ' + cel.id.padEnd(8) + ' ' + cel.g[0] + '-' + cel.g[1] + '   objetivo ' + f3(r.obj[i]) + '   modelo ' + f3(modelo(cel, r.k)));
+});
+console.log('k_DR4 = ' + r.k + '  (Δχ² ≤ ' + r.umbral.toFixed(1) + ': ' + r.lo + '-' + r.hi + ')  χ²_min = ' + r.chi2.toFixed(1) +
+            ' con ' + (cs.length - 1) + ' g.l.;  Δχ²(75) = ' + r.dchi75.toFixed(1));
+console.log('Rechaza 75: ' + (r.rechaza ? 'sí' : 'no') + '   signo k < 75: ' + (r.signo ? 'sí' : 'no') + '   en el borde de la rejilla: ' + (r.borde ? 'sí' : 'no'));
+var kNuevo = potencia && r.mueve ? r.k : K_DR3;
+console.log('VEREDICTO: k para DR4 = ' + kNuevo + (kNuevo === K_DR3 ? ' (se queda el de DR3)' : ''));
