@@ -67,6 +67,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0041 · Banco del globular: qué pasa fuera de r_t](0041-banco-del-globular.md) | prerregistro y decisión | la regla de #601 da (A); el dueño amplía a 1,25 GB y elige (C); formato 2: fila de 13 B con marca 5/6p (#623) |
 | [0042 · ARI, tercer proveedor de la sonda (ESA desde #692, DR4 y primero desde #681)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014 |
 | [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
+| [0048 · Recalibrar con DR4: k, G → V y el catálogo aparte](0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md) | prerregistro y medida | #684: k sigue en 75 (sin potencia); G → V de DR4 en sus filas; el catálogo aparte no duplica DR4; el núcleo de M13 con DR4 supera la conservación (1,218 frente a 1,155) |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -95,6 +96,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0048).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0049).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
