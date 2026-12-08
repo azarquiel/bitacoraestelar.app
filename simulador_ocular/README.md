@@ -163,7 +163,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
   paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
   indicador cuenta los segundos y lo explica a partir de los 8. Después queda
-  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ESA falló caduca a 1 día) y esa
+  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ARI y ESA fallaron caduca a 1 día) y esa
   región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
   histograma de profundidad (solo la cabecera de 188 B) de las celdas del
@@ -435,11 +435,11 @@ contrario: un objeto de 1,5′ pedía 1024 px a 0,088″/px —tres veces por de
 la nativa de PS1, píxeles interpolados que solo pesan— y ahora pide 180. El
 respaldo por proxy pide el mismo tamaño que la textura: una sola ley (ADR 0008).
 
-A `salida = 1024` (1,17″/px en 20′) esos dos se separan entre **1,0 y 3,3 σ del
+Con la PSF de antes de #547, a `salida = 1024` (1,17″/px en 20′) esos dos se separaban entre **1,0 y 3,3 σ del
 ruido de cielo** en M51/M81/M101/NGC 205, unas **213 veces el suelo de
 sensibilidad** del método —medido comparando 914 contra 920 mm, dos aperturas
 indistinguibles en la práctica— y con el signo correcto: más apertura, menos
-borrón añadido (`θ_add` = 3,76″ a 80 mm, 2,00″ a 203, 1,59″ a 457, 1,50″ a 914).
+borrón añadido (`θ_add` = 3,76″ a 80 mm, 2,00″ a 203, 1,59″ a 457, 1,50″ a 914). Desde la FWHM de libro (#547), con seeing 2″ 457 y 914 los iguala el seeing (0,20–0,65 σ); la apertura se ve en 80 frente a 914, a 5–18 σ (ADR 0024, enmienda de #672).
 
 > **Dónde se aplica importa tanto como cuánto.** Va en los píxeles del **parche**,
 > una sola vez por parche y apertura (cacheada en `parche.psfDatos`/`psfD`), y
@@ -629,7 +629,7 @@ Los de la resolución y la PSF van aparte, porque necesitan parches de verdad:
 |---|---|---|
 | `test_resolucion_ps1.js` | Que `escalaAs` es de **adquisición** y no de render (ni el lienzo ni los aumentos la mueven), que remuestrear conserva el brillo superficial y que el pico deja de subir al llegar a nativo | no: los números medidos están clavados |
 | `test_psf_parche.js` | La física de `θ_add` sola, contra la MTF analítica | no |
-| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 457 ≠ 914, y el pintado entero de `ps1PintarParche` | sí, la primera vez (deja los parches en `$TMPDIR/bitacora-ps1-harness`) |
+| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 80 ≠ 914 (ADR 0024, enmienda de #672), y el pintado entero de `ps1PintarParche` | sí, la primera vez (deja los parches en `$TMPDIR/bitacora-ps1-harness`) |
 | `harness_decision_psf_resolucion.js` | El experimento que decidió el 1024: cuatro configuraciones × cuatro objetos × cuatro aperturas × cinco seeings | sí |
 | `test_bilineal_parche.js` | El paso al lienzo por bilineal: conserva flujo, no inventa resolución, no crece frente al vecino | no |
 | `test_ps1_nan_ausencia.js` | La semántica de ausencia: sobresustraído y NaN del stack se rellenan con el perfil exacto, el píxel válido ancla bit a bit igual, el peso no cambia, y M51/NGC 205 de verdad (foso fuera, sin halo artificial, sin puntos nuevos) | sí, la primera vez |
@@ -1341,7 +1341,7 @@ desplegado con el permiso público.
   `mapa/datos/estrellas_dobles.csv` con `python3 scripts/gen_dobles.py` (no editar el
   `.js` a mano). Física de resolución: ver [`docs/notas/resolucion-dobles.md`](docs/notas/resolucion-dobles.md).
 - **Hipparcos** (`public.hipparcos`, Hp<9) vía el [TAP de Gaia](https://gea.esac.esa.int/tap-server/tap), cruzado en local contra `gaiadr3.gaia_source` para quedarse **solo con lo que Gaia no trae**: `resources/js/estrellas-brillantes-datos.js` se **regenera** con `python3 scripts/gen_hipparcos.py` (no editar el `.js` a mano). Comprobación: `python3 scripts/test_hipparcos.py`. Por qué es un catálogo aparte y no un parche del dibujo: [`docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md`](docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md).
-- **Gaia** vía TAP (tablas en `GAIA_TABLAS` de `gaia_proxy.php`): en la sonda, ESA (`gea.esac.esa.int`, `gaiadr4.gaia_source`, DR4) primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con su enmienda #681). La cadena asíncrona va a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, va a GAVO (ADR 0014, enmienda #703).
+- **Gaia** vía TAP (tablas en `GAIA_TABLAS` de `gaia_proxy.php`): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, va a GAVO (ADR 0014, enmienda #703).
 - **Colores estelares**: J.-V. Harre &amp; R. Heller (2021), *«Digital color codes of
   stars»*, Astron. Nachr. ([arXiv:2101.06254](https://arxiv.org/abs/2101.06254);
   código [spec2col](https://github.com/janvincentharre/spec2col)).
