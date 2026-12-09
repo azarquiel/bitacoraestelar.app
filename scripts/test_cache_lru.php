@@ -195,6 +195,13 @@ eq([$l[0]['estado'] ?? null, $l[0]['etapa'] ?? null], ['error', 'sonda'], '502: 
 limpiar_dir($dir);
 @unlink("$dir/.hits.log");   // limpiar_dir no ve los ficheros ocultos
 
+// #712: el flujo reenvía `caducan` a la limpieza tras escribir.
+$marca = entrada($dir, 'm.relevo', 0, 7200);
+$flujo($dir, 'CONTENIDO', ['caducan' => ['*.relevo' => 3600]]);
+ok(!is_file($marca), 'caducan: el flujo lo pasa a la limpieza y la marca vieja cae');
+limpiar_dir($dir);
+@unlink("$dir/.hits.log");
+
 // Codificación solo en disco: el directo recibe el crudo.
 $r = $flujo($dir, 'abc', ['codificar' => fn(string $d) => strrev($d)]);
 eq(file_get_contents("$dir/k.bin"), 'cba', 'codificar: lo que se escribe es lo codificado');

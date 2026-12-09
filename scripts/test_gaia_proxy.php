@@ -564,7 +564,8 @@ cache_lru_limpieza([
     'max_del' => 100, 'cada' => 0, 'huerfano_ttl' => 3600, 'caducan' => GAIA_CACHE_CADUCAN,
 ]);
 ok(!is_file($rv), 'marca de más de GAIA_PROVISIONAL_TTL: la limpieza la borra');
-ok(is_file($rn) && gaia_relevo_reciente($rn), 'marca de menos de un día: sigue ahí y el cono sigue yendo directo a GAVO');
+ok(is_file($rn), 'marca de menos de un día: la limpieza no la toca');
+eq(gaia_cadena_provs(true, gaia_relevo_reciente($rn)), ['gavo'], 'y con cuenta de ESA el cono sigue yendo directo a GAVO');
 ok(is_file($dr . '/c.json.gz'), 'bajo el tope, la entrada no se toca');
 eq(gaia_stats_cache($dr)['relevos'], 1, 'tras la limpieza, ?stats=1 cuenta una');
 array_map('unlink', array_merge(glob($dr . '/*') ?: [], glob($dr . '/.cleanup') ?: []));
