@@ -236,7 +236,7 @@ med.forEach(function (f) {
       if (vota) {
         var pot = potencia(mod, Math.min(1, mod + POT_DELTA), cel.n, cel.suelo, med.length, POT_SORTEOS);
         if (d.desvia) { desvian.push(f.harris); txt = '   VOTA: desvía'; }
-        else if (pot >= POT_MIN) { noConPot.push(f.harris + ' (M_V de la celda ≈ ' + f1(16.5 - f.dm) + ')'); txt = '   VOTA: no desvía (potencia ' + f2(pot) + ')'; }
+        else if (pot >= POT_MIN) { noConPot.push(f.harris + ' (M_G de la celda ≈ ' + f1(16.5 - f.dm) + ')'); txt = '   VOTA: no desvía (potencia ' + f2(pot) + ')'; }
         else { sinPot.push(f.harris); txt = '   sin potencia (' + f2(pot) + '): no vota «no»'; }
         if (d.d < -UMBRAL) negativos.push(f.harris);
       }

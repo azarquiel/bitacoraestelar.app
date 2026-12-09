@@ -187,7 +187,7 @@ en una celda con N = 100 no aporta información. Por eso:
   celda con N ≈ 100 tiene potencia; el veredicto negativo lo dice así.
 - La potencia la pone sobre todo N, y N depende de la distancia (revisión N3): la celda G 16-17
   cae en subgigantes en los cercanos, con N grande, y en gigantes o HB en los lejanos. El
-  veredicto lista los que votan «no» con la M_V de su celda (≈ 16,5 − módulo de distancia), y el
+  veredicto lista los que votan «no» con la M_G de su celda (≈ 16,5 − módulo de distancia), y el
   alcance del «no» se limita a ellos.
 
 **Control con lo ya visto, y con la G de HST movida ±0,1 mag** (`dr4_684`, DR3, k = 75; regla con
@@ -215,7 +215,7 @@ ningún resultado. NGC 6752 queda fuera aunque su desvío de 7,5 puntos es real.
 - **Si ninguno se desvía y hay ≥ 2 medibles con potencia:**
   - el 1,218 de M13 pasa a ser un límite declarado en los ADR 0048 y 0049;
   - #721 se cierra con este motivo medido, con el alcance escrito: ningún desvío de ≥ 25 puntos
-    en los cúmulos con potencia (y la M_V de su celda); de 10 a 25 puntos, sin potencia.
+    en los cúmulos con potencia (y la M_G de su celda); de 10 a 25 puntos, sin potencia.
 - **En cualquier otro caso** no se decide, y se escribe qué faltó (medibles o potencia).
 
 ### Lo que se imprime y no vota
@@ -277,7 +277,9 @@ Segunda revisión, sobre dacaf27: H1, H3-H5 y H7-H11 cerrados.
 | H2 (parcial) y N2 el corte a 15″ dejaba fuera a NGC 6652, que en su celda es tan denso como M13 | régimen a 15″ **o** a 0,125 r_h: entran NGC 6652 y NGC 6584 (24 elegidos) |
 | H6 sin verificar | contado en el listado de MAST: 71 |
 | N1 el «no» solo descarta ≥ 25 puntos | escrito en el veredicto negativo y en el texto del script |
-| N3 quién vota «no» depende de N, y N de la distancia | el veredicto lista los que votan «no» con la M_V de su celda; el alcance del «no» se limita a ellos |
+| N3 quién vota «no» depende de N, y N de la distancia | el veredicto lista los que votan «no» con la M_G de su celda; el alcance del «no» se limita a ellos |
 | N4 umbral de 0,8 con 1000 sorteos | 10⁴ sorteos (±0,004) |
 | N5 un CSV DR4 roto tumbaba la medida | try/catch; DR4 vacío y motivo impreso |
 | N6 sin caso malo en el borde con N grande y suelo alto | fila N = 1000, s = 0,30: 0,039 |
+
+Tercera revisión, sobre 35820c8: N1-N6 y H2 cerrados, «listo para medir». Una etiqueta corregida sin cambiar la regla: la magnitud absoluta de la celda es M_G (16,5 − módulo), no M_V.
