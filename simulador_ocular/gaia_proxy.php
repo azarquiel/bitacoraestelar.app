@@ -62,6 +62,7 @@ const GAIA_CACHE_LOWWATER  = 0.90;                // tras evict, bajar hasta el 
 const GAIA_REQUEST_TIMEOUT = 55;                  // s: timeout TOTAL de la petición
 // shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con la traza «esa» del log (ADR 0042, enmienda #692). (#693)
 const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda; dispersos, mediana 8,75 s el 2026-12-03
+const GAIA_ARI_TIMEOUT     = 40;                  // s: ARI en la sonda (#697); M13, mediana 0,87 s el 2026-12-07; densos en frío hasta 28,56 s (docs/validacion/sonda_ari_697.txt)
 const GAIA_QUANT_RADEC     = 0.001;               // ° : cuantización del centro (~3,6")
 const GAIA_QUANT_RAD       = 0.01;                // ° : cuantización del radio (se redondea ↑)
 const GAIA_QUANT_MAG       = 0.5;                 // mag: cuantización del límite (se redondea ↑)
@@ -70,7 +71,7 @@ const GAIA_MAX_ROWS        = 40000;              // TOP N de la consulta SEGURA 
    límite físico es el `mag` que manda el cliente (magConsultaGaia). Referencia
    medida (2026-08): ~199 000 filas sin ORDER BY llegan en ~2 s del TAP de CDS.
    175 000 y no 200 000: ARI no responde con MAXREC ≥ 199 999 y sí en 1-2,5 s con
-   175 000 (#679, #691); hoy ARI no está en la sonda, vuelve con DR4 (#681).
+   175 000 (#679, #691); ARI vuelve a la sonda con DR4 (#697).
    Es el mismo para todos: gaia_truncada lo compara con él. El proxy no es del
    plugin: cambiarlo no pide subir `Version:` de bitacora-registro.php. */
 const GAIA_TECHO_FILAS     = 175000;
@@ -91,10 +92,12 @@ const GAIA_PROVISIONAL_TTL = 86400; // s: = GAIA_CLIENT_MAXAGE
 /* Ficheros de cache_gaia/ fuera del LRU que caducan solos (#712): la marca de
    relevo solo vale un día (gaia_relevo_reciente); pasado, la limpieza la borra. */
 const GAIA_CACHE_CADUCAN = ['*.relevo' => GAIA_PROVISIONAL_TTL];
+const GAIA_DR4     = ['tabla' => 'gaiadr4.gaia_source', 'release' => 'dr4', 'marca' => 'astrometric_params AS astrometric_params_solved'];
 const GAIA_TABLAS  = [
     'cds'  => ['tabla' => '"I/355/gaiadr3"',      'release' => 'dr3', 'marca' => null],
     'gavo' => ['tabla' => 'gaia.dr3lite',         'release' => 'dr3', 'marca' => 'astrometric_params_solved'],
-    'esa'  => ['tabla' => 'gaiadr4.gaia_source',  'release' => 'dr4', 'marca' => 'astrometric_params AS astrometric_params_solved'],
+    'esa'  => GAIA_DR4,
+    'ari'  => GAIA_DR4,   // #697: misma tabla que ESA; sin astrometric_params_solved (400 en #691)
 ];
 /* Granularidad del agregado ESPACIAL del velo (ADR 0029): celdas de 1/N grados.
    0,125° (N=8) fijada por el barrido previo — la más gruesa que conserva el
@@ -317,7 +320,7 @@ function gaia_consultas(float $ra, float $dec, float $rad, float $mag, bool $seg
     $cds = 'SELECT TOP ' . $top . ' RA_ICRS, DE_ICRS, Gmag, "BP-RP" FROM ' . GAIA_TABLAS['cds']['tabla']
         . ' WHERE ' . gaia_filtro_desde('Gmag', $desde) . 'Gmag<=' . $mag . ' AND 1=CONTAINS(POINT(\'ICRS\',RA_ICRS,DE_ICRS),'
         . ' CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))' . gaia_filtro_excl('RA_ICRS', 'DE_ICRS', $excl) . ($orden ? $orden . 'Gmag' : '');
-    // GAVO y ESA (#692; antes ARI, #629): misma consulta, cambian la tabla y el nombre de la marca.
+    // GAVO y ESA/ARI (#692, #697): misma consulta, cambian la tabla y el nombre de la marca.
     $gaia = static fn(string $p): string => 'SELECT TOP ' . $top . ' ra,dec,phot_g_mean_mag,phot_bp_mean_mag-phot_rp_mean_mag AS bprp,'
         . GAIA_TABLAS[$p]['marca'] . ' FROM ' . GAIA_TABLAS[$p]['tabla'] . ' WHERE ' . gaia_filtro_desde('phot_g_mean_mag', $desde) . 'phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec),'
@@ -325,10 +328,10 @@ function gaia_consultas(float $ra, float $dec, float $rad, float $mag, bool $seg
     return [$cds, $gaia('gavo'), $gaia('esa')];
 }
 
-/** URLs de proveedores TAP: CDS, GAVO y, solo en la sonda, ESA. El orden de
+/** URLs de proveedores TAP: CDS, GAVO y, solo en la sonda, ESA y ARI. El orden de
     uso lo pone gaia_proveedores_en_orden. */
 function gaia_proveedores(float $ra, float $dec, float $rad, float $mag, bool $segura, ?float $desde = null, ?array $excl = null): array {
-    [$cds, $gavo, $esa] = gaia_consultas($ra, $dec, $rad, $mag, $segura, $desde, $excl);
+    [$cds, $gavo, $esa] = gaia_consultas($ra, $dec, $rad, $mag, $segura, $desde, $excl);   // ARI pide lo mismo que ESA
     // MAXREC en la sonda: si el servidor recorta por su cuenta, que recorte
     // exactamente en el techo y el recorte sea detectable (filas == techo).
     $maxrec = $segura ? '' : '&MAXREC=' . GAIA_TECHO_FILAS;
@@ -336,14 +339,16 @@ function gaia_proveedores(float $ra, float $dec, float $rad, float $mag, bool $s
         'https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?request=doQuery&lang=adql&format=json' . $maxrec . '&query=' . rawurlencode($cds),
         'https://dc.zah.uni-heidelberg.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json' . $maxrec . '&QUERY=' . rawurlencode($gavo),
     ];
-    // ESA solo en la sonda (ADR 0042): la segura lleva ORDER BY y en ESA no está medida.
+    // ESA y ARI solo en la sonda (ADR 0042): la segura lleva ORDER BY y en ellos no está medida.
     if (!$segura) {
         $urls[] = 'https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json' . $maxrec . '&QUERY=' . rawurlencode($esa);
+        $urls[] = 'https://gaia.ari.uni-heidelberg.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json' . $maxrec . '&QUERY=' . rawurlencode($esa);
     }
     return $urls;
 }
 
-/* Sonda: ESA primero (#681), porque es el único proveedor con DR4; luego GAVO
+/* Sonda: ARI y ESA primero, porque son los proveedores con DR4: ARI delante,
+   ~9 veces más rápido en los dispersos (#697, ADR 0042); luego GAVO
    y CDS, con DR3. GAVO antes que CDS (#429): CDS se cuelga de forma errática
    hasta el timeout de 55 s (4 de 6 campos el 2026-10-11) y GAVO responde en
    ≤3,4 s. Un 429 de ESA («cola llena») falla al momento y cae a GAVO. La
@@ -352,26 +357,26 @@ function gaia_proveedores(float $ra, float $dec, float $rad, float $mag, bool $s
    añaden la marca de astrometría como 5ª (#623). */
 function gaia_proveedores_en_orden(float $ra, float $dec, float $rad, float $mag, bool $segura, ?float $desde = null, ?array $excl = null): array {
     $u = gaia_proveedores($ra, $dec, $rad, $mag, $segura, $desde, $excl);
-    return $segura ? [$u[1], $u[0]] : [$u[2], $u[1], $u[0]];
+    return $segura ? [$u[1], $u[0]] : [$u[3], $u[2], $u[1], $u[0]];
 }
 
 /** URLs que siguen tras el 500 de plazo síncrono de GAVO: solo ESA. CDS
-    tampoco termina (#505). Desde #681 ESA va antes que GAVO, así que en la
-    sonda ya se probó y no queda nadie (ADR 0042, enmiendas #692 y #681). Pura. */
+    tampoco termina (#505). Desde #681 ESA (y desde #697 ARI) va antes que
+    GAVO, así que en la sonda ya se probó y no queda nadie (ADR 0042). Pura. */
 function gaia_tras_plazo(array $restantes): array {
     return array_values(array_filter($restantes, static fn(string $u): bool => gaia_proveedor($u) === 'esa'));
 }
 
-/** Plazo de curl por proveedor. El tercer proveedor lleva uno propio y más
-    corto (ADR 0042). Pura. */
+/** Plazo de curl por proveedor. ESA y ARI llevan uno propio y más corto
+    (ADR 0042). Pura. */
 function gaia_timeout(string $proveedor): int {
-    return $proveedor === 'esa' ? GAIA_ESA_TIMEOUT : GAIA_REQUEST_TIMEOUT;
+    return match ($proveedor) { 'esa' => GAIA_ESA_TIMEOUT, 'ari' => GAIA_ARI_TIMEOUT, default => GAIA_REQUEST_TIMEOUT };
 }
 
 /**
  * El cliente y gaia_corte leen filas posicionales [ra, dec, G, bprp,
  * astrometric_params_solved]. ESA ya las da así y pasan tal cual; filas objeto
- * ({"ra": …}, como servía ARI) se ordenan por `metadata[].name` (una clave
+ * ({"ra": …}, como sirve ARI) se ordenan por `metadata[].name` (una clave
  * ausente es null). Devuelve null si no es una respuesta TAP válida. Pura.
  */
 function gaia_filas_posicionales(string $json): ?string {
@@ -520,7 +525,7 @@ function gaia_anotar_release(string $json, string $proveedor): string {
     return '{"release":"' . $rel . '",' . substr($json, 1);
 }
 
-/** Proveedor TAP de una URL, por su host: `cds`, `gavo` o el host tal cual. Puro. */
+/** Proveedor TAP de una URL, por su host: `cds`, `gavo`, `esa`, `ari` o el host tal cual. Puro. */
 function gaia_proveedor(string $url): string {
     $host = (string) parse_url($url, PHP_URL_HOST);
     if (str_contains($host, 'cds.unistra.fr')) {
@@ -528,6 +533,9 @@ function gaia_proveedor(string $url): string {
     }
     if ($host === 'gea.esac.esa.int') {
         return 'esa';
+    }
+    if ($host === 'gaia.ari.uni-heidelberg.de') {   // antes que GAVO: los dos son uni-heidelberg.de
+        return 'ari';
     }
     // El job UWS se crea en dc.zah.uni-heidelberg.de pero vive en dc.g-vo.org.
     return (str_contains($host, 'uni-heidelberg.de') || str_contains($host, 'g-vo.org')) ? 'gavo' : $host;
@@ -1351,13 +1359,13 @@ function gaia_fetch_urls(array $urls, string $etapa, bool $cortar_en_plazo = fal
         [$http, $body] = $pedir($url, gaia_timeout($prov));
         cache_lru_traza($etapa, $prov, (int) $http, $t0);
         if ($http >= 200 && $http < 300 && $body !== false && $body !== '') {
-            $body = ($prov === 'esa') ? gaia_filas_posicionales($body) : $body;
+            $body = ($prov === 'esa' || $prov === 'ari') ? gaia_filas_posicionales($body) : $body;
             if ($body !== null) {
                 return gaia_anotar_release($body, $prov);
             }
-            continue;   // ESA con 200 que no es TAP: siguiente proveedor
+            continue;   // ESA o ARI con 200 que no es TAP: siguiente proveedor
         }
-        // Solo el plazo de GAVO dice «campo denso»: el de ESA, que va primero, no salta a GAVO (#681).
+        // Solo el plazo de GAVO dice «campo denso»: el de ARI o ESA, que van primero, no salta a GAVO (#681).
         if ($cortar_en_plazo && $prov === 'gavo' && gaia_es_plazo_sync((int) $http, (string) $body)) {
             $urls = gaia_tras_plazo($urls);
         }

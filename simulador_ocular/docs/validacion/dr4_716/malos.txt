@@ -1,0 +1,68 @@
+Completitud de Gaia en el núcleo (#716, ADR 0049). Ajuste: 23 cúmulos de la Tabla A.1 sin M13 ni NGC 6752, 172 celdas con G ≤ 19.
+Forma: c_campo(m) · 1/(1 + 10^((m − m_crowd(r; k))/w)).  Atajo: m_crowd redondeado a 0,01 mag.
+
+atajo contra celdas() en (k 75, w 0.4): máx |Δ| 8.5e-2 puntos
+atajo contra celdas() en (k 75, w 1.5): máx |Δ| 3.6e-2 puntos
+
+Caso malo: forma de main (k 75, gaiaAncho 0,4, un solo codo)
+   NGC6205 Tabla A.1 core G15-17        modelo   7.6  medida  35.0  dif  -27.4   FUERA
+   NGC6205 Tabla A.1 core G16-18        modelo   0.1  medida   7.0  dif   -6.9
+   NGC6752 Tabla A.1 core G15-17        modelo   6.3  medida  14.0  dif   -7.7
+   NGC6752 Tabla A.1 core G16-18        modelo   0.5  medida   3.0  dif   -2.5
+   m13 HST dr4_684 DR3 G16-17           modelo   0.3  medida  30.6  dif  -30.3   FUERA
+   m13 HST dr4_684 DR3 G17-18           modelo   0.0  medida   0.0  dif    0.0
+   ngc6752 HST dr4_684 DR3 G16-17       modelo   0.9  medida   8.4  dif   -7.5
+   ngc6752 HST dr4_684 DR3 G17-18       modelo   0.0  medida   0.0  dif    0.0
+   → 6 de 8 a menos de 10: NO PASA
+Caso malo: c = 0 en el núcleo
+   NGC6205 Tabla A.1 core G15-17        modelo   0.0  medida  35.0  dif  -35.0   FUERA
+   NGC6205 Tabla A.1 core G16-18        modelo   0.0  medida   7.0  dif   -7.0
+   NGC6752 Tabla A.1 core G15-17        modelo   0.0  medida  14.0  dif  -14.0   FUERA
+   NGC6752 Tabla A.1 core G16-18        modelo   0.0  medida   3.0  dif   -3.0
+   m13 HST dr4_684 DR3 G16-17           modelo   0.0  medida  30.6  dif  -30.6   FUERA
+   m13 HST dr4_684 DR3 G17-18           modelo   0.0  medida   0.0  dif    0.0
+   ngc6752 HST dr4_684 DR3 G16-17       modelo   0.0  medida   8.4  dif   -8.4
+   ngc6752 HST dr4_684 DR3 G17-18       modelo   0.0  medida   0.0  dif    0.0
+   → 5 de 8 a menos de 10: NO PASA
+Caso malo: c = 1 en el núcleo
+   NGC6205 Tabla A.1 core G15-17        modelo 100.0  medida  35.0  dif   65.0   FUERA
+   NGC6205 Tabla A.1 core G16-18        modelo 100.0  medida   7.0  dif   93.0   FUERA
+   NGC6752 Tabla A.1 core G15-17        modelo 100.0  medida  14.0  dif   86.0   FUERA
+   NGC6752 Tabla A.1 core G16-18        modelo 100.0  medida   3.0  dif   97.0   FUERA
+   m13 HST dr4_684 DR3 G16-17           modelo 100.0  medida  30.6  dif   69.4   FUERA
+   m13 HST dr4_684 DR3 G17-18           modelo 100.0  medida   0.0  dif  100.0   FUERA
+   ngc6752 HST dr4_684 DR3 G16-17       modelo 100.0  medida   8.4  dif   91.6   FUERA
+   ngc6752 HST dr4_684 DR3 G17-18       modelo 100.0  medida   0.0  dif  100.0   FUERA
+   → 0 de 8 a menos de 10: NO PASA
+Extremo de la rejilla: k 75, w 0,10
+   NGC6205 Tabla A.1 core G15-17        modelo   5.8  medida  35.0  dif  -29.2   FUERA
+   NGC6205 Tabla A.1 core G16-18        modelo   0.0  medida   7.0  dif   -7.0
+   NGC6752 Tabla A.1 core G15-17        modelo   5.3  medida  14.0  dif   -8.7
+   NGC6752 Tabla A.1 core G16-18        modelo   0.1  medida   3.0  dif   -2.9
+   m13 HST dr4_684 DR3 G16-17           modelo   0.0  medida  30.6  dif  -30.6   FUERA
+   m13 HST dr4_684 DR3 G17-18           modelo   0.0  medida   0.0  dif    0.0
+   ngc6752 HST dr4_684 DR3 G16-17       modelo   0.1  medida   8.4  dif   -8.4
+   ngc6752 HST dr4_684 DR3 G17-18       modelo   0.0  medida   0.0  dif    0.0
+   → 6 de 8 a menos de 10: NO PASA
+Extremo de la rejilla: k 75, w 3,00
+   NGC6205 Tabla A.1 core G15-17        modelo  32.0  medida  35.0  dif   -3.0
+   NGC6205 Tabla A.1 core G16-18        modelo  17.6  medida   7.0  dif   10.6   FUERA
+   NGC6752 Tabla A.1 core G15-17        modelo  27.0  medida  14.0  dif   13.0   FUERA
+   NGC6752 Tabla A.1 core G16-18        modelo  17.2  medida   3.0  dif   14.2   FUERA
+   m13 HST dr4_684 DR3 G16-17           modelo  26.7  medida  30.6  dif   -3.9
+   m13 HST dr4_684 DR3 G17-18           modelo  13.6  medida   0.0  dif   13.6   FUERA
+   ngc6752 HST dr4_684 DR3 G16-17       modelo  22.3  medida   8.4  dif   13.9   FUERA
+   ngc6752 HST dr4_684 DR3 G17-18       modelo  13.3  medida   0.0  dif   13.3   FUERA
+   → 2 de 8 a menos de 10: NO PASA
+   (sin voto) m13 HST dr4_684 DR4 G16-17       modelo   0.3  medida  73.9
+   (sin voto) m13 HST dr4_684 DR4 G17-18       modelo   0.0  medida  23.8
+   (sin voto) ngc6752 HST dr4_684 DR4 G16-17   modelo   0.9  medida  40.6
+   (sin voto) ngc6752 HST dr4_684 DR4 G17-18   modelo   0.0  medida   8.9
+
+A (sin M13, G ≤ 19) y B (M13, G ≤ 19); caso malo k = 75 × 0,4 = 30:
+   k 75, w main:  A   5.96 (184)  B   9.3 (12)   informativo: A todas las G -0.44 (327), D 4.07 (119)
+   k 30, w main:  A  20.52 (184)  B  24.3 (12)   informativo: A todas las G 10.18 (327), D 4.85 (119)
+   k 75, w 0.10:  A   6.20 (184)  B  10.2 (12)   informativo: A todas las G -0.55 (327), D 4.40 (119)
+   k 30, w 0.10:  A  20.75 (184)  B  25.3 (12)   informativo: A todas las G 9.99 (327), D 4.86 (119)
+   k 75, w 3.00:  A   1.49 (184)  B  12.5 (12)   informativo: A todas las G -2.21 (327), D -8.28 (119)
+   k 30, w 3.00:  A  12.89 (184)  B  20.1 (12)   informativo: A todas las G 6.30 (327), D -1.91 (119)

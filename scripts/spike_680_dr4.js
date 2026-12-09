@@ -33,7 +33,7 @@ var MEJORA_PARES = 0.20;               // mejora relativa mínima en 0,4-1,0″
 var CONTROL_G = 19, CONTROL_TOL = 0.05;// M67: |N4/N3 − 1| ≤ 5 % con G ≤ 19
 var NUCLEO = 0.25;                     // r ≤ 0,25 r_h
 
-global.window = {};
+global.window = global.window || {};   // no borra lo ya cargado por quien lo requiere (#716)
 require('../simulador_ocular/resources/js/globulares-datos.js');
 // Centros y radios: campos.json, el mismo que lee spike_680_descargar.py. r_h de Harris.
 function rhAs(id) {
