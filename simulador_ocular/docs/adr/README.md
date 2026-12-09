@@ -44,7 +44,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0016 · La rotura del núcleo se mide con Φ](0016-phi-metrica-de-veredicto-de-la-rotura-del-nucleo.md) · [apoyo](0016-rotura-nucleo/) | decisión | |
 | [0017 · La ausencia manda cuando la máscara pisa un borde real](0017-la-ausencia-manda-cuando-la-mascara-pisa-un-borde-real.md) | decisión | |
 | [0035 · La forma radial de los globulares sale del perfil de Trager 1995](0035-perfil-medido-de-trager-para-el-halo-de-los-globulares.md) | decisión | |
-| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 |
+| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 y 0050 (congelación de `c` levantada para DR4) |
 | [0040 · Un solo umbral para ver una o dos estrellas](0040-un-solo-umbral-para-ver-una-o-dos-estrellas.md) | decisión | enmienda 0039; Rayleigh también para las dobles |
 
 ## Niebla y velo de los cúmulos abiertos
@@ -68,6 +68,8 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0042 · ARI, tercer proveedor de la sonda (ESA desde #692, DR4 y primero desde #681, ARI vuelve delante desde #697)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014 |
 | [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
 | [0048 · Recalibrar con DR4: k, G → V y el catálogo aparte](0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md) | prerregistro y medida | #684: k sigue en 75 (sin potencia); G → V de DR4 en sus filas; el catálogo aparte no duplica DR4; el núcleo de M13 con DR4 supera la conservación (1,218 frente a 1,155) |
+| [0049 · La forma de la completitud de Gaia en el núcleo](0049-forma-de-la-completitud-de-gaia-en-el-nucleo.md) | prerregistro y medida | #716: el ancho propio de la caída por aglomeración (ŵ = 2,2) **no se adopta**: AC1 falla en M13 (−17) y k solo (49-50) ya pasa AC1; k = 50 rompe el sesgo de #595 |
+| [0050 · ¿El desvío del núcleo de M13 aparece en otros globulares densos?](0050-desvio-del-nucleo-fuera-de-muestra.md) | prerregistro y medida | #722: HST fuera de muestra (ACS GCS, 24 elegidos, 13 medibles). **M3 se desvía como M13** (+34,1 puntos en el núcleo G 16-17); se levanta la congelación de `c` del ADR 0039 para DR4; M3 es el conjunto fuera de muestra de #721 y los otros 12, sus controles negativos |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -96,6 +98,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0049).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0050).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.

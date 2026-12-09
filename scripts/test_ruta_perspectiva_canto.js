@@ -7,6 +7,8 @@
    encararRuta deshacía la perspectiva con la nominal de CONFIG (1400). La ruta
    dorada se encogía y se iba de sus marcadores: hasta 660 px de desvío a 89°,
    y 0 px a 0/45/87°. Con perspectivaPlano() como única fuente, 0 px en todos.
+   Hoy la ruta es un lienzo en píxeles de pantalla (test_ruta_lienzo.js) y ya no
+   deshace nada; queda la perspectiva de los marcadores hundidos.
 
    perspectivaPlano se extrae del fichero real (con sus constantes) y se prueba
    sola; que las dos partes la usen se comprueba por patrón, como hace
@@ -42,11 +44,7 @@ eq(perspectivaPlano(90), Infinity, 'a 90° no hay perspectiva');
 
 console.log('una sola fuente para aplicarla y para deshacerla:');
 var aplicar = app.slice(app.indexOf('function applyTransform'), app.indexOf('function pintarTilt'));
-var encarar = app.slice(app.indexOf('function encararRuta'), app.indexOf('function dibujarRuta'));
 eq(/perspectivaPlano\(tilt\)/.test(aplicar), true, 'applyTransform pone en #mw-plano la de perspectivaPlano');
-eq(/perspectivaPlano\(tilt\)/.test(encarar), true, 'encararRuta deshace la MISMA (no la nominal de CONFIG)');
-eq(/INCL\.perspectiva/.test(encarar), false, 'encararRuta ya no lee la nominal');
-eq(/isFinite\(P\) \? 1 - dz \/ P : 1/.test(encarar), true, 'sin perspectiva (90°) no hay nada que deshacer: kz = 1');
 
 // Los objetos BAJO el plano (b<0) se adelantan hacia la cámara para pasar por
 // delante de la foto, y ese adelanto se deshace con la perspectiva. Con la
@@ -61,4 +59,4 @@ eq(/isFinite\(dPersp\)/.test(hundido), true, 'y sin perspectiva no empuja');
 eq((app.match(/INCL\.perspectiva/g) || []).length, 1, 'la nominal solo la lee perspectivaPlano');
 
 if (fallos) { console.log('\n' + fallos + ' fallo(s).'); process.exit(1); }
-console.log('\nok · la ruta deshace la misma perspectiva que lleva el plano, también entre 87° y 90°');
+console.log('\nok · los marcadores deshacen la misma perspectiva que lleva el plano, también entre 87° y 90°');

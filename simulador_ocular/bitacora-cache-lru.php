@@ -60,6 +60,8 @@ function cache_lru_seleccionar_evict(array $lista, int $total, int $max_bytes, f
  *   max_del       máximo de entradas a borrar por pasada
  *   cada          segundos mínimos entre dos limpiezas
  *   huerfano_ttl  edad mínima de un .lock/.tmp para retirarlo
+ *   caducan       (opcional) [glob => ttl s]: ficheros fuera del LRU que se
+ *                 borran pasada su edad (Gaia: marcas .relevo, #712)
  */
 function cache_lru_limpieza(array $cfg): void {
     $dir = $cfg['dir'];
@@ -95,6 +97,13 @@ function cache_lru_limpieza(array $cfg): void {
     foreach (array_merge(glob($dir . '/*.lock') ?: [], glob($dir . '/*.tmp*') ?: []) as $f) {
         if (($mt = @filemtime($f)) !== false && $ahora - $mt >= $cfg['huerfano_ttl']) {
             @unlink($f);
+        }
+    }
+    foreach ($cfg['caducan'] ?? [] as $patron => $ttl) {
+        foreach (glob($dir . '/' . $patron) ?: [] as $f) {
+            if (($mt = @filemtime($f)) !== false && $ahora - $mt >= $ttl) {
+                @unlink($f);
+            }
         }
     }
 }
@@ -209,6 +218,7 @@ function cache_lru_traza(string $etapa, string $proveedor, int $http, float $t0)
  *
  * Cada proxy aporta lo suyo en `$cfg` y callbacks:
  *   cfg  ruta, clave, dir, patron, max_bytes, lowwater, log   (obligatorios)
+ *        caducan    [glob => ttl s] que pasa a cache_lru_limpieza (opcional).
  *        codificar  callable(string): string|false  — lo que se escribe en disco
  *                   (Gaia lo gzipa); el servido directo sigue recibiendo el crudo.
  *        pendiente  callable(): void  — (#505, solo Gaia) responde «todavía no»
@@ -315,7 +325,7 @@ function cache_lru_flujo(array $cfg, callable $fetch, callable $servir, callable
             'dir' => $cfg['dir'], 'patron' => $cfg['patron'],
             'max_bytes' => $cfg['max_bytes'], 'lowwater' => $cfg['lowwater'],
             'max_del' => CACHE_LRU_MAX_DEL, 'cada' => CACHE_LRU_CADA,
-            'huerfano_ttl' => CACHE_LRU_ORPHAN_TTL,
+            'huerfano_ttl' => CACHE_LRU_ORPHAN_TTL, 'caducan' => $cfg['caducan'] ?? [],
         ]);
 
         if (is_file($ruta)) {

@@ -1,0 +1,88 @@
+Completitud de Gaia en el núcleo (#716, ADR 0049). Ajuste: 23 cúmulos de la Tabla A.1 sin M13 ni NGC 6752, 172 celdas con G ≤ 19.
+Forma: c_campo(m) · 1/(1 + 10^((m − m_crowd(r; k))/w)).  Atajo: m_crowd redondeado a 0,01 mag.
+
+Ajuste (130 s): k = 97.72 (log 1.99), w = 2.20, rms 14.81 puntos
+atajo contra celdas() en el mínimo: máx |Δ| 1.9e-2 puntos (≤ 0.5: vale)
+perfil rms(w) con k libre:
+   w 0.10  k    93.3  rms 20.00  ×1.351
+   w 0.15  k    93.3  rms 19.90  ×1.344
+   w 0.20  k    93.3  rms 19.77  ×1.336
+   w 0.25  k    93.3  rms 19.63  ×1.326
+   w 0.30  k    93.3  rms 19.47  ×1.315
+   w 0.35  k    93.3  rms 19.30  ×1.303
+   w 0.40  k    91.2  rms 19.12  ×1.291
+   w 0.45  k    91.2  rms 18.93  ×1.279
+   w 0.50  k    91.2  rms 18.74  ×1.266
+   w 0.55  k    93.3  rms 18.55  ×1.253
+   w 0.60  k    93.3  rms 18.35  ×1.240
+   w 0.65  k    93.3  rms 18.16  ×1.226
+   w 0.70  k    93.3  rms 17.96  ×1.213
+   w 0.75  k    93.3  rms 17.77  ×1.200
+   w 0.80  k    93.3  rms 17.58  ×1.187
+   w 0.85  k    93.3  rms 17.39  ×1.175
+   w 0.90  k    95.5  rms 17.21  ×1.162
+   w 0.95  k    95.5  rms 17.03  ×1.150
+   w 1.00  k    95.5  rms 16.85  ×1.138
+   w 1.05  k    95.5  rms 16.68  ×1.127
+   w 1.10  k    95.5  rms 16.52  ×1.116
+   w 1.15  k    95.5  rms 16.36  ×1.105
+   w 1.20  k    97.7  rms 16.21  ×1.095
+   w 1.25  k    97.7  rms 16.07  ×1.085
+   w 1.30  k    97.7  rms 15.93  ×1.076
+   w 1.35  k    97.7  rms 15.80  ×1.067
+   w 1.40  k    97.7  rms 15.68  ×1.059
+   w 1.45  k    97.7  rms 15.57  ×1.052
+   w 1.50  k    97.7  rms 15.47  ×1.045
+   w 1.55  k    97.7  rms 15.37  ×1.038
+   w 1.60  k    97.7  rms 15.29  ×1.032
+   w 1.65  k    97.7  rms 15.21  ×1.027
+   w 1.70  k    97.7  rms 15.13  ×1.022
+   w 1.75  k    97.7  rms 15.07  ×1.018
+   w 1.80  k    97.7  rms 15.01  ×1.014
+   w 1.85  k    97.7  rms 14.96  ×1.011
+   w 1.90  k    97.7  rms 14.92  ×1.008
+   w 1.95  k    97.7  rms 14.88  ×1.005
+   w 2.00  k    97.7  rms 14.86  ×1.003
+   w 2.05  k    97.7  rms 14.83  ×1.002
+   w 2.10  k    97.7  rms 14.82  ×1.001
+   w 2.15  k    97.7  rms 14.81  ×1.000
+   w 2.20  k    97.7  rms 14.81  ×1.000
+   w 2.25  k    95.5  rms 14.81  ×1.000
+   w 2.30  k    95.5  rms 14.82  ×1.001
+   w 2.35  k    95.5  rms 14.83  ×1.001
+   w 2.40  k    95.5  rms 14.85  ×1.003
+   w 2.45  k    95.5  rms 14.87  ×1.004
+   w 2.50  k    95.5  rms 14.90  ×1.006
+   w 2.55  k    95.5  rms 14.93  ×1.008
+   w 2.60  k    95.5  rms 14.96  ×1.011
+   w 2.65  k    95.5  rms 15.00  ×1.013
+   w 2.70  k    93.3  rms 15.05  ×1.016
+   w 2.75  k    93.3  rms 15.09  ×1.019
+   w 2.80  k    93.3  rms 15.14  ×1.023
+   w 2.85  k    93.3  rms 15.19  ×1.026
+   w 2.90  k    93.3  rms 15.25  ×1.030
+   w 2.95  k    93.3  rms 15.31  ×1.034
+   w 3.00  k    93.3  rms 15.37  ×1.038
+borde de k: no   borde de w: no   degenerado: no   signo (w > 0,4 y todo w ≤ 0,4 > 1,05·mín): sí
+
+AC1 con (k 97.72, w 2.20)
+   NGC6205 Tabla A.1 core G15-17        modelo  18.2  medida  35.0  dif  -16.8   FUERA
+   NGC6205 Tabla A.1 core G16-18        modelo   7.0  medida   7.0  dif   -0.0
+   NGC6752 Tabla A.1 core G15-17        modelo  15.1  medida  14.0  dif    1.1
+   NGC6752 Tabla A.1 core G16-18        modelo   7.5  medida   3.0  dif    4.5
+   m13 HST dr4_684 DR3 G16-17           modelo  14.4  medida  30.6  dif  -16.2   FUERA
+   m13 HST dr4_684 DR3 G17-18           modelo   5.0  medida   0.0  dif    5.0
+   ngc6752 HST dr4_684 DR3 G16-17       modelo  10.9  medida   8.4  dif    2.5
+   ngc6752 HST dr4_684 DR3 G17-18       modelo   4.9  medida   0.0  dif    4.9
+   → 6 de 8 a menos de 10: NO PASA
+   (sin voto) m13 HST dr4_684 DR4 G16-17       modelo  14.4  medida  73.9
+   (sin voto) m13 HST dr4_684 DR4 G17-18       modelo   5.0  medida  23.8
+   (sin voto) ngc6752 HST dr4_684 DR4 G16-17   modelo  10.9  medida  40.6
+   (sin voto) ngc6752 HST dr4_684 DR4 G17-18   modelo   4.9  medida   8.9
+
+Amplitud sola (k 1-1000, w fijo): forma de main → 2 k pasan AC1 (49-50); producto con w 0,4 → 2 k pasan (49-50)
+informativo: A con todas las G -4.54 (327), D -6.92 (119)
+A sesgo sin M13, G ≤ 19 (184): -1.01 (±3: pasa); caso malo k × 0,4: 12.10 rechazado
+B rms de M13, G ≤ 19 (12): 15.3 (≤ 10: NO PASA); caso malo k × 0,4: 14.9 rechazado
+
+VEREDICTO (regla del ADR 0049, sin el arnés de AC2): NO se adopta

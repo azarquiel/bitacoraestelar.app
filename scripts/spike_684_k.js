@@ -67,10 +67,13 @@ function enGaia(idx, s, dx, dy) {
 var DESPLAZAMIENTOS = [[DESPLAZA, 0], [-DESPLAZA, 0], [0, DESPLAZA], [0, -DESPLAZA]];
 
 var hstCache = {};
-function celdas(id, release) {
-  var c = S.CAMPOS[id];
-  var h = hstCache[id] || (hstCache[id] = S.prepararHst(c, S.leerGaia(c, path.join(S.DIR, id + '_dr3.csv'))));
-  var idx = F.indice(leerCono(c, path.join(DIR684, id + '_' + release + '.csv')), S.R_M);
+/* `campo` (opcional, #722): { c, cono(release) } para un cúmulo que no está en
+   dr4_680/campos.json; alinea HST con su propio cono DR3. */
+function celdas(id, release, campo) {
+  var c = campo ? campo.c : S.CAMPOS[id];
+  var dr3 = campo ? campo.cono('dr3') : path.join(S.DIR, id + '_dr3.csv');
+  var h = hstCache[id] || (hstCache[id] = S.prepararHst(c, S.leerGaia(c, dr3)));
+  var idx = F.indice(leerCono(c, campo ? campo.cono(release) : path.join(DIR684, id + '_' + release + '.csv')), S.R_M);
   var fila = global.window.BITACORA_GLOBULARES.filter(function (x) { return x[0] === c.harris; })[0];
   var pob = C.poblacion(C.fichaDeFila(fila));
   var nuc = h.hst.filter(function (s) { return s.r <= S.NUCLEO * c.rhAs; });
@@ -81,7 +84,7 @@ function celdas(id, release) {
       return a + en.filter(function (s) { return enGaia(idx, s, d[0], d[1]); }).length / en.length;
     }, 0) / DESPLAZAMIENTOS.length;
     var sb = Math.sqrt(suelo * (1 - suelo) / (DESPLAZAMIENTOS.length * en.length) + bruta * (1 - bruta) / en.length);
-    return { id: id, g: b, n: en.length, bruta: bruta, suelo: suelo, obs: corrige(bruta, suelo), pob: pob,
+    return { id: id, g: b, n: en.length, bruta: bruta, suelo: suelo, obs: corrige(bruta, suelo), pob: pob, sb: sb,
              informa: bruta > suelo + 2 * sb,
              hst: en.map(function (s) { return { v: vDeG(s.g, pob.dm), r: s.r }; }) };
   }).filter(function (x) { return x.n >= S.N_MIN_CELDA; });
@@ -137,6 +140,9 @@ function azar() { semilla = (semilla * 1103515245 + 12345) % 2147483648; return 
 function binomial(n, p) { for (var i = 0, k = 0; i < n; i++) if (azar() < p) k++; return k; }
 function f3(x) { return x.toFixed(3).replace('.', ','); }
 
+// #716 y #722: las mismas celdas, el modelo y el alineado en caché, sin correr la regla.
+module.exports = { celdas: celdas, corrige: corrige, modelo: modelo, K_DR3: K_DR3, hstCache: hstCache };
+if (require.main !== module) return;
 var SOLO_MALOS = process.argv.indexOf('--solo-malos') > 0;   // solo DR3: los casos malos, antes de ver DR4
 var cs = celdas('m13', 'dr3').concat(celdas('ngc6752', 'dr3'));
 var c3 = cs.map(function (c) { return c.obs; });
