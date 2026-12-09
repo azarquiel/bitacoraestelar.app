@@ -585,6 +585,27 @@ ok(is_file($dl . '/.hits.log'), 'el log activo sobrevive al barrido');
 ok(is_file($dl . '/.hits.log.1'), 'la rotación sobrevive al barrido');
 array_map('unlink', array_merge(glob($dl . '/*') ?: [], glob($dl . '/.*[a-z]*') ?: []));
 @rmdir($dl);
+echo "marcas .relevo: la limpieza las caduca y ?stats=1 las cuenta (#712):\n";
+$dr = sys_get_temp_dir() . '/test_gaia_relevo_' . getmypid();
+@mkdir($dr, 0775, true);
+$rv = $dr . '/vieja.relevo';
+$rn = $dr . '/nueva.relevo';
+touch($rv, time() - GAIA_PROVISIONAL_TTL - 60);
+touch($rn, time() - GAIA_PROVISIONAL_TTL + 60);
+file_put_contents($dr . '/c.json.gz', 'entrada');
+$st = gaia_stats_cache($dr);
+eq([$st['entradas'], $st['relevos']], [1, 2], '?stats=1 cuenta las marcas .relevo aparte de las entradas');
+cache_lru_limpieza([
+    'dir' => $dr, 'patron' => '*.json.gz', 'max_bytes' => GAIA_CACHE_MAX_BYTES, 'lowwater' => 0.9,
+    'max_del' => 100, 'cada' => 0, 'huerfano_ttl' => 3600, 'caducan' => GAIA_CACHE_CADUCAN,
+]);
+ok(!is_file($rv), 'marca de más de GAIA_PROVISIONAL_TTL: la limpieza la borra');
+ok(is_file($rn), 'marca de menos de un día: la limpieza no la toca');
+eq(gaia_cadena_provs(true, gaia_relevo_reciente($rn)), ['gavo'], 'y con cuenta de ESA el cono sigue yendo directo a GAVO');
+ok(is_file($dr . '/c.json.gz'), 'bajo el tope, la entrada no se toca');
+eq(gaia_stats_cache($dr)['relevos'], 1, 'tras la limpieza, ?stats=1 cuenta una');
+array_map('unlink', array_merge(glob($dr . '/*') ?: [], glob($dr . '/.cleanup') ?: []));
+@rmdir($dr);
 ok(in_array('simulador_ocular/cache_gaia/*', array_map('trim', file(dirname(__DIR__) . '/.gitignore')), true),
     'cache_gaia/* (y con él el log) está en .gitignore');
 
