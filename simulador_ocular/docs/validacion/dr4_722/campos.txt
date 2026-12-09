@@ -42,10 +42,10 @@ NGC 6441  G_crowd(15″) 15,59   G_crowd(0,125 r_h) 15,19   ELEGIDO
 NGC 6496  G_crowd(15″) 18,23   G_crowd(0,125 r_h) 18,04
 NGC 6535  G_crowd(15″) 19,28   G_crowd(0,125 r_h) 19,08
 NGC 6541  G_crowd(15″) 14,89   G_crowd(0,125 r_h) 14,22   ELEGIDO
-NGC 6584  G_crowd(15″) 16,43   G_crowd(0,125 r_h) 16,06
+NGC 6584  G_crowd(15″) 16,43   G_crowd(0,125 r_h) 16,06   ELEGIDO
 NGC 6624  G_crowd(15″) 16,03   G_crowd(0,125 r_h) 15,48   ELEGIDO
 NGC 6637  G_crowd(15″) 15,89   G_crowd(0,125 r_h) 15,76   ELEGIDO
-NGC 6652  G_crowd(15″) 16,25   G_crowd(0,125 r_h) 15,11
+NGC 6652  G_crowd(15″) 16,25   G_crowd(0,125 r_h) 15,11   ELEGIDO
 NGC 6656  G_crowd(15″) 16,72   G_crowd(0,125 r_h) 16,77
 NGC 6681  G_crowd(15″) 15,89   G_crowd(0,125 r_h) 15,04   ELEGIDO
 NGC 6715  G_crowd(15″) 15,86   G_crowd(0,125 r_h) 15,26   ELEGIDO
@@ -70,4 +70,4 @@ Rup 106   G_crowd(15″) 20,85   G_crowd(0,125 r_h) 20,80
 Terzan 7  G_crowd(15″) 20,73   G_crowd(0,125 r_h) 20,78
 Terzan 8  G_crowd(15″) 21,92   G_crowd(0,125 r_h) 21,86
 
-22 elegidos -> dr4_722/campos.json
+24 elegidos -> dr4_722/campos.json

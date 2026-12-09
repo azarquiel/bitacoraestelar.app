@@ -24,7 +24,7 @@ var UMBRAL = 10;                // puntos: modelo más de 10 por debajo de la me
 var MARGEN = 0.10;              // H0 del p: c_verdad = c_modelo + 0,10 (el borde del umbral, no d = 0)
 var ALFA = 0.05;                // error de familia, Bonferroni: p < ALFA/N_med
 var CONTROL_MIN = 30;           // parejas de control de la G de HST (ajusteG, 3 parámetros)
-var POT_DELTA = 0.25, POT_MIN = 0.8;   // potencia por cúmulo: P(marca | c_modelo + 0,25) ≥ 0,8 para votar «no»
+var POT_DELTA = 0.25, POT_MIN = 0.8, POT_SORTEOS = 10000;   // ±0,004 en 0,8   // potencia por cúmulo: P(marca | c_modelo + 0,25) ≥ 0,8 para votar «no»
 var CELDA = [16, 17];           // la que vota; G 17-18 y DR4 se imprimen
 var MEDIBLES_MIN = 2;           // ticket, criterio 2
 var RADIO_CONO = 0.06;          // °, el de dr4_680/campos.json
@@ -51,14 +51,16 @@ function gCrowd(fila, rAs) {
 }
 // Regla de elección: ACS GCS, en Harris, G_crowd(15″) redondeada a 0,1 ≤ 16,1 y ni M13 ni NGC 6752.
 function enRegimen(g) { return Math.round(g * 10) / 10 <= G_REGIMEN; }
+// Revisión N2: también a 0,125 r_h (la mitad de la celda que vota); entra si cualquiera de las dos cumple.
 function eleccion() {
   return ACS.map(function (h) {
     var fila = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === h; })[0];
-    return { harris: h, fila: fila, g: fila ? gCrowd(fila) : NaN };
+    return { harris: h, fila: fila, g: fila ? gCrowd(fila) : NaN, gNuc: fila ? gCrowd(fila, 0.125 * fila[5] * 60) : NaN };
   });
 }
+function dentroDe(e) { return e.fila && (enRegimen(e.g) || enRegimen(e.gNuc)) && !FUERA[e.harris]; }
 function elegidos() {
-  return eleccion().filter(function (e) { return e.fila && enRegimen(e.g) && !FUERA[e.harris]; });
+  return eleccion().filter(dentroDe);
 }
 
 
@@ -111,9 +113,8 @@ var arg = function (n) { return process.argv.indexOf('--' + n) > 0; };
 if (arg('campos')) {
   var campos = {};
   eleccion().forEach(function (e) {
-    var dentro = e.fila && enRegimen(e.g) && !FUERA[e.harris];
-    var gNuc = e.fila ? gCrowd(e.fila, 0.125 * e.fila[5] * 60) : NaN;   // revisión H2: en la celda que vota
-    console.log(e.harris.padEnd(10) + (e.fila ? 'G_crowd(15″) ' + f2(e.g) + '   G_crowd(0,125 r_h) ' + f2(gNuc) : 'sin fila de Harris') +
+    var dentro = dentroDe(e);
+    console.log(e.harris.padEnd(10) + (e.fila ? 'G_crowd(15″) ' + f2(e.g) + '   G_crowd(0,125 r_h) ' + f2(e.gNuc) : 'sin fila de Harris') +
                 (FUERA[e.harris] ? '   fuera (juzgado en #716)' : dentro ? '   ELEGIDO' : ''));
     if (dentro) campos[idDe(e.harris)] = { harris: e.harris, ra: e.fila[2], dec: e.fila[3], radio: RADIO_CONO };
   });
@@ -167,7 +168,7 @@ console.log('   caso                  N_med  c_mod  c_verdad  N_HST  suelo   P(�
  ['modelo correcto', nEl, 0.02, 0.02, 100, 0.30], ['modelo correcto', 2, 0.5, 0.5, 100, 0.09],
  ['como NGC 6752 (+7,5)', nEl, 0.009, 0.084, 422, 0.03], ['como NGC 6752 (+7,5)', nEl, 0.009, 0.084, 100, 0.03],
  ['+5', nEl, 0.0, 0.05, 200, 0.05], ['en el borde (+10)', nEl, 0.0, 0.10, 100, 0.09], ['en el borde (+10)', nEl, 0.2, 0.30, 400, 0.06],
- ['en el borde (+10)', 2, 0.0, 0.10, 100, 0.30]].forEach(function (q) {
+ ['en el borde (+10)', 2, 0.0, 0.10, 100, 0.30], ['en el borde (+10)', nEl, 0.0, 0.10, 1000, 0.30]].forEach(function (q) {
   console.log('   ' + q[0].padEnd(21) + String(q[1]).padStart(5) + '  ' + f2(q[2]).padStart(5) + '  ' + f3(q[3]).padStart(8) + String(q[4]).padStart(7) +
               '  ' + f2(q[5]) + '   ' + f3(familia(q[1], q[2], q[3], q[4], q[5])).padStart(17) + '   ' + f2(familia(q[1], q[2], q[3], q[4], q[5], true)).padStart(10));
 });
@@ -179,7 +180,7 @@ console.log('   c_verdad  N_HST   ' + SUELOS.map(function (x) { return 's ' + f2
   console.log('   ' + f3(q[0]).padStart(8) + String(q[1]).padStart(7) + '   ' +
               SUELOS.map(function (x) { return f2(potencia(0, q[0], q[1], x, nEl, 1000)).padStart(6); }).join('  '));
 });
-console.log('   Un medible vota «no se desvía» solo con P(marca | c_modelo + ' + f2(POT_DELTA) + ') ≥ ' + f2(POT_MIN) + ' a su N y su suelo.');
+console.log('   Un medible vota «no se desvía» solo con P(marca | c_modelo + ' + f2(POT_DELTA) + ') ≥ ' + f2(POT_MIN) + ' a su N y su suelo (' + POT_SORTEOS + ' sorteos).');
 
 function controlVisto(id, dG) {
   K.celdas(id, 'dr3');                                   // llena el alineado de la caché
@@ -203,13 +204,16 @@ var filas = Object.keys(CAMPOS).map(function (id) {
   var fila = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === e.harris; })[0];
   var c = { harris: e.harris, ra: e.ra, dec: e.dec, rhAs: fila[5] * 60, hst: path.join(HST, id + '.zpt') };
   var campo = { c: c, cono: function (rel) { return path.join(DIR, id + '_' + rel + '.csv'); } };
-  var out = { id: id, harris: e.harris, rh: c.rhAs, gReg: gCrowd(fila) };
+  var out = { id: id, harris: e.harris, rh: c.rhAs, gReg: gCrowd(fila), dm: C.poblacion(C.fichaDeFila(fila)).dm };
   // Medible depende solo de HST y DR3 (revisión H3): sin DR4 se mide igual y DR4 no se imprime.
   var falta = [c.hst, campo.cono('dr3')].filter(function (f) { return !fs.existsSync(f); });
   if (falta.length) { out.motivo = 'sin fichero: ' + falta.map(function (f) { return path.basename(f); }).join(', '); return out; }
   try { out.dr3 = K.celdas(id, 'dr3', campo); } catch (err) { out.motivo = 'alineado o lectura: ' + err.message; return out; }
   out.nControl = K.hstCache[id].nControl;
-  out.dr4 = fs.existsSync(campo.cono('dr4')) ? K.celdas(id, 'dr4', campo) : [];
+  out.dr4 = [];
+  if (fs.existsSync(campo.cono('dr4'))) {
+    try { out.dr4 = K.celdas(id, 'dr4', campo); } catch (err) { out.avisoDr4 = err.message; }   // DR4 no vota
+  }
   if (out.nControl < CONTROL_MIN) { out.motivo = 'G de HST con ' + out.nControl + ' parejas de control (< ' + CONTROL_MIN + ')'; return out; }
   out.cel = out.dr3.filter(function (x) { return x.g[0] === CELDA[0]; })[0];
   if (!out.cel) out.motivo = 'N_HST < ' + S.N_MIN_CELDA + ' en el núcleo G ' + CELDA.join('-');
@@ -217,6 +221,7 @@ var filas = Object.keys(CAMPOS).map(function (id) {
 });
 var med = filas.filter(function (f) { return !f.motivo; });
 console.log('\nMedida: ' + filas.length + ' elegidos, ' + med.length + ' medibles (p < ' + (ALFA / Math.max(1, med.length)).toExponential(1) + ').');
+filas.filter(function (f) { return f.avisoDr4; }).forEach(function (f) { console.log('   ' + f.harris.padEnd(9) + ' DR4 sin leer (no vota): ' + f.avisoDr4); });
 filas.filter(function (f) { return f.motivo; }).forEach(function (f) {
   console.log('   ' + f.harris.padEnd(9) + ' G_crowd(15″) ' + f2(f.gReg) + '  no medible: ' + f.motivo);
 });
@@ -229,9 +234,9 @@ med.forEach(function (f) {
       var mod = K.modelo(cel, K.K_DR3), d = desvio(cel.obs, mod, cel.n, cel.suelo, med.length);
       var vota = rel === 'dr3' && cel.g[0] === CELDA[0], txt = '';
       if (vota) {
-        var pot = potencia(mod, Math.min(1, mod + POT_DELTA), cel.n, cel.suelo, med.length, 1000);
+        var pot = potencia(mod, Math.min(1, mod + POT_DELTA), cel.n, cel.suelo, med.length, POT_SORTEOS);
         if (d.desvia) { desvian.push(f.harris); txt = '   VOTA: desvía'; }
-        else if (pot >= POT_MIN) { noConPot.push(f.harris); txt = '   VOTA: no desvía (potencia ' + f2(pot) + ')'; }
+        else if (pot >= POT_MIN) { noConPot.push(f.harris + ' (M_V de la celda ≈ ' + f1(16.5 - f.dm) + ')'); txt = '   VOTA: no desvía (potencia ' + f2(pot) + ')'; }
         else { sinPot.push(f.harris); txt = '   sin potencia (' + f2(pot) + '): no vota «no»'; }
         if (d.d < -UMBRAL) negativos.push(f.harris);
       }
@@ -246,5 +251,6 @@ if (negativos.length) console.log('Modelo más de 10 puntos POR ENCIMA de la med
 if (med.length < MEDIBLES_MIN) console.log('VEREDICTO: no se decide (' + med.length + ' medibles, hacen falta ' + MEDIBLES_MIN + ').');
 else if (desvian.length) console.log('VEREDICTO: se desvían como M13: ' + desvian.join(', ') + '. Se levanta la congelación del ADR 0039 (punto 2) para DR4; ' +
                                      'conjunto fuera de muestra de #721, con ' + (noConPot.concat(sinPot).join(', ') || 'ninguno') + ' como controles negativos.');
-else if (noConPot.length >= MEDIBLES_MIN) console.log('VEREDICTO: ninguno se desvía (' + noConPot.length + ' con potencia). El 1,218 de M13 queda como límite declarado (ADR 0048 y 0049); #721 se cierra con este motivo.');
+else if (noConPot.length >= MEDIBLES_MIN) console.log('VEREDICTO: ninguno se desvía en ' + (POT_DELTA * 100) + ' puntos o más; entre ' + UMBRAL + ' y ' + (POT_DELTA * 100) +
+                                                     ' sin potencia. Con potencia: ' + noConPot.join(', ') + '. El 1,218 de M13 queda como límite declarado (ADR 0048 y 0049); #721 se cierra con este motivo, con ese alcance.');
 else console.log('VEREDICTO: no se decide: ninguno se desvía, pero solo ' + noConPot.length + ' medible(s) con potencia (hacen falta ' + MEDIBLES_MIN + ').');

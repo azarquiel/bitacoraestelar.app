@@ -3,29 +3,30 @@ Desvío: d = medida − modelo > 10 puntos y p < 0.05/N_med, p exacto con H0 c_v
 
 Casos malos: la medida se sortea alrededor de c_verdad con la cadena de spike_684_k; 4000 familias de N_med.
    caso                  N_med  c_mod  c_verdad  N_HST  suelo   P(≥1 desvío) regla   P(≥1) solo «> 10 puntos»
-   modelo correcto         22   0,50     0,500    100  0,09               0,000         0,53
-   modelo correcto         22   0,30     0,300    100  0,03               0,000         0,39
-   modelo correcto         22   0,10     0,100    100  0,09               0,000         0,28
-   modelo correcto         22   0,02     0,020    100  0,30               0,000         0,86
-   modelo correcto          2   0,50     0,500    100  0,09               0,000         0,06
-   como NGC 6752 (+7,5)    22   0,01     0,084    422  0,03               0,000         0,77
-   como NGC 6752 (+7,5)    22   0,01     0,084    100  0,03               0,003         1,00
-   +5                      22   0,00     0,050    200  0,05               0,000         0,34
-   en el borde (+10)       22   0,00     0,100    100  0,09               0,034         1,00
-   en el borde (+10)       22   0,20     0,300    400  0,06               0,039         1,00
-   en el borde (+10)        2   0,00     0,100    100  0,30               0,033         0,74
+   modelo correcto         24   0,50     0,500    100  0,09               0,000         0,55
+   modelo correcto         24   0,30     0,300    100  0,03               0,000         0,42
+   modelo correcto         24   0,10     0,100    100  0,09               0,000         0,31
+   modelo correcto         24   0,02     0,020    100  0,30               0,000         0,89
+   modelo correcto          2   0,50     0,500    100  0,09               0,000         0,07
+   como NGC 6752 (+7,5)    24   0,01     0,084    422  0,03               0,000         0,79
+   como NGC 6752 (+7,5)    24   0,01     0,084    100  0,03               0,002         1,00
+   +5                      24   0,00     0,050    200  0,05               0,000         0,38
+   en el borde (+10)       24   0,00     0,100    100  0,09               0,037         1,00
+   en el borde (+10)       24   0,20     0,300    400  0,06               0,041         1,00
+   en el borde (+10)        2   0,00     0,100    100  0,30               0,043         0,75
+   en el borde (+10)       24   0,00     0,100   1000  0,30               0,039         1,00
    listón de la regla: ≤ 0,05 en todas las filas
 
-Potencia: un cúmulo con modelo en 0 dentro de una familia de 22 (1000 sorteos por celda):
+Potencia: un cúmulo con modelo en 0 dentro de una familia de 24 (1000 sorteos por celda):
    c_verdad  N_HST   s 0,03  s 0,06  s 0,09  s 0,12  s 0,15  s 0,18  s 0,21  s 0,24  s 0,27  s 0,30
-      0,306    130     1,00    0,98    0,94    0,93    0,86    0,82    0,73    0,67    0,62    0,55
-      0,250    100     0,75    0,64    0,55    0,48    0,36    0,34    0,28    0,23    0,17    0,16
-      0,200    100     0,35    0,25    0,20    0,16    0,14    0,09    0,09    0,07    0,07    0,06
-      0,150    100     0,06    0,04    0,04    0,03    0,03    0,01    0,01    0,02    0,01    0,01
-      0,250    400     1,00    1,00    1,00    0,99    0,99    0,97    0,97    0,93    0,90    0,83
-   Un medible vota «no se desvía» solo con P(marca | c_modelo + 0,25) ≥ 0,80 a su N y su suelo.
+      0,306    130     0,99    0,98    0,95    0,92    0,87    0,79    0,72    0,69    0,61    0,55
+      0,250    100     0,77    0,66    0,51    0,44    0,37    0,31    0,25    0,24    0,18    0,15
+      0,200    100     0,35    0,26    0,20    0,15    0,12    0,09    0,08    0,06    0,06    0,05
+      0,150    100     0,05    0,04    0,04    0,03    0,02    0,02    0,01    0,01    0,01    0,01
+      0,250    400     1,00    1,00    1,00    0,99    0,99    0,98    0,96    0,94    0,89    0,85
+   Un medible vota «no se desvía» solo con P(marca | c_modelo + 0,25) ≥ 0,80 a su N y su suelo (10000 sorteos).
 
-Control con lo ya visto (dr4_684, DR3, k = 75), regla con N = 22, y la G de HST movida ±0,1 mag (revisión H4):
+Control con lo ya visto (dr4_684, DR3, k = 75), regla con N = 24, y la G de HST movida ±0,1 mag (revisión H4):
    m13                N  130  medida 30,6  modelo  0,3  d  30,3  p 1.2e-8  -> desvía
    m13      δG -0,10  N  131  medida 22,8  modelo  0,2  d  22,6  p 1.2e-4  -> desvía
    m13      δG +0,10  N  122  medida 36,1  modelo  0,3  d  35,9  p 7.3e-12  -> desvía

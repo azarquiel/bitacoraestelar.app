@@ -1,5 +1,5 @@
 Fecha: 2026-12-08
-Estado: prerregistro (#722) revisado, sin medir
+Estado: prerregistro (#722) revisado dos veces, sin medir
 
 # ¿El desvío del núcleo de M13 aparece en otros globulares densos?
 
@@ -20,7 +20,7 @@ La regla, el umbral y los casos malos no cambian después de bajar los datos de 
 - El sesgo medio por cúmulo de la Tabla A.1, el fichero entero
   (`simulador_ocular/docs/validacion/sesgo_por_cumulo_alcance.txt`). Son medias por región, sin
   celdas sueltas. Ocho elegidos aparecen ahí: NGC 104 (núcleo +16,6), 1851 (−4,9), 5139 (+26,4),
-  5272 (−7,4), 5286 (+2,1), 5986 (−4,0), 6397 (+5,4) y 7099 (+0,5). Los otros 14 no están en la
+  5272 (−7,4), 5286 (+2,1), 5986 (−4,0), 6397 (+5,4) y 7099 (+0,5). Los otros 16 no están en la
   Tabla A.1. El signo de esa tabla es modelo − tabla, en EDR3 y sobre G 13-21: no es la celda que
   vota aquí.
 - Todo lo de M13 y NGC 6752 en `dr4_684/` y `dr4_716/`. Aquí sale como control (abajo).
@@ -33,26 +33,28 @@ La regla, el umbral y los casos malos no cambian después de bajar los datos de 
 Entran los cúmulos que cumplen las tres condiciones:
 
 1. Están en el ACS Globular Cluster Survey (Sarajedini et al. 2007), MAST `/pub/hlsp/acsggct/`
-   (71 directorios el 2026-12-08, lista en `scripts/spike_722.js`), y tienen fila de Harris
-   (Lynga 7 y Pyxis no la tienen).
+   (71 directorios el 2026-12-08, contados en el listado; lista en `scripts/spike_722.js`), y
+   tienen fila de Harris (Lynga 7 y Pyxis no la tienen).
 2. Están en el mismo régimen que M13 y NGC 6752: la G de aglomeración del núcleo con el modelo de
-   `main`, **redondeada a 0,1**, es ≤ 16,1. Es la de ADR 0049, «Mismo régimen»: `mCrowd` a
-   r = 15″, con el beam de Gaia y k = 75, pasada a G con el G − V del tramo. El redondeo es el
-   del ADR 0049, que da las cifras a un decimal (NGC 5139 sale como «16,1» con 16,05). Reproduce
-   sus cifras: M13 15,12, NGC 6752 14,87, NGC 5139 16,05 y NGC 6397 16,06.
+   `main`, **redondeada a 0,1**, es ≤ 16,1 **a 15″ o a 0,125 r_h**. Las dos medidas son
+   `mCrowd`, con el beam de Gaia y k = 75, pasada a G con el G − V del tramo:
+   - a 15″ es la de ADR 0049, «Mismo régimen», y reproduce sus cifras: M13 15,12, NGC 6752 14,87,
+     NGC 5139 16,05 y NGC 6397 16,06;
+   - a 0,125 r_h, la mitad de la celda que vota (revisiones H2 y N2), porque el radio de la celda
+     va de 11″ (NGC 6681) a 75″ (NGC 5139);
+   - el ticket dice «G de aglomeración del núcleo ≤ 16,1» sin fijar el radio, y el redondeo es el
+     del ADR 0049, que da las cifras a un decimal (NGC 5139 sale como «16,1» con 16,05).
 3. No son M13 ni NGC 6752.
 
-Salen **22**: NGC 104, 362, 1851, 2808, 5139, 5272, 5286, 5904, 5986, 6093, 6341, 6388, 6397,
-6441, 6541, 6624, 6637, 6681, 6715, 7078, 7089 y 7099 (`dr4_722/campos.json`). NGC 5986 (16,13)
-entra por el redondeo; el más cercano de los que quedan fuera es NGC 6652 (16,25). Se miden
-todos los elegidos: no se elige a mano entre ellos.
+Salen **24**: NGC 104, 362, 1851, 2808, 5139, 5272, 5286, 5904, 5986, 6093, 6341, 6388, 6397,
+6441, 6541, 6584, 6624, 6637, 6652, 6681, 6715, 7078, 7089 y 7099 (`dr4_722/campos.json`). Se
+miden todos los elegidos: no se elige a mano entre ellos.
 
-**El régimen se mide a 15″, pero la celda es r ≤ 0,25 r_h** (revisión H2). El radio de esa celda
-va de 11″ (NGC 6681) a 75″ (NGC 5139). A 0,125 r_h, la mitad de la celda, la G de aglomeración de
-los elegidos va de 13,75 (NGC 362) a 16,27 (NGC 6397); M13 da 15,06 y NGC 6752 14,79. Solo
-NGC 5139 (16,17) y NGC 6397 (16,27) pasan de 16,1 con esa medida, y por ≤ 0,17 mag. Se mantiene
-la regla del ticket (15″) y se declara que esos dos son los menos densos del conjunto en su
-celda.
+- Entran solo por el redondeo: NGC 5986 (16,13 a 15″; 16,09 a 0,125 r_h).
+- Entran solo a 0,125 r_h: NGC 6652 (16,25 a 15″; 15,11 en la celda, como M13) y NGC 6584
+  (16,43; 16,06).
+- Entran solo a 15″: NGC 5139 (16,05; 16,17) y NGC 6397 (16,06; 16,27). Son los menos densos del
+  conjunto en su celda.
 
 ### Métrica (la de `spike_684_k.js`, sin tocar)
 
@@ -78,10 +80,11 @@ Un elegido es **medible** si cumple las cuatro:
 - El alineado encuentra ≥ 10 parejas sin ambigüedad (`flujo_hst.alinear`). En los de r_h grande
   (NGC 5139, 300″), el campo ACS puede no llegar a 0,5 r_h; entonces no se mide.
 - La G de HST se ajusta con ≥ 30 parejas de control (`nControl`; `ajustarG` tiene 3 parámetros).
+  Como referencia, M13 tiene 255 y NGC 6752 387 (`dr4_680/medida.txt`).
 - Tiene N_HST ≥ 100 en el núcleo (r ≤ 0,25 r_h), G 16-17.
 
-Las cuatro dependen solo de HST y de DR3 (revisión H3). El cono DR4 no vota: si falta, el cúmulo
-se mide igual y DR4 no se imprime.
+Las cuatro dependen solo de HST y de DR3 (revisión H3). El cono DR4 no vota: si falta o no se puede
+leer, el cúmulo se mide igual, DR4 no se imprime y se anota el motivo (revisión N5).
 
 Para que un fallo de red no excluya un cúmulo, cada consulta y cada descarga se reintenta 3 veces
 con 30 s de espera. Además, cada cono se compara con un `COUNT(*)` de la misma consulta (revisión
@@ -114,8 +117,8 @@ puntos. Un cúmulo **se desvía** si se cumplen las dos condiciones:
 filtra el ruido alrededor de d = 0. Con N grande, la regla se queda en el estimador d > 10. Así,
 22 cúmulos con +7,5, como NGC 6752, salían marcados en el 76-99,8 % de las familias.
 
-**Por qué hace falta el p.** Con 22 cúmulos y N = 100, el 10 a solas marca a un modelo correcto
-en el 28-86 % de las familias (última columna de la tabla de abajo). Las aproximaciones normales
+**Por qué hace falta el p.** Con 24 cúmulos y N = 100, el 10 a solas marca a un modelo correcto
+en el 31-89 % de las familias (última columna de la tabla de abajo). Las aproximaciones normales
 tampoco bastaban: Wald daba 0,06 y score 0,08. Además, el generador del primer borrador (el LCG
 de `spike_684_k.js`) multiplica por encima de 2⁵³ y daba 0,12. `spike_722.js` usa mulberry32.
 
@@ -137,7 +140,7 @@ Signos que dejan las alternativas, para leer un desvío:
 Un d < −10 (el modelo por encima de la medida) **no** es un desvío como el de M13 y no vota. Se
 imprime y se escribe aparte.
 
-### Casos malos y potencia (`node scripts/spike_722.js --solo-malos > dr4_722/malos.txt`, 70 s)
+### Casos malos y potencia (`node scripts/spike_722.js --solo-malos > dr4_722/malos.txt`, ~3 min)
 
 **El umbral rechaza un modelo correcto y un desvío por debajo del umbral.** La medida se sortea
 alrededor de c_verdad con la misma cadena (bruta, suelo con 4 desplazamientos y corrección). Son
@@ -145,41 +148,50 @@ alrededor de c_verdad con la misma cadena (bruta, suelo con 4 desplazamientos y 
 
 | caso | N_med | c_mod | c_verdad | N_HST | suelo | P(≥ 1), regla | P(≥ 1), solo «> 10 puntos» |
 |---|---|---|---|---|---|---|---|
-| modelo correcto | 22 | 0,50 | 0,500 | 100 | 0,09 | 0,000 | 0,53 |
-| modelo correcto | 22 | 0,30 | 0,300 | 100 | 0,03 | 0,000 | 0,39 |
-| modelo correcto | 22 | 0,10 | 0,100 | 100 | 0,09 | 0,000 | 0,28 |
-| modelo correcto | 22 | 0,02 | 0,020 | 100 | 0,30 | 0,000 | 0,86 |
-| modelo correcto | 2 | 0,50 | 0,500 | 100 | 0,09 | 0,000 | 0,06 |
-| como NGC 6752 (+7,5) | 22 | 0,009 | 0,084 | 422 | 0,03 | 0,000 | 0,77 |
-| como NGC 6752 (+7,5) | 22 | 0,009 | 0,084 | 100 | 0,03 | 0,003 | 1,00 |
-| +5 | 22 | 0,00 | 0,050 | 200 | 0,05 | 0,000 | 0,34 |
-| en el borde (+10) | 22 | 0,00 | 0,100 | 100 | 0,09 | 0,034 | 1,00 |
-| en el borde (+10) | 22 | 0,20 | 0,300 | 400 | 0,06 | 0,039 | 1,00 |
-| en el borde (+10) | 2 | 0,00 | 0,100 | 100 | 0,30 | 0,033 | 0,74 |
+| modelo correcto | 24 | 0,50 | 0,500 | 100 | 0,09 | 0,000 | 0,55 |
+| modelo correcto | 24 | 0,30 | 0,300 | 100 | 0,03 | 0,000 | 0,42 |
+| modelo correcto | 24 | 0,10 | 0,100 | 100 | 0,09 | 0,000 | 0,31 |
+| modelo correcto | 24 | 0,02 | 0,020 | 100 | 0,30 | 0,000 | 0,89 |
+| modelo correcto | 2 | 0,50 | 0,500 | 100 | 0,09 | 0,000 | 0,07 |
+| como NGC 6752 (+7,5) | 24 | 0,009 | 0,084 | 422 | 0,03 | 0,000 | 0,79 |
+| como NGC 6752 (+7,5) | 24 | 0,009 | 0,084 | 100 | 0,03 | 0,002 | 1,00 |
+| +5 | 24 | 0,00 | 0,050 | 200 | 0,05 | 0,000 | 0,38 |
+| en el borde (+10) | 24 | 0,00 | 0,100 | 100 | 0,09 | 0,037 | 1,00 |
+| en el borde (+10) | 24 | 0,20 | 0,300 | 400 | 0,06 | 0,041 | 1,00 |
+| en el borde (+10) | 2 | 0,00 | 0,100 | 100 | 0,30 | 0,043 | 0,75 |
+| en el borde (+10) | 24 | 0,00 | 0,100 | 1000 | 0,30 | 0,039 | 1,00 |
 
-El listón (≤ 0,05) se cumple en todas las filas. Eso cubre los dos extremos de N_med (2 y 22), el
-N_HST mínimo, el suelo de 0,03 a 0,30 y el borde exacto del umbral. El error de Monte Carlo es de
-±0,003.
+El listón (≤ 0,05) se cumple en todas las filas. Eso cubre los dos extremos de N_med (2 y 24), el
+N_HST de 100 a 1000 (revisión N6), el suelo de 0,03 a 0,30 y el borde exacto del umbral. El error
+de Monte Carlo es de ±0,003.
 
-**Potencia** (revisión H7). Un cúmulo con el modelo en 0, dentro de una familia de 22 (1000
+**Potencia** (revisión H7). Un cúmulo con el modelo en 0, dentro de una familia de 24 (1000
 sorteos por celda), con el suelo barrido de 0,03 a 0,30:
 
 | c verdadera | N_HST | s 0,03 | 0,06 | 0,09 | 0,12 | 0,15 | 0,18 | 0,21 | 0,24 | 0,27 | 0,30 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 0,306 (como M13) | 130 | 1,00 | 0,98 | 0,94 | 0,93 | 0,86 | 0,82 | 0,73 | 0,67 | 0,62 | 0,55 |
-| 0,25 | 100 | 0,75 | 0,64 | 0,55 | 0,48 | 0,36 | 0,34 | 0,28 | 0,23 | 0,17 | 0,16 |
-| 0,20 | 100 | 0,35 | 0,25 | 0,20 | 0,16 | 0,14 | 0,09 | 0,09 | 0,07 | 0,07 | 0,06 |
-| 0,15 | 100 | 0,06 | 0,04 | 0,04 | 0,03 | 0,03 | 0,01 | 0,01 | 0,02 | 0,01 | 0,01 |
-| 0,25 | 400 | 1,00 | 1,00 | 1,00 | 0,99 | 0,99 | 0,97 | 0,97 | 0,93 | 0,90 | 0,83 |
+| 0,306 (como M13) | 130 | 0,99 | 0,98 | 0,95 | 0,92 | 0,87 | 0,79 | 0,72 | 0,69 | 0,61 | 0,55 |
+| 0,25 | 100 | 0,77 | 0,66 | 0,51 | 0,44 | 0,37 | 0,31 | 0,25 | 0,24 | 0,18 | 0,15 |
+| 0,20 | 100 | 0,35 | 0,26 | 0,20 | 0,15 | 0,12 | 0,09 | 0,08 | 0,06 | 0,06 | 0,05 |
+| 0,15 | 100 | 0,05 | 0,04 | 0,04 | 0,03 | 0,02 | 0,02 | 0,01 | 0,01 | 0,01 | 0,01 |
+| 0,25 | 400 | 1,00 | 1,00 | 1,00 | 0,99 | 0,99 | 0,98 | 0,96 | 0,94 | 0,89 | 0,85 |
 
 Con H0 en el borde, la regla solo ve desvíos claramente mayores que 10 puntos. Un «no se desvía»
-en una celda con N = 100 no aporta información. Por eso **un medible solo vota «no se desvía» si
-P(marca | c_modelo + 0,25) ≥ 0,80**, calculada a su N, su suelo medido y su c_modelo (1000
-sorteos). Si no llega, sale como «sin potencia»: no vota «no» y no cuenta para el veredicto
-negativo. Sí puede votar «se desvía».
+en una celda con N = 100 no aporta información. Por eso:
+
+- **Un medible solo vota «no se desvía» si P(marca | c_modelo + 0,25) ≥ 0,80**, calculada a su
+  N, su suelo medido y su c_modelo, con 10⁴ sorteos (±0,004 en 0,8; revisión N4).
+- Si no llega, sale como «sin potencia»: no vota «no» y no cuenta para el veredicto negativo. Sí
+  puede votar «se desvía».
+- El «no» solo descarta desvíos de **25 puntos o más** (revisión N1). Entre 10 y 25, ninguna
+  celda con N ≈ 100 tiene potencia; el veredicto negativo lo dice así.
+- La potencia la pone sobre todo N, y N depende de la distancia (revisión N3): la celda G 16-17
+  cae en subgigantes en los cercanos, con N grande, y en gigantes o HB en los lejanos. El
+  veredicto lista los que votan «no» con la M_V de su celda (≈ 16,5 − módulo de distancia), y el
+  alcance del «no» se limita a ellos.
 
 **Control con lo ya visto, y con la G de HST movida ±0,1 mag** (`dr4_684`, DR3, k = 75; regla con
-N = 22; revisión H4):
+N = 24; revisión H4):
 
 | campo | δG | N | medida | modelo | d | p | resultado |
 |---|---|---|---|---|---|---|---|
@@ -202,7 +214,8 @@ ningún resultado. NGC 6752 queda fuera aunque su desvío de 7,5 puntos es real.
     una ley que suba c en todos los densos tiene que fallar en ellos.
 - **Si ninguno se desvía y hay ≥ 2 medibles con potencia:**
   - el 1,218 de M13 pasa a ser un límite declarado en los ADR 0048 y 0049;
-  - #721 se cierra con este motivo medido.
+  - #721 se cierra con este motivo medido, con el alcance escrito: ningún desvío de ≥ 25 puntos
+    en los cúmulos con potencia (y la M_V de su celda); de 10 a 25 puntos, sin potencia.
 - **En cualquier otro caso** no se decide, y se escribe qué faltó (medibles o potencia).
 
 ### Lo que se imprime y no vota
@@ -230,13 +243,13 @@ este ADR (ticket, criterio 2). Conos y salidas: `simulador_ocular/docs/validacio
 
 | punto | respuesta |
 |---|---|
-| Caso malo rechazado | modelo correcto, +7,5 como NGC 6752, +5 y el borde exacto (+10): todos ≤ 0,039 (tabla); el 10 a solas da 0,06-1,00 |
-| Potencia en todo el rango libre | casos malos con N_med de 2 a 22 y suelo de 0,03 a 0,30; potencia barrida en el suelo; voto «no» solo con potencia ≥ 0,8 |
+| Caso malo rechazado | modelo correcto, +7,5 como NGC 6752, +5 y el borde exacto (+10): todos ≤ 0,043 (tabla); el 10 a solas da 0,07-1,00 |
+| Potencia en todo el rango libre | casos malos con N_med de 2 a 24, N_HST de 100 a 1000 y suelo de 0,03 a 0,30; potencia barrida en el suelo; voto «no» solo con potencia ≥ 0,8, y su alcance (≥ 25 puntos) escrito |
 | Referencia no degenerada | no divide por una celda de referencia; ≥ 2 medibles (y ≥ 2 con potencia para el «no») o no se decide |
 | Grados de libertad | sin ajuste en las celdas juzgadas; `ajustarG` usa r > 0,5 r_h, fuera de la celda |
 | Forma frente a amplitud | no se prueba una forma; se mide una amplitud en una celda |
 | Signo predicho | d > 0 en G 16-17 y ≈ 0 en 17-18; un centro mal puesto da d < 0; d < −10 no vota |
-| Alcance | arriba; régimen medido a 15″ frente a la celda, declarado (NGC 5139 y 6397) |
+| Alcance | arriba; régimen a 15″ o en la celda; el «no» limitado a los cúmulos con potencia |
 | Controles del mismo régimen | mismo régimen (G_crowd) e instrumento (ACS GCS); los que no se desvían son controles negativos de #721 |
 
 ### Revisión
@@ -245,14 +258,26 @@ Revisor con contexto limpio sobre 235b471:
 
 | Hueco | Cierre |
 |---|---|
-| H1 el p contrastaba d = 0; 22 × NGC 6752 marcados en 0,76-0,998 | H0 en el borde (c_modelo + 0,10); casos malos +7,5, +5 y +10 ≤ 0,039 |
-| H2 régimen a 15″, celda a 0,25 r_h | G_crowd a 0,125 r_h impresa y declarada (NGC 5139 16,17; NGC 6397 16,27) |
+| H1 el p contrastaba d = 0; 22 × NGC 6752 marcados en 0,76-0,998 | H0 en el borde (c_modelo + 0,10); casos malos +7,5, +5 y +10 ≤ 0,043 |
+| H2 régimen a 15″, celda a 0,25 r_h | régimen a 15″ o a 0,125 r_h (N2) |
 | H3 «medible» dependía de DR4 y de fallos de red | solo HST + DR3; 3 reintentos; G_crowd de cada excluido impresa; sesgo declarado |
 | H4 la G de HST sin mínimo de parejas | nControl ≥ 30; el caso malo δG ±0,1 no cambia ningún resultado |
 | H5 16,10 frente a «16,1» | redondeo a 0,1, como el ADR 0049: entra NGC 5986; su −4,0 ya visto, declarado |
-| H6 71 nombres, no 72 | MAST tiene 71 directorios; corregido |
+| H6 71 nombres, no 72 | MAST tiene 71 directorios (contados en el listado del 2026-12-08); corregido |
 | H7 potencia solo con suelo 0,03-0,09 | barrido de 0,03 a 0,30; voto «no» solo con potencia ≥ 0,8 por cúmulo |
 | H8 conjunto de #721 elegido por el resultado | los medibles que no se desvían entran como controles negativos |
 | H9 signo predicho incompleto | escritos G 17-18, la tendencia con G_crowd, el centro y la G de HST |
 | H10 restos de código; dónde van SHA y órdenes | limpiados; sección «Resultado» |
 | H11 tope de 50 000 sin fuente | COUNT(*) frente a filas devueltas, por cono y por banda |
+
+Segunda revisión, sobre dacaf27: H1, H3-H5 y H7-H11 cerrados.
+
+| Hueco | Cierre |
+|---|---|
+| H2 (parcial) y N2 el corte a 15″ dejaba fuera a NGC 6652, que en su celda es tan denso como M13 | régimen a 15″ **o** a 0,125 r_h: entran NGC 6652 y NGC 6584 (24 elegidos) |
+| H6 sin verificar | contado en el listado de MAST: 71 |
+| N1 el «no» solo descarta ≥ 25 puntos | escrito en el veredicto negativo y en el texto del script |
+| N3 quién vota «no» depende de N, y N de la distancia | el veredicto lista los que votan «no» con la M_V de su celda; el alcance del «no» se limita a ellos |
+| N4 umbral de 0,8 con 1000 sorteos | 10⁴ sorteos (±0,004) |
+| N5 un CSV DR4 roto tumbaba la medida | try/catch; DR4 vacío y motivo impreso |
+| N6 sin caso malo en el borde con N grande y suelo alto | fila N = 1000, s = 0,30: 0,039 |

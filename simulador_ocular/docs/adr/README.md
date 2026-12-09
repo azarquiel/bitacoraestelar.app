@@ -69,7 +69,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
 | [0048 · Recalibrar con DR4: k, G → V y el catálogo aparte](0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md) | prerregistro y medida | #684: k sigue en 75 (sin potencia); G → V de DR4 en sus filas; el catálogo aparte no duplica DR4; el núcleo de M13 con DR4 supera la conservación (1,218 frente a 1,155) |
 | [0049 · La forma de la completitud de Gaia en el núcleo](0049-forma-de-la-completitud-de-gaia-en-el-nucleo.md) | prerregistro y medida | #716: el ancho propio de la caída por aglomeración (ŵ = 2,2) **no se adopta**: AC1 falla en M13 (−17) y k solo (49-50) ya pasa AC1; k = 50 rompe el sesgo de #595 |
-| [0050 · ¿El desvío del núcleo de M13 aparece en otros globulares densos?](0050-desvio-del-nucleo-fuera-de-muestra.md) | prerregistro | #722: HST fuera de muestra (ACS GCS, 22 elegidos) con DR3 y DR4; solo mide |
+| [0050 · ¿El desvío del núcleo de M13 aparece en otros globulares densos?](0050-desvio-del-nucleo-fuera-de-muestra.md) | prerregistro | #722: HST fuera de muestra (ACS GCS, 24 elegidos) con DR3 y DR4; solo mide |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
