@@ -88,6 +88,9 @@ const GAIA_RELEASE = 'dr4'; // ADR 0044 (#680) decide migrar; ADR 0042, enmienda
    tiene DR3, y una cadena DR3 (sin cuenta de ESA, o por el relevo de #703,
    que en M6 y M7 es lo normal) costaría 5-20 min rehacerla cada día. */
 const GAIA_PROVISIONAL_TTL = 86400; // s: = GAIA_CLIENT_MAXAGE
+/* Ficheros de cache_gaia/ fuera del LRU que caducan solos (#712): la marca de
+   relevo solo vale un día (gaia_relevo_reciente); pasado, la limpieza la borra. */
+const GAIA_CACHE_CADUCAN = ['*.relevo' => GAIA_PROVISIONAL_TTL];
 const GAIA_TABLAS  = [
     'cds'  => ['tabla' => '"I/355/gaiadr3"',      'release' => 'dr3', 'marca' => null],
     'gavo' => ['tabla' => 'gaia.dr3lite',         'release' => 'dr3', 'marca' => 'astrometric_params_solved'],
@@ -692,8 +695,8 @@ function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false):
 
 /** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
     cadena del complemento y la completa que el cliente pide después (su DR3 no
-    se junta con el Avance DR4). En la caché, fuera del patrón del LRU. Pura.
-    shortcut: las marcas .relevo no se purgan (una vacía por cono denso), purgarlas si el directorio crece (#712). */
+    se junta con el Avance DR4). En la caché, fuera del patrón del LRU; la
+    limpieza la borra pasado GAIA_PROVISIONAL_TTL (GAIA_CACHE_CADUCAN). Pura. */
 function gaia_ruta_relevo(float $ra, float $dec, float $rad, float $mag, ?array $excl): string {
     return GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, $mag, null, $excl) . '.relevo';
 }
@@ -1081,6 +1084,16 @@ function gaia_cache_estado(string $dir, string $patron): array {
     return ['entradas' => $n, 'bytes' => $bytes, 'mtime_min' => $min, 'mtime_max' => $max];
 }
 
+/** Bloque `cache` de ?stats=1: entradas del LRU, ocupación y marcas .relevo
+    (#712: el disparador de su limpieza, visible sin entrar al servidor). */
+function gaia_stats_cache(string $dir): array {
+    $cache = gaia_cache_estado($dir, '*.json.gz');
+    $cache['max_bytes'] = GAIA_CACHE_MAX_BYTES;
+    $cache['ocupacion'] = round($cache['bytes'] / GAIA_CACHE_MAX_BYTES, 4);
+    $cache['relevos'] = gaia_cache_estado($dir, '*.relevo')['entradas'];
+    return $cache;
+}
+
 /** Cabeceras comunes de una respuesta JSON del proxy (incl. CORS). */
 function gaia_json_headers(): void {
     header('Content-Type: application/json; charset=utf-8');
@@ -1433,9 +1446,7 @@ if (PHP_SAPI === 'cli') {
    se decide si hay que partir la caché o colapsar `mag` (épica de la caché).
    Va ANTES del mkdir del directorio: pedir la cifra no puede crear nada. */
 if (isset($_GET['stats'])) {
-    $cache = gaia_cache_estado(GAIA_CACHE_DIR, '*.json.gz');
-    $cache['max_bytes'] = GAIA_CACHE_MAX_BYTES;
-    $cache['ocupacion'] = round($cache['bytes'] / GAIA_CACHE_MAX_BYTES, 4);
+    $cache = gaia_stats_cache(GAIA_CACHE_DIR);
     // Se agregan el log activo y su rotación: si no, rotar borraría la historia.
     $log = gaia_log_agregado((string) @file_get_contents(GAIA_LOG_FILE . '.1')
         . (string) @file_get_contents(GAIA_LOG_FILE));
@@ -1510,6 +1521,7 @@ cache_lru_flujo(
     [
         'ruta' => $ruta, 'clave' => $clave, 'dir' => GAIA_CACHE_DIR, 'patron' => '*.json.gz',
         'max_bytes' => GAIA_CACHE_MAX_BYTES, 'lowwater' => GAIA_CACHE_LOWWATER, 'log' => GAIA_LOG_FILE,
+        'caducan' => GAIA_CACHE_CADUCAN,
         'codificar' => static fn(string $json) => gzencode($json, 6),
         'job' => $ruta_job,
         // Contrato 202 (ADR 0014): sin ETag y sin caché, que la respuesta cambia.
