@@ -627,28 +627,37 @@
   }
   #vs-scale b { color: #ffe08a; font-weight: 500; }
 
-  /* RUTA DEL VIAJE INTERESTELAR (tramo de la Vía Láctea). Vive dentro de
-     #mw-content, que se desplaza, escala y gira: la línea acompaña sola a los
-     marcadores. non-scaling-stroke (lo pone el JS) mantiene el grosor constante
-     en pantalla pese al zoom. Los trazos se superponen: el futuro y el pasado
-     dan la forma del viaje, la estela ancha pone el resplandor bajo el tramo
-     encendido y ese tramo lleva el trazo grueso, iluminado desde la nave que lo
-     recorre y apagándose hacia sus dos extremos.
-     Todos son el mismo oro #f4c76b (244,199,107) de "Registrar".
-
-     La ruta va por encima de la imagen de la galaxia y por debajo de los
-     marcadores: la línea pasa bajo los puntos, no por encima. El orden del DOM
-     no basta (los marcadores del Sol están escritos aquí arriba, antes que el
-     <svg>, que lo crea el JS), así que lo fijan estos dos z-index. */
+  /* RUTA DEL VIAJE INTERESTELAR (tramo de la Vía Láctea). La ruta quieta es un
+     <canvas> del tamaño del visor, FUERA de #mw-content (VLViaje.trazarFondo),
+     que solo se repinta al cambiar de tramo o al mover el mapa. La nave y su luz
+     son dos elementos aparte que via-lactea-app.js mueve con transform: repintar
+     algo por fotograma colgaba el proceso GPU de Zen/Firefox (11-17 GB) y con él
+     la sesión del Mac. Todo va por encima de la galaxia y de los marcadores,
+     sin capturar clics. */
+  #mw-ruta-nave, #mw-ruta-luz {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;   /* que el compositor la mueva sin repintarla */
+  }
+  /* Centradas en su origen: el transform las lleva al sitio de la nave. */
+  #mw-ruta-nave {
+    left: -10px; top: -10px; width: 20px; height: 20px;
+    fill: rgba(244,199,107,0.98);
+    overflow: visible;
+  }
+  /* La luz del tramo, que antes pintaba un degradado nuevo cada fotograma:
+     brillante bajo la nave y apagándose alrededor. */
+  #mw-ruta-luz {
+    left: -40px; top: -40px; width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,199,107,0.55) 0, rgba(244,199,107,0.18) 30%, rgba(244,199,107,0) 70%);
+  }
   #mw-ruta {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    overflow: visible;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   #mw-content .mw-object-anchor, #mw-sun-anchor, #sun-edge-anchor { z-index: 2; }
 
@@ -873,29 +882,6 @@
     user-select: none;
   }
 
-  /* De la ruta solo brilla el tramo que la nave recorre ahora (#254): el futuro
-     se intuye, el pasado queda en un dorado apagado, y el tramo encendido se
-     lleva la estela ancha y el trazo grueso. La línea del tramo NO se mueve: lo
-     único que viaja por ella es la nave. Quién es cada tramo lo reparte
-     VLViaje.tramosDe(); el sitio y el rumbo de la nave los pone el JS por
-     fotograma, y con movimiento reducido no hay tramo activo ni nave: la ruta
-     se ve entera y quieta. */
-  .mw-ruta-estela { stroke: rgba(244,199,107,0.10); stroke-width: 4; }
-  .mw-ruta-futuro { stroke: rgba(244,199,107,0.04); stroke-width: 0.8; }
-  .mw-ruta-pasado { stroke: rgba(244,199,107,0.14); stroke-width: 0.8; }
-  /* El trazo del tramo encendido lo pinta un degradado que pone el JS
-     (#mw-ruta-brillo): brillante bajo la nave y apagándose hacia los extremos,
-     siempre por debajo de la nave, que es lo que hay que mirar. Aquí solo va el
-     grosor; sin el degradado puesto, el trazo no se vería. */
-  .mw-ruta-activo {
-    stroke-width: 1.6;
-    filter: drop-shadow(0 0 4px rgba(244,199,107,0.55));
-  }
-  .mw-ruta-nave {
-    fill: rgba(244,199,107,0.98);
-    stroke: none;
-    filter: drop-shadow(0 0 5px rgba(244,199,107,0.85));
-  }
 </style>
 
 <div id="mw-viewer" tabindex="-1" style="
@@ -1819,7 +1805,7 @@
 <!-- <script src="/bitacora-mapa/js/via-lactea-datos.js?v=20260714_0053"></script> -->
 <!-- VIAJES INTERESTELARES: lo consultan las tres capas y la app, así que va
      ANTES que todas ellas (necesita VIAJES/OBSERVACIONES/OBJECTS de los datos). -->
-<script src="/bitacora-mapa/js/via-lactea-viaje.js?v=20260921_0100"></script>
+<script src="/bitacora-mapa/js/via-lactea-viaje.js?v=20261208_2000"></script>
 <!-- LEY DE ATENUACIÓN DE MARCADORES (spec #102): la consultan las tres capas
      al dibujar, así que va ANTES que todas ellas. Pura, sin DOM. -->
 <script src="/bitacora-mapa/js/via-lactea-marcador-estilo.js?v=20261012_1600"></script>
@@ -1853,5 +1839,5 @@
 <script src="/bitacora-mapa/js/via-lactea-zoom-imagen.js?v=20260722_1200"></script>
 <script src="/bitacora-mapa/js/via-lactea-buscador-indice.js?v=20261012_1000"></script>
 <script src="/bitacora-mapa/js/via-lactea-geometria.js?v=20261018_1300"></script>
-<script src="/bitacora-mapa/js/via-lactea-app.js?v=20261110_1200"></script>
+<script src="/bitacora-mapa/js/via-lactea-app.js?v=20261208_2000"></script>
 </li>
