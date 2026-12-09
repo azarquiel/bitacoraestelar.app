@@ -49,7 +49,7 @@ function gCrowd(fila, rAs) {
   var v = pob.mCrowd(rAs || R_REGIMEN, Math.PI * Math.pow(CFG.gaiaFwhmAs / 2, 2), CFG.gaiaCrowdingK);
   return isFinite(v) ? v + R.gMenosV(bprp(v - pob.dm)) : Infinity;
 }
-// Regla de elección: ACS GCS, en Harris, G_crowd(15″) redondeada a 0,1 ≤ 16,1 y ni M13 ni NGC 6752.
+// Regla de elección: ACS GCS, en Harris, G_crowd a 15″ o a 0,125 r_h redondeada a 0,1 ≤ 16,1, y ni M13 ni NGC 6752.
 function enRegimen(g) { return Math.round(g * 10) / 10 <= G_REGIMEN; }
 // Revisión N2: también a 0,125 r_h (la mitad de la celda que vota); entra si cualquiera de las dos cumple.
 function eleccion() {

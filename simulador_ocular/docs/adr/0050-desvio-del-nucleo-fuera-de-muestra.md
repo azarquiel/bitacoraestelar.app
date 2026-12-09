@@ -310,8 +310,11 @@ node scripts/spike_722.js > $O/medida.txt                 # medida y veredicto
 - NGC 5139: el alineado no encuentra parejas («alinear: 0 parejas a ≤ 1″»). El campo ACS no llega
   a 0,5 r_h (150″).
 
-Los excluidos van de G_crowd 15,33 a 16,43, frente a 13,71-16,06 de los medibles. No se concentran
-en los más densos; el sesgo declarado no se da.
+Los excluidos van de G_crowd 15,33 a 16,43 a 15″, frente a 13,71-16,06 de los medibles. A 0,125 r_h
+(`campos.txt`), los excluidos van de 13,83 a 16,17 y los medibles de 13,75 a 16,27. NGC 6652 se
+queda en 15,11, tan denso en su celda como M13. Con ninguna de las dos medidas se concentran los
+excluidos en los más densos: el sesgo declarado no se da. `medida.txt` imprime de los excluidos
+solo la G a 15″.
 
 **Celda que vota** (núcleo, G 16-17, DR3; `dr4_722/medida.txt`):
 
@@ -331,7 +334,8 @@ en los más densos; el sesgo declarado no se da.
 | NGC 7078 | 159 | 145 | 0,03 | 0,0 | 0,0 | 0,0 | 1,0 | no (0,96) |
 | NGC 7089 | 194 | 162 | 0,03 | 0,0 | 0,1 | −0,1 | 1,0 | no (0,99) |
 
-Los 13 tienen potencia ≥ 0,8 y nControl ≥ 91. Ninguno tiene d < −10.
+Los 12 que votan «no» tienen potencia ≥ 0,8 (la de M3 no se calcula: vota «desvía»). Los 13
+tienen nControl ≥ 91. Ninguno tiene d < −10.
 
 **Veredicto (regla del prerregistro): M3 se desvía como M13.**
 
@@ -349,10 +353,17 @@ Los 13 tienen potencia ≥ 0,8 y nControl ≥ 91. Ninguno tiene d < −10.
   de DR4 que el ADR 0048 vio en M13 puede aparecer también donde DR3 cuadra.
 - La tendencia con G_crowd no sale. M3 (15,15) y M13 (15,12) se desvían, pero cúmulos más densos
   (NGC 104 13,71, NGC 2808 14,54, M15 14,73) dan medida 0 y modelo 0 en la celda.
-- La lectura de cada celda depende de dónde cae G 16-17 en el CMD (M_G ≈ 16,5 − módulo). En los
+- La lectura de cada celda depende de dónde cae G 16-17 en el CMD (M_G ≈ 16,5 − `pob.dm`, el módulo aparente de `C.poblacion`; M3 15,07, M13 14,32, M5 14,47,
+  NGC 6397 12,37). En los
   dos que se desvían cae en la subgigante: M_G ≈ 1,4 en M3 y 2,2 en M13. M5 (≈ 2,0) cae en el
   mismo sitio y no se desvía con DR3 (+7,1). La distancia sola no lo explica. NGC 6397 (≈ 4,1) cae
   en la secuencia principal.
+
+**Qué controles negativos tienen voz** (`CODING_STANDARDS.md`, «Controles del mismo régimen»).
+De los 12, ocho dan medida 0 y modelo 0 en la celda: NGC 104, 362, 2808, 6341, 6388, 6441, 7078 y
+7089. Ahí una ley que suba c solo se ve si la sube de más, no si la deja igual. Los cuatro con
+medida o modelo > 0 (NGC 6397, 5904, 6541 y 6715) son los únicos que comparten el modo de fallo
+y pueden rechazar una ley que suba c donde no hace falta. #721 lo tiene que escribir así.
 
 **Para #721.** Una ley de `c` por régimen de densidad (G_crowd) tiene que subir c en el núcleo de
 M3 y de M13 sin subirla en NGC 104, 2808 o M15, que son más densos y dan 0 frente a 0. Esto no se

@@ -2478,8 +2478,9 @@ como M13: medida 34,4 frente a modelo 0,3 (d = +34,1; p = 1,3·10⁻¹⁶ contra
 verdadero de 10 puntos; `dr4_722/medida.txt`). El motivo del punto 2 («M13 cuadra con la
 tabla en su núcleo, −4,0») era una media de 7 celdas que no dejaba ver la G 15-17. Desde
 ahora se puede abrir una historia de `c` para DR4 (#721), con prerregistro propio. Su
-conjunto fuera de muestra es M3, y sus controles negativos son los 12 medibles que no se
-desvían (ADR 0050, «Resultado»). El punto 1 (no segmentar por clase de concentración) no
+conjunto fuera de muestra es M3. Sus controles negativos son los 12 medibles que no se
+desvían, pero solo cuatro (NGC 6397, 5904, 6541 y 6715) tienen la celda distinta de 0 frente
+a 0 (ADR 0050, «Resultado»). El punto 1 (no segmentar por clase de concentración) no
 cambia.
 
 **3. Regla de parada.** Cada pregunta abierta de #590 tiene **un** intento:
