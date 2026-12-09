@@ -5,7 +5,7 @@
      area R [reps]       histograma ESA en un cono de radio R° centrado en M7 (pregunta 1)
      paralelo R N...     N histogramas ESA a la vez, conos de R° dentro de M7 (pregunta 2);
                          para en el primer N con un 429 al crear
-     datos B [reps]      paso de datos ESA en M7 con la celda de corte B (pregunta 3)
+     datos B [reps] [aip] paso de datos en M7 con la celda de corte B, en ESA o AIP (pregunta 3)
      aip [reps]          histograma de M7 en AIP (pregunta 4); imprime la B del corte
      limpiar [borrar]    cuenta los jobs de la cuenta de ESA; con `borrar`, los borra (¡la cuenta es la de producción!)
    ESA necesita la cuenta (gaia_esa_ini). Cada job lanzado se borra al acabar (ACTION=DELETE).
@@ -117,7 +117,7 @@ function param_710(string $paso, float $ra, float $dec, float $r, ?int $b, strin
 }
 
 $modo = $argv[1] ?? '';
-if ($modo !== 'aip' && !gaia_esa_sesion()) {
+if ($modo !== 'aip' && ($argv[4] ?? '') !== 'aip' && !gaia_esa_sesion()) {
     fwrite(STDERR, "sin sesión de ESA: falta la cuenta (gaia_esa_ini) o el login falló\n");
     exit(1);
 }
@@ -130,6 +130,12 @@ switch ($modo) {
         for ($i = 1; $i <= (int) ($argv[3] ?? 3); $i++) {
             [$ra, $dec] = cono_710($r, 0, 1);
             fila_710('esa', "M7 r=$r", $i, esperar_710(['a' => crear_710($esa, param_710('hist', $ra, $dec, $r, null, 'esa'))])['a']);
+        }
+        break;
+    case 'cono':   // cono RA DEC R [reps]: histograma ESA de un cono suelto (¿es el sitio o el orden de lanzado?)
+        [$ra, $dec, $r] = array_map('floatval', array_slice($argv, 2, 3));
+        for ($i = 1; $i <= (int) ($argv[5] ?? 1); $i++) {
+            fila_710('esa', "$ra $dec r=$r", $i, esperar_710(['c' => crear_710($esa, param_710('hist', $ra, $dec, $r, null, 'esa'))])['c']);
         }
         break;
     case 'paralelo':
@@ -158,7 +164,8 @@ switch ($modo) {
     case 'datos':
         [$ra, $dec, $r] = M7_710;
         for ($i = 1; $i <= (int) ($argv[3] ?? 1); $i++) {
-            fila_710('esa', "M7 datos b={$argv[2]}", $i, esperar_710(['d' => crear_710($esa, param_710('datos', $ra, $dec, $r, (int) $argv[2], 'esa'))])['d']);
+            $p = ($argv[4] ?? 'esa') === 'aip' ? 'aip' : 'esa';
+            fila_710($p, "M7 datos b={$argv[2]}", $i, esperar_710(['d' => crear_710($p === 'aip' ? AIP_710 : $esa, param_710('datos', $ra, $dec, $r, (int) $argv[2], $p))])['d']);
         }
         break;
     case 'aip':
