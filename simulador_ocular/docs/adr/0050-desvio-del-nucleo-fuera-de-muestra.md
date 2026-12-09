@@ -1,5 +1,5 @@
 Fecha: 2026-12-08
-Estado: prerregistro (#722) revisado dos veces, sin medir
+Estado: prerregistro revisado (f956eb3) y medido: M3 se desvía como M13; se levanta la congelación del ADR 0039, punto 2, para DR4 (#722)
 
 # ¿El desvío del núcleo de M13 aparece en otros globulares densos?
 
@@ -283,3 +283,80 @@ Segunda revisión, sobre dacaf27: H1, H3-H5 y H7-H11 cerrados.
 | N6 sin caso malo en el borde con N grande y suelo alto | fila N = 1000, s = 0,30: 0,039 |
 
 Tercera revisión, sobre 35820c8: N1-N6 y H2 cerrados, «listo para medir». Una etiqueta corregida sin cambiar la regla: la magnitud absoluta de la celda es M_G (16,5 − módulo), no M_V.
+
+## Resultado (2026-12-09)
+
+Corrido después del prerregistro revisado (f956eb3), con el mismo código. Desde la raíz, con
+`V=simulador_ocular/docs/validacion` y `O=$V/dr4_722`:
+
+```
+node scripts/spike_722.js --campos > $O/campos.txt        # elección (escribe campos.json)
+node scripts/spike_722.js --solo-malos > $O/malos.txt     # casos malos, ~3 min
+python3 -I scripts/spike_722_descargar.py hst dr3 dr4     # HST a ~/datos-externos/hst722/, conos a $O
+node scripts/spike_722.js > $O/medida.txt                 # medida y veredicto
+```
+
+**Descarga** (ESA y MAST, 2026-12-09): 24 catálogos HST, 24 conos DR3 y 23 conos DR4.
+
+- NGC 5139 (ω Cen) DR4 no tiene cono: la banda G 19-20 no cuadra con su `COUNT(*)`. DR4 no vota,
+  así que no cambia nada.
+- NGC 104 DR4 trae 122 468 filas frente a las 16 983 de DR3. Tampoco vota; queda anotado.
+
+**Medibles: 13 de 24** (p < 0,05/13 = 3,8·10⁻³). Fuera quedan 11:
+
+- 10 por N_HST < 100 en el núcleo G 16-17: NGC 1851 (G_crowd 15,33), 5286 (15,60), 5986 (16,13),
+  6093 (15,48), 6584 (16,43), 6624 (16,03), 6637 (15,89), 6652 (16,25), 6681 (15,89) y 7099
+  (15,72). Son los de núcleo más pequeño (r_h ≤ 62″).
+- NGC 5139: el alineado no encuentra parejas («alinear: 0 parejas a ≤ 1″»). El campo ACS no llega
+  a 0,5 r_h (150″).
+
+Los excluidos van de G_crowd 15,33 a 16,43, frente a 13,71-16,06 de los medibles. No se concentran
+en los más densos; el sesgo declarado no se da.
+
+**Celda que vota** (núcleo, G 16-17, DR3; `dr4_722/medida.txt`):
+
+| cúmulo | N_HST | control | suelo | medida | modelo | d | p | voto |
+|---|---|---|---|---|---|---|---|---|
+| NGC 5272 (M3) | 209 | 91 | 0,03 | 34,4 | 0,3 | **+34,1** | 1,3·10⁻¹⁶ | **desvía** |
+| NGC 6397 | 376 | 260 | 0,03 | 40,4 | 29,4 | +11,1 | 0,34 | no (potencia 1,00) |
+| NGC 5904 | 163 | 386 | 0,03 | 7,1 | 0,0 | +7,1 | 0,87 | no (0,97) |
+| NGC 6541 | 101 | 244 | 0,02 | 4,8 | 0,0 | +4,8 | 0,96 | no (0,85) |
+| NGC 6715 | 175 | 243 | 0,02 | 0,9 | 0,3 | +0,5 | 1,0 | no (0,99) |
+| NGC 104 | 2168 | 475 | 0,01 | 0,0 | 0,0 | 0,0 | 1,0 | no (1,00) |
+| NGC 362 | 113 | 177 | 0,04 | 0,0 | 0,0 | 0,0 | 1,0 | no (0,84) |
+| NGC 2808 | 175 | 267 | 0,04 | 0,0 | 0,0 | 0,0 | 1,0 | no (0,97) |
+| NGC 6341 | 109 | 151 | 0,04 | 0,0 | 0,0 | 0,0 | 1,0 | no (0,81) |
+| NGC 6388 | 205 | 282 | 0,03 | 0,0 | 0,0 | 0,0 | 1,0 | no (0,99) |
+| NGC 6441 | 124 | 446 | 0,03 | 0,0 | 0,2 | −0,2 | 1,0 | no (0,91) |
+| NGC 7078 | 159 | 145 | 0,03 | 0,0 | 0,0 | 0,0 | 1,0 | no (0,96) |
+| NGC 7089 | 194 | 162 | 0,03 | 0,0 | 0,1 | −0,1 | 1,0 | no (0,99) |
+
+Los 13 tienen potencia ≥ 0,8 y nControl ≥ 91. Ninguno tiene d < −10.
+
+**Veredicto (regla del prerregistro): M3 se desvía como M13.**
+
+- Se escribe la enmienda del ADR 0039, punto 2: se levanta la congelación de `c(m, r)` para DR4.
+- M3 es el conjunto fuera de muestra de #721.
+- Los otros 12 medibles son sus controles negativos.
+
+**Lo que se imprime y no vota:**
+
+- M3 repite el patrón de M13 completo. G 17-18 con DR3 da +1,5 (≈ 0), y con DR4 sube: G 16-17 da
+  59,6 frente a 0,3, y G 17-18 da 17,6.
+- NGC 6397 se queda en el borde: d = +11,1 con p = 0,34. Con DR4, su celda sube a 73,6 frente a
+  29,4.
+- NGC 5904 (M5) no se desvía con DR3 (+7,1), pero con DR4 da 48,5 frente a 0,0. El doble conteo
+  de DR4 que el ADR 0048 vio en M13 puede aparecer también donde DR3 cuadra.
+- La tendencia con G_crowd no sale. M3 (15,15) y M13 (15,12) se desvían, pero cúmulos más densos
+  (NGC 104 13,71, NGC 2808 14,54, M15 14,73) dan medida 0 y modelo 0 en la celda.
+- La lectura de cada celda depende de dónde cae G 16-17 en el CMD (M_G ≈ 16,5 − módulo). En los
+  dos que se desvían cae en la subgigante: M_G ≈ 1,4 en M3 y 2,2 en M13. M5 (≈ 2,0) cae en el
+  mismo sitio y no se desvía con DR3 (+7,1). La distancia sola no lo explica. NGC 6397 (≈ 4,1) cae
+  en la secuencia principal.
+
+**Para #721.** Una ley de `c` por régimen de densidad (G_crowd) tiene que subir c en el núcleo de
+M3 y de M13 sin subirla en NGC 104, 2808 o M15, que son más densos y dan 0 frente a 0. Esto no se
+lee en la densidad del modelo. Es un dato para su prerregistro, no un veredicto de este ADR.
+
+Criterio 4 del ticket: todas las cifras de este ADR son completitudes; ninguna sale de estrellas
+dibujadas.
