@@ -80,6 +80,13 @@
     // entre 70 y 90. Solo cuenta k·FWHM²: el 0,6″ se queda. ADR 0039 «Parámetros»;
     // lo fija scripts/test_completitud_fabricius.js.
     gaiaCrowdingK: 75,
+    // k por régimen (#721, ADR 0051): donde la G de aglomeración con k = 75
+    // (`gRegimen`) es ≤ gaiaGRegimen, k pasa a gaiaCrowdingKDenso, en log y con
+    // una rampa de gaiaRampaRegimen mag para no dibujar anillos (invariante 7).
+    // null = un solo k, el de arriba.
+    gaiaCrowdingKDenso: null,
+    gaiaGRegimen: 16.1,
+    gaiaRampaRegimen: 0.5,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,
     gaiaFwhmAs: 0.6,
@@ -406,8 +413,23 @@
        Sin gCorte, la c de siempre. Las sintéticas NO lo usan (ADR 0039
        «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
+    /* Régimen (#721, ADR 0051): G de aglomeración con el k de campo y el G − V
+       FIJO de las subgigantes. Fijo y no el del tramo: el del tramo salta en
+       M_V = 0 y 3,5, y ese salto en r dibujaría anillos (invariante 7). */
+    function gRegimen(rAs) {
+      var v = mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK);
+      return isFinite(v) ? v + R.gMenosV(CFG.bprpSubgigante) : Infinity;
+    }
+    function kGaia(rAs) {
+      var k = CFG.gaiaCrowdingK, kd = CFG.gaiaCrowdingKDenso;
+      if (!(kd > 0) || kd === k) return k;
+      var t = (CFG.gaiaGRegimen + CFG.gaiaRampaRegimen / 2 - gRegimen(rAs)) / CFG.gaiaRampaRegimen;
+      if (!(t > 0)) return k;
+      if (t >= 1) return kd;
+      return Math.exp((1 - t) * Math.log(k) + t * Math.log(kd));
+    }
     function completitud(m, rAs, gCorte) {
-      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK));
+      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, kGaia(rAs)));
       var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
       if (!(gCorte < Infinity)) return c;
       var g = m + R.gMenosV(bprp(m - dm));
@@ -521,6 +543,8 @@
       mCrowd: mCrowd,
       aCrowd: aCrowd,
       completitud: completitud,
+      gRegimen: gRegimen,
+      kGaia: kGaia,
       sinteticas: sinteticas,
       radioPropio: function (dxAs, dyAs) { return radioPropio(dxAs, dyAs, cumulo.elip, cumulo.pa); }
     };
