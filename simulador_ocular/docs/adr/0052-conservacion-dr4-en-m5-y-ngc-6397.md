@@ -1,5 +1,5 @@
 Fecha: 2026-12-10
-Estado: prerregistro, revisado en 4a52bd0 y a4d02d3 (R1-R7 cerrados; ver «Revisión»)
+Estado: prerregistro revisado (8a18e32) y medido: M5 cuenta dos veces la luz con DR4 en el núcleo (1,146 frente a 1,102); se abre la historia de `c` por release (#727)
 
 # ¿DR4 cuenta dos veces la luz en M5 y NGC 6397?
 
@@ -212,3 +212,52 @@ Segunda revisión, sobre a4d02d3:
 | R5 fallo doble (una cola y cota) dejaba el déficit sin ticket | dos decisiones independientes; se abren los dos |
 | R6 «Δq ≥ 0,20 en el total» de NGC 6397; el total es 0,242 | ≥ 0,24 en el total (≥ 0,20 en ≤0,5), en las dos menciones |
 | R7 la cota no va contra el signo predicho (este solo cubre ≤0,25 y ≤0,5) | corregido |
+
+## Medida (2026-12-10)
+
+Después del prerregistro revisado (8a18e32), con el arnés de `main` en 4fb430f sin tocar y las
+órdenes de `dr4_727/README.md`. Ficheros `dr4_727/conservacion_<campo>_dr4_k{75,1e9}.txt`.
+
+### Conservación, DR4, k = 75
+
+| Campo | | ≤0,25 | ≤0,5 | ≤1 | ≤2 | total | una cola | cota inferior |
+|---|---|---|---|---|---|---|---|---|
+| M5 | tope 1 + 2σ | 1,102 | 1,092 | 1,075 | 1,072 | 1,041 | | |
+| M5 | DR3 (control) | 1,032 | 0,968 | 0,844 | 0,798 | 0,885 | pasa | — |
+| M5 | **DR4** | **1,146** | 1,080 | 0,926 | 0,875 | 0,977 | **no pasa** | pasa (≥ 0,844) |
+| M5 | Δq = DR4 − DR3 | +0,114 | +0,112 | +0,082 | +0,077 | +0,092 | | |
+| NGC 6397 | tope 1 + 2σ | 1,318 | 1,303 | 1,253 | — | 1,166 | | |
+| NGC 6397 | DR3 (control) | 0,889 | 1,102 | 0,821 | — | 0,924 | pasa | — |
+| NGC 6397 | **DR4** | 0,974 | 1,160 | 0,876 | — | 0,987 | pasa | pasa (≥ 0,758) |
+| NGC 6397 | Δq = DR4 − DR3 | +0,085 | +0,058 | +0,055 | — | +0,063 | | |
+| M13 (ADR 0048) | Δq = DR4 − DR3 | +0,112 | +0,093 | +0,087 | +0,078 | +0,088 | | |
+
+- **Signo predicho:** se cumple. q_DR4 > q_DR3 en ≤0,25 y ≤0,5 de los dos campos, y
+  Δq(≤0,25) ≥ Δq(total) (M5 0,114 ≥ 0,092; NGC 6397 0,085 ≥ 0,063).
+- **M5:** el exceso del núcleo es 0,044 por encima del tope. El Δq de M5 es casi el de M13 anillo a
+  anillo (+0,114 frente a +0,112 en el núcleo; +0,092 frente a +0,088 en el total). Lo que cambia
+  es el punto de partida: el control DR3 de M5 ya está por encima de 1 en el núcleo (1,032).
+- **NGC 6397:** pasa, pero sin potencia, como se declaró: su Δq (+0,085 en el núcleo, +0,063 en
+  el total) es del mismo orden que el de M13 y queda muy por debajo de lo que el listón ve
+  (0,429 y 0,242). Su «pasa» no descarta un doble conteo como el de M13.
+
+### Caso malo con DR4 (k = 1e9)
+
+| Campo | ≤0,25 | ≤0,5 | ≤1 | ≤2 | total | una cola |
+|---|---|---|---|---|---|---|
+| M5, DR4, 1e9 | 1,472 | 1,502 | 1,559 | 1,572 | 1,537 | no pasa |
+| NGC 6397, DR4, 1e9 | 1,756 | 2,111 | 1,877 | — | 1,914 | no pasa |
+
+Signo predicho cumplido: q(DR4, 1e9) > q(DR3, 1e9) en todos los anillos de los dos campos.
+
+### Veredicto
+
+1. **Doble conteo:** M5 no pasa con DR4 y sí con DR3. Por la regla, **se abre la historia de `c`
+   por release**, con M5 y M13 como datos (el mismo Δq ≈ +0,11 en el núcleo con DR4, y los dos
+   fuera del tope). NGC 6397 entra como dato informativo: mismo signo y orden de Δq, sin potencia
+   para juzgarlo. No se escribe límite en el ADR 0050: esa rama era la de «los dos pasan».
+2. **Déficit:** los dos campos pasan la cota inferior. No se abre ticket de déficit.
+
+Riesgo que queda en producción: un globular denso dibujado con DR4 puede salir algo más brillante
+en el centro (r ≤ 0,25 r_h). En M5, +0,11 sobre lo que ya daba DR3, 0,044 por encima del tope en q.
+No se toca producción aquí (fuera de alcance del ticket).

@@ -20,4 +20,13 @@ node scripts/harness_fusion_blending.js --cumulo 'NGC 6397' --gaia $V/dr4_722/ng
 node scripts/harness_fusion_blending.js --cumulo 'NGC 6397' --gaia $V/dr4_722/ngc6397_dr3.csv --release dr3 --corte-g 99 --rmax-rh 1.24 --k 1e9 > $V/dr4_727/conservacion_ngc6397_dr3_k1e9.txt
 ```
 
-Las corridas DR4 se añaden tras el prerregistro (ADR 0052).
+Tras el prerregistro revisado (8a18e32):
+
+```
+node scripts/harness_fusion_blending.js --cumulo 'NGC 5904' --gaia $V/dr4_722/ngc5904_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.03 --k 75 --q-ref 0.885 > $V/dr4_727/conservacion_ngc5904_dr4_k75.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6397' --gaia $V/dr4_722/ngc6397_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.24 --k 75 --q-ref 0.924 > $V/dr4_727/conservacion_ngc6397_dr4_k75.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 5904' --gaia $V/dr4_722/ngc5904_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.03 --k 1e9 > $V/dr4_727/conservacion_ngc5904_dr4_k1e9.txt
+node scripts/harness_fusion_blending.js --cumulo 'NGC 6397' --gaia $V/dr4_722/ngc6397_dr4.csv --release dr4 --corte-g 99 --rmax-rh 1.24 --k 1e9 > $V/dr4_727/conservacion_ngc6397_dr4_k1e9.txt
+```
+
+Veredicto en el ADR 0052, «Medida».
