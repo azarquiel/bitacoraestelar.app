@@ -507,6 +507,16 @@ eq($reintento([[401, '', ''], [401, '', '']], true), [401, 2, 1], 'ESA 401 tras 
 eq($reintento([[401, '', '']], false), [401, 1, 1], 'ESA 401 y el login falla: no se repite, relevo como antes');
 eq($reintento([[200, 'EXECUTING', '']], true), [200, 1, 0], 'ESA 200: ni login ni repetición');
 eq($reintento([[503, '', '']], true), [503, 1, 0], 'ESA 5xx: no es la sesión, ni login ni repetición');
+// gaia_uws, la puerta de TODAS las peticiones de la cadena (fase, resultado, crear, RUN): ESA pasa por el reintento, GAVO no.
+$por_uws = static function (string $url) use (&$pedidas, &$logins): array {
+    $pedidas = 0; $logins = 0;
+    $r = gaia_uws($url . '/phase', null, 5,
+        static function () use (&$pedidas): array { return [$pedidas++ === 0 ? 401 : 200, 'EXECUTING', '']; },
+        static function () use (&$logins): bool { $logins++; return true; });
+    return [$r[0], $pedidas, $logins];
+};
+eq($por_uws(GAIA_ASYNC_URLS['esa'] . '/1-O'), [200, 2, 1], 'gaia_uws en ESA: 401, renueva una vez y repite (la cadena sigue en ESA)');
+eq($por_uws(GAIA_ASYNC_URLS['gavo'] . '/1'), [401, 1, 0], 'gaia_uws en GAVO: un 401 no toca la sesión de ESA');
 // Fondo y espacial van GAVO primero: los recoge la petición que tiene el lock.
 eq(gaia_proveedor(gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)[0]), 'gavo', 'fondo: GAVO primero');
 eq(gaia_proveedor(gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)[0]), 'gavo', 'espacial: GAVO primero');

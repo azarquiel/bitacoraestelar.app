@@ -1292,11 +1292,12 @@ function gaia_uws_esa_reintento(callable $pedir, callable $renovar): array {
 
 /** Petición de control UWS (crear, arrancar, fase, resultado) con su traza en
     la etapa `async`. Devuelve [http, cuerpo, Location]; sin seguir redirecciones.
-    En ESA, un 401/403 renueva la sesión una vez y repite (#711). */
-function gaia_uws(string $url, ?array $post, int $timeout): array {
-    $pedir = static fn(): array => gaia_uws_una($url, $post, $timeout);
+    En ESA, un 401/403 renueva la sesión una vez y repite (#711). `$una` y
+    `$renovar` solo los cambian los tests, para no salir a la red. */
+function gaia_uws(string $url, ?array $post, int $timeout, ?callable $una = null, ?callable $renovar = null): array {
+    $pedir = $una ?? static fn(): array => gaia_uws_una($url, $post, $timeout);
     return gaia_proveedor($url) === 'esa'
-        ? gaia_uws_esa_reintento($pedir, static fn(): bool => gaia_esa_sesion(true))
+        ? gaia_uws_esa_reintento($pedir, $renovar ?? static fn(): bool => gaia_esa_sesion(true))
         : $pedir();
 }
 
