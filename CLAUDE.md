@@ -15,7 +15,7 @@ En este proyecto, usar en cada sesión:
 
 ## Worktrees
 
-En un worktree aislado, cada llamada lleva una sola orden `git`, sin tuberías, `&&`, bucles ni `$(...)` alrededor: el guardián rechaza las compuestas. Para encadenar, haz varias llamadas.
+En un worktree aislado, una llamada que contiene `git` no lleva nada más: ni otra orden (`cd`, `grep`, `shasum`…), ni `;`, `&&`, tuberías, bucles o `$(...)`. El guardián rechaza la llamada entera («too complex to verify»). Forma segura: `git -C <ruta-del-worktree> <suborden>`, sola. Lo demás va en otra llamada, sin `git`.
 
 ## LSP
 
