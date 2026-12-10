@@ -1,5 +1,5 @@
 Fecha: 2026-12-10
-Estado: prerregistro revisado (8a18e32) y medido: M5 cuenta dos veces la luz con DR4 en el núcleo (1,146 frente a 1,102); se abre la historia de `c` por release (#727)
+Estado: prerregistro revisado (8a18e32) y medido: M5 cuenta dos veces la luz con DR4 en el núcleo (1,146 frente a 1,102); se abre la historia de `c` por release, #737 (#727)
 
 # ¿DR4 cuenta dos veces la luz en M5 y NGC 6397?
 
@@ -213,6 +213,8 @@ Segunda revisión, sobre a4d02d3:
 | R6 «Δq ≥ 0,20 en el total» de NGC 6397; el total es 0,242 | ≥ 0,24 en el total (≥ 0,20 en ≤0,5), en las dos menciones |
 | R7 la cota no va contra el signo predicho (este solo cubre ≤0,25 y ≤0,5) | corregido |
 
+Tercera revisión, sobre 8a18e32: R4-R7 cerrados, sin huecos nuevos.
+
 ## Medida (2026-12-10)
 
 Después del prerregistro revisado (8a18e32), con el arnés de `main` en 4fb430f sin tocar y las
@@ -253,9 +255,11 @@ Signo predicho cumplido: q(DR4, 1e9) > q(DR3, 1e9) en todos los anillos de los d
 ### Veredicto
 
 1. **Doble conteo:** M5 no pasa con DR4 y sí con DR3. Por la regla, **se abre la historia de `c`
-   por release**, con M5 y M13 como datos (el mismo Δq ≈ +0,11 en el núcleo con DR4, y los dos
-   fuera del tope). NGC 6397 entra como dato informativo: mismo signo y orden de Δq, sin potencia
-   para juzgarlo. No se escribe límite en el ADR 0050: esa rama era la de «los dos pasan».
+   por release: #737**, con los tres cúmulos como datos. M5 y M13 salen fuera del tope con el
+   mismo Δq ≈ +0,11 en el núcleo. NGC 6397 da Δq del mismo signo y orden (+0,085), pero su
+   listón no puede juzgarlo (sin potencia).
+   M5 falla solo en ≤0,25 r_h, el anillo con menos potencia de los cinco. Su Δq es igual al de
+   M13; lo que lo saca del tope es que su control DR3 ya está en 1,032. No se escribe límite en el ADR 0050: esa rama era la de «los dos pasan».
 2. **Déficit:** los dos campos pasan la cota inferior. No se abre ticket de déficit.
 
 Riesgo que queda en producción: un globular denso dibujado con DR4 puede salir algo más brillante
