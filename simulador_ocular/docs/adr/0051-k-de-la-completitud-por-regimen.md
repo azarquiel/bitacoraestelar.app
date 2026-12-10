@@ -37,7 +37,7 @@ c(m, r)  = la de main con m_crowd(r; k(r))
 - **Variable de régimen: G_reg**, la G de aglomeración del modelo con el k de campo. **No es
   idéntica** a la G_crowd de los ADR 0049 y 0050 (revisión H4): aquellas usan el G − V del tramo y
   G_reg el de las subgigantes, porque el del tramo salta en M_V = 0 y 3,5 y un salto de k en r dibuja
-  anillos (invariante 7; `test_completitud_regimen.js` fija la continuidad). Cambia, por ejemplo,
+  anillos (invariante 7; lo fijaba `test_completitud_regimen.js`, retirado con la ley y presente en a88df99). Cambia, por ejemplo,
   NGC 6397 a 15″ (16,06 → 15,98) y NGC 6715 (15,86 → 16,01).
 - **Fijos a mano, no libres:** el umbral (16,1) y la rampa (0,5 mag, dos bins de la LF). El 16,1 se
   eligió en los ADR 0049 y 0050 para **elegir cúmulos** a 15″; aquí hace de interruptor radial. Ni
@@ -207,7 +207,7 @@ Revisor con contexto limpio sobre a2e1545:
 |---|---|
 | H1 la regla de «curva plana» no podía saltar (k_d = 1 da 30,30) | «no mejora a `main`»: rms(75) ≤ 1,05 · rms(k̂) en las celdas que la ley mueve más de 1 punto; intervalo al 5 % impreso |
 | H2 el signo no podía fallar (rejilla hasta 75) | rejilla hasta k_d = 1000; k̂ ≥ 75 rechaza |
-| H3 el criterio 3 era más laxo que el ticket (+20 pasaba el 47 %) | |d| > 10 en los 12 controles, como M3; falsa alarma con la N y el suelo de cada celda: 0,00; `main` ya suspende por NGC 6397 (+11,1) |
+| H3 el criterio 3 era más laxo que el ticket (+20 pasaba el 47 %) | |d| ≥ 10 en los 12 controles, como M3; falsa alarma con la N y el suelo de cada celda: 0,00; `main` ya suspende por NGC 6397 (+11,1) |
 | H4 G_reg no es la G_crowd de 0049/0050; 16,1 y 0,5 a mano | declarado; G_reg a 15″ y a 0,25 r_h de las 14 celdas, M13 y NGC 6752 en `malos.txt`; signos por celda corregidos (6715 en la rampa, 6397 casi fuera) |
 | H5 cifras sin fichero (1,8-2,8 mag, < 1 mag, < 1 punto) | G_reg − 16,5 de los tres densos en `malos.txt`; el resto, argumento cualitativo con el criterio 3 como juez |
 
@@ -228,12 +228,25 @@ con voz solo M5 y NGC 6541 juzgan la ley a k_d pleno.
 ## Resultado (2026-12-10)
 
 Corrido después del prerregistro revisado (5d4d466; regla sin cambios en 4bdb9db), con el código
-de la ley de a88df99. Desde la raíz, con `O=simulador_ocular/docs/validacion/dr4_721`:
+de la ley de a88df99. Desde la raíz, con `O=simulador_ocular/docs/validacion/dr4_721`. La ley ya no
+está en `main` y el spike se para sin ella; se trae solo su fichero y se devuelve después. a88df99
+queda en la historia de `main` porque las PR se fusionan con merge, no con squash:
 
 ```
+git checkout a88df99 -- resources/js/bitacora-cumulos.js
 node scripts/spike_721.js --solo-malos > $O/malos.txt   # casos malos, antes de ajustar (~2 min)
 node scripts/spike_721.js --info > $O/ajuste.txt        # regla, criterios 1-3 e informativo (~4 min)
+git checkout HEAD -- resources/js/bitacora-cumulos.js
 ```
+
+**Añadido tras el ajuste (revisión de código, no cambia el veredicto):** el borde superior de la
+rejilla, k_d = 1000, también queda rechazado por el criterio 1: A −4,90 y B 27,7 (`malos.txt`).
+Con eso, los dos bordes (1 y 1000) caen por el 1, no solo por el signo. `malos.txt` se regeneró con
+la etiqueta «≥ 10» y esa fila; el resto de cifras es idéntico.
+
+**Desviación del texto del ticket, declarada:** el criterio 3 dice «ninguno queda a más de 10 puntos
+de su medida». La excepción N1 lo relaja para NGC 6397, que ya está a +11,1 con `main`. No cambia
+el veredicto: la ley lo aleja a +14,0 y suspende igual.
 
 HST rebajado de MAST el 2026-12-10 a `~/datos-externos/` (hst617, hst680 y 13 ficheros de hst722):
 `spike_684_k.js` reproduce `dr4_684/k.txt` byte a byte y los casos malos reproducen al decimal la

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /* #721 · k de la completitud de Gaia por régimen (prerregistro: ADR 0051).
 
-   Ley (producción, `kGaia` de bitacora-cumulos.js): log k va de 75 a k_d con una
+   Ley (`kGaia` de bitacora-cumulos.js en a88df99, retirada de main): log k va de 75 a k_d con una
    rampa de 0,5 mag centrada en G_reg = 16,1, con G_reg(r) la G de aglomeración
    con k = 75 y el G − V de las subgigantes. Un solo parámetro libre: k_d.
 
    Regla: k_d = mínimo del rms (puntos) de modelo − medida en las celdas de la
    Tabla A.1 SIN NGC 5272, 104 ni 6397 (M3 y controles de #722) y las 4 HST
    del núcleo de M13 y NGC 6752 con DR3 (dr4_684, G 16-17 y 17-18). Rejilla
-   log k_d 0,00-1,87 paso 0,01 y 75.
+   log k_d 0,00-3,00 paso 0,01 y 75 (revisión H2).
 
    Criterio 1: A y B de test_completitud_fabricius.js con k̂_d.
    Criterios 2 y 3: núcleo (r ≤ 0,25 r_h), DR3, métrica de spike_684_k sin tocar.
@@ -18,8 +18,11 @@
    G 16-17 y 17-18; los 12 controles de #722 en G 16-17.
    Criterio 4 no está aquí: harness_fusion_blending.js con k̂_d en producción.
 
-   Corre sobre el commit a88df99 (kGaia y gaiaCrowdingKDenso, retirados de main
-   después: no se adoptó, ADR 0051). Hacer checkout de ese código antes.
+   Corre sobre la ley de a88df99 (retirada de main: no se adoptó, ADR 0051):
+     git checkout a88df99 -- resources/js/bitacora-cumulos.js
+     node scripts/spike_721.js ...
+     git checkout HEAD -- resources/js/bitacora-cumulos.js
+   Sin la ley, se para (sin ella cada k_d daría main en silencio).
 
    node scripts/spike_721.js --solo-malos   (casos malos y potencia, antes de ajustar)
    node scripts/spike_721.js --info         (además, residuo por cúmulo en el régimen; no vota)
@@ -31,6 +34,8 @@ var fs = require('fs'), path = require('path'), os = require('os');
 var F = require('./fabricius_tabla.js');
 var K = require('./spike_684_k.js');           // métrica de #684 sin tocar
 var C = F.C, conCfg = F.conCfg, media = F.media, rms = F.rms;
+if (typeof F.C.poblacion(C.fichaDeFila(global.window.BITACORA_GLOBULARES[0])).kGaia !== 'function')
+  throw new Error('bitacora-cumulos.js sin la ley de #721: git checkout a88df99 -- resources/js/bitacora-cumulos.js (cabecera)');
 
 // ── Listones del ADR 0051 (prerregistro): no se tocan después del commit ──
 var K_CAMPO = C.config.gaiaCrowdingK;          // 75, #595
@@ -193,9 +198,10 @@ if (process.argv.indexOf('--solo-malos') > 0) {
    ['k global 50', { gaiaCrowdingK: 50, gaiaCrowdingKDenso: null }],
    ['k global 30 (malo del test)', { gaiaCrowdingK: 30, gaiaCrowdingKDenso: null }],
    ['ley, k_d = 1 (borde)', ley(1)],
-   ['ley, k_d = 75 (borde = main)', ley(75)]].forEach(function (q) {
+   ['ley, k_d = 75 (= main)', ley(75)],
+   ['ley, k_d = 1000 (borde; fila añadida tras el ajuste)', ley(1000)]].forEach(function (q) {
     var ab = AB(q[1]), r = rmsAjuste(q[1]);
-    console.log('   ' + q[0].padEnd(30) + ' A ' + f2(ab.A).padStart(6) + (Math.abs(ab.A) <= A_MAX ? ' pasa   ' : ' NO PASA') +
+    console.log('   ' + q[0].padEnd(52) + ' A ' + f2(ab.A).padStart(6) + (Math.abs(ab.A) <= A_MAX ? ' pasa   ' : ' NO PASA') +
                 '  B ' + f1(ab.B).padStart(5) + (ab.B <= B_MAX ? ' pasa   ' : ' NO PASA') + '  rms ajuste ' + f2(r.rms) + ' (' + r.n + ' celdas)');
   });
   console.log('');

@@ -2,13 +2,14 @@ k de la completitud de Gaia por régimen (#721, ADR 0051). Ley: log k de 75 a k_
 Ajuste: 22 cúmulos de la Tabla A.1 (sin NGC 5272, 104 ni 6397) + 4 celdas HST de M13 y NGC 6752 (DR3).
 
 Criterio 1 y rms del ajuste (puntos):
-   k global 75 (main)             A  -0,44 pasa     B   7,6 pasa     rms ajuste 17,29 (295 celdas)
-   k global 50                    A   4,38 NO PASA  B   9,1 pasa     rms ajuste 18,75 (295 celdas)
-   k global 30 (malo del test)    A  10,18 NO PASA  B  19,8 NO PASA  rms ajuste 23,33 (295 celdas)
-   ley, k_d = 1 (borde)           A  10,56 NO PASA  B  43,3 NO PASA  rms ajuste 30,30 (295 celdas)
-   ley, k_d = 75 (borde = main)   A  -0,44 pasa     B   7,6 pasa     rms ajuste 17,29 (295 celdas)
+   k global 75 (main)                                   A  -0,44 pasa     B   7,6 pasa     rms ajuste 17,29 (295 celdas)
+   k global 50                                          A   4,38 NO PASA  B   9,1 pasa     rms ajuste 18,75 (295 celdas)
+   k global 30 (malo del test)                          A  10,18 NO PASA  B  19,8 NO PASA  rms ajuste 23,33 (295 celdas)
+   ley, k_d = 1 (borde)                                 A  10,56 NO PASA  B  43,3 NO PASA  rms ajuste 30,30 (295 celdas)
+   ley, k_d = 75 (= main)                               A  -0,44 pasa     B   7,6 pasa     rms ajuste 17,29 (295 celdas)
+   ley, k_d = 1000 (borde; fila añadida tras el ajuste) A  -4,90 NO PASA  B  27,7 NO PASA  rms ajuste 18,67 (295 celdas)
 
-Criterios 2 y 3 con k global 75 (main; cifras ya vistas en #722) (fuera: |d| > 10; p contra el borde, impreso)
+Criterios 2 y 3 con k global 75 (main; cifras ya vistas en #722) (fuera: |d| ≥ 10; p contra el borde, impreso)
    cúmulo     grupo     celda   N_HST  suelo  medida  modelo      d        p
    NGC 5272   M3        16-17     209   0,03    34,4     0,3   34,1  1.3e-16   FUERA
    NGC 5272   M3        17-18     408   0,04     1,5     0,0    1,5   1.0e+0
