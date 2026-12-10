@@ -1,0 +1,141 @@
+Spike #710: ¿puede ESA servir la cadena de M6 y M7 en DR4? Teselas, paralelo u otro proveedor
+==========================================================================================
+
+Herramienta: php scripts/medir_esa_teselas_710.php MODO [args] (consultas del proxy,
+gaia_cadena_consulta, con desde=15 y mag 19,5; red real desde la máquina de desarrollo).
+Cuenta de ESA: la de producción (~/.config/bitacora/esa_gaia.ini), executionduration 7200 s.
+Campo: M7 (268,463 −34,793, r 0,89°). Cada job se borra al acabar (ACTION=DELETE).
+Columnas: total = del POST de creación al final de la descarga (preguntando la fase cada 3 s);
+cola y ejecución salen de creationTime, startTime y endTime del XML del job.
+
+## Pregunta 1: ¿el tiempo del histograma en ESA crece con el área?
+
+2026-12-08 22:39 a 2026-12-09 03:04 UTC, `area R 3`, cono centrado en M7, en serie.
+
+radio   rep  total_s  cola_s  ejecucion_s  filas
+0,1°    1       9,5    1,1        5,1      450
+0,1°    2       9,7    1,1        4,3      450
+0,1°    3      11,8    1,2        4,5      450
+0,2°    1    1345,8    1,3     1332,5      451
+0,2°    2    2448,6    0,8     1836,7      451
+0,2°    3    1945,2    0,5     1580,0      451
+0,45°   1    2869,6    0,9     2702,7      451
+0,45°   2    2509,2    0,6     2036,4      451
+0,45°   3    2599,2    0,4     2252,4      451
+0,89°   (#703, cadena_dr4_703.txt)   3277 s, 1 vez
+
+Medianas de ejecución: 0,1° 4,5 s · 0,2° 1580 s · 0,45° 2252 s · 0,89° 3277 s.
+Respuesta: crece, pero no en proporción al área. 4× de área de 0,1° a 0,2° multiplica la
+ejecución por 350, y 20× de 0,2° a 0,89° solo por 2. La pregunta 2 muestra que lo que manda es si
+el cono toca una zona lenta del cielo: un cono que la toca tarda más de 20 min sea del tamaño
+que sea.
+
+El total pasa de la ejecución en 13-612 s en los conos lentos (p. ej. 0,2° rep 2: 2448,6 frente a
+1836,7). El script pregunta la fase cada 3 s, así que el resto es la descarga del resultado
+(451 filas), que en ESA a veces tarda minutos. No se separó la descarga en otra columna. El plazo
+de 600 s del proxy cuenta desde que se lanza el paso hasta que se recoge, así que se aplica al
+total; aun así, la ejecución sola ya pasa de 600 s.
+
+## Pregunta 2: jobs simultáneos en la cuenta y tiempo en paralelo
+
+2026-12-09 03:04 UTC, `paralelo 0.1 1 2 4 8`: N teselas de 0,1° a la vez, en anillo a 0,45° del
+centro de M7 (k = 0 al este, en sentido antihorario); con N = 1, el centro.
+
+N  tesela  total_s  cola_s  ejecucion_s   pared de la tanda
+1  centro     11,1    1,2        3,8        12,3 s
+2  k=1        10,3    1,1        5,2
+2  k=0      1217,0    1,1     1210,7      1218,0 s
+4  k=1,2,3  8,7-11,7  1,0-1,2  3,6-3,8
+4  k=0      2249,5    1,1     1414,6      2250,2 s
+8  k=1..6  10,6-25,3  0,6-0,9  3,1-3,5
+8  k=7       687,1    0,6        3,1    (ejecución de 3 s; la descarga tardó ~680 s)
+8  k=0      1717,8    0,6     1713,1      1718,3 s
+
+Ningún 429 ni cola hasta 8 jobs simultáneos (cola ≤ 1,2 s siempre). La subida se paró en 8
+(la que pide el ticket): no se probó más.
+
+¿Lento por sitio o por lanzarse primero? 2026-12-09 04:31 UTC, `cono RA DEC 0.1`, sueltos:
+k=1 (268,8505 −34,4748)  total   5,0  ejecución    1,9
+k=0 (269,011  −34,793)   total 2577,2  ejecución 2086,4
+k=0 (269,011  −34,793)   total 1758,2  ejecución 1754,8
+La tesela k=0 es lenta también sola: es el sitio. Las celdas HEALPix (niveles 1-6) no lo
+explican: k=1 cruza las mismas celdas que k=0 y tarda 2 s.
+
+Ojo con la columna total en las tandas: el script pregunta y descarga los jobs uno tras otro, así
+que el total de cada job incluye la espera por las descargas de los demás. La comparación buena
+es la ejecución, que la da ESA.
+
+¿Baja el tiempo total en paralelo? No se midió la misma tanda en serie. Calculado con las
+ejecuciones medidas: con N = 8, en serie serían ~1736 s (1713,1 de k=0 más ~23 s de las otras
+siete) y en paralelo la pared fue 1718,3 s. La ganancia es de solo ~1 %, porque la tesela lenta
+pesa casi todo. Sin una tesela lenta, el paralelo sí bajaría el total: las siete rápidas
+salieron en 3-5 s cada una, todas a la vez.
+
+Respuesta: la cuenta admite 8 jobs a la vez sin 429 ni cola. Pero una sola tesela lenta tarda
+1200-2100 s y marca la pared de la tanda, por encima del plazo de 600 s. En M7 son ~100 teselas
+de 0,1°, y no se sabe de antemano cuáles son lentas ni si partirlas más las hace rápidas. Se
+lanzó una sola tanda por cada N.
+
+## Pregunta 3: paso de datos en ESA (FLOOR(G·100) < b, sin agregado), M7
+
+Corte b = 1579 (de un histograma DR4 de M7 en AIP: 1 713 697 estrellas G 15-19,5; 39 475 bajo el
+corte). 2026-12-09 05:55 UTC, `datos 1579 1`:
+
+esa  total 4697,2  cola 0,6  ejecución 4489,0  filas 39475
+
+Una sola repetición: tarda 7,5 veces el plazo de 600 s y cada una cuesta 78 min, así que dos más
+no cambian la respuesta. Mismo paso en AIP a la vez, `datos 1579 3 aip`:
+
+aip  total 70,0 / 65,8 / 68,0   cola 1,3-1,4   ejecución 10,4 / 7,3 / 8,1   filas 39475 (las tres)
+
+## Pregunta 4: ¿CDS o AIP sirven DR4 y terminan el histograma de M7 en < 600 s?
+
+CDS, 2026-12-08 22:30 UTC, 1 intento:
+  curl -m 60 "https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY=SELECT TOP 5 table_name FROM TAP_SCHEMA.tables WHERE table_name LIKE '%I/360%'"
+  da http 000 a los 60,0 s (timeout), como el mismo día en proveedores-gaia-dr4.md §2.1.
+CDS no responde ni a su esquema, así que el histograma de M7 no se pudo lanzar: sin cifra.
+
+AIP (gaia.aip.de/tap/async, gaiadr4.gaia_source, anónimo), 2026-12-08 22:31 UTC, `aip 3`:
+
+aip  rep 1  total  93,1  cola 1,8  ejecución 6,9  filas 451
+aip  rep 2  total 119,0  (el XML del job llegó sin tiempos)  filas 451
+aip  rep 3  total 125,0  cola 1,7  ejecución 6,6  filas 451
+
+Respuesta: AIP sí, con mucho margen. ESA tarda en ejecutar 3277 s y AIP 7 s. Casi todo el total
+de AIP es la descarga del resultado: ~55 s para 25 KB, y una vez la descarga devolvió http 0 y
+tuvo que reintentarse.
+Notas para usarlo: /tap/async sin cuenta; FORMAT=json da 400 «This response format is not
+supported» (csv, votable, fits o parquet sí); el job nace con executionDuration 30 s si no se
+pide otro.
+
+## Limpieza de la cuenta (criterio 4)
+
+Antes de empezar, `limpiar` borró 9 jobs que ya había en la cuenta (de producción o de #703). Fue
+un fallo del script: desde entonces `limpiar` solo cuenta y borra únicamente con `borrar`. Tras
+cada tanda, `GET /tap-server/tap/async` de la cuenta dio 0 jobs; la última vez, 2026-12-09
+07:14 UTC.
+
+## Recomendación: «otro proveedor», AIP async para la cadena de los campos densos
+
+- Teselas en paralelo en ESA: no. Hay zonas lentas (1200-2100 s en una tesela de 0,1°) y el
+  paso de datos tarda 4489 s. Haría falta trocear también el paso de datos, sin saber qué
+  zonas son lentas ni si partirlas más las arregla.
+- DR3 en campos amplios: es lo que hay hoy, por el relevo GAVO (M7 1103 s de mediana con ESA
+  delante). Pierde el +15 a +40 % de estrellas de DR4 (ADR 0044).
+- AIP: histograma (6,6-6,9 s) y datos (7,3-10,4 s) de M7 en DR4, a 100 veces menos que ESA y
+  con las filas exactas. Hace falta: leer CSV en vez de JSON, pedir EXECUTIONDURATION, reintentar
+  la descarga y medir el paso espacial y M6, que no se han medido aquí. Va en US-8b (#726).
+- Precalculado desde DZA (propuesto en el ticket el 2026-12-08): sin medir aquí. Esquiva el
+  plazo de ESA, pero hay que bajar, abrir y recortar teselas de parquet de cientos de MB y
+  mantener una caché fuera del proxy. Si AIP sirve M7 en ~3 min de punta a punta, DZA no
+  compra nada. Queda como respaldo si US-8b falla.
+
+## Qué falta (criterio 5)
+
+El spike duró del 2026-12-08 22:20 al 2026-12-09 07:20 UTC, dentro del día. Queda sin responder:
+- CDS: caído, sin cifra (pregunta 4). AIP basta para la recomendación.
+- Pregunta 2: una tanda por N y sin medir en serie (el ~1 % de arriba sale de las ejecuciones).
+- Pregunta 3: una repetición en ESA, no tres (motivo arriba).
+- El paso espacial en AIP, M6 entera y la causa de las zonas lentas de ESA.
+Las dos primeras no cambian la recomendación. El paso espacial y M6 entran en #726 (criterio 5).
+Decide el dueño si se amplía el spike para alguna.
