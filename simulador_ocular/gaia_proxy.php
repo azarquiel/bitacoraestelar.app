@@ -132,7 +132,7 @@ const GAIA_ASYNC_TTL        = 7200 + 600;         // s: el executionduration que
    caché, que no se sirve por HTTP. */
 const GAIA_ESA_LOGIN        = 'https://gea.esac.esa.int/tap-server/login';
 const GAIA_ESA_SESION       = GAIA_CACHE_DIR . '/.esa_sesion';
-const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA; shortcut: plazo de la sesión de ESA no medido, medirlo si la cadena cae al relevo con 401/403 (#711)
+const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA, que dura entre 30 y 60 min (medido el 2026-12-10, dos repeticiones: simulador_ocular/docs/validacion/sesion_esa_711.txt); 900 s = 50 % de la cota baja, bajo el tope del 80 % (1440 s) (#711)
 const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acabar pasado esto cae al relevo GAVO (ADR 0014, enmienda #703): el histograma de M7 tardó 3277 s en ESA y la cadena entera 480-862 s en GAVO
 /* Pista de densidad (#517, ADR 0033 punto 2): el proxy suma el histograma de
    profundidad de las celdas del Avance que tocan el cono, cada una ponderada
