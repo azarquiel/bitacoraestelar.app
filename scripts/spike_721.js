@@ -12,10 +12,9 @@
 
    Criterio 1: A y B de test_completitud_fabricius.js con k̂_d.
    Criterios 2 y 3: núcleo (r ≤ 0,25 r_h), DR3, métrica de spike_684_k sin tocar.
-   M3 (criterio 2): |d| < 10 en G 16-17 y 17-18. Controles (criterio 3): una celda
-   queda FUERA si |d| > 10 y p < 0,05/N_celdas, con p exacto contra el
-   borde del lado de d (H0: c_verdad = c_modelo ± 0,10). M3 en G 16-17 y 17-18;
-   los 12 controles de #722 en G 16-17.
+   Una celda queda FUERA si |d| > 10 puntos (ticket; revisión H3). Se imprime el p
+   exacto contra el borde del lado de d (H0: c_verdad = c_modelo ± 0,10). M3 en
+   G 16-17 y 17-18; los 12 controles de #722 en G 16-17.
    Criterio 4 no está aquí: harness_fusion_blending.js con k̂_d en producción.
 
    node scripts/spike_721.js --solo-malos   (casos malos y potencia, antes de ajustar)
@@ -30,12 +29,14 @@ var C = F.C, conCfg = F.conCfg, media = F.media, rms = F.rms;
 
 // ── Listones del ADR 0051 (prerregistro): no se tocan después del commit ──
 var K_CAMPO = C.config.gaiaCrowdingK;          // 75, #595
-var LOGK = []; for (var j = 0; j <= 187; j++) LOGK.push(j / 100);
-LOGK.push(Math.log10(K_CAMPO));                // k_d = 75: la ley se apaga (main)
+// log k_d 0-3 paso 0,01 y 75 (revisión H2: k̂ ≥ 75 vota en contra del signo; 75 es main).
+var LOGK = []; for (var j = 0; j <= 300; j++) LOGK.push(j / 100);
+LOGK.push(Math.log10(K_CAMPO)); LOGK.sort(function (a, b) { return a - b; });
 var FUERA_AJUSTE = { NGC5272: 1, NGC0104: 1, NGC6397: 1 };   // M3 y controles de #722 en la Tabla A.1
 var A_MAX = 3, B_MAX = 10;
 var UMBRAL = 10, MARGEN = 0.10, ALFA = 0.05;
-var DEGENERA = 1.05;                           // rms(k_d) ≤ 1,05·mín en toda la rejilla: no identificado
+var DEGENERA = 1.05;                           // H1: en las celdas del régimen, rms(75) ≤ 1,05·rms(k̂): no mejora a main
+var MUEVE = 1;                                 // puntos: celda del régimen si |mod(k_d 1) − mod(75)| > 1
 var M3 = 'ngc5272';
 var CON_VOZ = ['ngc6397', 'ngc5904', 'ngc6541', 'ngc6715'];
 var SIN_VOZ = ['ngc0104', 'ngc0362', 'ngc2808', 'ngc6341', 'ngc6388', 'ngc6441', 'ngc7078', 'ngc7089'];
@@ -56,7 +57,7 @@ function rmsAjuste(cfg) {
     var d = [];
     filasAjuste.forEach(function (t) { d = d.concat(F.diferencias(t)); });
     hstAjuste.forEach(function (c) { d.push(100 * (modeloHst(c) - c.obs)); });
-    return { rms: rms(d), n: d.length };
+    return { rms: rms(d), n: d.length, d: d };
   });
 }
 // A y B como test_completitud_fabricius.js (todas las G).
@@ -103,7 +104,7 @@ function juicio(cMed, cMod, n, suelo) {
   var ss = 2 * Math.sqrt(suelo * (1 - suelo) / (4 * n)) || 2 / (4 * n);   // suelo ± 2σ: el mayor p
   var p = Math.max(pValor(cMed, c0, n, suelo, arriba), pValor(cMed, c0, n, Math.max(0, suelo - ss), arriba),
                    pValor(cMed, c0, n, Math.min(0.99, suelo + ss), arriba));
-  return { d: d, p: p, fuera: Math.abs(d) > UMBRAL && p < ALFA / N_CELDAS };
+  return { d: d, p: p, fuera: Math.abs(d) > UMBRAL };   // H3: |d| > 10, como dice el ticket; p impreso
 }
 
 var DIR722 = path.join(__dirname, '../simulador_ocular/docs/validacion/dr4_722');
@@ -135,7 +136,7 @@ function criterios23(cfg, titulo) {
       return { x: x, mod: mod, j: j };
     });
   });
-  console.log(titulo + ' (fuera: |d| > ' + UMBRAL + ' y p < ' + ALFA + '/' + N_CELDAS + ' = ' + (ALFA / N_CELDAS).toExponential(1) + ')');
+  console.log(titulo + ' (fuera: |d| > ' + UMBRAL + '; p contra el borde, impreso)');
   console.log('   cúmulo     grupo     celda   N_HST  suelo  medida  modelo      d        p');
   filas.forEach(function (f) {
     var c = f.x.cel;
@@ -143,8 +144,7 @@ function criterios23(cfg, titulo) {
                 '   ' + f1(100 * c.obs).padStart(5) + '  ' + f1(100 * f.mod).padStart(6) + ' ' + f1(f.j.d).padStart(6) + '  ' +
                 f.j.p.toExponential(1).padStart(7) + (f.j.fuera ? '   FUERA' : ''));
   });
-  // M3: un solo cúmulo, sin familia; el texto del ticket, |d| < 10 en las dos (potencia en malos.txt).
-  var c2 = filas.filter(function (f) { return f.x.voz === 'M3'; }).every(function (f) { return Math.abs(f.j.d) < UMBRAL; });
+  var c2 = filas.filter(function (f) { return f.x.voz === 'M3'; }).every(function (f) { return !f.j.fuera; });
   var c3 = filas.filter(function (f) { return f.x.voz !== 'M3'; }).every(function (f) { return !f.j.fuera; });
   console.log('   criterio 2 (M3): ' + (c2 ? 'pasa' : 'NO PASA') + '   criterio 3 (controles): ' + (c3 ? 'pasa' : 'NO PASA'));
   return c2 && c3;
@@ -191,7 +191,7 @@ if (process.argv.indexOf('--solo-malos') > 0) {
   });
   console.log('');
   criterios23({ gaiaCrowdingK: 75, gaiaCrowdingKDenso: null }, 'Criterios 2 y 3 con k global 75 (main; cifras ya vistas en #722)');
-  console.log('\nPotencia de la regla (una celda, 10⁴ sorteos; c_modelo 0,30):');
+  console.log('\nP(fuera) de la regla |d| > 10 (una celda, 10⁴ sorteos; c_modelo 0,30):');
   console.log('   desvío verdadero   N 209 s 0,03   N 100 s 0,03   N 100 s 0,30   N 400 s 0,06');
   [-25, -15, -10, 0, 10, 15, 20, 25].forEach(function (dv) {
     var cV = Math.max(0, Math.min(1, 0.30 + dv / 100));
@@ -199,12 +199,29 @@ if (process.argv.indexOf('--solo-malos') > 0) {
       return f2(pFuera(0.30, cV, q[0], q[1], 10000)).padStart(13);
     }).join('  '));
   });
+  console.log('\nFalsa alarma de |d| > 10 en cada celda juzgada, con su N y su suelo y c_verdad = c_modelo = su medida con k 75 (10⁴ sorteos);');
+  console.log('y G_reg (no depende de k_d) a 15″ y a 0,25 r_h (revisiones H4 y H5):');
+  var pf = 1;
+  cargarJuzgadas().forEach(function (x) {
+    var c = x.cel, cV = c.obs;
+    for (var r = 0, v = 0; r < 10000; r++) { var m = sorteo(cV, c.n, c.suelo); if (Math.abs(100 * (m.c - cV)) > UMBRAL) v++; }
+    pf *= 1 - v / 10000;
+    var rh = CAMPOS[x.id] ? global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === x.harris; })[0][5] * 60 : 0;
+    console.log('   ' + x.harris.padEnd(9) + ' ' + c.g.join('-') + '  N ' + String(c.n).padStart(4) + '  c ' + f2(cV) + '  s ' + f2(c.suelo) +
+                '  P(|d| > 10) ' + f2(v / 10000) + '   G_reg 15″ ' + f2(c.pob.gRegimen(15)) + '  0,25 r_h ' + f2(c.pob.gRegimen(0.25 * rh)) +
+                '  (G_reg − 16,5 a 0,25 r_h ' + f2(c.pob.gRegimen(0.25 * rh) - 16.5) + ')');
+  });
+  console.log('   familia de 14 celdas: P(≥ 1 fuera) con el modelo exacto ' + f2(1 - pf));
+  [['NGC 6205', 'm13'], ['NGC 6752', 'ngc6752']].forEach(function (q) {
+    var fila = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === q[0]; })[0], pob = C.poblacion(C.fichaDeFila(fila));
+    console.log('   ' + q[0].padEnd(9) + ' (ajuste)  G_reg 15″ ' + f2(pob.gRegimen(15)) + '  0,25 r_h ' + f2(pob.gRegimen(0.25 * fila[5] * 60)));
+  });
   console.log('\nCriterio 2 (M3, |d| < 10 sin p): P(rechaza) con N 209, s 0,03, c_modelo 0,30 (10⁴ sorteos):');
   console.log('   ' + [-20, -15, -10, -5, 0, 5, 10, 15, 20].map(function (dv) {
     for (var r = 0, v = 0; r < 10000; r++) { var m = sorteo(0.30 + dv / 100, 209, 0.03); if (Math.abs(100 * (m.c - 0.30)) >= UMBRAL) v++; }
     return (dv > 0 ? '+' : '') + dv + ': ' + f2(v / 10000);
   }).join('   '));
-  console.log('\nFalsa alarma de la familia (14 celdas, modelo correcto o en el borde, 4000 sorteos):');
+  console.log('\nFamilias genéricas de 14 celdas iguales (4000 sorteos), P(≥ 1 fuera):');
   [[0.30, 0.30, 100, 0.03], [0.02, 0.02, 100, 0.30], [0.00, 0.10, 100, 0.09], [0.30, 0.40, 400, 0.06], [0.30, 0.20, 400, 0.06]].forEach(function (q) {
     console.log('   c_modelo ' + f2(q[0]) + '  c_verdad ' + f2(q[1]) + '  N ' + q[2] + '  s ' + f2(q[3]) + ':  P(≥ 1 fuera) ' + f2(pFamilia(q[0], q[1], q[2], q[3], 4000)));
   });
@@ -212,16 +229,23 @@ if (process.argv.indexOf('--solo-malos') > 0) {
 }
 
 // ── Regla ──
-var t0 = Date.now(), curva = LOGK.map(function (lk) { return rmsAjuste(ley(Math.pow(10, lk))).rms; });
+var t0 = Date.now(), todas = LOGK.map(function (lk) { return rmsAjuste(ley(Math.pow(10, lk))); });
+var curva = todas.map(function (x) { return x.rms; });
+var d1 = todas[0].d, d75 = rmsAjuste(ley(K_CAMPO)).d;
+var regimen = d1.map(function (_, i) { return i; }).filter(function (i) { return Math.abs(d1[i] - d75[i]) > MUEVE; });
+function rmsReg(d) { return rms(regimen.map(function (i) { return d[i]; })); }
 var best = 0; curva.forEach(function (x, i) { if (x < curva[best]) best = i; });
 var kHat = Math.round(Math.pow(10, LOGK[best]) * 100) / 100;
 console.log('Ajuste (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s): k_d = ' + kHat + ' (log ' + LOGK[best].toFixed(3) + '), rms ' + f2(curva[best]) + ' puntos');
 console.log('curva rms(k_d), cada 0,05 en log:');
 LOGK.forEach(function (lk, i) { if (i % 5 === 0 || i === best || i === LOGK.length - 1) console.log('   k_d ' + Math.pow(10, lk).toFixed(1).padStart(6) + '  rms ' + f2(curva[i]) + '  ×' + (curva[i] / curva[best]).toFixed(3)); });
 var borde = best === 0 || best === LOGK.length - 1;
-var degenera = curva.every(function (x) { return x <= DEGENERA * curva[best]; });
+var dentro = LOGK.filter(function (lk, i) { return curva[i] <= DEGENERA * curva[best]; }).map(function (lk) { return Math.pow(10, lk); });
+console.log('celdas del régimen (|Δ| > ' + MUEVE + ' entre k_d 1 y 75): ' + regimen.length + ';  rms ahí: k̂_d ' + f2(rmsReg(todas[best].d)) + ', main ' + f2(rmsReg(d75)));
+console.log('informativo: k_d con rms ≤ 1,05·mín en las 295: ' + dentro[0].toFixed(1) + '-' + dentro[dentro.length - 1].toFixed(1));
+var degenera = rmsReg(d75) <= DEGENERA * rmsReg(todas[best].d);
 var signo = kHat < K_CAMPO;
-console.log('borde: ' + (borde ? 'SÍ' : 'no') + '   degenerado: ' + (degenera ? 'SÍ' : 'no') + '   signo (k̂_d < ' + K_CAMPO + '): ' + (signo ? 'sí' : 'NO') + '\n');
+console.log('borde: ' + (borde ? 'SÍ' : 'no') + '   no mejora a main en el régimen (> 5 %): ' + (degenera ? 'SÍ' : 'no') + '   signo (k̂_d < ' + K_CAMPO + '): ' + (signo ? 'sí' : 'NO') + '\n');
 
 var ab = AB(ley(kHat)), c1 = Math.abs(ab.A) <= A_MAX && ab.B <= B_MAX;
 console.log('Criterio 1 con k̂_d: A ' + f2(ab.A) + ' (±' + A_MAX + ')  B ' + f1(ab.B) + ' (≤ ' + B_MAX + '): ' + (c1 ? 'pasa' : 'NO PASA') + '\n');
