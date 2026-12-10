@@ -3,7 +3,9 @@
 # no la del disco. Determinista: node --check, php -l y ast.parse de Python.
 # Se activa una vez por clon: git config core.hooksPath .githooks
 set -u
-tmp=$(mktemp -d)
+# Sin $TMPDIR escribible (sandbox de un agente), el temporal va al git-dir.
+tmp=$(mktemp -d 2>/dev/null || mktemp -d "$(git rev-parse --git-dir)/pre-commit.XXXXXX") ||
+  { echo "pre-commit: no se pudo crear un directorio temporal"; exit 1; }
 trap 'rm -rf "$tmp"' EXIT
 fallos=0
 
