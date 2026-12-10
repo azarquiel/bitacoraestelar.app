@@ -11,19 +11,23 @@ function ok(bool $c, string $et): void {
     echo ($c ? '  ok   ' : '  FALLA ') . "$et\n";
     $fallos += $c ? 0 : 1;
 }
-$diez = fn(float $x): array => array_merge([$x], array_fill(0, 9, 1.0));
+$cinco = fn(float $x): array => array_merge([$x], array_fill(0, 4, 1.0));
 
-echo "p704_regla:\n";
-$r = p704_regla($diez(1.10));
+echo "p704_regla (un tramo):\n";
+$r = p704_regla($cinco(1.10));
 ok($r['medible'] && !$r['dispara'] && $r['umbral'] === 159090, '1,10 en el borde: no dispara, U = 159 090');
-$r = p704_regla($diez(1.11));
+$r = p704_regla($cinco(1.11));
 ok($r['dispara'] && $r['umbral'] === intdiv(175000 * 100, 111), '1,11: dispara, U′ = ⌊175 000 / 1,11⌋');
-$r = p704_regla($diez(0.86));
-ok(!$r['dispara'], '0,86 en el borde: no dispara');
-$r = p704_regla($diez(0.85));
-ok($r['dispara'] && $r['umbral'] === 175000, '0,85 con max 1,0: dispara, U′ = 175 000 (≥ 159 090)');
-$r = p704_regla(array_fill(0, 9, 1.0));
-ok(!$r['medible'] && $r['umbral'] === 159090, '9 celdas: no medible, U no cambia');
+$r = p704_regla($cinco(0.86));
+ok(!$r['dispara'] && !$r['bajo'], '0,86 en el borde: no dispara');
+$r = p704_regla($cinco(0.85));
+ok($r['bajo'] && !$r['dispara'] && $r['umbral'] === 159090, '0,85 solo: lado bajo, U no se mueve');
+$r = p704_regla(array_fill(0, 4, 2.0));
+ok(!$r['medible'] && !$r['dispara'] && $r['umbral'] === 159090, '4 celdas: no medible, U no cambia');
+
+echo "p704_decision (tramos):\n";
+ok(p704_decision([p704_regla($cinco(1.2)), p704_regla($cinco(1.15))]) === intdiv(175000 * 10, 12), 'manda el max mayor');
+ok(p704_decision([p704_regla($cinco(1.0)), p704_regla(array_fill(0, 4, 9.0))]) === 159090, 'tramo no medible no decide');
 
 echo "p704_juzgada:\n";
 ok(p704_juzgada(0.89, 2000), '0,89° con 2000 filas');

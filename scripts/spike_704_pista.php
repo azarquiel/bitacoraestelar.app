@@ -18,7 +18,7 @@ const P704_AVANCE_URL = 'https://bitacoraestelar.app/wp-content/uploads/bitacora
 const P704_ESA = 'https://gea.esac.esa.int/tap-server/tap/sync';
 const P704_TECHO = GAIA_TECHO_FILAS;
 const P704_MIN_FILAS = 2000;
-const P704_MIN_CELDAS = 10;
+const P704_MIN_CELDAS = 5;   // por tramo
 const P704_RADIO_COMPACTO = 0.25;
 const P704_TRAMOS = ['G<15' => [0.0, 15.0], '15<=G<18' => [15.0, 18.0]];
 
@@ -41,14 +41,20 @@ const P704_CONOS = [
 
 // ───────────────────────── PURAS ─────────────────────────
 
-/** Regla del prerregistro sobre los cocientes de las celdas juzgadas. */
+/** Regla del prerregistro en un tramo: solo el lado alto mueve el umbral. */
 function p704_regla(array $cocientes): array {
     $medible = count($cocientes) >= P704_MIN_CELDAS;
     $max = $cocientes ? max($cocientes) : null;
     $min = $cocientes ? min($cocientes) : null;
-    $dispara = $medible && ($max > 1.1 + 1e-12 || $min < 0.86 - 1e-12);
-    $umbral = $dispara ? (int) floor(P704_TECHO / $max + 1e-9) : GAIA_PISTA_UMBRAL;
-    return ['medible' => $medible, 'n' => count($cocientes), 'max' => $max, 'min' => $min, 'dispara' => $dispara, 'umbral' => $umbral];
+    $dispara = $medible && $max > 1.1 + 1e-12;
+    $umbral = $dispara ? min(P704_TECHO, (int) floor(P704_TECHO / $max + 1e-9)) : GAIA_PISTA_UMBRAL;
+    return ['medible' => $medible, 'n' => count($cocientes), 'max' => $max, 'min' => $min, 'dispara' => $dispara,
+        'bajo' => $medible && $min < 0.86 - 1e-12, 'umbral' => $umbral];
+}
+
+/** Umbral final con las reglas de los tramos: el menor U′ (el max mayor). */
+function p704_decision(array $reglas): int {
+    return min(array_column($reglas, 'umbral'));
 }
 
 /** ¿Celda juzgada? No compacta y con filas reales suficientes. */
@@ -64,22 +70,23 @@ function p704_cruza(?int $dr3, ?int $dr4): bool {
 // ───────────────────────── EFECTOS ─────────────────────────
 
 function p704_clave(array $c): string {
-    return sprintf('%s %.3f %.3f %.2f', $c[0], $c[1], $c[2], $c[3]);
+    return sprintf('%s %g %g %g°', $c[0], $c[1], $c[2], $c[3]);
 }
 
-/** Filas previstas sumando las celdas enteras (caso malo 1). */
-function p704_enteras(array $c, string $dir, float $desde, float $mag): ?int {
+/** Previsión de un caso malo: 'enteras' suma cada celda que toca el cono sin
+    ponderar (lado alto); 'parciales' descarta las de fracción < 0,99 (lado bajo). */
+function p704_malo(string $modo, array $c, string $dir, float $desde, float $mag): ?int {
     $m = json_decode((string) file_get_contents("$dir/manifiesto.json"), true);
-    $suma = 0;
-    foreach (array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3])) as $ipix) {
+    $suma = 0.0;
+    foreach (gaia_fracciones_cono($c[1], $c[2], $c[3]) as $ipix => $f) {
         $cab = (string) @file_get_contents($dir . '/' . str_replace('{ipix}', (string) $ipix, $m['ruta']), false, null, 0, GAIA_AVANCE_CABECERA);
         $h = gaia_avance_hist($cab, $ipix);
         if ($h === null) {
             return null;
         }
-        $suma += gaia_pista_tramos($h, $desde, $mag);
+        $suma += gaia_pista_tramos($h, $desde, $mag) * ($modo === 'enteras' ? 1.0 : ($f >= 0.99 ? $f : 0.0));
     }
-    return $suma;
+    return (int) round($suma);
 }
 
 function p704_http(string $url, ?string $post = null, ?string $rango = null): string {
@@ -162,49 +169,67 @@ function p704_informe(): void {
     echo "#704 · Pista de densidad con histogramas DR4 (ADR 0033, enmienda #704)\n";
     echo "Orden: php scripts/spike_704_pista.php > simulador_ocular/docs/validacion/pista_dr4_704.txt\n";
     echo "Avance DR4: cabeceras de producción en pista_dr4_704/avance/; DR3: simulador_ocular/avance/ (local).\n";
-    echo "Real: COUNT(*) de ESA (gaiadr4/gaiadr3.gaia_source) en pista_dr4_704/cuentas.json.\n\n";
+    echo "Real: COUNT(*) de ESA (gaiadr4/gaiadr3.gaia_source) en pista_dr4_704/cuentas.json.\n";
+    echo "p/r = previsión DR4 / real DR4. enteras, parciales: casos malos. r·f = previsión DR4 / real DR3 (informativo).\n\n";
     echo "1. Cociente previsión / real (AC 1)\n";
-    printf("%-34s %-9s %9s %9s %7s %8s %9s %8s %s\n", 'cono', 'tramo', 'prev DR4', 'real DR4', 'p/r', 'enteras', 'real DR3', 'p4/r3', 'juzgada');
-    $j = ['ok' => [], 'enteras' => [], 'dr3' => []];
+    printf("%-26s %-9s %8s %8s %6s %7s %9s %8s %6s %s\n", 'cono', 'tramo', 'prev', 'real', 'p/r', 'enteras', 'parciales', 'real DR3', 'r·f', 'juzgada');
+    $j = [];
     foreach (P704_CONOS as $c) {
         foreach (P704_TRAMOS as $t => [$desde, $mag]) {
             $k = p704_clave($c) . " $t";
             $prev = gaia_pista_prevision($c[1], $c[2], $c[3], $mag, $desde, $dr4);
-            $ent = p704_enteras($c, $dr4, $desde, $mag);
+            $ent = p704_malo('enteras', $c, $dr4, $desde, $mag);
+            $par = p704_malo('parciales', $c, $dr4, $desde, $mag);
             [$r4, $r3] = [$cuentas["$k dr4"], $cuentas["$k dr3"]];
             $q = $prev === null || $r4 === 0 ? null : $prev / $r4;
-            $juz = $q !== null && p704_juzgada($c[3], $r4);
+            $juz = $q !== null && $ent !== null && $par !== null && p704_juzgada($c[3], $r4);
             if ($juz) {
-                $j['ok'][] = $q;
-                $j['enteras'][] = $ent / $r4;
-                $j['dr3'][] = $prev / max(1, $r3);
+                $j[$t]['ok'][] = $q;
+                $j[$t]['enteras'][] = $ent / $r4;
+                $j[$t]['parciales'][] = $par / $r4;
+                $j[$t]['rf'][] = $prev / max(1, $r3);
             }
-            printf("%-34s %-9s %9s %9d %7s %8s %9d %8s %s\n", p704_clave($c), $t, $prev ?? '—', $r4, $fmt($q),
-                $ent === null || $r4 === 0 ? '—' : $fmt($ent / $r4), $r3, $prev === null || $r3 === 0 ? '—' : $fmt($prev / $r3),
+            printf("%-26s %-9s %8s %8d %6s %7s %9s %8d %6s %s\n", p704_clave($c), $t, $prev ?? '—', $r4, $fmt($q),
+                $ent === null || $r4 === 0 ? '—' : $fmt($ent / $r4), $par === null || $r4 === 0 ? '—' : $fmt($par / $r4),
+                $r3, $prev === null || $r3 === 0 ? '—' : $fmt($prev / $r3),
                 $juz ? 'sí' : ($c[3] <= P704_RADIO_COMPACTO ? 'no (compacto)' : 'no (< 2000)'));
         }
     }
-    $r = p704_regla($j['ok']);
-    echo "\n2. Regla (AC 2) sobre las {$r['n']} celdas juzgadas\n";
-    printf("   max %s · min %s · medible %s · dispara %s · umbral %d\n", $fmt($r['max']), $fmt($r['min']),
-        $r['medible'] ? 'sí' : 'no', $r['dispara'] ? 'sí' : 'no', $r['umbral']);
-    echo $r['dispara'] ? "   Decisión: se propone U′ = {$r['umbral']}.\n" : "   Decisión: el umbral se queda en " . GAIA_PISTA_UMBRAL . ".\n";
-    echo "\n3. Casos malos (la regla tiene que dispararse)\n";
-    foreach (['enteras' => 'celdas enteras sin ponderar', 'dr3' => 'pista DR4 frente a real DR3'] as $cm => $et) {
-        $rc = p704_regla($j[$cm]);
-        printf("   %s: max %s · min %s · dispara %s%s\n", $et, $fmt($rc['max']), $fmt($rc['min']),
-            $rc['dispara'] ? 'sí' : 'no', $rc['dispara'] ? '' : '  ← CASO MALO NO RECHAZADO');
+    echo "\n2. Regla (AC 2) y casos malos, por tramo\n";
+    $reglas = [];
+    foreach (array_keys(P704_TRAMOS) as $t) {
+        $r = p704_regla($j[$t]['ok'] ?? []);
+        $ent = p704_regla($j[$t]['enteras'] ?? []);
+        $par = p704_regla($j[$t]['parciales'] ?? []);
+        $rf = p704_regla($j[$t]['rf'] ?? []);
+        $potencia = $ent['dispara'] && $par['bajo'];
+        printf("   %s: %d celdas · max %s · min %s · lado alto %s · lado bajo %s · U′ %d\n", $t, $r['n'], $fmt($r['max']), $fmt($r['min']),
+            $r['dispara'] ? 'DISPARA' : 'no', $r['bajo'] ? 'por debajo de 0,86' : 'no', $r['umbral']);
+        printf("      caso malo enteras: max %s (%s) · caso malo parciales: min %s (%s)\n", $fmt($ent['max']), $ent['dispara'] ? 'rechazado' : 'NO RECHAZADO',
+            $fmt($par['min']), $par['bajo'] ? 'rechazado' : 'NO RECHAZADO');
+        printf("      informativo r·f (DR4 frente a real DR3): max %s · min %s\n", $fmt($rf['max']), $fmt($rf['min']));
+        if (!$r['medible'] || !$potencia) {
+            echo "      → tramo no medible (" . (!$r['medible'] ? 'menos de ' . P704_MIN_CELDAS . ' celdas' : 'un caso malo no se rechaza') . "): no decide\n";
+            continue;
+        }
+        $reglas[] = $r;
     }
+    $u = $reglas ? p704_decision($reglas) : GAIA_PISTA_UMBRAL;
+    echo $u !== GAIA_PISTA_UMBRAL ? "   Decisión: se propone U′ = $u.\n" : "   Decisión: el umbral se queda en " . GAIA_PISTA_UMBRAL . ".\n";
     echo "\n4. Cruces del umbral (" . GAIA_PISTA_UMBRAL . ") solo por release (AC 4), desde 0\n";
-    printf("%-34s %5s %10s %10s %s\n", 'cono', 'mag', 'prev DR3', 'prev DR4', 'cruza');
+    printf("%-26s %5s %10s %10s %s\n", 'cono', 'mag', 'prev DR3', 'prev DR4', 'cruza');
     $conos = [];
     foreach (P704_CONOS as $c) {
         for ($mag = 15.0; $mag <= GAIA_MAX_MAG; $mag += 0.5) {
             $p3 = gaia_pista_prevision($c[1], $c[2], $c[3], $mag, 0.0, $dr3);
             $p4 = gaia_pista_prevision($c[1], $c[2], $c[3], $mag, 0.0, $dr4);
+            if ($p3 === null || $p4 === null) {
+                printf("%-26s %5.1f %10s %10s sin previsión (falta una celda)\n", p704_clave($c), $mag, $p3 ?? '—', $p4 ?? '—');
+                break;
+            }
             if (p704_cruza($p3, $p4)) {
                 $conos[p704_clave($c)] = true;
-                printf("%-34s %5.1f %10d %10d %s\n", p704_clave($c), $mag, $p3, $p4, $p4 > $p3 ? 'DR4 encima' : 'DR3 encima');
+                printf("%-26s %5.1f %10d %10d %s\n", p704_clave($c), $mag, $p3, $p4, $p4 > $p3 ? 'DR4 encima' : 'DR3 encima');
             }
         }
     }

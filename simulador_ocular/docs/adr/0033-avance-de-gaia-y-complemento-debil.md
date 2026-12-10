@@ -153,27 +153,54 @@ predicho: cociente < 1 en M13 y M6 a 0,2° (el cúmulo concentra estrellas en el
 **Celda juzgada.** Cono no compacto y `COUNT` real ≥ 2000 en ese tramo. Con menos, el cociente
 depende de pocas estrellas en el borde. Las fracciones del cono salen de ~4000 puntos (error ~2 %,
 `GAIA_PISTA_PUNTOS`); el histograma y el `COUNT` son del mismo catálogo, sin ruido de muestreo entre
-ellos. Si quedan menos de 10 celdas juzgadas, la medida es «no medible» y el umbral no cambia.
+ellos. La regla se aplica **por tramo**, y un tramo con menos de 5 celdas juzgadas es «no medible»
+(no entra en la decisión). Si los dos tramos son no medibles, el umbral no cambia.
 
-**Regla (AC 2).** Sobre las celdas juzgadas: si max(cociente) > 1,1 o min(cociente) < 0,86, se
-propone U′ = ⌊175 000 / max(cociente)⌋ (la forma «techo / margen» de hoy, con el margen medido). Si no,
-U se queda en 159 090. El lado alto manda porque cuesta más: un falso «denso» lleva a la cadena un
-campo que la sonda traía (hasta ~8 min, #517); un falso «no denso» solo gasta una sonda (≤ 41 s) y
-la salvaguarda de la cadena impide perder estrellas. Si solo dispara el lado bajo, U′ ≥ 159 090.
+**Regla (AC 2).** En cada tramo medible:
+
+- Si max(cociente) > 1,1: se propone U′ = ⌊175 000 / max⌋ (la forma «techo / margen» de hoy, con
+  el margen medido). Con varios tramos que disparan, manda el max mayor.
+- Si solo min(cociente) < 0,86: el umbral **no se mueve**; el ADR nombra los conos que bajan de
+  0,86. Un falso «no denso» gasta una sonda y una segura (~41 s, hasta 150 s si CDS se cuelga:
+  Contexto de este ADR) y la salvaguarda de la cadena impide perder estrellas; un falso «denso» manda
+  a la cadena, que dura minutos (ADR 0014, «Campos densos por TAP asíncrono»), un campo que la sonda
+  traía. Por eso solo el lado alto mueve el umbral, y nunca por encima del techo (U′ ≤ 175 000).
+- Si no: U se queda en 159 090.
 
 **Signo predicho (no compactos).** Campos del plano y extensos: cociente ≈ 1 (dentro de 0,86–1,1).
 Cúmulos abiertos a 0,89° y 1° (M11, M7, M6, Pléyades): por debajo de 1 en G < 15 si el cúmulo es
-más pequeño que su celda; M13 a 1° por debajo de 1 en 15 ≤ G < 18 (rama gigante y horizontal).
+más pequeño que su celda; M13 a 1° por debajo de 1 en 15 ≤ G < 18 (rama gigante y horizontal). Así
+que el lado bajo puede disparar por los cúmulos; por la regla, eso no mueve el umbral.
+
+**Grados de libertad y forma.** No aplican: no se ajusta ningún parámetro y se mide una amplitud (un
+cociente), no una forma.
 
 **Casos malos que la regla tiene que rechazar** (el script los calcula sobre las mismas celdas
-juzgadas y falla si la regla no dispara):
+juzgadas, por tramo):
 
-1. Celdas enteras sin ponderar (lo que #517 descartó, ×1,3–18,7): previsión = suma del tramo de cada
-   celda que toca el cono. Esperado: max ≫ 1,1.
-2. Pista DR4 frente a real DR3 (el failover a GAVO): mismo cociente con `COUNT(*)` de
-   `gaiadr3.gaia_source` en ESA. Esperado ~×1,15 (nota de proveedores §2, un campo): max > 1,1.
+1. Lado alto: celdas enteras sin ponderar (lo que #517 descartó). Las celdas que tocan un cono
+   cubren ~π(r + 0,65°)², ×3 a 0,89° y ×2 a 1,5°: max ≫ 1,1.
+2. Lado bajo: pista que descarta las celdas parciales (solo cuenta las de fracción ≥ 0,99). A 0,89°
+   casi todas son parciales: min ≪ 0,86.
+
+Si alguno no dispara en un tramo medible, la regla no tiene potencia ahí: ese tramo se declara no
+medible y no decide nada.
+
+**Informativo, sin listón: pista DR4 frente a real DR3.** El script da también previsión DR4 /
+`COUNT` DR3 por celda (r·f, con f = real DR4 / real DR3 medido, no supuesto). No es un caso malo
+de esta regla: el ×1,15 de la nota de proveedores es del núcleo de M13, y en campos extensos f puede
+quedar en pocos %, así que r·f puede no pasar de 1,1 (con r = 1,04 hace falta f > 1,058). El efecto
+del failover lo cuantifica el AC 4.
+
+**Alcance.** La medida cubre G < 18. La pista decide hasta `mag` 20 (`GAIA_MAX_MAG`), y G 18–20 es
+donde DR4 añade más estrellas: la decisión no dice nada del cociente en G 18–20.
+
+**AC 3.** Si se propone U′, va en una enmienda de este ADR, `GAIA_PISTA_UMBRAL` pasa a U′ y
+`scripts/test_gaia_proxy.php` fija el valor nuevo. Si no, esta enmienda recoge la medida
+(`../validacion/pista_dr4_704.txt`) que sostiene 159 090.
 
 **AC 4: cruces solo por release.** Para cada cono, previsión con el Avance DR3 local (`n6/`) y con el
 DR4 (`n6_dr4/`), desde 0, a mag 15; 15,5; … ; 20 (`GAIA_MAX_MAG`). Un cono cruza «solo por el cambio de
 release» si a alguna de esas mag cumple prev_DR3 ≤ 159 090 < prev_DR4 (o al revés: prev_DR4 ≤ 159 090 <
-prev_DR3). Se informan cuántos conos y a qué mag; no hay listón.
+prev_DR3). Se informan cuántos conos y a qué mag; no hay listón. Si una previsión sale null (falta
+una celda), el cono se informa «sin previsión» y no cuenta.
