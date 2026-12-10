@@ -1,5 +1,5 @@
 Fecha: 2026-12-10
-Estado: prerregistro (sin revisar)
+Estado: prerregistro, revisado en 4a52bd0 (R1 cerrado; ver «Revisión»)
 
 # ¿DR4 cuenta dos veces la luz en M5 y NGC 6397?
 
@@ -151,10 +151,22 @@ Un q_DR4 < q_DR3 en el núcleo contradice la celda HST; se escribe y el veredict
 
 ### Veredicto (ticket, criterio 3)
 
-- **Alguno no pasa con DR4** (una cola o cota inferior), y pasaba con DR3: se abre la historia de
-  `c` por release, con M5 y/o NGC 6397 y M13 como datos.
-- **Los dos pasan:** el exceso de la celda HST queda como límite declarado en el ADR 0050, con el
-  límite de potencia de arriba, y #727 se cierra con ese motivo.
+Los dos controles DR3 pasan las dos pruebas (arriba), así que la condición del ticket «y sí con
+DR3» se cumple en los dos campos.
+
+- **Alguno no pasa la una cola con DR4** (doble conteo): se abre la historia de `c` por release,
+  con M5 y/o NGC 6397 y M13 como datos.
+- **Alguno pasa la una cola pero no la cota inferior** (luz que falta, no doble conteo, y contra
+  el signo predicho): no abre la historia de `c` por release. Se escribe la cifra y se abre un
+  ticket aparte para el déficit. A efectos de esta pregunta, ese campo no muestra doble conteo.
+- **Los dos pasan la una cola** (y la cota): el exceso de la celda HST queda como límite
+  declarado en el ADR 0050, con el límite de potencia de arriba, y #727 se cierra con ese motivo.
+  El motivo dice por escrito que NGC 6397 no tiene potencia contra un doble conteo del tamaño del
+  de M13: su «pasa» solo descarta Δq ≥ 0,20 en el total.
+
+Matiz del control: M5 con DR3 ya queda un 11,5 % por debajo del modelo (q_total = 0,885; el
+juicio de dos colas de §0 ter, que no vota, da «NO PASA» en ≤1, ≤2 y el total). La cota inferior
+se ancla a esa referencia, como en el ADR 0048.
 
 ### Puntos de `CODING_STANDARDS.md` § Prerregistros
 
@@ -172,3 +184,14 @@ Un q_DR4 < q_DR3 en el núcleo contradice la celda HST; se escribe y el veredict
   dice nada de los otros 22 elegidos de #722 ni de M3 (#721).
 - **Controles del mismo régimen:** DR3 en los mismos conos, mismo arnés y opciones; M13 con DR4
   (ADR 0048) como caso conocido de doble conteo.
+
+### Revisión
+
+Revisor con contexto limpio sobre 4a52bd0 (`CODING_STANDARDS.md` § Prerregistros). Cifras
+comprobadas contra los ficheros de `dr4_727/` y el ADR 0048; `--rmax-rh` contra `globulares-datos.js`.
+
+| Hueco | Cierre |
+|---|---|
+| R1 si DR4 falla solo la cota inferior, la regla abría la historia de `c` por release (es déficit, no doble conteo) | rama propia: no la abre; ticket aparte para el déficit |
+| R2 (debilidad, no hueco) con «los dos pasan», NGC 6397 se cierra casi sin potencia | el motivo de cierre lo dice por escrito |
+| R3 (matiz) el control M5 DR3 ya está en 0,885 | declarado bajo el veredicto |
