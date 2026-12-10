@@ -1,5 +1,5 @@
 Fecha: 2026-12-10
-Estado: prerregistro, revisado en 4a52bd0 (R1 cerrado; ver «Revisión»)
+Estado: prerregistro, revisado en 4a52bd0 y a4d02d3 (R1-R7 cerrados; ver «Revisión»)
 
 # ¿DR4 cuenta dos veces la luz en M5 y NGC 6397?
 
@@ -134,8 +134,8 @@ El menor Δq que el listón ve (1 + 2σ − q_DR3):
 
 **Límite declarado.** En M5 un doble conteo como el de M13 se ve solo en el núcleo. En NGC 6397
 no se ve en ningún anillo: el cúmulo está a 2,3 kpc, el flujo lo llevan pocas gigantes y 2σ es
-2 veces la de M13 en el núcleo (0,318 frente a 0,155) y 3,4 en el total (0,166 frente a 0,049). Un «pasa» de NGC 6397 solo descarta un exceso de ≥ 0,20 en q (≥ 0,43 en el
-núcleo). Se escribe así en el veredicto y en el ADR 0050; no se cambia el listón para darle
+2 veces la de M13 en el núcleo (0,318 frente a 0,155) y 3,4 en el total (0,166 frente a 0,049). Un «pasa» de NGC 6397 solo descarta un exceso de ≥ 0,24 en el total de q
+(≥ 0,20 en ≤0,5; ≥ 0,43 en el núcleo). Se escribe así en el veredicto y en el ADR 0050; no se cambia el listón para darle
 potencia.
 
 ### Signo predicho
@@ -154,15 +154,23 @@ Un q_DR4 < q_DR3 en el núcleo contradice la celda HST; se escribe y el veredict
 Los dos controles DR3 pasan las dos pruebas (arriba), así que la condición del ticket «y sí con
 DR3» se cumple en los dos campos.
 
-- **Alguno no pasa la una cola con DR4** (doble conteo): se abre la historia de `c` por release,
-  con M5 y/o NGC 6397 y M13 como datos.
-- **Alguno pasa la una cola pero no la cota inferior** (luz que falta, no doble conteo, y contra
-  el signo predicho): no abre la historia de `c` por release. Se escribe la cifra y se abre un
-  ticket aparte para el déficit. A efectos de esta pregunta, ese campo no muestra doble conteo.
-- **Los dos pasan la una cola** (y la cota): el exceso de la celda HST queda como límite
-  declarado en el ADR 0050, con el límite de potencia de arriba, y #727 se cierra con ese motivo.
-  El motivo dice por escrito que NGC 6397 no tiene potencia contra un doble conteo del tamaño del
-  de M13: su «pasa» solo descarta Δq ≥ 0,20 en el total.
+Dos decisiones independientes, una por prueba:
+
+1. **Doble conteo (una cola).**
+   - Algún campo no pasa con DR4: se abre la historia de `c` por release, con ese campo (o los
+     dos) y M13 como datos.
+   - Los dos pasan: el exceso de la celda HST queda como límite declarado en el ADR 0050, con el
+     límite de potencia de arriba. El motivo dice por escrito que NGC 6397 no tiene potencia
+     contra un doble conteo del tamaño del de M13: su «pasa» solo descarta Δq ≥ 0,24 en el total
+     (≥ 0,20 en ≤0,5).
+2. **Déficit (cota inferior).** Si algún campo no la pasa con DR4, se escribe la cifra y se abre
+   un ticket aparte para el déficit. No abre la historia de `c` por release: es luz que falta, no
+   doble conteo. El signo predicho solo cubre ≤0,25 y ≤0,5 r_h; la cota se juzga en el total, así
+   que un déficit no lo contradice por sí solo.
+
+Las dos se aplican a la vez: un campo que falla las dos abre la historia de `c` y el ticket del
+déficit. #727 se cierra en todos los casos cuando la medida esté escrita en este ADR: con la
+decisión 1 como motivo, y con el ticket de déficit enlazado si lo hay.
 
 Matiz del control: M5 con DR3 ya queda un 11,5 % por debajo del modelo (q_total = 0,885; el
 juicio de dos colas de §0 ter, que no vota, da «NO PASA» en ≤1, ≤2 y el total). La cota inferior
@@ -195,3 +203,12 @@ comprobadas contra los ficheros de `dr4_727/` y el ADR 0048; `--rmax-rh` contra 
 | R1 si DR4 falla solo la cota inferior, la regla abría la historia de `c` por release (es déficit, no doble conteo) | rama propia: no la abre; ticket aparte para el déficit |
 | R2 (debilidad, no hueco) con «los dos pasan», NGC 6397 se cierra casi sin potencia | el motivo de cierre lo dice por escrito |
 | R3 (matiz) el control M5 DR3 ya está en 0,885 | declarado bajo el veredicto |
+
+Segunda revisión, sobre a4d02d3:
+
+| Hueco | Cierre |
+|---|---|
+| R4 con déficit y sin doble conteo, no decía si #727 se cierra | se cierra siempre con la medida escrita; ticket de déficit enlazado |
+| R5 fallo doble (una cola y cota) dejaba el déficit sin ticket | dos decisiones independientes; se abren los dos |
+| R6 «Δq ≥ 0,20 en el total» de NGC 6397; el total es 0,242 | ≥ 0,24 en el total (≥ 0,20 en ≤0,5), en las dos menciones |
+| R7 la cota no va contra el signo predicho (este solo cubre ≤0,25 y ≤0,5) | corregido |
