@@ -5,9 +5,10 @@
      area R [reps]       histograma ESA en un cono de radio R° centrado en M7 (pregunta 1)
      paralelo R N...     N histogramas ESA a la vez, conos de R° dentro de M7 (pregunta 2);
                          para en el primer N con un 429 al crear
+     cono RA DEC R [reps] histograma ESA de un cono suelto (¿lento por sitio o por orden?)
      datos B [reps] [aip] paso de datos en M7 con la celda de corte B, en ESA o AIP (pregunta 3)
      aip [reps]          histograma de M7 en AIP (pregunta 4); imprime la B del corte
-     limpiar [borrar]    cuenta los jobs de la cuenta de ESA; con `borrar`, los borra (¡la cuenta es la de producción!)
+     limpiar [borrar]    cuenta los jobs de la cuenta de ESA; con `borrar`, los borra TODOS (¡la cuenta es la de producción! #733)
    ESA necesita la cuenta (gaia_esa_ini). Cada job lanzado se borra al acabar (ACTION=DELETE).
    Una línea TSV por job: proveedor, cono, rep, http, fase, total s, cola s, ejecución s, filas. */
 require __DIR__ . '/../simulador_ocular/gaia_proxy.php';
@@ -192,6 +193,6 @@ switch ($modo) {
         echo "# jobs tras borrar: " . preg_match_all('#<uws:jobref #', $xml) . "\n";
         break;
     default:
-        fwrite(STDERR, "uso: php scripts/medir_esa_teselas_710.php area|paralelo|datos|aip|limpiar [args]\n");
+        fwrite(STDERR, "uso: php scripts/medir_esa_teselas_710.php area|paralelo|cono|datos|aip|limpiar [args]\n");
         exit(2);
 }
