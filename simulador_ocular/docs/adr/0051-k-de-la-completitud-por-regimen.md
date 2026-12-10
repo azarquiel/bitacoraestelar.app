@@ -1,5 +1,5 @@
 Fecha: 2026-12-10
-Estado: prerregistro revisado (5d4d466), pendiente de medida (#721)
+Estado: prerregistro revisado (5d4d466) y medido: **no se adopta** (#721). Código retirado de main
 
 # El k de la completitud de Gaia depende del régimen de densidad
 
@@ -224,3 +224,55 @@ Tercera revisión, sobre 5d4d466: N1-N4 cerrados, «listo para ajustar». Dos et
 sin cambiar la regla («> 10» → «≥ 10» en la cabecera impresa y en la tabla de puntos). Riesgos
 declarados y aceptados: falsa alarma de la familia 0,15 con una ley correcta; de los controles
 con voz solo M5 y NGC 6541 juzgan la ley a k_d pleno.
+
+## Resultado (2026-12-10)
+
+Corrido después del prerregistro revisado (5d4d466; regla sin cambios en 4bdb9db), con el código
+de la ley de a88df99. Desde la raíz, con `O=simulador_ocular/docs/validacion/dr4_721`:
+
+```
+node scripts/spike_721.js --solo-malos > $O/malos.txt   # casos malos, antes de ajustar (~2 min)
+node scripts/spike_721.js --info > $O/ajuste.txt        # regla, criterios 1-3 e informativo (~4 min)
+```
+
+HST rebajado de MAST el 2026-12-10 a `~/datos-externos/` (hst617, hst680 y 13 ficheros de hst722):
+`spike_684_k.js` reproduce `dr4_684/k.txt` byte a byte y los casos malos reproducen al decimal la
+medida de #722.
+
+**Ajuste:** k̂_d = **123** (log 2,09), rms 17,14 en las 295 celdas (`main`: 17,29). No está en un
+borde. Intervalo al 5 % en las 295: k_d 45-407.
+
+**Veredicto (regla del prerregistro): no se adopta.** Falla por cuatro lados:
+
+| condición | resultado |
+|---|---|
+| signo (k̂_d < 75) | **no**: 123. En el régimen, la Tabla A.1 pide **menos** completitud, no más |
+| mejora a `main` en las 72 celdas del régimen (> 5 %) | **no**: rms 15,74 frente a 16,31 (3,6 %) |
+| criterio 1 | **no pasa**: A −1,67 pasa, B 13,2 (> 10) |
+| criterio 2 (M3) | **no pasa**: G 16-17 d = +34,3 (modelo 0,1 frente a 34,4); G 17-18 +1,5 |
+| criterio 3 | **no pasa**: NGC 6397 se aleja (+11,1 con `main`, +14,0 con la ley); los otros 11, dentro |
+| criterio 4 | no se corre: la ley no se adopta y no llega a producción |
+
+**Lectura.** Con G_reg como variable, los datos del ajuste no dicen «el régimen denso necesita un k
+más bajo»: dicen lo contrario. M13 (HST −15, tabla −3,5 de media en sus celdas del régimen) tira
+hacia abajo, pero otros densos de la tabla tiran hacia arriba. Es lo que adelantó el ADR 0050: la
+densidad del modelo no ordena el desvío.
+
+**Informativo, sin voto** (añadido después del veredicto, `--info`). Media de modelo − medida en las
+celdas del régimen, por cúmulo, con `main`: NGC 1261 −22,3 (3 celdas), M13 HST −15,1 (2), NGC 5986
+−4,0 (6), NGC 6752 HST −3,8 (2), M13 tabla −3,5 (14), NGC 1851 −2,9 (10), NGC 6752 tabla +0,5 (11),
+NGC 7099 +0,5 (6), NGC 5286 +1,8 (8), NGC 5927 +3,0 (2) y **NGC 5139 (ω Cen) +21,0 (8)**. ω Cen es
+el que más empuja k hacia arriba. Es un dato post-hoc: sacarlo ahora del ajuste sería elegir el
+conjunto por el resultado. Si se quiere probar, va en otro prerregistro, con el motivo fijado antes
+de mirar (ω Cen no es un globular simple: varias poblaciones y r_h de 5′, ADR 0050 no pudo medirlo).
+
+**Qué queda.**
+
+- El 1,218 de M13 con DR4 (ADR 0048) sigue sin arreglar, y M3 repite su desvío. Ninguna ley de k por
+  G_reg lo arregla sin romper la tabla.
+- La ley (`kGaia`, `gaiaCrowdingKDenso`) se retira de `main` (revertido a88df99), como el ADR 0049
+  retiró la suya. El spike corre sobre a88df99.
+- No se escribe nada sobre la release: el desvío de M3 y M13 está en DR3, así que no es de la release
+  y #727 no lo hereda.
+
+Criterio «Fuera de alcance» del ticket (ADR 0004): todas las cifras son completitudes.

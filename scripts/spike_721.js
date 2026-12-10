@@ -18,7 +18,11 @@
    G 16-17 y 17-18; los 12 controles de #722 en G 16-17.
    Criterio 4 no está aquí: harness_fusion_blending.js con k̂_d en producción.
 
+   Corre sobre el commit a88df99 (kGaia y gaiaCrowdingKDenso, retirados de main
+   después: no se adoptó, ADR 0051). Hacer checkout de ese código antes.
+
    node scripts/spike_721.js --solo-malos   (casos malos y potencia, antes de ajustar)
+   node scripts/spike_721.js --info         (además, residuo por cúmulo en el régimen; no vota)
    node scripts/spike_721.js                (ajuste y criterios 1-3)
 
    HST fuera del repo: ~/datos-externos/hst617, hst680 y hst722. */
@@ -261,3 +265,17 @@ var c23 = criterios23(ley(kHat), 'Criterios 2 y 3 con k̂_d = ' + kHat);
 var listo = !borde && !degenera && signo && c1 && c23;
 console.log('\nVEREDICTO (criterios 1-3; el 4 con harness_fusion_blending.js y k̂_d en producción): ' +
             (listo ? 'k_d = ' + kHat + ' pasa 1-3; falta el 4' : 'NO se adopta'));
+
+// ── Informativo, sin voto (añadido después del veredicto): quién tira de k_d en el régimen ──
+if (process.argv.indexOf('--info') > 0) {
+  console.log('\nInformativo: celdas del régimen por cúmulo, media de modelo − medida (puntos) con main y con k̂_d = ' + kHat + ':');
+  var porC = {}, nombres = [];
+  filasAjuste.forEach(function (t) { F.celdas(t).forEach(function () { nombres.push(t.n); }); });
+  hstAjuste.forEach(function (c) { nombres.push(c.id + ' HST'); });
+  var dk = todas[best].d;
+  regimen.forEach(function (i) { (porC[nombres[i]] = porC[nombres[i]] || []).push([d75[i], dk[i]]); });
+  var med0 = function (x, k) { return media(x.map(function (y) { return y[k]; })); };
+  Object.keys(porC).sort(function (a, b) { return med0(porC[a], 0) - med0(porC[b], 0); }).forEach(function (n) {
+    console.log('   ' + n.padEnd(13) + ' ' + String(porC[n].length).padStart(2) + ' celdas   main ' + f1(med0(porC[n], 0)).padStart(6) + '   k̂_d ' + f1(med0(porC[n], 1)).padStart(6));
+  });
+}

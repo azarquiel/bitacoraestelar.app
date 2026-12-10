@@ -70,6 +70,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0048 · Recalibrar con DR4: k, G → V y el catálogo aparte](0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md) | prerregistro y medida | #684: k sigue en 75 (sin potencia); G → V de DR4 en sus filas; el catálogo aparte no duplica DR4; el núcleo de M13 con DR4 supera la conservación (1,218 frente a 1,155) |
 | [0049 · La forma de la completitud de Gaia en el núcleo](0049-forma-de-la-completitud-de-gaia-en-el-nucleo.md) | prerregistro y medida | #716: el ancho propio de la caída por aglomeración (ŵ = 2,2) **no se adopta**: AC1 falla en M13 (−17) y k solo (49-50) ya pasa AC1; k = 50 rompe el sesgo de #595 |
 | [0050 · ¿El desvío del núcleo de M13 aparece en otros globulares densos?](0050-desvio-del-nucleo-fuera-de-muestra.md) | prerregistro y medida | #722: HST fuera de muestra (ACS GCS, 24 elegidos, 13 medibles). **M3 se desvía como M13** (+34,1 puntos en el núcleo G 16-17); se levanta la congelación de `c` del ADR 0039 para DR4; M3 es el conjunto fuera de muestra de #721 y los otros 12, sus controles negativos |
+| [0051 · El k de la completitud de Gaia depende del régimen de densidad](0051-k-de-la-completitud-por-regimen.md) | prerregistro y medida | #721: k por régimen (G_reg ≤ 16,1, un parámetro k_d) **no se adopta**: el ajuste pide k̂_d = 123 > 75 (signo contrario), B 13,2, M3 sigue a +34,3 y NGC 6397 empeora; ω Cen es el que más tira de k hacia arriba (informativo) |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -98,6 +99,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0050).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0051).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
