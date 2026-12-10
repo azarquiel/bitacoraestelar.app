@@ -218,7 +218,9 @@ Tercera revisión, sobre 8a18e32: R4-R7 cerrados, sin huecos nuevos.
 ## Medida (2026-12-10)
 
 Después del prerregistro revisado (8a18e32), con el arnés de `main` en 4fb430f sin tocar y las
-órdenes de `dr4_727/README.md`. Ficheros `dr4_727/conservacion_<campo>_dr4_k{75,1e9}.txt`.
+órdenes de `dr4_727/README.md`. Ficheros `dr4_727/conservacion_ngc5904_dr4_k75.txt`,
+`conservacion_ngc6397_dr4_k75.txt`, `conservacion_ngc5904_dr4_k1e9.txt` y
+`conservacion_ngc6397_dr4_k1e9.txt`.
 
 ### Conservación, DR4, k = 75
 
