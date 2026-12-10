@@ -141,7 +141,7 @@ function criterios23(cfg, titulo) {
       return { x: x, mod: mod, j: j, dMain: dMain[i] };
     });
   });
-  console.log(titulo + ' (fuera: |d| > ' + UMBRAL + '; p contra el borde, impreso)');
+  console.log(titulo + ' (fuera: |d| ≥ ' + UMBRAL + '; p contra el borde, impreso)');
   console.log('   cúmulo     grupo     celda   N_HST  suelo  medida  modelo      d        p');
   filas.forEach(function (f) {
     var c = f.x.cel;

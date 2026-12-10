@@ -1,5 +1,5 @@
 Fecha: 2026-12-10
-Estado: prerregistro, en revisión (#721)
+Estado: prerregistro revisado (5d4d466), pendiente de medida (#721)
 
 # El k de la completitud de Gaia depende del régimen de densidad
 
@@ -191,7 +191,7 @@ Primer borrador (regla de borde con Bonferroni), para comparar: +20 con N 209 da
 | punto | respuesta |
 |---|---|
 | Caso malo rechazado | k 75: criterios 2 (+34,1) y 4 (1,218); k 50: criterio 1 (+4,38); k 30: 1; un desvío de +15/+20 en M3: 0,92/1,00 |
-| Potencia en todo el rango libre | k_d = 1 rechazado por el 1 (A +10,56, B 43,3); k_d = 75 por el 2 y el 4; k_d ≥ 75 por el signo; k̂ en un borde (1 o 1000) no se adopta; |d| > 10 ve ±15 con 0,74-0,99 |
+| Potencia en todo el rango libre | k_d = 1 rechazado por el 1 (A +10,56, B 43,3); k_d = 75 por el 2 y el 4; k_d ≥ 75 por el signo; k̂ en un borde (1 o 1000) no se adopta; |d| ≥ 10 ve ±15 con 0,74-0,99 |
 | Referencia no degenerada | no divide por una celda de referencia; si falta alguna de las 14 celdas juzgadas o de las 4 de ajuste, no se decide |
 | Grados de libertad | un parámetro (k_d) ajustado con la Tabla A.1 sin M3/104/6397 y las HST de M13 y 6752; 2 y 3 sin ajuste; 1 y 4 son dentro de muestra (se declara) |
 | Forma frente a amplitud | solo amplitud (k) por régimen; la forma es la de `main` (ADR 0049 la descartó) |
@@ -219,3 +219,8 @@ Segunda revisión, sobre 61a9166: H1-H5 cerrados.
 | N2 la falsa alarma 0,00 era con c ≈ 0 | con c = 0,30 en cada celda: 0,00-0,04, familia 0,15; declarado y aceptado |
 | N3 desigualdad del borde distinta en texto y código | fuera si |d| ≥ 10 en el 2, el 3 y la potencia |
 | N4 régimen vacío daba NaN | `throw`: no se decide |
+
+Tercera revisión, sobre 5d4d466: N1-N4 cerrados, «listo para ajustar». Dos etiquetas corregidas
+sin cambiar la regla («> 10» → «≥ 10» en la cabecera impresa y en la tabla de puntos). Riesgos
+declarados y aceptados: falsa alarma de la familia 0,15 con una ley correcta; de los controles
+con voz solo M5 y NGC 6541 juzgan la ley a k_d pleno.
