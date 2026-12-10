@@ -88,13 +88,13 @@ Texto plano, corto: PR y merge, ticket cerrado, documentos tocados, issues de de
 
 Las notas de retro viven en los comentarios de cierre de los tickets. Para una retrospectiva de un periodo, lanza `/retro` y pásale como fuentes los tickets que salen de:
 
-`GH_REPO=azarquiel/bitacoraestelar.app gh api -X GET search/issues -f q='repo:azarquiel/bitacoraestelar.app is:issue is:closed closed:>=AAAA-MM-DD "Notas de retro" in:comments' --jq '.items[].number'`
+`gh api -X GET search/issues -f q='repo:azarquiel/bitacoraestelar.app is:issue is:closed closed:>=AAAA-MM-DD "Notas de retro" in:comments' --jq '.items[].number'`
 
 y los logs de sus sesiones (`~/.claude/projects/*/<sesión>.jsonl`). La deuda pendiente: issues abiertas con la etiqueta `deuda-tecnica`.
 
 ## Trampas
 
-- `gh` es x86_64 y el `git` del sistema pasa por xcrun: exporta `GH_REPO=azarquiel/bitacoraestelar.app` y usa `gh api`, no `gh pr create`/`gh pr merge`/`gh issue view`.
+- `gh` es x86_64 y el `git` del sistema pasa por xcrun: da el repo dentro de la orden (la ruta de `gh api` o `--repo azarquiel/bitacoraestelar.app`), nunca con `GH_REPO=…` delante: con una variable delante `gh` deja de ser orden sola, cae en el sandbox y falla con «not in this command's allowed_domains». Usa `gh api`, no `gh pr create`/`gh pr merge`/`gh issue view`.
 - Desde un worktree, el guardián rechaza texto largo en línea: cuerpos a fichero con `-F body=@<ruta>`, GraphQL en un script de Python en `$CLAUDE_JOB_DIR/tmp`, y nada de `&&` entre `git` y `gh`.
 - `gh pr merge` desde un worktree falla al volver a `main` aunque el merge ya esté hecho: comprueba el estado antes de reintentar.
 - Mergear un borrador da `405`. Quitar el borrador solo por GraphQL (`markPullRequestReadyForReview`).
