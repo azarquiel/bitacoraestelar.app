@@ -350,7 +350,8 @@ tienen nControl ≥ 91. Ninguno tiene d < −10.
 - NGC 6397 se queda en el borde: d = +11,1 con p = 0,34. Con DR4, su celda sube a 73,6 frente a
   29,4.
 - NGC 5904 (M5) no se desvía con DR3 (+7,1), pero con DR4 da 48,5 frente a 0,0. El doble conteo
-  de DR4 que el ADR 0048 vio en M13 puede aparecer también donde DR3 cuadra.
+  de DR4 que el ADR 0048 vio en M13 puede aparecer también donde DR3 cuadra (medido en el
+  ADR 0052: en M5 aparece, 1,146 frente a 1,102; NGC 6397 sin potencia).
 - La tendencia con G_crowd no sale. M3 (15,15) y M13 (15,12) se desvían, pero cúmulos más densos
   (NGC 104 13,71, NGC 2808 14,54, M15 14,73) dan medida 0 y modelo 0 en la celda.
 - La lectura de cada celda depende de dónde cae G 16-17 en el CMD (M_G ≈ 16,5 − `pob.dm`, el módulo aparente de `C.poblacion`; M3 15,07, M13 14,32, M5 14,47,
