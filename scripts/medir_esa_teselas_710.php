@@ -8,14 +8,23 @@
      cono RA DEC R [reps] histograma ESA de un cono suelto (¿lento por sitio o por orden?)
      datos B [reps] [aip] paso de datos en M7 con la celda de corte B, en ESA o AIP (pregunta 3)
      aip [reps]          histograma de M7 en AIP (pregunta 4); imprime la B del corte
-     limpiar [borrar]    cuenta los jobs de la cuenta de ESA; con `borrar`, los borra TODOS (¡la cuenta es la de producción! #733)
-   ESA necesita la cuenta (gaia_esa_ini). Cada job lanzado se borra al acabar (ACTION=DELETE).
+     limpiar [borrar]    cuenta los jobs de la cuenta de ESA y cuántos lanzó este script; con `borrar`,
+                         borra solo esos (la cuenta es la de producción: los demás son cadenas del proxy, #733)
+   ESA necesita la cuenta (gaia_esa_ini). Cada job lanzado se borra al acabar (ACTION=DELETE); los de ESA
+   llevan RUNID = MARCA_710, que es lo que `limpiar` reconoce si el script murió antes de borrarlos.
    Una línea TSV por job: proveedor, cono, rep, http, fase, total s, cola s, ejecución s, filas. */
 require __DIR__ . '/../simulador_ocular/gaia_proxy.php';
 
 const M7_710   = [268.463, -34.793, 0.89];
 const AIP_710  = 'https://gaia.aip.de/tap/async';
 const PLAZO_710 = 3 * 3600;   // s: más que el histograma de M7 en ESA (3277 s, #703)
+const MARCA_710 = 'bitacora-medir-710';   // RUNID de los jobs de ESA de este script
+
+/** ¿Lanzó este script el job de ESA con este XML? ESA guarda el RUNID como parámetro
+    `runid` (su <uws:runId/> queda vacío; medido el 2026-12-10). Sin marca exacta, no es nuestro. Pura. */
+function es_propio_710(string $xml): bool {
+    return preg_match('#<uws:parameter id="runid">(?:<!\[CDATA\[)?([^<\]]*)#', $xml, $m) === 1 && $m[1] === MARCA_710;
+}
 
 /** Texto de la etiqueta UWS `$tag` del XML del job, o ''. Pura. */
 function uws_710(string $xml, string $tag): string {
@@ -46,6 +55,11 @@ function crear_710(string $async, array $param): array {
         gaia_uws($job . '/phase', ['PHASE' => 'RUN'], 30);
     }
     return [$http, $http === 303 ? $job : '', $t0];
+}
+
+/** Crea un job, lo espera y devuelve su fila. */
+function uno_710(string $async, array $param): array {
+    return esperar_710(['u' => crear_710($async, $param)])['u'];
 }
 
 /** Espera a los jobs [clave => [http, job, t0]] hasta que acaben o pase el plazo; luego
@@ -110,6 +124,9 @@ function cono_710(float $r, int $k, int $n): array {
 
 function param_710(string $paso, float $ra, float $dec, float $r, ?int $b, string $prov): array {
     $p = gaia_job_parametros($paso, $ra, $dec, $r, 19.5, $b, 15.0, null, $prov === 'aip' ? 'esa' : $prov);
+    if ($prov === 'esa') {
+        $p['RUNID'] = MARCA_710;
+    }
     if ($prov === 'aip') {
         $p['FORMAT'] = 'csv';   // AIP no admite json (400 «This response format is not supported»)
         $p['EXECUTIONDURATION'] = PLAZO_710;
@@ -117,7 +134,14 @@ function param_710(string $paso, float $ra, float $dec, float $r, ?int $b, strin
     return $p;
 }
 
+if (realpath($argv[0] ?? '') !== __FILE__) {
+    return;   // cargado con require (test): solo las funciones
+}
 $modo = $argv[1] ?? '';
+if ($modo === 'datos' && !ctype_digit($argv[2] ?? '')) {
+    fwrite(STDERR, "uso: php scripts/medir_esa_teselas_710.php datos B [reps] [aip]   (B: celda de corte, entero)\n");
+    exit(2);
+}
 if ($modo !== 'aip' && ($argv[4] ?? '') !== 'aip' && !gaia_esa_sesion()) {
     fwrite(STDERR, "sin sesión de ESA: falta la cuenta (gaia_esa_ini) o el login falló\n");
     exit(1);
@@ -130,13 +154,13 @@ switch ($modo) {
         $r = (float) ($argv[2] ?? 0.1);
         for ($i = 1; $i <= (int) ($argv[3] ?? 3); $i++) {
             [$ra, $dec] = cono_710($r, 0, 1);
-            fila_710('esa', "M7 r=$r", $i, esperar_710(['a' => crear_710($esa, param_710('hist', $ra, $dec, $r, null, 'esa'))])['a']);
+            fila_710('esa', "M7 r=$r", $i, uno_710($esa, param_710('hist', $ra, $dec, $r, null, 'esa')));
         }
         break;
     case 'cono':   // cono RA DEC R [reps]: histograma ESA de un cono suelto (¿es el sitio o el orden de lanzado?)
         [$ra, $dec, $r] = array_map('floatval', array_slice($argv, 2, 3));
         for ($i = 1; $i <= (int) ($argv[5] ?? 1); $i++) {
-            fila_710('esa', "$ra $dec r=$r", $i, esperar_710(['c' => crear_710($esa, param_710('hist', $ra, $dec, $r, null, 'esa'))])['c']);
+            fila_710('esa', "$ra $dec r=$r", $i, uno_710($esa, param_710('hist', $ra, $dec, $r, null, 'esa')));
         }
         break;
     case 'paralelo':
@@ -166,13 +190,13 @@ switch ($modo) {
         [$ra, $dec, $r] = M7_710;
         for ($i = 1; $i <= (int) ($argv[3] ?? 1); $i++) {
             $p = ($argv[4] ?? 'esa') === 'aip' ? 'aip' : 'esa';
-            fila_710($p, "M7 datos b={$argv[2]}", $i, esperar_710(['d' => crear_710($p === 'aip' ? AIP_710 : $esa, param_710('datos', $ra, $dec, $r, (int) $argv[2], $p))])['d']);
+            fila_710($p, "M7 datos b={$argv[2]}", $i, uno_710($p === 'aip' ? AIP_710 : $esa, param_710('datos', $ra, $dec, $r, (int) $argv[2], $p)));
         }
         break;
     case 'aip':
         [$ra, $dec, $r] = M7_710;
         for ($i = 1; $i <= (int) ($argv[2] ?? 1); $i++) {
-            $f = esperar_710(['h' => crear_710(AIP_710, param_710('hist', $ra, $dec, $r, null, 'aip'))])['h'];
+            $f = uno_710(AIP_710, param_710('hist', $ra, $dec, $r, null, 'aip'));
             fila_710('aip', 'M7 hist', $i, $f);
             if ($f[6] !== null) {
                 $hist = filas_710($f[6]);
@@ -184,13 +208,16 @@ switch ($modo) {
     case 'limpiar':
         [, $xml] = gaia_uws($esa, null, 60);
         preg_match_all('#<uws:jobref id="([^"]+)"#', $xml, $m);
-        echo '# jobs de la cuenta: ' . count($m[1]) . "\n";
-        // La cuenta es la de producción: sin `borrar` solo se cuenta, para no matar cadenas vivas del proxy.
-        foreach (($argv[2] ?? '') === 'borrar' ? $m[1] : [] as $id) {
-            gaia_uws("$esa/$id", ['ACTION' => 'DELETE'], 30);
+        // La cuenta es la de producción: solo son nuestros los jobs con la marca; el resto son cadenas del proxy.
+        $propios = array_values(array_filter($m[1], static fn($id) => es_propio_710(gaia_uws("$esa/$id", null, 30)[1])));
+        echo '# jobs de la cuenta: ' . count($m[1]) . '; de este script: ' . count($propios) . "\n";
+        if (($argv[2] ?? '') === 'borrar') {
+            $n = 0;
+            foreach ($propios as $id) {
+                $n += in_array(gaia_uws("$esa/$id", ['ACTION' => 'DELETE'], 30)[0], [200, 303], true) ? 1 : 0;   // ESA contesta 303
+            }
+            echo "# borrados: $n de " . count($propios) . "\n";
         }
-        [, $xml] = gaia_uws($esa, null, 60);
-        echo "# jobs tras borrar: " . preg_match_all('#<uws:jobref #', $xml) . "\n";
         break;
     default:
         fwrite(STDERR, "uso: php scripts/medir_esa_teselas_710.php area|paralelo|cono|datos|aip|limpiar [args]\n");
