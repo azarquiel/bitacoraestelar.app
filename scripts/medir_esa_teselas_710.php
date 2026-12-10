@@ -209,7 +209,15 @@ switch ($modo) {
         [, $xml] = gaia_uws($esa, null, 60);
         preg_match_all('#<uws:jobref id="([^"]+)"#', $xml, $m);
         // La cuenta es la de producción: solo son nuestros los jobs con la marca; el resto son cadenas del proxy.
-        $propios = array_values(array_filter($m[1], static fn($id) => es_propio_710(gaia_uws("$esa/$id", null, 30)[1])));
+        $propios = [];
+        foreach ($m[1] as $id) {
+            [$http, $job] = gaia_uws("$esa/$id", null, 30);
+            if ($http !== 200) {
+                fwrite(STDERR, "# job $id: http $http, no se pudo leer; no se toca\n");   // sin leerlo no se sabe de quién es
+            } elseif (es_propio_710($job)) {
+                $propios[] = $id;
+            }
+        }
         echo '# jobs de la cuenta: ' . count($m[1]) . '; de este script: ' . count($propios) . "\n";
         if (($argv[2] ?? '') === 'borrar') {
             $n = 0;
