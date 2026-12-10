@@ -83,6 +83,9 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   «Something went wrong»; sin `limit` devuelve todo. El Python 3.9 de la máquina de desarrollo falla
   el handshake TLS con FlatHUB; `curl` sí entra.
 - ARI pasa de 1,27 s (día 3) a 0,53 s; la primera petición del día 8 tardó 2,92 s.
+- **Campos densos (#710, 2026-12-09)**: en M7 (r 0,89°, G 15-19,5) AIP async ejecuta el histograma
+  en 6,6-6,9 s y el paso de datos en 7,3-10,4 s; ESA con cuenta, 3277 s y 4489 s. Cifras y
+  recomendación en `../validacion/esa_teselas_710.txt`.
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 
