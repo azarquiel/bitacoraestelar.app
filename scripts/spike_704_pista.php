@@ -145,6 +145,16 @@ function p704_bajar(): void {
             file_put_contents($f, substr($cab, 0, GAIA_AVANCE_CABECERA));
         }
     }
+    // AC 4: las cabeceras DR3 salen del Avance local (en .gitignore); se copian para repetir sin él.
+    @mkdir(P704_DIR . '/avance_dr3/n6', 0777, true);
+    copy(GAIA_AVANCE_DIR . '/manifiesto.json', P704_DIR . '/avance_dr3/manifiesto.json');
+    foreach (array_keys($celdas) as $ipix) {
+        $cab = (string) @file_get_contents(GAIA_AVANCE_DIR . "/n6/$ipix.bin", false, null, 0, GAIA_AVANCE_CABECERA);
+        if (gaia_avance_hist($cab, $ipix) === null) {
+            throw new RuntimeException("cabecera DR3 local ilegible: $ipix");
+        }
+        file_put_contents(P704_DIR . "/avance_dr3/n6/$ipix.bin", $cab);
+    }
     $ruta = P704_DIR . '/cuentas.json';
     $cuentas = is_file($ruta) ? json_decode((string) file_get_contents($ruta), true) : [];
     foreach (P704_CONOS as $c) {
@@ -163,12 +173,12 @@ function p704_bajar(): void {
 
 function p704_informe(): void {
     $dr4 = P704_DIR . '/avance';
-    $dr3 = GAIA_AVANCE_DIR;
+    $dr3 = P704_DIR . '/avance_dr3';
     $cuentas = json_decode((string) file_get_contents(P704_DIR . '/cuentas.json'), true);
     $fmt = fn(?float $x): string => $x === null ? '—' : number_format($x, 3, ',', '');
     echo "#704 · Pista de densidad con histogramas DR4 (ADR 0033, enmienda #704)\n";
     echo "Orden: php scripts/spike_704_pista.php > simulador_ocular/docs/validacion/pista_dr4_704.txt\n";
-    echo "Avance DR4: cabeceras de producción en pista_dr4_704/avance/; DR3: simulador_ocular/avance/ (local).\n";
+    echo "Avance DR4: cabeceras de producción en pista_dr4_704/avance/; DR3: cabeceras del Avance local (gaia.dr3lite, GAVO) en pista_dr4_704/avance_dr3/.\n";
     echo "Real: COUNT(*) de ESA (gaiadr4/gaiadr3.gaia_source) en pista_dr4_704/cuentas.json.\n";
     echo "p/r = previsión DR4 / real DR4. enteras, parciales: casos malos. r·f = previsión DR4 / real DR3 (informativo).\n\n";
     echo "1. Cociente previsión / real (AC 1)\n";

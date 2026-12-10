@@ -162,7 +162,7 @@ ellos. La regla se aplica **por tramo**, y un tramo con menos de 5 celdas juzgad
   el margen medido). Con varios tramos que disparan, manda el max mayor.
 - Si solo min(cociente) < 0,86: el umbral **no se mueve**; el ADR nombra los conos que bajan de
   0,86. Un falso «no denso» gasta una sonda y una segura (~41 s, hasta 150 s si CDS se cuelga:
-  Contexto de este ADR) y la salvaguarda de la cadena impide perder estrellas; un falso «denso» manda
+  Contexto de este ADR; ~80 s si cae ARI, ADR 0042) y la salvaguarda de la cadena impide perder estrellas; un falso «denso» manda
   a la cadena, que dura minutos (ADR 0014, «Campos densos por TAP asíncrono»), un campo que la sonda
   traía. Por eso solo el lado alto mueve el umbral, y nunca por encima del techo (U′ ≤ 175 000).
 - Si no: U se queda en 159 090.
@@ -184,7 +184,9 @@ juzgadas, por tramo):
    casi todas son parciales: min ≪ 0,86.
 
 Si alguno no dispara en un tramo medible, la regla no tiene potencia ahí: ese tramo se declara no
-medible y no decide nada.
+medible y no decide nada. Se exigen los dos a propósito, aunque el lado bajo no mueva U: una medida
+que no ve un fallo grosero en un sentido no se usa para sostener el umbral en el otro. Si G < 15 queda
+no medible (pocos conos con ≥ 2000 filas), la decisión descansa solo en 15 ≤ G < 18 y el ADR lo dice.
 
 **Informativo, sin listón: pista DR4 frente a real DR3.** El script da también previsión DR4 /
 `COUNT` DR3 por celda (r·f, con f = real DR4 / real DR3 medido, no supuesto). No es un caso malo
@@ -199,8 +201,14 @@ donde DR4 añade más estrellas: la decisión no dice nada del cociente en G 18�
 `scripts/test_gaia_proxy.php` fija el valor nuevo. Si no, esta enmienda recoge la medida
 (`../validacion/pista_dr4_704.txt`) que sostiene 159 090.
 
-**AC 4: cruces solo por release.** Para cada cono, previsión con el Avance DR3 local (`n6/`) y con el
-DR4 (`n6_dr4/`), desde 0, a mag 15; 15,5; … ; 20 (`GAIA_MAX_MAG`). Un cono cruza «solo por el cambio de
+**AC 4: cruces solo por release.** Para cada cono, previsión con el Avance DR3 local (`n6/`, en `.gitignore`: `--bajar` copia
+sus cabeceras a `../validacion/pista_dr4_704/avance_dr3/`) y con el DR4 (`n6_dr4/`), desde 0, a mag 15; 15,5; … ; 20 (`GAIA_MAX_MAG`). Un cono cruza «solo por el cambio de
 release» si a alguna de esas mag cumple prev_DR3 ≤ 159 090 < prev_DR4 (o al revés: prev_DR4 ≤ 159 090 <
 prev_DR3). Se informan cuántos conos y a qué mag; no hay listón. Si una previsión sale null (falta
 una celda), el cono se informa «sin previsión» y no cuenta.
+
+**Revisión del prerregistro.** Subagente con contexto limpio sobre `b389370` (10 huecos: caso malo
+DR4/DR3 sin potencia, tope de U′ y lado bajo, mínimo por tramo, alcance G 18–20, AC 3, caso malo del
+lado bajo, g.l. y forma, cifras de coste, previsión null en AC 4) y otra vez sobre `d8ed498` (AC 4 sin
+repetir en otro clon, ~80 s del ADR 0042, exigencia de los dos casos malos). Todos cerrados antes de
+correr la medida.
