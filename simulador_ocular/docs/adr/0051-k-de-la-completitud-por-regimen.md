@@ -103,22 +103,30 @@ k̂_d ≥ 75 es posible y rechaza la ley.
    las 327 celdas sin M13) en ±3; B (rms de M13) ≤ 10. A y B son **dentro de muestra**: M13 y la
    mayoría de A están en el ajuste. NGC 104, M3 y NGC 6397 entran en A aunque no en el ajuste.
 2. **M3** (`ngc5272_dr3.csv`, métrica de `spike_684_k.js` sin tocar): celdas G 16-17 y 17-18 del
-   núcleo. Pasa si **|d| < 10 en las dos**, el texto del ticket, sin p: es un solo cúmulo y no hay
+   núcleo. Pasa si **|d| < 10 en las dos** (fuera si |d| ≥ 10, revisión N3), el texto del ticket, sin p: es un solo cúmulo y no hay
    familia que corregir. El p contra el borde (abajo) se imprime. Por qué no el p para M3: con la
    regla de borde, un M3 a +20 pasaba en el 47 % de los sorteos (potencia 0,53, tabla de abajo);
    con |d| < 10 se rechaza en el 100 %.
 3. **Controles**: los 4 con voz (NGC 6397, 5904, 6541, 6715) y los 8 sin voz (NGC 104, 362, 2808,
    6341, 6388, 6441, 7078, 7089), celda G 16-17 del núcleo, DR3.
 
-   Regla de 3 (revisión H3): igual que el 2, una celda queda **fuera** si **|d| > 10**, en los dos
-   signos (un modelo por encima de la medida también falla), el texto del ticket. Se imprime el p
+   Regla de 3 (revisiones H3 y N1): igual que el 2, una celda queda **fuera** si **|d| ≥ 10**, en los
+   dos signos (un modelo por encima de la medida también falla), el texto del ticket. Se imprime el p
    exacto contra el borde del lado de d (H0: c_verdad = c_modelo ± 0,10, cadena de medida de
    `spike_722.js`). Pasa si ninguna de las 12 celdas de control queda fuera. La regla de borde con
    Bonferroni del primer borrador dejaba pasar un +20 con N 209 el 47 % de las veces.
 
-   Falsa alarma de |d| > 10 con el modelo exacto, a la N, el suelo y la c medida de **cada** celda
-   juzgada: 0,00 en las 14, y 0,00 la familia (`malos.txt`). En familias genéricas de N 100 la regla
-   suelta sí da falsas alarmas (0,43-0,72 con c 0,02-0,30): no son las celdas de aquí.
+   **Excepción (N1):** un control que ya está fuera con `main` solo rechaza la ley si ella lo
+   **aleja** (|d_ley| ≥ 10 y |d_ley| > |d_main|). Es NGC 6397 (+11,1 con `main`, celda casi fuera del
+   régimen): sin la excepción, el criterio 3 suspendía cualquier k_d por una celda que la ley no
+   toca, y el ticket lo da por «cuadra» con DR3. Que 6397 no empeore no prueba nada a favor de la ley.
+
+   Falsa alarma de |d| ≥ 10 con el modelo exacto, a la N y el suelo de **cada** celda juzgada
+   (`malos.txt`): con c igual a su medida con k 75 (casi todas cerca de 0), 0,00 en las 14 y en la
+   familia; **con c = 0,30 en todas** (lo que la ley puede dar en M3, M5 o 6541; revisión N2),
+   0,00-0,04 por celda y **0,15 la familia**. Es el riesgo de rechazar una ley correcta, y se acepta:
+   el ticket pide |d| < 10 sin corrección de familia. En familias genéricas de N 100 la regla da
+   0,43-0,72: no son las celdas de aquí.
 4. **Conservación con DR4** (ADR 0048): `harness_fusion_blending.js` sin tocar, con k̂_d puesto en
    producción, en M13 y NGC 6752 con DR4. Pasa si las dos líneas del ADR 0048 (doble conteo en cada
    anillo juzgado y en el total, y cota inferior) dicen PASA en los dos. Si no pasa, se revierte la
@@ -144,8 +152,9 @@ Calculados con el código de este commit, antes de ajustar.
 | ley con k_d = 1 (borde) | +10,56 no pasa | 43,3 no pasa | 30,30 |
 
 **Criterios 2 y 3 con k = 75** (cifras ya vistas en #722, reproducidas al decimal): M3 G 16-17
-d = **+34,1** (p contra el borde 1,3·10⁻¹⁶): **no pasa el 2**. G 17-18 +1,5. Con la regla |d| > 10,
-`main` **tampoco pasa el 3**: NGC 6397 da +11,1 (p contra el borde 0,34). Los otros 11, dentro.
+d = **+34,1** (p contra el borde 1,3·10⁻¹⁶): **no pasa el 2**. G 17-18 +1,5. Con la regla de N1, `main`
+pasa el 3: NGC 6397 da +11,1 (ya fuera con `main`, que no se aleja de sí mismo); los otros 11,
+dentro.
 
 **Criterio 4 con k = 75 y k = 50** (ya corridos, sin tocar): M13 DR4 ≤ 0,25 r_h 1,218 → **NO PASA**
 (`dr4_684/conservacion_m13_dr4_k75.txt`); k = 50 global, 1,141 → pasa
@@ -155,7 +164,7 @@ d = **+34,1** (p contra el borde 1,3·10⁻¹⁶): **no pasa el 2**. G 17-18 +1,
 (+4,38). Los dos bordes de la rejilla (k_d = 1 y 75) quedan rechazados: 1 por el 1, 75 por el 2 y
 el 4.
 
-**Potencia de |d| > 10** (una celda, c_modelo 0,30, 10⁴ sorteos), P(fuera):
+**Potencia de |d| ≥ 10** (una celda, c_modelo 0,30, 10⁴ sorteos), P(fuera):
 
 | desvío verdadero | N 209 s 0,03 | N 100 s 0,03 | N 100 s 0,30 | N 400 s 0,06 |
 |---|---|---|---|---|
@@ -181,8 +190,8 @@ Primer borrador (regla de borde con Bonferroni), para comparar: +20 con N 209 da
 
 | punto | respuesta |
 |---|---|
-| Caso malo rechazado | k 75: criterios 2 (+34,1), 3 (NGC 6397 +11,1) y 4 (1,218); k 50: criterio 1 (+4,38); k 30: 1; un desvío de +15/+20 en M3: 0,92/1,00 |
-| Potencia en todo el rango libre | k_d = 1 rechazado por el 1 (A +10,56, B 43,3); k_d = 75 por el 2, el 3 y el 4; k_d ≥ 75 por el signo; k̂ en un borde (1 o 1000) no se adopta; |d| > 10 ve ±15 con 0,74-0,99 |
+| Caso malo rechazado | k 75: criterios 2 (+34,1) y 4 (1,218); k 50: criterio 1 (+4,38); k 30: 1; un desvío de +15/+20 en M3: 0,92/1,00 |
+| Potencia en todo el rango libre | k_d = 1 rechazado por el 1 (A +10,56, B 43,3); k_d = 75 por el 2 y el 4; k_d ≥ 75 por el signo; k̂ en un borde (1 o 1000) no se adopta; |d| > 10 ve ±15 con 0,74-0,99 |
 | Referencia no degenerada | no divide por una celda de referencia; si falta alguna de las 14 celdas juzgadas o de las 4 de ajuste, no se decide |
 | Grados de libertad | un parámetro (k_d) ajustado con la Tabla A.1 sin M3/104/6397 y las HST de M13 y 6752; 2 y 3 sin ajuste; 1 y 4 son dentro de muestra (se declara) |
 | Forma frente a amplitud | solo amplitud (k) por régimen; la forma es la de `main` (ADR 0049 la descartó) |
@@ -201,3 +210,12 @@ Revisor con contexto limpio sobre a2e1545:
 | H3 el criterio 3 era más laxo que el ticket (+20 pasaba el 47 %) | |d| > 10 en los 12 controles, como M3; falsa alarma con la N y el suelo de cada celda: 0,00; `main` ya suspende por NGC 6397 (+11,1) |
 | H4 G_reg no es la G_crowd de 0049/0050; 16,1 y 0,5 a mano | declarado; G_reg a 15″ y a 0,25 r_h de las 14 celdas, M13 y NGC 6752 en `malos.txt`; signos por celda corregidos (6715 en la rampa, 6397 casi fuera) |
 | H5 cifras sin fichero (1,8-2,8 mag, < 1 mag, < 1 punto) | G_reg − 16,5 de los tres densos en `malos.txt`; el resto, argumento cualitativo con el criterio 3 como juez |
+
+Segunda revisión, sobre 61a9166: H1-H5 cerrados.
+
+| Hueco | Cierre |
+|---|---|
+| N1 el 3 salía decidido antes de ajustar (NGC 6397 +11,1 con `main`, fuera del régimen) | un control ya fuera con `main` solo rechaza si la ley lo aleja; quitado «k 75 rechazado por el 3» |
+| N2 la falsa alarma 0,00 era con c ≈ 0 | con c = 0,30 en cada celda: 0,00-0,04, familia 0,15; declarado y aceptado |
+| N3 desigualdad del borde distinta en texto y código | fuera si |d| ≥ 10 en el 2, el 3 y la potencia |
+| N4 régimen vacío daba NaN | `throw`: no se decide |
