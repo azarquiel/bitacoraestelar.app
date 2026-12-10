@@ -726,10 +726,11 @@ function gaia_esa_sesion_caducada(int $edad): bool {
     return $edad > GAIA_ESA_SESION_TTL;
 }
 
-/** Sesión de ESA lista en GAIA_ESA_SESION: entra si no la hay o caducó. */
-function gaia_esa_sesion(): bool {
+/** Sesión de ESA lista en GAIA_ESA_SESION: entra si no la hay o caducó, o
+    siempre con `$forzar` (ESA la cortó antes de tiempo: 401/403, #711). */
+function gaia_esa_sesion(bool $forzar = false): bool {
     $edad = is_file(GAIA_ESA_SESION) ? time() - (int) filemtime(GAIA_ESA_SESION) : PHP_INT_MAX;
-    if (!gaia_esa_sesion_caducada($edad)) {
+    if (!$forzar && !gaia_esa_sesion_caducada($edad)) {
         return true;
     }
     $fallo = GAIA_ESA_SESION . '.fallo';
@@ -1281,9 +1282,26 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     return null;
 }
 
+/** `$pedir()` y, si da 401/403 (ESA cortó la sesión de la cuenta) y
+    `$renovar()` vuelve a entrar, una segunda vez; nunca más: sin bucle de
+    logins (#711). Devuelve la última respuesta [http, cuerpo, Location]. */
+function gaia_uws_esa_reintento(callable $pedir, callable $renovar): array {
+    $r = $pedir();
+    return (($r[0] === 401 || $r[0] === 403) && $renovar()) ? $pedir() : $r;
+}
+
 /** Petición de control UWS (crear, arrancar, fase, resultado) con su traza en
-    la etapa `async`. Devuelve [http, cuerpo, Location]; sin seguir redirecciones. */
+    la etapa `async`. Devuelve [http, cuerpo, Location]; sin seguir redirecciones.
+    En ESA, un 401/403 renueva la sesión una vez y repite (#711). */
 function gaia_uws(string $url, ?array $post, int $timeout): array {
+    $pedir = static fn(): array => gaia_uws_una($url, $post, $timeout);
+    return gaia_proveedor($url) === 'esa'
+        ? gaia_uws_esa_reintento($pedir, static fn(): bool => gaia_esa_sesion(true))
+        : $pedir();
+}
+
+/** Una petición UWS, sin reintento (ver gaia_uws). */
+function gaia_uws_una(string $url, ?array $post, int $timeout): array {
     $t0 = microtime(true);
     $ch = curl_init($url);
     curl_setopt_array($ch, [

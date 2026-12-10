@@ -489,6 +489,24 @@ eq(gaia_job_decision_prov(401, '', 'esa'), 'error', 'ESA 401 (sesión perdida) �
 eq(gaia_job_decision_prov(403, '', 'esa'), 'error', 'ESA 403 → error');
 eq(gaia_job_decision_prov(503, '', 'esa'), 'pendiente', 'ESA 5xx → se vuelve a preguntar');
 eq(gaia_job_decision_prov(401, '', 'gavo'), 'pendiente', 'GAVO 401 → como hoy');
+// #711: un 401/403 de ESA a mitad de cadena renueva la sesión UNA vez y repite la petición.
+$reintento = static function (array $resp, bool $login_ok) use (&$pedidas, &$logins): array {
+    $pedidas = 0; $logins = 0;
+    $r = gaia_uws_esa_reintento(
+        static function () use ($resp, &$pedidas): array { return $resp[$pedidas++] ?? [500, '', '']; },
+        static function () use ($login_ok, &$logins): bool { $logins++; return $login_ok; }
+    );
+    return [$r[0], $pedidas, $logins];
+};
+foreach ([401, 403] as $h) {
+    [$http, $p, $l] = $reintento([[$h, '', ''], [200, 'EXECUTING', '']], true);
+    eq([$http, $p, $l], [200, 2, 1], "ESA $h y el login vuelve: se renueva una vez y se repite (200)");
+    eq(gaia_job_decision_prov($http, 'EXECUTING', 'esa'), 'pendiente', "ESA $h con login de vuelta: la cadena sigue en ESA, sin relevo");
+}
+eq($reintento([[401, '', ''], [401, '', '']], true), [401, 2, 1], 'ESA 401 tras renovar: no hay segundo login (sin bucle)');
+eq($reintento([[401, '', '']], false), [401, 1, 1], 'ESA 401 y el login falla: no se repite, relevo como antes');
+eq($reintento([[200, 'EXECUTING', '']], true), [200, 1, 0], 'ESA 200: ni login ni repetición');
+eq($reintento([[503, '', '']], true), [503, 1, 0], 'ESA 5xx: no es la sesión, ni login ni repetición');
 // Fondo y espacial van GAVO primero: los recoge la petición que tiene el lock.
 eq(gaia_proveedor(gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)[0]), 'gavo', 'fondo: GAVO primero');
 eq(gaia_proveedor(gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)[0]), 'gavo', 'espacial: GAVO primero');
