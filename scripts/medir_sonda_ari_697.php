@@ -25,7 +25,7 @@ if ($campos === null) {
 }
 echo "# " . gmdate('c') . " plazo={$plazo}s techo=" . GAIA_TECHO_FILAS . "\n# campo\trep\thttp\tsegundos\tfilas\n";
 foreach ($campos as $nombre => [$ra, $dec, $rad, $mag]) {
-    $url = gaia_proveedores_en_orden($ra, $dec, $rad, $mag, false)[0];
+    $url = array_values(gaia_proveedores_en_orden($ra, $dec, $rad, $mag, false))[0];
     if (gaia_proveedor($url) !== 'ari') {
         fwrite(STDERR, "la sonda ya no empieza por ARI\n");
         exit(1);
