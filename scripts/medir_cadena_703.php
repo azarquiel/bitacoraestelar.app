@@ -7,7 +7,7 @@ require __DIR__ . '/../simulador_ocular/gaia_proxy.php';
 
 $prov = $argv[1] ?? '';
 $reps = (int) ($argv[2] ?? 3);
-if (!isset(GAIA_ASYNC_URLS[$prov])) {
+if (!isset(GAIA_PROVEEDORES[$prov]['async'])) {
     fwrite(STDERR, "uso: php scripts/medir_cadena_703.php esa|gavo [repeticiones]\n");
     exit(2);
 }
