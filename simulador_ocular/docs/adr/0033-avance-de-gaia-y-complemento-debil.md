@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release)
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda)
 
 ## Contexto
 
@@ -105,3 +105,161 @@ Consecuencia: el proxy aún cae a DR3 (GAVO, y la cadena asíncrona de los campo
 En esos casos la vista es correcta pero sin el ahorro del Avance, y en un campo denso se lanzan dos
 cadenas (con y sin `desde`). Desaparece cuando la cadena pase a un proveedor DR4.
 _Desde #703 la cadena va a ESA DR4 con cuenta ([ADR 0014, enmienda #703](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-703-2026-12-07)): queda solo cuando cae al relevo GAVO (M6 y M7 entre los campos de control; el núcleo de M13 sí sale en DR4)._
+
+## Enmienda #704 (2026-12-11): el umbral de la pista con histogramas DR4
+
+### Prerregistro (escrito antes de correr nada)
+
+El margen 1,1 de `GAIA_PISTA_UMBRAL` (159 090 = 175 000 / 1,1) sale de 18 conos DR3 G < 15 de #517
+(×0,86–1,04) que no se versionaron: no se pueden repetir. Con #683 los histogramas del Avance son DR4.
+Se mide de nuevo, con la regla fijada aquí.
+
+**Qué se mide.** Cociente previsión / real por cono y tramo. Previsión: `gaia_pista_prevision` del
+proxy (sin copiarla) sobre las cabeceras DR4 del Avance de producción (`n6_dr4/`). Real: `COUNT(*)`
+de `gaiadr4.gaia_source` en ESA, mismo cono, `phot_g_mean_mag` no nulo. Script y salida:
+`scripts/spike_704_pista.php`, `../validacion/pista_dr4_704.txt`; las cuentas quedan en
+`../validacion/pista_dr4_704/cuentas.json` y el script se repite sin red.
+
+**Conos (24).** Sustituyen a los 18 perdidos de #517; centro (RA, Dec en grados) y radio fijados aquí:
+
+| Cono | RA | Dec | Radios |
+|---|---|---|---|
+| Cygnus | 305,008 | 40,0 | 0,89° · 1,5° |
+| Carina | 161,265 | −59,867 | 0,89° · 1,5° |
+| Cas A | 350,85 | 58,815 | 0,6° · 0,89° |
+| Doble cúmulo de Perseo | 34,75 | 57,13 | 1,5° |
+| M11 | 282,77 | −6,27 | 0,89° · 1,5° |
+| LMC | 80,894 | −69,756 | 0,89° |
+| M24 | 274,2 | −18,55 | 0,89° |
+| Ventana de Baade | 270,89 | −30,03 | 0,89° |
+| Anticentro | 86,4 | 28,94 | 1,5° |
+| Pléyades | 56,75 | 24,117 | 1,5° |
+| M42 | 83,822 | −5,391 | 0,89° |
+| Vela | 128,8 | −45,2 | 1,5° |
+| Escudo | 279,0 | −8,0 | 0,89° |
+| Polo norte galáctico | 192,859 | 27,128 | 1,5° |
+| M7 | 268,447 | −34,841 | 0,2° · 1° |
+| M6 | 265,083 | −32,253 | 0,2° · 1° |
+| M13 | 250,423 | 36,461 | 0,2° · 1° |
+
+**Tramos.** G < 15 y 15 ≤ G < 18. El ticket dice «≤ 18»; la pista cuenta por tramos de 0,5 mag
+(`FLOOR(G·2)`, `gen_avance_gaia.py`), así que su borde es G < 18 y el `COUNT` usa el mismo.
+
+**Alcance: compactos fuera del juicio.** Un cono es compacto si su radio es ≤ 0,25° (aquí, M7, M6 y
+M13 a 0,2°). Una celda n6 mide ~0,92° de lado: la ponderación por área supone densidad uniforme
+dentro de la celda y no ve un cúmulo más pequeño que ella. Se informan, no se juzgan. Signo
+predicho: cociente < 1 en M13 y M6 a 0,2° (el cúmulo concentra estrellas en el cono, no en la celda).
+
+**Celda juzgada.** Cono no compacto y `COUNT` real ≥ 2000 en ese tramo. Con menos, el cociente
+depende de pocas estrellas en el borde. Las fracciones del cono salen de ~4000 puntos (error ~2 %,
+`GAIA_PISTA_PUNTOS`); el histograma y el `COUNT` son del mismo catálogo, sin ruido de muestreo entre
+ellos. La regla se aplica **por tramo**, y un tramo con menos de 5 celdas juzgadas es «no medible»
+(no entra en la decisión). Si los dos tramos son no medibles, el umbral no cambia.
+
+**Regla (AC 2).** En cada tramo medible:
+
+- Si max(cociente) > 1,1: se propone U′ = ⌊175 000 / max⌋ (la forma «techo / margen» de hoy, con
+  el margen medido). Con varios tramos que disparan, manda el max mayor.
+- Si solo min(cociente) < 0,86: el umbral **no se mueve**; el ADR nombra los conos que bajan de
+  0,86. Un falso «no denso» gasta una sonda y una segura (~41 s, hasta 150 s si CDS se cuelga:
+  Contexto de este ADR; ~80 s si cae ARI, ADR 0042) y la salvaguarda de la cadena impide perder estrellas; un falso «denso» manda
+  a la cadena, que dura minutos (ADR 0014, «Campos densos por TAP asíncrono»), un campo que la sonda
+  traía. Por eso solo el lado alto mueve el umbral, y nunca por encima del techo (U′ ≤ 175 000).
+- Si no: U se queda en 159 090.
+
+**Signo predicho (no compactos).** Campos del plano y extensos: cociente ≈ 1 (dentro de 0,86–1,1).
+Cúmulos abiertos a 0,89° y 1° (M11, M7, M6, Pléyades): por debajo de 1 en G < 15 si el cúmulo es
+más pequeño que su celda; M13 a 1° por debajo de 1 en 15 ≤ G < 18 (rama gigante y horizontal). Así
+que el lado bajo puede disparar por los cúmulos; por la regla, eso no mueve el umbral.
+
+**Grados de libertad y forma.** No aplican: no se ajusta ningún parámetro y se mide una amplitud (un
+cociente), no una forma.
+
+**Casos malos que la regla tiene que rechazar** (el script los calcula sobre las mismas celdas
+juzgadas, por tramo):
+
+1. Lado alto: celdas enteras sin ponderar (lo que #517 descartó). Las celdas que tocan un cono
+   cubren ~π(r + 0,65°)², ×3 a 0,89° y ×2 a 1,5°: max ≫ 1,1.
+2. Lado bajo: pista que descarta las celdas parciales (solo cuenta las de fracción ≥ 0,99). A 0,89°
+   casi todas son parciales: min ≪ 0,86.
+
+Si alguno no dispara en un tramo medible, la regla no tiene potencia ahí: ese tramo se declara no
+medible y no decide nada. Se exigen los dos a propósito, aunque el lado bajo no mueva U: una medida
+que no ve un fallo grosero en un sentido no se usa para sostener el umbral en el otro. Si G < 15 queda
+no medible (pocos conos con ≥ 2000 filas), la decisión descansa solo en 15 ≤ G < 18 y el ADR lo dice.
+
+**Informativo, sin listón: pista DR4 frente a real DR3.** El script da también previsión DR4 /
+`COUNT` DR3 por celda (r·f, con f = real DR4 / real DR3 medido, no supuesto). No es un caso malo
+de esta regla: el ×1,15 de la nota de proveedores es del núcleo de M13, y en campos extensos f puede
+quedar en pocos %, así que r·f puede no pasar de 1,1 (con r = 1,04 hace falta f > 1,058). El efecto
+del failover lo cuantifica el AC 4.
+
+**Alcance.** La medida cubre G < 18. La pista decide hasta `mag` 20 (`GAIA_MAX_MAG`), y G 18–20 es
+donde DR4 añade más estrellas: la decisión no dice nada del cociente en G 18–20.
+
+**AC 3.** Si se propone U′, va en una enmienda de este ADR, `GAIA_PISTA_UMBRAL` pasa a U′ y
+`scripts/test_gaia_proxy.php` fija el valor nuevo. Si no, esta enmienda recoge la medida
+(`../validacion/pista_dr4_704.txt`) que sostiene 159 090.
+
+**AC 4: cruces solo por release.** Para cada cono, previsión con el Avance DR3 local (`n6/`, en `.gitignore`: `--bajar` copia
+sus cabeceras a `../validacion/pista_dr4_704/avance_dr3/`) y con el DR4 (`n6_dr4/`), desde 0, a mag 15; 15,5; … ; 20 (`GAIA_MAX_MAG`). Un cono cruza «solo por el cambio de
+release» si a alguna de esas mag cumple prev_DR3 ≤ 159 090 < prev_DR4 (o al revés: prev_DR4 ≤ 159 090 <
+prev_DR3). Se informan cuántos conos y a qué mag; no hay listón. Si una previsión sale null (falta
+una celda), el cono se informa «sin previsión» y no cuenta.
+
+**Revisión del prerregistro.** Subagente con contexto limpio sobre `b389370` (10 huecos: caso malo
+DR4/DR3 sin potencia, tope de U′ y lado bajo, mínimo por tramo, alcance G 18–20, AC 3, caso malo del
+lado bajo, g.l. y forma, cifras de coste, previsión null en AC 4) y otra vez sobre `d8ed498` (AC 4 sin
+repetir en otro clon, ~80 s del ADR 0042, exigencia de los dos casos malos). Todos cerrados antes de
+correr la medida.
+
+### Resultado (2026-12-11)
+
+Cifras de `../validacion/pista_dr4_704.txt` (`php scripts/spike_704_pista.php`, sin red, desde
+`../validacion/pista_dr4_704/`).
+
+**Decisión (AC 2 y 3): el umbral se queda en 159 090.** Ningún tramo dispara:
+
+| Tramo | Celdas juzgadas | max | min | Caso malo «enteras» (max) | Caso malo «parciales» (min) |
+|---|---|---|---|---|---|
+| G < 15 | 17 | 1,042 (Cygnus 0,89°) | 0,906 (M24) | 3,370, rechazado | 0,000, rechazado |
+| 15 ≤ G < 18 | 21 | 1,085 (Escudo) | 0,897 (LMC) | 3,817, rechazado | 0,000, rechazado |
+
+El margen al listón alto es 0,015 (Escudo), del orden del ~2 % de error de las fracciones del cono:
+el 1,1 aguanta, pero justo. `scripts/test_gaia_proxy.php` no cambia.
+
+**AC 4: 0 de 24 conos cruzan el umbral solo por la release**, a ninguna mag entre 15 y 20. La previsión
+DR4 a mag 20 queda a ×0,998–1,006 de la DR3 en los campos del plano y extensos; donde DR4 añade
+estrellas es en los campos con aglomeración: ventana de Baade ×1,388, M13 ×1,176 (1°) y ×1,226 (0,2°),
+M42 ×1,101, M7 ×1,089–1,099. Esas cifras son de G 18–20, que esta medida no valida contra `COUNT`. El
+×1,15 de la nota de proveedores (núcleo de M13) es de ese régimen, no del campo típico. Informativo
+r·f (pista DR4 frente a real DR3): hasta 1,118 (M13 1°, 15 ≤ G < 18), por encima de 1,1; con el
+failover a GAVO DR3, un campo así sobreestima más de lo que cubre el margen.
+
+**Signos predichos que fallaron** (no cambian la decisión):
+
+- M11 0,89° y M6 1° en G < 15 salen por encima de 1 (1,011 y 1,010), no por debajo; M13 1° en
+  15 ≤ G < 18 da 1,002, no < 1. Las celdas n6 no recogen esos cúmulos como se esperaba.
+- **M6 a 0,2°, 15 ≤ G < 18: 1,484.** Compacto, fuera del juicio, pero contradice la frase de #517 de
+  que en conos compactos la pista «se queda corta y solo los manda a la sonda»: aquí sobreestima, el
+  lado caro. Con 2704 filas reales no se acerca al umbral, pero el supuesto no es general.
+- Lado bajo: LMC (0,897–0,913) y M24 (0,906–0,911) quedan por encima de 0,86, como se predijo para
+  campos que no son compactos.
+
+**Desviaciones del prerregistro (declaradas después de ver 3 celdas juzgadas).** El `COUNT` cambió de
+método, no de definición: el síncrono y el asíncrono anónimo de ESA cortan a 60 s (HTTP 408, job
+`ABORTED`), así que pasó al asíncrono con la cuenta de ESA (`esa_gaia.ini`), y se acotó por `source_id`
+a las celdas que tocan el cono más 0,2° (sin acotar, Cygnus 1,5° en 15 ≤ G < 18 no acabó en 27 min;
+acotado, 17 s). La igualdad con el método anterior se comprobó en un cono (Cygnus 0,89°, G < 15:
+4419 = 4419). Si la cota perdiera filas, el `COUNT` bajaría y el cociente subiría, hacia el lado que
+dispara; aun así no disparó. Órdenes y salidas de esas cifras: `../validacion/pista_dr4_704/metodo.txt`.
+La cota tiene test sin red: `scripts/test_spike_704_pista.php` comprueba que toda celda de los 24 conos
+cae dentro de sus rangos de `source_id`.
+
+**Potencia del AC 4.** La pista solo se evalúa a `mag` múltiplo de 0,5 (`GAIA_QUANT_MAG`), así que la
+rejilla de 15 a 20 cubre todas las peticiones posibles de esos 24 conos; y sin `desde`, porque con
+releases distintas el cliente descarta el Avance (enmienda #683, punto 3). Pero ningún cono se eligió
+cerca del umbral. Para otro campo, cruzar solo por la release exige que su previsión DR3 caiga entre
+U / (DR4/DR3) y U: en los campos del plano y extensos (×1,002–1,006 a mag 20) es una franja de
+0,2–0,6 % bajo 159 090; en los de aglomeración, ancha (M7 ×1,09: 8 %; M13 ×1,18: 15 %; Baade ×1,39:
+28 %). El «0 de 24» no dice cuántos campos del cielo caen en esas franjas.
