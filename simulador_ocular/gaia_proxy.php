@@ -43,8 +43,8 @@ declare(strict_types=1);
                                          sirve el banco del globular (ADR 0041,
                                          #583); entra en la clave
      GET ?stats=1                      → estado de la caché y agregado del log
-         [&tras=<unix>]                → `sonda`: latencia por proveedor solo
-                                         desde esa fecha (#693)
+         [&tras=<unix>]                → `sonda` (todos / densos): latencia por
+                                         proveedor solo desde esa fecha (#693)
    ════════════════════════════════════════════════════════════════════════════ */
 
 // ───────────────────────────── CONFIGURACIÓN ─────────────────────────────────
@@ -64,7 +64,7 @@ const GAIA_CACHE_LOWWATER  = 0.90;                // tras evict, bajar hasta el 
    25 s y volver a empezar. El cliente reintenta una vez, así que con 25 s el
    observador ya esperaba ~56 s para acabar SIN datos. */
 const GAIA_REQUEST_TIMEOUT = 55;                  // s: timeout TOTAL de la petición
-// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con `?stats=1` → sonda.proveedores.esa, no antes del 2026-12-18 (ADR 0042, enmienda #692). (#693)
+// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con `?stats=1` → sonda.densos.proveedores.esa (solo cuando ARI falla: muestra sesgada), no antes del 2026-12-18 (ADR 0042, enmienda #692). (#693)
 const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda; dispersos, mediana 8,75 s el 2026-12-03
 const GAIA_ARI_TIMEOUT     = 40;                  // s: ARI en la sonda (#697); M13, mediana 0,87 s el 2026-12-07; densos en frío hasta 28,56 s (docs/validacion/sonda_ari_697.txt)
 const GAIA_QUANT_RADEC     = 0.001;               // ° : cuantización del centro (~3,6")
@@ -889,14 +889,19 @@ function gaia_log_agregado(string $texto): array {
  * también pasó por la sonda). Mediana y p90 solo sobre los 2xx; `agotados` =
  * http 0 a menos de 1 s del plazo del proveedor (un http 0 rápido es fallo de
  * conexión). `$tras` corta por `t` (unix): el log rota por tamaño, no por fecha.
+ * `agotados` usa el plazo vigente: tras cambiarlo, mide con `$tras` posterior.
+ * `$solo_densos`: solo las líneas donde la sonda no terminó el campo (no acaban
+ * en miss/sonda: truncada, async o error). Los densos que la pista (#517) manda
+ * directos a la cadena no pasan por la sonda y no salen aquí.
  * Puro; las líneas o intentos ilegibles se ignoran.
  */
-function gaia_log_proveedores(string $texto, string $etapa, float $tras = 0.0): array {
+function gaia_log_proveedores(string $texto, string $etapa, float $tras = 0.0, bool $solo_densos = false): array {
     $r = ['lineas' => 0, 't_min' => null, 't_max' => null, 'proveedores' => []];
     $ok = [];
     foreach (explode("\n", $texto) as $linea) {
         $e = ($linea === '') ? null : json_decode($linea, true);
-        if (!is_array($e) || !is_array($e['traza'] ?? null) || (float) ($e['t'] ?? 0) < $tras) {
+        if (!is_array($e) || !is_array($e['traza'] ?? null) || (float) ($e['t'] ?? 0) < $tras
+            || ($solo_densos && ($e['estado'] ?? null) === 'miss' && ($e['etapa'] ?? null) === 'sonda')) {
             continue;
         }
         $t = (float) ($e['t'] ?? 0);
@@ -1530,12 +1535,17 @@ if (isset($_GET['stats'])) {
     $log['bytes_log'] = (int) @filesize(GAIA_LOG_FILE) + (int) @filesize(GAIA_LOG_FILE . '.1');
     $log['ms_mediano'] = (object) $log['ms_mediano'];   // objeto también cuando está vacío
     // #693: latencia por proveedor en la sonda; `?tras=<unix>` acota la ventana.
-    $sonda = gaia_log_proveedores($texto, 'sonda', is_numeric($_GET['tras'] ?? null) ? (float) $_GET['tras'] : 0.0);
-    foreach ($sonda['proveedores'] as &$p) {
-        $p['http'] = (object) $p['http'];   // {"0": n}, no [n]
+    $tras = is_numeric($_GET['tras'] ?? null) ? (float) $_GET['tras'] : 0.0;
+    $sonda = [];
+    foreach (['todos' => false, 'densos' => true] as $clase => $solo_densos) {
+        $s = gaia_log_proveedores($texto, 'sonda', $tras, $solo_densos);
+        foreach ($s['proveedores'] as &$p) {
+            $p['http'] = (object) $p['http'];   // {"0": n}, no [n]
+        }
+        unset($p);
+        $s['proveedores'] = (object) $s['proveedores'];
+        $sonda[$clase] = $s;
     }
-    unset($p);
-    $sonda['proveedores'] = (object) $sonda['proveedores'];
     gaia_json_headers();
     exit(json_encode(['cache' => $cache, 'log' => $log, 'sonda' => $sonda], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
 }

@@ -951,7 +951,11 @@ eq([$pv['proveedores']['ari']['ok'], $pv['proveedores']['ari']['ms_mediano_ok']]
 eq([$pv['lineas'], $pv['t_min'], $pv['t_max']], [4, 100.0, 400.0], 'ventana: líneas con traza de la etapa y su primera/última fecha');
 $pc = gaia_log_proveedores($lp, 'sonda', 250.0);
 eq([$pc['lineas'], $pc['t_min'], $pc['proveedores']['esa']['intentos']], [2, 300.0, 3], 'tras=250 corta por fecha');
-eq(gaia_log_proveedores('', 'sonda'), ['lineas' => 0, 't_min' => null, 't_max' => null, 'proveedores' => []], 'log vacío');
+$pd = gaia_log_proveedores($lp, 'sonda', 0.0, true);
+eq([$pd['lineas'], $pd['proveedores']['esa']['intentos'], $pd['proveedores']['esa']['ms_mediano_ok']], [3, 4, 16000.0],
+    'solo densos: la sonda no terminó el campo (la línea no acaba en miss/sonda), incluidos los error');
+eq(array_keys($pd['proveedores']), ['esa', 'gavo'], 'el ARI de un campo disperso no entra en densos');
+eq(gaia_log_proveedores('', 'sonda'),['lineas' => 0, 't_min' => null, 't_max' => null, 'proveedores' => []], 'log vacío');
 
 echo "tope de la caché (AC8):\n";
 eq(GAIA_CACHE_MAX_BYTES, 1536 * 1024 * 1024, 'GAIA_CACHE_MAX_BYTES = 1,5 GB');
