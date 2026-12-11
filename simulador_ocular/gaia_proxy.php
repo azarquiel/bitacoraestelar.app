@@ -623,7 +623,7 @@ function gaia_es_plazo_sync(int $http, string $body): bool {
    en la estrella 40 000. */
 const GAIA_CADENA_PASOS = ['hist' => 1, 'espacial' => 2, 'datos' => 3];
 
-/** Consulta ADQL de un paso de la cadena en `$prov` (ESA o GAVO: cambian la
+/** Consulta ADQL de un paso de la cadena en `$prov` (AIP, ESA o GAVO: cambian la
     tabla y el nombre de la marca). `$b` = celda de corte, o null
     si el campo cabe entero en el TOP. Con `$desde` (#518) los tres pasos, hist
     incluido, cuentan solo el complemento: el corte sale del complemento. Pura. */
@@ -668,7 +668,8 @@ function gaia_job_parametros(string $paso, float $ra, float $dec, float $rad, fl
 
 /** CSV de un resultado TAP (cabecera + filas) pasado al JSON del TAP que leen
     gaia_cadena_avance y el cliente: `metadata` con los nombres y `data` con
-    filas posicionales. Vacío o NaN es null, lo numérico es número. Devuelve
+    filas posicionales. NULL (así lo escribe AIP), vacío o NaN es null, lo
+    numérico es número. Devuelve
     null si no es un CSV completo (vacío, sin cabecera, una fila cortada):
     AIP ha dado 200 con el cuerpo vacío (#710). Pura. */
 function gaia_csv_a_tap(string $csv): ?string {
@@ -683,7 +684,7 @@ function gaia_csv_a_tap(string $csv): ?string {
         if (count($f) !== count($cab)) {
             return null;
         }
-        $data[] = array_map(static fn($v) => ($v === '' || strcasecmp((string) $v, 'nan') === 0) ? null : (is_numeric($v) ? $v + 0 : $v), $f);
+        $data[] = array_map(static fn($v) => (is_numeric($v) ? $v + 0 : (in_array(strtolower((string) $v), ['', 'null', 'nan'], true) ? null : $v)), $f);
     }
     return json_encode(['metadata' => array_map(static fn($n) => ['name' => $n], $cab), 'data' => $data], JSON_PRESERVE_ZERO_FRACTION);   // 10.0 sigue siendo float, como en el JSON del TAP
 }
@@ -886,7 +887,7 @@ function gaia_cadena_paso_num(string $paso): int {
     return GAIA_CADENA_PASOS[$paso] ?? 1;
 }
 
-/** Solo se pregunta a jobs de la cadena (ESA o GAVO): un .job vacío, roto o
+/** Solo se pregunta a jobs de la cadena (AIP, ESA o GAVO): un .job vacío, roto o
     de otro host no vale. Pura. */
 function gaia_job_valido(string $job): bool {
     return $job !== '' && isset(GAIA_PROVEEDORES[gaia_proveedor($job)]['async']);
@@ -1282,7 +1283,7 @@ function gaia_marcar_provisional(string $json, string $ruta_job): string {
 }
 
 /**
- * Crea el job del paso de `$e` (en ESA o, de relevo, en GAVO), lo arranca y guarda el estado (con la
+ * Crea el job del paso de `$e` (en AIP o, de relevo, en ESA o GAVO), lo arranca y guarda el estado (con la
  * URL del job) en `$ruta_job`, de forma atómica: cada paso renueva el mtime,
  * que es el reloj de la caducidad. La URL es la del `Location` del 303 (en
  * GAVO el job vive en otro host; en ESA, en el mismo). Los dos dejan el job en

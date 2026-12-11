@@ -981,6 +981,12 @@ eq(gaia_csv_a_tap("g100,n\r\n"), '{"metadata":[{"name":"g100"},{"name":"n"}],"da
 $csv_json = static fn(string $csv, array $data): array => [json_decode((string) gaia_csv_a_tap($csv), true)['data'] ?? null, $data];
 [$a, $b] = $csv_json("g100,n,flujo,m2\n1500,3,1.2e-06,5.0E-13\n1501,\"2\",NaN,\n", [[1500, 3, 1.2e-6, 5.0e-13], [1501, 2, null, null]]);
 eq($a, $b, 'CSV → filas posicionales; números como número, NaN y vacío como null');
+// Muestra real de AIP (job de 3 filas en M7, 2026-12-11): NULL literal, FLOOR como entero.
+$real = "ra,dec,phot_g_mean_mag,bprp,astrometric_params_solved,g100\n268.4181553682504,-34.8239420113102,20.335777,NULL,3,2033\n"
+    . "268.4214380739061,-34.821546083201035,19.612507,1.8027611,95,1961\n268.41627017403346,-34.820460075040764,20.20805,NULL,95,2020\n";
+eq(json_decode((string) gaia_csv_a_tap($real), true)['data'], [[268.4181553682504, -34.8239420113102, 20.335777, null, 3, 2033],
+    [268.4214380739061, -34.821546083201035, 19.612507, 1.8027611, 95, 1961], [268.41627017403346, -34.820460075040764, 20.20805, null, 95, 2020]],
+    'CSV real de AIP: NULL → null, enteros como enteros, coma flotante intacta');
 $fijos = [
     'hist'     => [['paso' => 'hist', 'job' => $JOB_A],
                    "g100,n,flujo,m2\n1500,2,1.0e-6,1.0e-12\n1501,1,9.0e-7,8.1e-13\n",
