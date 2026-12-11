@@ -133,6 +133,7 @@ const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acaba
    2h = 7200 s; EXECUTIONDURATION no la cambia (medido el 2026-12-11). Bajar el
    resultado tardó ~55 s incluso con 25 KB (#710) y 60 s el 2026-12-11. */
 const GAIA_AIP_COLA         = '5m';               // M7 ejecuta en 7-10 s (#710); 300 s dejan margen sin pedir la cola de 2 h
+const GAIA_AIP_ASYNC_TTL    = 200;                // s: plazo de un paso en AIP = 600 s del objetivo de #726 entre los 3 pasos; pasado, la cadena DR4 ya llega tarde y cae al relevo
 const GAIA_AIP_DESCARGA     = 120;                // s: plazo de curl al bajar el resultado; el de GAVO (55 s) cortaría la descarga típica
 /* Lo que se sabe de cada proveedor TAP de Gaia, en un solo sitio (#744).
    El ORDEN es el de la sonda (ARI, ESA, GAVO, CDS; ADR 0042); la segura y la
@@ -156,7 +157,7 @@ const GAIA_TAP_PARAMS = '?REQUEST=doQuery&LANG=ADQL&FORMAT=json%s&QUERY=%s';
 const GAIA_PROVEEDORES = [
     'aip'  => [...GAIA_DR4,   // #726: misma tabla y marca que ESA, 39 475 filas exactas en M7 (#710)
         'host' => '/^gaia\.aip\.de\z/',
-        'async' => 'https://gaia.aip.de/tap/async', 'async_ttl' => GAIA_ESA_ASYNC_TTL,
+        'async' => 'https://gaia.aip.de/tap/async', 'async_ttl' => GAIA_AIP_ASYNC_TTL,
         'formato' => 'csv', 'cola' => GAIA_AIP_COLA, 'descarga' => GAIA_AIP_DESCARGA, 'relevo' => true,
     ],
     'ari'  => [...GAIA_DR4,   // #697: misma tabla que ESA; sin astrometric_params_solved (400 en #691)
@@ -778,13 +779,14 @@ function gaia_esa_ini(): ?string {
 }
 
 /** Proveedores de una cadena nueva, en orden: AIP, ESA y GAVO (#726). ESA solo
-    con cuenta y si el cono no cayó al relevo hace poco (#703). Con `$tras`, la
-    cadena es un relevo: solo los que van detrás de ese proveedor. Pura. */
+    con cuenta. Si el cono cayó al relevo hace poco (#703), solo los que no
+    tienen relevo detrás (GAVO): ni AIP ni ESA vuelven a hacer esperar. Con
+    `$tras`, la cadena es un relevo: solo los que van detrás de ese proveedor. Pura. */
 function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false, ?string $tras = null): array {
     $orden = array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d): bool => isset($d['async'])));
     $detras = $tras === null ? $orden : array_slice($orden, (int) array_search($tras, $orden, true) + 1);
     return array_values(array_filter($detras, static fn(string $p): bool =>
-        empty(GAIA_PROVEEDORES[$p]['cuenta']) || ($esa_con_cuenta && !$relevo_reciente)));
+        (empty(GAIA_PROVEEDORES[$p]['cuenta']) || $esa_con_cuenta) && !($relevo_reciente && !empty(GAIA_PROVEEDORES[$p]['relevo']))));
 }
 
 /** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
@@ -1303,6 +1305,10 @@ function gaia_cadena_lanzar(string $ruta_job, array $e, float $ra, float $dec, f
         }
         $param = gaia_job_parametros($e['paso'], $ra, $dec, $rad, $mag, $e['b'] ?? null, $desde, $excl, $prov);
         [$http, , $job] = gaia_uws(GAIA_PROVEEDORES[$prov]['async'], $param, GAIA_UWS_TIMEOUT, $pedir);
+        if ($http === 0) {
+            // Sin respuesta en el plazo (AIP pasó de 8 s en 7 de 36 peticiones, #726): una vez más, no con 429 ni 5xx.
+            [$http, , $job] = gaia_uws(GAIA_PROVEEDORES[$prov]['async'], $param, GAIA_UWS_TIMEOUT, $pedir);
+        }
         if ($http !== 303 || gaia_proveedor($job) !== $prov) {
             continue;
         }
@@ -1378,10 +1384,11 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     $relevo = gaia_cadena_relevo($prov);
     if ($relevo !== null) {
         gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT, $pedir);   // no deja el job ocupando la cola
-        if (!empty(GAIA_PROVEEDORES[$prov]['cuenta'])) {
-            @touch(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl));   // la marca dice «ESA no termina este cono»; la caída de AIP no la pone
-        }
-        if (gaia_cadena_lanzar($ruta_job, $relevo, $ra, $dec, $rad, $mag, $desde, $excl, $pedir)) {
+        $sigue = gaia_cadena_lanzar($ruta_job, $relevo, $ra, $dec, $rad, $mag, $desde, $excl, $pedir);
+        // La marca va DESPUÉS del relanzamiento, para que ESA conserve su turno en el relevo de AIP;
+        // la siguiente cadena del cono (la completa sin `desde`) ya va directa a GAVO.
+        @touch(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl));
+        if ($sigue) {
             return false;
         }
     }

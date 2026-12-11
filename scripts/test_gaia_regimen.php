@@ -126,7 +126,7 @@ echo "1. Pista densa (#517): directo a la cadena, sin sonda ni segura\n";
 limpiar(); sin_cuenta();
 [$r, $etapa] = $fetch($PISTA_DENSA, red($crea_g));
 eq([$r, $etapa], [false, 'async'], 'devuelve false (202) en la etapa async');
-eq($GLOBALS['red_log'], ['aip crear hist', 'gavo crear hist', 'gavo run'], 'AIP no crea el job: el histograma en GAVO; ninguna petición síncrona');
+eq($GLOBALS['red_log'], ['aip crear hist', 'aip crear hist', 'gavo crear hist', 'gavo run'], 'AIP sin respuesta (dos veces): el histograma en GAVO; ninguna petición síncrona');
 eq([$estado()['job'] ?? null, $estado()['paso'] ?? null], [$JOB_G, 'hist'], '.job escrito con la URL del job y el paso');
 eq($GLOBALS['cache_lru_extra']['pista'] ?? null, true, 'el log anota la pista usada');
 
@@ -173,7 +173,7 @@ echo "5. Sonda y segura fallan: la cadena asíncrona\n";
 limpiar(); sin_cuenta();
 [$r, $etapa] = $fetch(null, red($crea_g));
 eq([$r, $etapa], [false, 'async'], 'lanza la cadena: false en la etapa async');
-eq($GLOBALS['red_log'], ['ari sonda', 'esa sonda', 'gavo sonda', 'cds sonda', 'gavo segura', 'cds segura', 'aip crear hist', 'gavo crear hist', 'gavo run'],
+eq($GLOBALS['red_log'], ['ari sonda', 'esa sonda', 'gavo sonda', 'cds sonda', 'gavo segura', 'cds segura', 'aip crear hist', 'aip crear hist', 'gavo crear hist', 'gavo run'],
     'sonda (4 proveedores) y segura (GAVO, CDS) fallan, AIP no crea el job: el histograma en GAVO');
 eq($estado()['paso'] ?? null, 'hist', '.job escrito');
 limpiar();
@@ -235,16 +235,16 @@ eq($GLOBALS['red_log'], ['gavo fase'], 'sin relevo desde GAVO');
 echo "10. Cadena nueva con cuenta: ESA primero, salvo relevo reciente (#703)\n";
 limpiar(); con_cuenta();
 $fetch($PISTA_DENSA, red(['esa crear hist' => [303, '', $JOB_E], 'esa run' => [200, '']]));
-eq($GLOBALS['red_log'], ['aip crear hist', 'esa crear hist', 'esa run'], 'con cuenta y AIP caído: el histograma en ESA');
+eq($GLOBALS['red_log'], ['aip crear hist', 'aip crear hist', 'esa crear hist', 'esa run'], 'con cuenta y AIP caído: el histograma en ESA');
 eq($estado()['job'] ?? null, $JOB_E, '.job apunta a ESA');
 limpiar(); con_cuenta();
 touch($RELEVO);
 $fetch($PISTA_DENSA, red($crea_g + ['esa crear hist' => [303, '', $JOB_E]]));
-eq($GLOBALS['red_log'], ['aip crear hist', 'gavo crear hist', 'gavo run'], 'relevo reciente: de AIP a GAVO, sin pasar por ESA');
+eq($GLOBALS['red_log'], ['gavo crear hist', 'gavo run'], 'relevo reciente: directo a GAVO, sin pasar por AIP ni ESA');
 limpiar(); con_cuenta();
 envejecer($RELEVO, GAIA_PROVISIONAL_TTL + 10);
 $fetch($PISTA_DENSA, red(['esa crear hist' => [303, '', $JOB_E], 'esa run' => [200, '']]));
-eq($GLOBALS['red_log'][1] ?? null, 'esa crear hist', 'relevo de hace más de un día: vuelve a ESA');
+eq($GLOBALS['red_log'][2] ?? null, 'esa crear hist', 'relevo de hace más de un día: vuelve a AIP y ESA');
 
 echo "11. AIP primero (#726): DR4 sin cuenta, CSV y relevo detrás\n";
 $JOB_A = GAIA_PROVEEDORES['aip']['async'] . '/A1';
@@ -279,13 +279,20 @@ foreach ($casos as $nombre => [$preparar, $resp, $log, $job]) {
     eq($avanzar(red(['aip fase' => [200, 'EXECUTING'], 'aip delete' => [303, '']] + $resp)), false, "AIP caduca, $nombre: la cadena sigue (false)");
     eq(array_values(array_diff($GLOBALS['red_log'], ['aip fase'])), $log, "AIP caduca, $nombre: borra el job de AIP y rehace el histograma");
     eq([$estado()['job'] ?? null, $estado()['paso'] ?? null], [$job, 'hist'], "AIP caduca, $nombre: el .job apunta al relevo, desde hist");
-    ok(!is_file($RELEVO), "AIP caduca, $nombre: no marca el cono (ESA sigue en juego la próxima vez)");
+    ok(is_file($RELEVO), "AIP caduca, $nombre: marca el cono después de relanzar (la cadena completa irá directa a GAVO)");
 }
+// Creación sin respuesta: un reintento, no con 429.
+limpiar(); sin_cuenta();
+$fetch($PISTA_DENSA, red(['aip crear hist' => [[0, ''], [303, '', $JOB_A]], 'aip run' => [200, '']]));
+eq($GLOBALS['red_log'], ['aip crear hist', 'aip crear hist', 'aip run'], 'AIP sin respuesta al crear: se reintenta una vez y sigue en AIP');
+limpiar(); sin_cuenta();
+$fetch($PISTA_DENSA, red(['aip crear hist' => [429, ''], 'gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']]));
+eq($GLOBALS['red_log'], ['aip crear hist', 'gavo crear hist', 'gavo run'], 'AIP 429: sin reintento, al siguiente');
 
 echo "La traza de la cadena la anota el module, no la red\n";
 limpiar(); sin_cuenta();
 $fetch($PISTA_DENSA, red($crea_g));
-eq(array_map(static fn($t) => [$t[0], $t[1], $t[2]], $GLOBALS['cache_lru_traza']), [['async', 'aip', 0], ['async', 'gavo', 303], ['async', 'gavo', 200]], 'una línea de traza por petición UWS');
+eq(array_map(static fn($t) => [$t[0], $t[1], $t[2]], $GLOBALS['cache_lru_traza']), [['async', 'aip', 0], ['async', 'aip', 0], ['async', 'gavo', 303], ['async', 'gavo', 200]], 'una línea de traza por petición UWS');
 
 limpiar();
 @unlink("$TMP/esa.ini");

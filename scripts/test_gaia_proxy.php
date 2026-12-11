@@ -504,7 +504,7 @@ $r1 = gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null);
 eq($r1, gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null), 'marca de relevo: estable por cono');
 ok($r1 !== gaia_ruta_relevo(250.422, 36.461, 0.06, 19.5, null), 'marca de relevo: otro cono, otra marca');
 ok(str_starts_with($r1, GAIA_CACHE_DIR . '/') && !str_ends_with($r1, '.json.gz'), 'marca de relevo: en la caché, fuera del LRU');
-eq(gaia_cadena_provs(true, true), ['aip', 'gavo'], 'con cuenta pero el cono cayó al relevo hace poco → sin ESA');
+eq(gaia_cadena_provs(true, true), ['gavo'], 'con cuenta pero el cono cayó al relevo hace poco → directo a GAVO, sin esperar a AIP ni a ESA (#726)');
 eq(gaia_job_decision_prov(401, '', 'esa'), 'error', 'ESA 401 (sesión perdida) → error, relevo sin esperar el plazo');
 eq(gaia_job_decision_prov(403, '', 'esa'), 'error', 'ESA 403 → error');
 eq(gaia_job_decision_prov(503, '', 'esa'), 'pendiente', 'ESA 5xx → se vuelve a preguntar');
@@ -649,7 +649,7 @@ cache_lru_limpieza([
 ]);
 ok(!is_file($rv), 'marca de más de GAIA_PROVISIONAL_TTL: la limpieza la borra');
 ok(is_file($rn), 'marca de menos de un día: la limpieza no la toca');
-eq(gaia_cadena_provs(true, gaia_relevo_reciente($rn)), ['aip', 'gavo'], 'y con cuenta de ESA el cono sigue sin pasar por ESA');
+eq(gaia_cadena_provs(true, gaia_relevo_reciente($rn)), ['gavo'], 'y con cuenta de ESA el cono sigue yendo directo a GAVO');
 ok(is_file($dr . '/c.json.gz'), 'bajo el tope, la entrada no se toca');
 eq(gaia_stats_cache($dr)['relevos'], 1, 'tras la limpieza, ?stats=1 cuenta una');
 array_map('unlink', array_merge(glob($dr . '/*') ?: [], glob($dr . '/.cleanup') ?: []));
@@ -973,6 +973,7 @@ eq(gaia_descarga_decision(0, null, false), 'reintentar', 'descarga: http 0 (curl
 eq(gaia_descarga_decision(503, null, false), 'reintentar', 'descarga: 5xx → reintentar');
 eq(gaia_descarga_decision(0, null, true), 'fallo', 'descarga: el paso caducó → fallo (relevo)');
 eq(gaia_descarga_decision(404, null, false), 'fallo', 'descarga: 404 → fallo');
+eq(GAIA_PROVEEDORES['aip']['async_ttl'] * 3, 600, 'plazo de un paso en AIP: los 600 s del objetivo entre los tres pasos');
 ok(GAIA_PROVEEDORES['aip']['descarga'] > GAIA_REQUEST_TIMEOUT, 'AIP baja el resultado con más plazo que los 55 s de GAVO (~55-60 s medidos)');
 // Criterio 2: el CSV de cada paso da lo mismo que el JSON del TAP.
 eq(gaia_csv_a_tap(''), null, 'CSV vacío → null');
