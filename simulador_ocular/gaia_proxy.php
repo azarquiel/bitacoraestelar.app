@@ -132,7 +132,7 @@ const GAIA_ASYNC_TTL        = 7200 + 600;         // s: el executionduration que
    caché, que no se sirve por HTTP. */
 const GAIA_ESA_LOGIN        = 'https://gea.esac.esa.int/tap-server/login';
 const GAIA_ESA_SESION       = GAIA_CACHE_DIR . '/.esa_sesion';
-const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA; shortcut: plazo de la sesión de ESA no medido, medirlo si la cadena cae al relevo con 401/403 (#711)
+const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA, que dura entre 30 y 60 min (medido el 2026-12-10, dos repeticiones: simulador_ocular/docs/validacion/sesion_esa_711.txt); 900 s = 50 % de la cota baja, bajo el tope del 80 % (1440 s) (#711)
 const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acabar pasado esto cae al relevo GAVO (ADR 0014, enmienda #703): el histograma de M7 tardó 3277 s en ESA y la cadena entera 480-862 s en GAVO
 /* Pista de densidad (#517, ADR 0033 punto 2): el proxy suma el histograma de
    profundidad de las celdas del Avance que tocan el cono, cada una ponderada
@@ -726,10 +726,11 @@ function gaia_esa_sesion_caducada(int $edad): bool {
     return $edad > GAIA_ESA_SESION_TTL;
 }
 
-/** Sesión de ESA lista en GAIA_ESA_SESION: entra si no la hay o caducó. */
-function gaia_esa_sesion(): bool {
+/** Sesión de ESA lista en GAIA_ESA_SESION: entra si no la hay o caducó, o
+    siempre con `$forzar` (ESA la cortó antes de tiempo: 401/403, #711). */
+function gaia_esa_sesion(bool $forzar = false): bool {
     $edad = is_file(GAIA_ESA_SESION) ? time() - (int) filemtime(GAIA_ESA_SESION) : PHP_INT_MAX;
-    if (!gaia_esa_sesion_caducada($edad)) {
+    if (!$forzar && !gaia_esa_sesion_caducada($edad)) {
         return true;
     }
     $fallo = GAIA_ESA_SESION . '.fallo';
@@ -1281,9 +1282,27 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     return null;
 }
 
+/** `$pedir()` y, si da 401/403 (ESA cortó la sesión de la cuenta) y
+    `$renovar()` vuelve a entrar, una segunda vez; nunca más: sin bucle de
+    logins (#711). Devuelve la última respuesta [http, cuerpo, Location]. */
+function gaia_uws_esa_reintento(callable $pedir, callable $renovar): array {
+    $r = $pedir();
+    return (($r[0] === 401 || $r[0] === 403) && $renovar()) ? $pedir() : $r;
+}
+
 /** Petición de control UWS (crear, arrancar, fase, resultado) con su traza en
-    la etapa `async`. Devuelve [http, cuerpo, Location]; sin seguir redirecciones. */
-function gaia_uws(string $url, ?array $post, int $timeout): array {
+    la etapa `async`. Devuelve [http, cuerpo, Location]; sin seguir redirecciones.
+    En ESA, un 401/403 renueva la sesión una vez y repite (#711). `$una` y
+    `$renovar` solo los cambian los tests, para no salir a la red. */
+function gaia_uws(string $url, ?array $post, int $timeout, ?callable $una = null, ?callable $renovar = null): array {
+    $pedir = $una ?? static fn(): array => gaia_uws_una($url, $post, $timeout);
+    return gaia_proveedor($url) === 'esa'
+        ? gaia_uws_esa_reintento($pedir, $renovar ?? static fn(): bool => gaia_esa_sesion(true))
+        : $pedir();
+}
+
+/** Una petición UWS, sin reintento (ver gaia_uws). */
+function gaia_uws_una(string $url, ?array $post, int $timeout): array {
     $t0 = microtime(true);
     $ch = curl_init($url);
     curl_setopt_array($ch, [
