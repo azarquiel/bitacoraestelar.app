@@ -61,10 +61,7 @@ var LENTOS = [
    - Cada entrada dice cuántas líneas FALLA da (`fallas`). Si el test da otras
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
-var ESPERADOS = {
-  'test_calibracion_k_veredicto.js': { fallas: 9, motivo: '#676 · K (energía y Minkowski) no reproduce el valor documentado' },
-  'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' }
-};
+var ESPERADOS = {};
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
 function contarFallas(salida) { return (salida.match(/^\s*FALLA\b/gm) || []).length; }
