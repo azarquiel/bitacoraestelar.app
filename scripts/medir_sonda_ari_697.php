@@ -32,7 +32,7 @@ foreach ($campos as $nombre => [$ra, $dec, $rad, $mag]) {
     }
     for ($r = 1; $r <= $reps; $r++) {
         $t0 = microtime(true);
-        [$http, $body] = gaia_pedir($url, $plazo);
+        [$http, $body] = gaia_red($url, $plazo);
         $s = microtime(true) - $t0;
         $pos = ($http === 200 && is_string($body)) ? gaia_filas_posicionales($body) : null;
         printf("%s\t%d\t%d\t%.2f\t%s\n", $nombre, $r, $http, $s, $pos === null ? 'null' : (string) gaia_num_filas($pos));
