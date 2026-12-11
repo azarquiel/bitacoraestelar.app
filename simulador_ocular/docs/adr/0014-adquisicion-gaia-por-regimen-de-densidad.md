@@ -200,9 +200,11 @@ Medidas en `../validacion/cadena_dr4_703.txt`.
 - **Un solo plazo por cono.** Al pasar al relevo se deja la marca `<clave sin desde>.relevo` en la
   caché. Durante un día, una cadena nueva de ese cono va directa a GAVO. Así la cadena sin
   `desde`, que el cliente pide al descartar el complemento DR3, no espera otros 600 s a ESA.
-- **Sesión.** Un 401 o 403 de ESA al preguntar la fase, o un login fallido, pasan al relevo sin
-  esperar el plazo. Tras un login fallido no se vuelve a entrar hasta pasados 900 s, para no
-  bloquear la cuenta.
+- **Sesión.** La de la cuenta dura entre 30 y 60 min (#711, dos repeticiones:
+  `../validacion/sesion_esa_711.txt`); se renueva cada 900 s. Un 401 o 403 de ESA renueva la
+  sesión una vez y repite la petición; si sigue en 401/403, o el login falla, la cadena pasa al
+  relevo sin esperar el plazo. Tras un login fallido no se vuelve a entrar hasta pasados 900 s,
+  para no bloquear la cuenta.
 
 Medido con cuenta, 3 repeticiones, de punta a punta (mediana; GAVO solo entre paréntesis):
 núcleo de M13 7,5 s en ESA, `dr4`, 21 300 filas (12,2 s, 15 248 filas); M6 916 s y M7 1103 s,
