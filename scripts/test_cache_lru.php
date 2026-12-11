@@ -127,7 +127,8 @@ limpiar_dir($dir);
    aunque la caché esté por encima del tope y las celdas sean lo más viejo. */
 echo "cache_lru_limpieza no toca el Avance de Gaia (#516):\n";
 $proxy = file_get_contents(__DIR__ . '/../simulador_ocular/gaia_proxy.php');
-ok(preg_match("#const GAIA_CACHE_DIR\s*=\s*__DIR__\s*\.\s*'/cache_gaia';#", $proxy) === 1, 'la caché del proxy es cache_gaia/');
+// Por defecto; BITACORA_GAIA_CACHE solo la ponen el servidor o los tests del régimen (#743).
+ok(preg_match("#define\('GAIA_CACHE_DIR',\s*getenv\('BITACORA_GAIA_CACHE'\)\s*\?:\s*__DIR__\s*\.\s*'/cache_gaia'\);#", $proxy) === 1, 'la caché del proxy es cache_gaia/');
 /* Desde #517 el proxy LEE el Avance (pista de densidad), pero la limpieza
    sigue atada a GAIA_CACHE_DIR: ninguna configuración de caché lo nombra. */
 ok(strpos($proxy, "'dir' => GAIA_CACHE_DIR, 'patron' => '*.json.gz'") !== false
