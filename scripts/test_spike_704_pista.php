@@ -41,5 +41,40 @@ ok(!p704_cruza(159091, 200000), 'los dos encima: no');
 ok(!p704_cruza(100, 159090), 'los dos debajo: no');
 ok(!p704_cruza(null, 200000), 'sin previsión: no');
 
+echo "p704_rangos (la cota por source_id no pierde celdas del cono):\n";
+$d = 4 ** (12 - GAIA_AVANCE_NIVEL) * 2 ** 35;
+foreach (P704_CONOS as $c) {
+    preg_match_all('/BETWEEN (\d+) AND (\d+)/', p704_rangos($c), $m, PREG_SET_ORDER);
+    $fuera = 0;
+    foreach (array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3])) as $i) {
+        $dentro = false;
+        foreach ($m as [, $lo, $hi]) {
+            $dentro = $dentro || ((int) $lo <= $i * $d && ($i + 1) * $d - 1 <= (int) $hi);
+        }
+        $fuera += $dentro ? 0 : 1;
+    }
+    if ($fuera) { ok(false, p704_clave($c) . ": $fuera celdas fuera de la cota"); }
+}
+ok(true, 'las celdas de los 24 conos caen dentro de su cota');
+// Punto del borde del cono (rumbo 45°): su celda, calculada aparte, está en la cota.
+foreach ([[0, 'Cygnus 0,89°'], [9, 'LMC'], [17, 'PNG']] as [$k, $et]) {
+    $c = P704_CONOS[$k];
+    $dec = $c[2] + $c[3] * 0.7071;
+    $ra = $c[1] + $c[3] * 0.7071 / cos(deg2rad($dec));
+    $i = gaia_ang2pix_nest(GAIA_AVANCE_NIVEL, $ra, $dec);
+    preg_match_all('/BETWEEN (\d+) AND (\d+)/', p704_rangos($c), $m, PREG_SET_ORDER);
+    ok((bool) array_filter($m, fn($r) => (int) $r[1] <= $i * $d && $i * $d <= (int) $r[2]), "$et: celda del borde dentro");
+}
+
+echo "p704_malo (casos malos sobre los datos versionados):\n";
+$dir = P704_DIR . '/avance';
+if (is_file("$dir/manifiesto.json")) {
+    $c = P704_CONOS[0];
+    $prev = gaia_pista_prevision($c[1], $c[2], $c[3], 15.0, 0.0, $dir);
+    ok(p704_malo('enteras', $c, $dir, 0.0, 15.0) > 2 * $prev, 'enteras > 2 × previsión a 0,89°');
+    ok(p704_malo('parciales', $c, $dir, 0.0, 15.0) < $prev, 'parciales < previsión');
+    ok(p704_malo('enteras', [$c[0], $c[1], $c[2], 0.0001], $dir, 0.0, 15.0) > 0, 'cono diminuto: enteras cuenta su celda');
+}
+
 echo $fallos ? "\n$fallos FALLOS\n" : "\nTodo OK\n";
 exit($fallos ? 1 : 0);

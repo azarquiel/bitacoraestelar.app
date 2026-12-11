@@ -145,7 +145,9 @@ function p704_http(string $url, ?string $post = null, ?string $rango = null): st
 /** Filtro por source_id (HEALPix n6 en sus bits altos, como gen_avance_gaia.py) de las
     celdas que tocan el cono, con 0,2° de margen: sin él ESA recorre el índice de G
     (15 ≤ G < 18 en todo el cielo) y un cono de 1,5° pasó de 27 min sin acabar. Solo
-    acota; el CONTAINS sigue decidiendo. */
+    acota; el CONTAINS sigue decidiendo.
+    shortcut: el margen de 0,2° cubre celdas que el muestreo de las fracciones (~4000
+    puntos) no toca; si un COUNT acotado no cuadra con uno sin acotar, ampliar el margen. */
 function p704_rangos(array $c): string {
     $d = 4 ** (12 - GAIA_AVANCE_NIVEL) * 2 ** 35;
     $celdas = array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3] + 0.2));

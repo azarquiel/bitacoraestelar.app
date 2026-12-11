@@ -252,4 +252,14 @@ método, no de definición: el síncrono y el asíncrono anónimo de ESA cortan 
 a las celdas que tocan el cono más 0,2° (sin acotar, Cygnus 1,5° en 15 ≤ G < 18 no acabó en 27 min;
 acotado, 17 s). La igualdad con el método anterior se comprobó en un cono (Cygnus 0,89°, G < 15:
 4419 = 4419). Si la cota perdiera filas, el `COUNT` bajaría y el cociente subiría, hacia el lado que
-dispara; aun así no disparó.
+dispara; aun así no disparó. Órdenes y salidas de esas cifras: `../validacion/pista_dr4_704/metodo.txt`.
+La cota tiene test sin red: `scripts/test_spike_704_pista.php` comprueba que toda celda de los 24 conos
+cae dentro de sus rangos de `source_id`.
+
+**Potencia del AC 4.** La pista solo se evalúa a `mag` múltiplo de 0,5 (`GAIA_QUANT_MAG`), así que la
+rejilla de 15 a 20 cubre todas las peticiones posibles de esos 24 conos; y sin `desde`, porque con
+releases distintas el cliente descarta el Avance (enmienda #683, punto 3). Pero ningún cono se eligió
+cerca del umbral. Para otro campo, cruzar solo por la release exige que su previsión DR3 caiga entre
+U / (DR4/DR3) y U: en los campos del plano y extensos (×1,002–1,006 a mag 20) es una franja de
+0,2–0,6 % bajo 159 090; en los de aglomeración, ancha (M7 ×1,09: 8 %; M13 ×1,18: 15 %; Baade ×1,39:
+28 %). El «0 de 24» no dice cuántos campos del cielo caen en esas franjas.
