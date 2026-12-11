@@ -239,12 +239,14 @@ sin cuenta), recomendado por el spike #710 (`../validacion/esa_teselas_710.txt`)
   de relanzar, así ESA conserva su turno detrás de AIP. Durante un día, una cadena nueva de ese
   cono va directa a GAVO.
 
-Resultado medido (sin cuenta de ESA, 3 repeticiones, mediana): núcleo de M13 392,8 s, M7
-2199,2 s, M6 560,7 s; las 9 acaban en DR3. Solo 3 de 34 descargas de AIP trajeron cuerpo; las
-demás llegaron vacías a los ~60 s. **El criterio de #726 (M6 y M7 en DR4 por debajo de 600 s
-de mediana) no se cumple** ese día. Con AIP delante, hoy, todos los campos densos tardan más
-que con ESA delante, y el núcleo de M13 (7,5 s en DR4 por ESA, #703) pasaría a cientos de
-segundos.
+Resultado medido (sin cuenta de ESA, 3 repeticiones, mediana): núcleo de M13 392,8 s, M6
+560,7 s; M7 sin cifra limpia (el Mac entró en reposo durante sus tres repeticiones). Las 9
+acaban en DR3. Solo 3 de 34 descargas de AIP trajeron cuerpo; las demás llegaron vacías a los
+~60 s. **El criterio de #726 (M6 y M7 en DR4 por debajo de 600 s de mediana) no se cumple**
+ese día. Frente a GAVO solo (#703, otro día: 12,2 s y 291 s), AIP delante suma ~250-400 s al
+núcleo de M13 y ~270 s a M6. En producción, con cuenta, el núcleo de M13 seguiría acabando en
+DR4 por ESA, pero tras esos cientos de segundos en AIP en vez de 7,5 s (derivado, no medido).
+El plazo de 200 s por paso es nominal: se comprueba tras una descarga de hasta 120 s.
 
 Dos cosas que decide el dueño antes de desplegar:
 

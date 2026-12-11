@@ -977,6 +977,7 @@ eq(GAIA_PROVEEDORES['aip']['async_ttl'] * 3, 600, 'plazo de un paso en AIP: los 
 ok(GAIA_PROVEEDORES['aip']['descarga'] > GAIA_REQUEST_TIMEOUT, 'AIP baja el resultado con más plazo que los 55 s de GAVO (~55-60 s medidos)');
 // Criterio 2: el CSV de cada paso da lo mismo que el JSON del TAP.
 eq(gaia_csv_a_tap(''), null, 'CSV vacío → null');
+eq(gaia_csv_a_tap("<!DOCTYPE html>\n<head>\n<title>Leibniz-Institut</title>\n"), null, 'página HTML con 200 (mantenimiento) → null, no una tabla de una columna');
 eq(gaia_csv_a_tap("g100,n\n1500,3\n1501\n"), null, 'CSV con una fila cortada → null');
 eq(gaia_csv_a_tap("g100,n\r\n"), '{"metadata":[{"name":"g100"},{"name":"n"}],"data":[]}', 'solo cabecera (CRLF) → data vacía');
 $csv_json = static fn(string $csv, array $data): array => [json_decode((string) gaia_csv_a_tap($csv), true)['data'] ?? null, $data];

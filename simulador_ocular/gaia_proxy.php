@@ -676,9 +676,12 @@ function gaia_job_parametros(string $paso, float $ra, float $dec, float $rad, fl
 function gaia_csv_a_tap(string $csv): ?string {
     $lineas = preg_split('/\r\n|\n|\r/', rtrim($csv, "\r\n"));
     $cab = str_getcsv((string) array_shift($lineas), ',', '"', '');
-    if (in_array(null, $cab, true) || in_array('', $cab, true)) {
+    // Cada nombre de columna es un identificador ADQL: una página HTML de mantenimiento con 200 no pasa por CSV.
+    if (array_filter($cab, static fn($c) => preg_match('/^\w+$/', (string) $c) !== 1) !== []) {
         return null;
     }
+    // shortcut: un cuerpo cortado justo en un fin de línea se lee como completo; hist y espacial no tienen recuento que lo cace (34 de 34 descargas medidas, vacías o enteras, #726). Pagar con el `nrows` del XML del job si aparece un corte.
+
     $data = [];
     foreach ($lineas as $l) {
         $f = str_getcsv($l, ',', '"', '');
@@ -797,8 +800,8 @@ function gaia_ruta_relevo(float $ra, float $dec, float $rad, float $mag, ?array 
     return GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, $mag, null, $excl) . '.relevo';
 }
 
-/** ¿Cayó el cono al relevo hace menos de un día? Entonces ESA tampoco
-    terminará ahora y la cadena va directa a GAVO. */
+/** ¿Cayó el cono al relevo hace menos de un día? Entonces ni AIP ni ESA
+    terminarán ahora y la cadena va directa a GAVO (#703, #726). */
 function gaia_relevo_reciente(string $ruta): bool {
     return is_file($ruta) && time() - (int) filemtime($ruta) < GAIA_PROVISIONAL_TTL;
 }
