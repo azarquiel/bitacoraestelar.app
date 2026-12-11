@@ -442,17 +442,17 @@ function gaia_fondo_consultas(float $ra, float $dec, float $rad, float $mag, flo
         . ' FROM ' . GAIA_PROVEEDORES['gavo']['tabla'] . ' WHERE phot_g_mean_mag>' . $corte . ' AND phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('ra', 'dec', $excl);
-    return [$cds, $gavo];
+    return ['cds' => $cds, 'gavo' => $gavo];
 }
 
 /** URLs de proveedores del agregado (failover), en orden de preferencia. GAVO
     primero (#505): los pide la petición que recoge el job con el lock tomado, y
     en GAVO cuestan ~0,7 s; un CDS colgado costaría 55 s. */
 function gaia_fondo_urls(float $ra, float $dec, float $rad, float $mag, float $corte, ?array $excl = null): array {
-    [$cds, $gavo] = gaia_fondo_consultas($ra, $dec, $rad, $mag, $corte, $excl);
+    ['cds' => $cds, 'gavo' => $gavo] = gaia_fondo_consultas($ra, $dec, $rad, $mag, $corte, $excl);
     return [
-        gaia_url_sync('gavo', $gavo),
-        gaia_url_sync('cds', $cds),
+        'gavo' => gaia_url_sync('gavo', $gavo),
+        'cds'  => gaia_url_sync('cds', $cds),
     ];
 }
 
@@ -516,15 +516,15 @@ function gaia_espacial_consultas(float $ra, float $dec, float $rad, float $mag, 
         . ' FROM ' . GAIA_PROVEEDORES['gavo']['tabla'] . ' WHERE phot_g_mean_mag>' . $corte . ' AND phot_g_mean_mag<=' . $mag
         . ' AND 1=CONTAINS(POINT(\'ICRS\',ra,dec), CIRCLE(\'ICRS\',' . $ra . ',' . $dec . ',' . $rad . '))'
         . gaia_filtro_excl('ra', 'dec', $excl) . ' GROUP BY rx, dy';
-    return [$cds, $gavo];
+    return ['cds' => $cds, 'gavo' => $gavo];
 }
 
 /** URLs de proveedores del agregado espacial (failover), GAVO primero como el fondo. */
 function gaia_espacial_urls(float $ra, float $dec, float $rad, float $mag, float $corte, int $N, ?array $excl = null): array {
-    [$cds, $gavo] = gaia_espacial_consultas($ra, $dec, $rad, $mag, $corte, $N, $excl);
+    ['cds' => $cds, 'gavo' => $gavo] = gaia_espacial_consultas($ra, $dec, $rad, $mag, $corte, $N, $excl);
     return [
-        gaia_url_sync('gavo', $gavo),
-        gaia_url_sync('cds', $cds),
+        'gavo' => gaia_url_sync('gavo', $gavo),
+        'cds'  => gaia_url_sync('cds', $cds),
     ];
 }
 

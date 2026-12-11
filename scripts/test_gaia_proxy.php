@@ -76,7 +76,7 @@ eq(gaia_num_filas('{"otro":1}'), null, 'sin data → null');
 
 echo "fondo agregado de la banda truncada (campos densos, ADR 0014 fase 2):\n";
 // Consulta de momentos: sin ORDER BY, sobre la banda (corte, mag] exacta.
-[$agg_cds, $agg_gavo] = gaia_fondo_consultas(268.447, -34.841, 0.89, 19.5, 15.175478);
+['cds' => $agg_cds, 'gavo' => $agg_gavo] = gaia_fondo_consultas(268.447, -34.841, 0.89, 19.5, 15.175478);
 ok(stripos($agg_cds, 'ORDER BY') === false, 'agregado CDS sin ORDER BY');
 ok(strpos($agg_cds, 'Gmag>15.175478') !== false && strpos($agg_cds, 'Gmag<=19.5') !== false,
     'agregado CDS acota la banda (corte, mag] — sin solape con las filas servidas');
@@ -106,7 +106,7 @@ eq(gaia_mezclar_fondo($json_seguro, [0, 0.0, 0.0], 15.2, 0.89, 19.5), $json_segu
 
 echo "velo espacial por celdas (ADR 0029):\n";
 // La consulta agrupa por celda, sin ORDER BY, misma banda que el escalar.
-[$esp_cds, $esp_gavo] = gaia_espacial_consultas(268.447, -34.841, 0.89, 19.5, 15.175478, 8);
+['cds' => $esp_cds, 'gavo' => $esp_gavo] = gaia_espacial_consultas(268.447, -34.841, 0.89, 19.5, 15.175478, 8);
 ok(stripos($esp_cds, 'ORDER BY') === false, 'espacial CDS sin ORDER BY');
 ok(stripos($esp_cds, 'GROUP BY rx, dy') !== false, 'espacial CDS agrupa por celda');
 ok(strpos($esp_cds, 'FLOOR(RA_ICRS*8)') !== false, 'espacial CDS granularidad N=8');
@@ -214,7 +214,7 @@ $provs = [];
 foreach (gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false) as $u) { $provs[] = gaia_proveedor($u); }
 eq($provs, ['ari', 'esa', 'gavo', 'cds'], 'sonda: ARI y ESA (DR4) primero, luego GAVO y CDS (DR3) (#681, #697)');
 // AC1 de #692: la URL fijada, para que no vuelva ARI ni cambie el endpoint sin querer.
-ok(str_starts_with(gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false)['esa'], 'https://gea.esac.esa.int/tap-server/tap/sync?'), 'tercer proveedor: TAP síncrono de ESA');
+ok(str_starts_with(gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false)['esa'], 'https://gea.esac.esa.int/tap-server/tap/sync?'), 'ESA: TAP síncrono de ESA');
 eq(gaia_proveedor('https://gea.esac.esa.int/tap-server/tap/sync?QUERY=x'), 'esa', 'host de ESA → esa');
 eq(gaia_proveedor('https://dc.zah.uni-heidelberg.de/tap/sync'), 'gavo', 'GAVO sigue siendo gavo');
 // Misma consulta que GAVO salvo la tabla y el nombre de la marca: mismo WHERE, mismas columnas y orden.
@@ -293,7 +293,7 @@ eq(array_column($pedidas, 0), ['gavo'], 'segura: plazo de GAVO corta, como antes
 
 echo "ARI, primer proveedor DR4 de la sonda (#697):\n";
 $u = gaia_proveedores_en_orden(10.0, 20.0, 0.5, 16.0, false);
-ok(str_starts_with($u['ari'], 'https://gaia.ari.uni-heidelberg.de/tap/sync?'), 'cuarto proveedor: TAP síncrono de ARI');
+ok(str_starts_with($u['ari'], 'https://gaia.ari.uni-heidelberg.de/tap/sync?'), 'ARI: TAP síncrono de ARI');
 eq(gaia_proveedor($u['ari']), 'ari', 'host de ARI → ari, no gavo (los dos son uni-heidelberg.de)');
 ok(stripos($u['ari'], 'MAXREC=' . GAIA_TECHO_FILAS) !== false, 'URL de ARI lleva MAXREC = techo (175 000, #691)');
 // AC1: ARI no tiene astrometric_params_solved (400 «Unknown column», #691); pide la de DR4 renombrada.
@@ -533,8 +533,8 @@ $por_uws = static function (string $url) use (&$pedidas, &$logins): array {
 eq($por_uws(GAIA_PROVEEDORES['esa']['async'] . '/1-O'), [200, 2, 1], 'gaia_uws en ESA: 401, renueva una vez y repite (la cadena sigue en ESA)');
 eq($por_uws(GAIA_PROVEEDORES['gavo']['async'] . '/1'), [401, 1, 0], 'gaia_uws en GAVO: un 401 no toca la sesión de ESA');
 // Fondo y espacial van GAVO primero: los recoge la petición que tiene el lock.
-eq(gaia_proveedor(gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)[0]), 'gavo', 'fondo: GAVO primero');
-eq(gaia_proveedor(gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)[0]), 'gavo', 'espacial: GAVO primero');
+eq(array_map('gaia_proveedor', gaia_fondo_urls(268.463, -34.793, 0.89, 19.5, 15.2)), ['gavo' => 'gavo', 'cds' => 'cds'], 'fondo: GAVO primero, CDS de failover');
+eq(array_map('gaia_proveedor', gaia_espacial_urls(268.463, -34.793, 0.89, 19.5, 15.2, 8)), ['gavo' => 'gavo', 'cds' => 'cds'], 'espacial: GAVO primero, CDS de failover');
 // Un pendiente entra en el agregado de ?stats=1 (AC4 del alcance).
 $agp = gaia_log_agregado(cache_lru_log_linea(1.0, 'p', 'pendiente', 'async', 0, 21000.0)
     . cache_lru_log_linea(2.0, 'p', 'miss', 'async', 900, 5000.0));
@@ -923,9 +923,9 @@ foreach ([false, true] as $seg) {
     ok(strpos($g1, $frx) !== false && strpos($c1, $frc) !== false, ($seg ? 'segura' : 'sonda') . ': GAVO y CDS excluyen el círculo');
     eq(str_replace(' AND ' . $frx, '', $g1), $g0, ($seg ? 'segura' : 'sonda') . ' GAVO: solo cambia la exclusión');
 }
-[$fc, $fg] = gaia_fondo_consultas(250.5, 36.9, 1.2, 17.0, 16.0, $EX);
+['cds' => $fc, 'gavo' => $fg] = gaia_fondo_consultas(250.5, 36.9, 1.2, 17.0, 16.0, $EX);
 ok(strpos($fg, $frx) !== false && strpos($fc, $frc) !== false, 'fondo: excluye el círculo');
-[$ec, $eg] = gaia_espacial_consultas(250.5, 36.9, 1.2, 17.0, 16.0, 8, $EX);
+['cds' => $ec, 'gavo' => $eg] = gaia_espacial_consultas(250.5, 36.9, 1.2, 17.0, 16.0, 8, $EX);
 ok(strpos($eg, $frx) !== false && strpos($ec, $frc) !== false, 'espacial: excluye el círculo');
 foreach (['hist' => null, 'espacial' => 1700, 'datos' => 1700] as $paso => $b) {
     $q0 = gaia_cadena_consulta($paso, 250.5, 36.9, 1.2, 17.0, $b, 15.0);
