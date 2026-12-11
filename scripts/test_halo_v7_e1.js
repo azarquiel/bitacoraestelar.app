@@ -146,8 +146,13 @@ var AFOV = 68;
      píxeles: la celda mide un radio de imagen estelar de lado y a 514× cabe en ella media docena de
      píxeles, que no aportan medidas nuevas. Con eso, el 5 % por anillo del
      documento se cumple en el conjunto de la corona (abajo) y por anillo se
-     exige lo que el estimador puede dar, 3 sigma. */
-  var celda = Math.max(m.areaPx, m.radioImagenAs * m.radioImagenAs);
+     exige lo que el estimador puede dar, 3 sigma.
+     El área de una celda independiente sale del núcleo del grano: gaussiano de
+     sigma = radioImagenAs/2 (granoEn, pasoGrano = radioImagenAs), y para estimar
+     una varianza cuenta ∫ρ² dA = 2π·sigma² = (π/2)·r². Con r² a secas el test
+     contaba 1,57× celdas de más: medido en NGC 104 514× con 20 realizaciones, la
+     dispersión real por anillo es 1,01× la de (π/2)·r² y 1,26× la de r² (#676). */
+  var celda = Math.max(m.areaPx, Math.PI / 2 * m.radioImagenAs * m.radioImagenAs);
   var peor = 0, peorEn = 0, vistos = 0, fuera = 0;
   m.granoEn(0.5 * rc, 3 * rc, 8).forEach(function (a) {
     // El mínimo de píxeles es solo para no medir sobre un puñado; la exigencia
