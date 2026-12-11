@@ -164,12 +164,17 @@ limpiar();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA]));
 $j = json_decode((string) $r, true);
 eq([$etapa, count($j['data'] ?? []), isset($j['fondo'])], ['densa', 2, false], 'fondo y espacial caídos: se sirve la segura sin fondo (degrada, no falla)');
+limpiar();
+[$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA, 'gavo fondo' => [200, '{"data":[[500,0.0001,1e-9]]}']]));
+$j = json_decode((string) $r, true);
+eq([$j['fondo']['n'] ?? null, isset($j['fondo']['espacial'])], [500, false], 'espacial caído: fondo escalar, velo uniforme (ADR 0029)');
 
 echo "5. Sonda y segura fallan: la cadena asíncrona\n";
 limpiar(); sin_cuenta();
 [$r, $etapa] = $fetch(null, red($crea_g));
 eq([$r, $etapa], [false, 'async'], 'lanza la cadena: false en la etapa async');
-eq(array_slice($GLOBALS['red_log'], -2), ['gavo crear hist', 'gavo run'], 'tras la sonda y la segura, el histograma en GAVO');
+eq($GLOBALS['red_log'], ['ari sonda', 'esa sonda', 'gavo sonda', 'cds sonda', 'gavo segura', 'cds segura', 'gavo crear hist', 'gavo run'],
+    'sonda (4 proveedores) y segura (GAVO, CDS) fallan: el histograma en GAVO');
 eq($estado()['paso'] ?? null, 'hist', '.job escrito');
 limpiar();
 [$r, $etapa] = $fetch(null, red($crea_g), $SIN_DIR);
@@ -210,7 +215,8 @@ $casos = [
 ];
 foreach ($casos as $nombre => [$preparar, $resp]) {
     limpiar();
-    $sembrar(['job' => $JOB_E, 'paso' => 'hist']);
+    // Sembrado en `datos`: el relevo tiene que volver a empezar desde `hist` (el corte de DR4 no vale para DR3).
+    $sembrar(['job' => $JOB_E, 'paso' => 'datos', 'b' => null, 'n' => 2]);
     $preparar();
     $r = $avanzar(red($resp + $relevo));
     eq($r, false, "$nombre: la cadena sigue (false), sin error visible");
