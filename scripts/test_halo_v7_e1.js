@@ -143,15 +143,20 @@ var AFOV = 68;
      píxel a píxel, dividida por la que la tabla pidió en ese mismo píxel, tiene
      que valer 1. Normalizado así no hay promediado radial de por medio. */
   /* El error del estimador va con las CELDAS de grano independientes, no con los
-     píxeles: la celda mide un radio de imagen estelar de lado y a 514× cabe en ella media docena de
-     píxeles, que no aportan medidas nuevas. Con eso, el 5 % por anillo del
-     documento se cumple en el conjunto de la corona (abajo) y por anillo se
-     exige lo que el estimador puede dar, 3 sigma.
-     El área de una celda independiente sale del núcleo del grano: gaussiano de
-     sigma = radioImagenAs/2 (granoEn, pasoGrano = radioImagenAs), y para estimar
-     una varianza cuenta ∫ρ² dA = 2π·sigma² = (π/2)·r². Con r² a secas el test
-     contaba 1,57× celdas de más: medido en NGC 104 514× con 20 realizaciones, la
-     dispersión real por anillo es 1,01× la de (π/2)·r² y 1,26× la de r² (#676). */
+     píxeles: a 514× caben media docena de píxeles en una celda, y no aportan
+     medidas nuevas. Con eso, el 5 % por anillo del documento se cumple en el
+     conjunto de la corona (abajo) y por anillo se exige lo que el estimador puede
+     dar, 3 sigma.
+     Área de la celda: el núcleo de granoEn es exp(−d²/2bw²) con bw = paso/2 y
+     paso = radioImagenAs (bitacora-gaia-render.js, granoEn y pasoGrano). La
+     autocorrelación del campo es exp(−d²/4bw²), y para estimar una varianza cuenta
+     ∫ρ² dA = 2π·bw² = (π/2)·r². Con r² a secas el test contaba 1,57× celdas de más.
+     Comprobado con scripts/medir_celda_grano_halo.js (NGC 104 514×, 20
+     realizaciones): la dispersión medida por anillo es 0,99× la que predice
+     (π/2)·r² y 1,24× la de r², y ninguna media se aparta de 0 en 2 errores
+     estándar (#676). Caso malo: un error de amplitud global lo caza la corona
+     (≤ 5 %, sin cambios); por anillo, la tolerancia de 3 sigma queda entre
+     5,4 % y 11,3 % en ese caso. */
   var celda = Math.max(m.areaPx, Math.PI / 2 * m.radioImagenAs * m.radioImagenAs);
   var peor = 0, peorEn = 0, vistos = 0, fuera = 0;
   m.granoEn(0.5 * rc, 3 * rc, 8).forEach(function (a) {
