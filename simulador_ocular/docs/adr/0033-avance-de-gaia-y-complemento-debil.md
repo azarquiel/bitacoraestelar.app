@@ -212,3 +212,44 @@ DR4/DR3 sin potencia, tope de U′ y lado bajo, mínimo por tramo, alcance G 18�
 lado bajo, g.l. y forma, cifras de coste, previsión null en AC 4) y otra vez sobre `d8ed498` (AC 4 sin
 repetir en otro clon, ~80 s del ADR 0042, exigencia de los dos casos malos). Todos cerrados antes de
 correr la medida.
+
+### Resultado (2026-12-11)
+
+Cifras de `../validacion/pista_dr4_704.txt` (`php scripts/spike_704_pista.php`, sin red, desde
+`../validacion/pista_dr4_704/`).
+
+**Decisión (AC 2 y 3): el umbral se queda en 159 090.** Ningún tramo dispara:
+
+| Tramo | Celdas juzgadas | max | min | Caso malo «enteras» (max) | Caso malo «parciales» (min) |
+|---|---|---|---|---|---|
+| G < 15 | 17 | 1,042 (Cygnus 0,89°) | 0,906 (M24) | 3,370, rechazado | 0,000, rechazado |
+| 15 ≤ G < 18 | 21 | 1,085 (Escudo) | 0,897 (LMC) | 3,817, rechazado | 0,000, rechazado |
+
+El margen al listón alto es 0,015 (Escudo), del orden del ~2 % de error de las fracciones del cono:
+el 1,1 aguanta, pero justo. `scripts/test_gaia_proxy.php` no cambia.
+
+**AC 4: 0 de 24 conos cruzan el umbral solo por la release**, a ninguna mag entre 15 y 20. La previsión
+DR4 a mag 20 queda a ×0,998–1,006 de la DR3 en los campos del plano y extensos; donde DR4 añade
+estrellas es en los campos con aglomeración: ventana de Baade ×1,388, M13 ×1,176 (1°) y ×1,226 (0,2°),
+M42 ×1,101, M7 ×1,089–1,099. Esas cifras son de G 18–20, que esta medida no valida contra `COUNT`. El
+×1,15 de la nota de proveedores (núcleo de M13) es de ese régimen, no del campo típico. Informativo
+r·f (pista DR4 frente a real DR3): hasta 1,118 (M13 1°, 15 ≤ G < 18), por encima de 1,1; con el
+failover a GAVO DR3, un campo así sobreestima más de lo que cubre el margen.
+
+**Signos predichos que fallaron** (no cambian la decisión):
+
+- M11 0,89° y M6 1° en G < 15 salen por encima de 1 (1,011 y 1,010), no por debajo; M13 1° en
+  15 ≤ G < 18 da 1,002, no < 1. Las celdas n6 no recogen esos cúmulos como se esperaba.
+- **M6 a 0,2°, 15 ≤ G < 18: 1,484.** Compacto, fuera del juicio, pero contradice la frase de #517 de
+  que en conos compactos la pista «se queda corta y solo los manda a la sonda»: aquí sobreestima, el
+  lado caro. Con 2704 filas reales no se acerca al umbral, pero el supuesto no es general.
+- Lado bajo: LMC (0,897–0,913) y M24 (0,906–0,911) quedan por encima de 0,86, como se predijo para
+  campos que no son compactos.
+
+**Desviaciones del prerregistro (declaradas después de ver 3 celdas juzgadas).** El `COUNT` cambió de
+método, no de definición: el síncrono y el asíncrono anónimo de ESA cortan a 60 s (HTTP 408, job
+`ABORTED`), así que pasó al asíncrono con la cuenta de ESA (`esa_gaia.ini`), y se acotó por `source_id`
+a las celdas que tocan el cono más 0,2° (sin acotar, Cygnus 1,5° en 15 ≤ G < 18 no acabó en 27 min;
+acotado, 17 s). La igualdad con el método anterior se comprobó en un cono (Cygnus 0,89°, G < 15:
+4419 = 4419). Si la cota perdiera filas, el `COUNT` bajaría y el cociente subiría, hacia el lado que
+dispara; aun así no disparó.

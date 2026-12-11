@@ -5,6 +5,9 @@ declare(strict_types=1);
    umbral solo por cambio de release (AC 4).
 
      php scripts/spike_704_pista.php --bajar   # cabeceras DR4 de producción + COUNT(*) de ESA (red)
+
+   --bajar necesita la cuenta de ESA (esa_gaia.ini, ver gaia_esa_ini): sin ella ESA
+   aborta cada job a 60 s y los conos densos no caben.
      php scripts/spike_704_pista.php > simulador_ocular/docs/validacion/pista_dr4_704.txt
 
    Sin --bajar no usa la red: lee las cabeceras y las cuentas guardadas en
@@ -316,6 +319,13 @@ function p704_informe(): void {
         }
     }
     printf("   Conos que cruzan a alguna mag: %d de %d\n", count($conos), count(P704_CONOS));
+    echo "\n   Previsión a mag 20 por release (G 18-20 sin validar contra COUNT)\n";
+    printf("%-26s %10s %10s %7s\n", 'cono', 'prev DR3', 'prev DR4', 'DR4/DR3');
+    foreach (P704_CONOS as $c) {
+        $p3 = gaia_pista_prevision($c[1], $c[2], $c[3], GAIA_MAX_MAG, 0.0, $dr3);
+        $p4 = gaia_pista_prevision($c[1], $c[2], $c[3], GAIA_MAX_MAG, 0.0, $dr4);
+        printf("%-26s %10s %10s %7s\n", p704_clave($c), $p3 ?? '—', $p4 ?? '—', $p3 && $p4 ? number_format($p4 / $p3, 3, ',', '') : '—');
+    }
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
