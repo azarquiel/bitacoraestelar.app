@@ -86,7 +86,11 @@
   // Sube con él: hacia el bulbo (M6, M7) una consulta legítima tarda ~23 s y
   // con 28 s se abortaba a un pelo del final. Aun si el cliente se cansa, el
   // proxy termina y cachea (ignore_user_abort), así que el reintento acierta.
-  var GAIA_FETCH_TIMEOUT  = 60000;
+  // #726: una pregunta a la cadena en AIP baja el resultado con hasta 120 s
+  // (GAIA_AIP_DESCARGA; tarda 60-105 s medidos), más fase y creación (8 s cada
+  // una): con 60 s el cliente abortaba, gastaba su único reintento y el
+  // segundo paso daba error en pantalla.
+  var GAIA_FETCH_TIMEOUT  = 180000;
   var PROXY_URL           = '/wp-content/uploads/bitacora/gaia_proxy.php';
 
   /* ── Transmisión y araña por tipo óptico (fuente única) ──
