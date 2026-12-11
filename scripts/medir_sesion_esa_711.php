@@ -66,7 +66,7 @@ function medir_uws(string $url, ?array $post, string $cookie): array {
 }
 
 function medir_job(string $cookie): string {
-    [$http, , $job] = medir_uws(GAIA_ASYNC_URLS['esa'], ['REQUEST' => 'doQuery', 'LANG' => 'ADQL', 'FORMAT' => 'json', 'QUERY' => MEDIR_JOB_QUERY], $cookie);
+    [$http, , $job] = medir_uws(GAIA_PROVEEDORES['esa']['async'], ['REQUEST' => 'doQuery', 'LANG' => 'ADQL', 'FORMAT' => 'json', 'QUERY' => MEDIR_JOB_QUERY], $cookie);
     if ($http !== 303 || $job === '') {
         fwrite(STDERR, "no se crea el job: HTTP $http\n");
         exit(3);

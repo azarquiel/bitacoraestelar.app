@@ -101,8 +101,8 @@ $JOB = gaia_ruta_job($CLAVE);
 $PROV = substr($JOB, 0, -4) . '.provisional';
 $RELEVO = gaia_ruta_relevo($RA, $DEC, $RAD, $MAG, null);
 $SIN_DIR = "$TMP/no_existe/$CLAVE.job";
-$JOB_G = GAIA_ASYNC_URLS['gavo'] . '/J1';
-$JOB_E = GAIA_ASYNC_URLS['esa'] . '/E1';
+$JOB_G = GAIA_PROVEEDORES['gavo']['async'] . '/J1';
+$JOB_E = GAIA_PROVEEDORES['esa']['async'] . '/E1';
 $PISTA_DENSA = GAIA_PISTA_UMBRAL + 1;
 
 function tap(array $filas): string {

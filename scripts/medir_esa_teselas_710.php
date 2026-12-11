@@ -146,7 +146,7 @@ if ($modo !== 'aip' && ($argv[4] ?? '') !== 'aip' && !gaia_esa_sesion()) {
     fwrite(STDERR, "sin sesión de ESA: falta la cuenta (gaia_esa_ini) o el login falló\n");
     exit(1);
 }
-$esa = GAIA_ASYNC_URLS['esa'];
+$esa = GAIA_PROVEEDORES['esa']['async'];
 echo '# ' . gmdate('Y-m-d H:i:s') . " UTC · php scripts/medir_esa_teselas_710.php " . implode(' ', array_slice($argv, 1)) . "\n";
 echo "# proveedor\tcono\trep\thttp\tfase\ttotal_s\tcola_s\tejecucion_s\tfilas\n";
 switch ($modo) {
