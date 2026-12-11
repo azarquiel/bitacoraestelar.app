@@ -170,9 +170,9 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   Avance que tocan el cono, cada una **ponderada por la fracción de su área que
   cae dentro** (~4000 puntos de muestreo: ~5 ms el muestreo; la previsión
   entera, con la lectura de cabeceras, ~5-10 ms y ~60 ms a 4,5°, 98 celdas). Medido con el
-  Avance, la previsión da ×0,86-1,04 de las filas reales del cono (las celdas
-  enteras daban ×1,3-18,7); se queda corta en cúmulos compactos con conos
-  pequeños, lo que solo lleva a la sonda. Si pasa de `GAIA_PISTA_UMBRAL`
+  Avance DR4 (#704, G < 18, conos de ≥ 2000 filas), la previsión da ×0,90-1,09
+  de las filas reales del cono (las celdas enteras daban ×1,3-18,7). En cúmulos
+  compactos con conos pequeños falla en los dos sentidos (M6 a 0,2°: ×1,48). Si pasa de `GAIA_PISTA_UMBRAL`
   (159 090 = techo / 1,1), va directo a la cadena asíncrona y el 202 sale en un
   segundo, sin sonda ni segura. Sin manifiesto, con una celda ausente o con una
   cabecera ilegible no hay pista y el flujo es el de siempre.
