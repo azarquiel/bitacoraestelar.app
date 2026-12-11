@@ -43,6 +43,8 @@ declare(strict_types=1);
                                          sirve el banco del globular (ADR 0041,
                                          #583); entra en la clave
      GET ?stats=1                      → estado de la caché y agregado del log
+         [&tras=<unix>]                → `sonda`: latencia por proveedor solo
+                                         desde esa fecha (#693)
    ════════════════════════════════════════════════════════════════════════════ */
 
 // ───────────────────────────── CONFIGURACIÓN ─────────────────────────────────
@@ -62,7 +64,7 @@ const GAIA_CACHE_LOWWATER  = 0.90;                // tras evict, bajar hasta el 
    25 s y volver a empezar. El cliente reintenta una vez, así que con 25 s el
    observador ya esperaba ~56 s para acabar SIN datos. */
 const GAIA_REQUEST_TIMEOUT = 55;                  // s: timeout TOTAL de la petición
-// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con la traza «esa» del log (ADR 0042, enmienda #692). (#693)
+// shortcut: 40 s heredado de ARI, sin medir ESA en densos; revisar con `?stats=1` → sonda.proveedores.esa, no antes del 2026-12-18 (ADR 0042, enmienda #692). (#693)
 const GAIA_ESA_TIMEOUT     = 40;                  // s: ESA en la sonda; dispersos, mediana 8,75 s el 2026-12-03
 const GAIA_ARI_TIMEOUT     = 40;                  // s: ARI en la sonda (#697); M13, mediana 0,87 s el 2026-12-07; densos en frío hasta 28,56 s (docs/validacion/sonda_ari_697.txt)
 const GAIA_QUANT_RADEC     = 0.001;               // ° : cuantización del centro (~3,6")
@@ -881,6 +883,60 @@ function gaia_log_agregado(string $texto): array {
     return $r;
 }
 
+/**
+ * Latencia por proveedor en una etapa (#693): lee la traza [etapa, proveedor,
+ * http, ms] de cada línea, sea cual sea su estado (una «pendiente» o «densa»
+ * también pasó por la sonda). Mediana y p90 solo sobre los 2xx; `agotados` =
+ * http 0 a menos de 1 s del plazo del proveedor (un http 0 rápido es fallo de
+ * conexión). `$tras` corta por `t` (unix): el log rota por tamaño, no por fecha.
+ * Puro; las líneas o intentos ilegibles se ignoran.
+ */
+function gaia_log_proveedores(string $texto, string $etapa, float $tras = 0.0): array {
+    $r = ['lineas' => 0, 't_min' => null, 't_max' => null, 'proveedores' => []];
+    $ok = [];
+    foreach (explode("\n", $texto) as $linea) {
+        $e = ($linea === '') ? null : json_decode($linea, true);
+        if (!is_array($e) || !is_array($e['traza'] ?? null) || (float) ($e['t'] ?? 0) < $tras) {
+            continue;
+        }
+        $t = (float) ($e['t'] ?? 0);
+        $vista = false;
+        foreach ($e['traza'] as $i) {
+            if (!is_array($i) || count($i) !== 4 || $i[0] !== $etapa || !is_string($i[1])) {
+                continue;
+            }
+            [, $prov, $http, $ms] = $i;
+            $p = &$r['proveedores'][$prov];
+            $p ??= ['intentos' => 0, 'ok' => 0, 'ms_mediano_ok' => null, 'ms_p90_ok' => null, 'agotados' => 0, 'http' => []];
+            $p['intentos']++;
+            $p['http'][(int) $http] = ($p['http'][(int) $http] ?? 0) + 1;
+            if ($http >= 200 && $http < 300) {
+                $p['ok']++;
+                $ok[$prov][] = (float) $ms;
+            } elseif ((int) $http === 0 && $ms >= (gaia_timeout($prov) - 1) * 1000) {
+                $p['agotados']++;
+            }
+            unset($p);
+            $vista = true;
+        }
+        if ($vista) {
+            $r['lineas']++;
+            $r['t_min'] = min($r['t_min'] ?? $t, $t);
+            $r['t_max'] = max($r['t_max'] ?? $t, $t);
+        }
+    }
+    foreach ($ok as $prov => $v) {
+        sort($v);
+        $r['proveedores'][$prov]['ms_mediano_ok'] = round(gaia_mediana($v), 1);
+        $r['proveedores'][$prov]['ms_p90_ok'] = round($v[max(0, (int) ceil(0.9 * count($v)) - 1)], 1);
+    }
+    ksort($r['proveedores']);
+    foreach ($r['proveedores'] as &$p) {
+        ksort($p['http']);
+    }
+    return $r;
+}
+
 /** ¿La sonda pudo quedar truncada? Tocar el techo = no hay garantía de conjunto completo. */
 function gaia_truncada(int $filas): bool {
     return $filas >= GAIA_TECHO_FILAS;
@@ -1469,12 +1525,19 @@ if (PHP_SAPI === 'cli') {
 if (isset($_GET['stats'])) {
     $cache = gaia_stats_cache(GAIA_CACHE_DIR);
     // Se agregan el log activo y su rotación: si no, rotar borraría la historia.
-    $log = gaia_log_agregado((string) @file_get_contents(GAIA_LOG_FILE . '.1')
-        . (string) @file_get_contents(GAIA_LOG_FILE));
+    $texto = (string) @file_get_contents(GAIA_LOG_FILE . '.1') . (string) @file_get_contents(GAIA_LOG_FILE);
+    $log = gaia_log_agregado($texto);
     $log['bytes_log'] = (int) @filesize(GAIA_LOG_FILE) + (int) @filesize(GAIA_LOG_FILE . '.1');
     $log['ms_mediano'] = (object) $log['ms_mediano'];   // objeto también cuando está vacío
+    // #693: latencia por proveedor en la sonda; `?tras=<unix>` acota la ventana.
+    $sonda = gaia_log_proveedores($texto, 'sonda', is_numeric($_GET['tras'] ?? null) ? (float) $_GET['tras'] : 0.0);
+    foreach ($sonda['proveedores'] as &$p) {
+        $p['http'] = (object) $p['http'];   // {"0": n}, no [n]
+    }
+    unset($p);
+    $sonda['proveedores'] = (object) $sonda['proveedores'];
     gaia_json_headers();
-    exit(json_encode(['cache' => $cache, 'log' => $log], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+    exit(json_encode(['cache' => $cache, 'log' => $log, 'sonda' => $sonda], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
 }
 
 if (!is_dir(GAIA_CACHE_DIR)) {

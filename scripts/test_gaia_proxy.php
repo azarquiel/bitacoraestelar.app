@@ -930,6 +930,29 @@ $esperada = 1 - (1 - cos(deg2rad(0.63))) / (1 - cos(deg2rad(0.89)));   // fracci
 ok(abs($fcon / $fsin - $esperada) < 0.03, sprintf('pista: las fracciones solo cuentan la franja (%.3f, área %.3f)', $fcon / $fsin, $esperada));
 eq(gaia_log_peticion(17.0, null, $EX), ['mag' => 17.0, 'desde' => null, 'excl' => $EX], 'el log lleva el círculo excluido');
 
+echo "gaia_log_proveedores (latencia por proveedor en la sonda, #693):\n";
+$tz = fn(array ...$t) => $t;   // traza: [etapa, proveedor, http, ms]
+$lp = cache_lru_log_linea(100.0, 'a', 'miss', 'sonda', 10, 9000.0, $tz(['sonda', 'ari', 500, 300.0], ['sonda', 'esa', 200, 8000.0]))
+    . cache_lru_log_linea(200.0, 'b', 'pendiente', 'async', 0, 41000.0,
+        $tz(['sonda', 'esa', 0, 40050.0], ['sonda', 'gavo', 500, 900.0], ['async', 'esa', 303, 700.0]))
+    . cache_lru_log_linea(300.0, 'c', 'error', null, 0, 1000.0, $tz(['sonda', 'esa', 0, 900.0]))
+    . cache_lru_log_linea(400.0, 'd', 'miss', 'densa', 10, 20000.0, $tz(['sonda', 'esa', 200, 2000.0], ['sonda', 'esa', 200, 30000.0]))
+    . cache_lru_log_linea(50.0, 'e', 'hit', null, 10, 5.0)   // línea vieja sin traza
+    . "no es json\n" . '{"t":60,"traza":[["sonda","esa",200]]}' . "\n";
+$pv = gaia_log_proveedores($lp, 'sonda');
+$esa = $pv['proveedores']['esa'];
+eq([$esa['intentos'], $esa['ok']], [5, 3], 'cuenta los intentos de la etapa en cualquier estado de línea; ok = 2xx');
+eq($esa['ms_mediano_ok'], 8000.0, 'mediana solo sobre los 2xx (2000, 8000, 30000)');
+eq($esa['ms_p90_ok'], 30000.0, 'p90 por rango más cercano sobre los 2xx');
+eq($esa['agotados'], 1, 'agotado = http 0 cerca del plazo de ESA; un http 0 rápido es fallo de conexión');
+eq($esa['http'], [0 => 2, 200 => 3], 'reparto por código http (el 303 async no entra)');
+eq(array_keys($pv['proveedores']), ['ari', 'esa', 'gavo'], 'ARI y GAVO salen en el mismo bloque, en orden alfabético');
+eq([$pv['proveedores']['ari']['ok'], $pv['proveedores']['ari']['ms_mediano_ok']], [0, null], 'sin 2xx → mediana null');
+eq([$pv['lineas'], $pv['t_min'], $pv['t_max']], [4, 100.0, 400.0], 'ventana: líneas con traza de la etapa y su primera/última fecha');
+$pc = gaia_log_proveedores($lp, 'sonda', 250.0);
+eq([$pc['lineas'], $pc['t_min'], $pc['proveedores']['esa']['intentos']], [2, 300.0, 3], 'tras=250 corta por fecha');
+eq(gaia_log_proveedores('', 'sonda'), ['lineas' => 0, 't_min' => null, 't_max' => null, 'proveedores' => []], 'log vacío');
+
 echo "tope de la caché (AC8):\n";
 eq(GAIA_CACHE_MAX_BYTES, 1536 * 1024 * 1024, 'GAIA_CACHE_MAX_BYTES = 1,5 GB');
 
