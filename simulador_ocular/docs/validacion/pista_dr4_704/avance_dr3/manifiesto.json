@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "catalogo": "Gaia DR3",
+ "tabla": "gaia.dr3lite (GAVO)",
+ "nivel": 6,
+ "esquema": "HEALPix nested",
+ "celdas": 49152,
+ "frontera": 15.0,
+ "filas": 36909335,
+ "tramos": {
+  "n": 42,
+  "paso": 0.5,
+  "desde": 0.0
+ },
+ "ruta": "n6/{ipix}.bin",
+ "fecha": "2026-11-10"
+}

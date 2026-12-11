@@ -15,7 +15,7 @@ require_once __DIR__ . '/../simulador_ocular/gaia_proxy.php';
 
 const P704_DIR = __DIR__ . '/../simulador_ocular/docs/validacion/pista_dr4_704';
 const P704_AVANCE_URL = 'https://bitacoraestelar.app/wp-content/uploads/bitacora/avance';
-const P704_ESA = 'https://gea.esac.esa.int/tap-server/tap/sync';
+const P704_ESA = 'https://gea.esac.esa.int/tap-server/tap/async';   // el síncrono corta a los 60 s (408)
 const P704_TECHO = GAIA_TECHO_FILAS;
 const P704_MIN_FILAS = 2000;
 const P704_MIN_CELDAS = 5;   // por tramo
@@ -89,10 +89,39 @@ function p704_malo(string $modo, array $c, string $dir, float $desde, float $mag
     return (int) round($suma);
 }
 
+/** Cookie de sesión de ESA (cuenta de esa_gaia.ini, gaia_esa_ini): sin cuenta, ESA aborta los jobs a 60 s. */
+function p704_cookie(): string {
+    static $cookie = null;
+    if ($cookie !== null) {
+        return $cookie;
+    }
+    $cred = gaia_esa_credenciales(gaia_esa_ini());
+    if ($cred === null) {
+        throw new RuntimeException('sin esa_gaia.ini: los COUNT densos no caben en los 60 s anónimos');
+    }
+    $cookie = sys_get_temp_dir() . '/esa704_' . getmypid();
+    $umask = umask(0077);
+    $ch = curl_init(GAIA_ESA_LOGIN);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_USERAGENT => 'simulador-ocular/1.0', CURLOPT_COOKIEJAR => $cookie,
+        CURLOPT_POSTFIELDS => http_build_query(['username' => $cred[0], 'password' => $cred[1]])]);
+    curl_exec($ch);
+    $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    unset($ch);   // escribe el COOKIEJAR
+    umask($umask);
+    register_shutdown_function(fn() => @unlink($cookie));
+    if ($http !== 200) {
+        throw new RuntimeException("login de ESA: HTTP $http");
+    }
+    return $cookie;
+}
+
 function p704_http(string $url, ?string $post = null, ?string $rango = null): string {
     for ($i = 0; $i < 3; $i++) {
         $ch = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 600, CURLOPT_USERAGENT => 'simulador-ocular/1.0', CURLOPT_FOLLOWLOCATION => true]);
+        if (str_starts_with($url, 'https://gea.esac.esa.int/')) {
+            curl_setopt($ch, CURLOPT_COOKIEFILE, p704_cookie());
+        }
         if ($post !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
         }
@@ -110,11 +139,54 @@ function p704_http(string $url, ?string $post = null, ?string $rango = null): st
     throw new RuntimeException("sin respuesta: $url");
 }
 
+/** Filtro por source_id (HEALPix n6 en sus bits altos, como gen_avance_gaia.py) de las
+    celdas que tocan el cono, con 0,2° de margen: sin él ESA recorre el índice de G
+    (15 ≤ G < 18 en todo el cielo) y un cono de 1,5° pasó de 27 min sin acabar. Solo
+    acota; el CONTAINS sigue decidiendo. */
+function p704_rangos(array $c): string {
+    $d = 4 ** (12 - GAIA_AVANCE_NIVEL) * 2 ** 35;
+    $celdas = array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3] + 0.2));
+    sort($celdas);
+    $tramos = [];
+    foreach ($celdas as $i) {
+        $n = count($tramos);
+        if ($n && $tramos[$n - 1][1] === $i - 1) {
+            $tramos[$n - 1][1] = $i;
+        } else {
+            $tramos[] = [$i, $i];
+        }
+    }
+    return implode(' OR ', array_map(fn($t) => sprintf('source_id BETWEEN %d AND %d', $t[0] * $d, ($t[1] + 1) * $d - 1), $tramos));
+}
+
+/** Job UWS en ESA: crea y lanza (PHASE=RUN), espera la fase y recoge el CSV. */
+function p704_async(string $q): string {
+    $ch = curl_init(P704_ESA);
+    curl_setopt_array($ch, [CURLOPT_COOKIEFILE => p704_cookie(), CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 120, CURLOPT_USERAGENT => 'simulador-ocular/1.0',
+        CURLOPT_POSTFIELDS => http_build_query(['REQUEST' => 'doQuery', 'LANG' => 'ADQL', 'FORMAT' => 'csv', 'PHASE' => 'RUN', 'EXECUTIONDURATION' => '7200', 'QUERY' => $q])]);
+    $r = (string) curl_exec($ch);
+    if (!preg_match('/^Location:\s*(\S+)/mi', $r, $m)) {
+        throw new RuntimeException('UWS sin Location: ' . substr($r, 0, 200));
+    }
+    $job = $m[1];
+    for ($t = 0; $t < 3600; $t += 10) {
+        $fase = trim(p704_http("$job/phase"));
+        if (in_array($fase, ['ERROR', 'ABORTED'], true)) {
+            throw new RuntimeException("job $fase: $job");
+        }
+        if ($fase === 'COMPLETED') {
+            return p704_http("$job/results/result");
+        }
+        sleep(10);
+    }
+    throw new RuntimeException("job sin terminar en 1 h: $job");
+}
+
 function p704_count(string $tabla, array $c, float $desde, float $mag): int {
-    $q = sprintf("SELECT COUNT(*) AS n FROM %s WHERE phot_g_mean_mag IS NOT NULL%s AND phot_g_mean_mag < %s"
+    $q = sprintf("SELECT COUNT(*) AS n FROM %s WHERE (%s) AND phot_g_mean_mag IS NOT NULL%s AND phot_g_mean_mag < %s"
         . " AND 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',%s,%s,%s))",
-        $tabla, $desde > 0 ? " AND phot_g_mean_mag >= $desde" : '', $mag, $c[1], $c[2], $c[3]);
-    $csv = p704_http(P704_ESA, http_build_query(['REQUEST' => 'doQuery', 'LANG' => 'ADQL', 'FORMAT' => 'csv', 'QUERY' => $q]));
+        $tabla, p704_rangos($c), $desde > 0 ? " AND phot_g_mean_mag >= $desde" : '', $mag, $c[1], $c[2], $c[3]);
+    $csv = p704_async($q);
     $lineas = preg_split('/\r?\n/', trim($csv));
     if (count($lineas) !== 2 || !ctype_digit(trim($lineas[1]))) {
         throw new RuntimeException('COUNT inesperado: ' . substr($csv, 0, 200));

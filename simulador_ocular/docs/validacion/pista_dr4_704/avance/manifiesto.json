@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "catalogo": "Gaia DR4",
+ "tabla": "gaiadr4.gaia_source (ESA)",
+ "release": "dr4",
+ "nivel": 6,
+ "esquema": "HEALPix nested",
+ "celdas": 49152,
+ "frontera": 15.0,
+ "filas": 36699809,
+ "tramos": {
+  "n": 42,
+  "paso": 0.5,
+  "desde": 0.0
+ },
+ "ruta": "n6_dr4/{ipix}.bin",
+ "fecha": "2026-12-06"
+}
