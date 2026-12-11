@@ -330,8 +330,8 @@ eq([array_column($pedidas, 0), $r], [['ari', 'esa', 'gavo', 'cds'], null], 'todo
 
 echo "release DR4 (#681):\n";
 eq(GAIA_RELEASE, 'dr4', 'la release que pide el proxy es DR4');
-eq(array_map(static fn($t) => $t['release'], GAIA_PROVEEDORES), ['ari' => 'dr4', 'esa' => 'dr4', 'gavo' => 'dr3', 'cds' => 'dr3'],
-    'DR4 en ESA y ARI (#697); CDS (caído, sin comprobar) y GAVO (sin DR4) siguen en DR3 (#679)');
+eq(array_map(static fn($t) => $t['release'], GAIA_PROVEEDORES), ['aip' => 'dr4', 'ari' => 'dr4', 'esa' => 'dr4', 'gavo' => 'dr3', 'cds' => 'dr3'],
+    'DR4 en AIP (#726), ESA y ARI (#697); CDS (caído, sin comprobar) y GAVO (sin DR4) siguen en DR3 (#679)');
 // AC1: cada tabla escrita una sola vez en el código del proxy (en GAIA_PROVEEDORES).
 $fuente = (string) file_get_contents(__DIR__ . '/../simulador_ocular/gaia_proxy.php');
 foreach (["'gaia.dr3lite'", "'\"I/355/gaiadr3\"'", "'gaiadr4.gaia_source'"] as $lit) {
@@ -457,7 +457,7 @@ ok(!gaia_job_caducado(60) && gaia_job_caducado(GAIA_ASYNC_TTL + 1), 'un paso sin
 /* #703: la cadena pide Gaia DR4 a ESA y, si ESA no puede seguir, vuelve a
    empezar en GAVO (DR3) desde el histograma: un corte de DR4 no parte DR3. */
 echo "cadena asíncrona en DR4 (ESA primero, GAVO de relevo, #703):\n";
-eq(array_keys(array_filter(GAIA_PROVEEDORES, static fn($d) => isset($d['async']))), ['esa', 'gavo'], 'orden de la cadena: ESA (DR4) y luego GAVO (DR3)');
+eq(array_keys(array_filter(GAIA_PROVEEDORES, static fn($d) => isset($d['async']))), ['aip', 'esa', 'gavo'], 'orden de la cadena: AIP y ESA (DR4) y luego GAVO (DR3) (#726)');
 eq(gaia_proveedor(GAIA_PROVEEDORES['esa']['async']), 'esa', 'la URL async de ESA es de ESA');
 eq(gaia_proveedor(GAIA_PROVEEDORES['gavo']['async']), 'gavo', 'la URL async de GAVO es de GAVO');
 foreach (['hist' => null, 'espacial' => 1520, 'datos' => 1520] as $paso => $b) {
@@ -476,7 +476,8 @@ eq(json_decode($fin['listo'], true)['release'], 'dr3', 'cadena en GAVO (relevo) 
 ok(gaia_job_valido('https://gea.esac.esa.int/tap-server/tap/async/65bec248-O'), 'job de ESA → válido');
 ok(!gaia_job_caducado(GAIA_ESA_ASYNC_TTL, 'esa') && gaia_job_caducado(GAIA_ESA_ASYNC_TTL + 1, 'esa'), 'un paso de ESA caduca a los GAIA_ESA_ASYNC_TTL s');
 ok(GAIA_ESA_ASYNC_TTL < GAIA_ASYNC_TTL, 'el plazo de ESA es más corto que el de GAVO: antes se cae al relevo');
-eq(gaia_cadena_relevo('esa'), ['paso' => 'hist', 'prov' => 'gavo'], 'ESA no puede seguir → relevo en GAVO desde el histograma');
+eq(gaia_cadena_relevo('esa'), ['paso' => 'hist', 'tras' => 'esa'], 'ESA no puede seguir → relevo detrás de ESA desde el histograma');
+eq(gaia_cadena_relevo('aip'), ['paso' => 'hist', 'tras' => 'aip'], 'AIP no puede seguir → relevo detrás de AIP desde el histograma (#726)');
 eq(gaia_cadena_relevo('gavo'), null, 'GAVO no puede seguir → 502, como hoy');
 // ESA anónimo aborta los jobs a 60 s: la cadena solo va a ESA con cuenta (#703).
 $ini = tempnam(sys_get_temp_dir(), 'esa');
@@ -487,8 +488,12 @@ eq(gaia_esa_credenciales($ini), null, 'credenciales: sin clave → null');
 unlink($ini);
 eq(gaia_esa_credenciales($ini), null, 'credenciales: sin fichero → null');
 eq(gaia_esa_credenciales(null), null, 'credenciales: sin ruta → null');
-eq(gaia_cadena_provs(true), ['esa', 'gavo'], 'con cuenta de ESA: ESA y luego GAVO');
-eq(gaia_cadena_provs(false), ['gavo'], 'sin cuenta de ESA: directo a GAVO, como antes de #703');
+eq(gaia_cadena_provs(true), ['aip', 'esa', 'gavo'], 'con cuenta de ESA: AIP, ESA y GAVO');
+eq(gaia_cadena_provs(false), ['aip', 'gavo'], 'sin cuenta de ESA: AIP y GAVO');
+eq(gaia_cadena_provs(true, false, 'aip'), ['esa', 'gavo'], 'relevo de AIP con cuenta: ESA y GAVO (#726)');
+eq(gaia_cadena_provs(false, false, 'aip'), ['gavo'], 'relevo de AIP sin cuenta: GAVO');
+eq(gaia_cadena_provs(true, true, 'aip'), ['gavo'], 'relevo de AIP con el cono marcado: GAVO');
+eq(gaia_cadena_provs(true, false, 'esa'), ['gavo'], 'relevo de ESA: GAVO, como en #703');
 ok(gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL + 1) && !gaia_esa_sesion_caducada(GAIA_ESA_SESION_TTL - 1), 'la sesión de ESA se renueva pasado su plazo');
 ok(gaia_esa_sesion_caducada(PHP_INT_MAX), 'sin sesión (edad infinita) → login');
 // Revisión de #703: un login fallido no se repite en cada petición (bloquearía la cuenta).
@@ -499,7 +504,7 @@ $r1 = gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null);
 eq($r1, gaia_ruta_relevo(268.463, -34.793, 0.89, 19.5, null), 'marca de relevo: estable por cono');
 ok($r1 !== gaia_ruta_relevo(250.422, 36.461, 0.06, 19.5, null), 'marca de relevo: otro cono, otra marca');
 ok(str_starts_with($r1, GAIA_CACHE_DIR . '/') && !str_ends_with($r1, '.json.gz'), 'marca de relevo: en la caché, fuera del LRU');
-eq(gaia_cadena_provs(true, true), ['gavo'], 'con cuenta pero el cono cayó al relevo hace poco → directo a GAVO');
+eq(gaia_cadena_provs(true, true), ['aip', 'gavo'], 'con cuenta pero el cono cayó al relevo hace poco → sin ESA');
 eq(gaia_job_decision_prov(401, '', 'esa'), 'error', 'ESA 401 (sesión perdida) → error, relevo sin esperar el plazo');
 eq(gaia_job_decision_prov(403, '', 'esa'), 'error', 'ESA 403 → error');
 eq(gaia_job_decision_prov(503, '', 'esa'), 'pendiente', 'ESA 5xx → se vuelve a preguntar');
@@ -644,7 +649,7 @@ cache_lru_limpieza([
 ]);
 ok(!is_file($rv), 'marca de más de GAIA_PROVISIONAL_TTL: la limpieza la borra');
 ok(is_file($rn), 'marca de menos de un día: la limpieza no la toca');
-eq(gaia_cadena_provs(true, gaia_relevo_reciente($rn)), ['gavo'], 'y con cuenta de ESA el cono sigue yendo directo a GAVO');
+eq(gaia_cadena_provs(true, gaia_relevo_reciente($rn)), ['aip', 'gavo'], 'y con cuenta de ESA el cono sigue sin pasar por ESA');
 ok(is_file($dr . '/c.json.gz'), 'bajo el tope, la entrada no se toca');
 eq(gaia_stats_cache($dr)['relevos'], 1, 'tras la limpieza, ?stats=1 cuenta una');
 array_map('unlink', array_merge(glob($dr . '/*') ?: [], glob($dr . '/.cleanup') ?: []));
@@ -947,6 +952,52 @@ eq(gaia_log_peticion(17.0, null, $EX), ['mag' => 17.0, 'desde' => null, 'excl' =
 
 echo "tope de la caché (AC8):\n";
 eq(GAIA_CACHE_MAX_BYTES, 1536 * 1024 * 1024, 'GAIA_CACHE_MAX_BYTES = 1,5 GB');
+
+echo "AIP DR4 en la cadena (#726):\n";
+$JOB_A = 'https://gaia.aip.de/tap/async/229d78fd-ee94-48d2-a786-5061305c9905';
+eq(gaia_proveedor($JOB_A), 'aip', 'gaia.aip.de → aip');
+eq(gaia_proveedor('https://gaia.ari.uni-heidelberg.de/tap/sync'), 'ari', 'ARI sigue siendo ARI (no confundir con AIP)');
+ok(gaia_job_valido($JOB_A), 'job de AIP → válido');
+eq(gaia_cadena_prov(['job' => $JOB_A]), 'aip', 'la cadena con job en AIP es de AIP');
+ok(!array_key_exists('aip', gaia_proveedores_en_orden(268.463, -34.793, 0.89, 19.5, false)), 'AIP no entra en la sonda (ADR 0042 sin cambios)');
+ok(!array_key_exists('aip', gaia_proveedores_en_orden(268.463, -34.793, 0.89, 19.5, true)), 'ni en la segura');
+// Criterio 3: CSV, cola explícita (AIP ignora EXECUTIONDURATION; la duración la fija QUEUE).
+$pa = gaia_job_parametros('hist', 268.463, -34.793, 0.89, 19.5, null, 15.0, null, 'aip');
+eq([$pa['FORMAT'], $pa['QUEUE']], ['csv', '5m'], 'job de AIP: FORMAT=csv (json da 400) y QUEUE=5m (300 s, no los 30 s por defecto)');
+eq($pa['QUERY'], gaia_cadena_consulta('hist', 268.463, -34.793, 0.89, 19.5, null, 15.0, null, 'esa'), 'AIP lleva la misma consulta DR4 que ESA');
+ok(!isset(gaia_job_parametros('hist', 1.0, 1.0, 0.1, 16.0, null, null, null, 'esa')['QUEUE']), 'ESA y GAVO sin QUEUE, como antes');
+eq(gaia_job_parametros('hist', 1.0, 1.0, 0.1, 16.0, null)['FORMAT'], 'json', 'GAVO sigue en json');
+eq(gaia_descarga_decision(200, '{"data":[]}', false), 'ok', 'descarga: 200 legible → ok');
+eq(gaia_descarga_decision(200, null, false), 'reintentar', 'descarga: 200 vacío o ilegible (AIP, #710) → reintentar');
+eq(gaia_descarga_decision(0, null, false), 'reintentar', 'descarga: http 0 (curl agotó el plazo) → reintentar');
+eq(gaia_descarga_decision(503, null, false), 'reintentar', 'descarga: 5xx → reintentar');
+eq(gaia_descarga_decision(0, null, true), 'fallo', 'descarga: el paso caducó → fallo (relevo)');
+eq(gaia_descarga_decision(404, null, false), 'fallo', 'descarga: 404 → fallo');
+ok(GAIA_PROVEEDORES['aip']['descarga'] > GAIA_REQUEST_TIMEOUT, 'AIP baja el resultado con más plazo que los 55 s de GAVO (~55-60 s medidos)');
+// Criterio 2: el CSV de cada paso da lo mismo que el JSON del TAP.
+eq(gaia_csv_a_tap(''), null, 'CSV vacío → null');
+eq(gaia_csv_a_tap("g100,n\n1500,3\n1501\n"), null, 'CSV con una fila cortada → null');
+eq(gaia_csv_a_tap("g100,n\r\n"), '{"metadata":[{"name":"g100"},{"name":"n"}],"data":[]}', 'solo cabecera (CRLF) → data vacía');
+$csv_json = static fn(string $csv, array $data): array => [json_decode((string) gaia_csv_a_tap($csv), true)['data'] ?? null, $data];
+[$a, $b] = $csv_json("g100,n,flujo,m2\n1500,3,1.2e-06,5.0E-13\n1501,\"2\",NaN,\n", [[1500, 3, 1.2e-6, 5.0e-13], [1501, 2, null, null]]);
+eq($a, $b, 'CSV → filas posicionales; números como número, NaN y vacío como null');
+$fijos = [
+    'hist'     => [['paso' => 'hist', 'job' => $JOB_A],
+                   "g100,n,flujo,m2\n1500,2,1.0e-6,1.0e-12\n1501,1,9.0e-7,8.1e-13\n",
+                   '{"metadata":[{"name":"g100"},{"name":"n"},{"name":"flujo"},{"name":"m2"}],"data":[[1500,2,1.0e-6,1.0e-12],[1501,1,9.0e-7,8.1e-13]]}'],
+    'espacial' => [['paso' => 'espacial', 'b' => 1501, 'n' => 2, 'fondo' => [1, 9.0e-7, 8.1e-13], 'job' => $JOB_A],
+                   "rx,dy,n,flujo,m2\n2147,-279,1,9.0e-7,8.1e-13\n",
+                   '{"metadata":[{"name":"rx"},{"name":"dy"},{"name":"n"},{"name":"flujo"},{"name":"m2"}],"data":[[2147,-279,1,9.0e-7,8.1e-13]]}'],
+    'datos'    => [['paso' => 'datos', 'b' => 1501, 'n' => 2, 'fondo' => [1, 9.0e-7, 8.1e-13], 'esp' => [[2147, -279, 1, 9.0e-7, 8.1e-13]], 'job' => $JOB_A],
+                   "ra,dec,phot_g_mean_mag,bprp,astrometric_params_solved\n268.4630123,-34.7931,15.0012,0.81,31\n268.47,-34.79,15.0099,,95\n",
+                   '{"metadata":[{"name":"ra"},{"name":"dec"},{"name":"phot_g_mean_mag"},{"name":"bprp"},{"name":"astrometric_params_solved"}],"data":[[268.4630123,-34.7931,15.0012,0.81,31],[268.47,-34.79,15.0099,null,95]]}'],
+];
+foreach ($fijos as $paso => [$e, $csv, $json]) {
+    eq(gaia_cadena_avance($e, gaia_csv_a_tap($csv), 0.89, 19.5), gaia_cadena_avance($e, $json, 0.89, 19.5), "$paso: el CSV de AIP da lo mismo que el JSON");
+}
+$fin = gaia_cadena_avance(['paso' => 'datos', 'n' => 1, 'b' => null, 'job' => $JOB_A], gaia_csv_a_tap("ra,dec,phot_g_mean_mag,bprp,astrometric_params_solved\n1,2,15.1,0.5,31\n"), 0.5, 16.0);
+eq(json_decode($fin['listo'], true)['release'] ?? null, 'dr4', 'cadena en AIP → respuesta final con release dr4 (criterio 4)');
+eq(json_decode($fin['listo'], true)['data'] ?? null, [[1, 2, 15.1, 0.5, 31]], 'y las filas posicionales de siempre');
 
 if ($fallos) { echo "\n$fallos fallo(s).\n"; exit(1); }
 echo "\nTodo verde.\n";

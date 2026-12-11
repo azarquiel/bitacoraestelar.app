@@ -127,6 +127,13 @@ const GAIA_ESA_LOGIN        = 'https://gea.esac.esa.int/tap-server/login';
 const GAIA_ESA_SESION       = GAIA_CACHE_DIR . '/.esa_sesion';
 const GAIA_ESA_SESION_TTL   = 900;                // s: se renueva antes de que caduque la de ESA, que dura entre 30 y 60 min (medido el 2026-12-10, dos repeticiones: simulador_ocular/docs/validacion/sesion_esa_711.txt); 900 s = 50 % de la cota baja, bajo el tope del 80 % (1440 s) (#711)
 const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acabar pasado esto cae al relevo GAVO (ADR 0014, enmienda #703): el histograma de M7 tardó 3277 s en ESA y la cadena entera 480-862 s en GAVO
+/* AIP (#726): primer proveedor de la cadena, DR4 sin cuenta. Su TAP no sirve
+   JSON (400): el resultado se pide en CSV y se pasa al JSON del TAP al bajarlo.
+   La duración del job la fija la cola (`QUEUE`): 30s por defecto, 5m = 300 s,
+   2h = 7200 s; EXECUTIONDURATION no la cambia (medido el 2026-12-11). Bajar el
+   resultado tardó ~55 s incluso con 25 KB (#710) y 60 s el 2026-12-11. */
+const GAIA_AIP_COLA         = '5m';               // M7 ejecuta en 7-10 s (#710); 300 s dejan margen sin pedir la cola de 2 h
+const GAIA_AIP_DESCARGA     = 120;                // s: plazo de curl al bajar el resultado; el de GAVO (55 s) cortaría la descarga típica
 /* Lo que se sabe de cada proveedor TAP de Gaia, en un solo sitio (#744).
    El ORDEN es el de la sonda (ARI, ESA, GAVO, CDS; ADR 0042); la segura y la
    cadena lo filtran sin reordenar (GAVO, CDS; ESA, GAVO: ADR 0014). Claves:
@@ -139,10 +146,19 @@ const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acaba
      plazo_denso   su 500 «timed out» dice «campo denso» y corta el failover
      tras_plazo    sigue en la cola tras ese corte
      async, async_ttl  endpoint UWS de la cadena y caducidad de un paso
+     formato, cola, descarga  FORMAT y QUEUE del job, plazo de curl al bajar
+                   el resultado (por defecto json, sin cola, GAIA_REQUEST_TIMEOUT)
      cuenta        la cadena va con la cookie de la cuenta (GAIA_ESA_SESION)
-     relevo        proveedor en que se rehace la cadena si este no puede seguir */
+     relevo        si no puede seguir, la cadena se rehace en los proveedores
+                   que vienen detrás (gaia_cadena_provs con `tras`)
+   Sin `sync`, el proveedor solo está en la cadena (AIP, #726). */
 const GAIA_TAP_PARAMS = '?REQUEST=doQuery&LANG=ADQL&FORMAT=json%s&QUERY=%s';
 const GAIA_PROVEEDORES = [
+    'aip'  => [...GAIA_DR4,   // #726: misma tabla y marca que ESA, 39 475 filas exactas en M7 (#710)
+        'host' => '/^gaia\.aip\.de\z/',
+        'async' => 'https://gaia.aip.de/tap/async', 'async_ttl' => GAIA_ESA_ASYNC_TTL,
+        'formato' => 'csv', 'cola' => GAIA_AIP_COLA, 'descarga' => GAIA_AIP_DESCARGA, 'relevo' => true,
+    ],
     'ari'  => [...GAIA_DR4,   // #697: misma tabla que ESA; sin astrometric_params_solved (400 en #691)
         'host' => '/^gaia\.ari\.uni-heidelberg\.de\z/',   // antes que GAVO: los dos son uni-heidelberg.de
         'sync' => 'https://gaia.ari.uni-heidelberg.de/tap/sync', 'params' => GAIA_TAP_PARAMS,
@@ -153,7 +169,7 @@ const GAIA_PROVEEDORES = [
         'sync' => 'https://gea.esac.esa.int/tap-server/tap/sync', 'params' => GAIA_TAP_PARAMS,
         'timeout' => GAIA_ESA_TIMEOUT, 'segura' => false, 'filas_objeto' => true, 'tras_plazo' => true,
         'async' => 'https://gea.esac.esa.int/tap-server/tap/async', 'async_ttl' => GAIA_ESA_ASYNC_TTL,
-        'cuenta' => true, 'relevo' => 'gavo',
+        'cuenta' => true, 'relevo' => true,
     ],
     'gavo' => [
         'tabla' => 'gaia.dr3lite', 'release' => 'dr3', 'marca' => 'astrometric_params_solved',
@@ -392,7 +408,7 @@ function gaia_proveedores_en_orden(float $ra, float $dec, float $rad, float $mag
     $maxrec = $segura ? '' : '&MAXREC=' . GAIA_TECHO_FILAS;
     $urls = [];
     foreach (GAIA_PROVEEDORES as $p => $d) {
-        if (!$segura || $d['segura']) {
+        if (isset($d['sync']) && (!$segura || $d['segura'])) {
             $urls[$p] = gaia_url_sync($p, $q[$p], $maxrec);
         }
     }
@@ -639,14 +655,37 @@ function gaia_cadena_top(?int $b): int {
 }
 
 /** Parámetros del POST que crea el job de un paso. MAXREC va explícito porque
-    el del servidor queda vacío en el job. Pura. */
+    el del servidor queda vacío en el job; FORMAT y QUEUE, los del proveedor. Pura. */
 function gaia_job_parametros(string $paso, float $ra, float $dec, float $rad, float $mag, ?int $b, ?float $desde = null, ?array $excl = null, string $prov = 'gavo'): array {
+    $d = GAIA_PROVEEDORES[$prov];
     return [
-        'REQUEST' => 'doQuery', 'LANG' => 'ADQL', 'FORMAT' => 'json',
+        'REQUEST' => 'doQuery', 'LANG' => 'ADQL', 'FORMAT' => $d['formato'] ?? 'json',
         // Los agregados no se recortan: un espacial de 4,5° a |dec| alto pasa de 10 000 celdas.
         'MAXREC' => $paso === 'datos' ? gaia_cadena_top($b) : GAIA_TECHO_FILAS,
         'QUERY' => gaia_cadena_consulta($paso, $ra, $dec, $rad, $mag, $b, $desde, $excl, $prov),
-    ];
+    ] + (isset($d['cola']) ? ['QUEUE' => $d['cola']] : []);
+}
+
+/** CSV de un resultado TAP (cabecera + filas) pasado al JSON del TAP que leen
+    gaia_cadena_avance y el cliente: `metadata` con los nombres y `data` con
+    filas posicionales. Vacío o NaN es null, lo numérico es número. Devuelve
+    null si no es un CSV completo (vacío, sin cabecera, una fila cortada):
+    AIP ha dado 200 con el cuerpo vacío (#710). Pura. */
+function gaia_csv_a_tap(string $csv): ?string {
+    $lineas = preg_split('/\r\n|\n|\r/', rtrim($csv, "\r\n"));
+    $cab = str_getcsv((string) array_shift($lineas), ',', '"', '');
+    if (in_array(null, $cab, true) || in_array('', $cab, true)) {
+        return null;
+    }
+    $data = [];
+    foreach ($lineas as $l) {
+        $f = str_getcsv($l, ',', '"', '');
+        if (count($f) !== count($cab)) {
+            return null;
+        }
+        $data[] = array_map(static fn($v) => ($v === '' || strcasecmp((string) $v, 'nan') === 0) ? null : (is_numeric($v) ? $v + 0 : $v), $f);
+    }
+    return json_encode(['metadata' => array_map(static fn($n) => ['name' => $n], $cab), 'data' => $data], JSON_PRESERVE_ZERO_FRACTION);   // 10.0 sigue siendo float, como en el JSON del TAP
 }
 
 /**
@@ -737,11 +776,14 @@ function gaia_esa_ini(): ?string {
     return null;
 }
 
-/** Proveedores de una cadena nueva: ESA solo con cuenta y si el cono no cayó
-    al relevo hace poco (#703). Pura. */
-function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false): array {
-    return array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d): bool =>
-        isset($d['async']) && (empty($d['cuenta']) || ($esa_con_cuenta && !$relevo_reciente))));
+/** Proveedores de una cadena nueva, en orden: AIP, ESA y GAVO (#726). ESA solo
+    con cuenta y si el cono no cayó al relevo hace poco (#703). Con `$tras`, la
+    cadena es un relevo: solo los que van detrás de ese proveedor. Pura. */
+function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false, ?string $tras = null): array {
+    $orden = array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d): bool => isset($d['async'])));
+    $detras = $tras === null ? $orden : array_slice($orden, (int) array_search($tras, $orden, true) + 1);
+    return array_values(array_filter($detras, static fn(string $p): bool =>
+        empty(GAIA_PROVEEDORES[$p]['cuenta']) || ($esa_con_cuenta && !$relevo_reciente)));
 }
 
 /** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
@@ -808,19 +850,35 @@ function gaia_esa_sesion(bool $forzar = false): bool {
     return true;
 }
 
-/** Proveedor de la cadena por el host de su job: `esa` o `gavo` (un estado
-    sin job, o de antes de #703, es GAVO). Pura. */
+/** Proveedor de la cadena por el host de su job: `aip`, `esa` o `gavo` (un
+    estado sin job, o de antes de #703, es GAVO). Pura. */
 function gaia_cadena_prov(array $e): string {
     $p = gaia_proveedor((string) ($e['job'] ?? ''));
     return isset(GAIA_PROVEEDORES[$p]['async']) ? $p : 'gavo';
 }
 
-/** Cadena que no puede seguir en `$prov`: el estado con que se rehace en GAVO
-    desde el histograma (el corte de DR4 no vale para DR3), o null si ya estaba
-    en GAVO (502, como antes de #703). Pura. */
+/** Cadena que no puede seguir en `$prov`: el estado con que se rehace en los
+    proveedores de detrás (AIP → ESA con cuenta o GAVO, #726; ESA → GAVO, #703)
+    desde el histograma (el corte de un proveedor no vale para otro), o null si
+    ya estaba en GAVO (502, como antes de #703). Pura. */
 function gaia_cadena_relevo(string $prov): ?array {
-    $relevo = GAIA_PROVEEDORES[$prov]['relevo'] ?? null;
-    return $relevo === null ? null : ['paso' => 'hist', 'prov' => $relevo];
+    return empty(GAIA_PROVEEDORES[$prov]['relevo']) ? null : ['paso' => 'hist', 'tras' => $prov];
+}
+
+/** Qué hacer con la descarga del resultado de un paso terminado. `$res` es el
+    cuerpo ya legible (JSON del TAP) o null. Pura.
+      ok          bajó y se lee
+      reintentar  red, 5xx, o 2xx vacío o ilegible (AIP, #710): se vuelve a
+                  pedir en la siguiente pregunta, mientras el paso no caduque
+      fallo       404 (resultado destruido) o caducado: el paso falla */
+function gaia_descarga_decision(int $http, ?string $res, bool $caducado): string {
+    if ($http === 404) {
+        return 'fallo';
+    }
+    if ($http >= 200 && $http < 300 && $res !== null) {
+        return 'ok';
+    }
+    return $caducado ? 'fallo' : 'reintentar';
 }
 
 /** Nº de paso (1 a 3) para el aviso del cliente. Pura. */
@@ -1232,11 +1290,12 @@ function gaia_marcar_provisional(string $json, string $ruta_job): string {
  * el RUN va en un segundo POST; si se pierde, la fase PENDING lo reenvía.
  */
 function gaia_cadena_lanzar(string $ruta_job, array $e, float $ra, float $dec, float $rad, float $mag, ?float $desde = null, ?array $excl = null, ?callable $pedir = null): bool {
-    /* Sin `prov`, cadena nueva: ESA y, si no crea el job (429 «cola llena»,
-       5xx, plazo), GAVO. Con `prov`, el paso sigue en el proveedor de la cadena. */
+    /* Sin `prov`, cadena nueva: AIP, ESA y GAVO, cada uno si el anterior no
+       crea el job (429 «cola llena», 5xx, plazo); con `tras`, solo los de
+       detrás (relevo). Con `prov`, el paso sigue en el proveedor de la cadena. */
     $provs = isset($e['prov']) ? [$e['prov']]
-        : gaia_cadena_provs(gaia_esa_credenciales(gaia_esa_ini()) !== null, gaia_relevo_reciente(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl)));
-    unset($e['prov']);
+        : gaia_cadena_provs(gaia_esa_credenciales(gaia_esa_ini()) !== null, gaia_relevo_reciente(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl)), $e['tras'] ?? null);
+    unset($e['prov'], $e['tras']);
     foreach ($provs as $prov) {
         if (!empty(GAIA_PROVEEDORES[$prov]['cuenta']) && !gaia_esa_sesion()) {
             continue;
@@ -1294,16 +1353,16 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     }
     $res = null;
     if ($decision === 'listo') {
-        [$http, $res] = gaia_uws($job . '/results/result', null, GAIA_REQUEST_TIMEOUT, $pedir);
-        if ($http !== 404 && ($http < 200 || $http >= 300)) {
-            // Tropiezo al descargar: se reintenta en la siguiente pregunta, pero
-            // no para siempre (GAVO guarda el resultado ~48 h).
-            if (!gaia_job_caducado(time() - (int) @filemtime($ruta_job), $prov)) {
-                return false;
-            }
-            $http = 404;
+        $d = GAIA_PROVEEDORES[$prov];
+        [$http, $res] = gaia_uws($job . '/results/result', null, $d['descarga'] ?? GAIA_REQUEST_TIMEOUT, $pedir);
+        $res = ($res === '') ? null : ((($d['formato'] ?? 'json') === 'csv') ? gaia_csv_a_tap($res) : $res);
+        // Tropiezo al descargar: se reintenta en la siguiente pregunta, pero
+        // no para siempre (GAVO guarda el resultado ~48 h).
+        $bajada = gaia_descarga_decision($http, $res, gaia_job_caducado(time() - (int) @filemtime($ruta_job), $prov));
+        if ($bajada === 'reintentar') {
+            return false;
         }
-        if ($http === 404) {
+        if ($bajada === 'fallo') {
             $res = null;
         }
     }
@@ -1314,11 +1373,13 @@ function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad
     if (isset($a['lanzar']) && gaia_cadena_lanzar($ruta_job, ['prov' => $prov] + $a['estado'], $ra, $dec, $rad, $mag, $desde, $excl, $pedir)) {
         return false;
     }
-    // ESA no puede seguir (#703): la cadena se rehace en GAVO, sin error visible.
+    // AIP o ESA no pueden seguir (#703, #726): la cadena se rehace detrás, sin error visible.
     $relevo = gaia_cadena_relevo($prov);
     if ($relevo !== null) {
-        gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT, $pedir);   // no deja el job ocupando la cola de la cuenta
-        @touch(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl));
+        gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT, $pedir);   // no deja el job ocupando la cola
+        if (!empty(GAIA_PROVEEDORES[$prov]['cuenta'])) {
+            @touch(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl));   // la marca dice «ESA no termina este cono»; la caída de AIP no la pone
+        }
         if (gaia_cadena_lanzar($ruta_job, $relevo, $ra, $dec, $rad, $mag, $desde, $excl, $pedir)) {
             return false;
         }
