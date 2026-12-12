@@ -1033,6 +1033,14 @@ cabecera añadida a mano. `m0_751_minM.txt` es `barrido-m0` sobre
 salen de sus `spike_751_*.js` (estos dos últimos cambian las constantes ellos
 mismos).
 
+### Revisión
+
+Subagente limpio, dos rondas. La primera, sobre 65afdd0, encontró tres huecos
+(el techo de g 2 no veía `radioSueloMag`; el rechazo por cuenta de L551-1 sin
+declarar; el plan de corrida sin `test_551_sigmaf.js`); se cerraron en 73cdc3a.
+La segunda encontró que los dos techos se esquivan con un tope bajo; se cerró
+en cd599bb con la aserción de g 6 sin topar. Commit revisado: **cd599bb**.
+
 ### Lo que se corre después del commit revisado
 
 1. Constantes 30 / 6,8 en `bitacora-gaia-render.js`.
