@@ -6,6 +6,7 @@
    N_HST ≥ 100), con la cadena de spike_684_k sin tocar. Solo mide: no ajusta.
 
    node scripts/spike_737_guarda.js [--k 1,30,50,75]   (por defecto la rejilla del ADR)
+   Salida versionada: simulador_ocular/docs/validacion/dr4_737/guarda.txt
 
    Regla (ADR 0053, guarda): sobrepredice si modelo − medida > 10 puntos en alguna celda. */
 'use strict';
@@ -35,15 +36,19 @@ MEDIBLES.forEach(function (id) {
 function f1(x) { return x.toFixed(1).replace('.', ','); }
 console.log('Guarda de #737 (ADR 0053): modelo(k) − medida DR4 en el núcleo, puntos. Sobrepredice si > ' + UMBRAL + '.');
 console.log('   cúmulo     celda  N_HST  medida ' + REJILLA.map(function (k) { return ('k=' + k).padStart(7); }).join(''));
-var peor = REJILLA.map(function () { return -Infinity; });
+var peor = REJILLA.map(function () { return -Infinity; }), peorInd = peor.slice();
+var JUICIO = ['NGC 5904', 'NGC 6397'];   // M5 juzga y NGC 6397 informa (ADR 0053): no son controles independientes
 celdas.forEach(function (x) {
   var s = '   ' + x.harris.padEnd(9) + '  ' + x.cel.g.join('-') + String(x.cel.n).padStart(7) + '  ' + f1(100 * x.cel.obs).padStart(6) + ' ';
   REJILLA.forEach(function (k, j) {
     var d = 100 * (K.modelo(x.cel, k) - x.cel.obs);
     peor[j] = Math.max(peor[j], d);
+    if (JUICIO.indexOf(x.harris) < 0) peorInd[j] = Math.max(peorInd[j], d);
     s += f1(d).padStart(7);
   });
   console.log(s);
 });
 console.log('   peor                              ' + peor.map(function (d) { return f1(d).padStart(7); }).join(''));
-console.log('   veredicto                         ' + peor.map(function (d) { return (d > UMBRAL ? 'NO' : 'pasa').padStart(7); }).join(''));
+console.log('   peor sin M5 ni NGC 6397           ' + peorInd.map(function (d) { return f1(d).padStart(7); }).join(''));
+console.log('   veredicto (los 11, el que vale)   ' + peorInd.map(function (d) { return (d > UMBRAL ? 'NO' : 'pasa').padStart(7); }).join(''));
+console.log('   veredicto con los 13 (informa)    ' + peor.map(function (d) { return (d > UMBRAL ? 'NO' : 'pasa').padStart(7); }).join(''));
