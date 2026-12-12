@@ -4,6 +4,16 @@
 
 Lo común a cualquier agente (comandos, arquitectura, PRs) está en `AGENTS.md`, importado arriba.
 
+## Módulos
+
+| Módulo | Enrutador |
+|---|---|
+| `mapa/` | [`mapa/CLAUDE.md`](mapa/CLAUDE.md) |
+| `registro/` | [`registro/CLAUDE.md`](registro/CLAUDE.md) |
+| `simulador_ocular/` | [`simulador_ocular/CLAUDE.md`](simulador_ocular/CLAUDE.md) |
+
+Índice de ADRs de todos los ámbitos: [`docs/INDEX.md`](docs/INDEX.md).
+
 ## Estilo de sesión
 
 En este proyecto, usar en cada sesión:
