@@ -21,6 +21,7 @@ brillo y color de las estrellas (Gaia). Funciona en el navegador, sin sesión.
 ## Convenciones locales
 - ADRs en `docs/adr/`, numerados por directorio y citados por ruta (`../docs/CONVENTIONS.md`).
 - Prerregistros: skill `prerregistro` y reglas en `../CODING_STANDARDS.md`.
+- PS1 (stacks 3π) resta el fondo a escala de ~150–200″ (Waters+2020, §3.7): sirve para la forma de objetos más pequeños, pero no para el brillo absoluto de una nebulosa o galaxia extensa, que pierde el borde (#701, `docs/notas/brillo-visual-hii-sin-magnitud.md`).
 
 ## Antes de tocar este módulo
 1. Lee `CONTEXT.md` y los ADRs abiertos.
