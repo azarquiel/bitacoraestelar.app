@@ -1,5 +1,5 @@
 Fecha: 2026-12-13
-Estado: prerregistro (revisión 1 sobre d4a1520; huecos cerrados en este commit, pendiente de revisión 2)
+Estado: prerregistro revisado (d4a1520 y 23972cf; huecos cerrados), sin ajustar todavía
 
 # La completitud `c` sabe con qué release se dibuja el campo
 
@@ -65,13 +65,16 @@ k_DR4 = **el mayor entero k en [23, 75] con pasa(k)**.
 - El mayor: el cambio mínimo desde k_DR3 que quita el doble conteo.
 - Búsqueda: de 75 hacia abajo, a paso 1 (cada corrida ≈ 1 min). Se para en el primer k que
   pasa. Si el criterio 5 pasa en un k pero la cota inferior falla, ningún k menor puede pasar
-  (q baja con k): se para ahí y no pasa ninguno.
-- El suelo 23 lo pone la guarda (abajo), fijada antes de ajustar.
+  si q_total baja con k: se para ahí y no pasa ninguno. Si al parar q_total no ha bajado
+  respecto al k anterior, no se para: se sigue a paso 1 hasta 23.
+- El suelo 23 lo pone la guarda (abajo), fijada antes de ajustar. Solo actúa si M13 pide k < 30
+  (con k = 50 ya pasa el núcleo de M13: 1,141 ≤ 1,155, ADR 0049).
 - NGC 6752 ya pasa el criterio 5 en k = 75: el doble conteo lo decide de hecho M13; NGC 6752
   aporta la cota inferior.
 - Si ningún k de [23, 75] pasa: el criterio queda **no cumplido**, k_DR4 = 75 (producción igual
   que hoy, con el cableado puesto) y se abre ticket de seguimiento por la forma de `c`
-  (ADR 0049). No se baja de 23 para forzar el verde.
+  (ADR 0049). No se baja de 23 para forzar el verde. M5 se corre igual (con k_DR4 = 75 da lo del
+  ADR 0052) y el criterio 4 (DR3 byte a byte) se comprueba igual: el cableado entra.
 
 M13 y NGC 6752 ajustan, así que **no juzgan**: se informa su tabla en k_DR4.
 
@@ -186,3 +189,6 @@ mismo régimen: núcleos densos de la misma lista ACS (ADR 0050), con DR4, donde
   8. Se añade: signo contrario ⇒ no cumplido.
   9. El núcleo de M5 cuenta aunque el arnés lo marque «sin pot.».
   10. El seguimiento trata M5 como visto.
+- **Revisión 2** (el mismo subagente, sobre 23972cf): sin huecos de fondo. Menores cerrados en el
+  commit siguiente: si q_total no baja al parar, se sigue a paso 1; qué se corre si no pasa ningún
+  k; `dr4_737/README.md` con las órdenes; el suelo solo actúa si M13 pide k < 30.
