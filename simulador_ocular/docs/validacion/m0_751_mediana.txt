@@ -1,18 +1,17 @@
 L551-1 con ΣF₀ = mediana de las celdas juzgadas y al menos 3 celdas (#751). Barrido 2,5–4 px, banda [0,90; 1,10].
 node scripts/spike_751_mediana.js simulador_ocular/docs/validacion/{continuo_551_rama,continuo_751,rejilla_551_main}.txt
-
 == continuo_551_rama.txt
-70 mm, g 6: verdes 151/151, rojos solo por <3 celdas 0, n mín 15, q 0.943–1.039
-70 mm, g 10: verdes 151/151, rojos solo por <3 celdas 0, n mín 7, q 0.960–1.043
-200 mm, g 6: verdes 151/151, rojos solo por <3 celdas 0, n mín 18, q 0.988–1.063
-200 mm, g 10: verdes 151/151, rojos solo por <3 celdas 0, n mín 9, q 0.954–1.034
+70 mm, g 6: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 15, q 0.943–1.039
+70 mm, g 10: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 7, q 0.960–1.043
+200 mm, g 6: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 18, q 0.988–1.063
+200 mm, g 10: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 9, q 0.954–1.034
 == continuo_751.txt
-70 mm, g 6: verdes 151/151, rojos solo por <3 celdas 0, n mín 16, q 0.944–1.050
-70 mm, g 10: verdes 151/151, rojos solo por <3 celdas 0, n mín 7, q 0.966–1.036
-200 mm, g 6: verdes 151/151, rojos solo por <3 celdas 0, n mín 18, q 0.989–1.067
-200 mm, g 10: verdes 151/151, rojos solo por <3 celdas 0, n mín 9, q 0.952–1.025
+70 mm, g 6: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 16, q 0.944–1.050
+70 mm, g 10: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 7, q 0.966–1.036
+200 mm, g 6: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 18, q 0.989–1.067
+200 mm, g 10: verdes 151/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 9, q 0.952–1.025
 == rejilla_551_main.txt
-70 mm, g 6: verdes 0/151, rojos solo por <3 celdas 0, n mín 4, q 0.307–1.991
-70 mm, g 10: verdes 0/151, rojos solo por <3 celdas 16, n mín 2, q 0.609–1.435
-200 mm, g 6: verdes 0/151, rojos solo por <3 celdas 0, n mín 18, q 0.930–1.450
-200 mm, g 10: verdes 0/151, rojos solo por <3 celdas 50, n mín 0, q 0.557–1.514
+70 mm, g 6: verdes 0/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 4, q 0.307–1.991
+70 mm, g 10: verdes 0/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 16, n mín 2, q 0.609–1.435
+200 mm, g 6: verdes 0/151; con 0–1 celdas 0, con 2 rojos por banda 0, con 2 rojos solo por el mínimo de 3 0, n mín 18, q 0.930–1.450
+200 mm, g 10: verdes 0/151; con 0–1 celdas 32, con 2 rojos por banda 18, con 2 rojos solo por el mínimo de 3 0, n mín 0, q 0.557–1.514
