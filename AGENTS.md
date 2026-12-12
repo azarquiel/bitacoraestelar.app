@@ -58,4 +58,4 @@ Issues live in GitHub Issues (`azarquiel/bitacoraestelar.app`), via the `gh` CLI
 
 ### Domain docs
 
-Multi-context: `CONTEXT-MAP.md` at the repo root points to one `CONTEXT.md` per context (`registro/`, `mapa/`, `simulador_ocular/`); root `docs/adr/` for system-wide decisions, `<context>/docs/adr/` for context-scoped ones. See `docs/agents/domain.md`. Índice de los ADR del simulador: `simulador_ocular/docs/adr/README.md`.
+Multi-context: `CONTEXT-MAP.md` at the repo root points to one `CONTEXT.md` per context (`registro/`, `mapa/`, `simulador_ocular/`); root `docs/adr/` for system-wide decisions, `<context>/docs/adr/` for context-scoped ones. See `docs/agents/domain.md`. Índice de los ADR del simulador: `simulador_ocular/docs/adr/README.md`. Índice de todos los ámbitos: `docs/INDEX.md`; reglas de ADRs: `docs/CONVENTIONS.md`.
