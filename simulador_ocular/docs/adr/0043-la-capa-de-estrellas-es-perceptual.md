@@ -880,7 +880,18 @@ g 13 en el campo típico.
     y sale rojo; 40 / 8,0 también (2,144). 32 / 7,0 sale rojo (1,924).
   - Margen: 1,868 queda a 0,032 (1,7 %), sin ruido, como el de arriba.
   - Los dos techos juntos cierran las dos perillas: el de g 2 acota
-    `radioSueloMax`, el de g 6 acota `radioSueloMag`.
+    `radioSueloMax`, el de g 6 acota `radioSueloMag`, **siempre que la g 6 no
+    esté topada**. Con un tope bajo se esquivan los dos (segunda revisión):
+    60 / 4,1 da g 2 / g 13 = g 6 / g 13 = g 7 / g 13 = 1,899, todo lo
+    brillante igual de gordo y el brillo ya no se lee.
+- **Tercera aserción, g 6 sin topar:** r(g 6) / r(g 2) ≤ **0,9**. Con
+  24 / 6,0 da 0,586; con 30 / 6,8, 0,573; con 40 / 6,8, 0,666. Caso malo:
+  60 / 4,1 y 64 / 3,05 dan 1,000 y salen rojos. Con las tres aserciones, lo
+  peor que pasa en una rejilla de Mag 5–120 (paso 0,5) y Max 2,5–12 (paso
+  0,05) es g 7 / g 13 = 1,551 y g 8 / g 13 = 1,334, es decir, 30 / 6,8 más
+  el margen. La cifra de esa rejilla es de la revisión, no de un volcado.
+- **Fuera de los techos:** `radioSuelo` (2,0) y `radioSueloExp` (0,5). #751
+  no los toca y ningún listón de esta enmienda los vigila.
 - **Signo predicho:** los dos cocientes suben con su constante, el de g 2 con
   `radioSueloMax` y el de g 6 con `radioSueloMag`.
 - **Margen:** 3,26× queda a 0,04 del techo (1,2 %). Es una función continua
@@ -1026,7 +1037,8 @@ mismos).
 
 1. Constantes 30 / 6,8 en `bitacora-gaia-render.js`.
 2. `TECHO_ENGORDE = 3.3` en `test_estrella_fisica.js`, y la aserción nueva
-   g 6 / g 13 ≤ 1,9 con su caso malo 40 / 6,8 en rojo.
+   g 6 / g 13 ≤ 1,9 con su caso malo 40 / 6,8 en rojo, y g 6 / g 2 ≤ 0,9
+   con su caso malo 60 / 4,1 en rojo.
 3. `CELDAS_L2` de `test_551_reparto.js` con las 10 celdas de arriba.
 4. `juzgar` de `regla_551_sigmaf.js` con la mediana y `MIN_CELDAS = 3`
    (cabecera incluida; `M0` deja de existir y pasa a `ref`, el ΣF₀). Sus
