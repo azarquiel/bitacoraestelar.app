@@ -888,11 +888,13 @@
        hacia arriba TODAS se dibujan iguales. 40/8,0 dejaba a las brillantes en
        3,8× el radio de una del límite —bolas, no estrellas—; con 24/6,0 el
        extremo brillante adelgaza un 25 % y la escala baja a 2,9×, mientras las
-       débiles (que viven en radioSuelo) se quedan donde estaban. El techo lo
-       fija la sección 11 de scripts/test_estrella_fisica.js. */
-    radioSueloMag: 24,      // escala del término extra sobre el flujo relativo, elevado a radioSueloExp
+       débiles (que viven en radioSuelo) se quedan donde estaban. #751 sube a
+       30/6,8: en el ocular las intermedias (g 6-11) se ven más gruesas. Los
+       techos los fija la sección 11 de scripts/test_estrella_fisica.js
+       (ADR 0043, enmienda #751). */
+    radioSueloMag: 30,      // escala del término extra sobre el flujo relativo, elevado a radioSueloExp
     radioSueloExp: 0.5,
-    radioSueloMax: 6.0,    // tope de seguridad; en la práctica solo lo tocan objetos extremos (Venus, la Luna...)
+    radioSueloMax: 6.8,    // tope de seguridad; en la práctica solo lo tocan objetos extremos (Venus, la Luna...)
     brillo: 1.0,
     /* ponytail: suelo de opacidad por estrella, SIN conciencia de densidad. En
        un campo disperso evita que la más débil se apague del todo; en un campo

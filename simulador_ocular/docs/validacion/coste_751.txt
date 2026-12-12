@@ -1,0 +1,14 @@
+24/6  457/136× 931 estrellas, fundidas 390 (41.9 %)   200/48× 383 estrellas, fundidas 260 (67.9 %)
+26/6.2  457/136× 931 estrellas, fundidas 392 (42.1 %)   200/48× 383 estrellas, fundidas 260 (67.9 %)
+28/6.5  457/136× 931 estrellas, fundidas 396 (42.5 %)   200/48× 383 estrellas, fundidas 260 (67.9 %)
+30/6.8  457/136× 931 estrellas, fundidas 396 (42.5 %)   200/48× 383 estrellas, fundidas 263 (68.7 %)
+32/7  457/136× 931 estrellas, fundidas 396 (42.5 %)   200/48× 383 estrellas, fundidas 264 (68.9 %)
+36/7.5  457/136× 931 estrellas, fundidas 399 (42.9 %)   200/48× 383 estrellas, fundidas 264 (68.9 %)
+40/8  457/136× 931 estrellas, fundidas 401 (43.1 %)   200/48× 383 estrellas, fundidas 264 (68.9 %)
+24/6  Almaak 114/333× sin sep hueco -8.94 con sep -4.86 | 200/133× sin sep -8.42
+26/6.2  Almaak 114/333× sin sep hueco -9.15 con sep -4.86 | 200/133× sin sep -8.75
+28/6.5  Almaak 114/333× sin sep hueco -9.44 con sep -4.86 | 200/133× sin sep -9.16
+30/6.8  Almaak 114/333× sin sep hueco -9.73 con sep -4.86 | 200/133× sin sep -9.57
+32/7  Almaak 114/333× sin sep hueco -9.95 con sep -4.86 | 200/133× sin sep -9.90
+36/7.5  Almaak 114/333× sin sep hueco -10.46 con sep -4.86 | 200/133× sin sep -10.65
+40/8  Almaak 114/333× sin sep hueco -10.97 con sep -4.86 | 200/133× sin sep -11.41
