@@ -1,0 +1,40 @@
+Duración de la sesión de la cuenta de ESA (Gaia TAP, gea.esac.esa.int) — #711
+Script: scripts/medir_sesion_esa_711.php (php scripts/medir_sesion_esa_711.php medir <etiqueta>)
+Fecha: 2026-12-10, desde un portátil (no desde el servidor de producción).
+
+Método
+- Un job pequeño (SELECT TOP 1 source_id FROM gaiadr4.gaia_source) y una sesión
+  NUEVA por minuto de control (15, 30, 60, 120, 240), todas abiertas a la vez en t0.
+- Cada cookie se usa UNA sola vez, en su minuto, para GET <job>/phase: ninguna
+  pregunta anterior la renueva.
+- Si responde 401/403, una sesión recién abierta repite la pregunta: separa
+  «sesión caducada» de «job borrado».
+- Sonda previa (mismo script, modo `sonda`): un login nuevo NO invalida la sesión
+  anterior (las dos dan 200), y la fase sin cookie da 401 (la fase sí ve la sesión).
+- Dos repeticiones (r1, r2) en paralelo, cada una con su job y sus cookies.
+
+Incidencia: el portátil durmió de 22:14Z a 22:31Z; el sleep() de PHP en macOS no
+cuenta ese tiempo, así que el control «240» se hizo a las 23:27:04Z, en el
+minuto real 257. No cambia el resultado: ya daba 401 desde el minuto 60.
+
+Resultado (salida cruda; el cuerpo HTML del 401 resumido a su «Message»)
+2026-12-10T19:09:47Z  r1 job https://gea.esac.esa.int/tap-server/tap/async/431b541b-f4cd-11f1-8544-bc97e148b76b-O; 5 sesiones abiertas en 5 s
+2026-12-10T19:24:43Z  r1 min=15 http=200 fase=COMPLETED
+2026-12-10T19:39:43Z  r1 min=30 http=200 fase=COMPLETED
+2026-12-10T20:09:44Z  r1 min=60 http=401 fase=[401 Credentials expiration] control_sesion_nueva_http=200
+2026-12-10T21:09:43Z  r1 min=120 http=401 fase=[401 Credentials expiration] control_sesion_nueva_http=200
+2026-12-10T23:27:04Z  r1 min=240 http=401 fase=[401 Credentials expiration] control_sesion_nueva_http=200
+2026-12-10T19:09:47Z  r2 job https://gea.esac.esa.int/tap-server/tap/async/42bf2a4d-f4cd-11f1-8544-bc97e148b76b-O; 5 sesiones abiertas en 5 s
+2026-12-10T19:24:43Z  r2 min=15 http=200 fase=COMPLETED
+2026-12-10T19:39:43Z  r2 min=30 http=200 fase=COMPLETED
+2026-12-10T20:09:44Z  r2 min=60 http=401 fase=[401 Credentials expiration] control_sesion_nueva_http=200
+2026-12-10T21:09:43Z  r2 min=120 http=401 fase=[401 Credentials expiration] control_sesion_nueva_http=200
+2026-12-10T23:27:04Z  r2 min=240 http=401 fase=[401 Credentials expiration] control_sesion_nueva_http=200
+
+Conclusión
+- r1 y r2 coinciden: 200 a los 15 y 30 min; 401 «Credentials expiration» a los
+  60, 120 y 257 min, con 200 para una sesión nueva (el job seguía vivo).
+- La sesión caduca entre el minuto 30 y el 60. Cota baja medida: 30 min = 1800 s.
+- GAIA_ESA_SESION_TTL ≤ 80 % de 1800 s = 1440 s. Se deja en 900 s (50 %): margen
+  sin coste (un login cada 15 min) frente a una caducidad que la medida solo acota
+  por abajo. Si ESA la corta antes, gaia_uws renueva una vez y repite (#711).

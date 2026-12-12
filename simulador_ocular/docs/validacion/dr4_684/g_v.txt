@@ -1,0 +1,23 @@
+G − V: EDR3 (producción) frente a DR4 compuesta (GDR4 §5.5.1, tabla 5.3). #684, ADR 0048.
+Filas (M13 + NGC 6752 DR4, G ≤ 20, BP−RP en -0.5..4.2): 30189
+
+Caso malo (G como V): rms 0.227, máx en la rejilla 2.714 → no vale
+
+BP−RP    EDR3     DR4      EDR3 − DR4
+-0.40  -0,068  -0,007   -0,061
+ 0.00  -0,027  +0,003   -0,030
+ 0.50  -0,072  -0,059   -0,013
+ 0.75  -0,132  -0,120   -0,011
+ 1.00  -0,214  -0,201   -0,013
+ 1.35  -0,366  -0,347   -0,019
+ 1.50  -0,443  -0,420   -0,023
+ 2.00  -0,747  -0,711   -0,036
+ 2.50  -1,116  -1,070   -0,046
+ 3.00  -1,540  -1,493   -0,047
+ 3.50  -2,007  -1,977   -0,030
+ 4.00  -2,507  -2,516   +0,009
+
+a) rms(EDR3 − DR4) sobre las filas = 0.015 (listón 0.03)
+b) máx |EDR3 − DR4| en la rejilla = 0.070 (listón 0.060)
+Corrección de pasabanda de DR4 (G_true = G_archivo + 0,0036): informativa, no entra en la regla.
+VEREDICTO: se sustituye por la DR4 compuesta en las filas de DR4

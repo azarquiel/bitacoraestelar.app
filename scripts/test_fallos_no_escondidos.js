@@ -256,7 +256,7 @@ function casosSimulador() {
     return vaciar().then(function () {
       S.soltarErrores();
       ok(S.red.placas > placasAntes, 'un fallo de red de Gaia sí cae a la placa DSS');
-      ok(/Gaia DR3 no responde/.test(S.$('sim-cargando').textContent) || S.$('sim-cargando').style.display === 'none',
+      ok(/Gaia no responde/.test(S.$('sim-cargando').textContent) || S.$('sim-cargando').style.display === 'none',
         'y ahí sí se dice que Gaia no responde');
       ok(S.errores.length === 0, 'sin console.error: un fallo de red no es un error de código');
     });

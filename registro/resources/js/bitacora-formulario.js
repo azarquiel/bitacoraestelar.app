@@ -1092,7 +1092,11 @@
     BitacoraBase.api(WP.endpoint + '/' + id)
     .then(function(res){
       if(!res.ok){
-        $('outNote').innerHTML = '<span style="color:var(--rojo)">✗ No se pudo cargar la observación nº ' + id + '.</span>';
+        // id sale de la URL: texto, nunca HTML (XSS).
+        var errF = document.createElement('span');
+        errF.style.color = 'var(--rojo)';
+        errF.textContent = '✗ No se pudo cargar la observación nº ' + id + '.';
+        $('outNote').replaceChildren(errF);
         editandoId = null;
         return;
       }
@@ -1314,7 +1318,7 @@
         '<div class="sim-gen-head"><strong>Imagen del simulador</strong>'+
           '<label class="sim-gen-fuente"><span>Fuente</span>'+
             '<select class="sim-gen-origen">'+
-              '<option value="gaia">Estrellas de Gaia DR3</option>'+
+              '<option value="gaia">Estrellas de Gaia</option>'+
               '<option value="dss">DSS (placas fotográficas)</option>'+
             '</select></label>'+
           '<label class="sim-gen-fuente"><span>SQM</span>'+
@@ -1323,7 +1327,7 @@
           '<button type="button" class="sim-gen-x" title="Cerrar">×</button></div>'+
         '<div class="sim-gen-info"></div>'+
         '<div class="sim-gen-vista"><canvas class="sim-gen-canvas" width="900" height="900" tabindex="0"></canvas>'+
-          '<div class="sim-gen-spin">consultando estrellas de Gaia DR3…</div>'+
+          '<div class="sim-gen-spin">consultando estrellas de Gaia…</div>'+
           // Marca de borde (#269): cuando el desplazamiento saca el objeto del
           // campo, una punta apunta hacia él y dice a cuánto quedó del centro.
           // Es DOM, no píxel: lo que se sube sigue siendo solo el cielo.
@@ -1548,7 +1552,7 @@
     // Las flechas NO se deshabilitan mientras carga (encadenar es el uso real):
     // quien no ve el aviso se entera por aria-busy.
     n.vista.setAttribute('aria-busy', 'true');
-    spin.textContent=(fuente==='dss') ? 'descargando la placa del DSS…' : 'consultando estrellas de Gaia DR3…';
+    spin.textContent=(fuente==='dss') ? 'descargando la placa del DSS…' : 'consultando estrellas de Gaia…';
     // Al desplazar NO se borra el lienzo: deslizarSim ya movió lo pintado y el
     // aviso de carga se aparta al borde para no tapar el campo.
     spin.classList.toggle('suave', !!conservar);
@@ -1607,7 +1611,7 @@
       n.vista.setAttribute('aria-busy', 'false');
       spin.textContent=(fuente==='dss')
         ? 'No se pudo cargar la placa del DSS. Prueba con las estrellas de Gaia.'
-        : 'Gaia DR3 no respondió. Prueba con el DSS o inténtalo de nuevo.';
+        : 'Gaia no respondió. Prueba con el DSS o inténtalo de nuevo.';
     });
   }
 
@@ -1963,7 +1967,7 @@
         // mano lo que falta, que es lo único que separa al objeto del mapa.
         if(res.data.aviso){
           avisoAmbar('El objeto no se ha podido situar en el mapa automáticamente: ' + res.data.aviso);
-          pedirDistancia(res.data.objeto);
+          pedirDistancia(res.data.objeto, payload.ra, payload.dec);
         } else if(distCaja){
           distCaja.hidden = true;
         }
@@ -2016,13 +2020,16 @@
   // Ni SIMBAD ni VizieR saben a qué distancia está buena parte de las nebulosas
   // galácticas, y sin distancia el mapa no tiene dónde pintarlas. El observador
   // la escribe y el objeto se da de alta por POST /objetos, que resuelve por su
-  // cuenta todo lo demás (coordenadas, tipo y color).
+  // cuenta el tipo y el color; las coordenadas van con la observación.
   // ═══════════════════════════════════════════════════════════════════════
   var distCaja = $('distCaja'), distBtn = $('distBtn'), distNota = $('distNota');
-  var objetoSinSituar = '';
+  var objetoSinSituar = '', coordsSinSituar = {};
 
-  function pedirDistancia(objeto){
+  // ra/dec: las de la observación guardada. Sin ellas el servidor solo tiene
+  // SIMBAD, y si no contesta el objeto no se puede situar.
+  function pedirDistancia(objeto, ra, dec){
     objetoSinSituar = objeto || '';
+    coordsSinSituar = { ra:ra, dec:dec };
     if(!distCaja || !WP || !WP.objetos) return;
     // Sin objeto pendiente no hay nada que situar: la caja se cierra en vez de
     // quedarse abierta con el objeto de la observación anterior.
@@ -2043,7 +2050,7 @@
       distNota.textContent = 'Situando…';
       BitacoraBase.api(WP.objetos, {
         method:'POST', timeout:ESCRITURA_MS,
-        body:{ id:objetoSinSituar, label:objetoSinSituar, dist_al:al }
+        body:{ id:objetoSinSituar, label:objetoSinSituar, dist_al:al, ra:coordsSinSituar.ra, dec:coordsSinSituar.dec }
       })
       .then(function(res){
         distBtn.disabled = false;

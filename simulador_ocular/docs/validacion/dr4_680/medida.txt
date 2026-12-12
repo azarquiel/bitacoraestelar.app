@@ -1,0 +1,216 @@
+m13: HST 152382 estrellas, alineado dx -0.193″ dy -0.143″, G de HST con 255 parejas de control; 27813 pares cerrados
+ngc6752: HST 52816 estrellas, alineado dx 0.023″ dy -0.017″, G de HST con 387 parejas de control; 25279 pares cerrados
+
+══ caso malo B1 ══
+
+m13 (denso)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        546    660   1106   3199   6918   6361   2861      5
+  cono DR4        546    660   1106   3199   6918   6361   2861      5
+  ACS  DR3        409    480    829   2283   3410   1006     48      0
+  ACS  DR4        409    480    829   2283   3410   1006     48      0
+  núcleo DR3       69     65    113    187     12      0      0      0
+  núcleo DR4       69     65    113    187     12      0      0      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   130   DR3 0,877   DR4 0,877   Δ 0,000
+    G 17-18: HST   417   DR3 0,427   DR4 0,427   Δ 0,000
+    G 18-19: HST  1565   DR3 0,040   DR4 0,040   Δ 0,000
+    G 19-20: HST  2348   DR3 0,000   DR4 0,000   Δ 0,000
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 4/446 = 0,009   DR4 4/446 = 0,009
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2386 pares   DR3   153   DR4   153
+    0.7-1.0″:  3674 pares   DR3   435   DR4   435
+    1.0-1.5″:  9020 pares   DR3  1186   DR4  1186
+    1.5-2.0″: 12733 pares   DR3  1764   DR4  1764
+  voto completitud: false   voto pares: false   guarda de pureza: true
+
+ngc6752 (denso, núcleo colapsado)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        549    500   1905   4824   5698   4165   2085     20
+  cono DR4        549    500   1905   4824   5698   4165   2085     20
+  ACS  DR3        396    363   1330   2875   2366    698     38      0
+  ACS  DR4        396    363   1330   2875   2366    698     38      0
+  núcleo DR3      116     84    273    167      4      0      0      0
+  núcleo DR4      116     84    273    167      4      0      0      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   422   DR3 0,630   DR4 0,630   Δ 0,000
+    G 17-18: HST  1191   DR3 0,196   DR4 0,196   Δ 0,000
+    G 18-19: HST  1491   DR3 0,013   DR4 0,013   Δ 0,000
+    G 19-20: HST  1237   DR3 0,000   DR4 0,000   Δ 0,000
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 7/644 = 0,011   DR4 7/644 = 0,011
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2186 pares   DR3   174   DR4   174
+    0.7-1.0″:  3298 pares   DR3   425   DR4   425
+    1.0-1.5″:  8353 pares   DR3  1191   DR4  1191
+    1.5-2.0″: 11442 pares   DR3  1676   DR4  1676
+  voto completitud: false   voto pares: false   guarda de pureza: true
+
+m67 (poco poblado, control)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        811    442    426    632    776   1095   1542    451
+  cono DR4        811    442    426    632    776   1095   1542    451
+  control G ≤ 19: DR3 3087  DR4 3087  cociente 1,000  pasa: true
+
+VEREDICTO caso malo B1: no migrar
+
+══ caso malo B2 ══
+
+m13 (denso)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        546    660   1106   3199   6918   6361   2861      5
+  cono DR4       1092   1320   2212   6398  13836  12722   5722     10
+  ACS  DR3        409    480    829   2283   3410   1006     48      0
+  ACS  DR4        817    960   1658   4567   6824   2008     96      0
+  núcleo DR3       69     65    113    187     12      0      0      0
+  núcleo DR4      138    130    226    374     24      0      0      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   130   DR3 0,877   DR4 0,877   Δ 0,000
+    G 17-18: HST   417   DR3 0,427   DR4 0,434   Δ 0,007
+    G 18-19: HST  1565   DR3 0,040   DR4 0,043   Δ 0,004
+    G 19-20: HST  2348   DR3 0,000   DR4 0,000   Δ 0,000
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 4/446 = 0,009   DR4 9/892 = 0,010
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2386 pares   DR3   153   DR4   165
+    0.7-1.0″:  3674 pares   DR3   435   DR4   441
+    1.0-1.5″:  9020 pares   DR3  1186   DR4  1206
+    1.5-2.0″: 12733 pares   DR3  1764   DR4  1796
+  voto completitud: false   voto pares: false   guarda de pureza: true
+
+ngc6752 (denso, núcleo colapsado)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        549    500   1905   4824   5698   4165   2085     20
+  cono DR4       1098   1000   3810   9648  11396   8330   4170     40
+  ACS  DR3        396    363   1330   2875   2366    698     38      0
+  ACS  DR4        792    726   2660   5751   4730   1396     76      0
+  núcleo DR3      116     84    273    167      4      0      0      0
+  núcleo DR4      232    168    547    335      8      0      0      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   422   DR3 0,630   DR4 0,637   Δ 0,007
+    G 17-18: HST  1191   DR3 0,196   DR4 0,201   Δ 0,005
+    G 18-19: HST  1491   DR3 0,013   DR4 0,015   Δ 0,002
+    G 19-20: HST  1237   DR3 0,000   DR4 0,000   Δ 0,000
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 7/644 = 0,011   DR4 13/1290 = 0,010
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2186 pares   DR3   174   DR4   186
+    0.7-1.0″:  3298 pares   DR3   425   DR4   429
+    1.0-1.5″:  8353 pares   DR3  1191   DR4  1200
+    1.5-2.0″: 11442 pares   DR3  1676   DR4  1698
+  voto completitud: false   voto pares: false   guarda de pureza: true
+
+m67 (poco poblado, control)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        811    442    426    632    776   1095   1542    451
+  cono DR4       1622    884    852   1264   1552   2190   3084    902
+  control G ≤ 19: DR3 3087  DR4 6174  cociente 2,000  pasa: false
+
+VEREDICTO caso malo B2: no migrar
+
+══ caso malo B3 ══
+
+m13 (denso)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        546    660   1106   3199   6918   6361   2861      5
+  cono DR4        653    756   1274   3677   7942   7303   3293      6
+  ACS  DR3        409    480    829   2283   3410   1006     48      0
+  ACS  DR4        451    518    890   2452   3758   1357    199      0
+  núcleo DR3       69     65    113    187     12      0      0      0
+  núcleo DR4       69     68    116    190     22     12      5      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   130   DR3 0,877   DR4 0,877   Δ 0,000
+    G 17-18: HST   417   DR3 0,427   DR4 0,427   Δ 0,000
+    G 18-19: HST  1565   DR3 0,040   DR4 0,044   Δ 0,004
+    G 19-20: HST  2348   DR3 0,000   DR4 0,005   Δ 0,005
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 4/446 = 0,009   DR4 20/477 = 0,042
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2386 pares   DR3   153   DR4   153
+    0.7-1.0″:  3674 pares   DR3   435   DR4   438
+    1.0-1.5″:  9020 pares   DR3  1186   DR4  1195
+    1.5-2.0″: 12733 pares   DR3  1764   DR4  1783
+  voto completitud: false   voto pares: false   guarda de pureza: false
+
+ngc6752 (denso, núcleo colapsado)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        549    500   1905   4824   5698   4165   2085     20
+  cono DR4        637    584   2180   5553   6533   4788   2411     22
+  ACS  DR3        396    363   1330   2875   2366    698     38      0
+  ACS  DR4        420    394   1411   3108   2631    902    142      0
+  núcleo DR3      116     84    273    167      4      0      0      0
+  núcleo DR4      117     87    277    183     19     17      7      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   422   DR3 0,630   DR4 0,633   Δ 0,002
+    G 17-18: HST  1191   DR3 0,196   DR4 0,199   Δ 0,003
+    G 18-19: HST  1491   DR3 0,013   DR4 0,015   Δ 0,003
+    G 19-20: HST  1237   DR3 0,000   DR4 0,006   Δ 0,006
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 7/644 = 0,011   DR4 46/700 = 0,066
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2186 pares   DR3   174   DR4   174
+    0.7-1.0″:  3298 pares   DR3   425   DR4   429
+    1.0-1.5″:  8353 pares   DR3  1191   DR4  1200
+    1.5-2.0″: 11442 pares   DR3  1676   DR4  1682
+  voto completitud: false   voto pares: false   guarda de pureza: false
+
+m67 (poco poblado, control)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        811    442    426    632    776   1095   1542    451
+  cono DR4        939    508    486    725    888   1271   1761    523
+  control G ≤ 19: DR3 3087  DR4 3546  cociente 1,149  pasa: false
+
+VEREDICTO caso malo B3: no migrar
+
+══ DR4 real ══
+
+m13 (denso)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        546    660   1106   3199   6918   6361   2861      5
+  cono DR4        554    687   1233   4341   9881  10128   6364    184
+  ACS  DR3        409    480    829   2283   3410   1006     48      0
+  ACS  DR4        419    512    955   3456   6237   3442    583     16
+  núcleo DR3       69     65    113    187     12      0      0      0
+  núcleo DR4       76     74    177    468    150     13      0      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   130   DR3 0,877   DR4 0,938   Δ 0,062
+    G 17-18: HST   417   DR3 0,427   DR4 0,734   Δ 0,307
+    G 18-19: HST  1565   DR3 0,040   DR4 0,177   Δ 0,137
+    G 19-20: HST  2348   DR3 0,000   DR4 0,016   Δ 0,016
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 4/446 = 0,009   DR4 101/958 = 0,105
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2386 pares   DR3   153   DR4   807
+    0.7-1.0″:  3674 pares   DR3   435   DR4  1296
+    1.0-1.5″:  9020 pares   DR3  1186   DR4  2885
+    1.5-2.0″: 12733 pares   DR3  1764   DR4  4100
+  voto completitud: true   voto pares: true   guarda de pureza: false
+
+ngc6752 (denso, núcleo colapsado)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        549    500   1905   4824   5698   4165   2085     20
+  cono DR4        571    586   2167   5726   7406   6294   4066    208
+  ACS  DR3        396    363   1330   2875   2366    698     38      0
+  ACS  DR4        419    451   1617   3756   3897   2172    496     12
+  núcleo DR3      116     84    273    167      4      0      0      0
+  núcleo DR4      141    159    490    456     81      6      0      0
+  completitud frente a HST en r ≤ 0.25 r_h (|ΔG| ≤ 0.75, ≤ 0.4″):
+    G 16-17: HST   422   DR3 0,630   DR4 0,808   Δ 0,178
+    G 17-18: HST  1191   DR3 0,196   DR4 0,436   Δ 0,240
+    G 18-19: HST  1491   DR3 0,013   DR4 0,075   Δ 0,062
+    G 19-20: HST  1237   DR3 0,000   DR4 0,012   Δ 0,012
+  espurias en el núcleo (G ≤ 20, sin HST comparable a ≤ 0.4″): DR3 7/644 = 0,011   DR4 138/1333 = 0,104
+  pares cerrados de HST (G ≤ 19, ΔG ≤ 0.75) resueltos:
+    0.4-0.7″:  2186 pares   DR3   174   DR4   609
+    0.7-1.0″:  3298 pares   DR3   425   DR4   970
+    1.0-1.5″:  8353 pares   DR3  1191   DR4  2414
+    1.5-2.0″: 11442 pares   DR3  1676   DR4  3257
+  voto completitud: true   voto pares: true   guarda de pureza: false
+
+m67 (poco poblado, control)
+  G              0-15  15-16  16-17  17-18  18-19  19-20  20-21    >21
+  cono DR3        811    442    426    632    776   1095   1542    451
+  cono DR4        813    438    430    631    768   1118   1549    509
+  control G ≤ 19: DR3 3087  DR4 3080  cociente 0,998  pasa: true
+
+VEREDICTO DR4 real: no migrar
+
+══ Diagnóstico de las espurias (informativo, sin voto) ══
+  m13 dr3: mezcla 2  débil 0  sola 0  otra 2   mediana Qs 1,791
+  m13 dr4: mezcla 75  débil 8  sola 1  otra 17   mediana Qs 1,158
+  ngc6752 dr3: mezcla 5  débil 1  sola 0  otra 1   mediana Qs 0,837
+  ngc6752 dr4: mezcla 51  débil 15  sola 8  otra 64   mediana Qs 1,960

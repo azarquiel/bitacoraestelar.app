@@ -1,0 +1,50 @@
+Avance de Gaia en DR4 (#683): elección del proveedor y corrida real
+Fecha: 2026-12-06, desde la máquina de desarrollo. Cifras citadas en la enmienda #683 del ADR 0033.
+
+1. Un lote y un histograma reales en ESA y ARI (gaiadr4.gaia_source)
+   Script (desde la raíz del worktree), python3 -u sonda.py <TAP>:
+
+     import sys, time
+     sys.path.insert(0, 'scripts')
+     import gen_avance_gaia as g
+     g.REINTENTOS = 0
+     g.TAP = sys.argv[1]
+     g.TABLA = 'gaiadr4.gaia_source'
+     for nombre, q, mx in [('lote', g.adql_lote(1000), g.MAXREC_LOTE), ('hist', g.adql_hist(100), g.MAXREC_HIST)]:
+         t = time.time()
+         try:
+             r = g.tap_async(q, mx)
+             print(g.TAP, nombre, 'filas', len(r) - 1, r[:2], '%.1fs' % (time.time() - t), flush=True)
+         except Exception as e:
+             print(g.TAP, nombre, 'FALLA', repr(e)[:300], '%.1fs' % (time.time() - t), flush=True)
+
+   Salida ESA (https://gea.esac.esa.int/tap-server/tap), las dos en paralelo con ARI:
+     lote filas 8969 [... '2251818230505593600', '287.4938040635372', '60.71280513769363', '12.581384', '0.62034607'] 8.1s
+     hist filas 6430 [['ipix', 't', 'n'], ['25661', '36.0', '312']] 7.9s
+
+   Salida ARI (https://gaia.ari.uni-heidelberg.de/tap): ninguna. El job del lote seguía
+   sin terminar a los 13 min (ps etime 12:59) y se cortó a mano.
+
+   Lote 1000 = celda HEALPix nivel 4 (16 celdas de nivel 6); hist 100 = región de nivel 2.
+   Elegido: ESA.
+
+2. Corrida real del generador sobre el campo «polo» (3 lotes, 8 celdas)
+   python3 -u scripts/gen_avance_gaia.py --campos polo --salida <tmp>/sal --trabajo <tmp>/trab
+   python3 -u scripts/gen_avance_gaia.py --verificar-campos polo --salida <tmp>/sal --trabajo <tmp>/trab
+
+     Campos polo: 3 lotes, 8 celdas
+     Pasada 1: 2 histogramas (nivel 2)
+       hist 40: bajada  [1/2, 8s]
+       hist 109: bajada  [2/2, 8s]
+     Pasada 2: 3 lotes (nivel 4)
+       lote 650: bajado (2075 filas)  [1/3, 7s]
+       lote 1757: bajado (2056 filas)  [2/3, 7s]
+       lote 1759: bajado (2046 filas)  [3/3, 14s]
+     Pasada 3: celdas por posición
+       8 celdas escritas, 0 ya estaban, 979 filas
+     polo: Avance 386 · TAP 386 · del TAP sin pareja 0 · del Avance sin pareja 0
+     AC 4: PASA
+
+   Las celdas salieron en <tmp>/sal/n6_dr4/. Cada lote cuadra EXACTAMENTE con su histograma
+   por source_id (comprobar_lote), así que los source_id de DR4 siguen el esquema HEALPix
+   nivel 12 · 2^35 del generador. La generación completa (3072 lotes) no se ha corrido.

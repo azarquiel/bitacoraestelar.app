@@ -1,10 +1,18 @@
 #!/usr/bin/env node
 /* Matriz de regresión de v7: M13, 47 Tuc y ω Cen × 3 aumentos × 2 cielos.
 
-   Escribe simulador_ocular/docs/validacion/matriz_v7.json, que es la referencia archivada de la
-   iteración y la entrada del test fenomenológico (test_halo_v7_e5.js). Todo con
-   realization 0: las semillas son fijas y la matriz se reproduce corriendo esto
-   otra vez.
+   Escribe simulador_ocular/docs/validacion/matriz_v7.json, que es la referencia
+   archivada de la iteración. Todo con realization 0: las semillas son fijas y
+   la matriz se reproduce corriendo esto otra vez.
+
+   El test fenomenológico (test_halo_v7_e5.js) NO lee el JSON: llama a
+   `calcular()` y juzga el render de hoy. Con el JSON como entrada, E5.4 estuvo
+   en rojo desde 2026-08-19 sin que nadie supiera si medía el código o el
+   archivo (#294).
+
+   Cadencia del JSON: se regenera y se commitea al cerrar cada iteración del
+   halo (v8, v9...), con el antes/después en la PR. Entre iteraciones queda
+   viejo a propósito: es la foto de la iteración, no un oráculo.
 
    Solo NÚMEROS, ningún buffer: lo que se archiva tiene que poder leerse y
    compararse dentro de un año.
@@ -21,7 +29,6 @@ require('../resources/js/bitacora-cumulos.js');
 var fs = require('fs');
 var path = require('path');
 var H = require('./harness_halo_v7.js');
-var C = global.window.BitacoraCumulos;
 
 var CUMULOS = [['NGC 6205', 'M13'], ['NGC 104', '47 Tuc'], ['NGC 5139', 'ω Cen']];
 var AUMENTOS = [50, 146, 514];        // 200 mm: pupilas de 4,0 · 1,37 · 0,39 mm
@@ -31,7 +38,6 @@ var D = 200;
 /* Resumen de una corrida: dónde se ve el halo, cuánto grano queda y si el
    perfil tiene codos. Las tres preguntas de la aceptación fenomenológica. */
 function resumen(m) {
-  var pob = C.poblacionCacheada(H.cumulo(m.id), 0);
   var rBorde = Math.min(m.rtAs, m.arcmin * 60 / 2);
 
   /* Hasta dónde llega cada cosa, leído de la propia ley y no estimado del campo
@@ -62,17 +68,8 @@ function resumen(m) {
     if (a.n > 20 && a.I > 0) { granoSuma += a.sigma / a.I; granoN++; }
   });
 
-  // Estructura anular: cuánto salta S1(m_res) por cada magnitud que se mueve
-  // m_res entre nodos vecinos (el criterio de E4.2).
-  var t = m.tabla, peorQ = 0, peorQr = 0;
-  for (var i = 1; i < t.r.length; i++) {
-    if (t.r[i] > 0.98 * m.rtAs) break;
-    var s0 = pob.sigma(t.r[i - 1]), s1 = pob.sigma(t.r[i]);
-    if (!(t.I[i] > 0) || !(t.I[i - 1] > 0) || !(s0 > 0) || !(s1 > 0)) continue;
-    var d = Math.abs(-2.5 * Math.log10((t.I[i] / s1) / (t.I[i - 1] / s0)));
-    var q = d / Math.max(Math.abs(t.mRes[i] - t.mRes[i - 1]), 1e-6);
-    if (q > peorQ) { peorQ = q; peorQr = t.r[i]; }
-  }
+  // Estructura anular: el mismo criterio de E4.2, leído de la misma función.
+  var anular = H.cocienteAnular(m);
 
   return {
     id: m.id, D: m.D, MAG: m.MAG, sqm: m.sqm,
@@ -83,34 +80,44 @@ function resumen(m) {
     sHaloNucleo: sHaloNucleo, sGranoNucleo: sGranoNucleo,
     nucleoVisible: rNucleo > 0,
     granoRel: granoN ? granoSuma / granoN : 0, granoAnillos: granoN,
-    anularQ: peorQ, anularEnAs: peorQr,
+    anularQ: anular.peor, anularEnAs: anular.rAs,
+    anularJuzgados: anular.juzgados, anularPlanos: anular.planos,
     factorHalo: m.factores.halo.valor, factorCielo: m.factores.cielo.valor
   };
 }
 
-var filas = [];
-CUMULOS.forEach(function (cu) {
-  AUMENTOS.forEach(function (MAG) {
-    CIELOS.forEach(function (sqm) {
-      var m = H.medir(H.cumulo(cu[0]), { D: D, MAG: MAG, sqm: sqm, realization: 0 });
-      var r = resumen(m);
-      r.nombre = cu[1];
-      filas.push(r);
-      console.log(cu[1].padEnd(7), (MAG + 'x').padStart(5), 'SQM ' + sqm.toFixed(1),
-        '| mancha hasta ' + r.rVisibleAs.toFixed(0).padStart(5) + '" (' +
-        r.rVisibleEnRh.toFixed(2) + ' r_h)',
-        '| grano hasta ' + r.rGranoAs.toFixed(0).padStart(5) + '"',
-        '| núcleo ' + (r.nucleoVisible ? 'sí' : 'NO'),
-        '| anular ' + r.anularQ.toFixed(3));
+/* Las 18 corridas, en memoria. E5 las pide aquí en cada pasada, así que el
+   test mide el render de hoy y no el JSON archivado (#294). */
+function calcular(log) {
+  var filas = [];
+  CUMULOS.forEach(function (cu) {
+    AUMENTOS.forEach(function (MAG) {
+      CIELOS.forEach(function (sqm) {
+        var m = H.medir(H.cumulo(cu[0]), { D: D, MAG: MAG, sqm: sqm, realization: 0 });
+        var r = resumen(m);
+        r.nombre = cu[1];
+        filas.push(r);
+        if (log) console.log(cu[1].padEnd(7), (MAG + 'x').padStart(5), 'SQM ' + sqm.toFixed(1),
+          '| mancha hasta ' + r.rVisibleAs.toFixed(0).padStart(5) + '" (' +
+          r.rVisibleEnRh.toFixed(2) + ' r_h)',
+          '| grano hasta ' + r.rGranoAs.toFixed(0).padStart(5) + '"',
+          '| núcleo ' + (r.nucleoVisible ? 'sí' : 'NO'),
+          '| anular ' + r.anularQ.toFixed(3));
+      });
     });
   });
-});
+  return {
+    version: 'v7', generado: new Date().toISOString().slice(0, 10),
+    apertura: D, aumentos: AUMENTOS, cielos: CIELOS, realization: 0,
+    filas: filas
+  };
+}
 
-var salida = {
-  version: 'v7', generado: new Date().toISOString().slice(0, 10),
-  apertura: D, aumentos: AUMENTOS, cielos: CIELOS, realization: 0,
-  filas: filas
-};
-var destino = path.join(__dirname, '..', 'simulador_ocular', 'docs', 'validacion', 'matriz_v7.json');
-fs.writeFileSync(destino, JSON.stringify(salida, null, 1) + '\n');
-console.log('\narchivada en simulador_ocular/docs/validacion/matriz_v7.json (' + filas.length + ' corridas)');
+module.exports = { calcular: calcular };
+
+if (require.main === module) {
+  var salida = calcular(true);
+  var destino = path.join(__dirname, '..', 'simulador_ocular', 'docs', 'validacion', 'matriz_v7.json');
+  fs.writeFileSync(destino, JSON.stringify(salida, null, 1) + '\n');
+  console.log('\narchivada en simulador_ocular/docs/validacion/matriz_v7.json (' + salida.filas.length + ' corridas)');
+}

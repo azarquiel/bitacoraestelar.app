@@ -339,7 +339,7 @@ decidido para este caso.
 | # | Comprobación | Umbral | Qué falsea |
 |---|---|---|---|
 | L2.1 | σ de la PSF del telescopio en píxeles del parche (`ps1ThetaAdd`), D ∈ {80, 203, 457, 914}, en todo el banco | ≥ 1 px para lado < 17′; ≥ 0,85 px en el tope de 2048 | que quede algún objeto «subpíxel» (la apertura no se nota) |
-| L2.2 | 457 frente a 914 mm en NGC 5194, 3031, 5457, 205 (`harness_decision_psf_resolucion.js`) | separación ≥ 1σ del ruido de cielo, con el signo correcto; en los 6 representantes de cuantil, `θ_add` decrece con D | que subir la resolución no haga visible la apertura, que es su único motivo |
+| L2.2 | 457 frente a 914 mm (80 frente a 914 desde la enmienda de #672) en NGC 5194, 3031, 5457, 205 (`harness_decision_psf_resolucion.js`) | separación ≥ 1σ del ruido de cielo, con el signo correcto; en los 6 representantes de cuantil, `θ_add` decrece con D | que subir la resolución no haga visible la apertura, que es su único motivo |
 | L2.3 | Flujo total por objeto, textura de fase 2 frente a textura de fase 1 | **no aplica entre resoluciones distintas** (redacción del 2026-09-22, ver «Corrección de la redacción de L2.3»); dentro de una misma resolución sigue vigente `|ΔF|/F ≤ 2e-3`, la condición que ya fija `test_resolucion_ps1.js` | que el remuestreo de `fitscut` deje de conservar brillo superficial |
 | L2.4 | Volumen y memoria | PNG del banco + muestra aleatoria de 50 (semilla fija) extrapolados a las filas aptas ≤ 1,5 GB; ≤ 16 MB por parche decodificado; campo de Virgo (NGC 4374/4406 y vecinas) ≤ 150 MB en el navegador | que el coste supere lo que el hosting y el navegador aguantan |
 
@@ -347,6 +347,62 @@ decidido para este caso.
 0,67 ″/px) en vez de 2048. **Tope duro**: si con 1794 sigue fallando, la fase 2 se
 cierra y el catálogo queda a `salida = 1024` (fase 1), que ya es lo que hay hoy
 sin la dependencia externa.
+
+### Enmienda: 457 y 914 mm los iguala el seeing, no el muestreo (2026-12-08, #672)
+
+**Qué cambió.** #547 llevó `radioImagenEstelar` a la FWHM de libro,
+`√((1,029·λ/D)² + seeing²)`. Con `CFG.seeingArcsec = 2,0` el término de Airy
+de 457 y 914 mm queda muy por debajo del seeing: 2,016″ frente a 2,004″
+(antes 2,090″ frente a 2,023″). `ps1ThetaAdd` se separa **0,015″** a 0,67″/px
+(**0,023 px**) y 0,017″ a 1,17″/px (0,014 px). Medido con los parches de la
+fase 1 (`test_psf_produccion.js` §8, 2026-12-08): RMS(457 − 914) = 0,48 σ de
+cielo en M51, 0,35 en M81, 0,20 en M101 y 0,65 en NGC 205.
+
+**Lo que eso significa.** Con seeing 2″ un 914 mm no da una imagen más fina que
+un 457 mm: es la física, no un defecto del muestreo. La motivación de la fase 2
+(«que la apertura se note») no depende de esa pareja; lo que la fase 2 arregla
+es que el muestreo **borraba** una diferencia que la física sí da.
+
+**Qué se cambia.** L2.2 y sus dos guardianes (`test_psf_produccion.js` §8,
+`test_resolucion_ps1.js` §10) comparan los **extremos** del conjunto de
+aperturas que este ADR ya fijaba, {80, 203, 457, 914}: **80 frente a 914 mm**.
+Se elige por regla (los extremos del conjunto), no a la vista de su resultado.
+**Los umbrales no se mueven**: RMS > 0,5 σ de cielo en §8; |Δσ| > 0,02 px y
+|Δθ_add| > 0,05 px a 0,67″/px en §10; las dos subpíxel a 2,35″/px.
+`harness_decision_psf_resolucion.js` §4 sigue midiendo 457/914 como diagnóstico.
+
+**Predicción, escrita antes de correr los datos.** Analítica, con el código de
+producción: a 0,67″/px σ(80) = 1,38 px y σ(914) = 1,02 px, Δθ_add = 0,56″
+(0,83 px); a 2,35″/px σ = 0,28 y 0,09 px, subpíxel las dos. A 1,17″/px
+(la escala de §8) Δθ_add = 0,51 px, 36 veces la de 457/914, así que **las
+cuatro galaxias de §8 deben pasar de 0,5 σ**. Si alguna no pasa, la enmienda
+falla y se reabre #672; no se baja el umbral.
+
+**Resultado (2026-12-08, tras el commit de la predicción).** RMS(80 − 914) =
+13,30 σ en M51, 9,71 en M81, 5,23 en M101 y 17,54 en NGC 205: las cuatro
+pasan de 0,5. §10: σ(80) = 1,38 px frente a 1,02, Δθ_add = 0,559″ (0,83 px);
+a 2,35″/px σ = 0,28 y 0,09. **La enmienda se cumple.**
+
+**Umbral de L2.2.** La tabla dice «≥ 1σ» y el guardián de la batería (§8)
+comprueba > 0,5 σ desde antes de esta enmienda; no se armonizan aquí. 80/914
+pasa los dos (mínimo 5,23 σ, M101).
+
+**Alcance.** Con seeing 2″ el régimen dominado por el seeing (D ≥ 457 mm) queda
+fuera de L2.2: ningún listón duro vigila ya que 203, 457 y 914 se separen
+entre sí. Una regresión que solo borre esas diferencias seguiría en verde.
+
+**Origen de las cifras.**
+- 457/914 en §8 (0,48 / 0,35 / 0,20 / 0,65 σ) y en §10 (σ 1,03 / 1,02 px,
+  0,015″, 0,02 px): commit `6f81bce` (main antes de esta enmienda), con
+  `PS1_HARNESS_DIR=<caché de parches> node scripts/test_psf_produccion.js` y
+  `node scripts/test_resolucion_ps1.js`; la caché la deja
+  `scripts/lib_bajar_parche.js` en el temporal del sistema.
+- 80/914 (predicción y resultado): los mismos dos tests en el commit de esta
+  enmienda; §10 y §8 imprimen σ, Δθ_add y RMS.
+- FWHM 2,016″/2,004″ y Δθ_add a 1,17″/px: `2 * radioImagenEstelar(D)` y
+  `ps1ThetaAdd(D, 20,03·60/1024)` de `resources/js/bitacora-gaia-render.js` y
+  `resources/js/bitacora-ps1.js` en ese commit. Los valores de antes (2,090″ y
+  2,023″) son los del cuerpo de #672, con el `radioImagenEstelar` previo a #547.
 
 ### L2.4 medida (memoria) (2026-09-22, #324)
 

@@ -163,13 +163,15 @@ function correr(parches) {
     casi(peor, 0, 0, 'y lo recalcula desde parche.datos, no desde el de 457 mm');
   }
 
-  console.log('\n— 8. A 1024 px, 457 y 914 mm siguen siendo distintos —');
-  /* Era la razón del cambio. A 512 px esto daba 0 exacto porque el kernel es la
-     identidad en float32. */
+  console.log('\n— 8. A 1024 px, 80 y 914 mm son distintos —');
+  /* Era la razón del cambio. A 512 px, 457 y 914 daban 0 exacto porque el kernel
+     era la identidad en float32; 80 y 914 eran subpíxel las dos. La pareja son
+     los extremos de APERTURAS (ADR 0024, enmienda de #672): con la PSF de libro
+     y seeing 2″, 457 y 914 los iguala el seeing, no el muestreo. */
   OBJETOS.forEach(function (o) {
     var p = parches[o.nombre];
     if (!p) return;
-    var a = window.BitacoraPS1.ps1PsfParche(p.datos, p.ancho, p.alto, p.escalaAs, 457);
+    var a = window.BitacoraPS1.ps1PsfParche(p.datos, p.ancho, p.alto, p.escalaAs, 80);
     var b = window.BitacoraPS1.ps1PsfParche(p.datos, p.ancho, p.alto, p.escalaAs, 914);
     var s2 = 0, n = 0, val = [];
     for (var i = 0; i < a.length; i++) {
@@ -183,15 +185,15 @@ function correr(parches) {
     des.sort(function (x, y) { return x - y; });
     var sig = des[des.length >> 1] * 1.4826;
     var d = Math.sqrt(s2 / n) / sig;
-    ok(d > 0.5, o.nombre + ': RMS(457 − 914) = ' + d.toFixed(4) + ' σ de cielo (> 0,5)');
+    ok(d > 0.5, o.nombre + ': RMS(80 − 914) = ' + d.toFixed(4) + ' σ de cielo (> 0,5)');
   });
   // Y la comprobación de que a 512 px NO lo eran: la escala de antes del cambio.
   var pRef = parches[OBJETOS[0].nombre];
   if (pRef) {
     var e512 = LADO * 60 / 512;
-    ok(P.sigmaPx(457, e512, null) < 0.5 && P.sigmaPx(914, e512, null) < 0.5,
+    ok(P.sigmaPx(80, e512, null) < 0.5 && P.sigmaPx(914, e512, null) < 0.5,
       'a la escala de 512 px (' + e512.toFixed(2) + '″/px) las dos eran subpíxel: σ = ' +
-      P.sigmaPx(457, e512, null).toFixed(3) + ' y ' + P.sigmaPx(914, e512, null).toFixed(3));
+      P.sigmaPx(80, e512, null).toFixed(3) + ' y ' + P.sigmaPx(914, e512, null).toFixed(3));
   }
 
   console.log('\n— 9. Y el signo es el correcto: más apertura, menos borrón añadido —');

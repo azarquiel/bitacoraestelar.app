@@ -560,8 +560,8 @@
    * 'estado' es el de tramoEncendido(); si no se pasa, se pregunta por el instante
    * actual, que es lo que hacen los dos lienzos.
    *
-   * Lo comparten el atlas del Grupo Local y el Vecindario Solar; la vista de la
-   * galaxia usa SVG, que es otro idioma pero el mismo aspecto.
+   * Lo usan el atlas del Grupo Local y el Vecindario Solar, que repintan su
+   * escena entera en cada fotograma. La galaxia usa trazarFondo().
    */
   function trazarCanvas(ctx, puntos, alpha, estado) {
     if (!ctx || !puntos || puntos.length < 2) return;
@@ -632,6 +632,47 @@
     ctx.restore();
   }
 
+  /**
+   * La ruta QUIETA, sin nave, para la galaxia: el pasado, el futuro y el tramo
+   * 'tramo' encendido (estela y línea de brillo uniforme). Con tramo null va
+   * entera y quieta, como con movimiento reducido.
+   *
+   * La galaxia no repinta su lienzo en cada fotograma A PROPÓSITO: subir a la
+   * GPU un lienzo de pantalla entera por fotograma (unos 60 MB en un 5K) llevó
+   * el proceso GPU de Zen (Firefox 161) a 11-17 GB y colgó WindowServer, que
+   * cerró la sesión del Mac. Pasaba aunque el fotograma no dibujase nada. Este
+   * fondo solo se repinta al cambiar de tramo o al mover el mapa; la nave y su
+   * luz son elementos aparte que se mueven con transform, sin pintar.
+   */
+  function trazarFondo(ctx, puntos, tramo) {
+    if (!ctx || !puntos || puntos.length < 2) return;
+    var partes = (tramo === null || tramo === undefined) ? null : tramosDe(puntos, { tramo: tramo, u: 0 });
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    function trazo(pts, ancho, opacidad) {
+      if (!pts || pts.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].sx, pts[0].sy);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+      ctx.lineWidth = ancho;
+      ctx.strokeStyle = 'rgba(' + ORO + ',' + opacidad + ')';
+      ctx.stroke();
+    }
+    var lucido = partes ? partes.activo : puntos;
+    if (partes) {
+      trazo(partes.futuro, 0.8, 0.04);
+      trazo(partes.pasado, 0.8, 0.14);
+    }
+    trazo(lucido, 4, 0.10);
+    ctx.shadowColor = 'rgba(' + ORO + ',0.85)';
+    ctx.shadowBlur = 8;
+    // Con nave, el tramo va al brillo de sus puntas y el de bajo la nave lo pone
+    // la luz que la acompaña; sin nave, al de siempre.
+    trazo(lucido, 1.6, partes ? BRILLO_LEJOS : BRILLO_NAVE);
+    ctx.restore();
+  }
+
   var API = {
     DIST_MIN_EXTRAGALACTICA: DIST_MIN_EXTRAGALACTICA,
     ORO: ORO,
@@ -664,7 +705,8 @@
     reiniciar: reiniciar,
     tramoEncendido: tramoEncendido,
     tramosDe: tramosDe,
-    trazarCanvas: trazarCanvas
+    trazarCanvas: trazarCanvas,
+    trazarFondo: trazarFondo
   };
 
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; }

@@ -1,0 +1,35 @@
+k de la completitud de Gaia (#684, ADR 0048). Núcleo r ≤ 0.25 r_h, celdas con N_HST ≥ 100.
+Cuentan las filas 5/6p con BP−RP. En Gaia: fuente a ≤ 0.4″ no más de 0,75 mag más débil.
+Suelo casual: HST desplazadas 3″ en 4 direcciones; c = (bruta − suelo)/(1 − suelo). k en 1-400.
+
+   m13      16-17     130   DR3  bruta 0,323  suelo 0,025  c 0,306   modelo k=75 0,003   informa
+   m13      17-18     417   DR3  bruta 0,026  suelo 0,034  c 0,000   modelo k=75 0,000
+   m13      18-19    1565   DR3  bruta 0,024  suelo 0,042  c 0,000   modelo k=75 0,000
+   m13      19-20    2348   DR3  bruta 0,016  suelo 0,039  c 0,000   modelo k=75 0,000
+   ngc6752  16-17     422   DR3  bruta 0,111  suelo 0,030  c 0,084   modelo k=75 0,009   informa
+   ngc6752  17-18    1191   DR3  bruta 0,024  suelo 0,039  c 0,000   modelo k=75 0,000
+   ngc6752  18-19    1491   DR3  bruta 0,026  suelo 0,035  c 0,000   modelo k=75 0,000
+   ngc6752  19-20    1237   DR3  bruta 0,020  suelo 0,031  c 0,000   modelo k=75 0,000
+
+Caso malo B1 (DR4 = DR3): k = 75, mueve → no
+Caso malo B2 (DR4 = DR3 con ruido de Poisson): mueve k en 0 de 20 (listón ≤ 2)
+Control positivo P (k = 30 inyectado con ruido): mueve k en 20 de 20 (listón ≥ 18); k recuperado mediana 57, rango 52-58
+Control positivo P2 (+0.20 de completitud medida en las celdas informativas): mueve k en 0 de 20 (listón ≥ 18); k mediana 70, rango 69-71
+Celdas informativas con DR3: 2 de 8
+Potencia: NO: un cambio medido de +0,20 (P2) no mueve k; k no se puede recalibrar con estas celdas y sigue en 75
+
+   m13      16-17     130   DR4  bruta 0,754  suelo 0,056  c 0,739   modelo k=75 0,003   informa
+   m13      17-18     417   DR4  bruta 0,297  suelo 0,078  c 0,238   modelo k=75 0,000   informa
+   m13      18-19    1565   DR4  bruta 0,107  suelo 0,091  c 0,017   modelo k=75 0,000
+   m13      19-20    2348   DR4  bruta 0,055  suelo 0,087  c 0,000   modelo k=75 0,000
+   ngc6752  16-17     422   DR4  bruta 0,455  suelo 0,083  c 0,406   modelo k=75 0,009   informa
+   ngc6752  17-18    1191   DR4  bruta 0,169  suelo 0,087  c 0,089   modelo k=75 0,000   informa
+   ngc6752  18-19    1491   DR4  bruta 0,078  suelo 0,089  c 0,000   modelo k=75 0,000
+   ngc6752  19-20    1237   DR4  bruta 0,078  suelo 0,079  c 0,000   modelo k=75 0,000
+
+Objetivo por celda (modelo(75) + c_DR4 − c_DR3) y modelo en k = 65:
+   m13      16-17   objetivo 0,019   modelo 0,023
+   ngc6752  16-17   objetivo 0,062   modelo 0,025
+k_DR4 = 65  (Δχ² ≤ 40.7: 61-400)  χ²_min = 10.2 con 1 g.l.;  Δχ²(75) = 19.3
+Rechaza 75: no   signo k < 75: sí   en el borde de la rejilla: no
+VEREDICTO: k para DR4 = 75 (se queda el de DR3)

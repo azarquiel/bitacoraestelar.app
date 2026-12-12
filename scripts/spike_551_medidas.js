@@ -277,9 +277,9 @@ function continuo() {
    volcado. Agrupa los umbrales seguidos con el mismo veredicto en un tramo. */
 function barrerUmbralM0(fichero) {
   var L = require('./regla_551_sigmaf.js'), por = L.leerVolcado(fichero);
-  console.log('L551-1 (#674): barrido del umbral de Rtot, de 2,5 a 4 px en pasos de 0,01. Banda [' + L.BANDA.join('; ') +
+  console.log('L551-1 (#674, #751): barrido del umbral de Rtot, de 2,5 a 4 px en pasos de 0,01. Banda [' + L.BANDA.join('; ') +
     '], al menos ' + L.MIN_CELDAS + ' celdas juzgadas. Fichero: ' + fichero + '\n');
-  cab(['combinación', 'umbral (px)', 'M₀', 'juzgadas', 'ΣF/ΣF₀ mín.', 'máx.', 'veredicto']);
+  cab(['combinación', 'umbral (px)', 'ΣF₀', 'juzgadas', 'ΣF/ΣF₀ mín.', 'máx.', 'veredicto']);
   Object.keys(por).forEach(function (k) {
     var tramo = null;
     function cerrar() {
@@ -289,7 +289,7 @@ function barrerUmbralM0(fichero) {
         t(tramo.lo, 3), t(tramo.hi, 3), tramo.v]));
     }
     L.umbralesBarrido().forEach(function (u) {
-      var j = L.juzgar(por[k], u), M0 = j.M0 == null ? '—' : t(j.M0, 0);
+      var j = L.juzgar(por[k], u), M0 = j.ref == null ? '—' : t(j.ref, 1);
       var v = j.verde ? 'verde' : (j.n < L.MIN_CELDAS ? 'ROJO (' + j.n + ' celda' + (j.n === 1 ? '' : 's') + ')' : 'ROJO');
       if (!tramo || tramo.v !== v) {
         cerrar();

@@ -21,7 +21,7 @@ function ok(c, m) { if (c) console.log('  ok   ' + m); else { fallos++; console.
 function t(x, n) { return x.toFixed(n == null ? 3 : n); }
 
 // Celdas congeladas de L551-2 (ADR 0043, enmienda): M redondeado.
-var CELDAS_L2 = { '70/6': [827, 909, 1000], '70/10': [752, 827, 909, 1000], '200/10': [910, 1000] };
+var CELDAS_L2 = { '70/6': [752, 827, 909, 1000], '70/10': [684, 827, 909, 1000], '200/10': [910, 1000] };  // #751: la regla del ADR 0043, reaplicada con 30/6,8
 // L551-3 deja fuera 200 mm g 6 (salto del estimador, ADR 0043).
 var L3 = { '70/6': true, '70/10': true, '200/10': true };
 

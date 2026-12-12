@@ -783,8 +783,8 @@
     var t = (o.transmision > 0) ? o.transmision : TRANSMISION_DEFECTO;
     // Apertura efectiva: si la pupila de salida (d_ep = D/MAG) supera la del ojo,
     // el ojo recorta el haz y se desperdicia apertura → D_eff = D·min(1, d_eye/d_ep).
-    // Solo en la captación de luz (D²); el término de cielo SB0T conserva su propio
-    // clamp (min(1,dim)) en el render, sin doble recorte.
+    // Solo en la captación de luz (D²). El fondo SB0T se congela aparte en
+    // d = P_eye (fondoMagLimite, #549): son dos términos distintos, sin doble recorte.
     var dEye = o.pupilaOjo || 7;
     var Deff = D * Math.min(1, dEye / (D / MAG));
     return -22.81 + 1.792 * SB0T - 0.02949 * SB0T * SB0T + 2.5 * Math.log10(Deff * Deff * t);
@@ -809,10 +809,14 @@
        con el aumento real, así que cuando d0 > p (cielos más oscuros que
        ~25) un cielo mejor no puede enseñar menos estrellas.
        Prerregistro: simulador_ocular/docs/experimentos/prerregistro_corte_crumey.md. */
-    var MAGfondo = MAG;
+    /* Con d > P_eye el ojo recorta el haz y el fondo ya no se aclara: se
+       congela en el de d = P_eye (#549). La Ec. 5 lleva su 7,5 mm propio y sin
+       esto se saturaba en 7,5/√t, no en P_eye: mlim caía 0,21 mag de más. Va
+       antes del min de Crumey para no deshacer su plano cuando d0 > P_eye. */
+    var MAGfondo = Math.max(MAG, D / (o.pupilaOjo || 7));
     if (FOT.SB_FONDO_NULO != null) {
       var d0 = (o.pupilaOjo || 7) * Math.pow(10, -0.2 * (FOT.SB_FONDO_NULO - sqm)) / Math.sqrt(t);
-      MAGfondo = Math.min(MAG, D / d0);
+      MAGfondo = Math.min(MAGfondo, D / d0);
     }
     var SB0T = sqm + 5 * Math.log10(7.5 * MAGfondo / (D * Math.sqrt(t)));
     /* Suelo = SB0 (el ocular no oscurece el fondo por debajo del de ojo
@@ -841,7 +845,7 @@
     /* Banco del globular (#583): si en el cono pasa de techoBanco filas, se
        sirve como la segura del proxy, las topBanco más brillantes y el resto
        como fondo. Son GAIA_TECHO_FILAS y GAIA_MAX_ROWS de gaia_proxy.php. */
-    techoBanco: 200000, topBanco: 40000,
+    techoBanco: 175000, topBanco: 40000,
     // Ver fraccionFlujo(): potencia que levanta la fracción de flujo compartida
     // por blur y saturación de color para brillos medios (cúmulos típicos),
     // sin tocar los extremos ni la calibración de aureolaAlfaMax/AlfaK.
@@ -884,11 +888,13 @@
        hacia arriba TODAS se dibujan iguales. 40/8,0 dejaba a las brillantes en
        3,8× el radio de una del límite —bolas, no estrellas—; con 24/6,0 el
        extremo brillante adelgaza un 25 % y la escala baja a 2,9×, mientras las
-       débiles (que viven en radioSuelo) se quedan donde estaban. El techo lo
-       fija la sección 11 de scripts/test_estrella_fisica.js. */
-    radioSueloMag: 24,      // escala del término extra sobre el flujo relativo, elevado a radioSueloExp
+       débiles (que viven en radioSuelo) se quedan donde estaban. #751 sube a
+       30/6,8: en el ocular las intermedias (g 6-11) se ven más gruesas. Los
+       techos los fija la sección 11 de scripts/test_estrella_fisica.js
+       (ADR 0043, enmienda #751). */
+    radioSueloMag: 30,      // escala del término extra sobre el flujo relativo, elevado a radioSueloExp
     radioSueloExp: 0.5,
-    radioSueloMax: 6.0,    // tope de seguridad; en la práctica solo lo tocan objetos extremos (Venus, la Luna...)
+    radioSueloMax: 6.8,    // tope de seguridad; en la práctica solo lo tocan objetos extremos (Venus, la Luna...)
     brillo: 1.0,
     /* ponytail: suelo de opacidad por estrella, SIN conciencia de densidad. En
        un campo disperso evita que la más débil se apague del todo; en un campo
@@ -1367,7 +1373,7 @@
     var reintentado = false;
     function intento() {
       return fetchGaiaUnaVez(ra, dec, rad, mag, cancel, desde, excl).then(function (jj) {
-        if (!jj || !jj.pendiente) return jj;
+        if (!jj || !jj.pendiente) return marcarRelease(jj, jj && jj.data);
         if (alPendiente) alPendiente(jj);
         return esperarPendiente(jj.reintentar_en, cancel).then(intento);
       }, function (err) {
@@ -1388,7 +1394,7 @@
      El progreso solo avanza mientras alguien vuelve a preguntar, de ahí lo de
      la página abierta; no se promete un tiempo (hay una sola medida). */
   function textoPendiente(info) {
-    return 'Campo muy denso: Gaia DR3 no lo sirve al momento y se está pidiendo por partes (paso ' +
+    return 'Campo muy denso: Gaia no lo sirve al momento y se está pidiendo por partes (paso ' +
       ((info && info.paso) || 1) + ' de ' + ((info && info.pasos) || 3) + '). La primera vez puede tardar ' +
       'bastantes minutos: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
   }
@@ -1589,6 +1595,12 @@
     unirse(ent, signal);
     return ent.promise;
   }
+  /* Marca cada fila de DR4 con su release (#684): magVGaia elige con ella la
+     G − V. Las de DR3 (banco, proxy viejo) van sin marca. Devuelve `x`. */
+  function marcarRelease(x, filas, release) {
+    if ((release || (x && x.release)) === 'dr4' && filas) filas.forEach(function (f) { f.release = 'dr4'; });
+    return x;
+  }
   /* Filas del Avance dentro del cono del proxy, con la forma de las del proxy:
      [ra, dec, G, BP−RP|null]. Rechaza si falta o no se lee alguna celda. */
   function avanceDelCono(man, ra, dec, rad, signal) {
@@ -1606,7 +1618,7 @@
           filas.push([ra1, de1, v.getUint16(off + 8, true) / 1000, bprp === AVANCE_SIN_BPRP ? null : bprp / 1000]);
         }
       });
-      return filas;
+      return marcarRelease(filas, filas, man.release);
     });
   }
   /* Conjunto completo = Avance ∪ complemento. La frontera G = 15 los separa por
@@ -1617,6 +1629,14 @@
     var arr = brillantes.concat(debiles);
     arr.fondo = jj.fondo || null;
     return arr;
+  }
+  /* La frontera G = 15 solo parte bien una release (#683): en otra, la misma
+     estrella tiene otra posición (saldría dos veces) y otra G (cruzaría la
+     frontera y faltaría). El proxy anota su `release`; el manifiesto, la suya
+     (sin ella, el Avance de DR3 de antes de #683). Una respuesta sin anotar
+     no se puede comprobar y vale como hasta ahora. */
+  function mismaRelease(man, jj) {
+    return !jj.release || jj.release === (man.release || 'dr3');
   }
   function cancelada() { var e = new Error('gaia_proxy cancelada'); e.cancelada = true; return e; }
   /* Quien espera una entrada aún sin resolver recibe la provisional, se uniera
@@ -1877,7 +1897,9 @@
           nueva.avance = filas;
           nueva.alAvance.forEach(function (f) { f(filas); });
         }
-        return complemento.then(function (jj) { return unirConjunto(filas, jj); });
+        return complemento.then(function (jj) {
+          return mismaRelease(man, jj) ? unirConjunto(filas, jj) : sinAvance();
+        });
       }, function () {
         if (nueva.ctrl.signal.aborted) throw cancelada();
         ctrlDesde.abort();
@@ -3226,9 +3248,22 @@
     if (typeof x !== 'number' || !(x > -0.5 && x < 5)) return null;
     return -0.02704 + 0.01424 * x - 0.2156 * x * x + 0.01426 * x * x * x;
   }
-  // V de una fila de Gaia [ra, dec, G, BP−RP]: la banda de la LF de los cúmulos.
+  /* G − V de Gaia DR4. La documentación (GDR4 §5.5.1, tabla 5.3) no la publica en
+     BP−RP; sí G − G_BP y V − G_RP en G_BP − G_RP, que se componen:
+     G − V = (G − G_BP) + (G_BP − G_RP) − (V − G_RP). Válida en −0,5 < BP−RP < 4,2;
+     fuera, la de EDR3. Difiere de EDR3 hasta 0,07 mag en el extremo azul (ADR 0048).
+     shortcut: con 4,2 ≤ BP−RP < 5 una fila de DR4 usa la G − V de EDR3, porque DR4
+     no publica relación ahí; cambiarla cuando la documentación de DR4 la publique. */
+  function gMenosVDr4(x) {
+    if (typeof x !== 'number' || !(x > -0.5 && x < 4.2)) return gMenosV(x);
+    return (0.00290 - 0.31481 * x - 0.10157 * x * x + 0.00533 * x * x * x) + x -
+           (-0.00035 + 0.72659 * x + 0.06687 * x * x);
+  }
+  /* V de una fila de Gaia [ra, dec, G, BP−RP]: la banda de la LF de los cúmulos.
+     La fila de DR4 lleva `release = 'dr4'` (la marca quien la recibe: proxy y
+     Avance, #684); sin marca, EDR3. */
   function magVGaia(fila) {
-    var d = gMenosV(fila[3]);
+    var d = fila.release === 'dr4' ? gMenosVDr4(fila[3]) : gMenosV(fila[3]);
     return d == null ? fila[2] : fila[2] - d;
   }
 
@@ -3334,13 +3369,32 @@
      lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
      no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
      lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */
+  /* Las filas del catálogo aparte que este catálogo de Gaia no trae. El fichero
+     se cruzó con DR3; DR4 sí trae 40 de las 108 (#684), y el cliente recibe una
+     u otra release según el camino. Sobra la fila con una fuente de Gaia G < 10,5
+     a ≤ 2″: el radio y el corte con que gen_hipparcos.py cruzó DR3 (ADR 0018,
+     decisión 5; ADR 0048). */
+  var BRILLANTE_RADIO = 2 / 3600, BRILLANTE_G = 10.5;
+  function brillantesQueFaltan(estrellas) {
+    var filas = window.BITACORA_ESTRELLAS_BRILLANTES || [];
+    var gaia = estrellas.filter(function (s) { return s[2] != null && s[2] < BRILLANTE_G; });
+    if (!gaia.length) return filas;
+    return filas.filter(function (f) {
+      var cos = Math.cos(f[1] * Math.PI / 180);
+      return !gaia.some(function (s) {
+        var dra = (((s[0] - f[0] + 540) % 360) - 180) * cos, dde = s[1] - f[1];
+        return dra * dra + dde * dde <= BRILLANTE_RADIO * BRILLANTE_RADIO;
+      });
+    });
+  }
+
   function planEstrellas(estrellas, o, SIZE) {
     // Estrellas que Gaia DR3 no trae (satura por arriba: Vega, Arturo, Rigel...)
     // se concatenan aquí, no en consultar() -esa alimenta también la capa
     // difusa, y meterle otro catálogo rompería su función de luminosidad-.
     // Sin solapamiento que arbitrar: el fichero solo trae lo que Gaia no trae.
     // Issue #130 (azarquiel/bitacoraestelar.app).
-    estrellas = estrellas.concat(window.BITACORA_ESTRELLAS_BRILLANTES || []);
+    estrellas = estrellas.concat(brillantesQueFaltan(estrellas));
     var ra0 = o.ra, dec0 = o.dec, arcmin = o.arcmin, mlim = o.mlim;
     var conGlow = (o.conGlow !== false), objetoCarbono = !!o.carbono, arana = !!o.arana;
     var escv = SIZE / (arcmin / 60);

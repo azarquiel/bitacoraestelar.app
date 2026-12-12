@@ -19,7 +19,7 @@ if ($uri === '/' || $uri === '/ocular') {
 /* El Avance de Gaia (#516) vive en uploads/bitacora/avance/ (en el repo,
    simulador_ocular/avance/, generado por gen_avance_gaia.py e ignorado en git).
    El servidor embebido no lee .htaccess: aquí se imitan sus cabeceras. */
-if (preg_match('#^/wp-content/uploads/bitacora/avance/(manifiesto\.json|n6/[0-9]+\.bin)$#', $uri, $m)) {
+if (preg_match('#^/wp-content/uploads/bitacora/avance/(manifiesto\.json|n6[a-z0-9_]*/[0-9]+\.bin)$#', $uri, $m)) {
     $ruta = $raiz . '/simulador_ocular/avance/' . $m[1];
     if (!is_file($ruta)) { http_response_code(404); return true; }
     if (substr($m[1], -4) === '.bin') {

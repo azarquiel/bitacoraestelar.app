@@ -121,5 +121,5 @@ function veredicto(q1, nboot) {
   return { mediana: mediana(q1), lo: lo, hi: hi, lectura: lo > T ? 'a' : hi < T ? 'b' : 'inconcluso' };
 }
 
-module.exports = { R_AS: R_AS, T: T, indice: indice, cocientes: cocientes, masCercana: masCercana, alinear: alinear,
+module.exports = { R_AS: R_AS, T: T, indice: indice, vecinas: vecinas, cocientes: cocientes, masCercana: masCercana, alinear: alinear,
   ajustarG: ajustarG, veredicto: veredicto, mediana: mediana };

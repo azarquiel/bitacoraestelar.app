@@ -116,10 +116,46 @@ MU_MIN_COMPACTA = 17.5
 #   la tubería. Este valor no se interpreta como una medición física.
 #
 # De ahí se deriva la magnitud invirtiendo mu_efectivo() con el tamaño de
-# catálogo. Solo RfN: las otras clases también tienen filas sin magnitud (56
-# 'Neb', 42 'HII', 26 'Cl+N', 4 'EmN', 5 'SNR') y cada una exige su validación.
+# catálogo. Las otras clases también tienen filas sin magnitud (56 'Neb',
+# 26 'Cl+N', 4 'EmN', 5 'SNR') y cada una exige su validación.
+#
+# HII (ADR 0045, #701): misma μ asumida. Aquí la magnitud del catálogo SÍ es
+# fotometría de la nebulosa (μ_e mediana 20,62 en las 40 con magnitud, solo 11
+# bajo el suelo), así que 20,0 no es «el valor de la clase»: cae en su rango
+# intercuartílico y pinta 0,62 mag/″² más brillante que la mediana. Dos filtros
+# más que en las RfN, ambos del prerregistro:
+#   · los NUDOS de otra galaxia (centro a < DIST_NUDO_RE r_e de una fila de
+#     galaxias.csv) no reciben μ asumida: su brillo es extragaláctico y su luz ya
+#     es de la anfitriona (NGC 604 en M33);
+#   · HII_FUERA: las que no pasaron L1/L3 del ADR 0045, con su cifra.
 MU_ASUMIDA = MU_MIN
-CLASES_MU_ASUMIDA = ('RfN',)
+CLASES_MU_ASUMIDA = ('RfN', 'HII')
+SRC_GALAXIAS = os.path.join(RAIZ, 'mapa', 'datos', 'galaxias.csv')
+DIST_NUDO_RE = 3.0
+# Medido el 2026-12-06 con scripts/harness_hii_mu_asumida.js sobre 6e5e18e.
+# Pasa L3 si Z ≥ máx(10, 2·máx(Zvac, |Znulo|)); estas cuatro no.
+HII_FUERA = {
+    'IC0448': 'L3: Z 12,6 frente a listón 24,4 (Znulo 12,2: el fondo no se distingue)',
+    'IC1274': 'L3: Z 60,5 frente a listón 313,5 (Znulo 156,8: el fondo no se distingue)',
+    'IC1283': 'L3: Z 4,3 frente a listón 10,0 (PS1 no la ve, como NGC 6888)',
+    'NGC7822': 'L3: Z −9,8 frente a listón 12,9 (PS1 no la ve)',
+}
+# ADR 0047 (decisión del dueño, post hoc): las 9 HII que pasan L3 del ADR 0045
+# llevan perfil GAUSSIANO (n = 0,5). PS1 restaba el borde (Waters+2020 §3.7) y
+# la exponencial no cuadraba lo observado. Cifras de
+# scripts/spike_701_radio_hii.py:
+#   · NGC 1491: continuo de radio (Paladini+2003, 17,3 Jy, θ 4,1′) → Hβ+[O III],
+#     A_V 4,00 de BD+50 886 → μ_e 22,58, r_e = θ/2 = 123″;
+#   · las otras 8 (sin A_V o sin radio): misma μ_e, r_e = 0,558·semieje (la
+#     fracción de NGC 1491).
+# Las 6 HII sin parche siguen con MU_ASUMIDA y n = 1.
+# shortcut: un solo ancla (NGC 1491) para 8 filas; cuando haya A_V de sus estrellas
+# (SIMBAD caído el 2026-12-07), IC 2162 por radio (Paladini 1,4 Jy, θ 2,7′).
+HII_GAUSS = ('NGC1491', 'IC0417', 'IC1795', 'IC1871', 'IC2144', 'IC2162', 'IC4591', 'IC4954', 'NGC2359')
+HII_GAUSS_N = 0.5
+HII_GAUSS_MU = 22.58
+HII_GAUSS_RE_SOBRE_SEMIEJE = 0.558
+HII_RADIO_RE = {'NGC1491': 123.0}
 
 # B−V típico para pasar la magnitud azul a visual cuando falta V. La emisión
 # nebular reparte luz entre Hβ/[OIII] (verde-azul) y Hα, así que sale casi neutra.
@@ -190,6 +226,28 @@ def mu_efectivo(mag, re_arcsec, q, n):
 def mag_desde_mu(mu, re_arcsec, q, n):
     """Inversa de mu_efectivo: qué magnitud da ese brillo superficial."""
     return mu - 2.5 * math.log10(re_arcsec ** 2 * factor_luz(n) * q)
+
+
+def separacion_arcsec(ra1, dec1, ra2, dec2):
+    r = math.radians
+    c = (math.sin(r(dec1)) * math.sin(r(dec2)) +
+         math.cos(r(dec1)) * math.cos(r(dec2)) * math.cos(r(ra1 - ra2)))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c)))) * 3600.0
+
+
+def galaxias_anfitrionas():
+    """(ra°, dec°, r_e″) de galaxias.csv, para la regla de nudos (ADR 0045)."""
+    with open(SRC_GALAXIAS, encoding='utf-8') as fh:
+        return [(float(g['ra_grados']), float(g['dec_grados']), float(g['re_arcsec']))
+                for g in csv.DictReader(fh)]
+
+
+def anfitriona(ra, dec, galaxias):
+    """La primera galaxia a menos de DIST_NUDO_RE r_e del punto, o None."""
+    for g in galaxias:
+        if separacion_arcsec(ra, dec, g[0], g[1]) < DIST_NUDO_RE * g[2]:
+            return g
+    return None
 
 
 def nombre_catalogo(nombre_v84):
@@ -334,6 +392,9 @@ def main(refrescar_v84=False):
     redondas = 0
     recortadas = 0
     asumidas = 0
+    nudos = 0
+    fuera_hii = 0
+    galaxias = galaxias_anfitrionas()
 
     registros = []
     for src in (SRC, SRC_ABELL):
@@ -358,6 +419,14 @@ def main(refrescar_v84=False):
         if mag_v is not None and mag_v > MAG_MAX:
             sin_datos += 1
             continue
+        if mu_asumida and c['Type'] == 'HII':
+            nombre_hii = limpia_nombre(c['Name'])
+            if nombre_hii in HII_FUERA:
+                fuera_hii += 1
+                continue
+            if anfitriona(ra, dec, galaxias):
+                nudos += 1
+                continue
 
         minor = numero(c['MinAx'])
         pa = numero(c['PosAng'])
@@ -374,12 +443,17 @@ def main(refrescar_v84=False):
         compacta = c['Type'] in COMPACTAS
         escala = RE_SOBRE_SEMIEJE_COMPACTA if compacta else RE_SOBRE_SEMIEJE
         re_arcsec = escala * semieje * 60.0
+        n_fila = SERSIC_N
+        if mu_asumida and limpia_nombre(c['Name']) in HII_GAUSS:
+            n_fila = HII_GAUSS_N
+            re_arcsec = HII_RADIO_RE.get(limpia_nombre(c['Name']), HII_GAUSS_RE_SOBRE_SEMIEJE * semieje * 60.0)
         suelo = MU_MIN_COMPACTA if compacta else MU_MIN
         if mu_asumida:
             # No hay magnitud que recortar: se ENTRA por el brillo superficial.
-            mag_v = mag_desde_mu(MU_ASUMIDA, re_arcsec, q, SERSIC_N)
+            mu_fila = HII_GAUSS_MU if n_fila == HII_GAUSS_N else MU_ASUMIDA
+            mag_v = mag_desde_mu(mu_fila, re_arcsec, q, n_fila)
             asumidas += 1
-        mu = mu_efectivo(mag_v, re_arcsec, q, SERSIC_N)
+        mu = mu_efectivo(mag_v, re_arcsec, q, n_fila)
         if mu < suelo:
             mag_v += suelo - mu
             recortadas += 1
@@ -398,7 +472,7 @@ def main(refrescar_v84=False):
             'razon_ejes': round(q, 3),
             'pa_grados': int(pa),
             'mag_v': round(mag_v, 2),
-            'sersic_n': SERSIC_N,
+            'sersic_n': n_fila,
             'frac_bulbo': 0,
             'polvo': 0,
             'clase': c['Type'],
@@ -433,7 +507,9 @@ def main(refrescar_v84=False):
         fh.write('   estrella que ilumina, no la de la nebulosa. Las que no traían ninguna\n')
         fh.write('   llevan mag DERIVADA de mu asumida = 20,0, que no es una medición\n')
         fh.write('   física (ADR 0024); y de las que sí la traían, 12 de 13 acaban en ese\n')
-        fh.write('   mismo valor por el suelo MU_MIN. */\n')
+        fh.write('   mismo valor por el suelo MU_MIN.\n')
+        fh.write('   Las HII sin magnitud llevan la MISMA mag derivada (ADR 0045), salvo\n')
+        fh.write('   los nudos de otra galaxia y las que PS1 no ve, que se quedan fuera. */\n')
         fh.write('/* Las últimas columnas son fotometría de líneas de Acker+ 1992\n')
         fh.write('   (VizieR V/84): log F(Hβ) de V/84/hbeta (erg cm⁻² s⁻¹) e intensidades de\n')
         fh.write('   [OIII] 5007, Hα 6563 y HeII 4686 de V/84/intens con LineRef = b,\n')
@@ -461,8 +537,8 @@ def main(refrescar_v84=False):
         fh.write('];\n')
 
     print('nebulosas: %d  (redondas por falta de PA %d; recortadas por brillo %d; '
-          'con mu asumida %d; descartadas %d)'
-          % (len(filas), redondas, recortadas, asumidas, sin_datos))
+          'con mu asumida %d; descartadas %d; HII nudo de galaxia %d; HII fuera por ADR 0045 %d)'
+          % (len(filas), redondas, recortadas, asumidas, sin_datos, nudos, fuera_hii))
     pn = [f for f in filas if f['clase'] in CLASES_LINEAS]
     print('líneas V/84 en las %d PN: ' % len(pn) + ', '.join(
         '%s %d' % (c, sum(1 for f in pn if f[c] is not None)) for c in COLS_LINEAS))

@@ -69,4 +69,4 @@ Cierra el informe con esta línea, tal cual: «Estado: verificado, pendiente de 
 
 ## 4. Publicar
 
-Publica el informe completo como comentario en el ticket, con `## Informe de /burn` como primer título: escríbelo a fichero y usa `GH_REPO=azarquiel/bitacoraestelar.app gh api repos/azarquiel/bitacoraestelar.app/issues/$ARGUMENTS/comments -F body=@<fichero>`. `/done-done` lo lee de ahí, y es lo que queda para la retrospectiva.
+Publica el informe completo como comentario en el ticket, con `## Informe de /burn` como primer título: escríbelo a fichero y usa `gh api repos/azarquiel/bitacoraestelar.app/issues/$ARGUMENTS/comments -F body=@<fichero>`, como orden sola: con una variable delante (`GH_REPO=… gh`), una tubería o `&&`, deja de contar como `gh` excluido del sandbox y falla con «not in this command's allowed_domains». `/done-done` lo lee de ahí, y es lo que queda para la retrospectiva.

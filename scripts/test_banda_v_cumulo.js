@@ -35,6 +35,18 @@ ok(cerca(R.magVGaia([0, 0, 15, 0]) - 15, 0.02704, 1e-9), 'BP−RP 0 no es «sin 
 ok(R.magVGaia([0, 0, 15, 5]) === 15 && R.magVGaia([0, 0, 15, -0.5]) === 15,
   'fuera de (−0,5, 5): se queda en G');
 
+console.log('magVGaia de una fila de DR4 (#684, ADR 0048: GDR4 §5.5.1, tabla 5.3):');
+function dr4(f) { f.release = 'dr4'; return f; }
+// G − V = (G − G_BP) + (G_BP − G_RP) − (V − G_RP), con x = G_BP − G_RP.
+function gvDr4(x) {
+  return (0.00290 - 0.31481 * x - 0.10157 * x * x + 0.00533 * x * x * x) + x - (-0.00035 + 0.72659 * x + 0.06687 * x * x);
+}
+ok(cerca(R.magVGaia(dr4([0, 0, 15, -0.4])) - 15, -gvDr4(-0.4), 1e-9), 'BP−RP −0,4: la relación de DR4 (difiere 0,061 de EDR3)');
+ok(cerca(R.magVGaia(dr4([0, 0, 15, 2.5])) - 15, -gvDr4(2.5), 1e-9), 'BP−RP 2,5: la relación de DR4');
+ok(cerca(R.magVGaia(dr4([0, 0, 15, 4.5])) - R.magVGaia([0, 0, 15, 4.5]), 0, 1e-12),
+  'BP−RP 4,5 (fuera de la validez de DR4, < 4,2): sigue EDR3');
+ok(R.magVGaia(dr4([0, 0, 15, null])) === 15, 'sin color: se queda en G');
+
 var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === 'NGC 6205'; })[0];
 var M13 = { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7],
             Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null, trager: e[13] || null };

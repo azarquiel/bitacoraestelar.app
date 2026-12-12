@@ -163,7 +163,11 @@
 
       api(WP.endpoint + '/' + obsId).then(function (res) {
         if (!res.ok) {
-          outNote.innerHTML = '<span style="color:var(--rojo)">✗ No se pudo cargar la observación nº ' + obsId + '.</span>';
+          // obsId sale de la URL: texto, nunca HTML (XSS).
+          var errF = document.createElement('span');
+          errF.style.color = 'var(--rojo)';
+          errF.textContent = '✗ No se pudo cargar la observación nº ' + obsId + '.';
+          outNote.replaceChildren(errF);
           return;
         }
         var o = res.data;

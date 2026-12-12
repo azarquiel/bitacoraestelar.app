@@ -51,7 +51,7 @@ un bloque HTML.
     (anti-estampida, ETag/304). Las sirve **SkyView** (NASA/GSFC), que las reproyecta
     con el **norte arriba**, la misma orientación que el render de Gaia; si SkyView no
     responde se cae al **archivo del ESO** (ver *Orientación del campo*).
-  - **Estrellas de Gaia DR3 (Canvas 2D)** — posiciones y colores reales de las
+  - **Estrellas de Gaia (Canvas 2D)** — posiciones y colores reales de las
     estrellas, con brillo, tamaño y color según cada estrella, glow de las no
     resueltas y **cruz de difracción** de la araña en los reflectores.
 
@@ -145,14 +145,14 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia DR3 por TAP (GAVO, ARI o CDS, ver ADR 0042), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ESA; DR3 en GAVO o CDS si ESA falla; ver ADR 0042 y sus enmiendas #692 y #681), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
   en `gaia_proxy.php`) acota el máximo por seguridad. La adquisición en el
   proxy es **por régimen de densidad** (ADR 0014): primero una **sonda** sin
   `ORDER BY` (el coste dominante medido del TAP es la ordenación) con techo
-  computacional de 200 000 filas; si no lo toca, el campo recibe **todas** sus
+  computacional de 175 000 filas; si no lo toca, el campo recibe **todas** sus
   estrellas hasta la profundidad física, sin truncamiento. Solo si lo toca
   (campo denso) se repliega a la consulta histórica `ORDER BY Gmag + TOP 40000`,
   donde el `ORDER BY` va **antes** del `TOP` (verificado en TAPVizieR): si hay
@@ -163,21 +163,21 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
   paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
   indicador cuenta los segundos y lo explica a partir de los 8. Después queda
-  en la caché del proxy (inmutable: Gaia DR3 es un catálogo fijo) y esa
-  región es instantánea para todos, para siempre.
+  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ARI y ESA fallaron caduca a 1 día) y esa
+  región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
   histograma de profundidad (solo la cabecera de 188 B) de las celdas del
   Avance que tocan el cono, cada una **ponderada por la fracción de su área que
   cae dentro** (~4000 puntos de muestreo: ~5 ms el muestreo; la previsión
   entera, con la lectura de cabeceras, ~5-10 ms y ~60 ms a 4,5°, 98 celdas). Medido con el
-  Avance, la previsión da ×0,86-1,04 de las filas reales del cono (las celdas
-  enteras daban ×1,3-18,7); se queda corta en cúmulos compactos con conos
-  pequeños, lo que solo lleva a la sonda. Si pasa de `GAIA_PISTA_UMBRAL`
-  (180 000 = techo / 1,1), va directo a la cadena asíncrona y el 202 sale en un
+  Avance DR4 (#704, G < 18, conos de ≥ 2000 filas), la previsión da ×0,90-1,09
+  de las filas reales del cono (las celdas enteras daban ×1,3-18,7). En cúmulos
+  compactos con conos pequeños falla en los dos sentidos (M6 a 0,2°: ×1,48). Si pasa de `GAIA_PISTA_UMBRAL`
+  (159 090 = techo / 1,1), va directo a la cadena asíncrona y el 202 sale en un
   segundo, sin sonda ni segura. Sin manifiesto, con una celda ausente o con una
   cabecera ilegible no hay pista y el flujo es el de siempre.
   La cadena lleva además una **salvaguarda**: si su histograma cuenta menos
-  filas que el techo de la sonda (200 000), el paso de datos trae el campo
+  filas que el techo de la sonda (175 000), el paso de datos trae el campo
   entero, sin corte ni velo, igual que la sonda. Una pista errónea solo cuesta
   tiempo, nunca estrellas. El log
   apunta `prevision`, `pista` y `prevision_cono` (el cono entero, G ≤ 21: lo que
@@ -435,11 +435,11 @@ contrario: un objeto de 1,5′ pedía 1024 px a 0,088″/px —tres veces por de
 la nativa de PS1, píxeles interpolados que solo pesan— y ahora pide 180. El
 respaldo por proxy pide el mismo tamaño que la textura: una sola ley (ADR 0008).
 
-A `salida = 1024` (1,17″/px en 20′) esos dos se separan entre **1,0 y 3,3 σ del
+Con la PSF de antes de #547, a `salida = 1024` (1,17″/px en 20′) esos dos se separaban entre **1,0 y 3,3 σ del
 ruido de cielo** en M51/M81/M101/NGC 205, unas **213 veces el suelo de
 sensibilidad** del método —medido comparando 914 contra 920 mm, dos aperturas
 indistinguibles en la práctica— y con el signo correcto: más apertura, menos
-borrón añadido (`θ_add` = 3,76″ a 80 mm, 2,00″ a 203, 1,59″ a 457, 1,50″ a 914).
+borrón añadido (`θ_add` = 3,76″ a 80 mm, 2,00″ a 203, 1,59″ a 457, 1,50″ a 914). Desde la FWHM de libro (#547), con seeing 2″ 457 y 914 los iguala el seeing (0,20–0,65 σ); la apertura se ve en 80 frente a 914, a 5–18 σ (ADR 0024, enmienda de #672).
 
 > **Dónde se aplica importa tanto como cuánto.** Va en los píxeles del **parche**,
 > una sola vez por parche y apertura (cacheada en `parche.psfDatos`/`psfD`), y
@@ -629,7 +629,7 @@ Los de la resolución y la PSF van aparte, porque necesitan parches de verdad:
 |---|---|---|
 | `test_resolucion_ps1.js` | Que `escalaAs` es de **adquisición** y no de render (ni el lienzo ni los aumentos la mueven), que remuestrear conserva el brillo superficial y que el pico deja de subir al llegar a nativo | no: los números medidos están clavados |
 | `test_psf_parche.js` | La física de `θ_add` sola, contra la MTF analítica | no |
-| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 457 ≠ 914, y el pintado entero de `ps1PintarParche` | sí, la primera vez (deja los parches en `$TMPDIR/bitacora-ps1-harness`) |
+| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 80 ≠ 914 (ADR 0024, enmienda de #672), y el pintado entero de `ps1PintarParche` | sí, la primera vez (deja los parches en `$TMPDIR/bitacora-ps1-harness`) |
 | `harness_decision_psf_resolucion.js` | El experimento que decidió el 1024: cuatro configuraciones × cuatro objetos × cuatro aperturas × cinco seeings | sí |
 | `test_bilineal_parche.js` | El paso al lienzo por bilineal: conserva flujo, no inventa resolución, no crece frente al vecino | no |
 | `test_ps1_nan_ausencia.js` | La semántica de ausencia: sobresustraído y NaN del stack se rellenan con el perfil exacto, el píxel válido ancla bit a bit igual, el peso no cambia, y M51/NGC 205 de verdad (foso fuera, sin halo artificial, sin puntos nuevos) | sí, la primera vez |
@@ -832,7 +832,7 @@ Gaia). Sus datos salen de un **catálogo unificado** que fusiona tres programas 
 observación (ver *Pipeline de dobles* más abajo).
 
 - **Render por Gaia, sin síntesis**: el par se dibuja con las **posiciones y colores
-  reales** de las componentes que trae Gaia DR3, así que la **separación y el ángulo de
+  reales** de las componentes que trae Gaia, así que la **separación y el ángulo de
   posición son verdaderos** (las fuentes traen la separación, pero no el PA). El catálogo
   de la doble solo se usa para la **ficha** y el **veredicto de resolución**, no para
   colocar estrellas. En dobles muy brillantes o muy cerradas (mag 0–3, sep <1″) Gaia puede
@@ -1028,7 +1028,7 @@ todo el render, por debajo no se baja— y un techo por origen:
 
 | Origen | Techo | Por qué |
 | --- | --- | --- |
-| Gaia DR3 (Canvas 2D) | 1440 px | Solo cuesta CPU: el catálogo ya está en `cacheGaia`, así que **redibujar más grande no baja un solo byte**. |
+| Gaia (Canvas 2D) | 1440 px | Solo cuesta CPU: el catálogo ya está en `cacheGaia`, así que **redibujar más grande no baja un solo byte**. |
 | PanSTARRS (HiPS) | 1200 px | `urlHips` pide `width`/`height` al servidor: los bytes van con el **área**. |
 | DSS | 1200 px | `dss_pixels()` sirve ~1,7″/px (1059 px en un campo de 30′, tope 1200): a 720 se tiraba detalle **ya descargado**. |
 
@@ -1169,15 +1169,16 @@ del golden): `docs/validacion/dso_texturas_fase1.md`.
 
 ### Avance de Gaia (`avance/`)
 
-Gaia DR3 con G < 15 (~36,9 M de estrellas, ~445 MB), generado *offline* y
-servido como ficheros estáticos, un fichero por celda HEALPix nested de nivel 6
+Gaia DR4 con G < 15, de la misma release que el complemento débil del proxy
+(`GAIA_RELEASE`, #683; en DR3 eran ~36,9 M de estrellas y ~445 MB), generado
+*offline* desde ESA y servido como ficheros estáticos, un fichero por celda HEALPix nested de nivel 6
 (ADR 0033, #516). Lo usan el proxy (pista de densidad, #517: lee solo las
 cabeceras, siguiendo la `ruta` del manifiesto) y el cliente (vista provisional
 + mitad brillante del conjunto completo, #519).
 
 En `/wp-content/uploads/bitacora/avance/`:
 
-- `n6/<ipix>.bin` — las **49 152** celdas, también las vacías (0 filas): un 404
+- `n6_dr4/<ipix>.bin` — las **49 152** celdas, también las vacías (0 filas): un 404
   significa siempre «Avance no disponible», nunca «celda vacía». Cabecera de
   188 B (firma `BAVG`, versión, nivel, ipix, nº de filas y el histograma de
   profundidad de **toda** la celda: 42 tramos de 0,5 mag, G 0-21) y filas de
@@ -1185,8 +1186,9 @@ En `/wp-content/uploads/bitacora/avance/`:
   (`floor(G·1000)`) y BP−RP en `int16` (×1000, −32768 = nulo). Cada estrella
   va en la celda de su posición, no de su `source_id`. El formato exacto está en
   la cabecera de `scripts/gen_avance_gaia.py`.
-- `manifiesto.json` — versión, catálogo, nivel, frontera (15), total de filas y
-  fecha. Es lo que proxy y cliente consultan para saber que el Avance existe.
+- `manifiesto.json` — versión, catálogo, **release** (`dr4`), nivel, frontera (15),
+  ruta de las celdas, total de filas y fecha. El cliente no junta el Avance con un
+  complemento de otra release: lo pide entero sin `desde` (#683). Es lo que proxy y cliente consultan para saber que el Avance existe.
 - `.htaccess` — los `.bin` con `Cache-Control: public, max-age=31536000,
   immutable` y `application/octet-stream`; el manifiesto con `no-cache`.
 
@@ -1194,28 +1196,37 @@ Vive **fuera** de `cache_gaia/` y no casa con `*.json.gz`: la caché LRU del
 proxy nunca lo ve (`php scripts/test_cache_lru.php` lo fija).
 
 Generar (reanudable: si se corta, se relanza igual y sigue donde iba; nunca más
-de 2 jobs a la vez contra GAVO). El trabajo intermedio va a `.scratch/avance_gaia/`:
+de 2 jobs a la vez contra ESA). El trabajo intermedio va a `.scratch/avance_gaia/`:
 
 ```
 python3 scripts/gen_avance_gaia.py --medir 7          # 7 lotes (112 celdas), M7 y M6 incluidos
 python3 scripts/gen_avance_gaia.py                    # todo → simulador_ocular/avance/
-python3 scripts/gen_avance_gaia.py --verificar        # AC 1 y 3: 49 152 celdas, filas ≈ 36 897 335
-python3 scripts/gen_avance_gaia.py --verificar-campos m7,m13,polo   # AC 4 contra GAVO
+python3 scripts/gen_avance_gaia.py --verificar        # AC 1 y 3: 49 152 celdas, filas = GROUP BY
+python3 scripts/gen_avance_gaia.py --verificar-campos m7,m13,polo   # AC 4 contra ESA
 ```
 
 Test sin red: `python3 scripts/test_avance_gaia.py`.
 
-**Publicarlo: primero `n6/` entero por FTP, después el `.htaccess`, y el
+**Publicarlo: primero `n6_dr4/` entero por FTP, después el `.htaccess`, y el
 manifiesto el ÚLTIMO.** El manifiesto es lo que anuncia el Avance; si llega
 antes que las celdas, los clientes piden ficheros que aún no están.
 Comprobar las cabeceras tras subir:
-`curl -sI https://bitacoraestelar.app/wp-content/uploads/bitacora/avance/n6/0.bin`
+`curl -sI https://bitacoraestelar.app/wp-content/uploads/bitacora/avance/n6_dr4/0.bin`
 → `Cache-Control: public, max-age=31536000, immutable` y
 `Content-Type: application/octet-stream`.
 
 **Las celdas son inmutables durante un año.** Regenerar con otro contenido en
 las mismas rutas no llega a quien ya las tiene en caché: una versión nueva del
 Avance tiene que cambiar de ruta (p. ej. `n6v2/`) y anunciarse en el manifiesto.
+Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
+
+1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan (`?v=`) y
+   `gaia_proxy.php`. Con el manifiesto viejo (sin `release`, DR3) y el proxy en
+   DR4, el cliente ya no junta releases y pide sin `desde`. Correcto, pero sin
+   el ahorro del Avance.
+2. `avance/n6_dr4/` entero.
+3. `avance/manifiesto.json` (el de DR4), el último: desde aquí vuelve el ahorro.
+4. Al día siguiente (una pestaña abierta guarda el manifiesto viejo en memoria hasta recargar), borrar `avance/n6/` (~445 MB).
 
 ---
 
@@ -1330,7 +1341,7 @@ desplegado con el permiso público.
   `mapa/datos/estrellas_dobles.csv` con `python3 scripts/gen_dobles.py` (no editar el
   `.js` a mano). Física de resolución: ver [`docs/notas/resolucion-dobles.md`](docs/notas/resolucion-dobles.md).
 - **Hipparcos** (`public.hipparcos`, Hp<9) vía el [TAP de Gaia](https://gea.esac.esa.int/tap-server/tap), cruzado en local contra `gaiadr3.gaia_source` para quedarse **solo con lo que Gaia no trae**: `resources/js/estrellas-brillantes-datos.js` se **regenera** con `python3 scripts/gen_hipparcos.py` (no editar el `.js` a mano). Comprobación: `python3 scripts/test_hipparcos.py`. Por qué es un catálogo aparte y no un parche del dibujo: [`docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md`](docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md).
-- **Gaia DR3** vía TAP: GAVO (`gaia.dr3lite`), ARI Heidelberg (`gaiadr3.gaia_source`, solo en la sonda) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), en ese orden (ADR 0014 y ADR 0042).
+- **Gaia** vía TAP (lo de cada proveedor —host, URL, tabla, plazo— en `GAIA_PROVEEDORES` de `gaia_proxy.php`, #744): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, va a GAVO (ADR 0014, enmienda #703).
 - **Colores estelares**: J.-V. Harre &amp; R. Heller (2021), *«Digital color codes of
   stars»*, Astron. Nachr. ([arXiv:2101.06254](https://arxiv.org/abs/2101.06254);
   código [spec2col](https://github.com/janvincentharre/spec2col)).

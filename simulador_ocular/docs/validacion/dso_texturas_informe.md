@@ -13,8 +13,10 @@ ve como lo que es. El banco lo fija el ADR 0024 y lo devuelve
 | imagen | 68 |
 | no-cabe | 4 |
 | sur | 1 |
-| pendientes del banco | 0 |
-| **banco (ADR 0024)** | **69 + 5 controles** |
+| pendientes del banco | 8 |
+| **banco (ADR 0024)** | **77 + 5 controles** |
+
+> AVISO · la clase HII tiene 18 aptas y el ADR 0024 escribió 10: el banco crece con el catálogo
 
 ## Coste de la tirada
 
@@ -25,8 +27,8 @@ así que un objeto ya bajado no vuelve a la red.
 | medida | valor |
 |---|---|
 | parches por objeto | 2 |
-| objetos pendientes | 0 |
-| parches que costaría acabar | 0 |
+| objetos pendientes | 8 |
+| parches que costaría acabar | 16 |
 
 ## Volumen
 
@@ -83,3 +85,10 @@ que el generador escribió medio par.
 | IC0131 | `vecina-dentro` | O | NGC 598 (dentro) |
 | IC0143 | `vecina-dentro` | N | NGC 598 (dentro) |
 | NGC2023 | `vecina-dentro` | N | IC0434 (dentro) |
+
+## Pendientes
+
+Objetos del banco sin textura ni veredicto: caen al proxy mientras
+`BitacoraPS1.cfg.proxyRespaldo` siga encendido (régimen mixto).
+
+IC1871, NGC1491, IC0417, IC2144, IC2162, NGC2359, IC4591, IC4954.

@@ -112,7 +112,8 @@ function segundos(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; 
 puertoLibre().then(function (p) {
   PUERTO = p;
   T0 = Date.now();
-  srv = cp.spawn('php', ['-S', '127.0.0.1:' + PUERTO, 'scripts/dev_servidor_ocular.php'],
+  // El servidor de PHP crea el bloqueo de opcache en /tmp, que un sandbox no deja escribir: muere al arrancar (254).
+  srv = cp.spawn('php', ['-d', 'opcache.lockfile_path=' + require('os').tmpdir(), '-S', '127.0.0.1:' + PUERTO, 'scripts/dev_servidor_ocular.php'],
                  { cwd: RAIZ, stdio: 'ignore' });
   return new Promise(function (res, rej) {
     srv.on('error', rej);

@@ -1,6 +1,6 @@
 /* #545 — Cuánto sesgo mete comparar la G de Gaia con una magnitud límite visual.
 
-Recorre el Avance de Gaia (DR3, G < 15, cielo completo, 49 152 celdas; formato en
+Recorre el Avance de Gaia (la release del manifiesto; #545 midió DR3, G < 15, cielo completo, 49 152 celdas; formato en
 scripts/gen_avance_gaia.py) y aplica a cada fila la MISMA conversión que el
 render (`magVGaia`, G − V de EDR3, tabla 5.7). No toca producción.
 
@@ -11,7 +11,7 @@ Listón prerregistrado (fijado antes de medir, AGENTS.md «Prerregistros»):
   autocomprobación de abajo lo verifica con filas sintéticas.
 
 Uso: node scripts/harness_sesgo_g_v.js [DIR_AVANCE_N6]
-  (por defecto simulador_ocular/avance/n6; el Avance no está en git, ver
+  (por defecto simulador_ocular/avance/n6_dr4; el Avance no está en git, ver
   simulador_ocular/README.md). */
 'use strict';
 var fs = require('fs');
@@ -66,7 +66,7 @@ function leerCelda(buf, total, tramos) {
 function pct(x, n) { return (100 * x / n).toFixed(1) + ' %'; }
 
 function main() {
-  var dir = process.argv[2] || path.join(__dirname, '..', 'simulador_ocular', 'avance', 'n6');
+  var dir = process.argv[2] || path.join(__dirname, '..', 'simulador_ocular', 'avance', 'n6_dr4');
   var total = nuevo(), tramos = TRAMOS.map(nuevo), filas = 0, celdas = 0;
   for (var ipix = 0; ipix < 49152; ipix++) {
     filas += leerCelda(fs.readFileSync(path.join(dir, ipix + '.bin')), total, tramos);

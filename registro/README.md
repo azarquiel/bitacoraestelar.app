@@ -120,7 +120,7 @@ tiene coordenadas y la entrada usa telescopio y ocular de la flota.
 En la cabecera del modal se elige la **fuente** de la vista, y cambiarla repinta
 el mismo campo para poder compararlas **antes** de decidir:
 
-- **Estrellas de Gaia DR3** — el catálogo dibujado (`BitacoraGaiaRender.render`).
+- **Estrellas de Gaia** — el catálogo dibujado (`BitacoraGaiaRender.render`).
   Manda en cúmulos, dobles y campos estelares.
 - **DSS (placas fotográficas)** — la placa real pasada por la misma cadena
   fotométrica del simulador (`BitacoraGaiaRender.renderPlaca`), con las

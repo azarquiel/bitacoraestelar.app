@@ -44,6 +44,7 @@ function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); 
 async function main() {
   var tabs;
   for (var i = 0; i < 50; i++) {
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- CDP local de Chrome solo habla HTTP
     try { tabs = await (await fetch('http://127.0.0.1:' + DBG + '/json')).json(); break; } catch (e) { await esperar(200); }
   }
   var page = tabs.filter(function (t) { return t.type === 'page'; })[0];

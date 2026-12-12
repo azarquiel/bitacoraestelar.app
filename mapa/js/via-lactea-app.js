@@ -432,55 +432,42 @@
   // --------------------------------------------------------------------------
   // RUTA DEL VIAJE INTERESTELAR (tramo de la Vía Láctea)
   // La salida se dibuja como una polilínea dorada que arranca en el SOL y va de
-  // un objeto a otro en el orden en que se observaron. Vive DENTRO de
-  // #mw-content, el contenedor que ya se desplaza, escala y gira, así que la
-  // ruta acompaña a los marcadores sin geometría propia; el grosor y el
-  // punteado se mantienen constantes en pantalla con vector-effect
-  // ("non-scaling-stroke") (ver #mw-ruta en mapa.html, donde también se fija que
-  // quede por encima de la imagen y por debajo de los marcadores).
+  // un objeto a otro en el orden en que se observaron. La ruta QUIETA va en un
+  // <canvas> del tamaño del visor, FUERA de #mw-content (VLViaje.trazarFondo);
+  // la nave y la luz que la acompaña son dos elementos pequeños que se mueven
+  // con transform. Los vértices se leen de la pantalla (puntosRuta), así que no
+  // hay transformación que deshacer. Va por encima de los marcadores.
   //
-  // De la ruta solo está ENCENDIDO el tramo que la luz recorre ahora (#254);
+  // NADA se repinta por fotograma, a propósito. Primero fue un SVG dentro de
+  // #mw-content y luego un lienzo repintado por fotograma: las dos llevaron el
+  // proceso GPU de Zen (Firefox 161, AMD) a 11-17 GB y colgaron WindowServer,
+  // que cerró la sesión del Mac. Bastaba con borrar el lienzo en cada fotograma
+  // sin dibujar nada. El lienzo solo se repinta al cambiar de tramo o al mover
+  // el mapa; la nave anda con transform, que el compositor mueve sin pintar.
+  //
+  // De la ruta solo está ENCENDIDO el tramo que la nave recorre ahora (#254);
   // quién es ese tramo lo decide VLViaje.tramoEncendido(), el mismo reloj que usan
   // los dos lienzos, para que las tres escalas no vayan cada una por su lado.
-  // El tramo encendido es una línea fija: lo único que se mueve es la nave, y eso
-  // no lo puede poner una animación CSS —cambia de tramo, de sitio y de rumbo—,
-  // así que lo lleva un requestAnimationFrame mientras hay viaje.
   // --------------------------------------------------------------------------
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var rutaSvg = document.createElementNS(SVG_NS, 'svg');
-  rutaSvg.setAttribute('id', 'mw-ruta');
-  rutaSvg.style.display = 'none';
-  // El brillo del tramo encendido: fuerte bajo la nave y apagándose hacia los dos
-  // extremos. Las paradas las decide VLViaje.paradasDeBrillo(), la misma ley que
-  // usan los lienzos; aquí solo se copian al degradado y se le dan los extremos
-  // del tramo en coordenadas de la ruta (userSpaceOnUse).
-  var rutaDefs = document.createElementNS(SVG_NS, 'defs');
-  var rutaBrillo = document.createElementNS(SVG_NS, 'linearGradient');
-  rutaBrillo.setAttribute('id', 'mw-ruta-brillo');
-  rutaBrillo.setAttribute('gradientUnits', 'userSpaceOnUse');
-  var rutaParadas = VLViaje.paradasDeBrillo(0.5).map(function () {
-    var st = document.createElementNS(SVG_NS, 'stop');
-    rutaBrillo.appendChild(st);
-    return st;
-  });
-  rutaDefs.appendChild(rutaBrillo);
-  rutaSvg.appendChild(rutaDefs);
-
-  var rutaTrazos = {};
-  ['estela', 'futuro', 'pasado', 'activo'].forEach(function (clase) {
-    var pl = document.createElementNS(SVG_NS, 'polyline');
-    pl.setAttribute('class', 'mw-ruta-' + clase);
-    pl.setAttribute('vector-effect', 'non-scaling-stroke');
-    rutaSvg.appendChild(pl);
-    rutaTrazos[clase] = pl;
-  });
-  // La nave que recorre el tramo encendido. La figura la pone VLViaje.NAVE, la
-  // misma que dibujan los dos lienzos; aquí solo se traslada y se gira.
-  var rutaNave = document.createElementNS(SVG_NS, 'polygon');
-  rutaNave.setAttribute('class', 'mw-ruta-nave');
-  rutaNave.setAttribute('points', VLViaje.NAVE.map(function (p) { return p.join(','); }).join(' '));
-  rutaSvg.appendChild(rutaNave);
-  img.appendChild(rutaSvg);
+  var rutaLienzo = document.createElement('canvas');
+  rutaLienzo.id = 'mw-ruta';
+  rutaLienzo.style.display = 'none';
+  plano.parentNode.insertBefore(rutaLienzo, plano.nextSibling);
+  var rutaCtx = rutaLienzo.getContext('2d');
+  // La luz (bajo la nave) y la nave, centradas en su origen: el transform las
+  // lleva al sitio. Se dibujan una vez y no se vuelven a pintar.
+  var rutaLuz = document.createElement('div');
+  rutaLuz.id = 'mw-ruta-luz';
+  var rutaNave = document.createElementNS(SVG_NS, 'svg');
+  rutaNave.id = 'mw-ruta-nave';
+  rutaNave.setAttribute('viewBox', '-10 -10 20 20');
+  var naveForma = document.createElementNS(SVG_NS, 'polygon');
+  naveForma.setAttribute('points', VLViaje.NAVE.map(function (p) { return p.join(','); }).join(' '));
+  rutaNave.appendChild(naveForma);
+  rutaLuz.style.display = rutaNave.style.display = 'none';
+  rutaLienzo.parentNode.insertBefore(rutaLuz, rutaLienzo.nextSibling);
+  rutaLuz.parentNode.insertBefore(rutaNave, rutaLuz.nextSibling);
 
   // --------------------------------------------------------------------------
   // ANILLOS DE DISTANCIA DESDE EL SOL
@@ -520,7 +507,7 @@
     img.appendChild(t);
     return { al: al, c: c, t: t };
   });
-  img.insertBefore(anillosSvg, rutaSvg);   // la ruta pasa por encima
+  img.appendChild(anillosSvg);
 
   function dibujarAnillos() {
     var sol = document.getElementById('mw-sun-anchor');
@@ -577,9 +564,9 @@
   function puntosRuta() {
     var sufijo = isEdgeView ? '-edge' : '';
     var sol = document.getElementById(isEdgeView ? 'sun-edge-anchor' : 'mw-sun-anchor');
-    // La caja de #mw-plano es la de #mw-content SIN transformar, así que restarla
-    // deja cada vértice en el sistema de la ruta ya encarada (ver encararRuta).
-    var caja = plano.getBoundingClientRect();
+    // Vértices en píxeles del lienzo de la ruta, que cubre el visor entero sin
+    // transformar (su caja es la del visor, también mientras está oculto).
+    var caja = viewer.getBoundingClientRect();
     // Se lee la posición REAL en pantalla del punto del marcador, la que ya
     // incluye su altura sobre el plano y el adelanto de los que están hundidos:
     // así la línea llega hasta donde se ve el objeto y no hasta su vertical en
@@ -598,43 +585,6 @@
       pts.push(punto(a));
     }
     return pts;
-  }
-
-  // La ruta vive DENTRO de #mw-content, así que el contenedor se la llevaba
-  // consigo: abatida se quedaba pegada al plano mientras los marcadores subían
-  // a su altura, y encima media galaxia le pasaba por delante. Se le deshace la
-  // transformación del contenedor (el mismo contragiro que llevan los
-  // marcadores, más la escala) para dejarla como un cristal plano delante de la
-  // escena, con sus vértices en píxeles de pantalla; y se adelanta hacia la
-  // cámara lo justo para pasar por delante del disco abatido, lo que la agranda
-  // y deshace la misma división de perspectiva.
-  function encararRuta() {
-    var tilt = tiltActual();
-    var rot = currentPlaneRotation();
-    var o = origenTransformacion();
-    var ox = o.x - img.clientWidth / 2, oy = o.y - img.clientHeight / 2;
-    var dz = 0;
-    if (tilt) {
-      var activeImg = document.getElementById(isEdgeView ? 'mw-image-edge' : 'mw-image');
-      if (activeImg && activeImg.naturalWidth) {
-        dz = getImgRect(activeImg).height / 2 * Math.sin(tilt * Math.PI / 180) + 4;
-      }
-    }
-    // La MISMA perspectiva que lleva #mw-plano ahora mismo: en la antesala del
-    // canto (88-89°) se aleja y a 90° no hay, y con la nominal la ruta se
-    // encogía y se iba de sus marcadores.
-    var P = perspectivaPlano(tilt);
-    var kz = isFinite(P) ? 1 - dz / P : 1;
-    // El contenedor gira alrededor del núcleo y aquí el origen es el centro (el
-    // mismo de la perspectiva, para que el adelanto no desplace nada), así que
-    // el contragiro va envuelto en el salto de un origen al otro.
-    rutaSvg.style.transformOrigin = 'center center';
-    rutaSvg.style.transform =
-      'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px)' +
-      ' rotate(' + (-rot) + 'deg) rotateX(' + (-tilt) + 'deg)' +
-      ' scale(' + (1 / (scale || 1)).toFixed(6) + ')' +
-      ' translate(' + (-ox).toFixed(1) + 'px,' + (-oy).toFixed(1) + 'px)' +
-      ' translate3d(0px,0px,' + dz.toFixed(1) + 'px) scale(' + kz.toFixed(6) + ')';
   }
 
   // Tamaño APARENTE de un marcador en pantalla, con la contraescala ya aplicada:
@@ -656,53 +606,47 @@
   var rutaPuntos = [];
   var rutaFrame = 0;
 
-  function comoPolilinea(pts) {
-    return pts.map(function (p) { return p.sx.toFixed(1) + ',' + p.sy.toFixed(1); }).join(' ');
+  // Cada fotograma solo MUEVE la nave y su luz (transform); el lienzo se
+  // repinta únicamente cuando la nave cambia de tramo. Ver la cabecera: repintar
+  // el lienzo por fotograma colgaba la GPU de Zen.
+  var tramoPintado;   // tramo con el que está pintado el lienzo (undefined = sin pintar)
+  function pintarFondo(tramo) {
+    var dpr = window.devicePixelRatio || 1;
+    rutaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rutaCtx.clearRect(0, 0, rutaLienzo.width / dpr, rutaLienzo.height / dpr);
+    VLViaje.trazarFondo(rutaCtx, rutaPuntos, tramo);
+    tramoPintado = tramo;
+  }
+  function moverNave(cabeza, visible) {
+    var v = visible ? '' : 'none';
+    if (rutaNave.style.display !== v) { rutaNave.style.display = v; rutaLuz.style.display = v; }
+    if (!visible) return;
+    var t = 'translate(' + cabeza.sx.toFixed(1) + 'px,' + cabeza.sy.toFixed(1) + 'px)';
+    rutaLuz.style.transform = t;
+    // La nave encoge con la escena, con la ley de los marcadores: va en píxeles
+    // de pantalla y sin esto no cambiaría de tamaño al alejarse.
+    rutaNave.style.transform = t + ' rotate(' + (cabeza.angulo * 180 / Math.PI).toFixed(1) + 'deg)' +
+      ' scale(' + escalaAparenteMarcador(scale).toFixed(3) + ')';
   }
 
-  // Reparte los vértices entre los trazos según el tramo encendido y coloca la
-  // luz. Corre por fotograma, así que no lee el DOM ni mide nada. Es el mismo
-  // reparto que hace trazarCanvas() en los dos lienzos, con los brillos puestos
-  // por las clases .mw-ruta-* de mapa.html.
   function pintarRuta() {
     rutaFrame = 0;
     if (rutaPuntos.length < 2) return;
+    // Se funde con la galaxia al cambiar de escala, sin repintar.
+    var alfa = img.style.opacity === '' ? '1' : img.style.opacity;
+    if (rutaLienzo.style.opacity !== alfa) {
+      rutaLienzo.style.opacity = alfa; rutaNave.style.opacity = alfa; rutaLuz.style.opacity = alfa;
+    }
     var estado = VLViaje.tramoEncendido(null, rutaPuntos);
-    var partes = VLViaje.tramosDe(rutaPuntos, estado);
-
-    // Sin tramo encendido (movimiento reducido) la ruta entera es el tramo: se
-    // ve quieta y con el brillo de siempre, no apagada.
-    var lucido = partes ? comoPolilinea(partes.activo) : comoPolilinea(rutaPuntos);
-    rutaTrazos.pasado.setAttribute('points', partes ? comoPolilinea(partes.pasado) : '');
-    rutaTrazos.futuro.setAttribute('points', partes ? comoPolilinea(partes.futuro) : '');
-    rutaTrazos.estela.setAttribute('points', lucido);
-    rutaTrazos.activo.setAttribute('points', lucido);
-    if (!partes) {                  // sin nave no hay de dónde iluminar: plano
-      rutaTrazos.activo.setAttribute('stroke', 'rgba(244,199,107,0.7)');
-      rutaNave.style.display = 'none';
+    // Movimiento reducido: la ruta entera y quieta, sin nave ni bucle.
+    if (!estado) {
+      if (tramoPintado !== null) pintarFondo(null);
+      moverNave(null, false);
       return;
     }
-    var a0 = partes.activo[0], a1 = partes.activo[1];
-    rutaBrillo.setAttribute('x1', a0.sx.toFixed(1));
-    rutaBrillo.setAttribute('y1', a0.sy.toFixed(1));
-    rutaBrillo.setAttribute('x2', a1.sx.toFixed(1));
-    rutaBrillo.setAttribute('y2', a1.sy.toFixed(1));
-    var paradas = VLViaje.paradasDeBrillo(estado.u);
-    for (var i = 0; i < rutaParadas.length; i++) {
-      // Las paradas son cinco o menos según dónde vaya la nave; las que sobran
-      // se pegan al final para no tener que crear y borrar nodos por fotograma.
-      var pa = paradas[Math.min(i, paradas.length - 1)];
-      rutaParadas[i].setAttribute('offset', pa[0]);
-      rutaParadas[i].setAttribute('stop-color', 'rgb(244,199,107)');
-      rutaParadas[i].setAttribute('stop-opacity', pa[1]);
-    }
-    rutaTrazos.activo.setAttribute('stroke', 'url(#mw-ruta-brillo)');
-
-    rutaNave.setAttribute('transform',
-      'translate(' + partes.cabeza.sx.toFixed(1) + ',' + partes.cabeza.sy.toFixed(1) + ')' +
-      ' rotate(' + (partes.cabeza.angulo * 180 / Math.PI).toFixed(1) + ')' +
-      ' scale(' + escalaAparenteMarcador(scale).toFixed(3) + ')');
-    rutaNave.style.display = '';
+    var partes = VLViaje.tramosDe(rutaPuntos, estado);
+    if (estado.tramo !== tramoPintado) pintarFondo(estado.tramo);
+    moverNave(partes.cabeza, true);
     // Manda otra escala: la galaxia está fundida a cero y no hay nada que
     // animar. El bucle vuelve solo, porque llegar a la galaxia es hacer zoom y
     // cada fotograma de zoom pasa por dibujarRuta().
@@ -710,21 +654,25 @@
     rutaFrame = requestAnimationFrame(pintarRuta);
   }
 
+  // Al mover o ampliar el mapa cambian los vértices: se vuelven a leer y el
+  // lienzo se repinta en el siguiente pintarRuta().
   function dibujarRuta() {
     dibujarAnillos();
     var pts = viajeActivo ? puntosRuta() : [];
     if (rutaFrame) { cancelAnimationFrame(rutaFrame); rutaFrame = 0; }
     if (pts.length < 2) {           // el Sol solo no es un viaje
       rutaPuntos = [];
-      rutaSvg.style.display = 'none';
+      rutaLienzo.style.display = 'none';
+      moverNave(null, false);
       return;
     }
-    rutaSvg.style.width  = img.clientWidth + 'px';
-    rutaSvg.style.height = img.clientHeight + 'px';
-    encararRuta();
+    rutaLienzo.style.display = '';
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.round(rutaLienzo.clientWidth * dpr), h = Math.round(rutaLienzo.clientHeight * dpr);
+    if (rutaLienzo.width !== w || rutaLienzo.height !== h) { rutaLienzo.width = w; rutaLienzo.height = h; }
     rutaPuntos = pts;
+    tramoPintado = undefined;       // vértices nuevos: hay que repintar
     pintarRuta();
-    rutaSvg.style.display = '';
   }
 
   OBJECTS.forEach(function (obj) {
@@ -820,7 +768,7 @@
   // Perspectiva REAL de #mw-plano para un abatimiento, en px (Infinity = sin
   // perspectiva). Se aleja conforme la foto de canto se monta encima y a 90° ya
   // no hay (ver applyTransform). Única fuente: quien deshaga la perspectiva
-  // (encararRuta) tiene que leer la misma que se aplica, o se descuadra.
+  // (vistaProyeccion, el hundido) tiene que leer la misma que se aplica.
   function perspectivaPlano(tilt) {
     var mez = mezclaCanto(tilt);
     if (mez >= 0.999) return Infinity;

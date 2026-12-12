@@ -54,3 +54,38 @@ Son dos correcciones distintas, y **se suman sin solaparse** si se aplican en es
 2. **Ec. 18 sobre V (#344).** `Δm = 0,27·(c_ref − c)` con `c` = B−V. Es la sensibilidad escotópica del ojo **respecto a V**: Crumey la define partiendo de una magnitud V. Aplicada a G, mezclaría el desfase de banda con el del ojo.
 
 Las dos empujan en el mismo sentido para las estrellas rojas (más débiles de lo que dice G). #344 tiene que actuar sobre la V que deja #579, nunca sobre G, y necesita su propia conversión BP−RP → B−V citada (criterio 1 de #344). Orden: #579 antes que #344.
+
+## V sintética de Gaia (GSPC) frente a la conversión
+
+Fecha: 2026-12-08. Medido con `python3 -I scripts/harness_gspc_v.py` contra el TAP de la ESA (`gaiadr3.synthetic_photometry_gspc` y `gaiadr4.synthetic_photometry_gspc`). Ningún cambio de producción.
+
+**Pregunta.** Gaia publica V de Johnson-Cousins sintética (`v_jkc_mag`), sacada de los espectros XP. ¿Conviene usarla en vez de G − V(BP−RP)?
+
+**Residuo** V_GSPC − (G − G−V), mediana y σMAD en mag. DR3 con la G − V de EDR3; DR4 con la de DR4 (`gMenosVDr4`, ADR 0048).
+
+| BP−RP | DR3 normal | DR3 Baade | DR4 normal | DR4 normal con G−V de EDR3 |
+|---|---|---|---|---|
+| 0,5–1,0 | +0,007 / 0,006 | −0,001 / 0,022 | +0,005 / 0,006 | −0,008 / 0,006 |
+| 1,0–1,5 | +0,002 / 0,009 | −0,021 / 0,044 | −0,002 / 0,007 | −0,020 / 0,009 |
+| 1,5–2,0 | −0,002 / 0,012 | −0,002 / 0,034 | −0,001 / 0,012 | −0,028 / 0,012 |
+| 2,0–2,5 | +0,006 / 0,018 | +0,016 / 0,020 | +0,022 / 0,022 | −0,018 / 0,022 |
+| 2,5–3,0 | −0,005 / 0,033 | +0,012 / 0,019 | +0,006 / 0,027 | −0,042 / 0,027 |
+
+Campo normal: AR 310°, Dec +60°, radio 0,5°. Baade: AR 270,89°, Dec −30,03°, radio 0,1°.
+
+**Cobertura** (estrellas con V sintética):
+
+| Muestra | DR3 | DR4 |
+|---|---|---|
+| Campo normal | 5228 de 29 732 (18 %), corte G < 17,65 | 8547 de 30 905 (28 %), hasta G ≈ 18,9 |
+| Baade | 5511 | 88 |
+| BP−RP > 3, todo el cielo (3000 filas) | con V, pero `v_jkc_flag` = 0 en todas | ninguna; la más roja con V tiene BP−RP 2,81 |
+
+**Lectura.**
+
+- Donde GSPC da V válida, la conversión coincide con ella en 0,02 mag o menos. El sesgo no llega a 0,05 en ningún tramo.
+- En Baade (DR3) la dispersión sube con el apiñamiento. Por cuartiles de C*, σMAD va de 0,015 a 0,087. Las dos V salen de la misma luz BP/RP, así que GSPC no lo corrige.
+- DR4 no publica V sintética en campos densos ni en estrellas rojas. Son justo los casos en que podía mejorar la conversión.
+- La G − V de EDR3 aplicada a fotometría de DR4 sale corrida entre −0,02 y −0,04. Es una comprobación independiente del ADR 0048, que pasa las filas de DR4 por su propia relación.
+
+**Conclusión.** Se mantiene la conversión. Reabrir solo si GSPC publica V fiable en campos densos o con BP−RP > 3. La muestra roja es `TOP 3000` sin orden, así que sus cifras cambian un poco entre ejecuciones.

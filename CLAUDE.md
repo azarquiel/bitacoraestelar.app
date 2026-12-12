@@ -4,6 +4,16 @@
 
 Lo común a cualquier agente (comandos, arquitectura, PRs) está en `AGENTS.md`, importado arriba.
 
+## Módulos
+
+| Módulo | Enrutador |
+|---|---|
+| `mapa/` | [`mapa/CLAUDE.md`](mapa/CLAUDE.md) |
+| `registro/` | [`registro/CLAUDE.md`](registro/CLAUDE.md) |
+| `simulador_ocular/` | [`simulador_ocular/CLAUDE.md`](simulador_ocular/CLAUDE.md) |
+
+Índice de ADRs de todos los ámbitos: [`docs/INDEX.md`](docs/INDEX.md).
+
 ## Estilo de sesión
 
 En este proyecto, usar en cada sesión:
@@ -15,10 +25,14 @@ En este proyecto, usar en cada sesión:
 
 ## Worktrees
 
-En un worktree aislado, cada llamada lleva una sola orden `git`, sin tuberías, `&&`, bucles ni `$(...)` alrededor: el guardián rechaza las compuestas. Para encadenar, haz varias llamadas.
+En un worktree aislado, una llamada que contiene `git` no lleva nada más: ni otra orden (`cd`, `grep`, `shasum`…), ni `;`, `&&`, tuberías, bucles o `$(...)`. El guardián rechaza la llamada entera («too complex to verify»). Forma segura: `git -C <ruta-del-worktree> <suborden>`, sola. Lo demás va en otra llamada, sin `git`.
 
 ## LSP
 
 - Antes de renombrar o cambiar parámetros en código compartido: `findReferences`.
 - Tras editar `.js`, `.php`, `.html` o `.py`: mira los diagnósticos del fichero editado. Un error nuevo se arregla; los previos no son tuyos.
 - JS va con `checkJs: false`: con `true` salen ~5800 errores (sobre todo `window.X` y `require`). Para tipar un fichero, añádele `// @ts-check` y déjalo limpio.
+
+## Ejecución de scripts y pruebas rápidas (Node/Bash)
+- Para pruebas o diagnósticos cortos en Node.js, ejecuta el código directamente con `node -e "..."` o heredoc (`node <<'EOF'`) en lugar de escribir archivos temporales en disco.
+- Si es imprescindible crear un archivo temporal para probar algo, créalo dentro de una carpeta temporal del proyecto actual (por ejemplo `./.tmp/`) y elimínalo al terminar; nunca escribas en `~/.claude/jobs` ni en rutas fuera del directorio de trabajo.

@@ -1,0 +1,10 @@
+Con radioSueloMag 30, radioSueloMax 6,8 (#751). L551-1 (#674): barrido del umbral de Rtot, de 2,5 a 4 px en pasos de 0,01. Banda [0.9; 1.1], al menos 2 celdas juzgadas. Fichero: simulador_ocular/docs/validacion/continuo_751.txt
+
+| combinación | umbral (px) | M₀ | juzgadas | ΣF/ΣF₀ mín. | máx. | veredicto |
+| --- | --- | --- | --- | --- | --- | --- |
+| 70 mm, g 6 | 2.50–3.09 | 70 | 29 | 0.973 | 1.075 | verde |
+| 70 mm, g 6 | 3.10–3.12 | 77 | 28 | 1.000 | 1.104 | ROJO |
+| 70 mm, g 6 | 3.13–4.00 | 85–241 | 27–16 | 0.979 | 1.100 | verde |
+| 70 mm, g 10 | 2.50–4.00 | 181–566 | 19–7 | 0.955 | 1.059 | verde |
+| 200 mm, g 6 | 2.50–4.00 | 200 | 18 | 0.927 | 1.000 | verde |
+| 200 mm, g 10 | 2.50–4.00 | 200–469 | 18–9 | 0.968 | 1.076 | verde |

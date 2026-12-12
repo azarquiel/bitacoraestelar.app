@@ -104,41 +104,27 @@ console.log('\nE4.2 · la parte fotométrica de μ(r), −2,5·log10(S1campo(m_r
    cociente es 0/0 y se dispara sin significar nada (a 514× el punto fijo del ADR
    0012 deja m_res casi plana y los saltos caen a 1e-4 mag, cuatro órdenes por
    debajo del anillo que este test persigue). Se cuenta cuántos nodos pasan el
-   listón para que el guardián no se quede vacuo sin decirlo (ADR 0005). */
-var TOL_Q = 1.5, SALTO_VISIBLE = 1e-3;
+   listón para que el guardián no se quede vacuo sin decirlo (ADR 0005). El umbral de 1e-3 vive en H.cocienteAnular. */
+var TOL_Q = 1.5;
 
 REFS.forEach(function (id) {
   // 300× es la intermedia: entre los dos extremos, m_res(r) barre los bordes de
   // bin de la LF a un paso distinto, que es justo donde nacían los anillos.
   [146, 300, 514].forEach(function (MAG) {
     var m = H.medir(H.cumulo(id), { D: 200, MAG: MAG, sqm: 21.5, realization: 0 });
-    var t = m.tabla, peor = 0, peorR = 0, peorD = 0, nodos = 0, juzgados = 0, planos = 0;
-    for (var i = 1; i < t.r.length; i++) {
-      // Los últimos nodos rozan r_t, donde el truncamiento de King lleva Σ a
-      // cero: ahí el cociente I/Σ es 0/0 numérico y no dice nada de S1.
-      if (t.r[i] > 0.98 * m.rtAs) break;
-      var s0 = m.sigmaEn(t.r[i - 1]), s1 = m.sigmaEn(t.r[i]);
-      if (!(t.I[i] > 0) || !(t.I[i - 1] > 0) || !(s0 > 0) || !(s1 > 0)) continue;
-      nodos++;
-      var d = Math.abs(-2.5 * Math.log10((t.I[i] / s1) / (t.I[i - 1] / s0)));
-      if (d < SALTO_VISIBLE) continue;         // no hay escalón que medir
-      var dm = Math.abs(t.mRes[i] - t.mRes[i - 1]);
-      /* Con m_res idéntica en los dos nodos no hay borde de bin que cruzar: el
-         salto es la dependencia radial de S1campo (la mezcla), no la LF. Pasa
-         desde #342 en el plano del corte de fondo cero, donde magLimite ya no
-         depende del velo y m_res limitada por el cielo sale exactamente plana
-         (a 514× eso da saltos de 1,4e-3 mag sobre Δm = 0). */
-      if (dm < 1e-9) { planos++; continue; }
-      juzgados++;
-      var q = d / Math.max(dm, 1e-6);
-      if (q > peor) { peor = q; peorR = t.r[i]; peorD = d; }
-    }
-    ok(nodos > 100 && juzgados > 0 && peor < TOL_Q,
-      id + ' ' + MAG + 'x: mayor cociente entre nodos ' + peor.toFixed(3) +
-      ' (salto de ' + peorD.toFixed(4) + ' mag en r = ' + peorR.toFixed(1) +
-      '", ' + juzgados + ' de ' + nodos + ' nodos con salto visible, ' + planos +
+    /* Con m_res idéntica en los dos nodos no hay borde de bin que cruzar: el
+       salto es la dependencia radial de S1campo (la mezcla), no la LF. Pasa
+       desde #342 en el plano del corte de fondo cero, donde magLimite ya no
+       depende del velo y m_res limitada por el cielo sale exactamente plana
+       (a 514× eso da saltos de 1,4e-3 mag sobre Δm = 0). Las dos puertas
+       viven en H.cocienteAnular, que comparte con la matriz de E5 (#294). */
+    var a = H.cocienteAnular(m);
+    ok(a.nodos > 100 && a.juzgados > 0 && a.peor < TOL_Q,
+      id + ' ' + MAG + 'x: mayor cociente entre nodos ' + a.peor.toFixed(3) +
+      ' (salto de ' + a.salto.toFixed(4) + ' mag en r = ' + a.rAs.toFixed(1) +
+      '", ' + a.juzgados + ' de ' + a.nodos + ' nodos con salto visible, ' + a.planos +
       ' con m_res plana, paso ' +
-      t.paso.toFixed(2) + '")');
+      m.tabla.paso.toFixed(2) + '")');
   });
 });
 
@@ -170,7 +156,7 @@ REFS.forEach(function (id) {
     var j = Math.ceil((mlim - mags[0]) / paso);
     return colaBin[Math.max(0, Math.min(n, j))];
   }
-  var peorInt = 0, peorEsc = 0;
+  var peorInt = 0, peorEsc = 0, peorEscPuertas = 0;
   for (var k = 1; k < m.tabla.r.length; k++) {
     if (m.tabla.r[k] > 0.98 * m.rtAs) break;
     var a = m.tabla.mRes[k - 1], b = m.tabla.mRes[k];
@@ -180,10 +166,18 @@ REFS.forEach(function (id) {
     var dEsc = Math.abs(-2.5 * Math.log10(S1Escalon(b) / S1Escalon(a))) / dm;
     if (dInt > peorInt) peorInt = dInt;
     if (dEsc > peorEsc) peorEsc = dEsc;
+    // Las mismas puertas de H.cocienteAnular (#294).
+    if (dEsc * dm >= H.SALTO_VISIBLE && Math.abs(b - a) >= H.M_RES_PLANA && dEsc > peorEscPuertas)
+      peorEscPuertas = dEsc;
   }
   ok(peorEsc > TOL_Q && peorInt < peorEsc / 4,
     id + ': peor cociente radial ' + peorInt.toFixed(3) + ' interpolada contra ' +
     peorEsc.toFixed(3) + ' escalonada (×' + (peorEsc / peorInt).toFixed(1) + ' mejor)');
+  /* Caso malo rechazado (CODING_STANDARDS): las puertas de cocienteAnular no
+     esconden el anillo de la cola escalonada. Medido el 2026-12-08: 16,1-71,6 a
+     146× y 1,86-8,36 a 514×, igual con y sin puertas (#294). */
+  ok(peorEscPuertas > TOL_Q, id + ': la cola escalonada, pasada por las puertas de ' +
+    'cocienteAnular, sigue dando ' + peorEscPuertas.toFixed(3) + ' > ' + TOL_Q);
 });
 
 /* ── E4.3 · La corrección no cambia la fotometría ─────────────────────────── */

@@ -108,12 +108,27 @@ ok(is_file($lockNuevo),  'no toca un .lock reciente: puede haber un flock en cur
 
 limpiar_dir($dir);
 
+echo "cache_lru_limpieza (marcas que caducan, #712):\n";
+$marcaVieja = entrada($dir, 'a.relevo', 0, 86400 + 60);
+$marcaNueva = entrada($dir, 'b.relevo', 0, 86400 - 60);
+cache_lru_limpieza($cfg($dir, '*.gif') + ['caducan' => ['*.relevo' => 86400]]);
+ok(!is_file($marcaVieja), 'borra la marca más vieja que su plazo');
+ok(is_file($marcaNueva),  'no toca la marca dentro de su plazo');
+// Sin `caducan`, como antes: la marca vieja se queda (dss y ps1 no lo pasan).
+$marcaVieja = entrada($dir, 'a.relevo', 0, 86400 + 60);
+touch($dir . '/.cleanup', time() - 400);
+cache_lru_limpieza($cfg($dir, '*.gif'));
+ok(is_file($marcaVieja), 'sin caducan no borra nada fuera del patrón');
+
+limpiar_dir($dir);
+
 /* AC 6 de #516: el Avance de Gaia (uploads/bitacora/avance/n6/*.bin) vive al lado
    de cache_gaia/, no dentro, y no casa con *.json.gz: la LRU nunca lo expulsa
    aunque la caché esté por encima del tope y las celdas sean lo más viejo. */
 echo "cache_lru_limpieza no toca el Avance de Gaia (#516):\n";
 $proxy = file_get_contents(__DIR__ . '/../simulador_ocular/gaia_proxy.php');
-ok(preg_match("#const GAIA_CACHE_DIR\s*=\s*__DIR__\s*\.\s*'/cache_gaia';#", $proxy) === 1, 'la caché del proxy es cache_gaia/');
+// Por defecto; BITACORA_GAIA_CACHE solo la ponen el servidor o los tests del régimen (#743).
+ok(preg_match("#define\('GAIA_CACHE_DIR',\s*getenv\('BITACORA_GAIA_CACHE'\)\s*\?:\s*__DIR__\s*\.\s*'/cache_gaia'\);#", $proxy) === 1, 'la caché del proxy es cache_gaia/');
 /* Desde #517 el proxy LEE el Avance (pista de densidad), pero la limpieza
    sigue atada a GAIA_CACHE_DIR: ninguna configuración de caché lo nombra. */
 ok(strpos($proxy, "'dir' => GAIA_CACHE_DIR, 'patron' => '*.json.gz'") !== false
@@ -180,6 +195,13 @@ $l = $log($dir);
 eq([$l[0]['estado'] ?? null, $l[0]['etapa'] ?? null], ['error', 'sonda'], '502: queda en el log como error con su etapa');
 limpiar_dir($dir);
 @unlink("$dir/.hits.log");   // limpiar_dir no ve los ficheros ocultos
+
+// #712: el flujo reenvía `caducan` a la limpieza tras escribir.
+$marca = entrada($dir, 'm.relevo', 0, 7200);
+$flujo($dir, 'CONTENIDO', ['caducan' => ['*.relevo' => 3600]]);
+ok(!is_file($marca), 'caducan: el flujo lo pasa a la limpieza y la marca vieja cae');
+limpiar_dir($dir);
+@unlink("$dir/.hits.log");
 
 // Codificación solo en disco: el directo recibe el crudo.
 $r = $flujo($dir, 'abc', ['codificar' => fn(string $d) => strrev($d)]);

@@ -9,6 +9,7 @@ Uso:
   python3 -I scripts/sonda_respaldo_gaia_628.py latencia [prov,prov] [salida.json]
   python3 -I scripts/sonda_respaldo_gaia_628.py equivalencia prov [salida.json]
   python3 -I scripts/sonda_respaldo_gaia_628.py json prov
+  python3 -I scripts/sonda_respaldo_gaia_628.py repetir prov,prov campo n [salida.json]
   python3 -I scripts/sonda_respaldo_gaia_628.py test
 
 `equivalencia` compara `prov` con GAVO (referencia del proxy) en tres campos:
@@ -46,6 +47,11 @@ PROV = {
                 'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
     'ari': ('https://gaia.ari.uni-heidelberg.de/tap/sync', 'gaiadr3.gaia_source',
             'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
+    # DR4 (#679): mismas columnas que gaiadr3.gaia_source. Añadir CDS/GAVO cuando lo publiquen.
+    'ari4': ('https://gaia.ari.uni-heidelberg.de/tap/sync', 'gaiadr4.gaia_source',
+             'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
+    'esa4': ('https://gea.esac.esa.int/tap-server/tap/sync', 'gaiadr4.gaia_source',
+             'ra', 'dec', 'phot_g_mean_mag', 'bp_rp'),
 }
 
 # id: (ra, dec, radio °, mag). Dispersos de harness_gaia_e4; densos de la tabla de #517.
@@ -60,8 +66,12 @@ CAMPOS = {
     'm6': (265.08, -32.25, 0.89, 18.0),
     'm7_036': (268.447, -34.841, 0.36, 18.0),
     'm7_089': (268.447, -34.841, 0.89, 16.0),
+    'm13_05': (250.4235, 36.4613, 0.5, 18.0),   # cono del criterio 2 de #679
 }
 DENSOS = ('carina', 'm11', 'm6', 'm7_036', 'm7_089')
+# `latencia` mide lo de #628 (DR3, sin m13_05) para que sus cifras sigan comparables.
+CAMPOS_628 = [c for c in CAMPOS if c != 'm13_05']
+PROV_628 = [p for p in PROV if p not in ('ari4', 'esa4')]
 EQUIV = ('polo', 'm13', 'cygnus')
 
 
@@ -72,10 +82,12 @@ def adql(prov, campo):
             ' CIRCLE(\'ICRS\',%s,%s,%s))' % (TECHO, ra, dec, g, bprp, tabla, g, mag, ra, dec, c_ra, c_dec, rad))
 
 
-def pedir(prov, query, fmt):
+def pedir(prov, query, fmt, maxrec=True):
     """(http, segundos, content-type, cuerpo|None, error|None). Nunca lanza."""
-    datos = urllib.parse.urlencode({'REQUEST': 'doQuery', 'LANG': 'ADQL', 'FORMAT': fmt,
-                                    'MAXREC': TECHO, 'QUERY': query}).encode()
+    params = {'REQUEST': 'doQuery', 'LANG': 'ADQL', 'FORMAT': fmt, 'QUERY': query}
+    if maxrec:  # ARI se cuelga con MAXREC >= 199 999 (#679); responde con <= 175 000
+        params['MAXREC'] = TECHO
+    datos = urllib.parse.urlencode(params).encode()
     req = urllib.request.Request(PROV[prov][0], datos, headers={'User-Agent': UA})
     t0 = time.monotonic()
     try:
@@ -96,8 +108,8 @@ def filas_csv(cuerpo):
     return out
 
 
-def sonda(prov, campo):
-    http, s, ctype, cuerpo, err = pedir(prov, adql(prov, campo), 'csv')
+def sonda(prov, campo, maxrec=True):
+    http, s, ctype, cuerpo, err = pedir(prov, adql(prov, campo), 'csv', maxrec)
     r = {'prov': prov, 'campo': campo, 'http': http, 's': round(s, 2)}
     if cuerpo is not None and 'html' in ctype.lower():
         r['err'] = 'html (no es TAP)'
@@ -177,17 +189,39 @@ def mediana_p90(xs):
 
 def latencia(provs):
     res = []
-    for campo in CAMPOS:
+    for campo in CAMPOS_628:
         for p in provs:
             r = sonda(p, campo)
             print('  ', json.dumps(r, ensure_ascii=False), flush=True)
             res.append(r)
     for p in provs:
-        for grupo, nombres in (('dispersos', [c for c in CAMPOS if c not in DENSOS]), ('densos', DENSOS)):
+        for grupo, nombres in (('dispersos', [c for c in CAMPOS_628 if c not in DENSOS]), ('densos', DENSOS)):
             rs = [r for r in res if r['prov'] == p and r['campo'] in nombres]
             ok = [r['s'] for r in rs if 'filas' in r and 200 <= r['http'] < 300]
             med, p90 = mediana_p90(ok)
             print('%-8s %-9s ok %d/%d  mediana %s s  p90 %s s' % (p, grupo, len(ok), len(rs), med, p90))
+    return res
+
+
+def repetir(provs, campo, n):
+    """Mediana de n sondas por proveedor en un campo (#679: DR3 frente a DR4).
+
+    Sin MAXREC (el TOP ya acota) y un proveedor que no responde (http 0) no se reintenta:
+    cada intento perdido cuesta el TIMEOUT entero.
+    """
+    res = []
+    for p in provs:
+        rs = []
+        for _ in range(n):
+            rs.append(sonda(p, campo, maxrec=False))
+            if rs[-1]['http'] == 0:
+                break
+        ok = [r['s'] for r in rs if 'filas' in r and 200 <= r['http'] < 300]
+        r = {'prov': p, 'campo': campo, 'ok': len(ok), 'n': n, 'mediana_s': mediana_p90(ok)[0],
+             's': [r['s'] for r in rs], 'filas': [r.get('filas') for r in rs],
+             'err': next((r['err'] for r in rs if 'err' in r), None)}
+        print('  ', json.dumps(r, ensure_ascii=False), flush=True)
+        res.append(r)
     return res
 
 
@@ -211,9 +245,13 @@ if __name__ == '__main__':
         sys.exit(0)
     salida = None
     if modo == 'latencia':
-        provs = sys.argv[2].split(',') if len(sys.argv) > 2 else list(PROV)
+        provs = sys.argv[2].split(',') if len(sys.argv) > 2 else PROV_628
         res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'sondas': latencia(provs)}
         salida = sys.argv[3] if len(sys.argv) > 3 else None
+    elif modo == 'repetir':
+        res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+               'sondas': repetir(sys.argv[2].split(','), sys.argv[3], int(sys.argv[4]))}
+        salida = sys.argv[5] if len(sys.argv) > 5 else None
     elif modo == 'equivalencia':
         res = {'fecha': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'campos': equivalencia(sys.argv[2])}
         salida = sys.argv[3] if len(sys.argv) > 3 else None

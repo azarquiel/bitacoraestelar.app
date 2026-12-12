@@ -34,6 +34,8 @@ Lo específico de Claude va en `CLAUDE.md`.
 ### Integraciones y Datos Externos
 - Formato de entrada/salida para observaciones: Open Astronomy Log (OAL) en XML.
 - APIs Astronómicas consultadas: SIMBAD, VizieR, Gaia, NED, Open Astronomy Catalog y Pan-STARRS (PS1 para imágenes).
+- Límite de PS1 para el brillo de objetos extensos: `simulador_ocular/CLAUDE.md`.
+- Credenciales de ESA (cadena DR4 de `simulador_ocular/gaia_proxy.php`): `esa_gaia.ini` con `usuario=` y `clave=`, creado a mano en el servidor fuera de la raíz web (directorio padre de `DOCUMENT_ROOT`, `~/.config/bitacora/` o la ruta de `BITACORA_ESA_INI`). Nunca en el repo ni en la raíz web. Sin él, la cadena va a GAVO DR3.
 
 Reglas de frontend (selectores, bucle de render, caché de APIs): `CODING_STANDARDS.md` § Frontend.
 
@@ -56,4 +58,4 @@ Issues live in GitHub Issues (`azarquiel/bitacoraestelar.app`), via the `gh` CLI
 
 ### Domain docs
 
-Multi-context: `CONTEXT-MAP.md` at the repo root points to one `CONTEXT.md` per context (`registro/`, `mapa/`, `simulador_ocular/`); root `docs/adr/` for system-wide decisions, `<context>/docs/adr/` for context-scoped ones. See `docs/agents/domain.md`. Índice de los ADR del simulador: `simulador_ocular/docs/adr/README.md`.
+Multi-context: `CONTEXT-MAP.md` at the repo root points to one `CONTEXT.md` per context (`registro/`, `mapa/`, `simulador_ocular/`); root `docs/adr/` for system-wide decisions, `<context>/docs/adr/` for context-scoped ones. See `docs/agents/domain.md`. Índice de los ADR del simulador: `simulador_ocular/docs/adr/README.md`. Índice de todos los ámbitos: `docs/INDEX.md`; reglas de ADRs: `docs/CONVENTIONS.md`.

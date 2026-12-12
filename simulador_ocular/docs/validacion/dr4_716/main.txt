@@ -1,0 +1,22 @@
+Tabla A.1, región core, modelo de main (k = 75) frente a la tabla (puntos):
+   NGC6205  G13-15   modelo  94.9   tabla 89
+   NGC6205  G14-16   modelo  65.8   tabla 65
+   NGC6205  G15-17   modelo   7.6   tabla 35
+   NGC6205  G16-18   modelo   0.1   tabla 7
+   NGC6205  G17-19   modelo   0.0   tabla 0
+   NGC6205  G18-20   modelo   0.0   tabla 0
+   NGC6205  G19-21   modelo   0.0   tabla 0
+   NGC6205  G20-22   modelo   0.0   tabla 0
+   NGC6752  G12-14   modelo  94.4   tabla 85
+   NGC6752  G13-15   modelo  84.0   tabla 61
+   NGC6752  G14-16   modelo  45.9   tabla 39
+   NGC6752  G15-17   modelo   6.3   tabla 14
+   NGC6752  G16-18   modelo   0.5   tabla 3
+   NGC6752  G17-19   modelo   0.0   tabla 0
+   NGC6752  G18-20   modelo   0.0   tabla 0
+   NGC6752  G19-21   modelo   0.0   tabla 0
+   NGC6752  G20-22   modelo   0.0   tabla 0
+
+A y B de test_completitud_fabricius.js (todas las G), forma de main:
+   k 75:  A -0.44 (327 celdas, listón ±3)   B 7.6 (listón ≤ 10)
+   k 50:  A 4.38 (327 celdas, listón ±3)   B 9.1 (listón ≤ 10)

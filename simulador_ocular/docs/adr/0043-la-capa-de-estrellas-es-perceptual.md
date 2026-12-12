@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro)
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -887,3 +887,236 @@ del ruido (±1 %):
   Alcyone crece.
 - M45 con 200 mm: Alcyone no llega al tope.
 - M13: 203 ms en los dos.
+
+## Enmienda #751: el suelo por magnitud sube a 30 / 6,8 (prerregistro)
+
+**Origen.** Salida real del dueño (#751): 18" (457 mm), focal 1900, ocular
+14 mm de 72° (136×, pupila 3,4 mm, campo 31,8′), NGC 1528. Las estrellas
+intermedias del cúmulo se ven más gruesas en el ocular que en el simulador.
+El juicio es visual y no tiene cifra: lo que sigue no prueba que 30 / 6,8 sea
+«el tamaño correcto» (P3: el tamaño es convención), solo fija qué listones se
+mueven, cuánto y por qué.
+
+**Decisión.** En `resources/js/bitacora-gaia-render.js`, `radioSueloMag`
+24 → 30 y `radioSueloMax` 6,0 → 6,8. `radioSuelo` (2,0) y `radioSueloExp`
+(0,5) no cambian, así que el extremo débil tampoco. Es un punto entre hoy y
+los 40 / 8,0 que había antes de 575fa97 («estrellas brillantes menos
+gruesas»). El dueño lo eligió mirando el prototipo
+`simulador_ocular/prototipo-tamano-estrellas/` (render real de producción,
+Gaia DR4 de NGC 1528 congelado, 1136 estrellas, `mlim` 15,98).
+
+**Cifras del cambio** (`radioEstrella`, px de lienzo, lienzo 720 px,
+`mlim` 16):
+
+| Equipo | g 0–5 | g 6 | g 7 | g 8 | g 9 | g 10 | g 11 | g 13 | g 15 |
+|---|---|---|---|---|---|---|---|---|---|
+| 18", 136× hoy | 11,5 | 10,6 | 8,5 | 7,0 | 6,0 | 5,4 | 5,0 | 4,4 | 4,0 |
+| 18", 136× con 30 / 6,8 | 12,8 | 12,0 | 9,3 | 7,5 | 6,3 | 5,6 | 5,1 | 4,4 | 4,0 |
+
+**Post-hoc, por escrito.** Todo lo que sigue se fijó después de correr 30 / 6,8
+contra la batería y ver tres rojos. Los listones nuevos están elegidos viendo
+esos datos; aceptarlos es decisión del dueño.
+
+### Sección 11: el techo del engorde pasa de 3,0× a 3,3×
+
+`scripts/test_estrella_fisica.js`, sección 11: radio de una g 2 frente a una
+g 13 en el campo típico.
+
+- **Valores medidos** (mismo test, con las constantes cambiadas):
+  24 / 6,0 → 2,90×; 26 / 6,2 → 2,99×; 28 / 6,5 → 3,12×; **30 / 6,8 → 3,26×**;
+  32 / 7,0 → 3,35×; 40 / 8,0 → 3,79×.
+- **Caso malo rechazado:** 40 / 8,0, las «bolas» que motivaron 575fa97, da
+  3,79× y sale rojo. 32 / 7,0 (3,35×) también sale rojo.
+- **Lo que este techo no ve** (lo encontró la revisión): la g 2 está topada,
+  así que el cociente g 2 / g 13 solo depende de `radioSueloMax`. Subir solo
+  la escala pasa: 40 / 6,8 da 3,22× y 60 / 6,8 da 3,15×. Y #751 trata
+  justo de las intermedias, que gobierna `radioSueloMag`.
+- **Techo nuevo para las intermedias:** g 6 / g 13 en el campo típico
+  ≤ **1,9×**. Post-hoc, elegido viendo el barrido (`s11_751.txt`,
+  `node scripts/spike_751_s11.js`):
+  24 / 6,0 → 1,699; 26 / 6,2 → 1,756; 28 / 6,5 → 1,812; 29 / 6,8 → 1,840;
+  **30 / 6,8 → 1,868**; 31 / 6,8 → 1,896; 32 / 7,0 → 1,924; 34 / 6,8 →
+  1,980; 40 / 6,8 → 2,144; 60 / 6,8 → 2,678. La g 6 no está topada en ningún
+  valor del barrido, así que no depende de `radioSueloMax`.
+  - Caso malo: 40 / 6,8 (escala de antes de 575fa97, tope de hoy) da 2,144
+    y sale rojo; 40 / 8,0 también (2,144). 32 / 7,0 sale rojo (1,924).
+  - Margen: 1,868 queda a 0,032 (1,7 %), sin ruido, como el de arriba.
+  - Los dos techos juntos cierran las dos perillas: el de g 2 acota
+    `radioSueloMax`, el de g 6 acota `radioSueloMag`, **siempre que la g 6 no
+    esté topada**. Con un tope bajo se esquivan los dos (segunda revisión):
+    60 / 4,1 da g 2 / g 13 = g 6 / g 13 = g 7 / g 13 = 1,899, todo lo
+    brillante igual de gordo y el brillo ya no se lee.
+- **Tercera aserción, g 6 sin topar:** r(g 6) / r(g 2) ≤ **0,9**. Con
+  24 / 6,0 da 0,586; con 30 / 6,8, 0,573; con 40 / 6,8, 0,666. Caso malo:
+  60 / 4,1 y 64 / 3,05 dan 1,000 y salen rojos. Con las tres aserciones, lo
+  peor que pasa en una rejilla de Mag 5–120 (paso 0,5) y Max 2,5–12 (paso
+  0,05) es g 7 / g 13 = 1,551 y g 8 / g 13 = 1,334, es decir, 30 / 6,8 más
+  el margen. La cifra de esa rejilla es de la revisión, no de un volcado.
+- **Fuera de los techos:** `radioSuelo` (2,0) y `radioSueloExp` (0,5). #751
+  no los toca y ningún listón de esta enmienda los vigila.
+- **Signo predicho:** los dos cocientes suben con su constante, el de g 2 con
+  `radioSueloMax` y el de g 6 con `radioSueloMag`.
+- **Margen:** 3,26× queda a 0,04 del techo (1,2 %). Es una función continua
+  de las constantes, sin píxeles de por medio, así que ese margen no tiene
+  ruido.
+- **Potencia en todo el rango libre:** no aplica. Las constantes son fijas, no
+  un intervalo ajustable.
+- **Alcance:** solo el campo típico (200 mm, 133×). El equipo de #751
+  (18", 136×) sale solo en la tabla de cifras: P3 dice que el tamaño es
+  convención, y el listón vigila la forma de la escala, no un equipo.
+- **Segunda aserción, sin cambio:** la g 13 sigue en el suelo puro (1,86 px
+  frente a 1,79 px sin magnitud, tope ×1,08).
+
+### Pares apretados y campos densos: coste, no listón
+
+Almaak a 333× (sección 5 de `test_estrella_fisica.js`) **no sirve de caso
+malo**: mide con `radioPantalla`, sin magnitud, y da 3,72 px frente a 4,53 px
+de hueco con cualquier valor de 24 a 40. Se declara y no se usa.
+
+Lo que sí se mueve, en `coste_751.txt` (`node scripts/spike_751_coste.js`; Gaia DR4 de NGC 1528 en `ngc1528_gaia_751.json`, el del prototipo;
+hueco en px de pantalla, `Rtot` como borde del sprite):
+
+- **Dobles del catálogo (con `sep`):** el hueco de Almaak (g 2,3 y 5,0) es
+  −4,86 px con todos los valores. El recorte por `sep` manda; el cambio no
+  toca las dobles.
+- **Pares de campo de Gaia (sin `sep`):** el mismo par, 114 mm a 333×, pasa de
+  −8,94 a −9,73 px (−0,79 px); con 200 mm a 133×, de −8,42 a −9,57 px.
+- **Campo denso, NGC 1528:** estrellas con el sprite solapado con el de una
+  vecina, 41,9 % → 42,5 % (18", 136×) y 67,9 % → 68,7 % (200 mm, 48×).
+  Cuenta 931 de las 1136 estrellas con 18" (las del círculo del campo con
+  `g ≤ mlim`) y 383 con 200 mm.
+
+**Alcance:** ningún listón juzga pares sin `sep` ni campos densos. El coste
+queda medido aquí; si un campo concreto sale empastado, es otro ticket.
+
+### L551-2: la regla de las celdas se aplica otra vez, sin tocarla
+
+La banda [0,85; 1,15] y la regla de las celdas juzgadas no cambian. Lo que
+cambia es el suelo, y con él qué celdas cumplen la regla.
+
+- **Diagnóstico del rojo.** La celda 70 mm, g 10 a 752× pasa de 1,130 a
+  1,156. Su suelo sube un 1,0 % (3,862 → 3,900 px) y su `Rtot` un 0,3 %
+  (12,31 → 12,35 px), pero la FWHM medida salta de 6,51 a 6,66 px: es el salto
+  del píxel del estimador, el mismo que ya sacó de la regla a otras celdas con
+  1,152–1,165. Con 26 / 6,2 y 28 / 6,5 sale igual (1,156).
+- **La regla, reaplicada** (`umbral_751.txt`, `sintetico_751.txt`):
+  condición algebraica `r_fís/suelo ≥ 1,761·ρ½(a)` → 23 celdas (200 mm pierde
+  623×); con `2·r_fís ≥ 5 px` → 16; con medida prevista en [0,85; 1,15] → 10.
+  La misma regla sobre `umbral_551.txt` y `sintetico_551.txt` reproduce las 9
+  celdas congeladas de hoy, una a una.
+- **Celdas juzgadas, congeladas:**
+  - 70 mm, g 6: 752×, 827×, 909×, 1000× (1,141 / 1,105 / 1,105 / 1,091);
+  - 70 mm, g 10: 684×, 827×, 909×, 1000× (1,148 / 1,120 / 1,106 / 1,114);
+  - 200 mm, g 10: 910×, 1000× (1,139 / 1,141).
+
+  Entran 70/6 a 752× y 70/10 a 684×; sale 70/10 a 752× (1,156). La medida
+  prevista coincide con el arnés en vivo en las 13 celdas comprobadas.
+- **Margen:** la peor es 1,148 (70 mm, g 10, 684×), a 0,17 % del borde. Es el
+  mismo orden que el error del sintético con `Rtot ≥ 4,7 px` (0,17 %). Aquí no
+  hace falta esa cota, porque la cifra es del arnés, pero el margen es corto:
+  cualquier cambio futuro del sprite puede sacarla por el píxel.
+- **Caso malo 1 (hoy, `rejilla_551_main.txt`):** de 0,520 a 0,795 en las 10
+  (las dos que entran, 0,533 y 0,795). Rechazado en las 10.
+- **Caso malo 2 (sin calibrar):** de 0,500 a 0,832. Rechazado en las 10.
+- **Caso malo 3 (`ρ½` de `v`):** pasa en las cuatro de 70 mm, g 10 (0,996 a
+  1,074), como antes; en las otras seis, de 0,673 a 0,821. Rechazado en seis.
+- **Signo predicho:** en el continuo el cociente es `√(1 + (ρ½·suelo/r_fís)²)`
+  y sube con el suelo en las 10 (`umbral_551.txt` y `umbral_751.txt`; p. ej. 70/6 a 752×,
+  1,067 → 1,073). Medido, sube o baja por el píxel. Las 8 celdas comunes,
+  hoy → 30 / 6,8:
+  - 70/6: 827× 1,126 → 1,105 (baja); 909× 1,104 → 1,105; 1000× 1,108 → 1,091
+    (baja);
+  - 70/10: 827× 1,120 → 1,120; 909× 1,102 → 1,106; 1000× 1,075 → 1,114
+    (+0,039);
+  - 200/10: 910× 1,138 → 1,139; 1000× 1,138 → 1,141.
+
+  El signo medido no se juzga; solo el continuo.
+
+### L551-1: ΣF₀ pasa a ser la mediana de las celdas juzgadas
+
+`scripts/regla_551_sigmaf.js` toma hoy ΣF₀ de la celda de menor aumento con
+`Rtot ≥ umbral`.
+
+- **Diagnóstico del rojo.** Con 30 / 6,8, 70 mm, g 6 sale rojo en 3,10–3,12 px
+  (`m0_751_minM.txt`): la referencia pasa a 77×, con hi 1,104. El ΣF continuo
+  de esa estrella es constante en toda la rejilla (5403,7 con 30 / 6,8; 4879,3
+  hoy, `continuo_751.txt` y `continuo_551_rama.txt`), así que la ley se cumple. Lo que oscila es el
+  medido/continuo de cada celda, de 0,937 a 1,035 por el muestreo en píxeles.
+  La celda de 77× cae en 0,937, y todo el cociente hereda su ruido. Hoy ya
+  estaba al borde: 1,097 con 70 mm, g 6 (sección «Enmienda L551-1» de arriba).
+- **Regla nueva:** ΣF₀ = mediana del ΣF de las celdas con `Rtot ≥ umbral`
+  (media de las dos centrales si son pares), y al menos **3** celdas juzgadas.
+  La banda [0,90; 1,10], el umbral de 3 px y el barrido de 2,5 a 4 px al paso
+  de 0,01 no cambian.
+- **Por qué 3 y no 2:** con 2 celdas la mediana es la media, y la banda deja
+  pasar pares de hasta ×1,22 (con la regla de hoy, ×1,10). El caso malo de
+  70 mm, g 10 tiene 2 celdas de 3,85 a 4 px (ΣF 87 y 74, ×1,18): la regla de
+  hoy las rechaza por banda (0,851), la mediana con 2 celdas las dejaría
+  verdes (0,919 / 1,081). Con el mínimo de 3 salen rojas, **por cuenta y no
+  por ΣF**: en esos 16 umbrales el listón no tiene potencia sobre ΣF. Se
+  eligió viendo el caso malo; queda por escrito.
+- **Referencia no degenerada:** con 3 celdas o más, al menos dos se juzgan
+  contra una referencia que no son ellas.
+- **Resultados** (`m0_751_mediana.txt`, `node scripts/spike_751_mediana.js`):
+
+  | Volcado | 70/6 | 70/10 | 200/6 | 200/10 |
+  |---|---|---|---|---|
+  | hoy, `continuo_551_rama.txt` | 151 verdes, 0,943–1,039 | 151, 0,960–1,043 | 151, 0,988–1,063 | 151, 0,954–1,034 |
+  | 30 / 6,8, `continuo_751.txt` | 151, 0,944–1,050 | 151, 0,966–1,036 | 151, 0,989–1,067 | 151, 0,952–1,025 |
+  | caso malo, `rejilla_551_main.txt` | 0 verdes | 0 (16 rojos solo por el mínimo de 3) | 0 | 0 (32 con 0–1 celdas, 18 con 2 rojos por banda) |
+
+- **Caso malo rechazado** en los 151 umbrales de las cuatro combinaciones.
+  El mínimo de 3 solo decide los 16 umbrales de 70 mm, g 10 (3,85–4 px).
+  En 200 mm, g 10, los 32 umbrales con 0 o 1 celdas ya eran rojos con el
+  mínimo de 2, y los 18 con 2 celdas (3,51–3,68 px) salen rojos por banda.
+  La rama tiene al menos 7 celdas (70 mm, g 10) en todo el barrido, así que
+  el mínimo no la amenaza. Al paso de 0,001 px el resultado no cambia.
+- **Margen:** el más corto es 1,067 (200 mm, g 6), a 0,033 del borde; con la
+  regla de hoy era 0,003.
+- **Grados de libertad, forma frente a amplitud, signo predicho:** no aplican,
+  por lo mismo que en la enmienda de #674: no se ajusta nada con el cociente,
+  L551-1 mide amplitud a propósito y no se prueba una hipótesis nueva sobre la
+  ley, solo dónde se toma la referencia.
+
+### L551-3 y L551-4
+
+- **L551-3** no se toca. Con 30 / 6,8 (`sintetico_751.txt`), `Δln FWHM ≥ 0`
+  en cada paso y `Δln FWHM − Δln M` llega como mucho a +0,0071 (70 mm, g 10),
+  frente a la cota de 0,02.
+- **L551-4** no se toca; lo dice la batería completa del paso 6 de abajo.
+
+### Cómo se rehacen los volcados
+
+Con `radioSueloMag: 30` y `radioSueloMax: 6.8` en el árbol:
+`node scripts/spike_551_medidas.js umbral|sintetico|continuo` a
+`umbral_751.txt`, `sintetico_751.txt` y `continuo_751.txt`, con la línea de
+cabecera añadida a mano. `m0_751_minM.txt` es `barrido-m0` sobre
+`continuo_751.txt`, y `m0_751_mediana.txt`, `coste_751.txt` y `s11_751.txt`
+salen de sus `spike_751_*.js` (estos dos últimos cambian las constantes ellos
+mismos).
+
+### Revisión
+
+Subagente limpio, dos rondas. La primera, sobre 65afdd0, encontró tres huecos
+(el techo de g 2 no veía `radioSueloMag`; el rechazo por cuenta de L551-1 sin
+declarar; el plan de corrida sin `test_551_sigmaf.js`); se cerraron en 73cdc3a.
+La segunda encontró que los dos techos se esquivan con un tope bajo; se cerró
+en cd599bb con la aserción de g 6 sin topar. Commit revisado: **cd599bb**.
+
+### Lo que se corre después del commit revisado
+
+1. Constantes 30 / 6,8 en `bitacora-gaia-render.js`.
+2. `TECHO_ENGORDE = 3.3` en `test_estrella_fisica.js`, y la aserción nueva
+   g 6 / g 13 ≤ 1,9 con su caso malo 40 / 6,8 en rojo, y g 6 / g 2 ≤ 0,9
+   con su caso malo 60 / 4,1 en rojo.
+3. `CELDAS_L2` de `test_551_reparto.js` con las 10 celdas de arriba.
+4. `juzgar` de `regla_551_sigmaf.js` con la mediana y `MIN_CELDAS = 3`
+   (cabecera incluida; `M0` deja de existir y pasa a `ref`, el ΣF₀). Sus
+   usuarios: `test_551_sigmaf.js` (el caso de juguete `jd.M0 === 200` pasa a
+   la mediana; casos nuevos: 2 celdas dentro de banda salen rojas, n par usa
+   la media de las centrales) y `spike_551_medidas.js` (`barrido-m0`, columna
+   M₀).
+5. Prototipo `simulador_ocular/prototipo-tamano-estrellas/` fuera de esta
+   rama: se queda en una rama `prototype/`. El dato que usan los spikes ya
+   está versionado (`ngc1528_gaia_751.json`).
+6. Batería completa; los rojos que no estén aquí se anotan antes de tocar nada.

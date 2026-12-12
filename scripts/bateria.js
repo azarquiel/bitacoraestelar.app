@@ -36,6 +36,7 @@ var LENTOS = [
   'test_umbral_textura.js',            // 251 s — eran 2122 antes de que el arnés recordase
   'test_halo_v7_e2.js',                // 240 s
   'test_grano_sbf.js',                 // 128 s
+  'test_halo_v7_e5.js',                // 110 s — mide la matriz en vivo (#294)
   'test_cumulo_render.js',             //  90 s
   'test_crowding_psolo.js',            //  77 s
   'test_551_no_desaparece.js',         //  76 s
@@ -61,12 +62,7 @@ var LENTOS = [
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
 var ESPERADOS = {
-  'test_halo_v7_e5.js': { fallas: 1, motivo: '#294 · E5.4 sobre matriz_v7.json, archivada el 2026-08-17' },
-  'test_psf_produccion.js': { fallas: 3, motivo: '#672 · §8, 457 frente a 914 mm con la PSF de libro de #547' },
-  'test_resolucion_ps1.js': { fallas: 2, motivo: '#672 · §10, 457 frente a 914 mm con la PSF de libro de #547' },
-  'test_calibracion_k_veredicto.js': { fallas: 9, motivo: '#676 · K (energía y Minkowski) no reproduce el valor documentado' },
-  'test_halo_v7_e1.js': { fallas: 1, motivo: '#676 · NGC 104 514×, anillo a 7,2 % en r = 28"' },
-  'test_aureola_radio.js': { fallas: 2, motivo: '#690 · L666-1 con f_e 2,5 (×1,254 < ×1,35) y criterio 3 literal; ADR 0043 § Resultado de #666' }
+  'test_aureola_radio.js': { fallas: 4, motivo: '#690 · L666-1 en las tres f_e tras #751 (×1,464 / ×1,435 / ×1,228) y criterio 3 literal; ADR 0043 § Resultado de #666' }
 };
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.

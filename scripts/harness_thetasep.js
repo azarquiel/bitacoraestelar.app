@@ -34,7 +34,7 @@
 
    En el núcleo las dos empujan en el mismo sentido: <=0,25 r_h informa, no decide.
 
-   node scripts/harness_thetasep.js [--sqm N] [--D mm] [--mag N] */
+   node scripts/harness_thetasep.js [--sqm N] [--D mm] [--mag N] [--gaia ruta.csv] */
 'use strict';
 
 global.window = {};
@@ -60,10 +60,13 @@ var M13 = { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[
             Vt: e[8], dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null, trager: e[13] || null };
 var rhAs = M13.rh * 60;
 
-var gaia = fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv'), 'utf8')
+// --gaia ruta.csv (ra,dec,G[,bp_rp]): otro cono, p. ej. DR3 frente a DR4 (#680).
+var iGaia = process.argv.indexOf('--gaia');
+var FIXTURE = iGaia > 0 ? process.argv[iGaia + 1] : path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv');
+var gaia = fs.readFileSync(FIXTURE, 'utf8')
   .trim().split('\n').slice(1).map(function (l) {
     var c = l.split(',');
-    return [+c[0], +c[1], +c[2], c[3] === '' ? null : +c[3]];
+    return [+c[0], +c[1], +c[2], c[3] == null || c[3] === '' ? null : +c[3]];
   });
 
 var mlim = R.magLimite({ apertura: D, aumentos: MAG, transmision: 0.9, sqm: SQM, pupilaOjo: 7 });

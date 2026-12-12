@@ -157,7 +157,7 @@ eq(/VLViaje\.observacionDe\(/.test(app), true, 'el clic abre la observación del
 // La nave vive en la ruta, que va en píxeles de PANTALLA, así que sin pedirlo se
 // quedaría del mismo tamaño mientras el mapa se aleja. Encoge con la misma ley
 // que los marcadores, y esa ley está en un solo sitio.
-eq(/rutaNave\.setAttribute\('transform',[\s\S]{0,260}escalaAparenteMarcador\(scale\)/.test(app), true,
+eq(/rutaNave\.style\.transform = [\s\S]{0,200}escalaAparenteMarcador\(scale\)/.test(app), true,
    'la nave encoge con la escena, con la ley de los marcadores');
 eq((app.match(/function escalaAparenteMarcador/g) || []).length, 1,
    'y esa ley se escribe una sola vez');

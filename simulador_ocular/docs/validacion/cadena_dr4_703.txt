@@ -1,0 +1,66 @@
+Cadena asíncrona de campos densos: ESA DR4 frente a GAVO DR3 (#703, criterio 4)
+==============================================================================
+
+Herramienta: php scripts/medir_cadena_703.php esa|gavo 3
+(funciones del proxy, red real, desde=15, mag 19,5; el cliente pregunta cada 2 s).
+Campos de control (ADR 0033): M7 (268,463 −34,793 r 0,89°), M6 (265,069 −32,253 r 0,5°),
+núcleo de M13 (250,422 36,461 r 0,06°).
+
+## GAVO DR3 (gaia.dr3lite), 2026-12-07, 3 repeticiones en serie
+
+proveedor  campo       rep  segundos  release  filas   fondo    peticiones UWS
+gavo       M7          1    861,9     dr3      39486   1662961  333
+gavo       M7          2    821,9     dr3      39486   1662961  314
+gavo       M7          3    479,8     dr3      39486   1662961  188
+gavo       M6          1    336,3     dr3      59516   -        131
+gavo       M6          2    285,2     dr3      59516   -        109
+gavo       M6          3    290,9     dr3      59516   -        109
+gavo       M13 núcleo  1     12,2     dr3      15248   -          8
+gavo       M13 núcleo  2     12,3     dr3      15248   -          8
+gavo       M13 núcleo  3      9,5     dr3      15248   -          8
+
+Medianas: M7 821,9 s · M6 290,9 s · núcleo de M13 12,2 s.
+
+## ESA DR4 (gaiadr4.gaia_source), anónimo, 2026-12-07
+
+El job anónimo de ESA tiene executionduration = 60 s y ESA lo aborta al llegar:
+«Maximum execution time (60 s) reached. Job aborted.»
+
+- Núcleo de M13, histograma: COMPLETED en 3 s.
+- M7, histograma: ABORTED a los 63 s.
+- M6, histograma: ABORTED a los 62 s.
+- La corrida de medir_cadena_703.php esa en M7 cayó al relevo GAVO en el primer paso.
+- El mismo día, el TAP síncrono de ESA devolvió 503 «maximum number of synchronous
+  queued jobs (150) reached».
+
+ARI (gaia.ari.uni-heidelberg.de/tap/async, gaiadr4.gaia_source, executionduration 1800 s):
+el histograma de M7 siguió en QUEUED 30 min y se borró sin arrancar.
+
+Conclusión: en anónimo ningún proveedor DR4 termina la cadena de M6 o M7.
+
+## ESA DR4 con cuenta registrada, 2026-12-07
+
+Con cuenta, executionduration = 7200 s (anónimo: 60 s).
+Histograma de M7 suelto (sin plazo del proxy): 3277 s (17:21:21 a 18:15:58 UTC).
+
+## ESA con cuenta + relevo GAVO (lo que hace el proxy: plazo 600 s por paso), 3 repeticiones
+
+proveedor  campo       rep  segundos  release  filas   fondo    peticiones UWS (proveedores)
+esa        M7          1    1301,6    dr3      39486   1662961  564 (esa,gavo)
+esa        M7          2    1102,9    dr3      39486   1662961  475 (esa,gavo)
+esa        M7          3    1066,2    dr3      39486   1662961  472 (esa,gavo)
+esa        M6          1     916,2    dr3      59516   -        411 (esa,gavo)
+esa        M6          2     883,8    dr3      59516   -        399 (esa,gavo)
+esa        M6          3    3444,9    dr3      59516   -        1380 (esa,gavo)
+esa        M13 núcleo  1       7,6    dr4      21300   -          9 (esa)
+esa        M13 núcleo  2       7,5    dr4      21300   -          8 (esa)
+esa        M13 núcleo  3       7,3    dr4      21300   -          8 (esa)
+
+Medianas: M7 1102,9 s (GAVO solo 821,9) · M6 916,2 s (GAVO solo 290,9) · núcleo de M13 7,5 s
+(GAVO solo 12,2).
+M6 rep 3: el paso de datos en GAVO estuvo en QUEUED más de 10 min (cola de GAVO, no de ESA).
+
+Lectura: M6 y M7 no acaban el histograma en ESA en 600 s; caen al relevo con las mismas filas y
+el mismo fondo que GAVO solo, ~600 s más tarde. El núcleo de M13 termina entero en ESA, en DR4,
+más rápido que en GAVO y con +40 % de filas (21 300 frente a 15 248, el efecto ya visto en el
+ADR 0044).

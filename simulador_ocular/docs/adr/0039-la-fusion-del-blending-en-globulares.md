@@ -1,7 +1,7 @@
 Fecha: 2026-11-16
 Estado: propuesto
 Enmienda a: 0012 (ver «Qué sustituye»)
-Enmendado por: 0040 (fija el umbral de resolución)
+Enmendado por: 0040 (fija el umbral de resolución); 0050 (levanta para DR4 la congelación del punto 2 de «Alcance y regla de parada»)
 
 # La fusión del blending en globulares
 
@@ -2470,6 +2470,18 @@ no muestre un sesgo nuevo. Motivo: M13 cuadra con la tabla en su núcleo
 de `num`. El déficit radial de #636 (obs/mod 0,31 en ≤0,25 y 0,54 en ≤0,5,
 V 17-18) apunta a `num` (perfil de Trager, LF o segregación de masas) o al
 catálogo, no a `c`.
+
+**Enmienda del punto 2 (2026-12-09, ADR 0050, #722): se levanta la congelación para DR4.**
+El «sesgo nuevo» que pedía el punto 2 está medido fuera de muestra. En el núcleo
+(r ≤ 0,25 r_h), G 16-17, con DR3 y la métrica de `spike_684_k.js`, NGC 5272 (M3) se desvía
+como M13: medida 34,4 frente a modelo 0,3 (d = +34,1; p = 1,3·10⁻¹⁶ contra un desvío
+verdadero de 10 puntos; `dr4_722/medida.txt`). El motivo del punto 2 («M13 cuadra con la
+tabla en su núcleo, −4,0») era una media de 7 celdas que no dejaba ver la G 15-17. Desde
+ahora se puede abrir una historia de `c` para DR4 (#721), con prerregistro propio. Su
+conjunto fuera de muestra es M3. Sus controles negativos son los 12 medibles que no se
+desvían, pero solo cuatro (NGC 6397, 5904, 6541 y 6715) tienen la celda distinta de 0 frente
+a 0 (ADR 0050, «Resultado»). El punto 1 (no segmentar por clase de concentración) no
+cambia.
 
 **3. Regla de parada.** Cada pregunta abierta de #590 tiene **un** intento:
 el spike #657 (`num` del núcleo contra HST) y las historias #615, #596 y

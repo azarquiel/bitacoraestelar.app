@@ -1,0 +1,26 @@
+#704 · Cambio de método del COUNT(*) (2026-12-11, máquina de desarrollo). Cifras citadas en la
+enmienda #704 del ADR 0033, «Desviaciones del prerregistro».
+
+1. Síncrono anónimo de ESA, Cygnus 1,5°, 15 ≤ G < 18, DR4, sin acotar por source_id:
+   curl -s -m 600 https://gea.esac.esa.int/tap-server/tap/sync --data-urlencode REQUEST=doQuery \
+     --data-urlencode LANG=ADQL --data-urlencode FORMAT=csv --data-urlencode "QUERY=SELECT COUNT(*) AS n
+     FROM gaiadr4.gaia_source WHERE phot_g_mean_mag IS NOT NULL AND phot_g_mean_mag >= 15 AND
+     phot_g_mean_mag < 18 AND 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',305.008,40,1.5))"
+   Salida: QUERY_STATUS ERROR «Job timeout/aborted.», HttpErrorCode 408, a los 1:01,96.
+
+2. Asíncrono anónimo (UWS, EXECUTIONDURATION 3600 pedido), misma consulta: job ABORTED,
+   startTime 23:33:02.768Z, endTime 23:34:05.796Z, executionDuration 60 (ESA no concede más sin cuenta).
+
+3. Asíncrono con cuenta (esa_gaia.ini), misma consulta sin acotar: job en EXECUTING con
+   executionDuration 7200, startTime 2026-12-10T23:36:27.929Z; seguía en EXECUTING a las
+   00:03:55Z (27 min). Se paró y se borró (ACTION=DELETE, 303).
+
+4. Con cuenta y acotado por source_id (p704_rangos), la misma consulta:
+   php -r 'require "scripts/spike_704_pista.php"; echo p704_count("gaiadr4.gaia_source", P704_CONOS[1], 15.0, 18.0), "\n";'
+   Salida: 81571, en 17,2 s.
+
+5. Igualdad del acotado con el síncrono sin acotar, Cygnus 0,89°, G < 15, DR4:
+   sin acotar (síncrono, primera corrida de --bajar): 4419; acotado y con cuenta: 4419 (15,7 s).
+
+Antes del cambio había 6 cuentas (3 celdas juzgadas: Cygnus 0,89° en los dos tramos y Cygnus 1,5°
+en G < 15), ya en cuentas.json; no se volvieron a pedir.
