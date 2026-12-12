@@ -30,7 +30,7 @@ S.EQUIPOS.forEach(function (e) { S.GS.forEach(function (g) {
   });
 
   var j = L.juzgar(filas, L.UMBRAL_PX);
-  console.log('\n' + k + ' (M₀ = ' + (j.M0 == null ? '—' : Math.round(j.M0) + '×') + '):');
+  console.log('\n' + k + ' (ΣF₀ = mediana = ' + (j.ref == null ? '—' : t(j.ref, 1)) + '):');
   filas.forEach(function (f, i) {
     var linea = '  ' + Math.round(f.M) + '×  Rtot ' + t(f.Rtot, 2) + ' px  ΣF ' + t(f.sumaF, 1) + '  ';
     console.log(linea + (j.q[i] == null ? 'no se juzga (Rtot < ' + L.UMBRAL_PX + ' px)' : 'ΣF/ΣF₀ ' + t(j.q[i])));
@@ -49,9 +49,13 @@ S.EQUIPOS.forEach(function (e) { S.GS.forEach(function (g) {
 /* La regla, en casos de juguete. */
 var una = [{ M: 100, Rtot: 2, sumaF: 50 }, { M: 200, Rtot: 3.5, sumaF: 80 }];
 ok(!L.juzgar(una, 3).verde, 'una sola celda juzgada no basta (cociente 1 por construcción)');
-var desordenadas = [{ M: 300, Rtot: 3.2, sumaF: 100 }, { M: 100, Rtot: 2, sumaF: 999 }, { M: 200, Rtot: 3.1, sumaF: 100 }];
+var desordenadas = [{ M: 300, Rtot: 3.2, sumaF: 104 }, { M: 100, Rtot: 2, sumaF: 999 }, { M: 200, Rtot: 3.1, sumaF: 95 }, { M: 400, Rtot: 3.3, sumaF: 100 }];
 var jd = L.juzgar(desordenadas, 3);
-ok(jd.M0 === 200 && jd.q[1] === null && jd.verde, 'M₀ es el menor aumento juzgado y Rtot < umbral no se juzga, sin depender del orden');
+ok(jd.ref === 100 && jd.q[1] === null && jd.verde, 'ΣF₀ es la mediana de las juzgadas (impar) y Rtot < umbral no se juzga, sin depender del orden');
+var pares = [{ M: 1, Rtot: 4, sumaF: 90 }, { M: 2, Rtot: 4, sumaF: 100 }, { M: 3, Rtot: 4, sumaF: 110 }, { M: 4, Rtot: 4, sumaF: 120 }];
+ok(L.juzgar(pares, 3).ref === 105, 'con n par, ΣF₀ es la media de las dos centrales');
+var dos = [{ M: 1, Rtot: 4, sumaF: 87 }, { M: 2, Rtot: 4, sumaF: 74 }];
+ok(!L.juzgar(dos, 3).verde, 'caso malo: 2 celdas dentro de banda (×1,18) salen rojas por el mínimo de 3');
 
 console.log(fallos ? '\n✗ ' + fallos + ' fallo(s).' : '\n✓ Todo correcto.');
 process.exit(fallos ? 1 : 0);
