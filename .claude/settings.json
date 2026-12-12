@@ -1,9 +1,11 @@
 {
-  "permissions": {
-    "allow": ["LSP"]
-  },
   "env": {
     "PONYTAIL_DEFAULT_MODE": "ultra"
+  },
+  "permissions": {
+    "allow": [
+      "LSP"
+    ]
   },
   "hooks": {
     "SessionStart": [
@@ -25,32 +27,39 @@
     "vtsls@claude-code-lsps": true,
     "php-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
-    "vscode-langservers@claude-code-lsps": true
+    "vscode-langservers@claude-code-lsps": true,
+    "docflow@evolvehq": true,
+    "dev-tools@jezweb-skills": true,
+    "claudecodetidy@claudecodetidy": true
   },
   "extraKnownMarketplaces": {
     "claude-code-lsps": {
       "source": {
         "source": "github",
         "repo": "Piebald-AI/claude-code-lsps"
-      }
+      },
+      "autoUpdate": true
     },
     "ponytail": {
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
-      }
+      },
+      "autoUpdate": true
     },
     "i-have-adhd": {
       "source": {
         "source": "github",
         "repo": "ayghri/i-have-adhd"
-      }
+      },
+      "autoUpdate": true
     },
     "mattpocock": {
       "source": {
         "source": "github",
         "repo": "mattpocock/skills"
-      }
+      },
+      "autoUpdate": true
     }
   }
 }
