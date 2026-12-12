@@ -3283,8 +3283,10 @@
   function estrellasCumulo(pob, cumulo, tabla, o, C, radioImagenAs) {
     var cos0 = Math.cos(o.dec0 * Math.PI / 180);
     var nCatalogo = (o.estrellas || []).length;
+    // La c de las sintéticas es la de la release del catálogo (#737, ADR 0053).
+    var dr4 = (o.estrellas || []).some(function (f) { return f.release === 'dr4'; });
     var lista = (o.estrellas || []).concat(pob.sinteticas({
-      ra: cumulo.ra, dec: cumulo.dec, realization: o.realization
+      ra: cumulo.ra, dec: cumulo.dec, realization: o.realization, release: dr4 ? 'dr4' : undefined
     }));
     var fuera = [];
     for (var i = 0; i < lista.length; i++) {

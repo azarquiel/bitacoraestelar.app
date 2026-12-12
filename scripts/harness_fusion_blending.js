@@ -37,7 +37,9 @@ function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? p
 var GAIA = argS('gaia', null), RELEASE = argS('release', GAIA ? '?' : 'dr3'), RMAX_RH = arg('rmax-rh', Infinity);
 // La G − V con que magVGaia pasa el catálogo a V: la de su release (#574; DR4 desde el ADR 0048).
 var RELACION_GV = RELEASE === 'dr4' ? 'DR4 (GDR4 tabla 5.3)' : 'EDR3';
-if (process.argv.indexOf('--k') > 0) C.config.gaiaCrowdingK = arg('k');
+// La c es la de la release del cono (#737, ADR 0053); --k fija el k de ESA release.
+var REL_C = RELEASE === 'dr4' ? 'dr4' : undefined, CLAVE_K = REL_C ? 'gaiaCrowdingKDr4' : 'gaiaCrowdingK';
+if (process.argv.indexOf('--k') > 0) C.config[CLAVE_K] = arg('k');
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;
 var ARCMIN = 0.47 * 60;
 
@@ -102,7 +104,7 @@ var pob = res.poblacion, tabla = res.tabla;
    «Parámetros»). */
 var CORTE_G = arg('corte-g', 18.5);
 var cOrig = pob.completitud;
-pob.completitud = function (m, rAs) { return cOrig(m, rAs, CORTE_G); };
+pob.completitud = function (m, rAs) { return cOrig(m, rAs, CORTE_G, REL_C); };
 var TH = C.config.thetaSepHwhm * res.radioImagenAs;      // θ_sep, arcsec
 /* Parte sintética de la partición (#577): las sintéticas de producción
    (realización 0, las mismas que dibuja pintarCumulo) entran en la suma como
@@ -110,7 +112,7 @@ var TH = C.config.thetaSepHwhm * res.radioImagenAs;      // θ_sep, arcsec
    (ADR 0039, pregunta 4). MBORDE es el borde de bin que parte ese corte: las
    sintéticas nacen en el centro de su bin. */
 var MCUT = C.config.mCutGeneracion;
-var sint = pob.sinteticas({ ra: CUM.ra, dec: CUM.dec });
+var sint = pob.sinteticas({ ra: CUM.ra, dec: CUM.dec, release: REL_C });
 var MBORDE = MCUT;
 for (var b0 = 0; b0 + 1 < pob.magnitudes.length; b0++)
   if (pob.magnitudes[b0] <= MCUT && pob.magnitudes[b0 + 1] > MCUT)
@@ -317,7 +319,7 @@ function residuos(L, repartoAnillo) {
 
 function e1(x) { return x.toExponential(1).padStart(9); }
 console.log(CUM.id + ' · Gaia ' + RELEASE.toUpperCase() + (GAIA ? ' (' + path.basename(GAIA) + ')' : ' (fixture m13_gaia_dr3.csv)') +
-            ' · G→V ' + RELACION_GV + ' · k = ' + C.config.gaiaCrowdingK + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
+            ' · G→V ' + RELACION_GV + ' · k = ' + C.config[CLAVE_K] + ' · D=' + D + 'mm  M=' + MAG + 'x  SQM=' + SQM + '  θ_sep=' + TH.toFixed(3) +
             '"  dentro de 8 r_h: ' + nCat + ' filas del catálogo + ' +
             (est.length - nCat) + ' sintéticas (mCutGeneracion = ' + MCUT + ', borde de bin ' + MBORDE.toFixed(3) + ')');
 console.log('\n── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)');
