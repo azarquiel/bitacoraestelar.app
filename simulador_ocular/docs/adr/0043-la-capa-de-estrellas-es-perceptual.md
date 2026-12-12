@@ -959,7 +959,7 @@ cambia es el suelo, y con él qué celdas cumplen la regla.
 - **Caso malo 3 (`ρ½` de `v`):** pasa en las cuatro de 70 mm, g 10 (0,996 a
   1,074), como antes; en las otras seis, de 0,673 a 0,821. Rechazado en seis.
 - **Signo predicho:** en el continuo el cociente es `√(1 + (ρ½·suelo/r_fís)²)`
-  y sube con el suelo en las 10 (`umbral_*.txt`; p. ej. 70/6 a 752×,
+  y sube con el suelo en las 10 (`umbral_551.txt` y `umbral_751.txt`; p. ej. 70/6 a 752×,
   1,067 → 1,073). Medido, sube o baja por el píxel. Las 8 celdas comunes,
   hoy → 30 / 6,8:
   - 70/6: 827× 1,126 → 1,105 (baja); 909× 1,104 → 1,105; 1000× 1,108 → 1,091
@@ -978,7 +978,7 @@ cambia es el suelo, y con él qué celdas cumplen la regla.
 - **Diagnóstico del rojo.** Con 30 / 6,8, 70 mm, g 6 sale rojo en 3,10–3,12 px
   (`m0_751_minM.txt`): la referencia pasa a 77×, con hi 1,104. El ΣF continuo
   de esa estrella es constante en toda la rejilla (5403,7 con 30 / 6,8; 4879,3
-  hoy, `continuo_*.txt`), así que la ley se cumple. Lo que oscila es el
+  hoy, `continuo_751.txt` y `continuo_551_rama.txt`), así que la ley se cumple. Lo que oscila es el
   medido/continuo de cada celda, de 0,937 a 1,035 por el muestreo en píxeles.
   La celda de 77× cae en 0,937, y todo el cociente hereda su ruido. Hoy ya
   estaba al borde: 1,097 con 70 mm, g 6 (sección «Enmienda L551-1» de arriba).
