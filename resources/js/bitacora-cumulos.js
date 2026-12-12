@@ -81,8 +81,9 @@
     // lo fija scripts/test_completitud_fabricius.js.
     gaiaCrowdingK: 75,
     // k de DR4 (#737, ADR 0053): DR4 resuelve más en el núcleo y cuenta dos
-    // veces la luz con el k de DR3. Se ajusta con la conservación del ADR 0048
-    // en M13 y NGC 6752 (regla del ADR 0053) y lo juzga M5.
+    // veces la luz con el k de DR3. La regla del ADR 0053 ajustó 56 con M13 y
+    // NGC 6752, pero M5 lo rechazó (núcleo 1,112 > 1,102): se queda el de DR3
+    // hasta que cambie la forma de c (ADR 0049).
     gaiaCrowdingKDr4: 75,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,

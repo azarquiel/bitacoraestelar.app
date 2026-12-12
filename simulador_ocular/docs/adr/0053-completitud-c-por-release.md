@@ -1,5 +1,6 @@
 Fecha: 2026-12-13
-Estado: prerregistro revisado (d4a1520 y 23972cf; huecos cerrados), sin ajustar todavía
+Estado: corrido. **No cumplido**: M5 rechaza el k_DR4 ajustado. Cableado adoptado, k_DR4 = 75.
+Prerregistro revisado en d4a1520 y 23972cf (huecos cerrados en 23972cf y 53500f1).
 
 # La completitud `c` sabe con qué release se dibuja el campo
 
@@ -29,6 +30,41 @@ con la regla de abajo. Nada más cambia: ni la forma de `c`, ni `gaiaM50`, ni `g
 **Signo físico.** DR4 resuelve más en el núcleo, así que su límite de aglomeración llega más
 débil: m_crowd sube, `c` sube y salen menos sintéticas. Eso es k_DR4 < 75 (k grande = más
 sintéticas: q crece con k en todos los ficheros de `dr4_684/` y `dr4_727/`).
+
+## Resultado
+
+Corrido sobre el cableado de cc5abd0. Salidas en `simulador_ocular/docs/validacion/dr4_737/`.
+
+**Ajuste** (`ajuste.txt`): de 75 a 57, M13 no pasa el criterio 5 (núcleo 1,218 → 1,155); NGC 6752
+pasa todo en cada k. **k_DR4 = 56**, primer k que pasa las dos líneas en los dos campos: M13
+núcleo 1,149 ≤ 1,155, total 1,007; NGC 6752 total 0,976. La parada anticipada no actuó.
+
+**Juicio, M5 con k = 56** (`conservacion_ngc5904_dr4_k56.txt`):
+
+| | ≤0,25 | ≤0,5 | ≤1 | ≤2 | total |
+|---|---|---|---|---|---|
+| q, k = 75 (ADR 0052) | 1,146 | 1,080 | 0,926 | 0,875 | 0,977 |
+| q, k = 56 | **1,112** | 1,043 | 0,904 | 0,843 | 0,947 |
+| tope criterio 5 | 1,102 | 1,092 | 1,075 | 1,072 | 1,041 |
+
+1. Doble conteo: **NO PASA**. El núcleo queda 0,010 por encima del tope.
+2. Déficit: pasa, 0,947 ≥ 0,844. M5 con k = 1 da 0,701 y NO PASA
+   (`conservacion_ngc5904_dr4_k1.txt`): el criterio tiene potencia en M5.
+3. Signo: pasa. q baja en los cinco. La predicción de que el núcleo baja más que ≤2 no se cumple:
+   −0,034, −0,037, −0,022, −0,032 | −0,030. Bajar k quita luz casi por igual en todos los anillos,
+   no donde sobra.
+4. DR3 intacto: pasa. M13, NGC 6752, M5 y NGC 6397, DR3 k = 75, salen byte a byte iguales a sus
+   ficheros versionados (`dr4_684/`, `dr4_727/`) por el camino nuevo.
+
+Guarda en k = 56: peor celda +0,3, pasa (informa). NGC 6397 en k = 56 (informa): 0,944, 1,132,
+0,857 | 0,963, pasa las dos líneas sin potencia.
+
+**Decisión, la prerregistrada:** criterio no cumplido. k_DR4 vuelve a 75 y producción dibuja DR4
+igual que hoy: M5 DR4 sin `--k` sale byte a byte igual a `dr4_727/conservacion_ngc5904_dr4_k75.txt`.
+El cableado se queda: `c` ya sabe la release, y un k o una forma de DR4 futuros solo cambian
+`gaiaCrowdingKDr4` o la rama `'dr4'` de `completitud`. El seguimiento va por la forma de `c`
+(ADR 0049) y trata M5 como visto. El resultado de la predicción de signo dice por qué: un k solo
+no separa el núcleo del resto.
 
 ## Lo ya visto (se declara)
 
