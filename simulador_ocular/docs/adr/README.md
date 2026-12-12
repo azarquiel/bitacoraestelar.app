@@ -72,6 +72,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0050 · ¿El desvío del núcleo de M13 aparece en otros globulares densos?](0050-desvio-del-nucleo-fuera-de-muestra.md) | prerregistro y medida | #722: HST fuera de muestra (ACS GCS, 24 elegidos, 13 medibles). **M3 se desvía como M13** (+34,1 puntos en el núcleo G 16-17); se levanta la congelación de `c` del ADR 0039 para DR4; M3 es el conjunto fuera de muestra de #721 y los otros 12, sus controles negativos |
 | [0051 · El k de la completitud de Gaia depende del régimen de densidad](0051-k-de-la-completitud-por-regimen.md) | prerregistro y medida | #721: k por régimen (G_reg ≤ 16,1, un parámetro k_d) **no se adopta**: el ajuste pide k̂_d = 123 > 75 (signo contrario), B 13,2, M3 sigue a +34,3 y NGC 6397 empeora; ω Cen es el que más tira de k hacia arriba (informativo) |
 | [0052 · ¿DR4 cuenta dos veces la luz en M5 y NGC 6397?](0052-conservacion-dr4-en-m5-y-ngc-6397.md) | prerregistro y medida | #727: con DR4 y k = 75, **M5 no pasa** la conservación del ADR 0048 en el núcleo (1,146 frente a 1,102); NGC 6397 pasa sin potencia. Se abre la historia de `c` por release, #737 (M5, M13 y NGC 6397 como datos) |
+| [0053 · La completitud `c` sabe con qué release se dibuja el campo](0053-completitud-c-por-release.md) | prerregistro | #737: k por release (k_DR3 = 75, k_DR4 ajustado con M13 y NGC 6752 en [30, 75]); juzga M5 con DR4; guarda en 13 núcleos de `dr4_722` |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -100,6 +101,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0052).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0053).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
