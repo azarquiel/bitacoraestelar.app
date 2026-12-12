@@ -65,6 +65,7 @@ framework de tests.
 
 ## Documentación
 
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — piezas del sistema, API, base de datos y flujos
 - [`AGENTS.md`](AGENTS.md) — comandos, arquitectura y normas de PR
 - [`CODING_STANDARDS.md`](CODING_STANDARDS.md) — estilo de código
 - [`docs/INDEX.md`](docs/INDEX.md) — índice de decisiones de arquitectura (ADR)
