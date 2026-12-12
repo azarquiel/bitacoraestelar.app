@@ -1,15 +1,20 @@
 Fecha: 2026-12-13
-Estado: corrido. **No cumplido**: M5 rechaza el k_DR4 ajustado. Cableado adoptado, k_DR4 = 75.
+Estado: medido
+Criterio **no cumplido**: M5 rechaza el k_DR4 ajustado. Cableado adoptado, k_DR4 = 75. Seguimiento: #764.
 Prerregistro revisado en d4a1520 y 23972cf (huecos cerrados en 23972cf y 53500f1).
 
-# La completitud `c` sabe con qué release se dibuja el campo
+# 0053 · La completitud `c` sabe con qué release se dibuja el campo
+
+## Contexto
 
 Issue #737 (épica #685, «Migrar a Gaia DR4»). Viene del ADR 0052 (#727): con DR4 y k = 75 el
 núcleo de M5 cuenta dos veces la luz (q = 1,146 frente al tope 1,102). M13 ya daba lo mismo
 (1,218 frente a 1,155, ADR 0048). Hoy hay un solo modelo de `c` con k = 75 para las dos releases
 (ADR 0049: un solo modelo; ADR 0051: k por régimen, no adoptado).
 
-## Decisión que se prerregistra
+## Decisión
+
+Se prerregistra (lo corrido va en «Resultado»):
 
 `c(m, r)` usa un k por release: **k_DR3 = 75** (el de hoy, sin tocar) y **k_DR4**, que se ajusta
 con la regla de abajo. Nada más cambia: ni la forma de `c`, ni `gaiaM50`, ni `gaiaAncho`.
@@ -38,6 +43,8 @@ Corrido sobre el cableado de cc5abd0. Salidas en `simulador_ocular/docs/validaci
 **Ajuste** (`ajuste.txt`): de 75 a 57, M13 no pasa el criterio 5 (núcleo 1,218 → 1,155); NGC 6752
 pasa todo en cada k. **k_DR4 = 56**, primer k que pasa las dos líneas en los dos campos: M13
 núcleo 1,149 ≤ 1,155, total 1,007; NGC 6752 total 0,976. La parada anticipada no actuó.
+Las filas 55 a 52 de `ajuste.txt` se corrieron en el mismo lote, después del punto de parada que
+fija la regla. No mueven k (la regla toma el mayor k que pasa) y no se usan en nada.
 
 **Juicio, M5 con k = 56** (`conservacion_ngc5904_dr4_k56.txt`):
 
@@ -54,13 +61,14 @@ núcleo 1,149 ≤ 1,155, total 1,007; NGC 6752 total 0,976. La parada anticipada
    −0,034, −0,037, −0,022, −0,032 | −0,030. Bajar k quita luz casi por igual en todos los anillos,
    no donde sobra.
 4. DR3 intacto: pasa. M13, NGC 6752, M5 y NGC 6397, DR3 k = 75, salen byte a byte iguales a sus
-   ficheros versionados (`dr4_684/`, `dr4_727/`) por el camino nuevo.
+   ficheros versionados (`dr4_684/`, `dr4_727/`) por el camino nuevo (SHA-256 en `intacto.txt`).
 
-Guarda en k = 56: peor celda +0,3, pasa (informa). NGC 6397 en k = 56 (informa): 0,944, 1,132,
+Guarda en k = 56 (`guarda_k56.txt`): peor celda +0,3, pasa (informa). NGC 6397 en k = 56 (informa): 0,944, 1,132,
 0,857 | 0,963, pasa las dos líneas sin potencia.
 
 **Decisión, la prerregistrada:** criterio no cumplido. k_DR4 vuelve a 75 y producción dibuja DR4
-igual que hoy: M5 DR4 sin `--k` sale byte a byte igual a `dr4_727/conservacion_ngc5904_dr4_k75.txt`.
+igual que hoy: M5 DR4 sin `--k` sale byte a byte igual a `dr4_727/conservacion_ngc5904_dr4_k75.txt`
+(`intacto.txt`). Ticket de seguimiento: #764.
 El cableado se queda: `c` ya sabe la release, y un k o una forma de DR4 futuros solo cambian
 `gaiaCrowdingKDr4` o la rama `'dr4'` de `completitud`. El seguimiento va por la forma de `c`
 (ADR 0049) y trata M5 como visto. El resultado de la predicción de signo dice por qué: un k solo
@@ -76,7 +84,7 @@ no separa el núcleo del resto.
 | NGC 6397 DR4, k 75 / 1e9 | ADR 0052 | núcleo 0,974 / 1,756; total 0,987 / 1,914 |
 | HST, transferencia DR3→DR4 | `dr4_684/k.txt` | k_DR4 = 65 (61-400, Δχ² ≤ 40,7), sin potencia (P2 no mueve k) |
 | guarda: modelo(k) − HST en el núcleo, 13 medibles **incluidos M5 y NGC 6397**, k = 1…75 | `dr4_737/guarda.txt` | ver «Guarda» |
-| flujo DR4 − DR3 por G y anillo, M13 y NGC 6752 | diagnóstico de este ADR | núcleo: el 87 % (M13) y el 98 % (NGC 6752) en G < 18, donde nacen las sintéticas (V ≤ 18,068) |
+| flujo DR4 − DR3 por G y anillo, M13 y NGC 6752 | diagnóstico a mano, sin salida versionada | el grueso de la ganancia del núcleo cae en G < 18, donde nacen las sintéticas (V ≤ 18,068); no entra en ninguna regla ni listón |
 
 **Sin ver:** la **conservación** (q del arnés) de M5 y NGC 6397 con DR4 en cualquier k distinto
 de 75 y 1e9. De esos dos conos sí se vio, en la guarda, la `c` del modelo frente a HST en sus

@@ -37,7 +37,7 @@ function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? p
 var GAIA = argS('gaia', null), RELEASE = argS('release', GAIA ? '?' : 'dr3'), RMAX_RH = arg('rmax-rh', Infinity);
 // La G − V con que magVGaia pasa el catálogo a V: la de su release (#574; DR4 desde el ADR 0048).
 var RELACION_GV = RELEASE === 'dr4' ? 'DR4 (GDR4 tabla 5.3)' : 'EDR3';
-// La c es la de la release del cono (#737, ADR 0053); --k fija el k de ESA release.
+// La c es la de la release del cono (#737, ADR 0053); --k fija el k de esa release.
 var REL_C = RELEASE === 'dr4' ? 'dr4' : undefined, CLAVE_K = REL_C ? 'gaiaCrowdingKDr4' : 'gaiaCrowdingK';
 if (process.argv.indexOf('--k') > 0) C.config[CLAVE_K] = arg('k');
 var SQM = arg('sqm', 21), D = arg('D', 467), MAG = arg('mag', 173), PROC = 720;

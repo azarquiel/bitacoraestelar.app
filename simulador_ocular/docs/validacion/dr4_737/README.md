@@ -18,3 +18,10 @@ Los dos k = 1 se corrieron antes del cableado por release (sobre b0b5b29 + ADR 0
 - `conservacion_ngc5904_dr4_k56.txt` y `conservacion_ngc6397_dr4_k56.txt`: la orden de juicio del
   ADR (sin `--k`), con `gaiaCrowdingKDr4: 56` en `resources/js/bitacora-cumulos.js`.
 - `conservacion_ngc5904_dr4_k1.txt`: `node scripts/harness_fusion_blending.js --cumulo 'NGC 5904' --gaia $V/dr4_722/ngc5904_dr4.csv --release dr4 --corte-g 99 --rmax-rh 2.03 --k 1 --q-ref 0.885`
+- `guarda_k56.txt`: `node scripts/spike_737_guarda.js --k 56` (la guarda en el k ajustado).
+
+## DR3 intacto (criterio 4)
+
+- `intacto.txt`: SHA-256 de las cuatro corridas DR3 k = 75 nuevas (órdenes de `dr4_684/` y
+  `dr4_727/README.md`, `--release dr3 --k 75`) y de M5 DR4 sin `--k` con `gaiaCrowdingKDr4 = 75`,
+  frente a sus ficheros versionados. Las cinco salen IGUAL.
