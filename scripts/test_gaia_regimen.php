@@ -99,7 +99,7 @@ function envejecer(string $f, int $s): void {
 $CLAVE = gaia_clave($RA, $DEC, $RAD, $MAG);
 $JOB = gaia_ruta_job($CLAVE);
 $PROV = substr($JOB, 0, -4) . '.provisional';
-$RELEVO = gaia_ruta_relevo($RA, $DEC, $RAD, $MAG, null);
+$RELEVO = GAIA_CACHE_DIR . "/$CLAVE.relevo";   // marca de relevo: la clave del cono sin desde
 $SIN_DIR = "$TMP/no_existe/$CLAVE.job";
 $JOB_G = GAIA_PROVEEDORES['gavo']['async'] . '/J1';
 $JOB_E = GAIA_PROVEEDORES['esa']['async'] . '/E1';
@@ -119,9 +119,9 @@ $fetch = static function (?int $prevision, callable $pedir, ?string $ruta = null
 };
 $estado = static fn(): ?array => is_file($JOB) ? json_decode((string) file_get_contents($JOB), true) : null;
 $sembrar = static function (array $e) use ($JOB): void { file_put_contents($JOB, json_encode($e)); };
-$avanzar = static fn(callable $pedir, ?float $desde = null) => gaia_cadena_avanzar($JOB, $RA, $DEC, $RAD, $MAG, $desde, null, $pedir);
+$avanzar = static fn(callable $pedir, ?float $desde = null) => gaia_cadena_avanzar($JOB, ['ra' => $RA, 'dec' => $DEC, 'rad' => $RAD, 'mag' => $MAG, 'desde' => $desde, 'excl' => null], $pedir);
 // Nº de paso del cuerpo del 202 (ADR 0014), tal como lo calcula el proxy.
-$paso = static fn(): int => gaia_cadena_paso_num(gaia_cadena_estado($JOB)['paso'] ?? 'hist');
+$paso = static fn(): int => gaia_cadena_paso($JOB);
 $crea_g = ['gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']];
 
 echo "1. Pista densa (#517): directo a la cadena, sin sonda ni segura\n";

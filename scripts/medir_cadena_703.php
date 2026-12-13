@@ -17,6 +17,12 @@ $campos = [
     'M6'         => [265.069, -32.253, 0.5],
     'M13 núcleo' => [250.422, 36.461, 0.06],
 ];
+// GAVO: sin cuenta de ESA, gaia_cadena_lanzar va directo a GAVO (#766: sin forzar el proveedor desde fuera).
+if ($prov === 'gavo') {
+    putenv('BITACORA_ESA_INI');
+    putenv('HOME=');
+    $_SERVER['DOCUMENT_ROOT'] = '';
+}
 $dir = sys_get_temp_dir() . '/medir_cadena_703_' . $prov . '_' . getmypid();
 @mkdir($dir);
 echo "# proveedor\tcampo\trep\tsegundos\trelease\tfilas\tfondo\tpasos(uws)\n";
@@ -25,10 +31,11 @@ foreach ($campos as $nombre => [$ra, $dec, $rad]) {
         $ruta = $dir . '/' . md5($nombre . $r) . '.job';
         $GLOBALS['cache_lru_traza'] = [];
         $t0 = microtime(true);
-        $res = gaia_cadena_lanzar($ruta, $prov === 'esa' ? ['paso' => 'hist'] : ['paso' => 'hist', 'prov' => 'gavo'], $ra, $dec, $rad, 19.5, 15.0) ? false : null;
+        $cono = ['ra' => $ra, 'dec' => $dec, 'rad' => $rad, 'mag' => 19.5, 'desde' => 15.0, 'excl' => null];
+        $res = gaia_cadena_lanzar($ruta, $cono) ? false : null;
         while ($res === false && microtime(true) - $t0 < 3 * 3600) {
             sleep(2);
-            $res = gaia_cadena_avanzar($ruta, $ra, $dec, $rad, 19.5, 15.0);
+            $res = gaia_cadena_avanzar($ruta, $cono);
         }
         $s = round(microtime(true) - $t0, 1);
         @unlink($ruta);
