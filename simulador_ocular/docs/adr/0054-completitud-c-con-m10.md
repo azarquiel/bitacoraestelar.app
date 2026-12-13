@@ -1,5 +1,6 @@
 Fecha: 2026-12-13
-Estado: prerregistrado (sin correr)
+Estado: medido
+Criterio **no cumplido**: ni la principal ni la variante pasan; las dos casos malos suspenden (6 se cumple). No se adopta; límite declarado. k = 75 en las dos releases; la costura queda sin tabla cargada.
 
 # 0054 · La completitud `c` con M10 (Cantat-Gaudin et al. 2023)
 
@@ -345,6 +346,48 @@ Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
 | Alcance | conos de la tabla de «Datos». En producción, solo pares juzgados. El límite de escala va en su sección |
 | Controles del mismo régimen | 12 núcleos de #722 (3), guarda DR4 (3b), M5 con DR4 (4) |
 | Origen de cada cifra | constantes y fixture: 7472a9a (`fixture_s.txt`). Listones: ADR 0048, 0051, 0053 y #735. Escala: 769114a. M10 y f_rel: e432d29 (`dr4_735/tabla.txt`). Retirada de la enmienda 1: `fabricius2021_tabla_a1.csv` |
+
+## Resultado
+
+Corrido sobre 0be6a67 + arneses de f8564ba. Salidas en `simulador_ocular/docs/validacion/dr4_735/`
+(`criterio<N>_<modo>.txt`; resumen en `resumen.txt`, de `scripts/spike_735_resumen.js`).
+d = medida − modelo; [E] = escala no verificada (M10_DR4 < 17,5), no cambia el veredicto.
+
+| Criterio | principal | caso malo (M10 21,1) | variante 0-1,5′ | variante, caso malo |
+|---|---|---|---|---|
+| 1 A / B / mejora | **suspende**: sesgo −5,73 (±3); rms M13 7,4; 19,48 ≥ 1,05·14,98 | pasa: −2,68 / 9,1 / 18,11 ≥ 1,05·16,87 | **suspende**: rms M13 12,8 | suspende: rms 13,5 |
+| 2 M3 G 16-17 / 17-18 | pasa: −2,2 / −3,0 | pasa: −3,5 / −4,5 | **suspende**: −30,7 / −37,8 | suspende |
+| 3 controles #722 | **suspende**: NGC 6541 d −24,0 (modelo 28,8, medida 4,8); NGC 6397 −2,9 pasa | suspende (4) | **suspende** (11) | suspende (12) |
+| 3b guarda DR4 | pasa: peor +2,9 [E] | suspende: +12,4 | **suspende**: +66,5 | suspende |
+| 4a DR4 | **suspende**: M13 ≤0,25 1,138 (banda 0,9-1,1; tope 1,155 sí); NGC 6752 ≤0,5 0,883 [E ≤0,25]; M5 pasa [E] | suspende | **suspende**: NGC 6752 ≤0,25 0,858 | suspende |
+| 4b DR3 | pasa (los 3) | suspende | **suspende**: NGC 6752 ≤0,25 0,833 | suspende |
+| 5 HST M13 G 16-17 | **suspende**: c 56,9 (medida 73,9; [63,9; 83,9]) | suspende: 61,1 | pasa: 80,9 | pasa: 82,1 |
+| 7 forma | **suspende**: NGC 6752 Δq(≤0,25) −0,065 > Δq(≤0,5) −0,080 (M5 pasa) | suspende | pasa | pasa |
+| 8 signo | pasa (q ≤0,25 M13 DR4 −0,080) | pasa | pasa | pasa |
+| 6 caso malo | suspende 3, 3b, 4a, 4b, 5 ⇒ **cumplido** | | suspende 1-4b ⇒ **cumplido** | |
+
+**Veredicto: no se adopta.** La principal suspende 1, 3, 4a, 5 y 7; la variante, 1, 2, 3, 3b, 4a y
+4b. Familia de dos agotada: límite declarado (M13 DR4 núcleo 1,218, M5 1,146 con k = 75) y fin del
+ciclo. Producción no cambia: `bitacora-cumulos-m10.js` no se carga en ninguna página; la costura de
+`completitud` (lee la tabla si está) y el `'dr3'` explícito del render se quedan, con k = 75 la c es
+la de siempre.
+
+**Lo que dice, más allá del veredicto:**
+- Predicciones: el 5 suspendió como se predijo (56,9 frente a ≈ 52). El 3/N1 de NGC 6397 **no**:
+  d −2,9 (modelo 29,4 → 43,3, medida 40,4); se predijo +17 con f_rel·S sin `c_campo` ni interpolación.
+- La principal reparte mal en radio: sube M13 DR4 en ≤0,25 (q 1,138) y deja NGC 6752 corto en ≤0,5.
+  El caso malo pasa el criterio 1 y la principal no: en la A.1 el M10 medido empeora el sesgo
+  (−5,73 frente a −2,68). Lo que mueve el núcleo es f_rel, no S: con f_rel = 1 (informe) todo sale
+  muy por encima (M3 d −60,9; HST 93,1).
+- La variante acierta el 5 (80,9) y la forma (7), pero falla los controles y M3 por 30-70 puntos:
+  una sola celda de 1,5′ es demasiado gruesa fuera de M13.
+- Informe M3 DR4 (sin veredicto): principal d +9,5; variante −10,0.
+
+**Lecturas literales** tomadas antes de ver cifras (al pie de `resumen.txt`): criterio 4 con conos
+y órdenes del ADR 0053 («sin pot.» cuenta); banda 0,9-1,1 en todo anillo con cifra y total de M13 y
+NGC 6752; mejora del 1 sobre todas las celdas de la A.1 con M13; 2 y signos de M3/NGC 6397 desde
+`spike_722`; 7 contra las conservaciones k = 75 versionadas; el 6 de la variante con su propio caso
+malo. **No corridos** (informes sin veredicto): bootstrap de M10 y f(G, ext)/f(campo).
 
 ## Revisiones
 
