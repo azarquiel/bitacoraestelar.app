@@ -1188,7 +1188,8 @@
      entra ningún dato del cielo ni del ocular. Sin medidas o sin ejes, false:
      antes que un halo inventado, ninguno. */
   function ps1HaloActivo(gal) {
-    // Una máscara ancha borró parte de la escena: el relleno (1−w)·perfil es
+    // Las máscaras anchas tapan al menos mordidaCobMin de una compacta (ADR 0021),
+    // cuya elipse pasa entera a NaN: el relleno (1−w)·perfil es
     // OBLIGATORIO o el objeto que se está reproduciendo sale negro (ver
     // ps1MascaraMuerdeEscena). Va por encima del interruptor maestro porque no
     // es el halo voluntario que ese interruptor gobierna —extender el objeto
