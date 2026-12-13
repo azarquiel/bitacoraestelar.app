@@ -422,7 +422,12 @@
     var haveObj=resolved!==null, haveObs=$('observer').value.trim()!=='';
     var haveFecha=(!!$('fechaObs') && $('fechaObs').value!=='');
     var haveTele=telescopioNombre!=='';   // telescopio SIEMPRE de la flota (o heredado)
-    if(!(haveObj&&haveObs&&haveFecha&&haveTele&&!lugar.faltaViaje)){ return; }
+    // Con el botón gris, decir qué falta: si no, parece roto (auditoría UX F5).
+    var falta=[[haveObj,'objeto'],[haveObs,'observador'],[haveFecha,'fecha'],
+               [haveTele,'telescopio de tu flota'],[!lugar.faltaViaje,'viaje']]
+      .filter(function(c){ return !c[0]; }).map(function(c){ return c[1]; });
+    if($('faltaNote')) $('faltaNote').textContent = falta.length ? 'Falta: '+falta.join(', ')+'.' : '';
+    if(falta.length){ return; }
     var cielo = cieloCtrl ? cieloCtrl.leer() : { sqm:null, clase:null, etiqueta:null };
     var transp = transpCtrl ? transpCtrl.leer() : { ir:null, etiqueta:null };
     var astro = calcularAstro();   // null si no hay base

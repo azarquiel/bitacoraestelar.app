@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bitácora Registro
  * Description: Almacena observaciones astronómicas en una tabla propia (SQL estándar, portable). Expone un endpoint REST protegido por sesión de WordPress.
- * Version:     1.41.1
+ * Version:     1.41.2
  * Author:      Israel Pérez de Tudela Vázquez
  * License:     GPL-2.0-or-later
  *
@@ -3995,8 +3995,10 @@ function bitacora_resolver_objeto( WP_REST_Request $peticion ) {
             set_transient( $cache_key, $calc, DAY_IN_SECONDS );
         }
     }
+    // «No encontrado» es una respuesta normal de búsqueda: 200 con code/message
+    // (mismas claves que un WP_Error), no un 404 que el navegador pinta como error.
     if ( isset( $calc['error'] ) ) {
-        return new WP_Error( $calc['error'], $calc['mensaje'], array( 'status' => 404 ) );
+        return new WP_REST_Response( array( 'code' => $calc['error'], 'message' => $calc['mensaje'] ), 200 );
     }
     return new WP_REST_Response(
         array(

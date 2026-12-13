@@ -109,5 +109,9 @@ ok(/\.seg, [^{]*\.chips \{[^}]*flex-wrap:wrap;gap:8px/.test(css), 'separación d
 ok(!/#resultadoBloque[^{]*\{[^}]*animation/.test(css) && !/transition:[^;]*[^.0-9]0?\.[2-9]\d*s/.test(css.slice(css.indexOf('#resultadoBloque'), css.indexOf('Movimiento reducido'))),
    'sin animaciones de más de 150 ms (y reduced-motion ya anula las transiciones)');
 
+// Botón gris sin motivo = parece roto: recompute() dice qué falta (auditoría UX F5).
+ok(/id="faltaNote"[^>]*aria-live="polite"/.test(html) && /\$\('faltaNote'\)\.textContent = falta\.length \? 'Falta: '/.test(js),
+   'con «Guardar» deshabilitado, una nota dice qué falta');
+
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\nTodo bien.');

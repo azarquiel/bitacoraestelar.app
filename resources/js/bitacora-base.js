@@ -35,7 +35,8 @@ window.BitacoraBase = (function () {
    *   fuente:     function() -> [items]   (se llama en cada búsqueda)
    *   texto:      function(item) -> nombre visible
    *   buscarPor:  function(item) -> texto donde buscar (opcional; por defecto
-   *               `texto`). La búsqueda ignora mayúsculas y espacios.
+   *               `texto`). La búsqueda ignora mayúsculas y espacios, y también
+   *               casa si están todas las palabras de la consulta, en cualquier orden.
    *   specs:      function(item) -> texto de specs (columna derecha, opcional)
    *   onElegir:   function(item)
    *   max:        nº máximo de resultados (por defecto 12)
@@ -62,9 +63,14 @@ window.BitacoraBase = (function () {
       }
       // Sin espacios a los dos lados: el catálogo dice «M 13» y se teclea «M13».
       var sinEsp = function (s) { return s.toLowerCase().replace(/\s+/g, ''); };
+      // O por palabras sueltas en cualquier orden: «dobson 200» casa con
+      // «Skywatcher Dobson 8" (200 mm)».
       var qs = sinEsp(q), campo = opts.buscarPor || opts.texto;
+      var palabras = q.split(/\s+/).filter(Boolean);
       var res = (opts.fuente() || []).filter(function (it) {
-        return !qs || sinEsp(campo(it)).indexOf(qs) !== -1;
+        var c = campo(it).toLowerCase();
+        return !qs || sinEsp(c).indexOf(qs) !== -1 ||
+          palabras.every(function (p) { return c.indexOf(p) !== -1; });
       }).slice(0, max);
 
       if (!res.length) {

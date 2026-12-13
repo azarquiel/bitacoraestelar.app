@@ -3577,6 +3577,19 @@
     centerOnAnchor(a.x, a.y, CONFIG.busqueda.zoom, null, a.z);
     // El parpadeo se lanza tras un instante para que el centrado ya esté hecho.
     setTimeout(function () { blinkObject(obj.id); }, 60);
+    // Tras verlo parpadear un instante, se abre su ficha: buscar es querer verlo.
+    setTimeout(function () { abrirFichaBuscada(obj); }, 1200);
+  }
+
+  // Abre la ficha interactiva del objeto buscado, como un clic en su marcador.
+  // Sin ficha no se hace nada: abrir el PDF en otra ventana sin clic sorprende.
+  function abrirFichaBuscada(obj) {
+    var anchor = document.getElementById(obj.id + (isEdgeView ? '-edge' : '') + '-anchor');
+    var dot = anchor && anchor.querySelector('.mw-pdf-dot');
+    var fichaId = dot && dot.getAttribute('data-ficha');
+    if (!fichaId || !VLO.getFicha(fichaId) || fichaOverlay.style.display === 'flex') return;
+    openFicha(fichaId, dot);
+    if (fichaOverlay.style.display === 'flex') armarCentrar(obj, escenaGalaxia);
   }
 
   function doSearch() {
@@ -3678,16 +3691,19 @@
     }, (CONFIG.busqueda.parpadeoSegundos || 3) * 1000 + 1500);
   }
 
+  var buscandoExterno = '';   // q en vuelo: repetir Enter no repite la petición
   function buscarObjetoExterno(query) {
     var q = (query || '').trim();
-    if (!q) return;
+    if (!q || q === buscandoExterno) return;
     var url = (CONFIG.busqueda && CONFIG.busqueda.resolver) || '';
     if (!url) {
       showToast('Ese objeto no ha sido observado o no pertenece a la Vía Láctea.');
       return;
     }
     showToast('Buscando «' + q + '»…');
+    buscandoExterno = q;
     fetch(url + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+      .finally(function () { buscandoExterno = ''; })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
         if (!res.ok || !res.data || typeof res.data.dist !== 'number') {
