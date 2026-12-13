@@ -88,7 +88,24 @@ function releasePintada(dr4) {
 var v4 = releasePintada(true), v3 = releasePintada(false);
 pobR.sinteticas = sintOrig;
 ok(v4.length > 0 && v4.every(function (r) { return r === 'dr4'; }), "filas DR4 → sinteticas con release 'dr4': " + JSON.stringify(v4));
-ok(v3.length > 0 && v3.every(function (r) { return r === undefined; }), 'filas sin marca → sinteticas sin release (la c de DR3): ' + JSON.stringify(v3));
+ok(v3.length > 0 && v3.every(function (r) { return r === 'dr3'; }), "filas sin marca → sinteticas con release 'dr3' (ADR 0054): " + JSON.stringify(v3));
+
+console.log('4  tabla M10 (ADR 0054)');
+// Fixture de S: dos funciones de gaiaunlimited 7472a9a (dr4_735/fixture_s.txt).
+[[16.5, 17.2, 0.863887], [17.5, 19.0, 0.978768], [20.5, 21.1, 0.998197]].forEach(function (t) {
+  ok(Math.abs(C.selTCG(t[0], t[1]) - t[2]) < 1e-6, 'S(' + t[0] + ' | ' + t[1] + ') = ' + t[2]);
+});
+// Tabla de mentira (no la de un par juzgado): M10 y f_rel lineales en r, una sola celda de G.
+global.window.BitacoraM10 = { 'NGC 6205': { dr3: { centros: [0.1, 1], m10: [17, 21], bordesG: [], fRel: [[0.5], [1]] } } };
+var rh = M13.rh * 60, cCampo = function (m) { return 1 / (1 + Math.pow(10, (m - C.config.gaiaM50) / C.config.gaiaAncho)); };
+var gDe = function (m) { return m + R.gMenosV(C.config.bprpSecuencia); };
+var mT = 19, rT = 0.55 * rh, gT = gDe(mT);   // a medio camino: M10 19, f_rel 0,75
+var esperado = Math.min(1, 0.75 * Math.min(cCampo(mT), C.selTCG(gT, 19)));
+ok(Math.abs(pob.completitud(mT, rT, undefined, 'dr3') - esperado) < 1e-9, 'con tabla: c = min(1, f_rel·min(c_campo, S)) interpolada en r: ' + esperado.toFixed(4));
+ok(pob.completitud(mT, rT, undefined, 'dr4') === cConK(K4, mT, rT), 'par sin tabla (dr4) = la c de hoy');
+ok(pob.completitud(mT, rT) === hoy[0] || pob.completitud(mT, rT) === cConK(75, mT, rT), 'sin release = la c de hoy aunque haya tabla');
+ok(pob.completitud(mT, 0, undefined, 'dr3') === pob.completitud(mT, 0.05 * rh, undefined, 'dr3'), 'constante por dentro del primer centro');
+delete global.window.BitacoraM10;
 
 if (fallos) { console.error(fallos + ' fallo(s)'); process.exit(1); }
 console.log('todo ok');

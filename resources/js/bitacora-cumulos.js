@@ -186,6 +186,25 @@
      de posición pa (grados, N->E), el radio elíptico equivalente; sin pa —que es
      el caso de todo el catálogo de Harris— circular, sin inventarse una
      orientación que no está medida. */
+  /* S(G | M10) de Cantat-Gaudin+2023, forma del código de gaiaunlimited
+     (surveyTCG.py, commit 7472a9a); fixture en dr4_735/fixture_s.txt (ADR 0054). */
+  var TCG = { ax: 0.9848761, bx: 0.6473156, cx: 0.6929085, ay: -0.0039354, by: 0.2230529,
+              cy: -0.0933188, az: 0.0061441, bz: 0.0368171, cz: 0.3514056, lim: 20.5193696 };
+  function selTCG(g, m10) {
+    function p(e) {
+      var a = TCG['a' + e], b = TCG['b' + e], c = TCG['c' + e];
+      return m10 <= TCG.lim ? a * m10 + b : c * m10 + (a - c) * TCG.lim + b;
+    }
+    return 1 - Math.pow(0.5 * (Math.tanh((g - p('x')) / p('y')) + 1), p('z'));
+  }
+  // Lineal entre centros; constante por dentro del primero y por fuera del último (inv. 7).
+  function enR(centros, v, x) {
+    if (x <= centros[0]) return v[0];
+    for (var i = 1; i < centros.length; i++)
+      if (x <= centros[i]) return v[i - 1] + (v[i] - v[i - 1]) * (x - centros[i - 1]) / (centros[i] - centros[i - 1]);
+    return v[v.length - 1];
+  }
+
   function radioPropio(dxAs, dyAs, elip, pa) {
     if (!elip || pa === null || pa === undefined) return Math.sqrt(dxAs * dxAs + dyAs * dyAs);
     var a = pa * Math.PI / 180;
@@ -412,12 +431,23 @@
        «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
     // `release` (#737): 'dr4' usa k_DR4; sin ella o 'dr3', la c de siempre.
+    // Con tabla M10 del par (cúmulo, release) en window.BitacoraM10 (ADR 0054), la c de la tabla.
     function completitud(m, rAs, gCorte, release) {
-      var k = release === 'dr4' ? CFG.gaiaCrowdingKDr4 : CFG.gaiaCrowdingK;
-      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, k));
-      var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
+      var t = release && window.BitacoraM10 && window.BitacoraM10[cumulo.id];
+      t = t && t[release];
+      var g = m + R.gMenosV(bprp(m - dm)), c;
+      if (t) {
+        var x = rAs / (cumulo.rh * 60), cel = 0;
+        while (cel < t.bordesG.length && g > t.bordesG[cel]) cel++;
+        var cCampo = 1 / (1 + Math.pow(10, (m - CFG.gaiaM50) / CFG.gaiaAncho));
+        var fRel = enR(t.centros, t.fRel.map(function (fa) { return fa[cel]; }), x);
+        c = Math.min(1, fRel * Math.min(cCampo, selTCG(g, enR(t.centros, t.m10, x))));
+      } else {
+        var k = release === 'dr4' ? CFG.gaiaCrowdingKDr4 : CFG.gaiaCrowdingK;
+        var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, k));
+        c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
+      }
       if (!(gCorte < Infinity)) return c;
-      var g = m + R.gMenosV(bprp(m - dm));
       return c * Math.max(0, Math.min(1, (gCorte - g) / lf.paso + 0.5));
     }
 
@@ -604,6 +634,7 @@
     radioPropio: radioPropio,
     poblacion: poblacion,
     poblacionCacheada: poblacionCacheada,
-    sorteo: sorteo
+    sorteo: sorteo,
+    selTCG: selTCG
   };
 })();
