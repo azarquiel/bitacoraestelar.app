@@ -84,6 +84,18 @@ usan `harness_fusion_blending.js`, `spike_684_k.js` y `test_completitud_fabriciu
   Con f absoluta, la pérdida del subconjunto que ya recoja `c_campo` se contaría dos veces. Con
   f_rel, en el anillo más externo vale 1 y el límite débil queda el de hoy. Celda con f = 0 en el
   anillo externo: f_rel = 1.
+- **Enmienda 1 (2026-12-13, tras ver `tabla.txt` y antes de ver criterio alguno): f_rel solo
+  donde hay crowding.** Un anillo con M10 ≥ M_break (20,5193696, constante de S) lleva f_rel = 1 en
+  todas las celdas de G. La interpolación lineal en r entre centros lleva f_rel a 1 sin escalón
+  (invariante 7) entre el último anillo con crowding y el primero sin él. Sin radio fijo: lo marca
+  la densidad de cada cúmulo vía M10.
+  - Motivo: f_rel no depende de la densidad. En NGC 5466 (M10 20,93-21,04 en todos los anillos,
+    sin crowding) el núcleo daba f_rel 0,76 (G 19-20) y 0,46 (G > 20): la regla bajaba la `c` donde
+    Gaia separa las estrellas. La causa probable es la mezcla de magnitudes dentro de una celda
+    ancha de G (sin comprobar).
+  - Sin parámetro nuevo: M_break viene de S.
+  - Pares afectados (anillos que pasan a f_rel = 1): sobre todo los dispersos (NGC 5053, 5466,
+    6366, Pal 1, Pal 2 enteros) y los anillos de halo de los densos.
 - f_rel no se ajusta a HST ni a q, pero **se mide en el cono juzgado**: su numerador es el de la
   `c` medida. Es una corrección empírica por celda, no un parámetro de literatura. Lo que se prueba
   con independencia es S. Defensas: el criterio 6 y el informe sin veredicto con f_rel = 1 (abajo).
@@ -276,7 +288,11 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | Tabla A.1 con `main` | ADR 0039, 0051 | A y B pasan |
 | escala de M10 DR3 frente a DR4 | `dr4_735/escala_m10.txt` (769114a) | campos vacíos \|ΔM10\| ≤ 0,18; NGC 6266 y NGC 6864, fuera de todo criterio: 7 de 8 anillos dentro de 3 puntos de c |
 
-**Sin ver:** M10 y f de cualquier campo juzgado, en las dos releases.
+| M10 y f_rel de todos los pares (cúmulo, release) | `dr4_735/tabla.txt` (e432d29, antes de la enmienda 1) | núcleo de M13: M10 17,50 (DR3) y 17,58 (DR4); f_rel G 16-17 0,23 y 0,56; NGC 5466: f_rel núcleo 0,76 / 0,46 sin crowding |
+
+**Sin ver:** ningún criterio (1-8) con la regla nueva, ni con la enmienda 1 ni sin ella.
+La enmienda 1 se decidió viendo la tabla: puede elegirse para favorecer un resultado. Defensa: no
+añade parámetro (M_break es de S), solo quita corrección, y el informe con f_rel = 1 sigue.
 
 ## Límite declarado (decisión del dueño, 2026-12-13)
 
