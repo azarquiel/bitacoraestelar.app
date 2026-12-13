@@ -166,6 +166,8 @@ var lineas = [], clave = [], juzgadas = {};
 function sal(s) { lineas.push(s); console.log(s); }
 sal('# Arnés A/B del halo (#779, ADR 0055 con su enmienda 1)');
 sal('# node scripts/harness_halo_ab_779.js ' + process.argv.slice(2).join(' '));
+// SHA del último commit que tocó el arnés: estable entre corridas (no el HEAD).
+sal('# arnés en ' + require('child_process').execSync('git log -1 --format=%h -- ' + JSON.stringify(__filename), { cwd: __dirname }).toString().trim());
 sal('# SQM ' + SQM + ', T ' + T + ', pupila ' + POJO + ' mm, AFOV ' + AFOV + '°, lienzo ' + SIZE + ' px, DR4, sintéticas realización 0, perceptual, H2C');
 sal('# r_p: mayor r con sHalo ≥ 0,5 · r_cola: sHalo > 0,01 · r_C: Crumey con H2c (θ = 2r) · r_norm: r_p con Im/q̄ · radios en arcmin');
 sal('# G = glow en r ≤ 0,25 r_h (DN_on − DN_off tras pintarFot) · razón = G/estrellas · q por anillo [0-0,25-0,5-1-2-4-8 r_h]: (ΣF_dib + ∫Im·sHalo)/∫Σ·S1_tot; qFís con sHalo = 1');
