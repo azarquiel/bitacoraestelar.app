@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: prerregistro (sin correr)
+Estado: medido. Veredicto: error de forma
 Spike #779 (sigue a #735, épica #590). No toca producción.
 
 # 0055 · Arnés A/B del halo de los globulares: extensión, amplitud o codificación
@@ -193,4 +193,43 @@ M15 a 100 mm (prueba de humo).
 
 ## Resultado
 
-Pendiente.
+Corrida: `node scripts/harness_halo_ab_779.js --ciego simulador_ocular/docs/validacion/779/ciego
+--salida simulador_ocular/docs/validacion/779/resumen.txt`, arnés en c36b4c8. Dos corridas dan el
+mismo resumen y las mismas imágenes, byte a byte.
+
+**Veredicto: error de forma** (fila 1 de la tabla, no depende del ciego). En las 4 parejas
+juzgadas, G (el glow en el núcleo) no cae con el aumento. Sube:
+
+| Pareja | G a D/5 → D/2 → D/1 (DN) |
+|---|---|
+| M13, 200 mm | 31,8 → 42,3 → 44,9 |
+| M13, 400 mm | 25,3 → 29,7 → 37,7 |
+| M5, 200 mm | 38,9 → 51,6 → 57,6 |
+| M5, 400 mm | 42,0 → 41,9 → 52,9 |
+
+El signo encaja con lo predicho por el código, y es peor: la predicción era «casi constante», y G
+sube. Un diagnóstico aparte, sin estrellas, que no juzga, da el mecanismo en M13 a 200 mm:
+
+- **Glow solo.** En el centro baja de 110 a 95 y a 86 DN (razón 0,78 > 0,5). `valorDeFlujo`
+  divide Im por el Fcielo de antes de la pupila, así que el contraste se mantiene; solo `nivelFondo`
+  se oscurece (20,6 → 3,8 → 1,0).
+- **Por qué G sube en la escena completa.** A bajo aumento, las estrellas del núcleo ya llenan la
+  compresión logarítmica, y el glow añade menos DN encima.
+
+En la retina, el difuso tendría que caer ×25 de 5 a 1 mm de pupila. El render lo deja casi igual.
+
+**Informativo (no cambia el veredicto):**
+- **Extensión: no la hay.** 2·r_p/D_cat va de 0,39 a 0,70 en las 12 celdas. Las 4 parejas quedan
+  bajo 0,8 en los tres aumentos, también con r_p,norm, y siguen bajo 1,0. Los controles tienen
+  potencia: f = 0,1 refuta 4/4 y f = 10 confirma 4/4 (con ancla 0,8).
+- **Amplitud: signo de la alt. 2 presente.** q̄ (qFís en 0-1 r_h) va de 1,04 a 1,37: hay más luz
+  que Trager en el núcleo, más cuanto menor el aumento.
+- **Crumey-H2c.** r_C es mayor que r_p en todas las celdas (2r_C/D_cat de 1,08 a 3,05), como se
+  demostró antes de correr.
+
+**Ciego: sin hacer.** Hay cuatro pares y una trampa en `simulador_ocular/docs/validacion/779/ciego/`.
+La clave está en `clave.txt`, en la misma carpeta: el dueño apunta su elección antes de abrirla.
+No cambia el veredicto (error de forma va primero), pero dirá si, con la forma arreglada, el corte
+mejora la imagen.
+
+Hijo: #780 (codificación: el brillo del difuso no cae con el aumento).
