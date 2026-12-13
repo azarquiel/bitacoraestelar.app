@@ -117,6 +117,63 @@ imágenes del ciego en `simulador_ocular/docs/validacion/779/ciego/` y la clave 
 `simulador_ocular/docs/validacion/779/ciego/clave.txt`. Dos corridas dan el mismo fichero byte a
 byte (sin fecha ni aleatoriedad libre).
 
+## Enmienda 1 al prerregistro (revisión de b28085f, antes de correr celdas juzgadas)
+
+Un revisor limpio encontró diez huecos. Esta enmienda los cierra y **sustituye** la «Regla» y el
+«Caso malo y potencia» de arriba donde choquen. Hasta aquí solo se ha corrido la celda no juzgada
+M15 a 100 mm (prueba de humo).
+
+1. **Forma, sobre el glow solo.** La razón glow/estrellas pasa a informativa: puede caer con M solo
+   porque las estrellas suben, que es el caso malo. Juzga `G(M)` = media(DN_on − DN_off) en el disco
+   r ≤ max(0,25·r_h, 1 px). Una pareja (cúmulo, D) tiene la forma bien si G decrece en cada paso
+   y G(D/1) ≤ 0,5·G(D/5). La física pide mucho más: con pupila de salida de 5 a 1 mm, el brillo
+   superficial en la retina cae ×25 (3,5 mag). **Signo que predice el código, escrito antes de
+   correr:** `pintarFot` pinta el difuso como `valorDeFlujo(Im·sHalo, FcieloPintado)` =
+   2,5·log10(1 + F/Fcielo) (l. 556, 710-712), con F y Fcielo antes de la pupila. Donde sHalo ≈ 1,
+   el DN que el glow añade sobre `nivelFondo` no depende de M. Si se cumple, la forma falla: **error
+   de forma** si falla en ≥ 3 de las 4 parejas.
+2. **Fondo de la medida 3.** El fondo ya no sale de las esquinas, que a 400 mm y D/1 caen dentro
+   del cúmulo. Sale de la misma escena pintada vacía (difuso a 0, sin estrellas).
+3. **Extensión frente a amplitud.** r_p es una isofota de Im, así que un error de amplitud lo
+   mueve. Se publica también `r_p,norm`: el mismo cálculo con Im dividida por q̄, el qFís medio de
+   los anillos 0-1 r_h de la medida 4 (Im reescalada al flujo de Trager). La geometría solo apoya
+   «extensión» si pasan r_p y r_p,norm.
+4. **Controles de potencia, en las 12 celdas.** Se calculan sobre la tabla del render, con un
+   factor en Im (`visibilidadDifusa(f·Im, Fcielo·Cmin)`; cambio de dato, no de ley):
+   - f = 0,1: la geometría de refutar (2·r_p < 0,8·D_cat en los tres aumentos) tiene que salir en
+     ≥ 3 de 4 parejas.
+   - f = 10: la geometría de confirmar (2·r_p > 0,8·D_cat en ≥ 2 aumentos) tiene que salir en
+     ≥ 3 de 4 parejas.
+
+   Si falla un control, la geometría no tiene potencia y se abstiene: el veredicto sale solo del
+   ciego (punto 7). Sustituye al `--control` de V_t + 2,5 mag.
+5. **Rango libre del ancla.** El veredicto geométrico se calcula también con ancla 0,5 y 1,0 ×
+   D_cat. Si cambia, se marca «frágil».
+6. **Signo de la amplitud (alt. 2), informativo:** q > 1 en los anillos 0-1 r_h (más luz que Trager).
+7. **Ciego.** Cuatro pares (M13 y M5 a 200 y 400 mm, M = D/2) más un par trampa con A = B (M3 a
+   200 mm). El ciego prefiere el cortado si lo elige en 4 de 4: por azar sale 1/16, un 6 %. Prefiere
+   el entero si lo elige en ≥ 3 de 4. Si en la trampa elige uno, se apunta como sesgo; no cambia el
+   veredicto.
+8. **Supuestos de la demostración.** El arnés comprueba que Im no crece en [0, r_p] y avisa si
+   crece. θ = 2r/60: `tabla.r` va en segundos de arco y θ en minutos. Para r_C se usa
+   `perceptual = true`, el mismo valor que el render.
+9. **Alcance.** `perceptual = true` y `FOT.H2C` activo; el arnés lo afirma. Se informa además de
+   2r_p/r_h y 2r_p/r_c (el ticket los pide), sin juzgarlos.
+10. **Tabla de veredicto, exhaustiva** (siempre uno de los tres; «provisional» = el ciego aún no
+    está hecho):
+
+    | Forma (1) | Ciego (7) | Geometría con potencia (3, 4) | Veredicto |
+    |---|---|---|---|
+    | falla | — | — | error de forma |
+    | bien | prefiere cortado 4/4 | — | extensión confirmada (gana el ciego) |
+    | bien | prefiere entero ≥ 3/4 | — | refutada (amplitud/codificación) |
+    | bien | mixto | confirma (r_p y r_p,norm) | extensión confirmada |
+    | bien | mixto | no confirma o sin potencia | refutada |
+    | bien | sin hacer | confirma (r_p y r_p,norm) | extensión confirmada (provisional) |
+    | bien | sin hacer | no confirma o sin potencia | refutada (provisional) |
+
+    La regla 2 de arriba ya no refuta antes del ciego: con ciego hecho, decide el ciego (ticket).
+
 ## Resultado
 
 Pendiente.
