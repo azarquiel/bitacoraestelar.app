@@ -296,6 +296,10 @@ $sembrar(['job' => $JOB_E, 'paso' => 'hist']);
 envejecer($JOB, GAIA_ESA_ASYNC_TTL + 10);
 eq($avanzar(red(['esa fase' => [200, 'EXECUTING']] + $relevo), 15.0), false, 'complemento (desde=15): relevo a GAVO');
 ok(is_file($RELEVO), 'la marca vale también para la cadena completa del mismo cono');
+$et = null;
+gaia_fetch(20.0, 20.0, $RAD, $MAG, gaia_ruta_job(gaia_clave(20.0, 20.0, $RAD, $MAG)), $et, $PISTA_DENSA, null, null,
+    red(['esa crear hist' => [303, '', $JOB_E], 'esa run' => [200, '']]));
+eq($GLOBALS['red_log'][0] ?? null, 'esa crear hist', 'otro cono: la marca no le toca, sigue empezando en ESA');
 
 echo "16. Paso N de 3 para el cuerpo del 202 (ADR 0014)\n";
 limpiar();
