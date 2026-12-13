@@ -36,3 +36,7 @@ En un worktree aislado, una llamada que contiene `git` no lleva nada más: ni ot
 ## Ejecución de scripts y pruebas rápidas (Node/Bash)
 - Para pruebas o diagnósticos cortos en Node.js, ejecuta el código directamente con `node -e "..."` o heredoc (`node <<'EOF'`) en lugar de escribir archivos temporales en disco.
 - Si es imprescindible crear un archivo temporal para probar algo, créalo dentro de una carpeta temporal del proyecto actual (por ejemplo `./.tmp/`) y elimínalo al terminar; nunca escribas en `~/.claude/jobs` ni en rutas fuera del directorio de trabajo.
+
+## graphify
+
+Si existe `graphify-out/graph.json` (no versionado: cada clon lo genera con `/graphify`), una pregunta de código va primero al grafo y luego a `grep`/`Read`: `graphify def|callers|callees|importers|tests|outline NOMBRE` para dar con un `fichero:línea`; `graphify query "<pregunta>"` para ver qué ficheros toca una funcionalidad; `graphify section "<título>"` para leer un apartado de un .md. Tras editar código: `graphify update .` (solo AST, sin coste). Los hooks que lo recuerdan van en `.claude/settings.local.json`, nunca en `settings.json`: llevan la ruta local del binario.
