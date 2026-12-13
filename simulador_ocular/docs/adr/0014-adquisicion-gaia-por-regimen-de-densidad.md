@@ -215,3 +215,68 @@ una sola cadena, con `desde=15` (ADR 0033, enmienda #683). M6 y M7 no terminan e
 ESA dentro del plazo: salen en DR3 unos 10 min más tarde, y el cliente descarta el Avance DR4 y
 pide otra cadena sin `desde`, que ya va directa a GAVO. Para que también salgan en DR4 haría falta un histograma más
 barato en ESA (por ejemplo, partido en teselas), no un plazo más largo.
+
+## Enmienda (#726, 2026-12-11): AIP delante en la cadena, pendiente de decisión del dueño
+
+La cadena asíncrona pide Gaia DR4 primero a AIP (`gaia.aip.de/tap/async`, `gaiadr4.gaia_source`,
+sin cuenta), recomendado por el spike #710 (`../validacion/esa_teselas_710.txt`). Medidas en
+`../validacion/cadena_aip_726.txt`.
+
+- **Orden.** AIP, luego ESA (solo con cuenta), luego GAVO DR3. Si un proveedor no crea el job,
+  sigue el de detrás; si no puede seguir a mitad (ERROR, 404, plazo), la cadena se rehace detrás
+  desde el histograma: los tres pasos van siempre al mismo proveedor. AIP no entra en la sonda
+  ni en la segura (ADR 0042 sin cambios).
+- **Formato y plazo del job.** AIP no sirve JSON (400): el job pide CSV y el proxy lo pasa al
+  JSON del TAP al bajarlo (`NULL` y vacío son null). `EXECUTIONDURATION` no cambia la duración
+  del job (queda en 30 s); la fija la cola: `QUEUE=5m` (300 s).
+- **Plazo por paso: 200 s en AIP**, los 600 s del objetivo de #726 entre los tres pasos; en ESA
+  siguen 600 s. Pasado el plazo, relevo.
+- **Descarga.** Bajar el resultado de AIP tarda ~60 s aunque sea pequeño. El proxy le da 120 s
+  y, si llega vacía, cortada o sin respuesta, la reintenta en la siguiente pregunta mientras el
+  paso no caduque. El cliente espera 180 s por pregunta (antes 60 s).
+- **Creación.** Un http 0 al crear el job se reintenta una vez (no un 429 ni un 5xx).
+- **Marca de relevo.** Cualquier relevo (AIP o ESA) deja `<clave sin desde>.relevo` *después*
+  de relanzar, así ESA conserva su turno detrás de AIP. Durante un día, una cadena nueva de ese
+  cono va directa a GAVO.
+
+Resultado medido (sin cuenta de ESA, 3 repeticiones, mediana): núcleo de M13 392,8 s, M6
+560,7 s; M7 sin cifra limpia (el Mac entró en reposo durante sus tres repeticiones). Las 9
+acaban en DR3. Solo 3 de 34 descargas de AIP trajeron cuerpo; las demás llegaron vacías a los
+~60 s. **El criterio de #726 (M6 y M7 en DR4 por debajo de 600 s de mediana) no se cumple**
+ese día. Frente a GAVO solo (#703, otro día: 12,2 s y 291 s), AIP delante suma ~250-400 s al
+núcleo de M13 y ~270 s a M6. En producción, con cuenta, el núcleo de M13 seguiría acabando en
+DR4 por ESA, pero tras esos cientos de segundos en AIP en vez de 7,5 s (derivado, no medido).
+El plazo de 200 s por paso es nominal: se comprueba tras una descarga de hasta 120 s.
+
+Dos cosas que decide el dueño antes de desplegar:
+
+1. Si AIP va delante con este comportamiento de descarga, detrás, o fuera de la cadena hasta
+   volver a medir un día en que entregue.
+2. La DR3 de la cadena se cachea como definitiva porque, en #703, el relevo era lo normal en
+   M6/M7. Con AIP delante esa premisa cambia: si AIP entrega, el relevo es la excepción y una
+   DR3 definitiva tapa la DR4 que llegaría al día siguiente.
+
+### Decisión del dueño (grilling 2026-12-12, comentario en #726)
+
+Ese día 0 de 4 jobs de AIP dieron datos: llegan a COMPLETED con `nrows` en el XML, pero
+todas las descargas cortan a los ~60 s (200 vacío o 504 con 636 B de HTML), incluso un
+histograma de ~20 filas. Aun así:
+
+1. **Prima DR4**: DR3 irá desapareciendo.
+2. **Espera máxima de 10 min por campo denso.** El aviso del cliente dice «hasta 10 min» junto
+   al «paso N de 3», sea cual sea el proveedor.
+3. **AIP delante para todos los conos.** Elegir proveedor por radio queda descartado: la
+   lentitud de ESA depende de la zona del cielo, no del tamaño (centro en M7: 0,1° tarda 4,5 s
+   y 0,2° tarda 1580 s, `../validacion/esa_teselas_710.txt`). La carrera ESA/AIP queda como
+   mejora futura.
+4. **Corte general de 6 h.** Si un paso de AIP caduca sin resultado y hay relevo, la cadena se
+   salta AIP en todos los conos durante 6 h (marca `cache_gaia/aip.corte`, clave `corte` del
+   proveedor, `GAIA_AIP_CORTE`). Una descarga vacía suelta no corta, porque se reintenta dentro
+   del paso. Un ERROR de AIP tampoco corta, porque no es «no entrega a tiempo». Pasadas las 6 h,
+   el siguiente cono vuelve a probar AIP.
+5. **El DR3 de la cadena caduca al día** (`.provisional`, `GAIA_PROVISIONAL_TTL`), como la sonda
+   de #681, en vez de quedar definitivo. Coincide con el día en que la marca de relevo manda
+   el cono directo a GAVO. Coste: rehacer la cadena DR3 de un campo denso una vez al día
+   mientras AIP no entregue.
+6. **Se despliega sin esperar a que AIP funcione.** El criterio 5 de #726 (M6 y M7 en DR4 por
+   debajo de 600 s de mediana) queda abierto, y se vuelve a medir cuando AIP entregue.
