@@ -751,24 +751,6 @@
     return -2.5 * Math.log10(fondo.flujo / (Math.PI * Math.pow(fondo.rad * 3600, 2)));
   }
 
-  /* Varianza SBF del velo (flujo²/arcsec⁴) a partir de los momentos del TAP:
-     m2 = Σf² sobre el cono; la varianza del brillo superficial medio es
-     m2/área². Hoy veloSB solo lee `flujo` (media) e ignora `m2` (hallazgo Q2 de
-     la Fase A): esta función expone el segundo momento que ya trae el proxy. */
-  function veloVar(fondo) {
-    if (!fondo || !(fondo.m2 > 0) || !(fondo.rad > 0)) return null;
-    var area = Math.PI * Math.pow(fondo.rad * 3600, 2);
-    return fondo.m2 / (area * area);
-  }
-
-  /* N_eff = ⟨I⟩²/σ² = (Σf)²/Σf² — estrellas efectivas por beam (Tonry &
-     Schneider 1988). Mismo número para una capa discreta o para el velo
-     (flujo²/m2). Fuente única de la fórmula, para que niebla y velo no la
-     reimplementen (ADR 0008). */
-  function nefSbf(sumaF, sumaF2) {
-    return (sumaF > 0 && sumaF2 > 0) ? (sumaF * sumaF) / sumaF2 : 0;
-  }
-
   // Suma fotométrica de dos brillos superficiales: los FLUJOS se suman.
   function sumaSB(sb, velo) {
     if (velo == null) return sb;
@@ -1557,8 +1539,7 @@
      por arriba. El Avance se recorta a ESTE cono, o la unión no coincidiría
      en el borde con la consulta sin `desde`. */
   function conoProxy(ra, dec, rad) {
-    function centro(x) { var y = x / 0.001; return +((y < 0 ? -1 : 1) * Math.round(Math.abs(y)) * 0.001).toFixed(3); }
-    return { ra: centro(ra), dec: centro(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
+    return { ra: centro3(ra), dec: centro3(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
   }
   // Nº de filas de una celda íntegra de `ipix`, o -1.
   function filasCeldaAvance(buf, ipix) {
@@ -3953,8 +3934,6 @@
     render: render,
     magLimite: magLimite, fondoMagLimite: fondoMagLimite,
     veloSB: veloSB,
-    veloVar: veloVar,
-    nefSbf: nefSbf,
     nieblaCampo: nieblaCampo,
     sbNiebla: sbNiebla,
     mlimNiebla: mlimNiebla,
