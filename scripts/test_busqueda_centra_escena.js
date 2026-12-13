@@ -29,4 +29,11 @@ ok(!/centrar\(/.test(viaje), 'el viaje no centra (solo la búsqueda)');
 var gl = fs.readFileSync(__dirname + '/../mapa/js/grupo-local.js', 'utf8');
 ok(/function centrar\(o, silencio\)[\s\S]*?escena\.centrar\(o, silencio\)/.test(gl) && /centrar: escena\.centrar/.test(vs),
    'AC6: las dos escenas pasan el silencio a la escena compartida');
+// Coherencia de las tres vistas: tras buscar, se abre la ficha (galaxia, atlas, vecindario).
+ok(/abrirFichaBuscada\(obj\)/.test(reg), 'galaxia: la búsqueda abre la ficha');
+ok(/abrirFichaBuscadaEn\(GrupoLocal, o\)/.test(atlas), 'atlas: la búsqueda abre la ficha');
+ok(/abrirFichaBuscadaEn\(VecindarioSolar, est\)/.test(reg), 'vecindario: la búsqueda abre la ficha');
+var abre = app.slice(app.indexOf('function abrirFichaBuscadaEn'), app.indexOf('function abrirFichaBuscadaEn') + 500);
+ok(/VLO\.getFicha\(id\)/.test(abre) && /escena\.onObjectClick\(obj\)/.test(abre),
+   'misma regla que la galaxia (solo con ficha) y mismo camino que el clic');
 process.exit(fallos ? 1 : 0);

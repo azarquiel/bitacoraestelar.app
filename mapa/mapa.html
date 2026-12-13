@@ -1,4 +1,7 @@
+<html lang="es">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de la Vía Láctea · Bitácora Estelar</title>
 <!--
   NAVEGACIÓN CON ZOOM SOBRE EL MAPA CENITAL DE LA VÍA LÁCTEA (GAIA)
   -------------------------------------------------------------------
@@ -1123,13 +1126,13 @@
 
     <div id="mw-consola-panel">
     <div class="mw-consola-rotulo">Bitácora</div>
-    <!-- Fila 1: registrar observación -->
+    <!-- Fila 1: Simulador sin sesión; con sesión, via-lactea-app.js lo cambia a «Acceder a mi bitácora» -->
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <a id="mw-nuevo" href="https://bitacoraestelar.app/registro-de-observacion/" style="
+      <a id="mw-nuevo" href="https://bitacoraestelar.app/simulador/" style="
         text-decoration:none;border-radius:20px;
         background:rgba(12,16,28,0.32);color:#f4c76b;font-weight:600;
         font-size:13px;padding:8px 16px;font-family:sans-serif;white-space:nowrap;
-      "><svg class="mw-icono" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="mw-icono-lleno" d="M8 1.2c.9 3.6 3.2 5.9 6.8 6.8-3.6.9-5.9 3.2-6.8 6.8-.9-3.6-3.2-5.9-6.8-6.8C4.8 7.1 7.1 4.8 8 1.2Z"/></svg><span>Registrar observación</span></a>
+      "><svg class="mw-icono" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="mw-icono-lleno" d="M8 1.2c.9 3.6 3.2 5.9 6.8 6.8-3.6.9-5.9 3.2-6.8 6.8-.9-3.6-3.2-5.9-6.8-6.8C4.8 7.1 7.1 4.8 8 1.2Z"/></svg><span>Simulador</span></a>
     </div>
 
     <div class="mw-consola-rotulo">Rumbo</div>
@@ -1593,7 +1596,7 @@
     cursor: default;
     touch-action: none;
   ">
-  <div style="
+  <div role="dialog" aria-modal="true" aria-labelledby="ficha-title" style="
       position: relative;
       width: min(1100px, 100%);
       max-width: 100%;
@@ -1839,5 +1842,5 @@
 <script src="/bitacora-mapa/js/via-lactea-zoom-imagen.js?v=20260722_1200"></script>
 <script src="/bitacora-mapa/js/via-lactea-buscador-indice.js?v=20261012_1000"></script>
 <script src="/bitacora-mapa/js/via-lactea-geometria.js?v=20261018_1300"></script>
-<script src="/bitacora-mapa/js/via-lactea-app.js?v=20261208_2000"></script>
+<script src="/bitacora-mapa/js/via-lactea-app.js?v=20261213_1300"></script>
 </li>

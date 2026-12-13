@@ -18,7 +18,7 @@
   align-items:start;
   margin-top:28px;
 }
-@media (max-width:900px) { #mw-obs-form .marco {grid-template-columns:1fr;} }
+@media (max-width:900px) { #mw-obs-form .marco {grid-template-columns:minmax(0,1fr);} }
 
 /* ── Panel de control ── */
 #mw-obs-form .panel {
