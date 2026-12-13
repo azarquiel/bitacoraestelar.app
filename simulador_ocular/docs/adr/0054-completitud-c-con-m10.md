@@ -350,7 +350,7 @@ Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
 ## Resultado
 
 Corrido sobre 0be6a67 + arneses de f8564ba. Salidas en `simulador_ocular/docs/validacion/dr4_735/`
-(`criterio<N>_<modo>.txt`; resumen en `resumen.txt`, de `scripts/spike_735_resumen.js`).
+(un fichero por criterio y modo, p. ej. `criterio1_principal.txt` o `criterio4_variante.txt`; resumen en `resumen.txt`, de `scripts/spike_735_resumen.js`).
 d = medida − modelo; [E] = escala no verificada (M10_DR4 < 17,5), no cambia el veredicto.
 
 | Criterio | principal | caso malo (M10 21,1) | variante 0-1,5′ | variante, caso malo |
