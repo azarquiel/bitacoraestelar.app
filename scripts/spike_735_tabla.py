@@ -24,7 +24,6 @@ CONOS = os.path.expanduser('~/datos-externos/dr4_735')
 ANILLOS = [0, 0.125, 0.25, 0.5, 1, 2, 4]   # bordes en r_h
 BORDES_G = [14, 15, 16, 17, 18, 19, 20, 21]  # celdas: ≤14, 14-15 … 20-21, >21
 MINIMO = 20
-M_BREAK = 20.5193696   # de S (surveyTCG.py 7472a9a); enmienda 1 del ADR 0054
 # Pares que solo informan (ADR 0054, «Alcance en producción»): sin tabla.
 SOLO_INFORMAN = {('ngc6397', 'dr4')}
 
@@ -116,8 +115,6 @@ def tabla(cid, rel, campo):
     f = [[sum(buenas[a][k] for k in gr) / sum(cuentas[a][k] for k in gr) for gr in grupos] for a in range(na)]
     ext = f[-1]
     f_rel = [[(fa[j] / ext[j]) if ext[j] > 0 else 1 for j in range(len(grupos))] for fa in f]
-    # Enmienda 1: sin crowding (M10 ≥ M_break), f_rel = 1; la interpolación en r evita el escalón.
-    f_rel = [fr if m < M_BREAK else [1] * len(fr) for fr, m in zip(f_rel, m10)]
     return {
         'centros': [round((bordes[a] + bordes[a + 1]) / 2, 4) for a in range(na)],
         'bordes': bordes, 'n': n, 'm10': [round(x, 3) for x in m10],
@@ -137,7 +134,7 @@ def main():
     _autotest()
     with open(os.path.join(VAL, 'campos.json')) as fh:
         campos = json.load(fh)
-    salida, lineas = {}, ['Tabla de #735 (ADR 0054, regla principal con la enmienda 1: f_rel = 1 si M10 ≥ M_break). Anillos en r_h; M10 en G; f_rel por celda de G.', '']
+    salida, lineas = {}, ['Tabla de #735 (ADR 0054, regla principal). Anillos en r_h; M10 en G; f_rel por celda de G.', '']
     for cid in sorted(campos):
         c = campos[cid]
         for rel in c['releases']:

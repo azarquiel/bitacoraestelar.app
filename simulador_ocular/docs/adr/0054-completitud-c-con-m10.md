@@ -84,18 +84,12 @@ usan `harness_fusion_blending.js`, `spike_684_k.js` y `test_completitud_fabriciu
   Con f absoluta, la pérdida del subconjunto que ya recoja `c_campo` se contaría dos veces. Con
   f_rel, en el anillo más externo vale 1 y el límite débil queda el de hoy. Celda con f = 0 en el
   anillo externo: f_rel = 1.
-- **Enmienda 1 (2026-12-13, tras ver `tabla.txt` y antes de ver criterio alguno): f_rel solo
-  donde hay crowding.** Un anillo con M10 ≥ M_break (20,5193696, constante de S) lleva f_rel = 1 en
-  todas las celdas de G. La interpolación lineal en r entre centros lleva f_rel a 1 sin escalón
-  (invariante 7) entre el último anillo con crowding y el primero sin él. Sin radio fijo: lo marca
-  la densidad de cada cúmulo vía M10.
-  - Motivo: f_rel no depende de la densidad. En NGC 5466 (M10 20,93-21,04 en todos los anillos,
-    sin crowding) el núcleo daba f_rel 0,76 (G 19-20) y 0,46 (G > 20): la regla bajaba la `c` donde
-    Gaia separa las estrellas. La causa probable es la mezcla de magnitudes dentro de una celda
-    ancha de G (sin comprobar).
-  - Sin parámetro nuevo: M_break viene de S.
-  - Pares afectados (anillos que pasan a f_rel = 1): sobre todo los dispersos (NGC 5053, 5466,
-    6366, Pal 1, Pal 2 enteros) y los anillos de halo de los densos.
+- **Enmienda 1 (2026-12-13), retirada el mismo día sin correr criterio alguno.** Proponía
+  f_rel = 1 en anillos con M10 ≥ M_break (20,52), con el motivo «en NGC 5466 no hay crowding y
+  Gaia separa las estrellas». La Tabla A.1 lo desmiente: en NGC 5466 la completitud núcleo/fuera es
+  79/97 = 0,81 (G 18-20), 46/67 = 0,69 (19-21) y 14/21 = 0,67 (20-22). La f_rel previa (0,76 y
+  0,46) seguía un déficit real. Gaia pierde estrellas en el núcleo aunque M10 no mida crowding.
+  Vigente: la regla de e432d29, f_rel en todos los anillos. Revisión R5.
 - f_rel no se ajusta a HST ni a q, pero **se mide en el cono juzgado**: su numerador es el de la
   `c` medida. Es una corrección empírica por celda, no un parámetro de literatura. Lo que se prueba
   con independencia es S. Defensas: el criterio 6 y el informe sin veredicto con f_rel = 1 (abajo).
@@ -264,7 +258,7 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | M13 núcleo, A.1 core G 15-17 (DR3) | c 7,6 (Tabla A.1: 35) | sube |
 | M13 núcleo HST G 16-17 (DR4) | d +73,6 | sube (≥ 63,6 puntos para pasar el 5) |
 | M3 núcleo G 16-17 (DR3) | d +34,3 | sube (> 24,3 puntos para pasar el 2) |
-| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | sube: M10 alto ⇒ S ≈ 1 y c_nueva ≈ f_rel, así que exige f_rel(G 16-17, núcleo) > c_main (0,294, ADR 0050 l.324); es una predicción sobre f_rel |
+| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | sube si f_rel(G 16-17, núcleo) · S > c_main (0,294, ADR 0050 l.324). **Visto `tabla.txt`:** M10 17,425 (S ≈ 0,89) y f_rel 0,26 ⇒ c ≈ 0,23 < 0,294, d ≈ +17: apunta a suspender el 3 (N1) y el 8 |
 | q del núcleo de M13 (DR4) | 1,218 | baja |
 
 - Las cuatro celdas piden subir c en el núcleo, y q del núcleo tiene que bajar: el freno es la
@@ -288,11 +282,12 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | Tabla A.1 con `main` | ADR 0039, 0051 | A y B pasan |
 | escala de M10 DR3 frente a DR4 | `dr4_735/escala_m10.txt` (769114a) | campos vacíos \|ΔM10\| ≤ 0,18; NGC 6266 y NGC 6864, fuera de todo criterio: 7 de 8 anillos dentro de 3 puntos de c |
 
-| M10 y f_rel de todos los pares (cúmulo, release) | `dr4_735/tabla.txt` (e432d29, antes de la enmienda 1) | núcleo de M13: M10 17,50 (DR3) y 17,58 (DR4); f_rel G 16-17 0,23 y 0,56; NGC 5466: f_rel núcleo 0,76 / 0,46 sin crowding |
+| M10 y f_rel de todos los pares (cúmulo, release) | `dr4_735/tabla.txt` (e432d29; vigente) | núcleo de M13: M10 17,50 (DR3) y 17,58 (DR4); f_rel G 16-17 0,23 y 0,56; núcleo de NGC 6397 DR3: M10 17,43, f_rel G 16-17 0,26; NGC 5466: f_rel núcleo 0,76 / 0,46 |
+| Tabla A.1 de NGC 5466 y NGC 5053 (cocientes núcleo/fuera) | `fabricius2021_tabla_a1.csv`, al revisar la enmienda 1 | NGC 5466 0,81 / 0,69 / 0,67 |
 
-**Sin ver:** ningún criterio (1-8) con la regla nueva, ni con la enmienda 1 ni sin ella.
-La enmienda 1 se decidió viendo la tabla: puede elegirse para favorecer un resultado. Defensa: no
-añade parámetro (M_break es de S), solo quita corrección, y el informe con f_rel = 1 sigue.
+**Sin ver:** ningún criterio (1-8) con la regla nueva. Las predicciones de «Potencia» y de la fila
+de NGC 6397 se rehicieron a la vista de `tabla.txt` (sin tocar listones): son estimaciones a mano
+(S·f_rel, sin el `min` con c_campo ni el promedio en la celda).
 
 ## Límite declarado (decisión del dueño, 2026-12-13)
 
@@ -317,8 +312,10 @@ Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
 | S, G 16-17 | 0,534 | 0,670 | 0,772 | 0,844 | 0,894 | 0,929 | 0,969 |
 | S, G 17-18 | 0,008 | 0,046 | 0,127 | 0,244 | 0,387 | 0,543 | 0,786 |
 
-- El 5 se puede pasar: con M10 17,0-17,4 y f_rel 0,76-0,99, c cae en [63,9, 83,9]. El cociente
-  medido en DR4 (0,238 / 0,739 = 0,32, `dr4_684/k.txt`) apunta a M10 ≈ 17,2 (cociente de S 0,29).
+- El 5 se podía pasar con M10 17,0-17,4 y f_rel 0,76-0,99. **Visto `tabla.txt`:** núcleo de M13
+  DR4, M10 17,575 y f_rel G 16-17 0,56 ⇒ c ≈ 0,56 · 0,93 ≈ 0,52, fuera de [63,9, 83,9]: el 5
+  apunta a suspender. M10 está en el borde (≥ 17,6 ⇒ sin potencia), así que el caso malo dará casi
+  lo mismo en el 5.
 - Si el M10 del núcleo es ≥ 17,6, S ≈ 0,95-1 en G ≤ 17: la principal da c ≈ f_rel y coincide
   con el caso malo en 2, 3 y 5. El 6 se decide entonces en el 4 o en el 1, y lo esperable es «no
   se adopta».
@@ -400,3 +397,9 @@ entradas. f_rel lo hace indiferente en el anillo externo.
 | 3 el salto DR3→DR4 de M13 lo pone f_rel | predicción f_rel_DR4/f_rel_DR3 ≈ 2 en «Signo» |
 | 4 NGC 6397 depende de f_rel | fila de signo: f_rel > 0,294 |
 | 5-9 menores | 3b con d; fusión de G sin ambigüedad; arnés aborta con `'?'`; fichero `bitacora-cumulos-m10.js`; caso malo de la variante y pares que informan sin tabla |
+
+**R5** (subagente limpio sobre 105d327, enmienda 1): 3 bloqueantes, 5 menores. La enmienda se
+retira (decisión del dueño): su motivo choca con la Tabla A.1 (NGC 5466 núcleo/fuera 0,81/0,69/0,67)
+y solo cambiaba celdas del criterio 1. Con ella caen los huecos de la puerta (caso malo, umbral
+en el borde, grados de libertad, alcance). Cerrados aparte: «Potencia» y la fila de NGC 6397 con
+las cifras de `tabla.txt` (el 5 y el 3/N1 apuntan a suspender).
