@@ -80,6 +80,11 @@
     // entre 70 y 90. Solo cuenta k·FWHM²: el 0,6″ se queda. ADR 0039 «Parámetros»;
     // lo fija scripts/test_completitud_fabricius.js.
     gaiaCrowdingK: 75,
+    // k de DR4 (#737, ADR 0053): DR4 resuelve más en el núcleo y cuenta dos
+    // veces la luz con el k de DR3. La regla del ADR 0053 ajustó 56 con M13 y
+    // NGC 6752, pero M5 lo rechazó (núcleo 1,112 > 1,102): se queda el de DR3
+    // hasta que cambie la forma de c (ADR 0049).
+    gaiaCrowdingKDr4: 75,
     gaiaM50: 20.0,
     gaiaAncho: 0.4,
     gaiaFwhmAs: 0.6,
@@ -406,8 +411,10 @@
        Sin gCorte, la c de siempre. Las sintéticas NO lo usan (ADR 0039
        «Parámetros»): la realización no depende del equipo. */
     var omegaGaia = Math.PI * (CFG.gaiaFwhmAs / 2) * (CFG.gaiaFwhmAs / 2);
-    function completitud(m, rAs, gCorte) {
-      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, CFG.gaiaCrowdingK));
+    // `release` (#737): 'dr4' usa k_DR4; sin ella o 'dr3', la c de siempre.
+    function completitud(m, rAs, gCorte, release) {
+      var k = release === 'dr4' ? CFG.gaiaCrowdingKDr4 : CFG.gaiaCrowdingK;
+      var m50 = Math.min(CFG.gaiaM50, mCrowd(rAs, omegaGaia, k));
       var c = 1 / (1 + Math.pow(10, (m - m50) / CFG.gaiaAncho));
       if (!(gCorte < Infinity)) return c;
       var g = m + R.gMenosV(bprp(m - dm));
@@ -450,7 +457,8 @@
        generan en offsets de cielo (arcsec desde el centro), NO en píxeles: el
        zoom cambia la escala del grano, nunca el grano.
        Devuelve [ra, dec, mag, bprp] para inyectar en el array de dibujo, como
-       las filas del catálogo de estrellas que Gaia DR3 no trae. */
+       las filas del catálogo de estrellas que Gaia no trae. `opciones.release`
+       ('dr4' o nada) elige la c (#737); no cambia la semilla. */
     function sinteticas(opciones) {
       var o = opciones || {};
       var mCut = o.mCut == null ? CFG.mCutGeneracion : o.mCut;
@@ -465,7 +473,7 @@
         var cuantas = Math.floor(esperadas) + (azar() < (esperadas - Math.floor(esperadas)) ? 1 : 0);
         for (var j2 = 0; j2 < cuantas; j2++) {
           var rAs = radioMuestreado(azar());
-          if (azar() < completitud(mAp[i2], rAs)) continue;   // esa ya la trae Gaia
+          if (azar() < completitud(mAp[i2], rAs, undefined, o.release)) continue;   // esa ya la trae Gaia
           var ang = azar() * 2 * Math.PI;
           var dx = rAs * Math.cos(ang);
           var dy = rAs * Math.sin(ang);

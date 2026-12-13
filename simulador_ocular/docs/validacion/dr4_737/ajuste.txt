@@ -1,0 +1,25 @@
+# Ajuste de k_DR4 (ADR 0053): de 75 a 52 a paso 1. Por k: M13 criterio5 / cota inferior, NGC 6752 criterio5 / cota inferior
+k=75  m13: NOPASA / q_total 1.038 PASA  núcleo 1.218  ngc6752: PASA / q_total 1.006 PASA  núcleo 1.034
+k=74  m13: NOPASA / q_total 1.037 PASA  núcleo 1.218  ngc6752: PASA / q_total 1.003 PASA  núcleo 1.030
+k=73  m13: NOPASA / q_total 1.036 PASA  núcleo 1.216  ngc6752: PASA / q_total 1.001 PASA  núcleo 1.026
+k=72  m13: NOPASA / q_total 1.034 PASA  núcleo 1.214  ngc6752: PASA / q_total 0.999 PASA  núcleo 1.023
+k=71  m13: NOPASA / q_total 1.033 PASA  núcleo 1.215  ngc6752: PASA / q_total 0.997 PASA  núcleo 1.021
+k=70  m13: NOPASA / q_total 1.030 PASA  núcleo 1.208  ngc6752: PASA / q_total 0.995 PASA  núcleo 1.018
+k=69  m13: NOPASA / q_total 1.029 PASA  núcleo 1.206  ngc6752: PASA / q_total 0.993 PASA  núcleo 1.017
+k=68  m13: NOPASA / q_total 1.027 PASA  núcleo 1.197  ngc6752: PASA / q_total 0.991 PASA  núcleo 1.011
+k=67  m13: NOPASA / q_total 1.025 PASA  núcleo 1.189  ngc6752: PASA / q_total 0.990 PASA  núcleo 1.011
+k=66  m13: NOPASA / q_total 1.023 PASA  núcleo 1.186  ngc6752: PASA / q_total 0.988 PASA  núcleo 1.010
+k=65  m13: NOPASA / q_total 1.022 PASA  núcleo 1.183  ngc6752: PASA / q_total 0.988 PASA  núcleo 1.008
+k=64  m13: NOPASA / q_total 1.020 PASA  núcleo 1.178  ngc6752: PASA / q_total 0.986 PASA  núcleo 1.007
+k=63  m13: NOPASA / q_total 1.018 PASA  núcleo 1.171  ngc6752: PASA / q_total 0.985 PASA  núcleo 1.004
+k=62  m13: NOPASA / q_total 1.017 PASA  núcleo 1.171  ngc6752: PASA / q_total 0.983 PASA  núcleo 1.003
+k=61  m13: NOPASA / q_total 1.016 PASA  núcleo 1.169  ngc6752: PASA / q_total 0.981 PASA  núcleo 1.002
+k=60  m13: NOPASA / q_total 1.014 PASA  núcleo 1.165  ngc6752: PASA / q_total 0.980 PASA  núcleo 1.001
+k=59  m13: NOPASA / q_total 1.012 PASA  núcleo 1.160  ngc6752: PASA / q_total 0.980 PASA  núcleo 1.002
+k=58  m13: NOPASA / q_total 1.010 PASA  núcleo 1.158  ngc6752: PASA / q_total 0.979 PASA  núcleo 1.002
+k=57  m13: NOPASA / q_total 1.008 PASA  núcleo 1.155  ngc6752: PASA / q_total 0.977 PASA  núcleo 0.999
+k=56  m13: PASA / q_total 1.007 PASA  núcleo 1.149  ngc6752: PASA / q_total 0.976 PASA  núcleo 0.999
+k=55  m13: PASA / q_total 1.005 PASA  núcleo 1.150  ngc6752: PASA / q_total 0.975 PASA  núcleo 0.999
+k=54  m13: PASA / q_total 1.004 PASA  núcleo 1.146  ngc6752: PASA / q_total 0.973 PASA  núcleo 0.999
+k=53  m13: PASA / q_total 1.002 PASA  núcleo 1.146  ngc6752: PASA / q_total 0.972 PASA  núcleo 1.000
+k=52  m13: PASA / q_total 1.000 PASA  núcleo 1.144  ngc6752: PASA / q_total 0.969 PASA  núcleo 0.995
