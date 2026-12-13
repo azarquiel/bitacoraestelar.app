@@ -106,7 +106,8 @@ ok(JSON.stringify(chico.poblacion.sinteticas({ ra: M13.ra, dec: M13.dec })) === 
   var pob0 = C.poblacionCacheada(M13), orig = pob0.sinteticas, claves = [];
   pob0.sinteticas = function (o) { claves.push(Object.keys(o).sort().join(',')); return orig(o); };
   try { pinta(eq[0], eq[1]); } finally { pob0.sinteticas = orig; }
-  ok(claves.length > 0 && claves.every(function (k) { return k === 'dec,ra,realization'; }),
+  // release viene del catálogo, no del equipo (#737, ADR 0053).
+  ok(claves.length > 0 && claves.every(function (k) { return k === 'dec,ra,realization' || k === 'dec,ra,realization,release'; }),
      eq[0] + ' mm: pintarCumulo pide sintéticas solo con {' + claves[0] + '}');
 });
 

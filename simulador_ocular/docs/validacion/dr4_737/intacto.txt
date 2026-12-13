@@ -1,0 +1,7 @@
+# DR3 intacto y DR4 k = 75 intacto tras el cableado (ADR 0053, criterio 4). Corridas sobre cc5abd0 (DR3) y f04827d (DR4); SHA-256 de la salida nueva y del fichero versionado.
+# Órdenes: las de dr4_684/ (M13, NGC 6752, con --q-ref 0.950 / 0.908) y dr4_727/README.md (M5, NGC 6397), --release dr3 --k 75; M5 DR4 sin --k con gaiaCrowdingKDr4 = 75.
+IGUAL  b16fe0cf554dd0e266f29f825d2307a8a62987a476f16b5284aad9cc19a34560  nuevo m13 DR3 k75  vs  dr4_684/conservacion_m13_dr3_k75.txt
+IGUAL  85cbbe330df8131e0b43221790ab495272984274a3efd756ec0362a9cd54e4d2  nuevo ngc6752 DR3 k75  vs  dr4_684/conservacion_ngc6752_dr3_k75.txt
+IGUAL  9e2cba98c9b39b3c1da3805be6aa4be77c33b888c22e32d356aca9b77da82bc6  nuevo ngc5904 DR3 k75  vs  dr4_727/conservacion_ngc5904_dr3_k75.txt
+IGUAL  45540278797f21058702dad965d09eed2bdcd590f72d6e112d8a52291f6f8ebc  nuevo ngc6397 DR3 k75  vs  dr4_727/conservacion_ngc6397_dr3_k75.txt
+IGUAL  6a8aaadffa3ca4765937fdf42c01b446ad5d06914e67b3911af6a858a81dfb40  nuevo M5 DR4 (producción, k_DR4 = 75)  vs  dr4_727/conservacion_ngc5904_dr4_k75.txt
