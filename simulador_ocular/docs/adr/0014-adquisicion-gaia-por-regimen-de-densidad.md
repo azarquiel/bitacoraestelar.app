@@ -255,3 +255,28 @@ Dos cosas que decide el dueño antes de desplegar:
 2. La DR3 de la cadena se cachea como definitiva porque, en #703, el relevo era lo normal en
    M6/M7. Con AIP delante esa premisa cambia: si AIP entrega, el relevo es la excepción y una
    DR3 definitiva tapa la DR4 que llegaría al día siguiente.
+
+### Decisión del dueño (grilling 2026-12-12, comentario en #726)
+
+Ese día 0 de 4 jobs de AIP dieron datos: llegan a COMPLETED con `nrows` en el XML, pero
+todas las descargas cortan a los ~60 s (200 vacío o 504 con 636 B de HTML), incluso un
+histograma de ~20 filas. Aun así:
+
+1. **Prima DR4**: DR3 irá desapareciendo.
+2. **Espera máxima de 10 min por campo denso.** El aviso del cliente dice «hasta 10 min» junto
+   al «paso N de 3», sea cual sea el proveedor.
+3. **AIP delante para todos los conos.** Elegir proveedor por radio queda descartado: la
+   lentitud de ESA depende de la zona del cielo, no del tamaño (centro en M7: 0,1° tarda 4,5 s
+   y 0,2° tarda 1580 s, `../validacion/esa_teselas_710.txt`). La carrera ESA/AIP queda como
+   mejora futura.
+4. **Corte general de 6 h.** Si un paso de AIP caduca sin resultado y hay relevo, la cadena se
+   salta AIP en todos los conos durante 6 h (marca `cache_gaia/aip.corte`, clave `corte` del
+   proveedor, `GAIA_AIP_CORTE`). Una descarga vacía suelta no corta, porque se reintenta dentro
+   del paso. Un ERROR de AIP tampoco corta, porque no es «no entrega a tiempo». Pasadas las 6 h,
+   el siguiente cono vuelve a probar AIP.
+5. **El DR3 de la cadena caduca al día** (`.provisional`, `GAIA_PROVISIONAL_TTL`), como la sonda
+   de #681, en vez de quedar definitivo. Coincide con el día en que la marca de relevo manda
+   el cono directo a GAVO. Coste: rehacer la cadena DR3 de un campo denso una vez al día
+   mientras AIP no entregue.
+6. **Se despliega sin esperar a que AIP funcione.** El criterio 5 de #726 (M6 y M7 en DR4 por
+   debajo de 600 s de mediana) queda abierto, y se vuelve a medir cuando AIP entregue.

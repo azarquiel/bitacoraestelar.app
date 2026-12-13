@@ -61,6 +61,8 @@ foreach ($campos as $nombre => [$ra, $dec, $rad]) {
         }
         $s = round(microtime(true) - $t0, 1);
         @unlink($ruta);
+        @unlink(substr($ruta, 0, -4) . '.provisional');   // la cadena que acaba en DR3 la deja (#726)
+        @unlink(GAIA_CACHE_DIR . '/aip.corte');   // cada repetición vuelve a probar AIP
         @unlink(GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, 19.5, null, null) . '.relevo');   // cada repetición empieza sin marca de relevo
         $j = is_string($res) ? json_decode($res, true) : null;
         $uws = count($GLOBALS['cache_lru_traza']);

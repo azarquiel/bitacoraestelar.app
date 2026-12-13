@@ -197,6 +197,7 @@ eq($GLOBALS['red_log'], ['gavo fase', 'gavo resultado', 'gavo crear datos', 'gav
 eq([$estado()['paso'] ?? null, $estado()['n'] ?? null, $estado()['job'] ?? null], ['datos', 2, $JOB_G . 'd'], '.job: paso datos, 2 filas previstas');
 $r = $avanzar(red(['gavo fase' => [200, 'COMPLETED'], 'gavo resultado' => $OK]));
 eq([json_decode((string) $r, true)['release'] ?? null, count(json_decode((string) $r, true)['data'] ?? [])], ['dr3', 2], 'datos COMPLETED: el JSON final, DR3 de GAVO');
+ok(is_file($PROV), 'cadena acabada en DR3: entrada provisional, caduca al día (#726, decisión 5)');
 
 echo "7. El resultado no baja: se reintenta, salvo job caducado\n";
 limpiar(); sin_cuenta();
@@ -250,6 +251,7 @@ eq($GLOBALS['red_log'][2] ?? null, 'esa crear hist', 'relevo de hace más de un 
 
 echo "11. AIP primero (#726): DR4 sin cuenta, CSV y relevo detrás\n";
 $JOB_A = GAIA_PROVEEDORES['aip']['async'] . '/A1';
+$CORTE = GAIA_CACHE_DIR . '/aip.corte';   // corte general de AIP (#726, decisión 4)
 $CSV_DATOS = "ra,dec,phot_g_mean_mag,bprp,astrometric_params_solved\n10.0,10.0,12.0,0.8,31\n10.01,10.0,15.0,1.1,31\n";
 limpiar(); sin_cuenta();
 $fetch($PISTA_DENSA, red(['aip crear hist' => [303, '', $JOB_A], 'aip run' => [200, '']]));
@@ -262,12 +264,14 @@ eq([$estado()['paso'] ?? null, $estado()['n'] ?? null, $estado()['job'] ?? null]
 $r = $avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, $CSV_DATOS]]));
 $j = json_decode((string) $r, true);
 eq([$j['release'] ?? null, $j['data'] ?? null], ['dr4', $FILAS], 'datos en CSV: la respuesta final de siempre, en DR4');
+ok(!is_file($PROV), 'cadena acabada en DR4: entrada definitiva, sin marca de provisional');
 // Descarga vacía (AIP, #710): se reintenta, no se cae al relevo.
 limpiar(); sin_cuenta();
 $sembrar(['job' => $JOB_A, 'paso' => 'hist']);
 eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, '']])), false, '200 vacío al bajar: sigue (false)');
 eq([$GLOBALS['red_log'], $estado()['job'] ?? null], [['aip fase', 'aip resultado'], $JOB_A], 'sin relevo: el .job sigue en AIP para reintentar');
 eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [0, '']])), false, 'http 0 al bajar: sigue (false)');
+ok(!is_file($CORTE), 'una descarga vacía suelta no corta AIP');
 // AIP no puede seguir: relevo detrás, sin marca de cono (la marca es de ESA).
 $casos = [
     'sin cuenta → GAVO' => [static function (): void { sin_cuenta(); }, ['gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']], ['aip delete', 'gavo crear hist', 'gavo run'], $JOB_G],
@@ -282,7 +286,23 @@ foreach ($casos as $nombre => [$preparar, $resp, $log, $job]) {
     eq(array_values(array_diff($GLOBALS['red_log'], ['aip fase'])), $log, "AIP caduca, $nombre: borra el job de AIP y rehace el histograma");
     eq([$estado()['job'] ?? null, $estado()['paso'] ?? null], [$job, 'hist'], "AIP caduca, $nombre: el .job apunta al relevo, desde hist");
     ok(is_file($RELEVO), "AIP caduca, $nombre: marca el cono después de relanzar (la cadena completa irá directa a GAVO)");
+    ok(is_file($CORTE), "AIP caduca, $nombre: corte general de AIP para todos los conos");
 }
+// Corte general de 6 h: cualquier cono nuevo se salta AIP; pasado el plazo, vuelve a probarlo.
+limpiar(); sin_cuenta();
+touch($CORTE);
+$fetch($PISTA_DENSA, red(['gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']]));
+eq($GLOBALS['red_log'], ['gavo crear hist', 'gavo run'], 'AIP cortado: la cadena nueva empieza detrás, sin preguntarle');
+limpiar(); sin_cuenta();
+touch($CORTE);
+envejecer($CORTE, GAIA_AIP_CORTE + 10);
+$fetch($PISTA_DENSA, red(['aip crear hist' => [303, '', $JOB_A], 'aip run' => [200, '']]));
+eq($GLOBALS['red_log'], ['aip crear hist', 'aip run'], 'corte de más de 6 h: la cadena nueva vuelve a probar AIP');
+// Un error de AIP que no es caducidad (fase ERROR) va al relevo sin cortar AIP.
+limpiar(); sin_cuenta();
+$sembrar(['job' => $JOB_A, 'paso' => 'hist']);
+$avanzar(red(['aip fase' => [200, 'ERROR'], 'aip delete' => [303, ''], 'gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']]));
+eq([$estado()['job'] ?? null, is_file($CORTE)], [$JOB_G, false], 'AIP en ERROR: relevo a GAVO, sin corte general');
 // Creación sin respuesta: un reintento, no con 429.
 limpiar(); sin_cuenta();
 $fetch($PISTA_DENSA, red(['aip crear hist' => [[0, ''], [303, '', $JOB_A]], 'aip run' => [200, '']]));

@@ -1381,11 +1381,12 @@
      inabortable: nadie puede decidir por él. */
   /* Aviso de campo denso: lo pinta cada página donde quiera, el texto es uno.
      El progreso solo avanza mientras alguien vuelve a preguntar, de ahí lo de
-     la página abierta; no se promete un tiempo (hay una sola medida). */
+     la página abierta. «Hasta 10 min» es la espera máxima que fija el dueño
+     para un campo denso, sea cual sea el proveedor (#726, decisión 2026-12-12). */
   function textoPendiente(info) {
     return 'Campo muy denso: Gaia no lo sirve al momento y se está pidiendo por partes (paso ' +
       ((info && info.paso) || 1) + ' de ' + ((info && info.pasos) || 3) + '). La primera vez puede tardar ' +
-      'bastantes minutos: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
+      'hasta 10 min: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
   }
   /* Quien espera una entrada pendiente quiere saberlo, se uniera antes o
      después del primer 202 (el precalentado suele ser quien la lanzó). */

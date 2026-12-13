@@ -87,13 +87,13 @@ const GAIA_TECHO_FILAS     = 175000;
 const GAIA_RELEASE = 'dr4'; // ADR 0044 (#680) decide migrar; ADR 0042, enmienda #681
 /* Una sonda que no contestó ESA (429, caído) sale de GAVO o CDS en DR3, pero
    ESA sí la habría servido en DR4. Se cachea como provisional y, pasado este
-   plazo, se vuelve a pedir (#681). La segura y la cadena no: la segura solo
-   tiene DR3, y una cadena DR3 (sin cuenta de ESA, o por el relevo de #703,
-   que en M6 y M7 es lo normal) costaría 5-20 min rehacerla cada día. */
+   plazo, se vuelve a pedir (#681). La cadena que acaba en DR3 (relevo a
+   GAVO) también, aunque rehacerla cueste 5-20 min: prima DR4 (#726, decisión
+   del dueño 2026-12-12). La segura no: solo tiene DR3. */
 const GAIA_PROVISIONAL_TTL = 86400; // s: = GAIA_CLIENT_MAXAGE
 /* Ficheros de cache_gaia/ fuera del LRU que caducan solos (#712): la marca de
    relevo solo vale un día (gaia_cadena_lanzar); pasado, la limpieza la borra. */
-const GAIA_CACHE_CADUCAN = ['*.relevo' => GAIA_PROVISIONAL_TTL];
+const GAIA_CACHE_CADUCAN = ['*.relevo' => GAIA_PROVISIONAL_TTL, '*.corte' => 6 * 3600];   // = GAIA_AIP_CORTE, que se define después
 const GAIA_DR4     = ['tabla' => 'gaiadr4.gaia_source', 'release' => 'dr4', 'marca' => 'astrometric_params AS astrometric_params_solved'];
 /* Granularidad del agregado ESPACIAL del velo (ADR 0029): celdas de 1/N grados.
    0,125° (N=8) fijada por el barrido previo — la más gruesa que conserva el
@@ -135,6 +135,7 @@ const GAIA_ESA_ASYNC_TTL    = 600;                // s: un paso de ESA sin acaba
 const GAIA_AIP_COLA         = '5m';               // M7 ejecuta en 7-10 s (#710); 300 s dejan margen sin pedir la cola de 2 h
 const GAIA_AIP_ASYNC_TTL    = 200;                // s: plazo de un paso en AIP = 600 s del objetivo de #726 entre los 3 pasos; pasado, la cadena DR4 ya llega tarde y cae al relevo
 const GAIA_AIP_DESCARGA     = 120;                // s: plazo de curl al bajar el resultado; el de GAVO (55 s) cortaría la descarga típica
+const GAIA_AIP_CORTE        = 6 * 3600;           // s: corte general tras un paso de AIP caducado sin resultado; decisión del dueño (#726, 2026-12-12)
 /* Lo que se sabe de cada proveedor TAP de Gaia, en un solo sitio (#744).
    El ORDEN es el de la sonda (ARI, ESA, GAVO, CDS; ADR 0042); la segura y la
    cadena lo filtran sin reordenar (GAVO, CDS; ESA, GAVO: ADR 0014). Claves:
@@ -152,6 +153,8 @@ const GAIA_AIP_DESCARGA     = 120;                // s: plazo de curl al bajar e
      cuenta        la cadena va con la cookie de la cuenta (GAIA_ESA_SESION)
      relevo        si no puede seguir, la cadena se rehace en los proveedores
                    que vienen detrás (_gaia_cadena_provs con `tras`)
+     corte         s: un paso suyo caducado sin resultado lo saca de la cadena
+                   de TODOS los conos ese tiempo (marca `<prov>.corte`)
    Sin `sync`, el proveedor solo está en la cadena (AIP, #726). */
 const GAIA_TAP_PARAMS = '?REQUEST=doQuery&LANG=ADQL&FORMAT=json%s&QUERY=%s';
 const GAIA_PROVEEDORES = [
@@ -159,6 +162,7 @@ const GAIA_PROVEEDORES = [
         'host' => '/^gaia\.aip\.de\z/',
         'async' => 'https://gaia.aip.de/tap/async', 'async_ttl' => GAIA_AIP_ASYNC_TTL,
         'formato' => 'csv', 'cola' => GAIA_AIP_COLA, 'descarga' => GAIA_AIP_DESCARGA, 'relevo' => true,
+        'corte' => GAIA_AIP_CORTE,
     ],
     'ari'  => [...GAIA_DR4,   // #697: misma tabla que ESA; sin astrometric_params_solved (400 en #691)
         'host' => '/^gaia\.ari\.uni-heidelberg\.de\z/',   // antes que GAVO: los dos son uni-heidelberg.de
@@ -1207,7 +1211,7 @@ function gaia_cadena_avanzar(string $ruta_job, array $cono, ?callable $pedir = n
     }
     $a = gaia_cadena_avance($e, $res, $cono['rad'], $cono['mag']);
     if (isset($a['listo'])) {
-        return $a['listo'];
+        return gaia_marcar_provisional($a['listo'], $ruta_job);   // DR3 del relevo: caduca al día (#726)
     }
     if (isset($a['lanzar']) && _gaia_cadena_crear($ruta_job, $a['estado'], $cono, [$prov], $pedir)) {
         return false;
@@ -1217,6 +1221,10 @@ function gaia_cadena_avanzar(string $ruta_job, array $cono, ?callable $pedir = n
        sin error visible. Desde GAVO no hay relevo: 502, como antes de #703. */
     if (!empty(GAIA_PROVEEDORES[$prov]['relevo'])) {
         gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT, $pedir);   // no deja el job ocupando la cola
+        // Paso caducado sin resultado: el proveedor no entrega hoy, corte general (#726). Un ERROR no corta.
+        if (isset(GAIA_PROVEEDORES[$prov]['corte']) && _gaia_cadena_caducado($ruta_job, $prov)) {
+            @touch(GAIA_CACHE_DIR . '/' . $prov . '.corte');
+        }
         $sigue = _gaia_cadena_crear($ruta_job, ['paso' => 'hist'], $cono, _gaia_cadena_provs($cono, $prov), $pedir);
         // La marca va DESPUÉS de relanzar, para que ESA conserve su turno detrás de AIP;
         // la siguiente cadena del cono (la completa sin `desde`) ya va directa a GAVO.
@@ -1268,19 +1276,23 @@ function _gaia_cadena_crear(string $ruta_job, array $e, array $cono, array $prov
 
 /** Proveedores de la cadena del cono, en orden: AIP, ESA (solo con cuenta) y
     GAVO. Con `$tras`, solo los que van detrás de ese (relevo). Si el cono cayó
-    al relevo hace menos de un día, solo los que no tienen relevo detrás (GAVO). */
+    al relevo hace menos de un día, solo los que no tienen relevo detrás (GAVO).
+    Un proveedor con su marca `.corte` reciente no entra (#726). */
 function _gaia_cadena_provs(array $cono, ?string $tras = null): array {
-    $marca = _gaia_cadena_ruta_relevo($cono);
+    $reciente = static fn(string $f, int $ttl): bool => is_file($f) && time() - (int) filemtime($f) < $ttl;
+    $cortados = array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d, string $p): bool =>
+        isset($d['corte']) && $reciente(GAIA_CACHE_DIR . '/' . $p . '.corte', $d['corte']), ARRAY_FILTER_USE_BOTH));
     return gaia_cadena_orden(gaia_esa_credenciales(gaia_esa_ini()) !== null,
-        is_file($marca) && time() - (int) filemtime($marca) < GAIA_PROVISIONAL_TTL, $tras);
+        $reciente(_gaia_cadena_ruta_relevo($cono), GAIA_PROVISIONAL_TTL), $tras, $cortados);
 }
 
 /** La regla del orden de _gaia_cadena_provs, sin disco. Pura. */
-function gaia_cadena_orden(bool $esa_con_cuenta, bool $relevo_reciente = false, ?string $tras = null): array {
+function gaia_cadena_orden(bool $esa_con_cuenta, bool $relevo_reciente = false, ?string $tras = null, array $cortados = []): array {
     $orden = array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d): bool => isset($d['async'])));
     $detras = $tras === null ? $orden : array_slice($orden, (int) array_search($tras, $orden, true) + 1);
     return array_values(array_filter($detras, static fn(string $p): bool =>
-        (empty(GAIA_PROVEEDORES[$p]['cuenta']) || $esa_con_cuenta) && !($relevo_reciente && !empty(GAIA_PROVEEDORES[$p]['relevo']))));
+        (empty(GAIA_PROVEEDORES[$p]['cuenta']) || $esa_con_cuenta) && !($relevo_reciente && !empty(GAIA_PROVEEDORES[$p]['relevo']))
+        && !in_array($p, $cortados, true)));
 }
 
 /** Qué hacer con la descarga del resultado de un paso terminado. `$res` es el

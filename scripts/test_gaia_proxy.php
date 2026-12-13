@@ -938,6 +938,11 @@ eq(gaia_cadena_orden(true, false, 'aip'), ['esa', 'gavo'], 'relevo de AIP con cu
 eq(gaia_cadena_orden(false, false, 'aip'), ['gavo'], 'relevo de AIP sin cuenta: GAVO');
 eq(gaia_cadena_orden(true, false, 'esa'), ['gavo'], 'relevo de ESA: GAVO, como en #703');
 eq(gaia_cadena_orden(true, true), ['gavo'], 'cono marcado por un relevo reciente: directo a GAVO, sin AIP ni ESA');
+eq(gaia_cadena_orden(true, false, null, ['aip']), ['esa', 'gavo'], 'AIP cortado (6 h): ESA y GAVO');
+eq(gaia_cadena_orden(false, false, null, ['aip']), ['gavo'], 'AIP cortado y sin cuenta: GAVO');
+ok(GAIA_PROVEEDORES['aip']['corte'] === GAIA_AIP_CORTE && GAIA_AIP_CORTE === 6 * 3600, 'AIP lleva el corte general de 6 h');
+ok(!isset(GAIA_PROVEEDORES['esa']['corte']) && !isset(GAIA_PROVEEDORES['gavo']['corte']), 'ni ESA ni GAVO llevan corte general');
+eq(GAIA_CACHE_CADUCAN['*.corte'], GAIA_AIP_CORTE, 'la limpieza borra la marca de corte a las 6 h, como el corte');
 ok(!array_key_exists('aip', gaia_proveedores_en_orden(268.463, -34.793, 0.89, 19.5, false)), 'AIP no entra en la sonda (ADR 0042 sin cambios)');
 ok(!array_key_exists('aip', gaia_proveedores_en_orden(268.463, -34.793, 0.89, 19.5, true)), 'ni en la segura');
 // Criterio 3: CSV, cola explícita (AIP ignora EXECUTIONDURATION; la duración la fija QUEUE).
