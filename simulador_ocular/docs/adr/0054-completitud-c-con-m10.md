@@ -8,16 +8,17 @@ Estado: prerregistrado (sin correr)
 Issue #735 (hija de #590, sub-issue de #716). Los ADR 0051 (k por régimen) y 0053 (k por release)
 no cierran el doble conteo del núcleo de M13 con DR4 (q 1,218 frente al tope 1,155) ni el de M5
 (1,146 frente a 1,102). Bajar k quita luz casi por igual en todos los anillos (ADR 0053). Antes de
-otra perilla empírica se prueba un modelo publicado de la función de selección de Gaia, con todos
-sus parámetros fijados por la literatura.
+otra perilla empírica se prueba un modelo publicado de la función de selección de Gaia, con la
+sigmoide fijada por la literatura.
 
 Respuestas del dueño a las preguntas de #735
 ([comentario](https://github.com/azarquiel/bitacoraestelar.app/issues/735#issuecomment-7674357527)):
 
-- Opción A (M10).
-- Un ciclo, con una sola variante.
-- Listón sin relajar: cada cúmulo con su tope 1 + 2σ.
-- M10 sale del cono de la release que se dibuja.
+- P1: opción A (M10).
+- P2: un ciclo, con una sola variante. Si falla, el límite declarado cubre el núcleo de M13 (1,218)
+  y el de M5 (1,146).
+- P4: listón sin relajar: cada cúmulo con su tope 1 + 2σ; anillos 0,9-1,1.
+- P3 (2026-12-13): M10 sale del cono de la release que se dibuja, y se declara el límite de escala.
 
 ## Decisión
 
@@ -26,7 +27,7 @@ Se prerregistra (lo corrido irá en «Resultado»).
 ### La función
 
 **S(G | M10)**: la del código de GaiaUnlimited, `src/gaiaunlimited/selectionfunctions/surveyTCG.py`,
-commit 7472a9a, `sigmoid` (l.256-272) y constantes (l.291-302):
+commit 7472a9a, `sigmoid` (l.256-272) y `m10_to_completeness` (constantes l.291-302):
 
 ```
 S = 1 − (0,5·(tanh((G − x)/y) + 1))^z
@@ -41,7 +42,8 @@ az 0,0061441  bz 0,0368171  cz 0,3514056   M_break 20,5193696
   estrellas brillantes.
 - Las constantes del código difieren de la Tabla 1 en bx (0,649) y bz (0,034). Las dos caen
   dentro del intervalo posterior del paper.
-- Test del portado a JS, con tres puntos calculados con esa forma y esas constantes:
+- Test del portado a JS: tres puntos calculados con las dos funciones del paquete en 7472a9a, sin
+  tocar (`simulador_ocular/docs/validacion/dr4_735/fixture_s.txt`):
 
   | G | M10 | S |
   |---|---|---|
@@ -53,30 +55,41 @@ az 0,0061441  bz 0,0368171  cz 0,3514056   M_break 20,5193696
 No se filtra por astrometría (es la ADQL del paquete, l.190-194). Sale del cono de la release que
 se dibuja: DR3 con DR3 y DR4 con DR4.
 
-**Anillos de M10** (en r_h de Harris): 0-0,125, 0,125-0,25, 0,25-0,5, 0,5-1, 1-2 y 2-4.
+**Geometría**: centro del cúmulo y r_h de `BITACORA_GLOBULARES` (Harris 2010), los mismos que
+usan `harness_fusion_blending.js`, `spike_684_k.js` y `test_completitud_fabricius.js`.
+
+**Anillos de M10** (en r_h): 0-0,125, 0,125-0,25, 0,25-0,5, 0,5-1, 1-2 y 2-4.
 
 - Un anillo con menos de **20 trazadores** (el mínimo del paquete) se funde con el de fuera, y así
-  hasta llegar a 20.
+  hasta llegar a 20. Si el último no llega, se funde con el de dentro.
 - La salida imprime cada fusión. Fundir nunca activa la variante.
+- **Centro de un anillo** = (r_in + r_out)/2, tras fundir.
 - **Continuidad en r** (invariante 7: un escalón dibuja anillos): M10(r) es lineal en r entre los
-  centros de los anillos (ya fundidos). Por dentro del primer centro y por fuera del último es
-  constante.
+  centros. Por dentro del primer centro y por fuera del último es constante (también más allá de
+  4 r_h, donde el arnés de conservación sigue hasta 8 r_h).
 
 **Fracción del subconjunto** f(G, r): de las entradas con G del cono, la fracción que cuenta en
 `c` (`cuentaEnC`: 5/6p y BP−RP; es lo que miden la Tabla A.1 y la métrica HST).
 
 - Se mide en los mismos anillos, ya fundidos, con este corte en G: ≤ 14, luego de 1 en 1 mag
   hasta 21, y > 21.
-- Una celda con menos de 20 entradas se funde con su vecina más débil. La última se funde con la
-  más brillante.
-- Lleva la misma interpolación lineal en r. Es constante dentro de cada celda de G.
-- No se ajusta a HST ni a q. Es la ec. 6 del paper (S = S^sample · S^parent) medida en el propio
-  cono.
+- Fusión de celdas de G: de brillante a débil, una celda con menos de 20 entradas se funde con la
+  siguiente más débil, iterando hasta que todas tengan ≥ 20. La última, si no llega, se funde con
+  la anterior.
+- Misma interpolación lineal en r que M10. Constante dentro de cada celda de G.
+- **Se usa relativa al campo**: f_rel(G, r) = f(G, r) / f(G, anillo más externo). `c_campo`
+  (`gaiaM50` = 20, ADR 0039) es la `c` de hoy en el halo, y la de hoy ya pasa los criterios ahí.
+  Con f absoluta, la pérdida del subconjunto que ya recoja `c_campo` se contaría dos veces. Con
+  f_rel, en el anillo más externo vale 1 y el límite débil queda el de hoy. Celda con f = 0 en el
+  anillo externo: f_rel = 1.
+- f_rel no se ajusta a HST ni a q, pero **se mide en el cono juzgado**: su numerador es el de la
+  `c` medida. Es una corrección empírica por celda, no un parámetro de literatura. Lo que se prueba
+  con independencia es S. Defensas: el criterio 6 y el informe sin veredicto con f_rel = 1 (abajo).
 
 **La `c` nueva**:
 
 ```
-c(m, r) = f(G, r) · min( c_campo(m), S(G | M10(r)) )
+c(m, r) = f_rel(G, r) · min( c_campo(m), S(G | M10(r)) )
 G = m + gMenosV(bprp(m − dm))           (la conversión de gCorte, sin tocar)
 c_campo(m) = 1 / (1 + 10^((m − gaiaM50)/gaiaAncho)),  gaiaM50 = 20,0, gaiaAncho = 0,4
 ```
@@ -84,23 +97,28 @@ c_campo(m) = 1 / (1 + 10^((m − gaiaM50)/gaiaAncho)),  gaiaM50 = 20,0, gaiaAnch
 - Sustituye a m_crowd(r; k). El corte de #594 (`gCorte`) se aplica igual que hoy.
 - **Por qué `min` y no producto.** S ya lleva el límite débil, y c_campo también. El producto lo
   contaría dos veces.
-- Con M10 de campo (≈ 21; `dr4_735/escala_m10.txt`), S vale ≈ 1 en G ≤ 20. Así `min` deja el
-  límite débil a c_campo, como hoy, y S solo actúa donde hay aglomeración.
-- `f` multiplica fuera del `min` porque es condicional a estar en el catálogo.
+- Con M10 de campo (≈ 21; `dr4_735/escala_m10.txt`), S vale ≈ 1 en G ≤ 20, y `min` deja el límite
+  débil a c_campo, como hoy.
+- **Costura**: entra por la misma `completitud(m, rAs, gCorte, release)` de
+  `resources/js/bitacora-cumulos.js`, con la tabla de M10 y f_rel del par (cúmulo, release)
+  cargada. Los arneses (`spike_684_k.js`, `harness_fusion_blending.js`,
+  `test_completitud_fabricius.js`, `spike_737_guarda.js`) no cambian su cadena: solo cargan la
+  tabla.
 
-**Sin tabla**: un cúmulo sin M10 tabulado (y cualquier cúmulo en producción hasta que se adopte)
-usa la `c` de hoy, con k = 75.
+**Sin tabla**: un par (cúmulo, release) sin tabla usa la `c` de hoy, con k = 75.
 
 ### Variante (la única; familia de dos)
 
-Es M10 en una sola celda de 0-1,5′, la «core» del paper, en lugar de los anillos que caen dentro
-de 1,5′. Por fuera de 1,5′ siguen los anillos de arriba, y f no cambia.
+Los anillos se cortan en 1,5′. Dentro de 1,5′ hay una sola celda 0-1,5′ (la «core» del paper),
+con un M10 y una f, el mismo mínimo de 20 (si no llega, se funde hacia fuera) y centro en 0,75′.
+Fuera de 1,5′ quedan los anillos de la principal, recortados en 1,5′, con las mismas reglas.
 
 - **Solo se corre si la principal suspende algún criterio.** Si la principal pasa, la variante no
   se mira.
-- Al ser dos intentos, el falso aprobado de la familia es mayor que el de uno: se declara.
-- Si las dos suspenden, se acaba el ciclo. El q 1,218 del núcleo de M13 con DR4 queda como límite
-  declarado (ADR 0039, punto 3) y no se abre otra hija.
+- Familia de dos intentos: el falso aprobado es ≤ 2α (Bonferroni). La variante pasa todos los
+  criterios (1-8) y el signo, igual que la principal.
+- Si las dos suspenden, se acaba el ciclo. Quedan como límite declarado (ADR 0039, punto 3) el
+  núcleo de M13 con DR4 (1,218) y el de M5 (1,146), y no se abre otra hija.
 
 ### Datos
 
@@ -112,44 +130,65 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
 | 1 Tabla A.1 | DR3 (la A.1 es EDR3; misma astrometría) | los 26 de `fabricius_tabla.js` | 4 r_h o 132″, el mayor |
 | 2 M3 | DR3 | NGC 5272 | 4 r_h |
 | 3 controles | DR3 | los 12 de #722 | 4 r_h |
-| 4 conservación | DR4 | M13, NGC 6752, M5 | 4 r_h |
+| 3b guarda | DR4 | los 13 medibles de `spike_737_guarda.js` | 4 r_h |
+| 4 conservación | DR4 y DR3 | M13, NGC 6752, M5 (y NGC 6397 en DR3) | 4 r_h |
 | 5 HST M13 | DR4 | M13 (el cono del 4) | — |
 
 - Un cono que llega a las 50 000 filas del modo síncrono no vale: se baja por ESA asíncrono.
-- La tabla de M10 y f por cúmulo, anillo y release la genera un script en
+- La tabla de M10 y f_rel por cúmulo, anillo y release la genera un script en
   `simulador_ocular/docs/validacion/dr4_735/`.
 - M10 de los campos juzgados no se ha calculado antes de este commit.
+- **Alcance en producción**: solo llevan tabla los pares (cúmulo, release) juzgados aquí. Los demás
+  siguen con k = 75.
 
-## Criterios (los de #735; la regla se adopta solo si pasan todos)
+## Criterios (los de #735 más los heredados de #737; la regla se adopta solo si pasan todos)
 
 1. **A y B** de `test_completitud_fabricius.js`, sin cambiar su definición: A (sesgo de las celdas
    sin M13) en ±3; B (rms de M13) ≤ 10.
    - **Mejora ≥ 5 % sobre `main` donde actúa:** rms_main ≥ 1,05 · rms_nueva en las celdas de la
-     A.1 donde |c_nueva − c_main| > 1 punto. Es la definición del ADR 0051 (revisión H1).
-   - Dentro de muestra en el sentido de 0051: estas celdas calibraron k = 75 de `main`. La `c`
-     nueva no se ajusta a ellas.
-2. **M3** (`spike_684_k.js` sin tocar): celdas G 16-17 y 17-18 del núcleo. Pasa si |d| < 10 en
-   las dos. Hoy G 16-17 da +34,3.
+     A.1 donde |c_nueva − c_main| > 1 punto (definición del ADR 0051, revisión H1).
+   - Hacen falta **≥ 3 celdas** con |Δc| > 1 punto. Con menos, la mejora no se puede medir y el
+     criterio 1 cuenta como no cumplido.
+   - Dentro de muestra en el sentido de 0051: estas celdas calibraron k = 75 de `main`.
+2. **M3** (`spike_684_k.js`): celdas G 16-17 y 17-18 del núcleo. Pasa si |d| < 10 en las dos
+   (d = modelo − HST). Hoy G 16-17 da +34,3.
 3. **Controles**: las 12 celdas G 16-17 del núcleo de #722, en DR3. Pasa si ninguna queda en
    |d| ≥ 10.
-   - Se aplica la excepción N1 del ADR 0051: NGC 6397 (+11,1 con `main`) solo rechaza si la regla
-     lo aleja, es decir |d_nueva| ≥ 10 y |d_nueva| > |d_main|.
-4. **Conservación con DR4**: `harness_fusion_blending.js` sin tocar, con las órdenes del
-   ADR 0053 (`--q-ref` y `--rmax-rh` de cada cúmulo).
-   - **M13 y NGC 6752** (el ticket): q del núcleo ≤ 1,155, ningún anillo juzgado fuera de
-     0,9-1,1, y las dos líneas del ADR 0048 en PASA.
-   - **M5** (decisión P4): topes 1,102, 1,092, 1,075, 1,072 | 1,041, y q_total ≥ 0,844.
-   - M5 no se juzga con la banda 0,9-1,1: su q_ref de DR3 ya es 0,885.
+   - Excepción N1 del ADR 0051: NGC 6397 (+11,1 con `main`) solo rechaza si la regla lo aleja,
+     es decir |d_nueva| ≥ 10 y |d_nueva| > |d_main|.
+   - **3b. Guarda de #737 en DR4** (`spike_737_guarda.js`, regla del ADR 0053): ninguna celda con
+     modelo − HST > +10. M5 y NGC 6397 informan y no cuentan, como en 0053.
+4. **Conservación** (`harness_fusion_blending.js`, con las órdenes del ADR 0053: `--q-ref` y
+   `--rmax-rh` de cada cúmulo). Topes 1 + 2σ por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total) y cota
+   inferior de q_total:
+   - **M13**: 1,155 | 1,108 | 1,082 | 1,084 | 1,049; q_total ≥ 0,901 (ADR 0048, l.357-359).
+   - **NGC 6752**: 1,172 | 1,165 | 1,140 | — | 1,091; q_total ≥ 0,817 (ADR 0048, l.360-362).
+   - **M5** (P4): 1,102 | 1,092 | 1,075 | 1,072 | 1,041; q_total ≥ 0,844 (ADR 0053, l.55-58).
+   - M13 y NGC 6752 además: ningún anillo juzgado fuera de 0,9-1,1. M5 no se juzga con esa banda:
+     su q_ref de DR3 ya es 0,885.
+   - **4a, DR4**: los tres cúmulos.
+   - **4b, DR3**: los tres cúmulos con los mismos topes y cotas. NGC 6397 informa (sin potencia,
+     ADR 0052). `dr4_737/intacto.txt` deja de valer como «byte a byte»: la regla cambia DR3 a
+     propósito, y 4b lo sustituye.
 5. **Celda HST del núcleo de M13**, G 16-17 de `dr4_684/` (`spike_684_k.js`): |d| < 10. Hoy da
    −16,2.
-6. **Caso malo**: con M10 igual a 21,1 en todos los anillos (el campo abierto de
-   `dr4_735/escala_m10.txt`) y f igual que en la regla, la regla tiene que suspender. Si pasa,
-   la regla no se adopta: el aprobado vendría de f y no de M10.
+6. **Caso malo**: M10 = 21,1 en todos los anillos (el campo abierto de `dr4_735/escala_m10.txt`),
+   con la misma f_rel. **Suspende si incumple al menos uno de los criterios 1-5.** Tiene que
+   suspender. Si no suspende, la regla no se adopta: el aprobado vendría de f_rel y no de M10. Se
+   corre con la principal y, si se corre, con la variante.
+7. **Forma frente a amplitud**: en M5 y en NGC 6752 (DR4), respecto a k = 75,
+   Δq(≤0,25 r_h) < Δq(≤2 r_h): el núcleo baja más que el anillo ≤ 2 r_h. Si no, la regla solo
+   mueve la amplitud, como k (ADR 0053), y no se adopta.
+8. **Signo** (sección siguiente): una celda con el signo al revés ⇒ no cumplido, aunque pasen 1-7.
+
+**Informes sin veredicto**:
+
+- Todos los criterios con f_rel = 1 (cuánto aporta S sola).
+- Bootstrap (1000) de M10 por anillo y el intervalo de c que da en cada celda juzgada.
 
 **Si pasa:**
 
-- Se adopta en producción: la rama de `completitud` lee la tabla de M10 y f del cúmulo.
-- Los cúmulos sin tabla siguen con k = 75.
+- Se adopta en producción para los pares juzgados (ver «Alcance en producción»).
 - Cierra #716.
 
 **Si no pasa** (con la variante): criterio no cumplido, `main` queda igual y #716 se cierra como
@@ -157,19 +196,28 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
 
 ## Signo predicho
 
-- M10 del núcleo de M13 con DR4 cae por debajo de M_break. S(G 15-17) baja menos que la `c` de
-  hoy, que es c 7,6 en el núcleo de M13 a G 15-17.
-- Por eso c **sube** (hacia ≈ 35, la medida HST), salen menos sintéticas y q del núcleo baja.
-- En M5 y NGC 6752, q del núcleo baja más que q del anillo ≤ 2 r_h. Es lo que k no lograba
-  (ADR 0053).
-- Signo contrario en el núcleo de M13 (q sube) ⇒ no cumplido, aunque 4 pase.
+Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel también mueve c):
+
+| celda | hoy | signo de c_nueva − c_main |
+|---|---|---|
+| M13 núcleo, A.1 core G 15-17 (DR3) | c 7,6 (HST ≈ 35) | sube |
+| M13 núcleo HST G 16-17 (DR4) | d −16,2 | sube |
+| M3 núcleo G 16-17 (DR3) | d +34,3 | baja (≥ 24 puntos para pasar el 2) |
+| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | baja |
+| q del núcleo de M13 (DR4) | 1,218 | baja |
+
+- M3 y M13 piden correcciones opuestas (#721). k no puede darlas a la vez; M10 sí, porque se mide
+  en cada cono.
+- En M5 y NGC 6752, q del núcleo baja más que q ≤ 2 r_h (criterio 7).
 
 ## Lo ya visto (se declara)
 
 | dato | dónde | cifra |
 |---|---|---|
 | M13, M5, NGC 6752, NGC 6397 con DR4 y k 75 / 56 / 1 / 1e9 | ADR 0048, 0049, 0052, 0053 | p. ej. núcleo de M13 1,218 y de M5 1,146 con k 75 |
+| los mismos cuatro con DR3 y k 75 | ADR 0048, 0053 (`intacto.txt`) | p. ej. M13 núcleo 1,106 |
 | M3 y los 12 controles con `main` | ADR 0050, 0051 | M3 +34,3; NGC 6397 +11,1 |
+| guarda DR4 en k 1…75 | ADR 0053 (`dr4_737/guarda.txt`) | — |
 | HST M13 G 16-17 | ADR 0049 | −16,2 |
 | Tabla A.1 con `main` | ADR 0039, 0051 | A y B pasan |
 | escala de M10 DR3 frente a DR4 | `dr4_735/escala_m10.txt` (769114a) | campos vacíos \|ΔM10\| ≤ 0,18; NGC 6266 y NGC 6864, fuera de todo criterio: 7 de 8 anillos dentro de 3 puntos de c |
@@ -185,6 +233,8 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
   probado que el M10 de DR4 esté en la escala calibrada con DR3.
 - Se sigue con el M10 del cono DR4. Todo anillo juzgado con M10_DR4 < 17,5 se marca en la salida,
   y su veredicto se escribe como «sobre escala no verificada». **No cambia el veredicto.**
+- El umbral 17,5 se eligió **después** de ver `escala_m10.txt` (cualquier valor entre 17,24 y
+  18,55 separa el anillo que falla). Es una etiqueta, no un listón.
 - Además, la regla extrapola por debajo de 19,11, el borde de calibración del paper. El paper ya
   falla un 20 % en el 1,5′ interior de ω Cen.
 
@@ -193,24 +243,42 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
 | caso | qué simula | listón que lo debe rechazar | ¿rechaza? |
 |---|---|---|---|
 | `main` (k = 75) | el fallo del ticket | 2 (+34,3), 4 (M13 1,218; M5 1,146), 5 (−16,2) | sí (visto) |
-| M10 = 21,1 constante, f real | M10 sin información | criterio 6. Se predice que lo rechaza el 4: con S ≈ 1 en G ≤ 18, c = f·c_campo, y el déficit de sintéticas lo da solo f | se corre después; si no lo rechaza ninguno, la regla no se adopta |
+| M10 = 21,1 constante, f_rel real | M10 sin información | criterio 6 (cualquiera de 1-5). Se predice que lo rechaza el 4 o el 5: con S ≈ 1 en G ≤ 18, c = f_rel·c_campo. La predicción no es requisito | se corre después; si no lo rechaza ninguno, la regla no se adopta |
 | doble conteo completo (k = 1e9) | sin `c` | 4 (M13 1,661 total; M5 1,472 núcleo) | sí (visto) |
 | déficit (k = 1) | sin sintéticas en el núcleo | 4, cota inferior (M13 0,788 < 0,901; NGC 6752 0,707 < 0,817) | sí (visto) |
+| solo amplitud (k más bajo) | bajar la luz en todos los anillos | 7 (ADR 0053: −0,034 núcleo frente a −0,022…−0,037 resto) | sí (visto) |
 
 ## Puntos de CODING_STANDARDS
 
 | punto | cómo |
 |---|---|
 | Caso malo rechazado | tabla de arriba. El de M10 constante es el criterio 6 |
-| Potencia | sin parámetro libre: no hay rango que barrer. Los listones rechazan `main`, k = 1 y k = 1e9 (vistos) |
-| Referencia no degenerada | HST (2, 3, 5), Tabla A.1 (1), q_ref de DR3 (4) |
-| Grados de libertad | 0 ajustados. Elegidas antes de ver los campos juzgados: anillos, mínimo de 20, cortes de G de f, `min`. La variante es el segundo intento (familia de dos) |
-| Forma frente a amplitud | M10(r) cambia la forma radial de c, no solo su nivel. El signo predicho lo prueba |
-| Signo predicho | arriba |
-| Alcance | conos de la tabla de «Datos». En producción, solo cúmulos con tabla. El límite de escala va en su sección |
-| Controles del mismo régimen | 12 núcleos de #722 (3) y M5 con DR4 (4) |
-| Origen de cada cifra | constantes: 7472a9a. Listones: ADR 0048, 0051, 0053 y #735. Escala: 769114a |
+| Potencia | la sigmoide no tiene parámetro libre: no hay rango que barrer. Los listones rechazan `main`, k = 1, k = 1e9 y la pura amplitud (vistos) |
+| Referencia no degenerada | HST (2, 3, 3b, 5), Tabla A.1 (1), q_ref de DR3 (4) |
+| Grados de libertad | 0 ajustados en S. f_rel es una corrección empírica medida en el cono juzgado (declarada; defensas: 6 e informe con f_rel = 1). Elegidas antes de ver los campos juzgados: anillos, mínimo de 20, centros, cortes de G de f, normalización de f, `min`. La variante es el segundo intento (familia de dos, ≤ 2α) |
+| Forma frente a amplitud | criterio 7 |
+| Signo predicho | tabla por celda; criterio 8 |
+| Alcance | conos de la tabla de «Datos». En producción, solo pares juzgados. El límite de escala va en su sección |
+| Controles del mismo régimen | 12 núcleos de #722 (3), guarda DR4 (3b), M5 con DR4 (4) |
+| Origen de cada cifra | constantes y fixture: 7472a9a (`fixture_s.txt`). Listones: ADR 0048, 0051, 0053 y #735. Escala: 769114a |
 
 ## Revisiones
 
-(pendiente: revisión del prerregistro por un subagente limpio)
+**R1** (subagente limpio sobre 3511c04): 19 huecos, 11 bloqueantes. Cerrados en este commit:
+
+| hueco | arreglo |
+|---|---|
+| 1, 2 signo por celda y sobre c | tabla de signo por celda; criterio 8 |
+| 3 forma sin prueba | criterio 7 |
+| 4 f contaba dos veces en el halo | f_rel, normalizada al anillo más externo |
+| 5 f del cono juzgado | declarada como corrección empírica; informe con f_rel = 1 |
+| 6 qué es suspender en 6 | incumplir ≥ 1 de 1-5 |
+| 7 tope de NGC 6752 | topes y cotas por cúmulo con línea de origen |
+| 8 límite de M5 | añadido 1,146 |
+| 9 herencia de #737 | criterios 3b y 4b |
+| 10 variante ambigua | corte en 1,5′ definido |
+| 11 centros | (r_in + r_out)/2; geometría de Harris |
+| 12-19 menores | mínimo de 3 celdas; bootstrap; 17,5 declarado a posteriori; fixture del paquete; costura; ≤ 2α; alcance; fusión de f |
+
+No comprobado en R1: si `gaiaM50 = 20` se calibró con el subconjunto `cuentaEnC` o con todas las
+entradas. f_rel lo hace indiferente en el anillo externo.
