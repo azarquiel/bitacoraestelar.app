@@ -1,6 +1,6 @@
 Fecha: 2026-12-13
 Estado: medido
-Criterio **no cumplido**: ni la principal ni la variante pasan; las dos casos malos suspenden (6 se cumple). No se adopta; límite declarado. k = 75 en las dos releases; la costura queda sin tabla cargada.
+Criterio **no cumplido**: ni la principal ni la variante pasan; sus dos casos malos suspenden (6 se cumple). No se adopta; límite declarado. k = 75 en las dos releases; la costura queda sin tabla cargada.
 
 # 0054 · La completitud `c` con M10 (Cantat-Gaudin et al. 2023)
 
