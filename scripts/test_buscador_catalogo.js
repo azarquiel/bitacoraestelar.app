@@ -63,5 +63,10 @@ console.log('Alias (buscarPor):');
 ok(busca('Caldwell106', true).join() === 'NGC 104', 'con buscarPor, el alias encuentra el objeto');
 ok(busca('Caldwell106', false).length === 0, 'sin buscarPor, solo el texto visible');
 
+console.log('Palabras sueltas, en cualquier orden (auditoría UX F8):');
+ok(busca('globular 7078').join() === 'NGC 7078', '«globular 7078» encuentra M 15');
+ok(busca('7078 cúmulo').join() === 'NGC 7078', 'el orden no importa');
+ok(busca('globular 9999').length === 0, 'caso malo: una palabra que no está deja fuera');
+
 console.log('\n' + (fallos ? '✗ ' + fallos + ' fallo(s).' : '✓ Todo correcto.'));
 process.exit(fallos ? 1 : 0);

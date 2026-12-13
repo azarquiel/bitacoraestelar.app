@@ -328,6 +328,8 @@
           input: $('sim-tele-input'), suggest: $('sim-tele-sugg'),
           fuente: function () { return (catalogo.telescopios || []).filter(function (p) { return num(p.focal_mm) > 0; }); },
           texto: nombreTele, specs: specsTele,
+          // La apertura entra en la búsqueda: «dobson 200» es como se describe un tubo.
+          buscarPor: function (it) { return nombreTele(it) + ' ' + (num(it.apertura_mm) || '') + 'mm'; },
           // Con flota propia, al enfocar se listan ya sus telescopios (van los
           // primeros): un nombre propio como "El de viaje" no se encuentra
           // tecleando la marca, así que hay que poder verlos sin buscar. Sin
@@ -336,6 +338,12 @@
           // Getter: tras "Reintentar" hayFlota cambia y el buscador ya está montado.
           get todosSiVacio() { return hayFlota; },
           onElegir: function (it) { teleSel = it; $('sim-tele-input').value = nombreTele(it); limpiarTeleManual(); actualizar(); }
+        });
+        // Salir del campo sin elegir devuelve el nombre del telescopio activo: lo
+        // escrito a medias no puede quedar a la vista mientras se calcula con otro.
+        // El clic en una sugerencia llega después del blur y la elige igual.
+        $('sim-tele-input').addEventListener('blur', function () {
+          this.value = (teleSel && teleSel.id !== '_manual') ? nombreTele(teleSel) : '';
         });
         BitacoraBase.montarBuscadorCatalogo({
           input: $('sim-ocular-input'), suggest: $('sim-ocular-sugg'),
@@ -1510,7 +1518,7 @@
             return [o.constelacion, (o.mag != null ? 'mag ' + String(o.mag).replace('.', ',') : '')].filter(Boolean).join('  ·  ');
           },
           max: 40, todosSiVacio: true,
-          sinResultados: 'Sin coincidencias en esta lista',
+          sinResultados: 'Sin coincidencias en esta lista · prueba otra pestaña',
           onElegir: function (o) { input.value = ''; elegirObjeto(o); }
         });
         // Pestaña "Cualquier objeto": pública. Se puede apagar a mano con
