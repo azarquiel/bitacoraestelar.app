@@ -186,7 +186,8 @@ M15 a 100 mm (prueba de humo).
   cambiarlo se pide 4/4 (6 % por azar); para quedarse basta ≥ 3/4.
 - **Predicción del punto 1, precisada.** Antes de `adaptacionLocal`, el DN del glow no depende
   de M. En la imagen final lo mueven tres cosas: `adaptacionLocal` (sube G en D/5), el suelo de
-  pintado a 1 mm (SBe 25,34 > `SB_SUELO_PINTADO` 25,08) y la compresión bajo las estrellas. Por eso
+  pintado a 1 mm (SBe 25,34 > `SB_SUELO_PINTADO` 25,08; el 25,34 lo derivó el revisor y no está
+  versionado; el efecto se ve en el fondo de la columna «glow solo» del resumen) y la compresión bajo las estrellas. Por eso
   se predice «casi constante, G(D/1)/G(D/5) ≥ 0,6, no idéntico», que la regla (≤ 0,5) rechaza.
 - **Alcance.** El suelo de pintado actúa a 1 mm de pupila y queda dentro del barrido (es producción).
   Los controles f = 0,1 y 10 se juzgan con el ancla 0,8 y se publican también con 0,5 y 1,0, sin juzgar.
@@ -194,7 +195,7 @@ M15 a 100 mm (prueba de humo).
 ## Resultado
 
 Corrida: `node scripts/harness_halo_ab_779.js --ciego simulador_ocular/docs/validacion/779/ciego
---salida simulador_ocular/docs/validacion/779/resumen.txt`, arnés en c36b4c8. Dos corridas dan el
+--salida simulador_ocular/docs/validacion/779/resumen.txt`, arnés en f1136b3. Dos corridas dan el
 mismo resumen y las mismas imágenes, byte a byte.
 
 **Veredicto: error de forma** (fila 1 de la tabla, no depende del ciego). En las 4 parejas
@@ -208,11 +209,12 @@ juzgadas, G (el glow en el núcleo) no cae con el aumento. Sube:
 | M5, 400 mm | 42,0 → 41,9 → 52,9 |
 
 El signo encaja con lo predicho por el código, y es peor: la predicción era «casi constante», y G
-sube. Un diagnóstico aparte, sin estrellas, que no juzga, da el mecanismo en M13 a 200 mm:
+sube. La columna «glow solo» del resumen (misma escena sin estrellas, informativa, no juzga) da el
+mecanismo:
 
-- **Glow solo.** En el centro baja de 110 a 95 y a 86 DN (razón 0,78 > 0,5). `valorDeFlujo`
-  divide Im por el Fcielo de antes de la pupila, así que el contraste se mantiene; solo `nivelFondo`
-  se oscurece (20,6 → 3,8 → 1,0).
+- **Glow solo.** En el núcleo baja poco: G(D/1)/G(D/5) va de 0,79 a 0,82 en las 4 parejas (M13 a
+  200 mm: 105,9 → 92,1 → 83,3 DN). `valorDeFlujo` divide Im por el Fcielo de antes de la pupila,
+  así que el contraste se mantiene; solo el fondo se oscurece (21,0 → 4,0 → 1,0 DN).
 - **Por qué G sube en la escena completa.** A bajo aumento, las estrellas del núcleo ya llenan la
   compresión logarítmica, y el glow añade menos DN encima.
 
@@ -227,9 +229,12 @@ En la retina, el difuso tendría que caer ×25 de 5 a 1 mm de pupila. El render 
 - **Crumey-H2c.** r_C es mayor que r_p en todas las celdas (2r_C/D_cat de 1,08 a 3,05), como se
   demostró antes de correr.
 
-**Ciego: sin hacer.** Hay cuatro pares y una trampa en `simulador_ocular/docs/validacion/779/ciego/`.
-La clave está en `clave.txt`, en la misma carpeta: el dueño apunta su elección antes de abrirla.
-No cambia el veredicto (error de forma va primero), pero dirá si, con la forma arreglada, el corte
-mejora la imagen.
+**Ciego: degenerado, sin hacer.** En 3 de los 4 pares (M13 a 200 y 400 mm, M5 a 400 mm) el glow
+pintado acaba antes del corte en 0,4·D_cat: A y B salen iguales byte a byte, y el arnés los descarta
+(lo apunta `clave.txt`). Es coherente con la extensión refutada: no sobra halo que cortar. Queda un
+par (M5 a 200 mm) y la trampa en `simulador_ocular/docs/validacion/779/ciego/`, así que la regla
+del ciego (4/4 para confirmar) ya no puede cumplirse. No cambia el veredicto: error de forma va
+primero. El ciego se rehace en #780, con la forma arreglada y un corte dentro del glow pintado,
+prerregistrado allí.
 
 Hijo: #780 (codificación: el brillo del difuso no cae con el aumento).
