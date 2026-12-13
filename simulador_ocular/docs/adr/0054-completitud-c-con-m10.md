@@ -258,7 +258,7 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | M13 núcleo, A.1 core G 15-17 (DR3) | c 7,6 (Tabla A.1: 35) | sube |
 | M13 núcleo HST G 16-17 (DR4) | d +73,6 | sube (≥ 63,6 puntos para pasar el 5) |
 | M3 núcleo G 16-17 (DR3) | d +34,3 | sube (> 24,3 puntos para pasar el 2) |
-| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | sube si f_rel(G 16-17, núcleo) · S > c_main (0,294, ADR 0050 l.324). **Visto `tabla.txt`:** M10 17,425 (S ≈ 0,89) y f_rel 0,26 ⇒ c ≈ 0,23 < 0,294, d ≈ +17: apunta a suspender el 3 (N1) y el 8 |
+| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | signo exigido (criterio 8): sube, c_nueva > c_main (0,294, ADR 0050 l.324). **Visto `tabla.txt`:** M10 17,425 (S ≈ 0,89) y f_rel 0,26 ⇒ c ≈ 0,23 < 0,294, d ≈ +17: se predice que suspende el 3 (N1) y el 8 |
 | q del núcleo de M13 (DR4) | 1,218 | baja |
 
 - Las cuatro celdas piden subir c en el núcleo, y q del núcleo tiene que bajar: el freno es la
@@ -267,7 +267,7 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
   NGC 6752; criterio 7).
 - En M13 G 16-17 la c medida pasa de 0,306 (DR3) a 0,739 (DR4), y |ΔM10| entre releases es
   ≤ 0,28 en `escala_m10.txt`: S apenas cambia, el factor ≈ 2,4 lo pone f_rel. Se predice
-  f_rel_DR4 / f_rel_DR3 ≈ 2 en el núcleo de M13. Si sale ≈ 1, la regla no puede cuadrar a la vez la
+  f_rel_DR4 / f_rel_DR3 ≈ 2 en el núcleo de M13 (**visto en `tabla.txt`: 0,56 / 0,23 = 2,4**). Si sale ≈ 1, la regla no puede cuadrar a la vez la
   A.1 en DR3 y el 5 en DR4 (se informa).
 
 ## Lo ya visto (se declara)
@@ -303,7 +303,7 @@ de NGC 6397 se rehicieron a la vista de `tabla.txt` (sin tocar listones): son es
 - Además, la regla extrapola por debajo de 19,11, el borde de calibración del paper. El paper ya
   falla un 20 % en el 1,5′ interior de ω Cen.
 
-## Potencia frente al caso malo (declarada antes de ver M10 juzgados)
+## Potencia frente al caso malo (declarada antes de ver M10 juzgados; rehecha a la vista de `tabla.txt`, e432d29)
 
 Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
 
@@ -313,7 +313,7 @@ Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
 | S, G 17-18 | 0,008 | 0,046 | 0,127 | 0,244 | 0,387 | 0,543 | 0,786 |
 
 - El 5 se podía pasar con M10 17,0-17,4 y f_rel 0,76-0,99. **Visto `tabla.txt`:** núcleo de M13
-  DR4, M10 17,575 y f_rel G 16-17 0,56 ⇒ c ≈ 0,56 · 0,93 ≈ 0,52, fuera de [63,9, 83,9]: el 5
+  DR4, M10 17,575 y f_rel G 16-17 0,56 ⇒ c ≈ 0,56 · 0,93 ≈ 52 puntos, fuera de [63,9, 83,9]: el 5
   apunta a suspender. M10 está en el borde (≥ 17,6 ⇒ sin potencia), así que el caso malo dará casi
   lo mismo en el 5.
 - Si el M10 del núcleo es ≥ 17,6, S ≈ 0,95-1 en G ≤ 17: la principal da c ≈ f_rel y coincide
@@ -337,14 +337,14 @@ Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
 | punto | cómo |
 |---|---|
 | Caso malo rechazado | tabla de arriba. El de M10 constante es el criterio 6 |
-| Potencia | la sigmoide no tiene parámetro libre: no hay rango que barrer. Los listones rechazan `main`, k = 1, k = 1e9 y la pura amplitud (vistos). Frente al caso malo, solo con M10 del núcleo < 17,6 (sección propia) |
+| Potencia | la sigmoide no tiene parámetro libre: no hay rango que barrer. Los listones rechazan `main`, k = 1, k = 1e9 y la pura amplitud (vistos). Frente al caso malo, solo con M10 del núcleo < 17,6 (sección propia). Visto: núcleo de M13 DR4 17,575, en el borde; en el 5 casi no hay potencia y lo esperable es «no se adopta» |
 | Referencia no degenerada | HST (2, 3, 3b, 5), Tabla A.1 (1), q_ref de DR3 (4) |
 | Grados de libertad | 0 ajustados en S. f_rel es una corrección empírica medida en el cono juzgado (declarada; defensas: 6 e informe con f_rel = 1). Elegidas antes de ver los campos juzgados: anillos, mínimo de 20, centros, cortes de G de f, normalización de f, `min`. La variante es el segundo intento (familia de dos, ≤ 2α) |
 | Forma frente a amplitud | criterio 7 |
 | Signo predicho | tabla por celda; criterio 8 |
 | Alcance | conos de la tabla de «Datos». En producción, solo pares juzgados. El límite de escala va en su sección |
 | Controles del mismo régimen | 12 núcleos de #722 (3), guarda DR4 (3b), M5 con DR4 (4) |
-| Origen de cada cifra | constantes y fixture: 7472a9a (`fixture_s.txt`). Listones: ADR 0048, 0051, 0053 y #735. Escala: 769114a |
+| Origen de cada cifra | constantes y fixture: 7472a9a (`fixture_s.txt`). Listones: ADR 0048, 0051, 0053 y #735. Escala: 769114a. M10 y f_rel: e432d29 (`dr4_735/tabla.txt`). Retirada de la enmienda 1: `fabricius2021_tabla_a1.csv` |
 
 ## Revisiones
 
@@ -403,3 +403,7 @@ retira (decisión del dueño): su motivo choca con la Tabla A.1 (NGC 5466 núcle
 y solo cambiaba celdas del criterio 1. Con ella caen los huecos de la puerta (caso malo, umbral
 en el borde, grados de libertad, alcance). Cerrados aparte: «Potencia» y la fila de NGC 6397 con
 las cifras de `tabla.txt` (el 5 y el 3/N1 apuntan a suspender).
+
+**R6** (subagente limpio sobre c94eb10, retirada): 0 bloqueantes, 6 de redacción, cerrados: signo de
+NGC 6397 sin «si», unidades del 5 en puntos, título y fila de «Potencia» con lo visto, cociente
+2,4 marcado como visto, origen de cifras con e432d29 y la Tabla A.1.
