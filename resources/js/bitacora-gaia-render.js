@@ -751,24 +751,6 @@
     return -2.5 * Math.log10(fondo.flujo / (Math.PI * Math.pow(fondo.rad * 3600, 2)));
   }
 
-  /* Varianza SBF del velo (flujo²/arcsec⁴) a partir de los momentos del TAP:
-     m2 = Σf² sobre el cono; la varianza del brillo superficial medio es
-     m2/área². Hoy veloSB solo lee `flujo` (media) e ignora `m2` (hallazgo Q2 de
-     la Fase A): esta función expone el segundo momento que ya trae el proxy. */
-  function veloVar(fondo) {
-    if (!fondo || !(fondo.m2 > 0) || !(fondo.rad > 0)) return null;
-    var area = Math.PI * Math.pow(fondo.rad * 3600, 2);
-    return fondo.m2 / (area * area);
-  }
-
-  /* N_eff = ⟨I⟩²/σ² = (Σf)²/Σf² — estrellas efectivas por beam (Tonry &
-     Schneider 1988). Mismo número para una capa discreta o para el velo
-     (flujo²/m2). Fuente única de la fórmula, para que niebla y velo no la
-     reimplementen (ADR 0008). */
-  function nefSbf(sumaF, sumaF2) {
-    return (sumaF > 0 && sumaF2 > 0) ? (sumaF * sumaF) / sumaF2 : 0;
-  }
-
   // Suma fotométrica de dos brillos superficiales: los FLUJOS se suman.
   function sumaSB(sb, velo) {
     if (velo == null) return sb;
@@ -1287,6 +1269,9 @@
 
   /* ── Consulta a Gaia DR3 vía proxy (cache por coord+radio+profundidad) ── */
   var cacheGaia = {};
+  // Un campo denso trae hasta GAIA_MAX_ROWS (40 000) filas del proxy; sin tope,
+  // una sesión larga recorriendo campos acumula cientos de MB.
+  var GAIA_CACHE_MAX = 30;
   function radioConsulta(arcmin) {
     return Math.min(GAIA_RADIO_MAX, Math.max(GAIA_RADIO_MIN, (arcmin / 60) * 0.72));
   }
@@ -1554,8 +1539,7 @@
      por arriba. El Avance se recorta a ESTE cono, o la unión no coincidiría
      en el borde con la consulta sin `desde`. */
   function conoProxy(ra, dec, rad) {
-    function centro(x) { var y = x / 0.001; return +((y < 0 ? -1 : 1) * Math.round(Math.abs(y)) * 0.001).toFixed(3); }
-    return { ra: centro(ra), dec: centro(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
+    return { ra: centro3(ra), dec: centro3(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
   }
   // Nº de filas de una celda íntegra de `ipix`, o -1.
   function filasCeldaAvance(buf, ipix) {
@@ -1837,7 +1821,9 @@
     // Reutiliza el caché solo si YA cubre el radio Y la profundidad pedidos:
     // sin el segundo chequeo, cambiar a un equipo más grande sobre el mismo
     // objeto se quedaba con el catálogo más somero que trajo el equipo chico.
-    if (ent && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
+    // Una entrada abortada no se reutiliza (como celdaAvance): sigue en la
+    // caché hasta que su rechazo se asienta, y unirse daría «cancelada».
+    if (ent && !ent.ctrl.signal.aborted && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
       unirse(ent, signal);
       avisarPendiente(ent, o && o.alPendiente);
       avisarAvance(ent, o && o.alAvance);
@@ -1956,7 +1942,13 @@
         arr.corte = magQ;
         return arr;
       });
-    cacheGaia[clave] = nueva;
+    // La más reciente al final (las claves no son enteros: orden de inserción);
+    // se expulsan las asentadas más viejas. Las pendientes tienen vistas esperando.
+    delete cacheGaia[clave]; cacheGaia[clave] = nueva;
+    var claves = Object.keys(cacheGaia);
+    for (var i = 0, n = claves.length; i < claves.length && n > GAIA_CACHE_MAX; i++) {
+      if (cacheGaia[claves[i]].asentada) { delete cacheGaia[claves[i]]; n--; }
+    }
     // Resuelta (o caída), ya no está pendiente: una vista posterior no debe
     // recibir el aviso viejo ni la provisional, ni la entrada retener oyentes.
     var asentar = function () {
@@ -3942,8 +3934,6 @@
     render: render,
     magLimite: magLimite, fondoMagLimite: fondoMagLimite,
     veloSB: veloSB,
-    veloVar: veloVar,
-    nefSbf: nefSbf,
     nieblaCampo: nieblaCampo,
     sbNiebla: sbNiebla,
     mlimNiebla: mlimNiebla,
