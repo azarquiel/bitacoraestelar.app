@@ -104,13 +104,17 @@ c_campo(m) = 1 / (1 + 10^((m − gaiaM50)/gaiaAncho)),  gaiaM50 = 20,0, gaiaAnch
   débil a c_campo, como hoy.
 - **Costura**: entra por la misma `completitud(m, rAs, gCorte, release)` de
   `resources/js/bitacora-cumulos.js`. La tabla se elige por la `release` que se pasa; sin release,
-  la `c` de hoy (lo exige `test_completitud_release.js`, l.48).
+  la `c` de hoy (lo exige `test_completitud_release.js`, l.48). Sus l.49-50 («'dr3' = la c de hoy»,
+  «'dr4' = cConK(K4)») usan M13, un par juzgado: pasan a «par sin tabla = la c de hoy» con un
+  cúmulo no juzgado, más una aserción nueva para la tabla de M13.
 - Cambios en los arneses (hoy llaman `completitud(m, r)` sin release): cada uno pasa la release
   explícita, DR3 en los criterios 1, 2, 3 y 4b, DR4 en 3b, 4a y 5. En `spike_684_k.js` las celdas
   DR3 y DR4 llevan cada una su release. La caché de `modelo` se indexa por (k, tabla), para que
   principal, variante, caso malo y f_rel = 1 no se pisen en un mismo proceso.
-  `spike_737_guarda.js` añade una columna «M10» junto a la de k = 75. El resto de la cadena,
-  idéntico.
+  `spike_737_guarda.js` añade una columna «M10» junto a la de k = 75.
+- `harness_fusion_blending.js`: `REL_C = RELEASE` (hoy l.41 da `undefined` en DR3, que es la c de
+  hoy); `momentos()` (l.147-160) y l.555 pasan la release, y a `pob.velo` se le da una closure con
+  ella; `cacheMom` (l.164) se indexa por (r, tabla). El resto de la cadena, idéntico.
 
 **Sin tabla**: un par (cúmulo, release) sin tabla usa la `c` de hoy, con k = 75.
 
@@ -157,8 +161,9 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
    - Hacen falta **≥ 3 celdas** con |Δc| > 1 punto. Con menos, la mejora no se puede medir y el
      criterio 1 cuenta como no cumplido.
    - Dentro de muestra en el sentido de 0051: estas celdas calibraron k = 75 de `main`.
-2. **M3** (`spike_684_k.js`): celdas G 16-17 y 17-18 del núcleo. Pasa si |d| < 10 en las dos
-   (d = modelo − HST). Hoy G 16-17 da +34,3.
+2. **M3** (`spike_684_k.js`): celdas G 16-17 y 17-18 del núcleo. Pasa si |d| < 10 en las dos.
+   **Convención en todo este ADR: d = c_medida − c_modelo** (la del ADR 0050, l.105, y la del
+   ticket). Hoy G 16-17 da +34,3 (medida 34,4, modelo 0,1; ADR 0051 l.265).
 3. **Controles**: las 12 celdas G 16-17 del núcleo de #722, en DR3. Pasa si ninguna queda en
    |d| ≥ 10.
    - Excepción N1 del ADR 0051: NGC 6397 (+11,1 con `main`) solo rechaza si la regla lo aleja,
@@ -174,16 +179,21 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
    - M13 y NGC 6752 además: ningún anillo juzgado fuera de 0,9-1,1. M5 no se juzga con esa banda:
      su q_ref de DR3 ya es 0,885.
    - **4a, DR4**: los tres cúmulos.
+   - `--q-ref` y las cotas son los fijos del ADR 0053, con `main`: no se recalculan con la regla
+     nueva.
    - **4b, DR3**: los tres cúmulos con los mismos topes y cotas (el 2σ sale de la dispersión del
      modelo, y es el mismo en los ficheros DR3 y DR4 de `dr4_727/`; M5 en DR3 con `main` pasa:
      núcleo 1,032, total 0,885 ≥ 0,844). NGC 6397 informa (sin potencia, ADR 0052).
      `dr4_737/intacto.txt` deja de valer como «byte a byte»: la regla cambia DR3 a propósito, y 4b
      lo sustituye.
-   - **Banda 0,9-1,1**: juzga en 4a. En 4b, un anillo que con `main` ya está fuera de la banda
-     (NGC 6752 DR3 ≤0,5: 0,856, ADR 0048 l.361) no puede alejarse: |q_nueva − 1| ≤ |q_main − 1|.
+   - **Banda 0,9-1,1** (solo M13 y NGC 6752; M5 no se juzga con banda ni en 4a ni en 4b): en 4a,
+     todo anillo juzgado dentro. En 4b, un anillo dentro con `main` sigue dentro; uno fuera con
+     `main` (NGC 6752 DR3 ≤0,5: 0,856, ADR 0048 l.361) cumple |q_nueva − 1| ≤ |q_main − 1|.
      Los anillos que el arnés marca «sin pot.» cuentan para topes y banda, como en el ADR 0053.
-5. **Celda HST del núcleo de M13**, G 16-17 de `dr4_684/` (`spike_684_k.js`): |d| < 10. Hoy da
-   −16,2.
+5. **Celda HST del núcleo de M13**, G 16-17, DR4 (`spike_684_k.js`): |d| < 10, es decir
+   c_modelo en [63,9, 83,9]. Hoy (k = 75, `dr4_684/k.txt` l.21): medida 73,9, modelo 0,3,
+   d = +73,6. El «−16,2» del ticket era la celda DR3 con la forma ancha del ADR 0049 (l.295), no
+   adoptada: no es `main` ni DR4. El listón es mucho más duro de lo que el ticket suponía.
 6. **Caso malo**: M10 = 21,1 en todos los anillos (el campo abierto de `dr4_735/escala_m10.txt`),
    con la misma f_rel. **Suspende si incumple al menos uno de los criterios 1-5 (incluidos 3b, 4a
    y 4b).** Tiene que
@@ -196,7 +206,11 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
    - Si no, la regla solo mueve la amplitud, como k, y no se adopta.
    - Margen: bajar k a 56 en M5 (ADR 0053, l.53-54) da Δq −0,034 | −0,037 | −0,022 | −0,032:
      diferencia núcleo − ≤2 = −0,002, y ≤0,5 baja más que el núcleo. Falla las dos condiciones.
-     El −0,02 se fijó después de ver esas cifras (diez veces la diferencia de k = 56).
+     En NGC 6752 (k = 56 `dr4_737/conservacion_ngc6752_dr4_k56.txt` frente a k = 75
+     `dr4_684/conservacion_ngc6752_dr4_k75.txt`): Δq −0,035 | −0,021 | −0,035, diferencia
+     núcleo − ≤1 = 0,000: falla la primera; la segunda pasa. En NGC 6752 discrimina solo la
+     primera. Sus tres anillos salen «sin pot.».
+   - El −0,02 se fijó después de ver esas cifras (diez veces la diferencia de k = 56 en M5).
 8. **Signo** (sección siguiente): una celda con el signo al revés ⇒ no cumplido, aunque pasen 1-7.
    |Δc| ≤ 0,1 punto (o |Δq| ≤ 0,001) cuenta como signo al revés.
 
@@ -207,8 +221,8 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
 - Por cúmulo: f(G, ext) / f(G, campos de b alta de `escala_m10.txt`), y mCrowd(k = 75) en el
   centro del anillo externo. Más de un 5 % por debajo del campo se marca: f_rel infla ahí la c de
   los anillos de dentro.
-- M3 con DR4, G 16-17 (hoy d = −59,3 con k = 75, `dr4_737/guarda.txt`): la guarda solo vigila el
-  lado positivo.
+- M3 con DR4, G 16-17 (hoy d = +59,3 con k = 75; −59,3 en `dr4_737/guarda.txt`, que usa
+  modelo − medida): la guarda solo vigila la sobrepredicción.
 
 **Si pasa:**
 
@@ -224,15 +238,16 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 
 | celda | hoy | signo de c_nueva − c_main |
 |---|---|---|
-| M13 núcleo, A.1 core G 15-17 (DR3) | c 7,6 (HST ≈ 35) | sube |
-| M13 núcleo HST G 16-17 (DR4) | d −16,2 | sube |
-| M3 núcleo G 16-17 (DR3) | d +34,3 | baja (> 24,3 puntos para pasar el 2) |
-| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | baja |
+| M13 núcleo, A.1 core G 15-17 (DR3) | c 7,6 (Tabla A.1: 35) | sube |
+| M13 núcleo HST G 16-17 (DR4) | d +73,6 | sube (≥ 63,6 puntos para pasar el 5) |
+| M3 núcleo G 16-17 (DR3) | d +34,3 | sube (> 24,3 puntos para pasar el 2) |
+| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | sube |
 | q del núcleo de M13 (DR4) | 1,218 | baja |
 
-- M3 y M13 piden correcciones opuestas (#721). k no puede darlas a la vez; M10 sí, porque se mide
-  en cada cono.
-- En M5 y NGC 6752, q del núcleo baja más que q ≤ 2 r_h (criterio 7).
+- Las cuatro celdas piden subir c en el núcleo, y q del núcleo tiene que bajar: el freno es la
+  conservación (4) y la cota inferior de q_total, que rechazan subir c de más.
+- En M5 y NGC 6752, q del núcleo baja más que q del anillo ext (≤2 r_h en M5, ≤1 r_h en
+  NGC 6752; criterio 7).
 
 ## Lo ya visto (se declara)
 
@@ -242,7 +257,7 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | los mismos cuatro con DR3 y k 75 | ADR 0048, 0053 (`intacto.txt`) | p. ej. M13 núcleo 1,106 |
 | M3 y los 12 controles con `main` | ADR 0050, 0051 | M3 +34,3; NGC 6397 +11,1 |
 | guarda DR4 en k 1…75 | ADR 0053 (`dr4_737/guarda.txt`) | — |
-| HST M13 G 16-17 | ADR 0049 | −16,2 |
+| HST M13 G 16-17 con `main` | `dr4_684/k.txt` l.5 y l.21 | DR3 +30,3; DR4 +73,6 |
 | Tabla A.1 con `main` | ADR 0039, 0051 | A y B pasan |
 | escala de M10 DR3 frente a DR4 | `dr4_735/escala_m10.txt` (769114a) | campos vacíos \|ΔM10\| ≤ 0,18; NGC 6266 y NGC 6864, fuera de todo criterio: 7 de 8 anillos dentro de 3 puntos de c |
 
@@ -257,8 +272,8 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
   probado que el M10 de DR4 esté en la escala calibrada con DR3.
 - Se sigue con el M10 del cono DR4. Todo anillo juzgado con M10_DR4 < 17,5 se marca en la salida,
   y su veredicto se escribe como «sobre escala no verificada». **No cambia el veredicto.**
-- El umbral 17,5 se eligió **después** de ver `escala_m10.txt` (cualquier valor entre 17,24 y
-  18,55 separa el anillo que falla). Es una etiqueta, no un listón.
+- El umbral 17,5 se eligió **después** de ver `escala_m10.txt` (cualquier valor en (17,13;
+  18,55] separa el anillo que falla). Es una etiqueta, no un listón.
 - Además, la regla extrapola por debajo de 19,11, el borde de calibración del paper. El paper ya
   falla un 20 % en el 1,5′ interior de ω Cen.
 
@@ -266,7 +281,7 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 
 | caso | qué simula | listón que lo debe rechazar | ¿rechaza? |
 |---|---|---|---|
-| `main` (k = 75) | el fallo del ticket | 2 (+34,3), 4 (M13 1,218; M5 1,146), 5 (−16,2) | sí (visto) |
+| `main` (k = 75) | el fallo del ticket | 2 (+34,3), 4 (M13 1,218; M5 1,146), 5 (+73,6) | sí (visto) |
 | M10 = 21,1 constante, f_rel real | M10 sin información | criterio 6 (cualquiera de 1-5). Se predice que lo rechaza el 4 o el 5: con S ≈ 1 en G ≤ 18, c = f_rel·c_campo. La predicción no es requisito | se corre después; si no lo rechaza ninguno, la regla no se adopta |
 | doble conteo completo (k = 1e9) | sin `c` | 4 (M13 1,661 total; M5 1,472 núcleo) | sí (visto) |
 | déficit (k = 1) | sin sintéticas en el núcleo | 4, cota inferior (M13 0,788 < 0,901; NGC 6752 0,707 < 0,817) | sí (visto) |
@@ -318,3 +333,12 @@ entradas. f_rel lo hace indiferente en el anillo externo.
 | 5 c > 1 | min(1, …) |
 | 6 costura sin release ni caché | release explícita por criterio; caché por (k, tabla); columna en la guarda |
 | 7-11 menores | informe f externo frente a campo; > 24,3; empate; 6 incluye 3b, 4a, 4b; origen de los topes DR3 |
+
+**R3** (subagente limpio sobre d5ab277): 9 huecos, 3 bloqueantes. Cerrados:
+
+| hueco | arreglo |
+|---|---|
+| 1 signo de d al revés (M3 y NGC 6397 tienen modelo < medida: c sube) | convención d = medida − modelo (ADR 0050); tabla de signo: todo sube; fuera «correcciones opuestas» |
+| 2 −16,2 no era la celda juzgada | criterio 5 con `dr4_684/k.txt` l.21: d = +73,6, c_modelo en [63,9, 83,9] |
+| 3 banda en 4b ambigua | dentro sigue dentro; fuera no se aleja; M5 sin banda |
+| 4-9 menores | «Tabla A.1: 35»; ext en signo; cifras de NGC 6752 en el 7; costura de `harness_fusion_blending.js` y `test_completitud_release.js`; rango (17,13; 18,55]; q_ref fijo |
