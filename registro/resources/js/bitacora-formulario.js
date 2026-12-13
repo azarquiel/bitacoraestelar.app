@@ -475,7 +475,6 @@
     if(marcado) marcado.checked=false;
     if(est.motivo) radioResultado('motivo', est.motivo).checked=true;
     noVistoCampos.hidden=est.visto;
-    radioResultado('resultado','no_visto').setAttribute('aria-expanded', String(!est.visto));
     submitBtn.textContent=t.boton;
     if(tituloOculares) tituloOculares.textContent=t.tituloOculares;
     if(ayudaExploracion) ayudaExploracion.textContent=t.ayudaExploracion;
@@ -1691,7 +1690,7 @@
         // etiqueta, el clic se reenviaría al select y lo desplegaría.
         '<div class="field"><span class="lab">Auxiliar (opcional)</span>'+
           '<span class="aux-fila">'+
-            '<select class="e-auxiliar"><option value="">— Sin auxiliar —</option></select>'+
+            '<select class="e-auxiliar" aria-label="Auxiliar"><option value="">— Sin auxiliar —</option></select>'+
             '<button type="button" class="e-aux-mas" title="Añadir un segundo auxiliar detrás">+</button>'+
           '</span></div>'+
         // El segundo hueco va DETRÁS del primero en el tren óptico (un Paracorr y

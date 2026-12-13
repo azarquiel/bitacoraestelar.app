@@ -83,8 +83,12 @@ var css = fs.readFileSync(path.join(RAIZ, 'registro/resources/css/bitacora-formu
 ok(html.indexOf('id="obj"') < html.indexOf('id="resultadoBloque"') && html.indexOf('id="resultadoBloque"') < html.indexOf('id="fechaObs"'),
    'la elección va debajo del objeto y antes de la fecha');
 ok(/name="resultado"[^>]*value="visto"[^>]*checked|checked[^>]*name="resultado"[^>]*value="visto"|value="visto"[^>]*checked/.test(html), '«Visto» marcado por defecto');
-ok(/<input[^>]*type="radio"[^>]*name="resultado"[^>]*value="no_visto"[^>]*aria-controls="noVistoCampos"[^>]*aria-expanded="false"/.test(html),
-   '«No visto» anuncia sus campos con aria-controls y aria-expanded');
+ok(/<input[^>]*type="radio"[^>]*name="resultado"[^>]*value="no_visto"[^>]*aria-controls="noVistoCampos"/.test(html),
+   '«No visto» anuncia sus campos con aria-controls');
+// aria-expanded no está permitido en un radio (axe aria-allowed-attr, crítico).
+ok(!/aria-expanded/.test(html.slice(html.indexOf('id="resultadoBloque"'), html.indexOf('id="noVistoCampos"'))) &&
+   !/radioResultado\('resultado','no_visto'\)\.setAttribute\('aria-expanded'/.test(js),
+   'el radio «No visto» no lleva aria-expanded');
 ok(/id="noVistoCampos"[^>]*hidden/.test(html), 'los campos nuevos nacen ocultos');
 ok(/name="subtipo"[^>]*value="no_visto"[^>]*checked|checked[^>]*name="subtipo"[^>]*value="no_visto"/.test(html), '«Claramente no visto» preseleccionado');
 ok(!/name="motivo"[^>]*checked/.test(html) && (html.match(/name="motivo"/g) || []).length === 8, 'ocho chips de motivo y ninguno preseleccionado');

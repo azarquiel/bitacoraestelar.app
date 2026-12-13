@@ -48,8 +48,8 @@
         <div class="suggest" id="suggest"></div>
         <div class="status info" id="objStatus" role="status">Escribe un objeto Messier (M1–M110), una estrella de carbono o un NGC/IC.</div>
         <div class="radec" id="radecBox">
-          <p class="hint">Este objeto no es del catálogo Messier, así que no conozco sus coordenadas.
-             Introdúcelas (las encuentras en Stellarium o en cualquier atlas) para poder calcular su posición.</p>
+          <p class="hint">Este objeto no es del catálogo Messier: busco sus coordenadas en SIMBAD.
+             Si no aparecen, introdúcelas (las encuentras en Stellarium o en cualquier atlas) para poder calcular su posición.</p>
           <div class="row">
             <label class="field"><span class="lab">Ascensión recta (RA)</span>
               <input type="text" id="raManual" placeholder="21h 40m 22s  ·  ó  325.09" /></label>
@@ -70,7 +70,7 @@
           <legend class="sub-leyenda">¿Lo viste?</legend>
           <div class="seg">
             <label class="seg-op"><input type="radio" name="resultado" value="visto" checked /><span>Visto</span></label>
-            <label class="seg-op"><input type="radio" name="resultado" value="no_visto" aria-controls="noVistoCampos" aria-expanded="false" /><span>No visto</span></label>
+            <label class="seg-op"><input type="radio" name="resultado" value="no_visto" aria-controls="noVistoCampos" /><span>No visto</span></label>
           </div>
         </fieldset>
 
