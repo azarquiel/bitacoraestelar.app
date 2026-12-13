@@ -1,0 +1,609 @@
+### h_m13_dr3
+NGC 6205 · Gaia DR3 (m13_dr3.csv) · G→V EDR3 · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 7863 filas del catálogo + 539 sintéticas (mCutGeneracion = 18, borde de bin 18.068)
+ADR 0054 · tabla NGC 6205 dr3: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 17.496 17.613 17.887 18.538 19.791 20.853 · M10 real 17.496 17.613 17.887 18.538 19.791 20.853
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0        0/8319  PASA
+(a) FoF          2.9e-16  3.2e-16  1.9e-16   0.0e+0   0.0e+0   0.0e+0      1.3e+2       43/8321  NO PASA
+prod. 0012A      5.8e-16  4.3e-15  4.0e-15  5.9e-16  3.8e-16   0.0e+0      1.0e+0     8319/8319  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 61.73 %; el que sale de la celda de su estrella: 0.779 % del catálogo
+(a) el grupo múltiple más ancho mide 4.17 θ_sep; 52.0 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             0.957    0.851    0.820    0.825        —        —    0.842
+2σ                 0.155    0.108    0.082    0.084        —        —    0.049
+                sin pot. sin pot.  NO PASA  NO PASA    fuera    fuera  NO PASA
+contrafactual      0.959    0.865    0.890    1.004        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.842 ≥ 0.95 − 2σ (0.901) → NO PASA (faltan sintéticas)
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 12614 de 21656
+dominio del velo m > 18.068; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.007          1.013    sí      0.95         0.999  1.001    NO      0.06        sí
+≤0,5        0.014          1.106    sí      1.00         0.990  1.012    NO      0.27        sí
+≤1          0.019          1.420    sí      1.00         0.962  1.047    sí      0.98        sí
+≤2          0.023          1.812    sí      1.00         0.926  1.090    sí      1.00        sí
+≤4          0.033          1.916    sí      1.00         0.917  1.102    sí      1.00        sí
+≤8          0.061          1.919    sí      1.00         0.916  1.102    sí      0.77        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^6 = 25 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.987   0.004  NO PASA                1.092              96.9 %      17.0 %       12.21
+≤0,5       0.896   0.007  NO PASA                0.924              97.1 %      15.0 %       11.98
+≤1         0.628   0.009  NO PASA                0.950              96.2 %       9.3 %       11.92
+≤2         0.591   0.012  NO PASA                1.017              96.3 %       7.1 %       12.06
+≤4         0.184   0.017  NO PASA                0.033              97.7 %      45.0 %       13.27
+≤8         0.081   0.031  NO PASA                0.000              97.7 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.015    0.053  radial vale       3.95e-2      0.064
+≤0,5      (sin celdas)
+≤1           28    0.093    0.111  radial vale       8.67e-2      0.139
+≤2           88    0.068    0.118  radial vale       8.43e-2      0.136
+≤4          364    0.026    0.100  radial vale       2.85e-2      0.046
+≤8         1484    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación contra el modelo
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
+### h_m13_dr4
+NGC 6205 · Gaia DR4 (m13_dr4.csv) · G→V DR4 (GDR4 tabla 5.3) · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 16112 filas del catálogo + 434 sintéticas (mCutGeneracion = 18, borde de bin 18.068)
+ADR 0054 · tabla NGC 6205 dr4: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 17.575 17.648 17.99 18.77 19.942 20.84 · M10 real 17.575 17.648 17.99 18.77 19.942 20.84
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0       0/15661  PASA
+(a) FoF          1.4e-15  1.4e-15  1.4e-15  2.2e-15   0.0e+0   0.0e+0      1.2e+3      98/15663  NO PASA
+prod. 0012A      4.3e-15  2.7e-15  3.5e-15  3.6e-15  9.0e-16   0.0e+0      3.7e+0   15661/15661  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 55.37 %; el que sale de la celda de su estrella: 1.315 % del catálogo
+(a) el grupo múltiple más ancho mide 4.19 θ_sep; 38.2 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             1.064    0.932    0.883    0.890        —        —    0.913
+2σ                 0.155    0.108    0.082    0.084        —        —    0.049
+                sin pot. sin pot.  NO PASA  NO PASA    fuera    fuera  NO PASA
+contrafactual      1.067    0.955    0.976    1.081        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.913 ≥ 0.95 − 2σ (0.901) → PASA
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V DR4 (GDR4 tabla 5.3), producción #574); filas en G por falta de color: 17306 de 33372
+dominio del velo m > 18.068; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.009          1.021    sí      1.00         0.998  1.002    NO      0.06        sí
+≤0,5        0.016          1.155    sí      1.00         0.986  1.017    NO      0.39        sí
+≤1          0.020          1.519    sí      1.00         0.953  1.058    sí      1.00        sí
+≤2          0.024          1.847    sí      1.00         0.923  1.094    sí      1.00        sí
+≤4          0.033          1.916    sí      1.00         0.917  1.102    sí      1.00        sí
+≤8          0.061          1.919    sí      1.00         0.916  1.102    sí      0.77        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^6 = 25 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.986   0.005  NO PASA                1.112              97.0 %      16.8 %       12.21
+≤0,5       0.893   0.008  NO PASA                0.918              97.4 %      14.8 %       11.99
+≤1         0.786   0.010  NO PASA                0.949              97.0 %       9.2 %       11.93
+≤2         0.826   0.012  NO PASA                1.012              97.0 %       7.0 %       12.07
+≤4         0.203   0.017  NO PASA                0.033              97.7 %      44.5 %       13.28
+≤8         0.081   0.031  NO PASA                0.000              97.7 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.010    0.016  radial vale       1.44e-2      0.023
+≤0,5      (sin celdas)
+≤1           28    0.115    0.134  local             1.07e-1      0.172
+≤2           88    0.092    0.132  radial vale       1.02e-1      0.164
+≤4          364    0.028    0.114  radial vale       3.29e-2      0.053
+≤8         1484    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación contra el modelo, p95 |Δm_res| ≤ 0,1
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
+### h_ngc5904_dr3
+NGC 5904 · Gaia DR3 (ngc5904_dr3.csv) · G→V EDR3 · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 5355 filas del catálogo + 482 sintéticas (mCutGeneracion = 18, borde de bin 17.968)
+ADR 0054 · tabla NGC 5904 dr3: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 16.864 17.198 17.81 18.529 19.723 20.72 · M10 real 16.864 17.198 17.81 18.529 19.723 20.72
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0        0/5771  PASA
+(a) FoF          7.4e-16   0.0e+0   0.0e+0  1.1e-16   0.0e+0   0.0e+0      6.5e-1       19/5771  NO PASA
+prod. 0012A      6.5e-15  3.6e-15  6.9e-16  4.6e-16  1.9e-16   0.0e+0      1.0e+0     5771/5771  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 62.35 %; el que sale de la celda de su estrella: 0.044 % del catálogo
+(a) el grupo múltiple más ancho mide 2.89 θ_sep; 58.0 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             0.859    0.869    0.761    0.696        —        —    0.778
+2σ                 0.102    0.092    0.075    0.072        —        —    0.041
+                sin pot. sin pot.  NO PASA  NO PASA    fuera    fuera  NO PASA
+contrafactual      0.859    0.881    0.842    0.902        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.778 ≥ 0.885 − 2σ (0.844) → NO PASA (faltan sintéticas)
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 8137 de 15031
+dominio del velo m > 17.968; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.001          1.000    NO      0.12         1.000  1.000    NO      0.05        NO
+≤0,5        0.012          1.080    sí      1.00         0.993  1.009    NO      0.23        sí
+≤1          0.019          1.423    sí      1.00         0.962  1.047    sí      0.98        sí
+≤2          0.022          1.814    sí      1.00         0.926  1.090    sí      1.00        sí
+≤4          0.027          1.918    sí      1.00         0.917  1.102    sí      1.00        sí
+≤8          0.044          1.922    sí      1.00         0.916  1.102    sí      0.96        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^5 = 21 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      1.000   0.000  sin potencia           1.170              96.9 %      13.5 %       12.16
+≤0,5       0.920   0.006  NO PASA                1.137              96.5 %      12.1 %       12.12
+≤1         0.627   0.010  NO PASA                1.118              96.2 %      18.0 %       11.69
+≤2         0.487   0.011  NO PASA                1.070              95.7 %      26.8 %       11.45
+≤4         0.097   0.014  NO PASA                0.003              97.3 %      54.1 %       14.49
+≤8         0.078   0.022  NO PASA                0.000              97.1 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.052    0.065  radial vale       6.29e-2      0.101
+≤0,5          8    0.071    0.092  radial vale       7.04e-2      0.113
+≤1           20    0.131    0.138  local             1.27e-1      0.204
+≤2          108    0.065    0.094  radial vale       6.86e-2      0.110
+≤4          400    0.005    0.072  radial vale       1.91e-2      0.031
+≤8         1596    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación contra el modelo, p95 |Δm_res| ≤ 0,1
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
+### h_ngc5904_dr4
+NGC 5904 · Gaia DR4 (ngc5904_dr4.csv) · G→V DR4 (GDR4 tabla 5.3) · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 13305 filas del catálogo + 329 sintéticas (mCutGeneracion = 18, borde de bin 17.968)
+ADR 0054 · tabla NGC 5904 dr4: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 17.106 17.474 18.037 19.071 20.117 20.95 · M10 real 17.106 17.474 18.037 19.071 20.117 20.95
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0       0/13055  PASA
+(a) FoF          1.7e-16  8.1e-16  7.8e-16  1.1e-15   0.0e+0   0.0e+0      2.0e+2      67/13056  NO PASA
+prod. 0012A      5.8e-15   0.0e+0  4.4e-16  1.3e-15   0.0e+0   0.0e+0      2.1e+0   13055/13055  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 54.38 %; el que sale de la celda de su estrella: 1.118 % del catálogo
+(a) el grupo múltiple más ancho mide 3.57 θ_sep; 37.5 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             0.959    0.955    0.783    0.739        —        —    0.833
+2σ                 0.102    0.092    0.075    0.072        —        —    0.041
+                sin pot. sin pot.  NO PASA  NO PASA    fuera    fuera  NO PASA
+contrafactual      0.960    0.987    0.922    0.978        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.833 ≥ 0.885 − 2σ (0.844) → NO PASA (faltan sintéticas)
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V DR4 (GDR4 tabla 5.3), producción #574); filas en G por falta de color: 12073 de 25511
+dominio del velo m > 17.968; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.004          1.007    sí      0.93         0.999  1.001    NO      0.06        sí
+≤0,5        0.017          1.188    sí      1.00         0.983  1.021    sí      0.51        sí
+≤1          0.022          1.635    sí      1.00         0.942  1.071    sí      1.00        sí
+≤2          0.023          1.885    sí      1.00         0.920  1.098    sí      1.00        sí
+≤4          0.027          1.921    sí      1.00         0.916  1.102    sí      1.00        sí
+≤8          0.044          1.922    sí      1.00         0.916  1.102    sí      0.96        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^6 = 25 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.995   0.002  NO PASA                1.217              97.5 %      13.3 %       12.14
+≤0,5       0.882   0.008  NO PASA                1.156              97.2 %      11.8 %       12.12
+≤1         0.672   0.011  NO PASA                1.077              97.7 %      14.4 %       11.83
+≤2         0.638   0.011  NO PASA                1.061              97.4 %      24.9 %       11.50
+≤4         0.098   0.014  NO PASA                0.003              97.4 %      53.0 %       14.50
+≤8         0.078   0.022  NO PASA                0.000              97.1 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.077    0.077  radial vale       7.57e-2      0.122
+≤0,5          8    0.059    0.097  radial vale       7.37e-2      0.118
+≤1           20    0.146    0.157  local             1.53e-1      0.247
+≤2          108    0.072    0.088  radial vale       7.45e-2      0.120
+≤4          400    0.006    0.088  radial vale       2.33e-2      0.038
+≤8         1596    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación contra el modelo, p95 |Δm_res| ≤ 0,1
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
+### h_ngc6397_dr3
+NGC 6397 · Gaia DR3 (ngc6397_dr3.csv) · G→V EDR3 · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 6826 filas del catálogo + 274 sintéticas (mCutGeneracion = 18, borde de bin 18.117)
+ADR 0054 · tabla NGC 6397 dr3: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 17.425 18.057 19.07 20.208 20.819 20.954 · M10 real 17.425 18.057 19.07 20.208 20.819 20.954
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0        0/7054  PASA
+(a) FoF          5.9e-16  1.3e-16  1.2e-16   0.0e+0   0.0e+0   0.0e+0      9.4e-1       16/7054  NO PASA
+prod. 0012A      6.7e-15  1.1e-15  4.8e-16  3.5e-16   0.0e+0   0.0e+0      2.3e+0     7054/7054  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 71.13 %; el que sale de la celda de su estrella: 0.039 % del catálogo
+(a) el grupo múltiple más ancho mide 3.10 θ_sep; 60.6 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             0.760    1.004    0.786        —        —        —    0.844
+2σ                 0.318    0.303    0.253        —        —        —    0.166
+                sin pot. sin pot. sin pot.    fuera    fuera    fuera sin pot.
+contrafactual      0.767    1.051    0.860        —        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.844 ≥ 0.924 − 2σ (0.758) → PASA
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 6588 de 13875
+dominio del velo m > 18.117; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.024          1.121    sí      1.00         0.989  1.013    NO      0.14        sí
+≤0,5        0.047          1.668    sí      1.00         0.939  1.074    sí      0.71        sí
+≤1          0.043          1.903    sí      1.00         0.918  1.100    sí      0.97        sí
+≤2          0.042          1.929    sí      1.00         0.916  1.103    sí      0.98        sí
+≤4          0.048          1.930    sí      1.00         0.915  1.103    sí      0.93        sí
+≤8          0.090          1.930    sí      1.00         0.915  1.103    NO      0.45        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^6 = 25 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.884   0.012  NO PASA                0.551              94.2 %      44.4 %       10.60
+≤0,5       0.443   0.024  NO PASA                0.737              98.4 %      23.3 %       10.74
+≤1         0.580   0.022  NO PASA                0.280              99.5 %      26.3 %       11.01
+≤2         0.348   0.021  NO PASA                0.525              99.5 %      89.8 %        9.96
+≤4         0.070   0.024  NO PASA                0.000              99.5 %       NaN %    Infinity
+≤8         0.070   0.045  NO PASA                0.000              99.5 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.025    0.096  radial vale       7.67e-2      0.123
+≤0,5         20    0.108    0.111  local             1.04e-1      0.167
+≤1           64    0.088    0.107  radial vale       8.72e-2      0.140
+≤2          280    0.077    0.157  radial vale       6.26e-2      0.101
+≤4         1068    0.000    0.000  radial vale       0.00e+0      0.000
+≤8         1240    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación sin potencia en ningún anillo, p95 |Δm_res| ≤ 0,1
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
+### h_ngc6752_dr3
+NGC 6752 · Gaia DR3 (ngc6752_dr3.csv) · G→V EDR3 · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 7876 filas del catálogo + 1250 sintéticas (mCutGeneracion = 18, borde de bin 17.884)
+ADR 0054 · tabla NGC 6752 dr3: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 16.786 17.236 17.738 18.645 20.021 20.988 · M10 real 16.786 17.236 17.738 18.645 20.021 20.988
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0        0/8863  PASA
+(a) FoF           1.1e-3   1.0e-3  1.9e-16   0.0e+0   0.0e+0   0.0e+0      7.7e+1      150/8865  NO PASA
+prod. 0012A      1.7e-14  4.7e-15  1.9e-16  3.6e-15   0.0e+0   0.0e+0      9.9e-1     8863/8863  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 68.77 %; el que sale de la celda de su estrella: 2.206 % del catálogo
+(a) el grupo múltiple más ancho mide 11.29 θ_sep; 51.5 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             0.766    0.723    0.801        —        —        —    0.768
+2σ                 0.172    0.165    0.140        —        —        —    0.091
+                sin pot. sin pot. sin pot.    fuera    fuera    fuera  NO PASA
+contrafactual      0.766    0.736    0.874        —        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.768 ≥ 0.908 − 2σ (0.817) → NO PASA (faltan sintéticas)
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V EDR3, producción #574); filas en G por falta de color: 10548 de 19746
+dominio del velo m > 17.884; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.002          1.002    NO      0.34         1.000  1.000    NO      0.05        NO
+≤0,5        0.017          1.131    sí      1.00         0.988  1.015    NO      0.26        sí
+≤1          0.027          1.579    sí      1.00         0.947  1.064    sí      0.97        sí
+≤2          0.030          1.909    sí      1.00         0.917  1.101    sí      1.00        sí
+≤4          0.035          1.956    sí      1.00         0.913  1.106    sí      1.00        sí
+≤8          0.048          1.956    sí      1.00         0.913  1.106    sí      0.95        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^5 = 21 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.998   0.001  sin potencia           0.781              95.7 %      41.6 %       10.83
+≤0,5       0.872   0.009  NO PASA                0.971              90.5 %      36.2 %       10.74
+≤1         0.538   0.014  NO PASA                0.937              94.7 %      19.6 %       10.92
+≤2         0.645   0.015  NO PASA                1.147              98.7 %      18.0 %       10.82
+≤4         0.044   0.018  NO PASA                0.000              99.3 %       NaN %    Infinity
+≤8         0.044   0.024  NO PASA                0.000              99.3 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.070    0.074  radial vale       7.75e-2      0.124
+≤0,5          8    0.044    0.049  radial vale       4.70e-2      0.075
+≤1           20    0.076    0.099  radial vale       9.03e-2      0.145
+≤2          124    0.106    0.126  local             1.01e-1      0.162
+≤4          468    0.000    0.035  radial vale       5.11e-3      0.008
+≤8         1872    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación contra el modelo, p95 |Δm_res| ≤ 0,1
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0
+### h_ngc6752_dr4
+NGC 6752 · Gaia DR4 (ngc6752_dr4.csv) · G→V DR4 (GDR4 tabla 5.3) · k = 75 · D=467mm  M=173x  SQM=21  θ_sep=1.044" · M10 frel1  dentro de 8 r_h: 15684 filas del catálogo + 934 sintéticas (mCutGeneracion = 18, borde de bin 17.884)
+ADR 0054 · tabla NGC 6752 dr4: centros 0.0625 0.1875 0.375 0.75 1.5 3 r_h · M10 16.82 17.419 18.07 18.982 20.064 21.049 · M10 real 16.82 17.419 18.07 18.982 20.064 21.049
+
+── Criterio 2: |P − T| / T  (listón < 1e-6 en cada anillo y en cada celda)
+ley                ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8   peor celda  celdas ≥1e-6
+(b) imagen        0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0      0.0e+0       0/15692  PASA
+(a) FoF          1.3e-15  7.9e-16  7.0e-16  9.3e-16   0.0e+0   0.0e+0      4.7e+2     271/15695  NO PASA
+prod. 0012A      4.9e-15  2.6e-15  3.5e-16  4.8e-15   0.0e+0   0.0e+0      6.5e+0   15692/15692  NO PASA
+(a) flujo catalogado que acaba en blobs dibujados: 62.61 %; el que sale de la celda de su estrella: 3.365 % del catálogo
+(a) el grupo múltiple más ancho mide 9.95 θ_sep; 46.2 % de los grupos múltiples son más anchos que θ_sep (cadenas)
+
+── Conservación contra el modelo: (ΣF_cat+sint + ∫V1) / ∫Σ·S1_total  (listón |q − 1| ≤ 2σ, §0 ter)
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             0.859    0.798    0.860        —        —        —    0.841
+2σ                 0.172    0.165    0.140        —        —        —    0.091
+                sin pot. sin pot. sin pot.    fuera    fuera    fuera  NO PASA
+contrafactual      0.860    0.830    0.956        —        —        —   (V1 sin (1 − c): informativo)
+potencia: 2σ < 0.091 (deriva del modelo del 10 %); sin potencia no cuenta
+ADR 0048 (#684, criterio 5): q ≤ 1 + 2σ en cada anillo juzgado y en el total → PASA (no hay doble conteo)
+ADR 0048 (#684, cota inferior): q_total 0.841 ≥ 0.908 − 2σ (0.817) → PASA
+
+── Criterio 3, POTENCIA (§0 quater): valor esperado de cada contrafactual contra ±2σ del modelo
+banda del catálogo: V (G→V DR4 (GDR4 tabla 5.3), producción #574); filas en G por falta de color: 10852 de 27024
+dominio del velo m > 17.884; deriva: num × 1,1 y × 0,9 en m > borde, cuenta la más débil
+anillo       2σ   doble conteo  pot.  P(rech.)   deriva ×1,1  ×0,9  pot.  P(rech.)   juzgado
+≤0,25       0.006          1.014    sí      0.99         0.999  1.002    NO      0.06        sí
+≤0,5        0.025          1.295    sí      1.00         0.973  1.033    sí      0.56        sí
+≤1          0.029          1.713    sí      1.00         0.935  1.079    sí      0.99        sí
+≤2          0.030          1.924    sí      1.00         0.916  1.103    sí      1.00        sí
+≤4          0.035          1.956    sí      1.00         0.913  1.106    sí      1.00        sí
+≤8          0.048          1.956    sí      1.00         0.913  1.106    sí      0.95        sí
+falsa alarma con un modelo perfecto: 1 − 0,954^6 = 25 % (conservadora: un falso «no pasa» no aprueba nada)
+
+── Criterio 3, MEDIDA: R2v = (∫V2 + Σ_{m>borde} F_j²) / ∫Σ·S2(m>borde)  (listón |R2v − 1| ≤ 2σ, §0 quater)
+anillo      R2v       σ  veredicto        R2 LF entera   S2·c/S2 (m>m_res)  F²máx/ΣF²   m más brillante
+≤0,25      0.991   0.003  NO PASA                0.791              96.1 %      40.7 %       10.83
+≤0,5       0.806   0.012  NO PASA                0.972              93.4 %      36.0 %       10.75
+≤1         0.735   0.015  NO PASA                0.929              96.6 %      19.7 %       10.92
+≤2         0.925   0.015  NO PASA                1.123              98.9 %      17.0 %       10.87
+≤4         0.044   0.018  NO PASA                0.000              99.3 %       NaN %    Infinity
+≤8         0.044   0.024  NO PASA                0.000              99.3 %       NaN %    Infinity
+
+── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala 32.5" (listón p95 < 0,1 mag)
+── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = 6.22e-1
+anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin
+≤0,25         4    0.062    0.071  radial vale       7.97e-2      0.128
+≤0,5          8    0.059    0.075  radial vale       6.94e-2      0.111
+≤1           20    0.094    0.117  radial vale       1.08e-1      0.174
+≤2          124    0.119    0.143  local             1.12e-1      0.180
+≤4          468    0.000    0.041  radial vale       6.07e-3      0.010
+≤8         1872    0.000    0.000  radial vale       0.00e+0      0.000
+
+══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): NO SE PUEDE TODAVÍA — falla: criterio 3 (§0 quater), conservación contra el modelo, p95 |Δm_res| ≤ 0,1
+
+── Micro-casos, valle exigido 0.000 (Sparrow: basta un mínimo)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 0,95 θ                 (a) 1 punto   (b) 2 picos  
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 2 picos  
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 3 picos  
+
+── Micro-casos, valle exigido 0.265 (Rayleigh: el valle del par igual de Airy al radio del primer anillo oscuro)
+par igual, 0,50 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,70 θ                 (a) 1 punto   (b) 1 pico   pico − centroide = 0.000 θ
+par igual, 0,75 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 0,95 θ                 (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+par igual, 1,00 θ                 (a) 2 puntos  (b) 2 picos  
+par Δm=2, 0,70 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.078 θ
+par Δm=2, 0,95 θ                  (a) 1 punto   (b) 1 pico   pico − centroide = -0.126 θ
+par Δm=2, 1,50 θ                  (a) 2 puntos  (b) 2 picos  
+par Δm=0,75, 0,95 θ               (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+cadena A–B–C igual, paso 0,60 θ   (a) 1 punto   (b) 1 pico   pico − centroide = -0.000 θ
+cadena A–B–C igual, paso 0,90 θ   (a) 1 punto   (b) 1 pico   mancha alargada (fundida por el valle)
+valle de la gaussiana, par igual a 1 θ: 26.6 %
+ojo (resolucionDoble): a 173× parte pares desde 1.73″ = 1.66 θ_sep; θ_sep·M = 181″
+dos a m_res+0.60 a 0,5 θ: el par suma m_res-0.15; la escala a la que el ojo suma la luz de un punto (θ_R/M) es 31.1 θ_sep
+
+── Pregunta 6 con la ley de producción: máx P(ver grano) = tabla.sGrano por anillo
+    ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8
+   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0   0.0e+0

@@ -1,0 +1,121 @@
+ADR 0054 (#735) · resumen de criterios por modo. Generado por la corrida de 2026-12-13.
+Modos: principal (tabla de resources/js/bitacora-cumulos-m10.js), malo (M10 = 21,1 en todo anillo, misma f_rel), frel1 (f_rel = 1, sin veredicto),
+variante (celda única 0-1,5′, dr4_735/m10_variante.js; se corre porque la principal suspende), variante-malo (su caso malo, criterio 6).
+Salidas: criterio1_<modo>.txt (1 y 8·A.1), criterio2y3_<modo>.txt (2, 3, 8·M3/NGC 6397, informe M3 DR4), criterio3b_<modo>.txt,
+criterio4_<modo>.txt (conservaciones, también 7 y 8·q), criterio5_<modo>.txt (5 y 8·HST). [E] = escala no verificada (M10_DR4 < 17,5; no cambia veredicto).
+
+── principal
+  1   SUSP sesgo -5.73, rms M13 7.4, mejora 239 celdas, rms_main 19.48 ≥ 1,05 · rms_nueva 14.98   (listón: |sesgo| ≤ 3; rms ≤ 10; rms_main ≥ 1,05·rms_nueva (≥ 3 celdas))
+  2   pasa d M3 DR3 16-17 -2,2, 17-18 -3,0   (listón: |d| < 10)
+  3   SUSP peor |d| 24.0 (NGC 6541); SUSPENDE en NGC 6541   (listón: ninguna |d| ≥ 10 (N1: NGC 6397 solo si |d| ≥ 10 y > |d_main|))
+  3b  pasa [E: 22 celdas] peor modelo − medida 2,9   (listón: ≤ +10 (11 cúmulos))
+  4a  SUSP [E: NGC 6752 ≤0,25; NGC 5904 ≤0,25] suspende NGC 6205, NGC 6752   (listón: topes 1+2σ, cota, banda 0,9-1,1 (M13, NGC 6752))
+  4b  pasa pasan los 3   (listón: topes, cota, banda relativa a main)
+  5   SUSP c_modelo 56.9 (medida 73.9)   (listón: [63,9; 83,9])
+  7   SUSP NGC 5904 Δq ≤0,25 -0.107, ≤0,5 -0.073, ext(≤2) -0.041 pasa; NGC 6752 Δq ≤0,25 -0.065, ≤0,5 -0.080, ext(≤1) -0.072 SUSPENDE   (listón: Δq(≤0,25) − Δq(ext) ≤ −0,02 y Δq(≤0,25) ≤ Δq(≤0,5))
+  8   pasa M13 A.1 core G15-17 DR3 43.5; M13 HST G16-17 DR4 56.6; M3 G16-17 DR3 36.2; NGC 6397 G16-17 DR3 13.9; q ≤0,25 M13 DR4 baja -0.080   (listón: Δc > 0,1 punto (sube); Δq < −0,001)
+  conservación por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total):
+    NGC 6205 dr3 q 1.061 | 0.964 | 0.937 | 0.952 | 0.960 → pasa
+    NGC 6205 dr4 q 1.138 | 1.023 | 0.971 | 0.979 | 1.001 → SUSPENDE: ≤0,25 fuera de 0,9-1,1
+    NGC 6752 dr3 q 0.927 | 0.899 | 0.958 | — | 0.931 → pasa
+    NGC 6752 dr4 q 0.969 | 0.883 | 0.947 | — | 0.934 → SUSPENDE: ≤0,5 fuera de 0,9-1,1 [escala no verificada: ≤0,25]
+    NGC 5904 dr3 q 0.981 | 0.987 | 0.883 | 0.836 | 0.905 → pasa
+    NGC 5904 dr4 q 1.039 | 1.007 | 0.875 | 0.834 | 0.915 → pasa [escala no verificada: ≤0,25]
+    NGC 6397 dr3 (informa) q 0.940 | 1.121 | 0.870 | — | 0.964
+  informe M3 DR4: NGC 5272   16-17  dr4    59,6     0,3     50,1    59,3      9,5   informe M3 DR4 (sin veredicto)
+
+── malo
+  1   pasa sesgo -2.68, rms M13 9.1, mejora 276 celdas, rms_main 18.11 ≥ 1,05 · rms_nueva 16.87   (listón: |sesgo| ≤ 3; rms ≤ 10; rms_main ≥ 1,05·rms_nueva (≥ 3 celdas))
+  2   pasa d M3 DR3 16-17 -3,5, 17-18 -4,5   (listón: |d| < 10)
+  3   SUSP peor |d| 43.7 (NGC 104); SUSPENDE en NGC 104, NGC 362, NGC 6341, NGC 6541   (listón: ninguna |d| ≥ 10 (N1: NGC 6397 solo si |d| ≥ 10 y > |d_main|))
+  3b  SUSP [E: 22 celdas] peor modelo − medida 12,4   (listón: ≤ +10 (11 cúmulos))
+  4a  SUSP [E: NGC 6752 ≤0,25; NGC 5904 ≤0,25] suspende NGC 6205, NGC 6752   (listón: topes 1+2σ, cota, banda 0,9-1,1 (M13, NGC 6752))
+  4b  SUSP suspende NGC 6205, NGC 6752   (listón: topes, cota, banda relativa a main)
+  5   SUSP c_modelo 61.1 (medida 73.9)   (listón: [63,9; 83,9])
+  7   SUSP NGC 5904 Δq ≤0,25 -0.135, ≤0,5 -0.158, ext(≤2) -0.051 SUSPENDE; NGC 6752 Δq ≤0,25 -0.098, ≤0,5 -0.137, ext(≤1) -0.109 SUSPENDE   (listón: Δq(≤0,25) − Δq(ext) ≤ −0,02 y Δq(≤0,25) ≤ Δq(≤0,5))
+  8   pasa M13 A.1 core G15-17 DR3 46.0; M13 HST G16-17 DR4 60.7; M3 G16-17 DR3 37.5; NGC 6397 G16-17 DR3 16.2; q ≤0,25 M13 DR4 baja -0.099   (listón: Δc > 0,1 punto (sube); Δq < −0,001)
+  conservación por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total):
+    NGC 6205 dr3 q 1.054 | 0.945 | 0.895 | 0.933 | 0.934 → SUSPENDE: ≤1 sale de 0,9-1,1 (main 0.926)
+    NGC 6205 dr4 q 1.119 | 0.986 | 0.925 | 0.964 | 0.970 → SUSPENDE: ≤0,25 fuera de 0,9-1,1
+    NGC 6752 dr3 q 0.900 | 0.848 | 0.917 | — | 0.891 → SUSPENDE: ≤0,5 |q−1| crece (main 0.856); total sale de 0,9-1,1 (main 0.908)
+    NGC 6752 dr4 q 0.936 | 0.826 | 0.910 | — | 0.892 → SUSPENDE: ≤0,5 fuera de 0,9-1,1; total fuera de 0,9-1,1 [escala no verificada: ≤0,25]
+    NGC 5904 dr3 q 0.955 | 0.937 | 0.824 | 0.813 | 0.865 → pasa
+    NGC 5904 dr4 q 1.011 | 0.922 | 0.815 | 0.824 | 0.872 → pasa [escala no verificada: ≤0,25]
+    NGC 6397 dr3 (informa) q 0.934 | 1.117 | 0.868 | — | 0.961
+  informe M3 DR4: NGC 5272   16-17  dr4    59,6     0,3     52,6    59,3      7,0   informe M3 DR4 (sin veredicto)
+
+── frel1 (informe, sin veredicto)
+  1    ·   sesgo 13.09, rms M13 24.3, mejora 184 celdas, rms_main 19.38 ≥ 1,05 · rms_nueva 31.94   (listón: |sesgo| ≤ 3; rms ≤ 10; rms_main ≥ 1,05·rms_nueva (≥ 3 celdas))
+  2    ·   d M3 DR3 16-17 -60,9, 17-18 -66,4   (listón: |d| < 10)
+  3    ·   peor |d| 72.6 (NGC 5904); SUSPENDE en NGC 2808, NGC 5904, NGC 6341, NGC 6388, NGC 6397, NGC 6441, NGC 6541, NGC 6715, NGC 7078, NGC 7089   (listón: ninguna |d| ≥ 10 (N1: NGC 6397 solo si |d| ≥ 10 y > |d_main|))
+  3b   ·   [E: 22 celdas] peor modelo − medida 64,4   (listón: ≤ +10 (11 cúmulos))
+  4a   ·   [E: NGC 6752 ≤0,25; NGC 5904 ≤0,25] suspende NGC 6205, NGC 6752, NGC 5904   (listón: topes 1+2σ, cota, banda 0,9-1,1 (M13, NGC 6752))
+  4b   ·   suspende NGC 6205, NGC 6752, NGC 5904   (listón: topes, cota, banda relativa a main)
+  5    ·   c_modelo 93.1 (medida 73.9)   (listón: [63,9; 83,9])
+  7    ·   NGC 5904 Δq ≤0,25 -0.187, ≤0,5 -0.125, ext(≤2) -0.136 pasa; NGC 6752 Δq ≤0,25 -0.175, ≤0,5 -0.165, ext(≤1) -0.159 SUSPENDE   (listón: Δq(≤0,25) − Δq(ext) ≤ −0,02 y Δq(≤0,25) ≤ Δq(≤0,5))
+  8    ·   M13 A.1 core G15-17 DR3 86.0; M13 HST G16-17 DR4 92.8; M3 G16-17 DR3 95.0; NGC 6397 G16-17 DR3 64.6; q ≤0,25 M13 DR4 baja -0.154   (listón: Δc > 0,1 punto (sube); Δq < −0,001)
+  conservación por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total):
+    NGC 6205 dr3 q 0.957 | 0.851 | 0.820 | 0.825 | 0.842 → SUSPENDE: ≤0,5 sale de 0,9-1,1 (main 0.951); ≤1 sale de 0,9-1,1 (main 0.926); ≤2 sale de 0,9-1,1 (main 0.929); total sale de 0,9-1,1 (main 0.950); q_total 0.842 < cota 0.901
+    NGC 6205 dr4 q 1.064 | 0.932 | 0.883 | 0.890 | 0.913 → SUSPENDE: ≤1 fuera de 0,9-1,1; ≤2 fuera de 0,9-1,1
+    NGC 6752 dr3 q 0.766 | 0.723 | 0.801 | — | 0.768 → SUSPENDE: ≤0,25 sale de 0,9-1,1 (main 0.923); ≤0,5 |q−1| crece (main 0.856); ≤1 sale de 0,9-1,1 (main 0.934); total sale de 0,9-1,1 (main 0.908); q_total 0.768 < cota 0.817
+    NGC 6752 dr4 q 0.859 | 0.798 | 0.860 | — | 0.841 → SUSPENDE: ≤0,25 fuera de 0,9-1,1; ≤0,5 fuera de 0,9-1,1; ≤1 fuera de 0,9-1,1; total fuera de 0,9-1,1 [escala no verificada: ≤0,25]
+    NGC 5904 dr3 q 0.859 | 0.869 | 0.761 | 0.696 | 0.778 → SUSPENDE: q_total 0.778 < cota 0.844
+    NGC 5904 dr4 q 0.959 | 0.955 | 0.783 | 0.739 | 0.833 → SUSPENDE: q_total 0.833 < cota 0.844 [escala no verificada: ≤0,25]
+    NGC 6397 dr3 (informa) q 0.760 | 1.004 | 0.786 | — | 0.844
+  informe M3 DR4: NGC 5272   16-17  dr4    59,6     0,3     94,1    59,3    -34,5   informe M3 DR4 (sin veredicto)
+
+── variante
+  1   SUSP sesgo 0.69, rms M13 12.8, mejora 249 celdas, rms_main 18.82 ≥ 1,05 · rms_nueva 17.95   (listón: |sesgo| ≤ 3; rms ≤ 10; rms_main ≥ 1,05·rms_nueva (≥ 3 celdas))
+  2   SUSP d M3 DR3 16-17 -30,7, 17-18 -37,8   (listón: |d| < 10)
+  3   SUSP peor |d| 69.7 (NGC 362); SUSPENDE en NGC 362, NGC 2808, NGC 5904, NGC 6341, NGC 6388, NGC 6397, NGC 6441, NGC 6541, NGC 6715, NGC 7078, NGC 7089   (listón: ninguna |d| ≥ 10 (N1: NGC 6397 solo si |d| ≥ 10 y > |d_main|))
+  3b  SUSP [E: 2 celdas] peor modelo − medida 66,5   (listón: ≤ +10 (11 cúmulos))
+  4a  SUSP suspende NGC 6752   (listón: topes 1+2σ, cota, banda 0,9-1,1 (M13, NGC 6752))
+  4b  SUSP suspende NGC 6752   (listón: topes, cota, banda relativa a main)
+  5   pasa c_modelo 80.9 (medida 73.9)   (listón: [63,9; 83,9])
+  7   pasa NGC 5904 Δq ≤0,25 -0.198, ≤0,5 -0.088, ext(≤2) -0.078 pasa; NGC 6752 Δq ≤0,25 -0.176, ≤0,5 -0.094, ext(≤1) -0.091 pasa   (listón: Δq(≤0,25) − Δq(ext) ≤ −0,02 y Δq(≤0,25) ≤ Δq(≤0,5))
+  8   pasa M13 A.1 core G15-17 DR3 65.3; M13 HST G16-17 DR4 80.5; M3 G16-17 DR3 64.8; NGC 6397 G16-17 DR3 34.6; q ≤0,25 M13 DR4 baja -0.151   (listón: Δc > 0,1 punto (sube); Δq < −0,001)
+  conservación por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total):
+    NGC 6205 dr3 q 1.026 | 0.923 | 0.952 | 0.954 | 0.954 → pasa
+    NGC 6205 dr4 q 1.067 | 0.965 | 0.952 | 0.963 | 0.970 → pasa
+    NGC 6752 dr3 q 0.833 | 0.854 | 0.981 | — | 0.902 → SUSPENDE: ≤0,25 sale de 0,9-1,1 (main 0.923); ≤0,5 |q−1| crece (main 0.856)
+    NGC 6752 dr4 q 0.858 | 0.869 | 0.928 | — | 0.891 → SUSPENDE: ≤0,25 fuera de 0,9-1,1; ≤0,5 fuera de 0,9-1,1; total fuera de 0,9-1,1
+    NGC 5904 dr3 q 0.918 | 0.966 | 0.872 | 0.814 | 0.880 → pasa
+    NGC 5904 dr4 q 0.948 | 0.992 | 0.857 | 0.797 | 0.880 → pasa
+    NGC 6397 dr3 (informa) q 0.887 | 1.124 | 0.868 | — | 0.950
+  informe M3 DR4: NGC 5272   16-17  dr4    59,6     0,3     69,6    59,3    -10,0   informe M3 DR4 (sin veredicto)
+
+── variante-malo
+  1   SUSP sesgo 1.42, rms M13 13.5, mejora 263 celdas, rms_main 18.32 ≥ 1,05 · rms_nueva 17.81   (listón: |sesgo| ≤ 3; rms ≤ 10; rms_main ≥ 1,05·rms_nueva (≥ 3 celdas))
+  2   SUSP d M3 DR3 16-17 -31,0, 17-18 -39,4   (listón: |d| < 10)
+  3   SUSP peor |d| 70.0 (NGC 362); SUSPENDE en NGC 104, NGC 362, NGC 2808, NGC 5904, NGC 6341, NGC 6388, NGC 6397, NGC 6441, NGC 6541, NGC 6715, NGC 7078, NGC 7089   (listón: ninguna |d| ≥ 10 (N1: NGC 6397 solo si |d| ≥ 10 y > |d_main|))
+  3b  SUSP [E: 2 celdas] peor modelo − medida 66,7   (listón: ≤ +10 (11 cúmulos))
+  4a  SUSP suspende NGC 6752   (listón: topes 1+2σ, cota, banda 0,9-1,1 (M13, NGC 6752))
+  4b  SUSP suspende NGC 6752   (listón: topes, cota, banda relativa a main)
+  5   pasa c_modelo 82.1 (medida 73.9)   (listón: [63,9; 83,9])
+  7   pasa NGC 5904 Δq ≤0,25 -0.241, ≤0,5 -0.131, ext(≤2) -0.084 pasa; NGC 6752 Δq ≤0,25 -0.207, ≤0,5 -0.121, ext(≤1) -0.108 pasa   (listón: Δq(≤0,25) − Δq(ext) ≤ −0,02 y Δq(≤0,25) ≤ Δq(≤0,5))
+  8   pasa M13 A.1 core G15-17 DR3 66.6; M13 HST G16-17 DR4 81.8; M3 G16-17 DR3 65.1; NGC 6397 G16-17 DR3 35.1; q ≤0,25 M13 DR4 baja -0.186   (listón: Δc > 0,1 punto (sube); Δq < −0,001)
+  conservación por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total):
+    NGC 6205 dr3 q 1.013 | 0.915 | 0.944 | 0.947 | 0.946 → pasa
+    NGC 6205 dr4 q 1.032 | 0.935 | 0.931 | 0.954 | 0.950 → pasa
+    NGC 6752 dr3 q 0.823 | 0.844 | 0.972 | — | 0.892 → SUSPENDE: ≤0,25 sale de 0,9-1,1 (main 0.923); ≤0,5 |q−1| crece (main 0.856); total sale de 0,9-1,1 (main 0.908)
+    NGC 6752 dr4 q 0.827 | 0.842 | 0.911 | — | 0.867 → SUSPENDE: ≤0,25 fuera de 0,9-1,1; ≤0,5 fuera de 0,9-1,1; total fuera de 0,9-1,1
+    NGC 5904 dr3 q 0.909 | 0.955 | 0.861 | 0.803 | 0.869 → pasa
+    NGC 5904 dr4 q 0.905 | 0.949 | 0.829 | 0.791 | 0.853 → pasa
+    NGC 6397 dr3 (informa) q 0.882 | 1.120 | 0.867 | — | 0.947
+  informe M3 DR4: NGC 5272   16-17  dr4    59,6     0,3     69,9    59,3    -10,3   informe M3 DR4 (sin veredicto)
+
+── Criterio 6 y veredicto global
+  principal: suspende 1, 3, 4a, 5, 7. Caso malo (malo) suspende 3, 3b, 4a, 4b, 5 → criterio 6 pasa. VEREDICTO: NO SE ADOPTA
+  variante: suspende 1, 2, 3, 3b, 4a, 4b. Caso malo (variante-malo) suspende 1, 2, 3, 3b, 4a, 4b → criterio 6 pasa. VEREDICTO: NO SE ADOPTA
+  Familia de dos (ADR 0054, «Variante»): ambas suspenden: límite declarado y fin.
+  frel1: informe sin veredicto.
+
+Lecturas literales (tomadas antes de ver cifras):
+  · Criterio 4 con los conos y órdenes del ADR 0053 (dr4_684, dr4_722: --corte-g 99, --rmax-rh y --q-ref de cada cúmulo); «sin pot.» cuenta.
+  · Banda 0,9-1,1 en todo anillo con cifra (≤0,25…≤2 y total) de M13 y NGC 6752; topes y cota en los tres; NGC 6397 solo informa.
+  · Mejora del criterio 1 sobre todas las celdas de la A.1 con cúmulo (M13 incluido); sin M13 se imprime como información.
+  · Criterio 2 y signos de M3/NGC 6397 desde spike_722 (cadena de spike_684_k, k = 75 en la rama sin tabla).
+  · Criterio 7: Δq contra las conservaciones k = 75 versionadas (dr4_727 M5, dr4_684 NGC 6752), DR4.
+  · Criterio 6 de la variante con su propio caso malo (variante-malo: M10 = 21,1, f_rel de la variante).
+  · [E] en 3b: celdas cuyo anillo interior (≤0,25 r_h, o la celda única de la variante) tiene M10_DR4 real < 17,5.
+No corrido: bootstrap de M10 (1000) e informe f(G, ext)/f(campo) y mCrowd («Informes sin veredicto»): fuera de la lista de esta corrida.

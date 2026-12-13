@@ -11,12 +11,18 @@ interpolación lineal en r entre centros la hace quien lee la tabla.
 
 Escribe resources/js/bitacora-cumulos-m10.js (window.BitacoraM10[harris][release]) y el informe
 simulador_ocular/docs/validacion/dr4_735/tabla.txt (cada fusión impresa).
+
+    python3 -I scripts/spike_735_tabla.py --variante
+
+Variante del ADR 0054: celda única 0-1,5′ (centro 0,75′) y, fuera, los anillos de la principal
+recortados en 1,5′. Escribe dr4_735/m10_variante.js y dr4_735/tabla_variante.txt (no pisa la principal).
 """
 import csv
 import json
 import math
 import os
 import statistics
+import sys
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 VAL = os.path.join(RAIZ, 'simulador_ocular', 'docs', 'validacion', 'dr4_735')
@@ -86,7 +92,15 @@ def fundir_g(cuentas, log):
     return bordes, grupos
 
 
-def tabla(cid, rel, campo):
+def anillos_de(campo, variante):
+    if not variante:
+        return ANILLOS
+    x = 1.5 / campo['rh']   # 1,5′ en r_h
+    return [0, x] + [b for b in ANILLOS if b > x]
+
+
+def tabla(cid, rel, campo, variante=False):
+    ANILLOS = anillos_de(campo, variante)
     log = []
     ruta = os.path.join(CONOS, '%s_%s.csv' % (cid, rel))
     filas = []
@@ -132,9 +146,12 @@ def _autotest():
 
 def main():
     _autotest()
+    assert anillos_de({'rh': 1.5}, True) == [0, 1, 2, 4]
+    variante = '--variante' in sys.argv
     with open(os.path.join(VAL, 'campos.json')) as fh:
         campos = json.load(fh)
-    salida, lineas = {}, ['Tabla de #735 (ADR 0054, regla principal). Anillos en r_h; M10 en G; f_rel por celda de G.', '']
+    salida, lineas = {}, ['Tabla de #735 (ADR 0054, %s). Anillos en r_h; M10 en G; f_rel por celda de G.'
+                          % ('variante: celda única 0-1,5′' if variante else 'regla principal'), '']
     for cid in sorted(campos):
         c = campos[cid]
         for rel in c['releases']:
@@ -143,7 +160,7 @@ def main():
             if not os.path.exists(os.path.join(CONOS, '%s_%s.csv' % (cid, rel))):
                 lineas.append('%s %s: SIN CONO' % (c['harris'], rel))
                 continue
-            t, log = tabla(cid, rel, c)
+            t, log = tabla(cid, rel, c, variante)
             salida.setdefault(c['harris'], {})[rel] = t
             lineas.append('%s %s (r_h %.2f′)' % (c['harris'], rel, c['rh']))
             lineas += log
@@ -152,11 +169,12 @@ def main():
                 lineas.append('  %5.3f-%-5.3f %6d  %.3f  %s' % (t['bordes'][a], t['bordes'][a + 1], t['n'][a], t['m10'][a],
                                                              ' '.join('%.2f' % v for v in t['fRel'][a])))
             lineas.append('')
-    with open(os.path.join(RAIZ, 'resources', 'js', 'bitacora-cumulos-m10.js'), 'w') as fh:
+    js = os.path.join(VAL, 'm10_variante.js') if variante else os.path.join(RAIZ, 'resources', 'js', 'bitacora-cumulos-m10.js')
+    with open(js, 'w') as fh:
         fh.write('/* M10(r) y f_rel(G, r) por cúmulo y release (ADR 0054, #735).\n'
                  '   Generado por scripts/spike_735_tabla.py: no se edita a mano. */\n')
         fh.write('window.BitacoraM10 = ' + json.dumps(salida, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    with open(os.path.join(VAL, 'tabla.txt'), 'w') as fh:
+    with open(os.path.join(VAL, 'tabla_variante.txt' if variante else 'tabla.txt'), 'w') as fh:
         fh.write('\n'.join(lineas) + '\n')
     print('\n'.join(lineas))
 
