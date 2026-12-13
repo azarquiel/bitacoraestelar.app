@@ -1,6 +1,6 @@
 Fecha: 2026-12-13
 Estado: medido
-Criterio **no cumplido**: M5 rechaza el k_DR4 ajustado. Cableado adoptado, k_DR4 = 75. Seguimiento: #764.
+Criterio **no cumplido**: M5 rechaza el k_DR4 ajustado. Cableado adoptado, k_DR4 = 75. Seguimiento: #735 (M10; #764 cerrado como duplicado).
 Prerregistro revisado en d4a1520 y 23972cf (huecos cerrados en 23972cf y 53500f1).
 
 # 0053 · La completitud `c` sabe con qué release se dibuja el campo
@@ -68,7 +68,7 @@ Guarda en k = 56 (`guarda_k56.txt`): peor celda +0,3, pasa (informa). NGC 6397 e
 
 **Decisión, la prerregistrada:** criterio no cumplido. k_DR4 vuelve a 75 y producción dibuja DR4
 igual que hoy: M5 DR4 sin `--k` sale byte a byte igual a `dr4_727/conservacion_ngc5904_dr4_k75.txt`
-(`intacto.txt`). Ticket de seguimiento: #764.
+(`intacto.txt`). Ticket de seguimiento: #735 (#764 cerrado como duplicado).
 El cableado se queda: `c` ya sabe la release, y un k o una forma de DR4 futuros solo cambian
 `gaiaCrowdingKDr4` o la rama `'dr4'` de `completitud`. El seguimiento va por la forma de `c`
 (ADR 0049) y trata M5 como visto. El resultado de la predicción de signo dice por qué: un k solo
