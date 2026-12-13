@@ -156,6 +156,20 @@ function casos() {
       ok(Array.isArray(r) && r.length === 1, 'y recibe sus estrellas, no «cancelada»');
     });
   }).then(function () {
+    console.log('\n4c. cacheGaia tiene tope: expulsa las asentadas más viejas, no las pendientes:');
+    w = fresco(); fetchColgado(GAIA_OK);
+    var R = w.BitacoraGaiaRender, ps = [];
+    for (var i = 0; i < 35; i++) ps.push(R.consultar(10 + i, 20, 60, 15, {}));
+    ok(Object.keys(R.cacheGaia).length === 35, 'las 35 pendientes siguen (tienen vistas esperando)');
+    llamadas.forEach(function (l) { l.responder(); });
+    return Promise.all(ps).then(function () {
+      R.consultar(50, 20, 60, 15, {}).catch(function () {});
+      var claves = Object.keys(R.cacheGaia);
+      ok(claves.length <= 30, 'tras asentarse, una nueva deja la caché en ≤ 30 (' + claves.length + ')');
+      ok(claves.indexOf((10).toFixed(3) + ',' + (20).toFixed(3)) < 0, 'la más vieja se fue');
+      ok(claves.indexOf((50).toFixed(3) + ',' + (20).toFixed(3)) >= 0, 'la nueva (pendiente) está');
+    });
+  }).then(function () {
     console.log('\n5. La placa tiene timeout y su fallo es el de siempre (null):');
     w = fresco(); imagenes = [];
     var t0 = Date.now();

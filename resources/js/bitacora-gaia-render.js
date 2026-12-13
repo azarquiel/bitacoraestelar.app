@@ -1287,6 +1287,9 @@
 
   /* ── Consulta a Gaia DR3 vía proxy (cache por coord+radio+profundidad) ── */
   var cacheGaia = {};
+  // Un campo denso trae hasta GAIA_MAX_ROWS (40 000) filas del proxy; sin tope,
+  // una sesión larga recorriendo campos acumula cientos de MB.
+  var GAIA_CACHE_MAX = 30;
   function radioConsulta(arcmin) {
     return Math.min(GAIA_RADIO_MAX, Math.max(GAIA_RADIO_MIN, (arcmin / 60) * 0.72));
   }
@@ -1958,7 +1961,13 @@
         arr.corte = magQ;
         return arr;
       });
-    cacheGaia[clave] = nueva;
+    // La más reciente al final (las claves no son enteros: orden de inserción);
+    // se expulsan las asentadas más viejas. Las pendientes tienen vistas esperando.
+    delete cacheGaia[clave]; cacheGaia[clave] = nueva;
+    var claves = Object.keys(cacheGaia);
+    for (var i = 0, n = claves.length; i < claves.length && n > GAIA_CACHE_MAX; i++) {
+      if (cacheGaia[claves[i]].asentada) { delete cacheGaia[claves[i]]; n--; }
+    }
     // Resuelta (o caída), ya no está pendiente: una vista posterior no debe
     // recibir el aviso viejo ni la provisional, ni la entrada retener oyentes.
     var asentar = function () {
