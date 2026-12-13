@@ -301,16 +301,38 @@ ok(Math.abs(xB.img.alfa / xA.img.alfa - 1) < 0.02 && Math.abs(xB.img.Rtot / xA.i
    punto las brillantes salen como bolas y el campo pierde el aire de estrella
    puntual. Este techo acota ESA convención sin tocar el término físico:
 
-     · una brillante saturada (mag 2) no pasa de 3,0× el radio de una del
-       límite (mag 13) en un campo típico;
+     · una brillante saturada (mag 2) no pasa de 3,3× el radio de una del
+       límite (mag 13) en un campo típico: acota radioSueloMax;
+     · una intermedia (mag 6) no pasa de 1,9× la del límite: acota
+       radioSueloMag, que la g 2 (topada) no ve;
+     · la mag 6 no está topada (≤ 0,9× la mag 2): sin esto, un tope bajo
+       esquiva los dos techos y todo lo brillante sale igual de gordo;
      · la débil no se toca: el recorte es solo del extremo brillante, así que
        una mag 13 sigue pegada al suelo puro sin magnitud. */
 console.log('\n11. Techo del engorde por magnitud (convención, no física):');
-var TECHO_ENGORDE = 3.0;
-var brillante = radioConMag(campoTipico, 2), debil = radioConMag(campoTipico, 13);
+// Techos post-hoc de #751 (ADR 0043, enmienda #751; barrido en s11_751.txt).
+var TECHO_ENGORDE = 3.3, TECHO_INTERMEDIA = 1.9, TOPE_G6 = 0.9;
+function techos() {
+  var b = radioConMag(campoTipico, 2), m = radioConMag(campoTipico, 6), d = radioConMag(campoTipico, 13);
+  return { b: b, m: m, d: d, verde: b / d <= TECHO_ENGORDE && m / d <= TECHO_INTERMEDIA && m / b <= TOPE_G6 };
+}
+var tc = techos(), brillante = tc.b, debil = tc.d;
 ok(brillante / debil <= TECHO_ENGORDE,
   'mag 2 (' + brillante.toFixed(2) + ' px) frente a mag 13 (' + debil.toFixed(2) +
   ' px): ' + (brillante / debil).toFixed(2) + '× ≤ ' + TECHO_ENGORDE.toFixed(1) + '×');
+ok(tc.m / debil <= TECHO_INTERMEDIA,
+  'mag 6 frente a mag 13: ' + (tc.m / debil).toFixed(3) + '× ≤ ' + TECHO_INTERMEDIA + '×');
+ok(tc.m / brillante <= TOPE_G6,
+  'la mag 6 no está topada: ' + (tc.m / brillante).toFixed(3) + ' de la mag 2 ≤ ' + TOPE_G6);
+// Casos malos: las bolas de antes de 575fa97, solo la escala, y un tope bajo.
+[[40, 8.0], [40, 6.8], [60, 4.1]].forEach(function (v) {
+  var mag0 = C.radioSueloMag, max0 = C.radioSueloMax;
+  C.radioSueloMag = v[0]; C.radioSueloMax = v[1];
+  var malo = techos();
+  C.radioSueloMag = mag0; C.radioSueloMax = max0;
+  ok(!malo.verde, 'caso malo ' + v.join(' / ') + ': rojo (g2/g13 ' + (malo.b / malo.d).toFixed(2) +
+    ', g6/g13 ' + (malo.m / malo.d).toFixed(2) + ', g6/g2 ' + (malo.m / malo.b).toFixed(2) + ')');
+});
 ok(debil <= radioPantalla(campoTipico) * 1.08,
   'la mag 13 sigue en el suelo puro (' + debil.toFixed(2) + ' px vs ' +
   radioPantalla(campoTipico).toFixed(2) + ' px sin magnitud): el recorte es solo del extremo brillante');

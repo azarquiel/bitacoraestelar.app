@@ -3,9 +3,10 @@
    AIP o ESA (DR4) frente a GAVO (DR3), con las funciones del proxy y la red real.
    Uso: caffeinate -i -s php scripts/medir_cadena_703.php aip|esa|gavo [repeticiones]
    (en macOS, caffeinate: un reposo del Mac a mitad de corrida infla los segundos, #726)
-   Con aip, la cadena nueva de producción (AIP primero, #726); con esa o gavo,
-   empieza en ese proveedor. Si no puede seguir, va al relevo (la release de la
-   línea lo dice). stderr lleva una línea por descarga de resultado. Con aip, para no tocar
+   Con aip, la cadena nueva de producción (AIP primero, #726). Con esa o gavo,
+   la red simulada rechaza a AIP (http 0) y la cadena empieza detrás, sin
+   forzar el proveedor desde fuera (#766). Si no puede seguir, va al relevo (la
+   release de la línea lo dice). stderr lleva una línea por descarga de resultado. Con aip, para no tocar
    la cuenta de ESA de producción, lanzar con HOME a un directorio sin
    esa_gaia.ini y sin BITACORA_ESA_INI: el relevo va entonces a GAVO (#726).
    Una línea TSV por corrida: proveedor, campo, rep, segundos, release, filas,
@@ -24,9 +25,19 @@ $campos = [
     'M7'         => [268.463, -34.793, 0.89],
     'M6'         => [265.069, -32.253, 0.5],
 ];
+// GAVO: sin cuenta de ESA, gaia_cadena_lanzar va directo a GAVO (#766: sin forzar el proveedor desde fuera).
+if ($prov === 'gavo') {
+    putenv('BITACORA_ESA_INI');
+    putenv('HOME=');
+    $_SERVER['DOCUMENT_ROOT'] = '';
+}
 /* La red de producción, más una línea en stderr por cada descarga de resultado:
-   http, segundos, bytes y líneas (separa el cuerpo vacío del cortado, #726). */
-$pedir = static function (string $url, int $timeout, ?array $post = null): array {
+   http, segundos, bytes y líneas (separa el cuerpo vacío del cortado, #726).
+   Salvo en modo aip, AIP no responde: la cadena empieza en ESA o GAVO. */
+$pedir = static function (string $url, int $timeout, ?array $post = null) use ($prov): array {
+    if ($prov !== 'aip' && gaia_proveedor($url) === 'aip') {
+        return [0, '', ''];
+    }
     $t = microtime(true);
     $r = gaia_red($url, $timeout, $post);
     if (str_ends_with($url, '/results/result')) {
@@ -42,15 +53,15 @@ foreach ($campos as $nombre => [$ra, $dec, $rad]) {
         $ruta = $dir . '/' . md5($nombre . $r) . '.job';
         $GLOBALS['cache_lru_traza'] = [];
         $t0 = microtime(true);
-        // aip: la cadena nueva de producción (AIP y su relevo); esa y gavo, forzados.
-        $res = gaia_cadena_lanzar($ruta, $prov === 'aip' ? ['paso' => 'hist'] : ['paso' => 'hist', 'prov' => $prov], $ra, $dec, $rad, 19.5, 15.0, null, $pedir) ? false : null;
+        $cono = ['ra' => $ra, 'dec' => $dec, 'rad' => $rad, 'mag' => 19.5, 'desde' => 15.0, 'excl' => null];
+        $res = gaia_cadena_lanzar($ruta, $cono, $pedir) ? false : null;
         while ($res === false && microtime(true) - $t0 < 3 * 3600) {
             sleep(2);
-            $res = gaia_cadena_avanzar($ruta, $ra, $dec, $rad, 19.5, 15.0, null, $pedir);
+            $res = gaia_cadena_avanzar($ruta, $cono, $pedir);
         }
         $s = round(microtime(true) - $t0, 1);
         @unlink($ruta);
-        @unlink(gaia_ruta_relevo($ra, $dec, $rad, 19.5, null));   // cada repetición empieza sin marca de relevo
+        @unlink(GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, 19.5, null, null) . '.relevo');   // cada repetición empieza sin marca de relevo
         $j = is_string($res) ? json_decode($res, true) : null;
         $uws = count($GLOBALS['cache_lru_traza']);
         $provs = implode(',', array_unique(array_column($GLOBALS['cache_lru_traza'], 1)));

@@ -92,7 +92,7 @@ const GAIA_RELEASE = 'dr4'; // ADR 0044 (#680) decide migrar; ADR 0042, enmienda
    que en M6 y M7 es lo normal) costaría 5-20 min rehacerla cada día. */
 const GAIA_PROVISIONAL_TTL = 86400; // s: = GAIA_CLIENT_MAXAGE
 /* Ficheros de cache_gaia/ fuera del LRU que caducan solos (#712): la marca de
-   relevo solo vale un día (gaia_relevo_reciente); pasado, la limpieza la borra. */
+   relevo solo vale un día (gaia_cadena_lanzar); pasado, la limpieza la borra. */
 const GAIA_CACHE_CADUCAN = ['*.relevo' => GAIA_PROVISIONAL_TTL];
 const GAIA_DR4     = ['tabla' => 'gaiadr4.gaia_source', 'release' => 'dr4', 'marca' => 'astrometric_params AS astrometric_params_solved'];
 /* Granularidad del agregado ESPACIAL del velo (ADR 0029): celdas de 1/N grados.
@@ -151,7 +151,7 @@ const GAIA_AIP_DESCARGA     = 120;                // s: plazo de curl al bajar e
                    el resultado (por defecto json, sin cola, GAIA_REQUEST_TIMEOUT)
      cuenta        la cadena va con la cookie de la cuenta (GAIA_ESA_SESION)
      relevo        si no puede seguir, la cadena se rehace en los proveedores
-                   que vienen detrás (gaia_cadena_provs con `tras`)
+                   que vienen detrás (_gaia_cadena_provs con `tras`)
    Sin `sync`, el proveedor solo está en la cadena (AIP, #726). */
 const GAIA_TAP_PARAMS = '?REQUEST=doQuery&LANG=ADQL&FORMAT=json%s&QUERY=%s';
 const GAIA_PROVEEDORES = [
@@ -715,52 +715,6 @@ function gaia_cadena_corte(array $hist, int $max): array {
     return ['b' => null, 'n' => $n, 'fondo' => null];
 }
 
-/**
- * Un paso de la cadena terminado: con su resultado (`$res`, null si el job
- * acabó en ERROR) decide el siguiente. Pura. Devuelve uno de
- *   ['lanzar' => paso, 'estado' => …]  siguiente job
- *   ['listo' => json]                   la respuesta final, la de siempre
- *   ['error' => true]                   502
- * Un espacial fallido degrada a velo uniforme, como en la vía síncrona.
- */
-function gaia_cadena_avance(array $e, ?string $res, float $rad, float $mag): array {
-    $paso = $e['paso'] ?? '';
-    if ($res === null && $paso !== 'espacial') {
-        return ['error' => true];
-    }
-    $j = ($res === null) ? null : json_decode($res, true);
-    if ($paso === 'hist') {
-        if (!is_array($j) || !isset($j['data']) || !is_array($j['data'])) {
-            return ['error' => true];
-        }
-        /* Salvaguarda de la pista (#517): la pista es una estimación (×0,86-1,04
-           medido, más error en conos pequeños) y puede traer aquí un campo que
-           la sonda habría servido entero. Si el cono cabe
-           bajo el techo de la sonda, se trae entero, como haría ella: una pista
-           errónea solo cuesta tiempo, nunca estrellas (ADR 0033). */
-        $total = array_sum(array_map(static fn($f) => (int) ($f[1] ?? 0), $j['data']));
-        $c = gaia_cadena_corte($j['data'], gaia_truncada($total) ? GAIA_MAX_ROWS : GAIA_TECHO_FILAS);
-        $sig = ($c['b'] === null) ? 'datos' : 'espacial';
-        return ['lanzar' => $sig, 'estado' => ['paso' => $sig] + $c];
-    }
-    if ($paso === 'espacial') {
-        $esp = (is_array($j) && !empty($j['data']) && is_array($j['data'])) ? $j['data'] : null;
-        return ['lanzar' => 'datos', 'estado' => ['paso' => 'datos', 'esp' => $esp] + $e];
-    }
-    // datos: lo que llega tiene que ser exactamente lo que contó el histograma.
-    if (gaia_num_filas((string) $res) !== ($e['n'] ?? -1)) {
-        return ['error' => true];
-    }
-    $b = $e['b'] ?? null;
-    $res = gaia_anotar_release((string) $res, gaia_cadena_prov($e));
-    if ($b === null) {
-        return ['listo' => $res];
-    }
-    $json = gaia_mezclar_fondo($res, $e['fondo'] ?? null, $b / 100, $rad, $mag);
-    $esp = isset($e['esp']) ? json_encode(['data' => $e['esp']]) : null;
-    return ['listo' => gaia_mezclar_espacial($json, $esp, GAIA_ESPACIAL_N)];
-}
-
 /** [usuario, clave] del .ini de la cuenta de ESA, o null si no hay. */
 function gaia_esa_credenciales(?string $ruta): ?array {
     $c = ($ruta !== null && is_readable($ruta)) ? @parse_ini_file($ruta, false, INI_SCANNER_RAW) : false;
@@ -779,31 +733,6 @@ function gaia_esa_ini(): ?string {
         }
     }
     return null;
-}
-
-/** Proveedores de una cadena nueva, en orden: AIP, ESA y GAVO (#726). ESA solo
-    con cuenta. Si el cono cayó al relevo hace poco (#703), solo los que no
-    tienen relevo detrás (GAVO): ni AIP ni ESA vuelven a hacer esperar. Con
-    `$tras`, la cadena es un relevo: solo los que van detrás de ese proveedor. Pura. */
-function gaia_cadena_provs(bool $esa_con_cuenta, bool $relevo_reciente = false, ?string $tras = null): array {
-    $orden = array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d): bool => isset($d['async'])));
-    $detras = $tras === null ? $orden : array_slice($orden, (int) array_search($tras, $orden, true) + 1);
-    return array_values(array_filter($detras, static fn(string $p): bool =>
-        (empty(GAIA_PROVEEDORES[$p]['cuenta']) || $esa_con_cuenta) && !($relevo_reciente && !empty(GAIA_PROVEEDORES[$p]['relevo']))));
-}
-
-/** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
-    cadena del complemento y la completa que el cliente pide después (su DR3 no
-    se junta con el Avance DR4). En la caché, fuera del patrón del LRU; la
-    limpieza la borra pasado GAIA_PROVISIONAL_TTL (GAIA_CACHE_CADUCAN). Pura. */
-function gaia_ruta_relevo(float $ra, float $dec, float $rad, float $mag, ?array $excl): string {
-    return GAIA_CACHE_DIR . '/' . gaia_clave($ra, $dec, $rad, $mag, null, $excl) . '.relevo';
-}
-
-/** ¿Cayó el cono al relevo hace menos de un día? Entonces ni AIP ni ESA
-    terminarán ahora y la cadena va directa a GAVO (#703, #726). */
-function gaia_relevo_reciente(string $ruta): bool {
-    return is_file($ruta) && time() - (int) filemtime($ruta) < GAIA_PROVISIONAL_TTL;
 }
 
 /** ¿Hay que esperar antes de volver a entrar en ESA? `$edad` del último login
@@ -854,86 +783,6 @@ function gaia_esa_sesion(bool $forzar = false): bool {
     }
     @unlink($fallo);
     return true;
-}
-
-/** Proveedor de la cadena por el host de su job: `aip`, `esa` o `gavo` (un
-    estado sin job, o de antes de #703, es GAVO). Pura. */
-function gaia_cadena_prov(array $e): string {
-    $p = gaia_proveedor((string) ($e['job'] ?? ''));
-    return isset(GAIA_PROVEEDORES[$p]['async']) ? $p : 'gavo';
-}
-
-/** Cadena que no puede seguir en `$prov`: el estado con que se rehace en los
-    proveedores de detrás (AIP → ESA con cuenta o GAVO, #726; ESA → GAVO, #703)
-    desde el histograma (el corte de un proveedor no vale para otro), o null si
-    ya estaba en GAVO (502, como antes de #703). Pura. */
-function gaia_cadena_relevo(string $prov): ?array {
-    return empty(GAIA_PROVEEDORES[$prov]['relevo']) ? null : ['paso' => 'hist', 'tras' => $prov];
-}
-
-/** Qué hacer con la descarga del resultado de un paso terminado. `$res` es el
-    cuerpo ya legible (JSON del TAP) o null. Pura.
-      ok          bajó y se lee
-      reintentar  red, 5xx, o 2xx vacío o ilegible (AIP, #710): se vuelve a
-                  pedir en la siguiente pregunta, mientras el paso no caduque
-      fallo       404 (resultado destruido) o caducado: el paso falla */
-function gaia_descarga_decision(int $http, ?string $res, bool $caducado): string {
-    if ($http === 404) {
-        return 'fallo';
-    }
-    if ($http >= 200 && $http < 300 && $res !== null) {
-        return 'ok';
-    }
-    return $caducado ? 'fallo' : 'reintentar';
-}
-
-/** Nº de paso (1 a 3) para el aviso del cliente. Pura. */
-function gaia_cadena_paso_num(string $paso): int {
-    return GAIA_CADENA_PASOS[$paso] ?? 1;
-}
-
-/** Solo se pregunta a jobs de la cadena (AIP, ESA o GAVO): un .job vacío, roto o
-    de otro host no vale. Pura. */
-function gaia_job_valido(string $job): bool {
-    return $job !== '' && isset(GAIA_PROVEEDORES[gaia_proveedor($job)]['async']);
-}
-
-/** Un paso que sigue sin acabar pasado el plazo de su proveedor caduca: sin
-    esto, con GAVO fallando sin parar la clave daría 202 para siempre. En ESA
-    el plazo es corto porque detrás queda el relevo (#703). Pura. */
-function gaia_job_caducado(int $edad, string $prov = 'gavo'): bool {
-    return $edad > (GAIA_PROVEEDORES[$prov]['async_ttl'] ?? GAIA_ASYNC_TTL);
-}
-
-/**
- * Qué hacer con la respuesta a la fase del job. Pura.
- *   listo     COMPLETED: recoger el resultado.
- *   arrancar  PENDING: el RUN no llegó (GAVO ignora PHASE=RUN al crear); reenviarlo.
- *   pendiente en cola o ejecutándose, o la pregunta falló por red/5xx: el job
- *             puede seguir vivo y se vuelve a preguntar. Borrarlo por un tropiezo
- *             de GAVO relanzaría la consulta entera.
- *   error     404 (destruido: caducado) o fase terminal sin resultado.
- */
-function gaia_job_decision(int $http, string $fase): string {
-    if ($http === 404) {
-        return 'error';
-    }
-    if ($http < 200 || $http >= 300) {
-        return 'pendiente';
-    }
-    return match (strtoupper(trim($fase))) {
-        'COMPLETED' => 'listo',
-        'PENDING' => 'arrancar',
-        'QUEUED', 'EXECUTING', 'HELD', 'SUSPENDED' => 'pendiente',
-        default => 'error',
-    };
-}
-
-/** gaia_job_decision, más: en ESA un 401/403 es la sesión de la cuenta
-    perdida, y el job no se puede seguir sin ella (relevo, sin esperar el
-    plazo). Pura. */
-function gaia_job_decision_prov(int $http, string $fase, string $prov): string {
-    return (!empty(GAIA_PROVEEDORES[$prov]['cuenta']) && ($http === 401 || $http === 403)) ? 'error' : gaia_job_decision($http, $fase);
 }
 
 /** Mediana de una lista de números (0.0 si está vacía). */
@@ -1235,15 +1084,16 @@ function gaia_json_headers(): void {
  */
 function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_job, ?string &$etapa = null, ?int $prevision = null, ?float $desde = null, ?array $excl = null, ?callable $pedir = null): string|false|null {
     $etapa = 'async';
+    $cono = compact('ra', 'dec', 'rad', 'mag', 'desde', 'excl');
     if (is_file($ruta_job)) {
-        return gaia_cadena_avanzar($ruta_job, $ra, $dec, $rad, $mag, $desde, $excl, $pedir);
+        return gaia_cadena_avanzar($ruta_job, $cono, $pedir);
     }
     /* Pista de densidad (#517): previsión > umbral → directo a la cadena, sin
        sonda ni segura. Si no se puede lanzar, el flujo de siempre: la pista
        solo ahorra tiempo, nunca quita la vía síncrona. */
     if (gaia_pista_densa($prevision)) {
         $lanzada = is_writable(dirname($ruta_job))
-            && gaia_cadena_lanzar($ruta_job, ['paso' => 'hist'], $ra, $dec, $rad, $mag, $desde, $excl, $pedir);
+            && gaia_cadena_lanzar($ruta_job, $cono, $pedir);
         // Se fusiona: el resto del extra (mag, desde) sigue en la línea del log.
         $GLOBALS['cache_lru_extra'] = gaia_pista_log($prevision, $lanzada, !$lanzada, $GLOBALS['cache_lru_extra']['prevision_cono'] ?? null)
             + ($GLOBALS['cache_lru_extra'] ?? []);
@@ -1272,7 +1122,7 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
     if (!is_writable(dirname($ruta_job))) {
         return null;
     }
-    return gaia_cadena_lanzar($ruta_job, ['paso' => 'hist'], $ra, $dec, $rad, $mag, $desde, $excl, $pedir) ? false : null;
+    return gaia_cadena_lanzar($ruta_job, $cono, $pedir) ? false : null;
 }
 
 /** ESA no contestó la sonda: la respuesta es DR3 de respaldo y su entrada
@@ -1287,26 +1137,120 @@ function gaia_marcar_provisional(string $json, string $ruta_job): string {
     return $json;
 }
 
+/* ═══════════ La Cadena (#505, #703, #766) ═══════════
+   UWS en 3 pasos (GAIA_CADENA_PASOS), su `.job`, el relevo AIP → ESA → GAVO y la
+   marca `.relevo`. Desde fuera solo se usan las 3 funciones de la interface;
+   lo de debajo es interno: las `_gaia_cadena_*` no se llaman desde fuera, y
+   gaia_job_decision y gaia_cadena_avance tienen sus tests puros porque ahí
+   hay lógica. `$cono` = ['ra', 'dec', 'rad', 'mag', 'desde', 'excl'], ya
+   cuantizado; con `desde` (#518) la cadena pide solo el complemento. */
+
 /**
- * Crea el job del paso de `$e` (en AIP o, de relevo, en ESA o GAVO), lo arranca y guarda el estado (con la
- * URL del job) en `$ruta_job`, de forma atómica: cada paso renueva el mtime,
- * que es el reloj de la caducidad. La URL es la del `Location` del 303 (en
- * GAVO el job vive en otro host; en ESA, en el mismo). Los dos dejan el job en
- * PENDING al crearlo (GAVO probado el 2026-10-24, ESA el 2026-12-07), así que
- * el RUN va en un segundo POST; si se pierde, la fase PENDING lo reenvía.
+ * Lanza una cadena nueva: AIP, ESA (solo con cuenta) y GAVO, cada uno si el
+ * anterior no crea el job (429 «cola llena», 5xx, plazo) (#703, #726). Si el
+ * cono cayó al relevo hace menos de un día, directa a GAVO: ni AIP ni ESA
+ * terminarán ahora. false si nadie lo crea.
  */
-function gaia_cadena_lanzar(string $ruta_job, array $e, float $ra, float $dec, float $rad, float $mag, ?float $desde = null, ?array $excl = null, ?callable $pedir = null): bool {
-    /* Sin `prov`, cadena nueva: AIP, ESA y GAVO, cada uno si el anterior no
-       crea el job (429 «cola llena», 5xx, plazo); con `tras`, solo los de
-       detrás (relevo). Con `prov`, el paso sigue en el proveedor de la cadena. */
-    $provs = isset($e['prov']) ? [$e['prov']]
-        : gaia_cadena_provs(gaia_esa_credenciales(gaia_esa_ini()) !== null, gaia_relevo_reciente(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl)), $e['tras'] ?? null);
-    unset($e['prov'], $e['tras']);
+function gaia_cadena_lanzar(string $ruta_job, array $cono, ?callable $pedir = null): bool {
+    return _gaia_cadena_crear($ruta_job, ['paso' => 'hist'], $cono, _gaia_cadena_provs($cono), $pedir);
+}
+
+/**
+ * Una pregunta a la cadena de `$ruta_job`: false si sigue en marcha (también
+ * cuando un paso acaba y se lanza el siguiente), null si acabó mal (se borra el
+ * .job y la siguiente petición podrá lanzar otra), o el JSON final. El .job de
+ * una cadena terminada lo borra cache_lru_flujo DESPUÉS de escribir la entrada.
+ */
+function gaia_cadena_avanzar(string $ruta_job, array $cono, ?callable $pedir = null): string|false|null {
+    $e = _gaia_cadena_estado($ruta_job);
+    if ($e === null) {
+        // También el .job de una versión anterior (una URL suelta): un 502 y el
+        // reintento del cliente lanza la cadena nueva.
+        @unlink($ruta_job);
+        return null;
+    }
+    $job = $e['job'];
+    $prov = _gaia_cadena_prov($e);
+    $cuenta = !empty(GAIA_PROVEEDORES[$prov]['cuenta']);
+    // El job es de la cuenta: fase y resultado van con su cookie; sin sesión, relevo.
+    $sin_sesion = $cuenta && !gaia_esa_sesion();
+    [$http, $fase] = gaia_uws($job . '/phase', null, GAIA_UWS_TIMEOUT, $pedir);
+    // En ESA un 401/403 es la sesión de la cuenta perdida: el job no sigue sin ella (relevo, sin esperar el plazo).
+    $decision = ($sin_sesion || ($cuenta && ($http === 401 || $http === 403))) ? 'error' : gaia_job_decision($http, $fase);
+    /* La caducidad solo cuenta mientras no hay respuesta definitiva: un paso
+       COMPLETED se recoge aunque nadie preguntara en horas (GAVO guarda el
+       resultado ~48 h). */
+    if ($decision !== 'listo' && $decision !== 'error' && _gaia_cadena_caducado($ruta_job, $prov)) {
+        $decision = 'error';
+    }
+    if ($decision === 'arrancar') {
+        gaia_uws($job . '/phase', ['PHASE' => 'RUN'], GAIA_UWS_TIMEOUT, $pedir);
+        return false;
+    }
+    if ($decision === 'pendiente') {
+        return false;
+    }
+    $res = null;
+    if ($decision === 'listo') {
+        $d = GAIA_PROVEEDORES[$prov];
+        [$http, $res] = gaia_uws($job . '/results/result', null, $d['descarga'] ?? GAIA_REQUEST_TIMEOUT, $pedir);
+        $res = ($res === '') ? null : ((($d['formato'] ?? 'json') === 'csv') ? gaia_csv_a_tap($res) : $res);
+        // Tropiezo al descargar (red, 5xx, o 2xx vacío o ilegible, como AIP en #726): se reintenta
+        // en la siguiente pregunta, pero no para siempre (GAVO guarda el resultado ~48 h).
+        $bajada = gaia_descarga_decision($http, $res, _gaia_cadena_caducado($ruta_job, $prov));
+        if ($bajada === 'reintentar') {
+            return false;
+        }
+        if ($bajada === 'fallo') {
+            $res = null;
+        }
+    }
+    $a = gaia_cadena_avance($e, $res, $cono['rad'], $cono['mag']);
+    if (isset($a['listo'])) {
+        return $a['listo'];
+    }
+    if (isset($a['lanzar']) && _gaia_cadena_crear($ruta_job, $a['estado'], $cono, [$prov], $pedir)) {
+        return false;
+    }
+    /* AIP o ESA no pueden seguir (#703, #726): la cadena se rehace en los de
+       detrás desde el histograma (el corte de un proveedor no vale para otro),
+       sin error visible. Desde GAVO no hay relevo: 502, como antes de #703. */
+    if (!empty(GAIA_PROVEEDORES[$prov]['relevo'])) {
+        gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT, $pedir);   // no deja el job ocupando la cola
+        $sigue = _gaia_cadena_crear($ruta_job, ['paso' => 'hist'], $cono, _gaia_cadena_provs($cono, $prov), $pedir);
+        // La marca va DESPUÉS de relanzar, para que ESA conserve su turno detrás de AIP;
+        // la siguiente cadena del cono (la completa sin `desde`) ya va directa a GAVO.
+        @touch(_gaia_cadena_ruta_relevo($cono));
+        if ($sigue) {
+            return false;
+        }
+    }
+    @unlink($ruta_job);
+    return null;
+}
+
+/** Nº de paso (1 a 3) para el cuerpo del 202; 1 si no hay cadena legible. */
+function gaia_cadena_paso(string $ruta_job): int {
+    return GAIA_CADENA_PASOS[_gaia_cadena_estado($ruta_job)['paso'] ?? 'hist'];
+}
+
+/* ── Internos de la Cadena ── */
+
+/**
+ * Crea el job del paso de `$e` en el primero de `$provs` que lo acepte, lo
+ * arranca y guarda el estado (con la URL del job) en `$ruta_job`, de forma
+ * atómica: cada paso renueva el mtime, que es el reloj de la caducidad. La URL
+ * es la del `Location` del 303 (en GAVO el job vive en otro host; en ESA, en el
+ * mismo). Los dos dejan el job en PENDING al crearlo (GAVO probado el
+ * 2026-10-24, ESA el 2026-12-07), así que el RUN va en un segundo POST; si se
+ * pierde, la fase PENDING lo reenvía.
+ */
+function _gaia_cadena_crear(string $ruta_job, array $e, array $cono, array $provs, ?callable $pedir): bool {
     foreach ($provs as $prov) {
         if (!empty(GAIA_PROVEEDORES[$prov]['cuenta']) && !gaia_esa_sesion()) {
             continue;
         }
-        $param = gaia_job_parametros($e['paso'], $ra, $dec, $rad, $mag, $e['b'] ?? null, $desde, $excl, $prov);
+        $param = gaia_job_parametros($e['paso'], $cono['ra'], $cono['dec'], $cono['rad'], $cono['mag'], $e['b'] ?? null, $cono['desde'], $cono['excl'], $prov);
         [$http, , $job] = gaia_uws(GAIA_PROVEEDORES[$prov]['async'], $param, GAIA_UWS_TIMEOUT, $pedir);
         if ($http === 0) {
             // Sin respuesta en el plazo (AIP pasó de 8 s en 7 de 36 peticiones, #726): una vez más, no con 429 ni 5xx.
@@ -1322,81 +1266,136 @@ function gaia_cadena_lanzar(string $ruta_job, array $e, float $ra, float $dec, f
     return false;
 }
 
-/** Estado de la cadena guardado en `$ruta_job`, o null si no se puede leer. */
-function gaia_cadena_estado(string $ruta_job): ?array {
+/** Proveedores de la cadena del cono, en orden: AIP, ESA (solo con cuenta) y
+    GAVO. Con `$tras`, solo los que van detrás de ese (relevo). Si el cono cayó
+    al relevo hace menos de un día, solo los que no tienen relevo detrás (GAVO). */
+function _gaia_cadena_provs(array $cono, ?string $tras = null): array {
+    $marca = _gaia_cadena_ruta_relevo($cono);
+    return gaia_cadena_orden(gaia_esa_credenciales(gaia_esa_ini()) !== null,
+        is_file($marca) && time() - (int) filemtime($marca) < GAIA_PROVISIONAL_TTL, $tras);
+}
+
+/** La regla del orden de _gaia_cadena_provs, sin disco. Pura. */
+function gaia_cadena_orden(bool $esa_con_cuenta, bool $relevo_reciente = false, ?string $tras = null): array {
+    $orden = array_keys(array_filter(GAIA_PROVEEDORES, static fn(array $d): bool => isset($d['async'])));
+    $detras = $tras === null ? $orden : array_slice($orden, (int) array_search($tras, $orden, true) + 1);
+    return array_values(array_filter($detras, static fn(string $p): bool =>
+        (empty(GAIA_PROVEEDORES[$p]['cuenta']) || $esa_con_cuenta) && !($relevo_reciente && !empty(GAIA_PROVEEDORES[$p]['relevo']))));
+}
+
+/** Qué hacer con la descarga del resultado de un paso terminado. `$res` es el
+    cuerpo ya legible (JSON del TAP) o null. Pura.
+      ok          bajó y se lee
+      reintentar  red, 5xx, o 2xx vacío o ilegible (AIP, #710, #726): se vuelve
+                  a pedir en la siguiente pregunta, mientras el paso no caduque
+      fallo       404 (resultado destruido) o caducado: el paso falla */
+function gaia_descarga_decision(int $http, ?string $res, bool $caducado): string {
+    if ($http === 404) {
+        return 'fallo';
+    }
+    if ($http >= 200 && $http < 300 && $res !== null) {
+        return 'ok';
+    }
+    return $caducado ? 'fallo' : 'reintentar';
+}
+
+/** Estado guardado en `$ruta_job`, o null si no se puede leer o su job no es
+    de la cadena: a un .job vacío, roto o de otro host no se le pregunta. */
+function _gaia_cadena_estado(string $ruta_job): ?array {
     $e = json_decode((string) @file_get_contents($ruta_job), true);
-    return (is_array($e) && isset($e['paso'], GAIA_CADENA_PASOS[$e['paso']]) && gaia_job_valido((string) ($e['job'] ?? ''))) ? $e : null;
+    return (is_array($e) && isset($e['paso'], GAIA_CADENA_PASOS[$e['paso']], GAIA_PROVEEDORES[gaia_proveedor((string) ($e['job'] ?? ''))]['async'])) ? $e : null;
+}
+
+/** Proveedor de la cadena por el host de su job: `aip`, `esa` o `gavo` (un
+    estado sin job, o de antes de #703, es GAVO). Pura. */
+function _gaia_cadena_prov(array $e): string {
+    $p = gaia_proveedor((string) ($e['job'] ?? ''));
+    return isset(GAIA_PROVEEDORES[$p]['async']) ? $p : 'gavo';
+}
+
+/** Un paso que sigue sin acabar pasado el plazo de su proveedor caduca: sin
+    esto, con GAVO fallando sin parar la clave daría 202 para siempre. En ESA
+    el plazo es corto porque detrás queda el relevo (#703). */
+function _gaia_cadena_caducado(string $ruta_job, string $prov): bool {
+    return time() - (int) @filemtime($ruta_job) > (GAIA_PROVEEDORES[$prov]['async_ttl'] ?? GAIA_ASYNC_TTL);
+}
+
+/** Marca de «este cono cayó al relevo»: sin `desde`, para que la valgan la
+    cadena del complemento y la completa que el cliente pide después (su DR3 no
+    se junta con el Avance DR4). En la caché, fuera del patrón del LRU; la
+    limpieza la borra pasado GAIA_PROVISIONAL_TTL (GAIA_CACHE_CADUCAN). */
+function _gaia_cadena_ruta_relevo(array $cono): string {
+    return GAIA_CACHE_DIR . '/' . gaia_clave($cono['ra'], $cono['dec'], $cono['rad'], $cono['mag'], null, $cono['excl']) . '.relevo';
 }
 
 /**
- * Una pregunta a la cadena de `$ruta_job`: false si sigue en marcha (también
- * cuando un paso acaba y se lanza el siguiente), null si acabó mal (se borra el
- * .job y la siguiente petición podrá lanzar otra), o el JSON final. El .job de
- * una cadena terminada lo borra cache_lru_flujo DESPUÉS de escribir la entrada.
+ * Qué hacer con la respuesta a la fase del job. Pura.
+ *   listo     COMPLETED: recoger el resultado.
+ *   arrancar  PENDING: el RUN no llegó (GAVO ignora PHASE=RUN al crear); reenviarlo.
+ *   pendiente en cola o ejecutándose, o la pregunta falló por red/5xx: el job
+ *             puede seguir vivo y se vuelve a preguntar. Borrarlo por un tropiezo
+ *             de GAVO relanzaría la consulta entera.
+ *   error     404 (destruido: caducado) o fase terminal sin resultado.
  */
-function gaia_cadena_avanzar(string $ruta_job, float $ra, float $dec, float $rad, float $mag, ?float $desde = null, ?array $excl = null, ?callable $pedir = null): string|false|null {
-    $e = gaia_cadena_estado($ruta_job);
-    if ($e === null) {
-        // También el .job de una versión anterior (una URL suelta): un 502 y el
-        // reintento del cliente lanza la cadena nueva.
-        @unlink($ruta_job);
-        return null;
+function gaia_job_decision(int $http, string $fase): string {
+    if ($http === 404) {
+        return 'error';
     }
-    $job = $e['job'];
-    $prov = gaia_cadena_prov($e);
-    // El job es de la cuenta: fase y resultado van con su cookie; sin sesión, relevo.
-    $sin_sesion = !empty(GAIA_PROVEEDORES[$prov]['cuenta']) && !gaia_esa_sesion();
-    [$http, $fase] = gaia_uws($job . '/phase', null, GAIA_UWS_TIMEOUT, $pedir);
-    $decision = $sin_sesion ? 'error' : gaia_job_decision_prov($http, $fase, $prov);
-    /* La caducidad solo cuenta mientras no hay respuesta definitiva: un paso
-       COMPLETED se recoge aunque nadie preguntara en horas (GAVO guarda el
-       resultado ~48 h). */
-    if ($decision !== 'listo' && $decision !== 'error' && gaia_job_caducado(time() - (int) @filemtime($ruta_job), $prov)) {
-        $decision = 'error';
+    if ($http < 200 || $http >= 300) {
+        return 'pendiente';
     }
-    if ($decision === 'arrancar') {
-        gaia_uws($job . '/phase', ['PHASE' => 'RUN'], GAIA_UWS_TIMEOUT, $pedir);
-        return false;
+    return match (strtoupper(trim($fase))) {
+        'COMPLETED' => 'listo',
+        'PENDING' => 'arrancar',
+        'QUEUED', 'EXECUTING', 'HELD', 'SUSPENDED' => 'pendiente',
+        default => 'error',
+    };
+}
+
+/**
+ * Un paso de la cadena terminado: con su resultado (`$res`, null si el job
+ * acabó en ERROR) decide el siguiente. Pura. Devuelve uno de
+ *   ['lanzar' => paso, 'estado' => …]  siguiente job
+ *   ['listo' => json]                   la respuesta final, la de siempre
+ *   ['error' => true]                   502
+ * Un espacial fallido degrada a velo uniforme, como en la vía síncrona.
+ */
+function gaia_cadena_avance(array $e, ?string $res, float $rad, float $mag): array {
+    $paso = $e['paso'] ?? '';
+    if ($res === null && $paso !== 'espacial') {
+        return ['error' => true];
     }
-    if ($decision === 'pendiente') {
-        return false;
-    }
-    $res = null;
-    if ($decision === 'listo') {
-        $d = GAIA_PROVEEDORES[$prov];
-        [$http, $res] = gaia_uws($job . '/results/result', null, $d['descarga'] ?? GAIA_REQUEST_TIMEOUT, $pedir);
-        $res = ($res === '') ? null : ((($d['formato'] ?? 'json') === 'csv') ? gaia_csv_a_tap($res) : $res);
-        // Tropiezo al descargar: se reintenta en la siguiente pregunta, pero
-        // no para siempre (GAVO guarda el resultado ~48 h).
-        $bajada = gaia_descarga_decision($http, $res, gaia_job_caducado(time() - (int) @filemtime($ruta_job), $prov));
-        if ($bajada === 'reintentar') {
-            return false;
+    $j = ($res === null) ? null : json_decode($res, true);
+    if ($paso === 'hist') {
+        if (!is_array($j) || !isset($j['data']) || !is_array($j['data'])) {
+            return ['error' => true];
         }
-        if ($bajada === 'fallo') {
-            $res = null;
-        }
+        /* Salvaguarda de la pista (#517): la pista es una estimación (×0,86-1,04
+           medido, más error en conos pequeños) y puede traer aquí un campo que
+           la sonda habría servido entero. Si el cono cabe
+           bajo el techo de la sonda, se trae entero, como haría ella: una pista
+           errónea solo cuesta tiempo, nunca estrellas (ADR 0033). */
+        $total = array_sum(array_map(static fn($f) => (int) ($f[1] ?? 0), $j['data']));
+        $c = gaia_cadena_corte($j['data'], gaia_truncada($total) ? GAIA_MAX_ROWS : GAIA_TECHO_FILAS);
+        $sig = ($c['b'] === null) ? 'datos' : 'espacial';
+        return ['lanzar' => $sig, 'estado' => ['paso' => $sig] + $c];
     }
-    $a = gaia_cadena_avance($e, $res, $rad, $mag);
-    if (isset($a['listo'])) {
-        return $a['listo'];
+    if ($paso === 'espacial') {
+        $esp = (is_array($j) && !empty($j['data']) && is_array($j['data'])) ? $j['data'] : null;
+        return ['lanzar' => 'datos', 'estado' => ['paso' => 'datos', 'esp' => $esp] + $e];
     }
-    if (isset($a['lanzar']) && gaia_cadena_lanzar($ruta_job, ['prov' => $prov] + $a['estado'], $ra, $dec, $rad, $mag, $desde, $excl, $pedir)) {
-        return false;
+    // datos: lo que llega tiene que ser exactamente lo que contó el histograma.
+    if (gaia_num_filas((string) $res) !== ($e['n'] ?? -1)) {
+        return ['error' => true];
     }
-    // AIP o ESA no pueden seguir (#703, #726): la cadena se rehace detrás, sin error visible.
-    $relevo = gaia_cadena_relevo($prov);
-    if ($relevo !== null) {
-        gaia_uws($job, ['ACTION' => 'DELETE'], GAIA_UWS_TIMEOUT, $pedir);   // no deja el job ocupando la cola
-        $sigue = gaia_cadena_lanzar($ruta_job, $relevo, $ra, $dec, $rad, $mag, $desde, $excl, $pedir);
-        // La marca va DESPUÉS del relanzamiento, para que ESA conserve su turno en el relevo de AIP;
-        // la siguiente cadena del cono (la completa sin `desde`) ya va directa a GAVO.
-        @touch(gaia_ruta_relevo($ra, $dec, $rad, $mag, $excl));
-        if ($sigue) {
-            return false;
-        }
+    $b = $e['b'] ?? null;
+    $res = gaia_anotar_release((string) $res, _gaia_cadena_prov($e));
+    if ($b === null) {
+        return ['listo' => $res];
     }
-    @unlink($ruta_job);
-    return null;
+    $json = gaia_mezclar_fondo($res, $e['fondo'] ?? null, $b / 100, $rad, $mag);
+    $esp = isset($e['esp']) ? json_encode(['data' => $e['esp']]) : null;
+    return ['listo' => gaia_mezclar_espacial($json, $esp, GAIA_ESPACIAL_N)];
 }
 
 /** `$pedir()` y, si da 401/403 (ESA cortó la sesión de la cuenta) y
@@ -1662,14 +1661,13 @@ cache_lru_flujo(
         'job' => $ruta_job,
         // Contrato 202 (ADR 0014): sin ETag y sin caché, que la respuesta cambia.
         'pendiente' => static function () use ($ruta_job): void {
-            $e = gaia_cadena_estado($ruta_job);
             http_response_code(202);
             gaia_json_headers();
             header('Cache-Control: no-store');
             header('Retry-After: ' . GAIA_ASYNC_REINTENTAR);
             // nosemgrep: php.lang.security.injection.echoed-request.echoed-request — JSON de constantes y un paso interno, servido como application/json
             echo json_encode(['pendiente' => true, 'reintentar_en' => GAIA_ASYNC_REINTENTAR,
-                'paso' => gaia_cadena_paso_num($e['paso'] ?? 'hist'), 'pasos' => count(GAIA_CADENA_PASOS)]);
+                'paso' => gaia_cadena_paso($ruta_job), 'pasos' => count(GAIA_CADENA_PASOS)]);
             exit;
         },
     ],

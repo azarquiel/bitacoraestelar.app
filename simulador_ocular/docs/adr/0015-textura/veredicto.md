@@ -14,6 +14,17 @@ Ley: `simulador_ocular/docs/adr/0015-umbral-de-textura-para-el-grano-sbf.md`, im
 > Minkowski: P1 [1,00; 1,00; 1,00; 1,00], P2 [0,6321; 0,2160; 0,0700], P3 0,5807,
 > banco igual salvo M55/480× = 0,228 y M62/270× = 0,831. Las tablas de abajo
 > son las de King 1962, el 2026-08-22.
+>
+> **Reanclado el 2026-12-11 (#676).** El commit 9709d1e (#547) hizo de
+> `radioImagenEstelar` una HWHM (antes sumaba el radio de Rayleigh con la HWHM
+> del seeing), y con ella cambió el beam del grano. `node scripts/calibrar_k_textura.js`,
+> sin tocar ancla ni listones, da K = 7,973402 × 10⁻² (energía) y
+> 2,488512 × 10⁻¹ (Minkowski), P(ver) = 0,632 en el ancla. **El veredicto no
+> cambia:** mismos listones que fallan y que pasan. Energía: P1 [0,9998; 0,9990;
+> 0,9550; 0,7029], P2 [0,6321; 0,2515; 0,0912], P3 0,0149, banco con
+> M55/480× = 0,057. Minkowski: P1 [1,00; 1,00; 1,00; 1,00], P2 [0,6321;
+> 0,2138; 0,0681], P3 0,5744, banco con M55/480× = 0,229 y M62/270× = 0,833.
+> Las cifras del 2026-11-14, arriba, son las de la HWHM vieja.
 
 ## Veredicto
 

@@ -152,7 +152,16 @@ ok( false !== strpos( $bloque, 'BITACORA_WP.observadorClave' ) &&
     false !== strpos( $bloque, 'window.OBSERVADOR_ACTIVO' ),
     'claveInicial acepta los dos caminos, con BITACORA_WP por delante' );
 
+ok( false !== strpos( $datos_js, "var SESION_INICIADA = ' . ( \$uid ? 'true' : 'false' )" ),
+    'datos.js emite SESION_INICIADA aunque el usuario no tenga clave de observador' );
+ok( false !== strpos( $app, "window.SESION_INICIADA === true" ) &&
+    false !== strpos( $app, "'Acceder a mi bitácora'" ),
+    'con sesión, el botón de la consola pasa a «Acceder a mi bitácora»' );
+
 $html = (string) file_get_contents( __DIR__ . '/../mapa/mapa.html' );
+ok( false !== strpos( $html, 'id="mw-nuevo" href="https://bitacoraestelar.app/simulador/"' ) &&
+    false !== strpos( $html, '<span>Simulador</span>' ),
+    'sin sesión (HTML de partida), el botón lleva al simulador' );
 ok( false !== strpos( $html, '/wp-json/bitacora/v1/datos.js' ),
     'mapa.html carga datos.js (es quien trae la clave)' );
 
