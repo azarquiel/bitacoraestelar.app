@@ -3574,6 +3574,7 @@
       // La búsqueda deja la estrella como centro de la escena (#426), como «Centrar».
       var est = VecindarioSolar.porId && VecindarioSolar.porId(obj.id);
       if (est) VecindarioSolar.centrar(est, true);
+      if (est) abrirFichaBuscadaEn(VecindarioSolar, est);
       return;
     }
 
@@ -3662,6 +3663,18 @@
     // respaldo sin posición 3D solo llevan el anillo.
     if (typeof o.x === 'number' && GrupoLocal.centrar) GrupoLocal.centrar(o, true);
     showToast('«' + o.name + '» · localizado en el Grupo Local.');
+    abrirFichaBuscadaEn(GrupoLocal, o);
+  }
+
+  // Lo mismo que abrirFichaBuscada en las escenas 3D (Grupo Local, vecindario):
+  // abre la ficha como su clic (onObjectClick, que también arma «Centrar»), con
+  // la misma regla de las tres vistas: solo si hay ficha interactiva.
+  function abrirFichaBuscadaEn(escena, obj) {
+    setTimeout(function () {
+      var id = obj.ficha || obj.id;
+      if (!id || !VLO.getFicha(id) || fichaOverlay.style.display === 'flex' || !escena.onObjectClick) return;
+      escena.onObjectClick(obj);
+    }, 1200);
   }
 
   // ===========================================================================
