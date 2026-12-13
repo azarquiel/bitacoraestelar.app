@@ -1,0 +1,75 @@
+Cadena densa con AIP DR4 delante (#726, criterio 5), 2026-12-11
+================================================================
+
+Orden: `env -u BITACORA_ESA_INI HOME=<dir sin esa_gaia.ini> BITACORA_GAIA_CACHE=<temporal>
+php scripts/medir_cadena_703.php aip 3 > tsv 2> err`, desde el commit 836d49a (más b01096c, que
+solo toca el cliente). Sin cuenta de ESA a propósito: el relevo de AIP va directo a GAVO DR3 y
+no se toca la cuenta de producción. mag 19,5, desde=15. Cadena de producción: AIP (QUEUE=5m,
+CSV, plazo de paso 200 s, descarga con curl a 120 s), luego GAVO.
+
+## Resultado (segundos de punta a punta, del lanzamiento al JSON final)
+
+proveedor  campo       rep  segundos  release  filas  fondo n   Σn espacial  pasos UWS
+aip        M13 núcleo  1     392,8    dr3      15248  -         -            27 (aip,gavo)
+aip        M13 núcleo  2     419,0    dr3      15248  -         -            26 (aip,gavo)
+aip        M13 núcleo  3     265,2    dr3      15248  -         -            19 (aip,gavo)
+aip        M7          1    1669,8*   dr3      39486  1662961   1662961      410 (aip,gavo)
+aip        M7          2    3530,9*   dr3      39486  1662961   1662961      84 (aip,gavo)
+aip        M7          3    2199,2*   dr3      39486  1662961   1662961      186 (aip,gavo)
+aip        M6          1     614,0    dr3      59516  -         -            153 (aip,gavo)
+aip        M6          2     560,7    dr3      59516  -         -            141 (aip,gavo)
+aip        M6          3     510,7    dr3      59516  -         -            130 (aip,gavo)
+
+* Tiempo contaminado por el reposo del Mac. La corrida empezó a las 13:15:40 (hora local);
+  sumando los segundos de cada fila, M7 ocupa 13:33:37-15:36:57, y `pmset -g log` da
+  «Entering Sleep» («Maintenance Sleep») a las 13:35:53, 13:36:31, de 14:04:19 a 14:45:12 y de
+  15:01:22 a 15:14:03, dentro de las tres repeticiones. Dos descargas de M7 salen con 270,5 s y
+  316,1 s pese al plazo de curl de 120 s. El núcleo de M13 (13:15:40-13:33:37) y M6
+  (15:36:57-16:05:03) no tienen reposos dentro. La release y las filas de M7 sí valen; el
+  tiempo no. `caffeinate -i -s` se lanzó hacia las 15:32, a mitad de M7 rep 3.
+
+Medianas: núcleo de M13 392,8 s; M6 560,7 s; M7 sin cifra limpia (1669,8-3530,9 s con
+reposos dentro). Las 9 acaban en DR3: ninguna cadena terminó en AIP.
+
+Referencia, otro día (#703, cadena_dr4_703.txt): GAVO solo, núcleo de M13 12,2 s, M6 291 s,
+M7 822 s; con cuenta de ESA delante, núcleo de M13 7,5 s en DR4, M6 916 s y M7 1103 s en DR3.
+Esta corrida va sin cuenta, así que se compara con GAVO solo: AIP delante le suma ~250-400 s
+en el núcleo de M13 y ~270 s en M6.
+
+## Por qué: las descargas de AIP
+
+34 descargas de `/results/result` en AIP. 31 dan http 200 y 3 http 0. Solo 3 traen cuerpo: los
+tres histogramas del núcleo de M13 (24 211-25 178 B, 452 líneas), a los 60,1-65,4 s. Las otras
+31 llegan vacías (0 B). Tiempo de cada descarga: mínimo 60,1 s, mediana 60,2 s. Ningún paso de
+datos ni ningún paso de M6 o M7 bajó de AIP. Todas las de GAVO bajan en 0,4-2,0 s.
+
+Lo mismo a mano el mismo día, con curl: un job de 5 filas (241 B) dio 200 con 0 B a los
+60,2 s en ocho descargas, por HTTP/1.1 y HTTP/2, en /results/result, /results/csv y
+/results/votable, con y sin User-Agent; nunca entregó. Otro job, de 3 filas (248 B), sí entregó
+en su primera descarga, a los 60,1 s. La ejecución sigue siendo rápida (fase COMPLETED a los
+pocos segundos): falla la entrega.
+
+Por paso, cuerpos reales de AIP leídos dentro de una cadena: histograma 4 veces (los tres del
+núcleo de M13 y el de M7 de la traza previa), espacial 1 vez (M7, traza previa), datos ninguna.
+
+## Corrida previa (antes de 836d49a), M7 forzado en AIP, plazo de paso 600 s
+
+aip  M7  1  1772,2 s  dr3  39486 filas  fondo 1662961, Σ espacial 1662961  440 UWS
+Traza de una cadena de M7 (900 s, sin terminar): el histograma bajó a los 504 s (descarga de
+105,7 s), el espacial a los 813 s (77,7 s); la creación del paso de datos dio http 0 a 8 s y la
+cadena entera se rehizo en GAVO. De ahí salen el reintento de la creación, el plazo de 200 s y
+la marca de relevo de 836d49a.
+
+## Lectura
+
+- El listón del criterio 5 («M6 y M7 acaban en DR4 por debajo de 600 s de mediana») no se
+  cumple el 2026-12-11: 0 de 6 en DR4.
+- El paso espacial de AIP sí cuadra cuando baja (Σn de celdas = fondo n en M7, traza previa),
+  pero no hay ninguna medida completa de M6 ni de M7 en AIP.
+- El 2026-12-08/09 (#710) AIP entregó 5 de 6 descargas en ~55 s. El suelo de ~60 s por
+  descarga se repite los dos días; la tasa de cuerpos vacíos no.
+- El plazo de 200 s por paso es nominal: se comprueba después de una descarga que puede durar
+  120 s, así que un paso puede ocupar ~320 s antes del relevo.
+- Con la cuenta de ESA (producción), el relevo de AIP va a ESA: el núcleo de M13 acabaría en
+  DR4 tras los ~200-400 s perdidos en AIP, y M6/M7 sumarían los 600 s de ESA antes de GAVO.
+  Derivado de estas cifras y de cadena_dr4_703.txt, no medido.

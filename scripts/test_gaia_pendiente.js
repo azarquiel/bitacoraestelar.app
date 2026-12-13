@@ -64,6 +64,7 @@ function caso(nombre, fn) { return function () { console.log(nombre); return fn(
     }).then(function () {
       var t = R.textoPendiente({ paso: 2, pasos: 3 });
       ok(/2 de 3/.test(t) && /abierta/.test(t), 'el texto dice el paso y que hay que dejar la página abierta («' + t + '»)');
+      ok(/hasta 10 min/.test(t), 'el texto promete la espera máxima de un campo denso (#726: «hasta 10 min»)');
     });
   }),
   caso('esperar no gasta el único reintento de los fallos:', function (ra) {

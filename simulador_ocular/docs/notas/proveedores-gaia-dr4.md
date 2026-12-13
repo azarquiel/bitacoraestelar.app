@@ -17,7 +17,7 @@ diciembre: timeout y 404). Repetir solo CDS a partir del **2026-12-16** (ver «C
 | ARI (`gaia.ari.uni-heidelberg.de/tap`) | Sí, parcial (gaia_source, dr3_neighbourhood, vari, NSS…) | `gaiadr4.gaia_source` | `ra`, `dec` | `phot_g_mean_mag` | `bp_rp` |
 | GAVO (`dc.zah.uni-heidelberg.de/tap`) | **No** (solo `rave.dr4`, que no es Gaia) | — | — | — | — |
 | CDS (`tapvizier.cds.unistra.fr`) | Según ESA, parcial y con columnas renombradas; **no comprobado**: TAP y SIMBAD caídos el 2, el 3 y el 8 (timeout / 404). El espejo VizieR de CfA llega a DR3 y FPR, sin DR4 | ? | ? | ? | ? |
-| AIP (`gaia.aip.de/tap`, fuera del failover) | Sí, espejo completo. `/tap/sync` solo admite GET (405 a POST) y el 8 seguía devolviendo HTML «down for maintenance»; `/tap/async` sí responde | `gaiadr4.gaia_source` | `ra`, `dec` | `phot_g_mean_mag` | `bp_rp` |
+| AIP (`gaia.aip.de/tap`, primer proveedor de la cadena desde #726; fuera de la sonda) | Sí, espejo completo. `/tap/sync` solo admite GET (405 a POST) y el 8 seguía devolviendo HTML «down for maintenance»; `/tap/async` sí responde | `gaiadr4.gaia_source` | `ra`, `dec` | `phot_g_mean_mag` | `bp_rp` |
 | SSDC (`gaiaportal.ssdc.asi.it`) | Según ESA, espejo completo, pero **sin acceso por programa**: el portal es una aplicación web con sesión y CSRF, y su TAP general (`tools.ssdc.asi.it/TAPSSDC/tap`) no tiene tablas de Gaia | — | — | — | — |
 | DZA (`gaia.dzastro.de`) | Sí, todo salvo PVP, **sin ADQL**: solo TAR de parquet por tabla completa o por tesela HEALPix (`xrootd01.desrc.tudastro.de:1095/data-gaia/tiles/GaiaSource/GaiaSource-<tesela>.tar`) | `GaiaSource` | — | — | — |
 | Flatiron (`flathub.flatironinstitute.org`) | Según ESA, espejo completo; **no publicado** el 8: la API de FlatHUB solo lista `gaiadr2` y `gaiadr3`. No es TAP: filtros por rango en `/<catálogo>/csv`, sin cono | — | — | — | — |
@@ -86,6 +86,13 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
 - **Campos densos (#710, 2026-12-09)**: en M7 (r 0,89°, G 15-19,5) AIP async ejecuta el histograma
   en 6,6-6,9 s y el paso de datos en 7,3-10,4 s; ESA con cuenta, 3277 s y 4489 s. Cifras y
   recomendación en `../validacion/esa_teselas_710.txt`.
+- **AIP en la cadena (#726, 2026-12-11)**: el job no admite `FORMAT=json` (400) y se pide en CSV,
+  que escribe `NULL` en los vacíos. `EXECUTIONDURATION` no cambia nada: la duración la pone la
+  cola, `QUEUE=30s` (por defecto, 30 s), `5m` (300 s) o `2h` (7200 s); `10m` da 400. Bajar
+  `/results/result` tarda ~60 s aunque sean 248 B: el servidor no cierra la conexión antes. Ese
+  día, varias descargas llegaron vacías (200, 0 B) a los 60 s y una creación se colgó; el proxy
+  reintenta la descarga en la siguiente pregunta. Medidas de la cadena en
+  `../validacion/cadena_aip_726.txt`.
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 

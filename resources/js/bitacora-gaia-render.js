@@ -86,7 +86,11 @@
   // Sube con él: hacia el bulbo (M6, M7) una consulta legítima tarda ~23 s y
   // con 28 s se abortaba a un pelo del final. Aun si el cliente se cansa, el
   // proxy termina y cachea (ignore_user_abort), así que el reintento acierta.
-  var GAIA_FETCH_TIMEOUT  = 60000;
+  // #726: una pregunta a la cadena en AIP baja el resultado con hasta 120 s
+  // (GAIA_AIP_DESCARGA; tarda 60-105 s medidos), más fase y creación (8 s cada
+  // una): con 60 s el cliente abortaba, gastaba su único reintento y el
+  // segundo paso daba error en pantalla.
+  var GAIA_FETCH_TIMEOUT  = 180000;
   var PROXY_URL           = '/wp-content/uploads/bitacora/gaia_proxy.php';
 
   /* ── Transmisión y araña por tipo óptico (fuente única) ──
@@ -1377,11 +1381,12 @@
      inabortable: nadie puede decidir por él. */
   /* Aviso de campo denso: lo pinta cada página donde quiera, el texto es uno.
      El progreso solo avanza mientras alguien vuelve a preguntar, de ahí lo de
-     la página abierta; no se promete un tiempo (hay una sola medida). */
+     la página abierta. «Hasta 10 min» es la espera máxima que fija el dueño
+     para un campo denso, sea cual sea el proveedor (#726, decisión 2026-12-12). */
   function textoPendiente(info) {
     return 'Campo muy denso: Gaia no lo sirve al momento y se está pidiendo por partes (paso ' +
       ((info && info.paso) || 1) + ' de ' + ((info && info.pasos) || 3) + '). La primera vez puede tardar ' +
-      'bastantes minutos: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
+      'hasta 10 min: deja esta página abierta y las estrellas aparecerán solas. Después queda guardado.';
   }
   /* Quien espera una entrada pendiente quiere saberlo, se uniera antes o
      después del primer 202 (el precalentado suele ser quien la lanzó). */
