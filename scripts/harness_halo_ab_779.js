@@ -55,22 +55,24 @@ function cono(rel) {
 }
 
 /* Una escena: lo mismo que arma vistaGaia con cúmulo (sin niebla ni velo). */
-function escena(cum, filas, D, M, campo, recorteAs, vacia) {
+/* op: recorteAs (ciego), vacia (sin glow ni estrellas: fondo), sinEstrellas (glow solo). */
+function escena(cum, filas, D, M, campo, op) {
+  op = op || {};
   var arcmin = AFOV * 60 / M;
   var cielo = { pupilaSalida: D / M, pupilaOjo: POJO, sqm: SQM, transmision: T, aumentos: M, perceptual: true };
   var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: T, sqm: SQM, pupilaOjo: POJO });
   var difuso = new Float32Array(SIZE * SIZE);
   var res = R.pintarCumulo(difuso, cum, { ra0: cum.ra, dec0: cum.dec, arcmin: arcmin, size: SIZE, cielo: cielo,
     apertura: D, estrellas: filas, mlim: mlim, campoEstadistico: campo });
-  if (recorteAs != null) {   // test ciego: glow a 0 fuera del radio de corte, antes de pintarFot
+  if (op.recorteAs != null) {   // test ciego: glow a 0 fuera del radio de corte, antes de pintarFot
     var asPx = arcmin * 60 / SIZE, c0 = (SIZE - 1) / 2;
     for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++)
-      if (Math.hypot(x - c0, y - c0) * asPx > recorteAs) difuso[y * SIZE + x] = 0;
+      if (Math.hypot(x - c0, y - c0) * asPx > op.recorteAs) difuso[y * SIZE + x] = 0;
   }
   var opEst = { ra: cum.ra, dec: cum.dec, arcmin: arcmin, mlim: mlim, afov: AFOV, apertura: D,
     conGlow: true, carbono: false, carbonoMag: null, arana: false };
-  if (vacia) difuso.fill(0);
-  var capa = R.capaEstrellas(vacia ? [] : res.estrellas, opEst, SIZE);
+  if (op.vacia) difuso.fill(0);
+  var capa = R.capaEstrellas(op.vacia || op.sinEstrellas ? [] : res.estrellas, opEst, SIZE);
   var ctx = L.crearLienzo(SIZE, SIZE).getContext('2d');
   R.pintarFot(difuso, ctx, cielo, capa, 0);
   var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
@@ -80,7 +82,7 @@ function dn(px, i) { return (px[4 * i] + px[4 * i + 1] + px[4 * i + 2]) / 3; }
 function mediana(a) { a = a.slice().sort(function (x, y) { return x - y; }); return a[a.length >> 1]; }
 
 /* Medida 1 y 2: radios en la tabla del render (arcsec). rpCon(f) repite r_p con f·Im
-   (controles y normalización, enmienda 1 del ADR 0055). */
+   (controles y normalización, enmiendas 1 y 2 del ADR 0055). */
 function radios(res, cielo) {
   var t = res.tabla, n = t.r.length, rcola = 0, rC = 0, acum = 0, crece = null;
   var Fu = res.cHalo.Fcielo * res.cHalo.Cmin;
@@ -164,7 +166,7 @@ function guarda(ruta, px) {
 function f2(x) { return x == null ? '—' : x.toFixed(2); }
 var lineas = [], clave = [], juzgadas = {};
 function sal(s) { lineas.push(s); console.log(s); }
-sal('# Arnés A/B del halo (#779, ADR 0055 con su enmienda 1)');
+sal('# Arnés A/B del halo (#779, ADR 0055 con sus enmiendas 1 y 2)');
 sal('# node scripts/harness_halo_ab_779.js ' + process.argv.slice(2).join(' '));
 // SHA del último commit que tocó el arnés: estable entre corridas (no el HEAD).
 sal('# arnés en ' + require('child_process').execSync('git log -1 --format=%h -- ' + JSON.stringify(__filename), { cwd: __dirname }).toString().trim());
@@ -178,8 +180,9 @@ CUMULOS.forEach(function (cd) {
       var M = D / p, etq = cd.nom + ':' + D;
       if (FILTRO && FILTRO.split(',').indexOf(etq) < 0) return;
       var on = escena(cum, filas, D, M, true), off = escena(cum, filas, D, M, false);
-      var vacia = escena(cum, filas, D, M, false, null, true);
-      var rad = radios(on.res, on.cielo), nu = nucleo(on, off, vacia, rhAs);
+      var vacia = escena(cum, filas, D, M, false, { vacia: true });
+      var solo = escena(cum, filas, D, M, true, { sinEstrellas: true });
+      var rad = radios(on.res, on.cielo), nu = nucleo(on, off, vacia, rhAs), gs = nucleo(solo, vacia, vacia, rhAs);
       var fl = flujoAnillos(on.res, cum, filas, rhAs);
       var interiores = fl.slice(0, 3).filter(Boolean), qbar = null;
       if (interiores.length) qbar = interiores.reduce(function (a, b) { return a + b.qFis; }, 0) / interiores.length;
@@ -193,14 +196,21 @@ CUMULOS.forEach(function (cd) {
         '2r_C/Dcat ' + f2(2 * rad.rC / 60 / cd.dcat), '2r_p/r_h ' + f2(celda.dp / cum.rh), '2r_p/r_c ' + f2(celda.dp / cum.rc)].join('  '));
       sal('    G ' + nu.glow.toFixed(1) + '  estrellas ' + nu.estrellas.toFixed(1) + '  razón ' + nu.razon.toFixed(3) +
           '  q̄(0-1 r_h) ' + f2(qbar) + '  ctl 2r_p/Dcat f=0,1 ' + f2(celda.dctl[0] / cd.dcat) + ' f=10 ' + f2(celda.dctl[1] / cd.dcat) +
+          '  glow solo (sin estrellas) ' + gs.glow.toFixed(1) + ' sobre fondo ' + dn(vacia.px, (SIZE >> 1) * (SIZE + 1)).toFixed(1) +
           (rad.crece != null ? '  AVISO Im crece en r = ' + f2(rad.crece / 60) + '′ < r_p' : ''));
       sal('    q    ' + fl.map(function (a) { return a ? a.q.toFixed(3) : 'fuera'; }).join(' ') +
           '   qFís ' + fl.map(function (a) { return a ? a.qFis.toFixed(3) : 'fuera'; }).join(' ') +
           '   qEst ' + fl.map(function (a) { return a ? a.qEst.toFixed(3) : 'fuera'; }).join(' '));
       var ciego = (cd.nom === 'M13' || cd.nom === 'M5') && D >= 200, trampa = cd.nom === 'M3' && D === 200;
       if (CIEGO && p === 2 && (ciego || trampa)) {
-        var corte = trampa ? on : escena(cum, filas, D, M, true, 0.4 * cd.dcat * 60);
+        var corte = trampa ? on : escena(cum, filas, D, M, true, { recorteAs: 0.4 * cd.dcat * 60 });
         var aEsEntero = azar() < 0.5, base = cd.nom.replace(' ', '') + '_' + D + 'mm_' + M + 'x';
+        // Par degenerado: el corte cae fuera del glow pintado. No se escribe: no hay nada que elegir.
+        if (!trampa && corte.px.every(function (v, i) { return v === on.px[i]; })) {
+          clave.push(base + ': DESCARTADO, A = B (el glow pintado acaba antes del corte en r = ' + (0.4 * cd.dcat).toFixed(2) + '′)');
+          sal('    ciego ' + base + ': A = B byte a byte, par descartado');
+          return;
+        }
         guarda(path.join(CIEGO, base + '_A.png'), aEsEntero ? on.px : corte.px);
         guarda(path.join(CIEGO, base + '_B.png'), aEsEntero ? corte.px : on.px);
         clave.push(base + ': ' + (trampa ? 'TRAMPA, A = B (las dos enteras)' : 'A = ' + (aEsEntero ? 'entero' : 'cortado') +
@@ -210,10 +220,10 @@ CUMULOS.forEach(function (cd) {
   });
 });
 
-/* Veredicto (tabla de la enmienda 1). El ciego no lo hace el arnés: sale «provisional». */
+/* Veredicto (tabla de las enmiendas 1 y 2). El ciego no lo hace el arnés: sale «provisional». */
 var parejas = Object.keys(juzgadas);
 if (parejas.length === 4) {
-  sal('\n# Veredicto (ADR 0055, enmienda 1; ciego sin hacer)');
+  sal('\n# Veredicto (ADR 0055, enmiendas 1 y 2; ciego sin hacer)');
   var formaMal = 0;
   parejas.forEach(function (k) {
     var g = juzgadas[k].celdas.map(function (c) { return c.G; });
