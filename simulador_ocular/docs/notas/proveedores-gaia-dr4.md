@@ -92,7 +92,9 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   `/results/result` tarda ~60 s aunque sean 248 B: el servidor no cierra la conexión antes. Ese
   día, varias descargas llegaron vacías (200, 0 B) a los 60 s y una creación se colgó; el proxy
   reintenta la descarga en la siguiente pregunta. Medidas de la cadena en
-  `../validacion/cadena_aip_726.txt`.
+  `../validacion/cadena_aip_726.txt`. El 2026-12-12, 0 de 4 jobs se bajaron (200 vacío o 504
+  con 636 B de HTML), aun con `nrows` en el XML del job. Un paso de AIP que caduca saca a AIP
+  de la cadena 6 h (ADR 0014, decisión del dueño); volver a medir en #772.
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 

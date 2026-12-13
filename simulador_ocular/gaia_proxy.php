@@ -684,7 +684,7 @@ function gaia_csv_a_tap(string $csv): ?string {
     if (array_filter($cab, static fn($c) => preg_match('/^\w+$/', (string) $c) !== 1) !== []) {
         return null;
     }
-    // shortcut: un cuerpo cortado justo en un fin de línea se lee como completo; hist y espacial no tienen recuento que lo cace (34 de 34 descargas medidas, vacías o enteras, #726). Pagar con el `nrows` del XML del job si aparece un corte.
+    // shortcut: un cuerpo cortado justo en un fin de línea se lee como completo; hist y espacial no tienen recuento que lo cace (34 de 34 descargas medidas, vacías o enteras, #726). Pagar con el `nrows` del XML del job si aparece un corte (#773).
 
     $data = [];
     foreach ($lineas as $l) {
