@@ -12,7 +12,7 @@
 (function () {
   var R = window.BitacoraGaiaRender;
   var q = new URLSearchParams(location.search);
-  var D = 200, f = 1200, fe = +(q.get('fe') || 40), g = +(q.get('g') || 10), dy = +(q.get('dy') || 0), SIZE = 720, VENTANA = 10;
+  var D = 200, f = 1200, fe = +(q.get('fe') || 40), g = +(q.get('g') || 10), dy = +(q.get('dy') || 0), SIZE = 720, VENTANA = +(q.get('v') || 10);   // semiancho en px; la aureola crecida (#666) pide más
   var M = f / fe, d = D / M, arcmin = 68 * 60 / M;
   var cielo = { pupilaSalida: d, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos: M, perceptual: true };
   var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 });
