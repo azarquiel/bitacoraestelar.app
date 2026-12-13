@@ -139,6 +139,23 @@ function casos() {
       ok(C(c) === 'cancelada' && C(null) === 'codigo', '«cancelada» solo si lo marca la cancelación');
     });
   }).then(function () {
+    /* Una entrada abortada sigue en cacheGaia hasta que su rechazo se asienta
+       (con el banco, mientras baja el Range del .bin, que no lleva signal).
+       Una vista que llega en ese hueco no puede unirse a ella: recibiría
+       «cancelada» sin haber cancelado nada y se quedaría sin estrellas. */
+    console.log('\n4b. Volver al mismo objeto justo tras abortarse su consulta:');
+    w = fresco(); fetchColgado(GAIA_OK);
+    var ca = new AbortController(), cb = new AbortController();
+    var ra = w.BitacoraGaiaRender.consultar(10, 20, 60, 15, { signal: ca.signal });
+    ra.catch(function () {});
+    ca.abort();
+    var rb = w.BitacoraGaiaRender.consultar(10, 20, 60, 15, { signal: cb.signal });
+    ok(llamadas.length === 2 && !llamadas[1].signal.aborted, 'la vista nueva pide de nuevo, no se une a la abortada');
+    llamadas[1].responder();
+    return rb.then(function (r) { return r; }, function (e) { return e; }).then(function (r) {
+      ok(Array.isArray(r) && r.length === 1, 'y recibe sus estrellas, no «cancelada»');
+    });
+  }).then(function () {
     console.log('\n5. La placa tiene timeout y su fallo es el de siempre (null):');
     w = fresco(); imagenes = [];
     var t0 = Date.now();

@@ -1837,7 +1837,9 @@
     // Reutiliza el caché solo si YA cubre el radio Y la profundidad pedidos:
     // sin el segundo chequeo, cambiar a un equipo más grande sobre el mismo
     // objeto se quedaba con el catálogo más somero que trajo el equipo chico.
-    if (ent && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
+    // Una entrada abortada no se reutiliza (como celdaAvance): sigue en la
+    // caché hasta que su rechazo se asienta, y unirse daría «cancelada».
+    if (ent && !ent.ctrl.signal.aborted && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
       unirse(ent, signal);
       avisarPendiente(ent, o && o.alPendiente);
       avisarAvance(ent, o && o.alAvance);
