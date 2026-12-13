@@ -74,8 +74,9 @@ usan `harness_fusion_blending.js`, `spike_684_k.js` y `test_completitud_fabriciu
 - Se mide en los mismos anillos, ya fundidos, con este corte en G: ≤ 14, luego de 1 en 1 mag
   hasta 21, y > 21.
 - Fusión de celdas de G, **común a todos los anillos** del par (cúmulo, release), para que el
-  cociente de f_rel tenga siempre la misma celda: de brillante a débil, un borde de G se quita si
-  la celda de debajo tiene menos de 20 entradas en cualquier anillo (ya fundido), iterando hasta
+  cociente de f_rel tenga siempre la misma celda: se recorre de brillante a débil; si la celda
+  siguiente (más débil) tiene menos de 20 entradas en cualquier anillo (ya fundido), se quita el
+  borde entre ella y la actual, iterando hasta
   que todas tengan ≥ 20 en todos. La última, si no llega, se funde con la anterior.
 - Misma interpolación lineal en r que M10. Constante dentro de cada celda de G.
 - **Se usa relativa al campo**: f_rel(G, r) = f(G, r) / f(G, anillo más externo). `c_campo`
@@ -107,6 +108,11 @@ c_campo(m) = 1 / (1 + 10^((m − gaiaM50)/gaiaAncho)),  gaiaM50 = 20,0, gaiaAnch
   la `c` de hoy (lo exige `test_completitud_release.js`, l.48). Sus l.49-50 («'dr3' = la c de hoy»,
   «'dr4' = cConK(K4)») usan M13, un par juzgado: pasan a «par sin tabla = la c de hoy» con un
   cúmulo no juzgado, más una aserción nueva para la tabla de M13.
+- **Producción**: el único llamador, `resources/js/bitacora-gaia-render.js` l.3301, pasa hoy
+  `release: dr4 ? 'dr4' : undefined`; pasa a `dr4 ? 'dr4' : 'dr3'` (las filas sin marca de release,
+  banco viejo, son DR3). Sin eso la tabla DR3 no llega nunca a producción. `undefined` solo lo pasan
+  llamadores ajenos al render y da la c de hoy. Test nuevo: el render con catálogo DR3 de M13 usa
+  la tabla DR3.
 - Cambios en los arneses (hoy llaman `completitud(m, r)` sin release): cada uno pasa la release
   explícita, DR3 en los criterios 1, 2, 3 y 4b, DR4 en 3b, 4a y 5. En `spike_684_k.js` las celdas
   DR3 y DR4 llevan cada una su release. La caché de `modelo` se indexa por (k, tabla), para que
@@ -114,7 +120,8 @@ c_campo(m) = 1 / (1 + 10^((m − gaiaM50)/gaiaAncho)),  gaiaM50 = 20,0, gaiaAnch
   `spike_737_guarda.js` añade una columna «M10» junto a la de k = 75.
 - `harness_fusion_blending.js`: `REL_C = RELEASE` (hoy l.41 da `undefined` en DR3, que es la c de
   hoy); `momentos()` (l.147-160) y l.555 pasan la release, y a `pob.velo` se le da una closure con
-  ella; `cacheMom` (l.164) se indexa por (r, tabla). El resto de la cadena, idéntico.
+  ella; `cacheMom` (l.164) se indexa por (r, tabla). Aborta si RELEASE ∉ {dr3, dr4} (hoy `--gaia` sin `--release` da
+  `'?'`, l.37, y saldría la c de hoy sin avisar). El resto de la cadena, idéntico.
 
 **Sin tabla**: un par (cúmulo, release) sin tabla usa la `c` de hoy, con k = 75.
 
@@ -147,9 +154,12 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
 
 - Un cono que llega a las 50 000 filas del modo síncrono no vale: se baja por ESA asíncrono.
 - La tabla de M10 y f_rel por cúmulo, anillo y release la genera un script en
-  `simulador_ocular/docs/validacion/dr4_735/`.
+  `simulador_ocular/docs/validacion/dr4_735/`, que escribe `resources/js/bitacora-cumulos-m10.js`
+  (`window.BitacoraM10[cúmulo][release]`, cargado con `<script>` antes de `bitacora-cumulos.js`;
+  entra en la lista de despliegue).
 - M10 de los campos juzgados no se ha calculado antes de este commit.
-- **Alcance en producción**: solo llevan tabla los pares (cúmulo, release) juzgados aquí. Los demás
+- **Alcance en producción**: solo llevan tabla los pares (cúmulo, release) juzgados aquí; los
+  que solo informan (NGC 6397 en 3b y 4b) no llevan. Los demás
   siguen con k = 75.
 
 ## Criterios (los de #735 más los heredados de #737; la regla se adopta solo si pasan todos)
@@ -169,7 +179,7 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
    - Excepción N1 del ADR 0051: NGC 6397 (+11,1 con `main`) solo rechaza si la regla lo aleja,
      es decir |d_nueva| ≥ 10 y |d_nueva| > |d_main|.
    - **3b. Guarda de #737 en DR4** (`spike_737_guarda.js`, regla del ADR 0053): ninguna celda con
-     modelo − HST > +10. M5 y NGC 6397 informan y no cuentan, como en 0053.
+     d < −10 (`guarda.txt` escribe modelo − HST: > +10). M5 y NGC 6397 informan y no cuentan, como en 0053.
 4. **Conservación** (`harness_fusion_blending.js`, con las órdenes del ADR 0053: `--q-ref` y
    `--rmax-rh` de cada cúmulo). Topes 1 + 2σ por anillo (≤0,25 | ≤0,5 | ≤1 | ≤2 | total) y cota
    inferior de q_total:
@@ -198,7 +208,8 @@ con `astrometric_matched_transits`. Columnas: ra, dec, g, bp_rp, p56, t. Por cri
    con la misma f_rel. **Suspende si incumple al menos uno de los criterios 1-5 (incluidos 3b, 4a
    y 4b).** Tiene que
    suspender. Si no suspende, la regla no se adopta: el aprobado vendría de f_rel y no de M10. Se
-   corre con la principal y, si se corre, con la variante.
+   corre con la principal y, si se corre, con la variante; el de la variante usa la f_rel de la
+   variante.
 7. **Forma frente a amplitud**: en M5 y en NGC 6752 (DR4), con Δq respecto a k = 75 y «ext» el
    anillo juzgado más externo (≤2 r_h en M5; ≤1 r_h en NGC 6752, que no tiene ≤2):
    - Δq(≤0,25) − Δq(ext) ≤ −0,02, **y**
@@ -241,13 +252,17 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | M13 núcleo, A.1 core G 15-17 (DR3) | c 7,6 (Tabla A.1: 35) | sube |
 | M13 núcleo HST G 16-17 (DR4) | d +73,6 | sube (≥ 63,6 puntos para pasar el 5) |
 | M3 núcleo G 16-17 (DR3) | d +34,3 | sube (> 24,3 puntos para pasar el 2) |
-| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | sube |
+| NGC 6397 núcleo G 16-17 (DR3) | d +11,1 | sube: M10 alto ⇒ S ≈ 1 y c_nueva ≈ f_rel, así que exige f_rel(G 16-17, núcleo) > c_main (0,294, ADR 0050 l.324); es una predicción sobre f_rel |
 | q del núcleo de M13 (DR4) | 1,218 | baja |
 
 - Las cuatro celdas piden subir c en el núcleo, y q del núcleo tiene que bajar: el freno es la
   conservación (4) y la cota inferior de q_total, que rechazan subir c de más.
 - En M5 y NGC 6752, q del núcleo baja más que q del anillo ext (≤2 r_h en M5, ≤1 r_h en
   NGC 6752; criterio 7).
+- En M13 G 16-17 la c medida pasa de 0,306 (DR3) a 0,739 (DR4), y |ΔM10| entre releases es
+  ≤ 0,28 en `escala_m10.txt`: S apenas cambia, el factor ≈ 2,4 lo pone f_rel. Se predice
+  f_rel_DR4 / f_rel_DR3 ≈ 2 en el núcleo de M13. Si sale ≈ 1, la regla no puede cuadrar a la vez la
+  A.1 en DR3 y el 5 en DR4 (se informa).
 
 ## Lo ya visto (se declara)
 
@@ -277,6 +292,23 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 - Además, la regla extrapola por debajo de 19,11, el borde de calibración del paper. El paper ya
   falla un 20 % en el 1,5′ interior de ω Cen.
 
+## Potencia frente al caso malo (declarada antes de ver M10 juzgados)
+
+Media de S en la celda (forma fijada, reproduce `fixture_s.txt` a 1e-6):
+
+| M10 | 16,6 | 16,8 | 17,0 | 17,2 | 17,4 | 17,6 | 18,0 |
+|---|---|---|---|---|---|---|---|
+| S, G 16-17 | 0,534 | 0,670 | 0,772 | 0,844 | 0,894 | 0,929 | 0,969 |
+| S, G 17-18 | 0,008 | 0,046 | 0,127 | 0,244 | 0,387 | 0,543 | 0,786 |
+
+- El 5 se puede pasar: con M10 17,0-17,4 y f_rel 0,76-0,99, c cae en [63,9, 83,9]. El cociente
+  medido en DR4 (0,238 / 0,739 = 0,32, `dr4_684/k.txt`) apunta a M10 ≈ 17,2 (cociente de S 0,29).
+- Si el M10 del núcleo es ≥ 17,6, S ≈ 0,95-1 en G ≤ 17: la principal da c ≈ f_rel y coincide
+  con el caso malo en 2, 3 y 5. El 6 se decide entonces en el 4 o en el 1, y lo esperable es «no
+  se adopta».
+- La zona con potencia (M10 < 17,6) es casi la de la etiqueta «escala no verificada» (< 17,5):
+  donde M10 discrimina, su escala DR3/DR4 es la menos comprobada (NGC 6266 0-0,5′).
+
 ## Casos malos
 
 | caso | qué simula | listón que lo debe rechazar | ¿rechaza? |
@@ -292,7 +324,7 @@ Se juzga sobre c_nueva − c_main en la celda y sobre q, no sobre S sola (f_rel 
 | punto | cómo |
 |---|---|
 | Caso malo rechazado | tabla de arriba. El de M10 constante es el criterio 6 |
-| Potencia | la sigmoide no tiene parámetro libre: no hay rango que barrer. Los listones rechazan `main`, k = 1, k = 1e9 y la pura amplitud (vistos) |
+| Potencia | la sigmoide no tiene parámetro libre: no hay rango que barrer. Los listones rechazan `main`, k = 1, k = 1e9 y la pura amplitud (vistos). Frente al caso malo, solo con M10 del núcleo < 17,6 (sección propia) |
 | Referencia no degenerada | HST (2, 3, 3b, 5), Tabla A.1 (1), q_ref de DR3 (4) |
 | Grados de libertad | 0 ajustados en S. f_rel es una corrección empírica medida en el cono juzgado (declarada; defensas: 6 e informe con f_rel = 1). Elegidas antes de ver los campos juzgados: anillos, mínimo de 20, centros, cortes de G de f, normalización de f, `min`. La variante es el segundo intento (familia de dos, ≤ 2α) |
 | Forma frente a amplitud | criterio 7 |
@@ -342,3 +374,13 @@ entradas. f_rel lo hace indiferente en el anillo externo.
 | 2 −16,2 no era la celda juzgada | criterio 5 con `dr4_684/k.txt` l.21: d = +73,6, c_modelo en [63,9, 83,9] |
 | 3 banda en 4b ambigua | dentro sigue dentro; fuera no se aleja; M5 sin banda |
 | 4-9 menores | «Tabla A.1: 35»; ext en signo; cifras de NGC 6752 en el 7; costura de `harness_fusion_blending.js` y `test_completitud_release.js`; rango (17,13; 18,55]; q_ref fijo |
+
+**R4** (subagente limpio sobre b255b7a): 9 huecos, 1 bloqueante. Cerrados:
+
+| hueco | arreglo |
+|---|---|
+| 1 la tabla DR3 no llegaba a producción (render pasa `undefined` en DR3) | `bitacora-gaia-render.js` l.3301 pasa `'dr3'`; test nuevo |
+| 2 potencia frente al caso malo depende de M10 | sección «Potencia frente al caso malo» con la rejilla de S |
+| 3 el salto DR3→DR4 de M13 lo pone f_rel | predicción f_rel_DR4/f_rel_DR3 ≈ 2 en «Signo» |
+| 4 NGC 6397 depende de f_rel | fila de signo: f_rel > 0,294 |
+| 5-9 menores | 3b con d; fusión de G sin ambigüedad; arnés aborta con `'?'`; fichero `bitacora-cumulos-m10.js`; caso malo de la variante y pares que informan sin tabla |
