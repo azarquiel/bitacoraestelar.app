@@ -2438,6 +2438,17 @@
     'stroke-linejoin:round;vertical-align:-1px;"><path d="M8 2.2 14.2 13.5H1.8Z"/></svg>';
   var URL_REGISTRO = 'https://bitacoraestelar.app/registro-de-observacion/';
 
+  // Botón de la consola: sin sesión registrar no tiene sentido, así que lleva al
+  // simulador (el HTML ya nace así); con sesión, a la bitácora del usuario.
+  // SESION_INICIADA la emite datos.js; BITACORA_WP, si la página es de WordPress.
+  (function () {
+    var nuevo = document.getElementById('mw-nuevo');
+    var conSesion = window.SESION_INICIADA === true || !!(window.BITACORA_WP && BITACORA_WP.observadorClave);
+    if (!nuevo || !conSesion) return;
+    nuevo.href = 'https://bitacoraestelar.app/';
+    nuevo.querySelector('span').textContent = 'Acceder a mi bitácora';
+  })();
+
   // Pie de la ficha: el blog del observador (su "planeta de origen"), para que
   // el compañero que escribe fuera no quede sin referencia en ninguna de sus
   // observaciones.
