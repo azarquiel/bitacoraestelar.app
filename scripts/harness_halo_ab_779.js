@@ -1,0 +1,251 @@
+#!/usr/bin/env node
+/* Spike #779 — arnés A/B del halo de los globulares. Prerregistro y regla:
+   simulador_ocular/docs/adr/0055-arnes-ab-del-halo-de-globulares.md.
+
+   No toca producción: llama a pintarCumulo, ctxFotometrico, visibilidadDifusa,
+   capaEstrellas y pintarFot tal cual (ADR 0008). Barre 5 cúmulos × D 100/200/400 mm
+   × M = D/5, D/2, D/1 con la casilla encendida y apagada, y escribe las medidas
+   1-4 del ADR. Con --ciego escribe además los pares A/B del test ciego (medida 5).
+   Determinista: sintéticas de realización 0, sin fecha, orden A/B por semilla fija.
+
+   node scripts/harness_halo_ab_779.js [--celdas M13:200] [--ciego DIR] [--salida FICH] [--size 400] */
+'use strict';
+
+global.window = {};
+global.document = undefined;
+var L = require('./lib_lienzo_software.js');
+L.instalar();
+require('../resources/js/bitacora-gaia-color.js');
+require('../resources/js/bitacora-gaia-render.js');
+require('../resources/js/lf-globulares-datos.js');
+require('../simulador_ocular/resources/js/globulares-datos.js');
+require('../resources/js/bitacora-cumulos.js');
+var fs = require('fs'), path = require('path');
+var PNG = require('./lib_png.js');
+var R = global.window.BitacoraGaiaRender;
+
+function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; }
+var CIEGO = argS('ciego', null), SIZE = +argS('size', 400), FILTRO = argS('celdas', null);
+var SQM = 21, AFOV = 52, T = 0.9, POJO = 7;
+var VAL = path.join(__dirname, '../simulador_ocular/docs/validacion/');
+/* D_cat: MajAx de OpenNGC (database_files/NGC.csv, master, 2026-12-14), arcmin. */
+var CUMULOS = [
+  { nom: 'M13', id: 'NGC 6205', dcat: 16.50, cono: 'dr4_684/m13_dr4.csv' },
+  { nom: 'M5', id: 'NGC 5904', dcat: 15.00, cono: 'dr4_722/ngc5904_dr4.csv' },
+  { nom: 'M3', id: 'NGC 5272', dcat: 16.20, cono: 'dr4_722/ngc5272_dr4.csv' },
+  { nom: 'M15', id: 'NGC 7078', dcat: 11.10, cono: 'dr4_722/ngc7078_dr4.csv' },
+  { nom: 'NGC 6397', id: 'NGC 6397', dcat: 15.30, cono: 'dr4_722/ngc6397_dr4.csv' }
+];
+var APERTURAS = [100, 200, 400], PUPILAS = [5, 2, 1];
+var UMBRAL_S = 0.5, COLA_S = 0.01, ANCLAS = [0.5, 0.8, 1.0], FACTORES = [0.1, 10];
+if (!R.fot.H2C) throw new Error('FOT.H2C apagado: fuera del alcance del ADR 0055');
+
+function cumulo(id) {
+  var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === id; })[0];
+  return { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7], Vt: e[8],
+    dkpc: e[9], ebv: e[10], feh: e[11], elip: e[12], pa: null, trager: e[13] || null };
+}
+function cono(rel) {
+  return fs.readFileSync(path.join(VAL, rel), 'utf8').trim().split('\n').slice(1).map(function (l) {
+    var c = l.split(',');
+    var f = [+c[0], +c[1], +c[2], c[3] === '' ? null : +c[3]];
+    f.p56 = c[4] === '1'; f.release = 'dr4';   // magVGaia con la G − V de DR4 (ADR 0048)
+    return f;
+  });
+}
+
+/* Una escena: lo mismo que arma vistaGaia con cúmulo (sin niebla ni velo). */
+function escena(cum, filas, D, M, campo, recorteAs, vacia) {
+  var arcmin = AFOV * 60 / M;
+  var cielo = { pupilaSalida: D / M, pupilaOjo: POJO, sqm: SQM, transmision: T, aumentos: M, perceptual: true };
+  var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: T, sqm: SQM, pupilaOjo: POJO });
+  var difuso = new Float32Array(SIZE * SIZE);
+  var res = R.pintarCumulo(difuso, cum, { ra0: cum.ra, dec0: cum.dec, arcmin: arcmin, size: SIZE, cielo: cielo,
+    apertura: D, estrellas: filas, mlim: mlim, campoEstadistico: campo });
+  if (recorteAs != null) {   // test ciego: glow a 0 fuera del radio de corte, antes de pintarFot
+    var asPx = arcmin * 60 / SIZE, c0 = (SIZE - 1) / 2;
+    for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++)
+      if (Math.hypot(x - c0, y - c0) * asPx > recorteAs) difuso[y * SIZE + x] = 0;
+  }
+  var opEst = { ra: cum.ra, dec: cum.dec, arcmin: arcmin, mlim: mlim, afov: AFOV, apertura: D,
+    conGlow: true, carbono: false, carbonoMag: null, arana: false };
+  if (vacia) difuso.fill(0);
+  var capa = R.capaEstrellas(vacia ? [] : res.estrellas, opEst, SIZE);
+  var ctx = L.crearLienzo(SIZE, SIZE).getContext('2d');
+  R.pintarFot(difuso, ctx, cielo, capa, 0);
+  var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  return { res: res, cielo: cielo, arcmin: arcmin, px: px };
+}
+function dn(px, i) { return (px[4 * i] + px[4 * i + 1] + px[4 * i + 2]) / 3; }
+function mediana(a) { a = a.slice().sort(function (x, y) { return x - y; }); return a[a.length >> 1]; }
+
+/* Medida 1 y 2: radios en la tabla del render (arcsec). rpCon(f) repite r_p con f·Im
+   (controles y normalización, enmienda 1 del ADR 0055). */
+function radios(res, cielo) {
+  var t = res.tabla, n = t.r.length, rcola = 0, rC = 0, acum = 0, crece = null;
+  var Fu = res.cHalo.Fcielo * res.cHalo.Cmin;
+  function rpCon(f) {
+    var rp = 0;
+    for (var i = 0; i < n; i++) if (R.visibilidadDifusa(f * t.I[i], Fu, true) >= UMBRAL_S) rp = t.r[i];
+    return rp;
+  }
+  var rp = rpCon(1);
+  for (var i = 0; i < n; i++) {
+    if (Math.abs(R.visibilidadDifusa(t.I[i], Fu, true) - t.sHalo[i]) > 1e-9) throw new Error('sHalo ≠ visibilidadDifusa(I): la tabla cambió de sentido');
+    if (t.sHalo[i] > COLA_S) rcola = t.r[i];
+    if (i > 0 && t.r[i] <= rp && t.I[i] > t.I[i - 1] * (1 + 1e-9) && crece == null) crece = t.r[i];
+    if (i > 0) {   // ∫ Im 2πr dr, trapecios sobre la rejilla de la tabla
+      acum += 0.5 * (t.I[i] * t.r[i] + t.I[i - 1] * t.r[i - 1]) * 2 * Math.PI * (t.r[i] - t.r[i - 1]);
+      var Imed = acum / (Math.PI * t.r[i] * t.r[i]);
+      var c = R.ctxFotometrico(cielo, 2 * t.r[i] / 60);   // θ en arcmin, r en arcsec
+      if (R.visibilidadDifusa(Imed, c.Fcielo * c.Cmin, true) >= UMBRAL_S) rC = t.r[i];
+    }
+  }
+  return { rp: rp, rcola: rcola, rC: rC, rpCon: rpCon, crece: crece };
+}
+
+/* Medida 3: en el disco r ≤ max(0,25·r_h, 1 px), G = glow (DN_on − DN_off, juzga la
+   forma) y la razón glow/estrellas (informativa). Fondo: la escena pintada vacía. */
+function nucleo(on, off, vacia, rhAs) {
+  var asPx = on.arcmin * 60 / SIZE, c0 = (SIZE - 1) / 2, rPx = Math.max(0.25 * rhAs / asPx, 1);
+  var g = 0, s = 0, n = 0;
+  for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
+    if (Math.hypot(x - c0, y - c0) > rPx) continue;
+    var i = y * SIZE + x;
+    g += dn(on.px, i) - dn(off.px, i); s += dn(off.px, i) - dn(vacia.px, i); n++;
+  }
+  return { glow: g / n, estrellas: s / n, razon: s > 0 ? g / s : Infinity };
+}
+
+/* Medida 4: flujo por anillo, casilla encendida, contra Trager→V_t. */
+var ANILLOS = [0, 0.25, 0.5, 1, 2, 4, 8];
+function flujoAnillos(res, cum, filas, rhAs) {
+  var pob = res.poblacion, t = res.tabla, cos0 = Math.cos(cum.dec * Math.PI / 180), NA = ANILLOS.length - 1;
+  var S1tot = pob.S1(-Infinity), est = new Float64Array(NA), rCono = 0;
+  function pos(f) {
+    return pob.radioPropio((((f[0] - cum.ra + 540) % 360) - 180) * cos0 * 3600, (f[1] - cum.dec) * 3600);
+  }
+  filas.forEach(function (f) { rCono = Math.max(rCono, pos(f)); });
+  res.estrellas.forEach(function (f) {
+    var r = pos(f);
+    for (var k = 0; k < NA; k++) if (r >= ANILLOS[k] * rhAs && r < ANILLOS[k + 1] * rhAs) { est[k] += Math.pow(10, -0.4 * R.magVGaia(f)); break; }
+  });
+  function integral(k, g) {
+    var r0 = ANILLOS[k] * rhAs, r1 = Math.min(ANILLOS[k + 1] * rhAs, pob.rtAs), N = 2000, h = (r1 - r0) / N, s = 0;
+    for (var i = 0; i <= N; i++) { var r = r0 + i * h; s += (i === 0 || i === N ? 0.5 : 1) * g(r) * 2 * Math.PI * r; }
+    return s * h;
+  }
+  function tab(arr) {
+    return function (r) {
+      var j = Math.min(Math.floor(r / t.paso), t.r.length - 2), u = r / t.paso - j;
+      return arr(j) * (1 - u) + arr(j + 1) * u;
+    };
+  }
+  var out = [];
+  for (var k = 0; k < NA; k++) {
+    if (ANILLOS[k + 1] * rhAs > rCono) { out.push(null); continue; }
+    var mod = integral(k, function (r) { return pob.sigma(r) * S1tot; });
+    var gPint = integral(k, tab(function (j) { return t.I[j] * t.sHalo[j]; }));
+    var gFis = integral(k, tab(function (j) { return t.I[j]; }));
+    out.push({ q: (est[k] + gPint) / mod, qFis: (est[k] + gFis) / mod, qEst: est[k] / mod });
+  }
+  return out;
+}
+
+/* Orden A/B por semilla fija (LCG de Numerical Recipes, semilla 779). */
+var semilla = 779;
+function azar() { semilla = (1664525 * semilla + 1013904223) >>> 0; return semilla / 4294967296; }
+function guarda(ruta, px) {
+  var rgb = new Uint8Array(SIZE * SIZE * 3);
+  for (var i = 0; i < SIZE * SIZE; i++) for (var c = 0; c < 3; c++) rgb[3 * i + c] = px[4 * i + c];
+  PNG.escribir(ruta, rgb, SIZE, SIZE);
+}
+
+function f2(x) { return x == null ? '—' : x.toFixed(2); }
+var lineas = [], clave = [], juzgadas = {};
+function sal(s) { lineas.push(s); console.log(s); }
+sal('# Arnés A/B del halo (#779, ADR 0055 con su enmienda 1)');
+sal('# node scripts/harness_halo_ab_779.js ' + process.argv.slice(2).join(' '));
+sal('# SQM ' + SQM + ', T ' + T + ', pupila ' + POJO + ' mm, AFOV ' + AFOV + '°, lienzo ' + SIZE + ' px, DR4, sintéticas realización 0, perceptual, H2C');
+sal('# r_p: mayor r con sHalo ≥ 0,5 · r_cola: sHalo > 0,01 · r_C: Crumey con H2c (θ = 2r) · r_norm: r_p con Im/q̄ · radios en arcmin');
+sal('# G = glow en r ≤ 0,25 r_h (DN_on − DN_off tras pintarFot) · razón = G/estrellas · q por anillo [0-0,25-0,5-1-2-4-8 r_h]: (ΣF_dib + ∫Im·sHalo)/∫Σ·S1_tot; qFís con sHalo = 1');
+CUMULOS.forEach(function (cd) {
+  var cum = cumulo(cd.id), filas = cono(cd.cono), rhAs = cum.rh * 60;
+  APERTURAS.forEach(function (D) {
+    PUPILAS.forEach(function (p) {
+      var M = D / p, etq = cd.nom + ':' + D;
+      if (FILTRO && FILTRO.split(',').indexOf(etq) < 0) return;
+      var on = escena(cum, filas, D, M, true), off = escena(cum, filas, D, M, false);
+      var vacia = escena(cum, filas, D, M, false, null, true);
+      var rad = radios(on.res, on.cielo), nu = nucleo(on, off, vacia, rhAs);
+      var fl = flujoAnillos(on.res, cum, filas, rhAs);
+      var interiores = fl.slice(0, 3).filter(Boolean), qbar = null;
+      if (interiores.length) qbar = interiores.reduce(function (a, b) { return a + b.qFis; }, 0) / interiores.length;
+      var rnorm = qbar ? rad.rpCon(1 / qbar) : null;
+      var celda = { M: M, G: nu.glow, dp: 2 * rad.rp / 60, dnorm: rnorm == null ? null : 2 * rnorm / 60,
+        dctl: FACTORES.map(function (f) { return 2 * rad.rpCon(f) / 60; }), qbar: qbar };
+      if ((cd.nom === 'M13' || cd.nom === 'M5') && D >= 200) (juzgadas[etq] = juzgadas[etq] || { dcat: cd.dcat, celdas: [] }).celdas.push(celda);
+      sal([cd.nom.padEnd(9), ('D' + D).padEnd(5), ('M' + M).padEnd(5),
+        'r_p ' + f2(rad.rp / 60), 'r_cola ' + f2(rad.rcola / 60), 'r_C ' + f2(rad.rC / 60), 'r_norm ' + f2(rnorm == null ? null : rnorm / 60),
+        '2r_p/Dcat ' + f2(celda.dp / cd.dcat), '2r_norm/Dcat ' + f2(celda.dnorm == null ? null : celda.dnorm / cd.dcat),
+        '2r_C/Dcat ' + f2(2 * rad.rC / 60 / cd.dcat), '2r_p/r_h ' + f2(celda.dp / cum.rh), '2r_p/r_c ' + f2(celda.dp / cum.rc)].join('  '));
+      sal('    G ' + nu.glow.toFixed(1) + '  estrellas ' + nu.estrellas.toFixed(1) + '  razón ' + nu.razon.toFixed(3) +
+          '  q̄(0-1 r_h) ' + f2(qbar) + '  ctl 2r_p/Dcat f=0,1 ' + f2(celda.dctl[0] / cd.dcat) + ' f=10 ' + f2(celda.dctl[1] / cd.dcat) +
+          (rad.crece != null ? '  AVISO Im crece en r = ' + f2(rad.crece / 60) + '′ < r_p' : ''));
+      sal('    q    ' + fl.map(function (a) { return a ? a.q.toFixed(3) : 'fuera'; }).join(' ') +
+          '   qFís ' + fl.map(function (a) { return a ? a.qFis.toFixed(3) : 'fuera'; }).join(' ') +
+          '   qEst ' + fl.map(function (a) { return a ? a.qEst.toFixed(3) : 'fuera'; }).join(' '));
+      var ciego = (cd.nom === 'M13' || cd.nom === 'M5') && D >= 200, trampa = cd.nom === 'M3' && D === 200;
+      if (CIEGO && p === 2 && (ciego || trampa)) {
+        var corte = trampa ? on : escena(cum, filas, D, M, true, 0.4 * cd.dcat * 60);
+        var aEsEntero = azar() < 0.5, base = cd.nom.replace(' ', '') + '_' + D + 'mm_' + M + 'x';
+        guarda(path.join(CIEGO, base + '_A.png'), aEsEntero ? on.px : corte.px);
+        guarda(path.join(CIEGO, base + '_B.png'), aEsEntero ? corte.px : on.px);
+        clave.push(base + ': ' + (trampa ? 'TRAMPA, A = B (las dos enteras)' : 'A = ' + (aEsEntero ? 'entero' : 'cortado') +
+          ', B = ' + (aEsEntero ? 'cortado' : 'entero') + ' (corte en r = ' + (0.4 * cd.dcat).toFixed(2) + '′)'));
+      }
+    });
+  });
+});
+
+/* Veredicto (tabla de la enmienda 1). El ciego no lo hace el arnés: sale «provisional». */
+var parejas = Object.keys(juzgadas);
+if (parejas.length === 4) {
+  sal('\n# Veredicto (ADR 0055, enmienda 1; ciego sin hacer)');
+  var formaMal = 0;
+  parejas.forEach(function (k) {
+    var g = juzgadas[k].celdas.map(function (c) { return c.G; });
+    var bien = g[1] < g[0] && g[2] < g[1] && g[2] <= 0.5 * g[0];
+    if (!bien) formaMal++;
+    sal('forma ' + k.padEnd(8) + ' G = ' + g.map(function (x) { return x.toFixed(1); }).join(' → ') + (bien ? '  bien' : '  MAL'));
+  });
+  // geometría: 'confirma' si ≥ 3/4 parejas tienen 2r > ancla·D_cat en ≥ 2 aumentos; 'refuta' si ≥ 3/4 tienen 2r < ancla·D_cat en los 3.
+  function geo(campo, ancla, iCtl) {
+    var conf = 0, ref = 0;
+    parejas.forEach(function (k) {
+      var j = juzgadas[k], lim = ancla * j.dcat;
+      var d = j.celdas.map(function (c) { return iCtl == null ? c[campo] : c.dctl[iCtl]; });
+      if (d.filter(function (x) { return x != null && x > lim; }).length >= 2) conf++;
+      if (d.every(function (x) { return x != null && x < lim; })) ref++;
+    });
+    return { confirma: conf >= 3, refuta: ref >= 3, conf: conf, ref: ref };
+  }
+  var potencia = geo(null, 0.8, 0).refuta && geo(null, 0.8, 1).confirma;
+  sal('control f=0,1 refuta en ' + geo(null, 0.8, 0).ref + '/4 · f=10 confirma en ' + geo(null, 0.8, 1).conf + '/4 → ' + (potencia ? 'con potencia' : 'SIN POTENCIA'));
+  var porAncla = ANCLAS.map(function (a) {
+    var gp = geo('dp', a), gn = geo('dnorm', a);
+    var confirma = potencia && gp.confirma && gn.confirma;
+    sal('ancla ' + a.toFixed(1) + '·D_cat: r_p confirma ' + gp.conf + '/4, refuta ' + gp.ref + '/4 · r_norm confirma ' + gn.conf + '/4, refuta ' + gn.ref + '/4 → ' + (confirma ? 'confirma' : 'no confirma'));
+    return confirma;
+  });
+  ANCLAS.forEach(function (a) { sal('controles con ancla ' + a.toFixed(1) + ' (informativo): f=0,1 refuta ' + geo(null, a, 0).ref + '/4 · f=10 confirma ' + geo(null, a, 1).conf + '/4'); });
+  var v = formaMal >= 3 ? 'error de forma'
+    : porAncla[1] ? 'extensión confirmada (provisional)'
+    : potencia ? 'refutada (amplitud/codificación) (provisional)' : 'refutada (sin potencia) (provisional)';
+  if (formaMal > 0 && formaMal < 3) v += ' · forma parcial (' + formaMal + '/4 parejas mal)';
+  var fragil = formaMal < 3 && (porAncla[0] !== porAncla[1] || porAncla[2] !== porAncla[1]);
+  sal('forma mal en ' + formaMal + '/4 parejas → VEREDICTO: ' + v + (fragil ? ' · FRÁGIL (cambia con el ancla)' : ''));
+}
+var SALIDA = argS('salida', null);
+if (SALIDA) fs.writeFileSync(SALIDA, lineas.join('\n') + '\n');
+if (CIEGO) fs.writeFileSync(path.join(CIEGO, 'clave.txt'), clave.join('\n') + '\n');
