@@ -174,6 +174,23 @@ M15 a 100 mm (prueba de humo).
 
     La regla 2 de arriba ya no refuta antes del ciego: con ciego hecho, decide el ciego (ticket).
 
+## Enmienda 2 (segunda revisión limpia, sobre 83015e6, antes de correr celdas juzgadas)
+
+- **Forma en 1-2 parejas.** Cuenta como «bien» en la tabla y se publica como «forma parcial»
+  con las parejas que fallan. Solo ≥ 3 de 4 da «error de forma».
+- **Frágil.** Decide el ancla 0,8 (la del ticket). «Frágil» es una etiqueta que acompaña al
+  veredicto, no una fila: no lo cambia.
+- **Sin potencia.** Si falla un control y el ciego está mixto o sin hacer, el veredicto es
+  «refutada (sin potencia)»: no hay prueba de extensión, pero tampoco una medida que la descarte.
+- **Ciego asimétrico, a propósito.** El glow entero es la hipótesis nula (es lo que hay hoy): para
+  cambiarlo se pide 4/4 (6 % por azar); para quedarse basta ≥ 3/4.
+- **Predicción del punto 1, precisada.** Antes de `adaptacionLocal`, el DN del glow no depende
+  de M. En la imagen final lo mueven tres cosas: `adaptacionLocal` (sube G en D/5), el suelo de
+  pintado a 1 mm (SBe 25,34 > `SB_SUELO_PINTADO` 25,08) y la compresión bajo las estrellas. Por eso
+  se predice «casi constante, G(D/1)/G(D/5) ≥ 0,6, no idéntico», que la regla (≤ 0,5) rechaza.
+- **Alcance.** El suelo de pintado actúa a 1 mm de pupila y queda dentro del barrido (es producción).
+  Los controles f = 0,1 y 10 se juzgan con el ancla 0,8 y se publican también con 0,5 y 1,0, sin juzgar.
+
 ## Resultado
 
 Pendiente.
