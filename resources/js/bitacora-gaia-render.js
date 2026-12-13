@@ -751,24 +751,6 @@
     return -2.5 * Math.log10(fondo.flujo / (Math.PI * Math.pow(fondo.rad * 3600, 2)));
   }
 
-  /* Varianza SBF del velo (flujo²/arcsec⁴) a partir de los momentos del TAP:
-     m2 = Σf² sobre el cono; la varianza del brillo superficial medio es
-     m2/área². Hoy veloSB solo lee `flujo` (media) e ignora `m2` (hallazgo Q2 de
-     la Fase A): esta función expone el segundo momento que ya trae el proxy. */
-  function veloVar(fondo) {
-    if (!fondo || !(fondo.m2 > 0) || !(fondo.rad > 0)) return null;
-    var area = Math.PI * Math.pow(fondo.rad * 3600, 2);
-    return fondo.m2 / (area * area);
-  }
-
-  /* N_eff = ⟨I⟩²/σ² = (Σf)²/Σf² — estrellas efectivas por beam (Tonry &
-     Schneider 1988). Mismo número para una capa discreta o para el velo
-     (flujo²/m2). Fuente única de la fórmula, para que niebla y velo no la
-     reimplementen (ADR 0008). */
-  function nefSbf(sumaF, sumaF2) {
-    return (sumaF > 0 && sumaF2 > 0) ? (sumaF * sumaF) / sumaF2 : 0;
-  }
-
   // Suma fotométrica de dos brillos superficiales: los FLUJOS se suman.
   function sumaSB(sb, velo) {
     if (velo == null) return sb;
@@ -888,11 +870,13 @@
        hacia arriba TODAS se dibujan iguales. 40/8,0 dejaba a las brillantes en
        3,8× el radio de una del límite —bolas, no estrellas—; con 24/6,0 el
        extremo brillante adelgaza un 25 % y la escala baja a 2,9×, mientras las
-       débiles (que viven en radioSuelo) se quedan donde estaban. El techo lo
-       fija la sección 11 de scripts/test_estrella_fisica.js. */
-    radioSueloMag: 24,      // escala del término extra sobre el flujo relativo, elevado a radioSueloExp
+       débiles (que viven en radioSuelo) se quedan donde estaban. #751 sube a
+       30/6,8: en el ocular las intermedias (g 6-11) se ven más gruesas. Los
+       techos los fija la sección 11 de scripts/test_estrella_fisica.js
+       (ADR 0043, enmienda #751). */
+    radioSueloMag: 30,      // escala del término extra sobre el flujo relativo, elevado a radioSueloExp
     radioSueloExp: 0.5,
-    radioSueloMax: 6.0,    // tope de seguridad; en la práctica solo lo tocan objetos extremos (Venus, la Luna...)
+    radioSueloMax: 6.8,    // tope de seguridad; en la práctica solo lo tocan objetos extremos (Venus, la Luna...)
     brillo: 1.0,
     /* ponytail: suelo de opacidad por estrella, SIN conciencia de densidad. En
        un campo disperso evita que la más débil se apague del todo; en un campo
@@ -1026,6 +1010,11 @@
     // dispersada, proporcional a lo que recoge el objetivo (∝ D²), así que se escala
     // por (apertura/aureolaAperturaRef)². Sin dato de apertura, factor 1 (sin cambio).
     aureolaAperturaRef: 200,
+    /* #666: por encima del tope (aureolaAlfaMax) la aureola crece en RADIO,
+       r = aureolaRadio·√exceso, comprimido sin codo a partir de este umbral.
+       En unidades de aureolaRadio (lienzo 720 px, AFOV escalaMagAfov), no en
+       px de lienzo: ver radioAureola() y ADR 0043 § «Prerregistro», L666-3. */
+    aureolaUmbral: 28,
     /* longRef son los px de brazo de una estrella justo en magMax, y la ley que
        lo estira es L ∝ √flujo = 10^(0,2·(magMax − g)) -ver dibujarSpikes-, no
        la rampa lineal en magnitud de antes (longMag, retirada): la envolvente
@@ -1285,6 +1274,9 @@
 
   /* ── Consulta a Gaia DR3 vía proxy (cache por coord+radio+profundidad) ── */
   var cacheGaia = {};
+  // Un campo denso trae hasta GAIA_MAX_ROWS (40 000) filas del proxy; sin tope,
+  // una sesión larga recorriendo campos acumula cientos de MB.
+  var GAIA_CACHE_MAX = 30;
   function radioConsulta(arcmin) {
     return Math.min(GAIA_RADIO_MAX, Math.max(GAIA_RADIO_MIN, (arcmin / 60) * 0.72));
   }
@@ -1552,8 +1544,7 @@
      por arriba. El Avance se recorta a ESTE cono, o la unión no coincidiría
      en el borde con la consulta sin `desde`. */
   function conoProxy(ra, dec, rad) {
-    function centro(x) { var y = x / 0.001; return +((y < 0 ? -1 : 1) * Math.round(Math.abs(y)) * 0.001).toFixed(3); }
-    return { ra: centro(ra), dec: centro(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
+    return { ra: centro3(ra), dec: centro3(dec), rad: +(Math.ceil(rad / 0.01 - 1e-9) * 0.01).toFixed(2) };
   }
   // Nº de filas de una celda íntegra de `ipix`, o -1.
   function filasCeldaAvance(buf, ipix) {
@@ -1835,7 +1826,9 @@
     // Reutiliza el caché solo si YA cubre el radio Y la profundidad pedidos:
     // sin el segundo chequeo, cambiar a un equipo más grande sobre el mismo
     // objeto se quedaba con el catálogo más somero que trajo el equipo chico.
-    if (ent && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
+    // Una entrada abortada no se reutiliza (como celdaAvance): sigue en la
+    // caché hasta que su rechazo se asienta, y unirse daría «cancelada».
+    if (ent && !ent.ctrl.signal.aborted && ent.rad >= rad - 1e-6 && ent.mag >= prof - 1e-6) {
       unirse(ent, signal);
       avisarPendiente(ent, o && o.alPendiente);
       avisarAvance(ent, o && o.alAvance);
@@ -1954,7 +1947,13 @@
         arr.corte = magQ;
         return arr;
       });
-    cacheGaia[clave] = nueva;
+    // La más reciente al final (las claves no son enteros: orden de inserción);
+    // se expulsan las asentadas más viejas. Las pendientes tienen vistas esperando.
+    delete cacheGaia[clave]; cacheGaia[clave] = nueva;
+    var claves = Object.keys(cacheGaia);
+    for (var i = 0, n = claves.length; i < claves.length && n > GAIA_CACHE_MAX; i++) {
+      if (cacheGaia[claves[i]].asentada) { delete cacheGaia[claves[i]]; n--; }
+    }
     // Resuelta (o caída), ya no está pendiente: una vista posterior no debe
     // recibir el aviso viejo ni la provisional, ni la entrada retener oyentes.
     var asentar = function () {
@@ -2527,6 +2526,19 @@
     var D = (apertura > 0) ? apertura : CFG.aureolaAperturaRef;
     var factorApertura = Math.pow(D / CFG.aureolaAperturaRef, 2);
     return Math.min(CFG.aureolaAlfaMax, CFG.aureolaAlfaK * factorApertura * Math.pow(10, -0.4 * g));
+  }
+  /* Radio de la aureola (#666) en unidades de CFG.aureolaRadio; Ra = esto ·
+     escalaEstrellas. Por debajo del tope de opacidad (exceso ≤ 1) es
+     aureolaRadio; por encima crece con √exceso (área ∝ flujo) y, pasado
+     aureolaUmbral, se comprime con u + 2(√(1 + r − u) − 1): el factor 2 deja
+     pendiente 1 a los dos lados del empalme (la de Stellarium, ½, hace codo).
+     Perceptual: codifica el brillo, no conserva el flujo (ADR 0043). */
+  function radioAureola(g, apertura) {
+    var D = (apertura > 0) ? apertura : CFG.aureolaAperturaRef;
+    var exceso = CFG.aureolaAlfaK * Math.pow(D / CFG.aureolaAperturaRef, 2) * Math.pow(10, -0.4 * g) / CFG.aureolaAlfaMax;
+    if (!(exceso > 1)) return CFG.aureolaRadio;
+    var r = CFG.aureolaRadio * Math.sqrt(exceso), u = CFG.aureolaUmbral;
+    return (r <= u) ? r : u + 2 * (Math.sqrt(1 + r - u) - 1);
   }
   /* Fracción de flujo (0-1) que comparten blurEstrella y colorEstrella, con una
      curva de potencia (CFG.fraccionGamma < 1) que levanta los valores bajos:
@@ -3462,7 +3474,7 @@
       // ('lighter') al disco de color y lo lavaba hacia blanco -justo las
       // estrellas donde más se nota el color real (p. ej. las B/A de M39)-.
       var aAur = alfaAureola(g, o.apertura);
-      var Ra = (aAur > 0.004) ? CFG.aureolaRadio * escala : 0;
+      var Ra = (aAur > 0.004) ? radioAureola(g, o.apertura) * escala : 0;
       var L = (spikesOn && g < CFG.spikes.magMax) ? largoSpikes(g, escala) : 0;
       plan.push({
         x: x, y: y, g: g, Rtot: Rtot, blur: blurG, col: colEstrella, carbono: esCarbono,
@@ -3942,8 +3954,6 @@
     render: render,
     magLimite: magLimite, fondoMagLimite: fondoMagLimite,
     veloSB: veloSB,
-    veloVar: veloVar,
-    nefSbf: nefSbf,
     nieblaCampo: nieblaCampo,
     sbNiebla: sbNiebla,
     mlimNiebla: mlimNiebla,
@@ -3970,6 +3980,7 @@
     alfaEstrella: alfaEstrella,
     rampaEstrella: rampaEstrella,
     alfaAureola: alfaAureola,
+    radioAureola: radioAureola,
     blurEstrella: blurEstrella,
     colorEstrella: colorEstrella,
     orientacionAsumida: orientacionAsumida,

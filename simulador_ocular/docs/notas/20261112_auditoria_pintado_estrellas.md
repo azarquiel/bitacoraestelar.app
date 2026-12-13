@@ -362,3 +362,43 @@ Lineal, una selección de filas (las cuarenta, en el volcado):
   ≤ 2 % con δ, en los diez oculares.
 - **Sin historia.** El recorte de g ≤ 2 y el exceso del HDR no afectan al dibujo de hoy. Se
   apuntan aquí para #548 y para quien quiera encender `hdrRescate`.
+
+## ΣF lineal con la aureola que crece en radio (2026-12-02, #666)
+
+Criterio 5 de #666: se documenta, no se exige (la aureola es perceptual, ADR 0043).
+Estrella aislada en el centro, blanca, sin araña, equipo de referencia.
+`node scripts/harness_auditoria_estrellas.js recorte --g -1.5,0,1,2,3,4,6 --fe 40,12,2.5`,
+con `main` (`7398fe8`) y con la rama. «ref» es sin el tope de 255 (`recorte: false`);
+la otra columna, con él. ΣF en unidades de Fref.
+
+| g | f_e | ΣF ref main | ΣF main | ΣF ref rama | ΣF rama |
+|---|---|---|---|---|---|
+| -1,5 | 40 | 1702075 | 532749 | 3260632 | 668430 |
+| -1,5 | 12 | 1646672 | 546695 | 3238508 | 715710 |
+| -1,5 | 2,5 | 1020304 | 711152 | 2473908 | 1313645 |
+| 0 | 40 | 1702075 | 532749 | 2977662 | 631264 |
+| 0 | 12 | 1646672 | 546695 | 2938822 | 667113 |
+| 0 | 2,5 | 1020304 | 711152 | 2128346 | 1168462 |
+| 1 | 40 | 1702075 | 532749 | 2368582 | 570828 |
+| 1 | 12 | 1646672 | 546695 | 2316869 | 593118 |
+| 1 | 2,5 | 1020304 | 711152 | 1531060 | 924760 |
+| 2 | 40 | 1376649 | 531387 | 1376649 | 531387 |
+| 2 | 12 | 1353397 | 544066 | 1353397 | 544066 |
+| 2 | 2,5 | 854590 | 648634 | 854590 | 648634 |
+| 3 | 40 | 528523 | 425461 | 528523 | 425461 |
+| 3 | 12 | 508293 | 426458 | 508293 | 426458 |
+| 3 | 2,5 | 415970 | 415970 | 415970 | 415970 |
+| 4 | 40 | 317550 | 317550 | 317550 | 317550 |
+| 4 | 12 | 361228 | 361228 | 361228 | 361228 |
+| 4 | 2,5 | 337319 | 337319 | 337319 | 337319 |
+| 6 | 40 | 15895 | 15895 | 15895 | 15895 |
+| 6 | 12 | 49372 | 49372 | 49372 | 49372 |
+| 6 | 2,5 | 76067 | 76067 | 76067 | 76067 |
+
+- **g ≥ 2:** idéntico a `main`, como predecía el signo de L666 (la aureola no pasa su tope).
+- **g ≤ 1, sin recorte:** ΣF ya no empata. g −1,5 / 0 / 1 dan 3,26 / 2,98 / 2,37 M con f_e 40,
+  frente a 1,70 M las tres en `main`. El cociente g 0 / g 2 sin recorte pasa de ×1,24 a ×2,16
+  (el flujo pide ×6,3).
+- **g ≤ 1, con recorte:** el tope de 255 se come el 74–80 % con f_e 40 y 12, y el 40–47 % con
+  f_e 2,5; la aureola crece sobre todo por fuera del núcleo, así que lo que queda también sube
+  (×1,19 con g 0 y f_e 40).

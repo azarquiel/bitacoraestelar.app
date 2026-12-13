@@ -2438,6 +2438,17 @@
     'stroke-linejoin:round;vertical-align:-1px;"><path d="M8 2.2 14.2 13.5H1.8Z"/></svg>';
   var URL_REGISTRO = 'https://bitacoraestelar.app/registro-de-observacion/';
 
+  // Botón de la consola: sin sesión registrar no tiene sentido, así que lleva al
+  // simulador (el HTML ya nace así); con sesión, a la bitácora del usuario.
+  // SESION_INICIADA la emite datos.js; BITACORA_WP, si la página es de WordPress.
+  (function () {
+    var nuevo = document.getElementById('mw-nuevo');
+    var conSesion = window.SESION_INICIADA === true || !!(window.BITACORA_WP && BITACORA_WP.observadorClave);
+    if (!nuevo || !conSesion) return;
+    nuevo.href = 'https://bitacoraestelar.app/';
+    nuevo.querySelector('span').textContent = 'Acceder a mi bitácora';
+  })();
+
   // Pie de la ficha: el blog del observador (su "planeta de origen"), para que
   // el compañero que escribe fuera no quede sin referencia en ninguna de sus
   // observaciones.
@@ -3563,6 +3574,7 @@
       // La búsqueda deja la estrella como centro de la escena (#426), como «Centrar».
       var est = VecindarioSolar.porId && VecindarioSolar.porId(obj.id);
       if (est) VecindarioSolar.centrar(est, true);
+      if (est) abrirFichaBuscadaEn(VecindarioSolar, est);
       return;
     }
 
@@ -3577,6 +3589,19 @@
     centerOnAnchor(a.x, a.y, CONFIG.busqueda.zoom, null, a.z);
     // El parpadeo se lanza tras un instante para que el centrado ya esté hecho.
     setTimeout(function () { blinkObject(obj.id); }, 60);
+    // Tras verlo parpadear un instante, se abre su ficha: buscar es querer verlo.
+    setTimeout(function () { abrirFichaBuscada(obj); }, 1200);
+  }
+
+  // Abre la ficha interactiva del objeto buscado, como un clic en su marcador.
+  // Sin ficha no se hace nada: abrir el PDF en otra ventana sin clic sorprende.
+  function abrirFichaBuscada(obj) {
+    var anchor = document.getElementById(obj.id + (isEdgeView ? '-edge' : '') + '-anchor');
+    var dot = anchor && anchor.querySelector('.mw-pdf-dot');
+    var fichaId = dot && dot.getAttribute('data-ficha');
+    if (!fichaId || !VLO.getFicha(fichaId) || fichaOverlay.style.display === 'flex') return;
+    openFicha(fichaId, dot);
+    if (fichaOverlay.style.display === 'flex') armarCentrar(obj, escenaGalaxia);
   }
 
   function doSearch() {
@@ -3638,6 +3663,18 @@
     // respaldo sin posición 3D solo llevan el anillo.
     if (typeof o.x === 'number' && GrupoLocal.centrar) GrupoLocal.centrar(o, true);
     showToast('«' + o.name + '» · localizado en el Grupo Local.');
+    abrirFichaBuscadaEn(GrupoLocal, o);
+  }
+
+  // Lo mismo que abrirFichaBuscada en las escenas 3D (Grupo Local, vecindario):
+  // abre la ficha como su clic (onObjectClick, que también arma «Centrar»), con
+  // la misma regla de las tres vistas: solo si hay ficha interactiva.
+  function abrirFichaBuscadaEn(escena, obj) {
+    setTimeout(function () {
+      var id = obj.ficha || obj.id;
+      if (!id || !VLO.getFicha(id) || fichaOverlay.style.display === 'flex' || !escena.onObjectClick) return;
+      escena.onObjectClick(obj);
+    }, 1200);
   }
 
   // ===========================================================================
@@ -3678,16 +3715,19 @@
     }, (CONFIG.busqueda.parpadeoSegundos || 3) * 1000 + 1500);
   }
 
+  var buscandoExterno = '';   // q en vuelo: repetir Enter no repite la petición
   function buscarObjetoExterno(query) {
     var q = (query || '').trim();
-    if (!q) return;
+    if (!q || q === buscandoExterno) return;
     var url = (CONFIG.busqueda && CONFIG.busqueda.resolver) || '';
     if (!url) {
       showToast('Ese objeto no ha sido observado o no pertenece a la Vía Láctea.');
       return;
     }
     showToast('Buscando «' + q + '»…');
+    buscandoExterno = q;
     fetch(url + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+      .finally(function () { buscandoExterno = ''; })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
         if (!res.ok || !res.data || typeof res.data.dist !== 'number') {

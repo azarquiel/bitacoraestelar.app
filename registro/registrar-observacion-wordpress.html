@@ -48,8 +48,8 @@
         <div class="suggest" id="suggest"></div>
         <div class="status info" id="objStatus" role="status">Escribe un objeto Messier (M1–M110), una estrella de carbono o un NGC/IC.</div>
         <div class="radec" id="radecBox">
-          <p class="hint">Este objeto no es del catálogo Messier, así que no conozco sus coordenadas.
-             Introdúcelas (las encuentras en Stellarium o en cualquier atlas) para poder calcular su posición.</p>
+          <p class="hint">Este objeto no es del catálogo Messier: busco sus coordenadas en SIMBAD.
+             Si no aparecen, introdúcelas (las encuentras en Stellarium o en cualquier atlas) para poder calcular su posición.</p>
           <div class="row">
             <label class="field"><span class="lab">Ascensión recta (RA)</span>
               <input type="text" id="raManual" placeholder="21h 40m 22s  ·  ó  325.09" /></label>
@@ -70,7 +70,7 @@
           <legend class="sub-leyenda">¿Lo viste?</legend>
           <div class="seg">
             <label class="seg-op"><input type="radio" name="resultado" value="visto" checked /><span>Visto</span></label>
-            <label class="seg-op"><input type="radio" name="resultado" value="no_visto" aria-controls="noVistoCampos" aria-expanded="false" /><span>No visto</span></label>
+            <label class="seg-op"><input type="radio" name="resultado" value="no_visto" aria-controls="noVistoCampos" /><span>No visto</span></label>
           </div>
         </fieldset>
 
@@ -222,6 +222,7 @@
       <button type="button" class="add-entry" id="mismoCampoBtn" hidden>Otro objeto del mismo campo</button>
       <button type="button" class="add-entry" id="otraBtn" hidden>Otro objeto, más tarde</button>
       <span class="out-note" id="outNote" role="status">Se generará el bloque de datos de la observación.</span>
+      <span class="out-note" id="faltaNote" aria-live="polite"></span>
     </div>
 
     <!-- Sin distancia no hay sitio en el mapa. Si ninguna base de datos la sabe
@@ -241,7 +242,7 @@
 </div>
 </div>
 
-<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20261124_2200" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20261213_1000" defer></script>
 <script src="/wp-content/uploads/bitacora/estrellas-carbono-datos.js?v=20260721_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-gaia-color.js?v=20260902_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/globulares-datos.js?v=20261114_0900" defer></script>
@@ -250,10 +251,10 @@
 <script src="/wp-content/uploads/bitacora/galaxias-datos.js?v=20261110_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/nebulosas-datos.js?v=20261207_1200" defer></script>
 <script src="/wp-content/uploads/bitacora/estrellas-brillantes-datos.js?v=20260826_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-gaia-render.js?v=20261206_1400" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-gaia-render.js?v=20261213_1335" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-png16.js?v=20260906_1700" defer></script>
 <script src="/wp-content/uploads/bitacora/dso-texturas-datos.js?v=20261115_2300" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-ps1.js?v=20261115_2300" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-astro.js?v=20260729_1900" defer></script>
 <script src="/wp-content/uploads/bitacora/bitacora-equipo.js?v=20261110_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-formulario.js?v=20261204_2200" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-formulario.js?v=20261213_1000" defer></script>
