@@ -119,7 +119,9 @@ $fetch = static function (?int $prevision, callable $pedir, ?string $ruta = null
 };
 $estado = static fn(): ?array => is_file($JOB) ? json_decode((string) file_get_contents($JOB), true) : null;
 $sembrar = static function (array $e) use ($JOB): void { file_put_contents($JOB, json_encode($e)); };
-$avanzar = static fn(callable $pedir) => gaia_cadena_avanzar($JOB, $RA, $DEC, $RAD, $MAG, null, null, $pedir);
+$avanzar = static fn(callable $pedir, ?float $desde = null) => gaia_cadena_avanzar($JOB, $RA, $DEC, $RAD, $MAG, $desde, null, $pedir);
+// Nº de paso del cuerpo del 202 (ADR 0014), tal como lo calcula el proxy.
+$paso = static fn(): int => gaia_cadena_paso_num(gaia_cadena_estado($JOB)['paso'] ?? 'hist');
 $crea_g = ['gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']];
 
 echo "1. Pista densa (#517): directo a la cadena, sin sonda ni segura\n";
@@ -245,6 +247,65 @@ limpiar(); con_cuenta();
 envejecer($RELEVO, GAIA_PROVISIONAL_TTL + 10);
 $fetch($PISTA_DENSA, red(['esa crear hist' => [303, '', $JOB_E], 'esa run' => [200, '']]));
 eq($GLOBALS['red_log'][0] ?? null, 'esa crear hist', 'relevo de hace más de un día: vuelve a ESA');
+
+echo "11. Un .job que no es de la cadena: null, se borra y no se pregunta a nadie\n";
+foreach (['vacío' => ['job' => '', 'paso' => 'hist'], 'de otro host' => ['job' => 'https://otro.example.org/job/1', 'paso' => 'hist'],
+          'paso desconocido' => ['job' => $JOB_G, 'paso' => 'x']] as $nombre => $e) {
+    limpiar(); sin_cuenta();
+    $sembrar($e);
+    eq($avanzar(red([])), null, "$nombre: null (502)");
+    ok(!is_file($JOB), "$nombre: el .job se borra");
+    eq($GLOBALS['red_log'], [], "$nombre: ninguna petición");
+}
+limpiar();
+file_put_contents($JOB, 'https://dc.g-vo.org/__system__/tap/run/async/viejo');
+eq($avanzar(red([])), null, '.job de antes (una URL suelta): null y la siguiente petición lanza otra');
+
+echo "12. Caducidad por proveedor: GAVO aguanta más que ESA (#703)\n";
+limpiar(); sin_cuenta();
+$sembrar(['job' => $JOB_G, 'paso' => 'hist']);
+envejecer($JOB, GAIA_ESA_ASYNC_TTL + 10);
+eq($avanzar(red(['gavo fase' => [200, 'EXECUTING']])), false, 'GAVO pasado el plazo de ESA: sigue (false)');
+envejecer($JOB, GAIA_ASYNC_TTL + 10);
+eq($avanzar(red(['gavo fase' => [200, 'EXECUTING']])), null, 'GAVO pasado su plazo: null (502)');
+ok(!is_file($JOB), 'y el .job se borra');
+limpiar(); con_cuenta();
+$sembrar(['job' => $JOB_E, 'paso' => 'hist']);
+eq($avanzar(red(['esa fase' => [200, 'EXECUTING']])), false, 'ESA dentro de su plazo: sigue en ESA');
+eq($GLOBALS['red_log'], ['esa fase'], 'sin relevo');
+
+echo "13. Fallos al preguntar la fase que no son definitivos\n";
+limpiar(); sin_cuenta();
+$sembrar(['job' => $JOB_G, 'paso' => 'hist']);
+eq($avanzar(red(['gavo fase' => [401, '']])), false, 'GAVO 401: se vuelve a preguntar (false)');
+eq($GLOBALS['red_log'], ['gavo fase'], 'GAVO 401: ni relevo ni login');
+limpiar(); con_cuenta();
+$sembrar(['job' => $JOB_E, 'paso' => 'hist']);
+eq($avanzar(red(['esa fase' => [503, '']])), false, 'ESA 5xx: se vuelve a preguntar (false)');
+eq([$GLOBALS['red_log'], $estado()['job'] ?? null], [['esa fase'], $JOB_E], 'ESA 5xx: ni relevo ni login; el .job sigue en ESA');
+
+echo "14. Cadena nueva con cuenta y ESA con la cola llena: GAVO (#703)\n";
+limpiar(); con_cuenta();
+$fetch($PISTA_DENSA, red($crea_g + ['esa crear hist' => [429, 'cola llena']]));
+eq($GLOBALS['red_log'], ['esa crear hist', 'gavo crear hist', 'gavo run'], 'ESA no crea el job: lo crea GAVO');
+eq($estado()['job'] ?? null, $JOB_G, '.job apunta a GAVO');
+
+echo "15. La marca de relevo es la del cono sin desde (#703)\n";
+limpiar(); con_cuenta();
+$sembrar(['job' => $JOB_E, 'paso' => 'hist']);
+envejecer($JOB, GAIA_ESA_ASYNC_TTL + 10);
+eq($avanzar(red(['esa fase' => [200, 'EXECUTING']] + $relevo), 15.0), false, 'complemento (desde=15): relevo a GAVO');
+ok(is_file($RELEVO), 'la marca vale también para la cadena completa del mismo cono');
+
+echo "16. Paso N de 3 para el cuerpo del 202 (ADR 0014)\n";
+limpiar();
+eq($paso(), 1, 'sin .job: paso 1');
+foreach (['hist' => 1, 'espacial' => 2, 'datos' => 3] as $p => $n) {
+    $sembrar(['job' => $JOB_G, 'paso' => $p]);
+    eq($paso(), $n, "$p: paso $n");
+}
+file_put_contents($JOB, 'roto');
+eq($paso(), 1, '.job ilegible: paso 1');
 
 echo "La traza de la cadena la anota el module, no la red\n";
 limpiar(); sin_cuenta();
