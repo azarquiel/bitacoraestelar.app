@@ -127,7 +127,7 @@ module.exports = { limepy: limepy, leerB1: leerB1, idHarris: idHarris, curvaNuev
 if (require.main !== module && process.env.LIMEPY_596) {
   var compilar = Module.prototype._compile;
   Module.prototype._compile = function (src, fichero) {
-    if (/globulares-datos\.js$/.test(fichero)) src += '\n;require(' + JSON.stringify(__filename) + ').aplicar(window);';
+    if (/[\\/]globulares-datos\.js$/.test(fichero)) src += '\n;require(' + JSON.stringify(__filename) + ').aplicar(window);';
     return compilar.call(this, src, fichero);
   };
 }
