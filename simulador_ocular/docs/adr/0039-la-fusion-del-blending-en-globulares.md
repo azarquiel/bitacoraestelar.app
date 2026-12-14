@@ -2159,6 +2159,35 @@ abiertos en #596: separarlos en otra historia lo decide el dueño. La
 pregunta de amplitud de la cola del halo (comentario de #780, ADR 0057)
 entra en ese prerregistro de AC2: es la misma prueba de perfil.
 
+### AC4 frente a un arreglo de perfil (#596, aritmética antes de buscar ancla)
+
+Un arreglo de perfil multiplica el modelo de 4-8 por un factor k igual en
+todas las magnitudes (Σ(r) no depende de m). Con el modelo k·M, un rango
+pasa AC4 si |N − k·M| ≤ 2√N, es decir si |cat/mod − k| ≤ 2σ con las cifras
+de hoy. Ventanas de k por rango (tabla «≤8 r_h» de `atribucion_596.txt`):
+
+| rango V | cat/mod ± σ | k que pasa |
+|---|---|---|
+| –14,07 | 1,014 ± 0,318 | 0,38-1,65 |
+| 14,07-16,07 | 1,633 ± 0,135 | 1,36-1,90 |
+| 16,07-17,07 | 1,960 ± 0,155 | 1,65-2,27 |
+| 17,07-18,07 | 1,297 ± 0,073 | 1,15-1,44 |
+| 18,07-19,07 | 1,197 ± 0,054 | 1,09-1,31 |
+
+14-16 y 18-19 no se solapan: **ningún k cumple AC4**, ni dejando fuera
+16-17. 14-16 no lo excusa la lectura «parcial» de arriba (en ≤4 pasa a
+1,6σ). Con k = 1 + (E − F)/M ≈ 1,43, 18-19 sale a −4σ: E − F lo infla el
+bulto de 16-17 y no sirve de objetivo para AC2. Un arreglo de campo
+tampoco: F = 5,2. **Lo que queda de 4-8 depende de la magnitud**: es forma
+de la LF con el radio, y eso está fuera del alcance del ticket (punto 5).
+
+Coste de un k en los anillos interiores: 4-8 lleva el 4,2 % de ∫Σ, así que
+con k = 1,3 ≤2 y ≤4 bajan un 1,2 % (k = 1,43: 1,8 %), por debajo de 1σ en
+todos sus rangos. AC2 no lo frenan los anillos interiores; lo frena AC4.
+
+Ancla publicada para AC2: VizieR (CDS) no respondía el 2026-12-14 (página
+«unavailable» también para J/AJ/109/218, Trager). Sin ancla no hay arreglo.
+
 **Prohibido** (ticket, ADR 0004): cifras de estrellas dibujadas; ajustar un
 umbral de pertenencia o un factor de perfil a este catálogo; mover caja,
 control o listón tras contar.
