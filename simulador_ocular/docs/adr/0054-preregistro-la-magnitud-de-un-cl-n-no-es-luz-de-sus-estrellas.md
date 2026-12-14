@@ -39,23 +39,32 @@ Dos hechos más:
   aquí: lo impone el anclaje y pasa con cualquier `mag_v` (ADR 0005). Hace
   falta una cifra que el anclaje no fije.
 
-## Por qué f acota el error del render para cualquier mlim
+## Por qué dos f acotan el error del render para cualquier mlim
 
-Llamemos `L` a la luz del ancla y `S` a la luz Gaia de las estrellas del
-objeto en la apertura. Se cumple S ≥ S_conservadas + S_pintadas para
-cualquier mlim. El render pone `L + S_pintadas`.
+La región que importa, `A`, es el círculo de radio **1,27·R**. Cubre la
+escena (hasta 1,12·R) y el cuadrado del anclaje (esquinas a 1,27·R), así que
+toda fuente conservada o pintada que toque el ancla cae dentro. Llamemos `L` a
+la luz del ancla, y en `A`:
 
-- Si la `mag_v` incluye las estrellas, lo real es `L`, y el render sobra
-  `S_pintadas ≤ S`.
-- Si no las incluye, lo real es `L + S`, y el render falta
-  `S_conservadas + S_bajo ≤ S`.
-- Entre los dos extremos, el error queda entre ambos.
+- `B` = luz Gaia bruta (objeto + campo, sin restar nada);
+- `S` = luz neta del objeto = B − campo.
 
-Así, **|error| ≤ f·L con f = S / L, para cualquier mlim**, sin barrerlo: f
-acota el doble conteo y también su contrario, la nebulosa que se comen las
-estrellas conservadas. Con f < 0,5, el error total en la apertura es menor de
-0,44 mag (2,5·log 1,5), en cualquier sentido. Es el orden del σ de 0,45 mag que
-ya se exigía a las HII (ADR 0046, M1).
+El render pone `L` repartida entre nebulosa y fuentes conservadas, más las
+pintadas.
+
+- **Lado H1** (la `mag_v` incluye las estrellas del objeto): sobra a lo sumo
+  la luz del objeto que se pinta además, ≤ S. Cota: **f_neta = S / L**.
+- **Lado H0** (la `mag_v` es solo nebulosa): toda fuente conservada, del
+  objeto o del campo, se come nebulosa en el anclaje. Lo que falta es, a lo
+  sumo, B más la luz que Gaia no ve (cola, abajo). Cota: **f_bruta = B / L**.
+
+Así, **|error| ≤ max(f_bruta, f_neta)·L para cualquier mlim**, sin barrerlo.
+Como B ≥ S, basta f_bruta, más la cola. Con f_bruta < 0,5, el error total
+en la apertura es menor de 0,44 mag (2,5·log 1,5), en cualquier sentido. Es el
+orden del σ de 0,45 mag que ya se exigía a las HII (ADR 0046, M1).
+
+f_neta se sigue midiendo: es la cifra que distingue H1 de H0 y la que usa el
+control.
 
 ## La medida
 
@@ -63,19 +72,28 @@ Para cada fila juzgada:
 
 - `R` = radio de catálogo = `r_e / RE_SOBRE_SEMIEJE` (0,30). Es el radio medio
   geométrico del OpenNGC con el que se generó la fila: 144″ en NGC 1931.
-- `L_in` = Σ 10^(−0,4·V_i) de las fuentes Gaia DR3 con G < 19 a menos de `R`
-  del centro de la fila. `V_i = G − gMenosV(BP−RP)`, con la misma fórmula del
-  render (`bitacora-gaia-render.js`, Riello et al. 2021). Sin color válido,
+- `A` = círculo de radio `R_A = 1,27·R` (sección anterior).
+- `L_in` = Σ 10^(−0,4·V_i) de las fuentes Gaia DR3 con G < 19 dentro de `A`.
+  `V_i = G − gMenosV(BP−RP)`, con la misma fórmula del render
+  (`bitacora-gaia-render.js`, Riello et al. 2021). Sin color válido,
   `V_i = G`.
-- `L_campo` = media de la misma suma en 4 aperturas de radio `R`, centradas a
-  3·R al N, S, E y O. `s_campo` = su desviación típica.
+- `L_campo` = media de la misma suma en 8 aperturas de radio `R_A`, centradas
+  a 3·R_A en los 8 rumbos (N, NE, E…). `s_campo` = su desviación típica (7
+  g.l.).
 - `L_ancla` = 10^(−0,4·mag_v), con la `mag_v` de la fila.
-- **f = (L_in − L_campo) / L_ancla.**
-- **σ_f = s_campo·√(1 + 1/4) / L_ancla**: la dispersión del campo dentro de la
-  apertura, más la de la media de 4.
-- **cola** = fracción de `L_in` que aportan las fuentes con 18 ≤ G < 19. Mide
-  cuánta luz deja fuera el corte en G = 19.
-- **ρ** = fuentes con G < 19 por arcmin² en la apertura del objeto.
+- **f_bruta = L_in / L_ancla · (1 + cola_ext)**.
+- **f_neta = (L_in − L_campo) / L_ancla.**
+- **σ_f = s_campo·√(1 + 1/8) / L_ancla**: la dispersión del campo dentro de la
+  apertura, más la de la media de 8.
+- **cola_ext**: luz más allá de G = 19, extrapolada. Sea `l_k` la luz de las
+  fuentes de `A` con k ≤ G < k+1. Entonces `r = l_18 / l_17` y
+  `cola_ext = (l_18 / L_in)·r / (1 − r)` (serie geométrica por magnitud).
+  Si r ≥ 1, la serie no converge y la fila no es medible.
+- **Completitud**: giro = centro del bin de 0,5 mag de G con más fuentes,
+  entre G = 12 y G = 21 y sin corte en 19 (esta consulta llega hasta G < 21).
+  Se mide dentro de `A` y en el campo sumado. **Δgiro = giro_campo −
+  giro_dentro.** Si Δgiro ≥ 0,5 mag, Gaia pierde estrellas en el objeto antes
+  que en el campo.
 
 Fuente: TAP de GAVO, tabla `gaia.dr3lite`, sin cuenta. El render usa DR4 por
 ESA, y DR3 y DR4 difieren en G − V hasta 0,07 mag (ADR 0048): es un 7 % de f.
@@ -109,25 +127,27 @@ Las 9 filas recortadas, menos NGC 1980, son el control. NGC 1980 sale porque
 su cruda es ι Ori (V 2,8), y Gaia mide mal por encima de G ≈ 3. Su V cruda
 del OpenNGC se supone la integrada del cúmulo. Es una suposición, no una
 construcción: IC 5146 tiene V 7,2 y su estrella central, V ≈ 9,3. Con la
-cruda en `L_ancla`, el método tiene que dar **f_cruda ≥ 0,5 en al menos 6 de
-las 8**. Si no, el método no ve la luz estelar donde la hay: el resultado no
-habla y la clase sigue cerrada.
+cruda en `L_ancla`, el método tiene que dar **f_neta_cruda ≥ 0,5 en al menos 6
+de las 8**. Si no, el método no ve la luz estelar donde la hay: el resultado
+no habla y la clase sigue cerrada. **C es una prueba de cordura**: solo
+detecta un método ciego, y con estrellas de V 3,9 a 8 es fácil de pasar.
 
 **El régimen del control no es el de las 6 filas que se deciden.** Los
 controles están dominados por pocas estrellas brillantes (V cruda de 3,9 a
 8,0). Las decisivas van de V 6,5 a 11,8, con núcleos embebidos. El modo de
-fallo temido es que Gaia esté incompleto en un núcleo denso, que baja f. Por
-eso **una fila decisiva solo es medible si su ρ no pasa de la ρ máxima del
-control**, es decir, si cae en una densidad en la que C ya probó que Gaia ve
-las estrellas.
+fallo temido es que Gaia esté incompleto en un núcleo denso, que baja f. Eso
+no lo cubre C, sino el listón de completitud (Δgiro), que se mide en cada fila
+decisiva. Un tope de densidad no serviría: la incompletitud baja la densidad
+observada, así que un núcleo incompleto lo pasaría con más facilidad.
 
 ## Listones
 
 1. **C (control):** f_cruda ≥ 0,5 en ≥ 6 de 8. Si falla, la clase sigue
    cerrada (AC5).
-2. **Medible:** σ_f ≤ 0,25, cola ≤ 0,05 y ρ ≤ ρ_max(control). Una fila no
-   medible no entra.
-3. **D (error acotado):** una fila medible entra si **f < 0,5**.
+2. **Medible:** σ_f ≤ 0,25, r < 1, cola_ext ≤ 0,05 y Δgiro < 0,5. Una fila
+   no medible no entra.
+3. **D (error acotado):** una fila medible entra si **f_bruta < 0,5** (por
+   tanto f_neta < 0,5).
 4. **Referencia (AC2 y AC3):** NGC 1931 y al menos otra fila pasan 2 y 3. Si
    no, el ticket se cierra por AC5: la clase sigue cerrada y este ADR guarda
    las cifras.
@@ -145,15 +165,20 @@ que pase D, el método tendría que perder la mitad de la luz: 0,75 mag.
 - **G − V:** σ = 0,03 mag por estrella (Riello), menos del 3 % de f.
 - **DR3 frente a DR4:** hasta un 7 %.
 - **Corte en G = 19:** una estrella de G = 19 frente a un ancla de V = 12
-  aporta 1,6·10⁻³. La suma de todas la acota el listón cola ≤ 0,05: si el
-  último magnitud entera de G antes del corte aporta menos del 5 %, la cola
-  que queda fuera es menor que eso.
+  aporta 1,6·10⁻³. La luz que falta más allá la extrapola cola_ext, con la
+  pendiente medida (r): no basta con que el último bin sea pequeño, porque
+  con r ≈ 0,8 la cola suma unas 4 veces ese bin.
 - **Campo:** con σ_f ≤ 0,25, el caso malo (f = 1) queda a 2σ del umbral 0,5.
-- **Incompletitud en el núcleo:** la vigilan C y el tope de ρ.
+  Con s de 8 aperturas (7 g.l., t de Student), eso es un 96 % a una cola, no
+  el 97,7 % de la normal. f_bruta no resta el campo: el caso malo solo pasaría
+  D si f_bruta < 0,5, y f_bruta ≥ f_neta.
+- **Incompletitud en el núcleo:** la vigila Δgiro en cada fila.
 
-Sin parámetros libres: R, el desplazamiento 3·R, G < 19, el umbral 0,5 y los
-topes de σ_f, cola y ρ quedan fijados aquí, antes de consultar nada. mlim no
-hace falta barrerlo: la cota vale para todo mlim (sección «Por qué f acota»).
+Sin parámetros libres: R, R_A = 1,27·R, el desplazamiento 3·R_A, las 8
+aperturas, G < 19 (G < 21 para el giro), el bin de 0,5, el umbral 0,5 y los
+topes de σ_f, r, cola_ext y Δgiro quedan fijados aquí, antes de consultar
+nada. mlim no hace falta barrerlo: la cota vale para todo mlim (sección «Por
+qué dos f acotan»).
 
 ## Referencia, grados de libertad, forma
 
@@ -168,9 +193,10 @@ hace falta barrerlo: la cota vale para todo mlim (sección «Por qué f acota»)
 |---|---|
 | H1 («la `mag_v` es estelar») | f ≈ 1 (≥ 0,5) |
 | H0 («la `mag_v` es de la nebulosa») | f ≪ 0,5 |
-| Campo mal restado | sube f: falso estelar, lado conservador |
-| Incompletitud en el núcleo | baja f: falso nebular, el lado peligroso; lo vigilan C y ρ |
-| Estrellas conservadas (en H0) | la nebulosa sale más débil, ≤ f; lo acota la misma f |
+| Campo mal restado | mueve f_neta; f_bruta no resta campo, así que D no depende de eso |
+| Incompletitud en el núcleo | baja f: falso nebular, el lado peligroso; lo vigila Δgiro |
+| Fuentes conservadas, del objeto o del campo (en H0) | la nebulosa sale más débil, el lado peligroso; lo acota f_bruta |
+| Fuentes fuera de Gaia (G > 19 o no detectadas) | igual que las conservadas; lo acotan cola_ext y Δgiro |
 | Extinción, en las 6 decisivas | no mueve f: Gaia y la `mag_v` la ven igual |
 | Extinción, en las 9 recortadas | f compara con el suelo, no con una medida, así que la extinción no aplica |
 
@@ -203,3 +229,19 @@ hace falta barrerlo: la cota vale para todo mlim (sección «Por qué f acota»)
    Corregido, con el listón cola.
 6. **σ de la resta.** σ_f lleva el factor √(1 + 1/4).
 7. **La extinción en las recortadas.** Se separa en la tabla de signos.
+
+## Cierre de la revisión de `d71d3b4`
+
+1. **La cota perdía las fuentes de campo conservadas, el anillo entre R y la
+   escena o el cuadrado, y lo que Gaia no ve.** Ahora hay dos f en el círculo
+   A de 1,27·R: f_bruta, sin restar campo, para el lado H0, y f_neta para el
+   lado H1. D se juzga con f_bruta (más cola_ext).
+2. **El tope de ρ era circular.** Fuera. Lo sustituye Δgiro, que se mide en
+   cada fila.
+3. **La cola no acotaba la suma.** Se usa cola_ext con la pendiente r medida,
+   y se exige r < 1.
+4. **El 2σ con 4 aperturas.** Se sube a 8 aperturas y se escribe la cobertura
+   (96 %).
+5. **La niebla bajo mlim (ADR 0022).** Si la capa de estrellas la pinta dentro
+   del parche, S_bajo pasa también al lado H1. Sigue acotado: S_bajo ≤ S ≤ B,
+   así que f_bruta lo cubre.
