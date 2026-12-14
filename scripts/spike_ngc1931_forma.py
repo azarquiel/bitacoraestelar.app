@@ -10,7 +10,8 @@ Datos (no van al repo):
   curl -o DIR/r598669-1.fits.fz http://www.igapsimages.org/data/images/r598/r598669-1.fits.fz
   DIR/gaia.csv: ra,dec,phot_g_mean_mag de gaia.dr3lite (TAP de GAVO), cono 3,1′
     alrededor de (82,85563, 34,24656), sin corte en G.
-Uso: python scripts/spike_ngc1931_forma.py DIR  (necesita numpy, scipy, astropy)
+Uso: python scripts/spike_ngc1931_forma.py DIR [--corrida1]  (necesita numpy, scipy, astropy)
+  --corrida1 repite la corrida 1 (máscara ps1RadioMascaraAs(G), solo filas con G).
 """
 import base64
 import csv
@@ -30,6 +31,8 @@ R_PICO_ARCMIN = 1.5
 UMBRAL = 0.5
 AREA_HUECO = 16
 TOL = 0.30
+R_FIJO_AS = 3.0   # enmienda 1 del ADR 0058; con --corrida1, ps1RadioMascaraAs(G)
+CORRIDA1 = '--corrida1' in sys.argv
 
 
 def radio_mascara_as(g):  # ps1RadioMascaraAs
@@ -52,8 +55,9 @@ def cargar(d):
     wi = WCS(h.header)
     estrellas = []
     for f in csv.DictReader(open(d + '/gaia.csv')):
-        if f['phot_g_mean_mag']:
-            estrellas.append((float(f['ra']), float(f['dec']), float(f['phot_g_mean_mag'])))
+        g = float(f['phot_g_mean_mag']) if f['phot_g_mean_mag'] else None
+        if g is not None or not CORRIDA1:
+            estrellas.append((float(f['ra']), float(f['dec']), g))
     return p, img, wcs, iph, wi, estrellas
 
 
@@ -75,12 +79,12 @@ def reproyectar(iph, wi, wcs, forma):
     return out.reshape(forma)
 
 
-def quitar_estrellas(img, wcs, estrellas, esc):
+def quitar_estrellas(img, wcs, estrellas, esc, fondo):
     """Disco de ps1RadioMascaraAs(G), relleno plano con la mediana del anillo
     r–2r sin los píxeles de otros discos (paso 2 del prerregistro)."""
     yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]]
     pos = wcs.wcs_world2pix([[e[0], e[1]] for e in estrellas], 0)
-    radios = [radio_mascara_as(e[2]) / esc for e in estrellas]
+    radios = [(radio_mascara_as(e[2]) if CORRIDA1 else R_FIJO_AS) / esc for e in estrellas]
     tapado = np.zeros(img.shape, bool)
     discos = []
     for (x, y), r in zip(pos, radios):
@@ -92,12 +96,18 @@ def quitar_estrellas(img, wcs, estrellas, esc):
         discos.append((disco, d2, max(1, r)))
     out = img.copy()
     sin_anillo = 0
+    # Corrida 1: solo r–2r, y sin anillo el disco se queda como está.
+    # Enmienda 1: r–2r, r–4r, r–8r y, si nada, el fondo del paso 1.
     for disco, d2, r in discos:
-        an = (d2 > r * r) & (d2 <= 4 * r * r) & ~tapado & np.isfinite(img)
-        if an.any():
-            out[disco] = np.median(img[an])
+        for k in ((2,) if CORRIDA1 else (2, 4, 8)):
+            an = (d2 > r * r) & (d2 <= (k * r) ** 2) & ~tapado & np.isfinite(img)
+            if an.any():
+                out[disco] = np.median(img[an])
+                break
         else:
             sin_anillo += 1
+            if not CORRIDA1:
+                out[disco] = fondo
     return out, len(discos), sin_anillo
 
 
@@ -155,7 +165,8 @@ def main(d):
     esc = p['escalaAs']
     L = []
     L.append('# NGC 1931: regla de forma PS1 frente a IPHAS (#798)\n')
-    L.append('Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador.\n')
+    L.append('Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador (%s).\n' % (
+        'corrida 1, máscara ps1RadioMascaraAs(G)' if CORRIDA1 else 'enmienda 1, disco fijo de 3″'))
     L.append('## Datos\n')
     L.append('- PS1 g: %d×%d px a %.4f″/px, lado %.2f′, celdas %d/%d.' % (
         p['ancho'], p['alto'], esc, p['ladoArcmin'], p['celdasCosidas'], p['celdasPedidas']))
@@ -167,13 +178,18 @@ def main(d):
         return L
     ir = reproyectar(iph, wi, wcs, ps1.shape)
     L.append('- IPHAS reproyectado: %d píxeles NaN de %d.' % (np.isnan(ir).sum(), ir.size))
-    il, nd, sa = quitar_estrellas(ir, wcs, estrellas, esc)
+    il, nd, sa = quitar_estrellas(ir, wcs, estrellas, esc, fi)
     L.append('- Estrellas tapadas en la rejilla: %d (sin anillo útil: %d).' % (nd, sa))
     ref = medir(il, fi, wcs, esc)
     L.append('\n## Referencia IPHAS\n')
     L.append('- r_eq = %.1f″, pico %.1f cuentas en (%d, %d), toca borde: %s, huecos: %s.' % (
         ref['r_eq_as'], ref['pico'], ref['px'], ref['py'], ref['borde'], ref['huecos']))
-    if ref['r_eq_as'] < 2.2 or ref['borde']:
+    pos = wcs.wcs_world2pix([[e[0], e[1]] for e in estrellas], 0)
+    dmin = min(math.hypot(x - ref['px'], y - ref['py']) * esc
+               for (x, y), e in zip(pos, estrellas) if e[2] is not None and e[2] < 14)
+    L.append('- Distancia del pico a la estrella de G < 14 más cercana: %.1f″%s.' % (
+        dmin, ' (dato, no criterio)' if CORRIDA1 else ' (degenerada si < 6″)'))
+    if ref['r_eq_as'] < 2.2 or ref['borde'] or (not CORRIDA1 and dmin < 6):
         L.append('\n**Referencia degenerada: la regla no se juzga.**')
         return L
     px, py = ref['px'], ref['py']
@@ -213,7 +229,7 @@ def main(d):
         L.append('\n**La regla no pasa sus controles: no se aplica a PS1.**')
         return L
     L.append('\n## PS1\n')
-    pl, nd2, sa2 = quitar_estrellas(ps1, wcs, estrellas, esc)
+    pl, nd2, sa2 = quitar_estrellas(ps1, wcs, estrellas, esc, p['cielo'])
     L.append('- NaN en el parche: %d; estrellas tapadas %d (sin anillo útil: %d); fondo del marco (ps1Cielo) %.3f.' % (
         np.isnan(ps1).sum(), nd2, sa2, p['cielo']))
     m = medir(pl, p['cielo'], wcs, esc)
@@ -227,4 +243,4 @@ def main(d):
 
 
 if __name__ == '__main__':
-    print('\n'.join(main(sys.argv[1])))
+    print('\n'.join(main([a for a in sys.argv[1:] if not a.startswith('--')][0])))
