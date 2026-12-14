@@ -8,7 +8,7 @@
    Juzga L0 (G_disco D/5 ≥ 2 DN), L1 (forma) y L2 (suelo a D/5) del prerregistro; la referencia de L2 es la
    tabla «hoy» del ADR 0058, medida con este arnés antes del cambio.
 
-   Uso:  node scripts/harness_ley_difusa_786.js [--salida fichero] */
+   Uso:  node scripts/harness_ley_difusa_786.js [--salida fichero] [--render fichero] */
 'use strict';
 
 var fs = require('fs'), path = require('path');
@@ -37,12 +37,15 @@ global.fetch = function (url) {
 var L = require('./lib_lienzo_software.js');
 L.instalar();
 global.window = global.window || {};
-['resources/js/bitacora-gaia-color.js', 'resources/js/bitacora-gaia-render.js',
+/* --render <fichero>: otra versión del render (línea base, casos malos; spike_786_casos.js). */
+var iR = process.argv.indexOf('--render');
+var RENDER = iR > 0 ? path.resolve(process.argv[iR + 1]) : path.join(RAIZ, 'resources/js/bitacora-gaia-render.js');
+['resources/js/bitacora-gaia-color.js', RENDER,
  'resources/js/bitacora-ps1.js', 'resources/js/bitacora-png16.js',
  'simulador_ocular/resources/js/galaxias-datos.js',
  'simulador_ocular/resources/js/nebulosas-datos.js',
  'simulador_ocular/resources/js/dso-texturas-datos.js'
-].forEach(function (f) { require(path.join(RAIZ, f)); });
+].forEach(function (f) { require(path.isAbsolute(f) ? f : path.join(RAIZ, f)); });
 
 var R = window.BitacoraGaiaRender, PS1 = window.BitacoraPS1;
 PS1.texturasUrl = BASE;

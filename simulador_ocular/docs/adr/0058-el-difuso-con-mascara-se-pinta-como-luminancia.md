@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: aceptado (forma arreglada 16/16), pendiente del juicio del dueño en producción
+Estado: medido (forma arreglada 16/16), pendiente del juicio del dueño en producción
 Ticket #786 (deuda de #780, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0058 · El difuso con máscara se pinta como luminancia, no solo el globular
@@ -15,7 +15,9 @@ resto del difuso siguió con la ley de contraste (`nivelFondo + valorDeFlujo(F, 
 rango)`), cuyo contraste F/Fcielo no depende de la pupila de salida. Son dos leyes para una misma
 capa física (ADR 0007); la deuda es #786.
 
-Línea base medida con la ley de hoy (arnés de este ADR, texturas fijas de
+Línea base medida con la ley de hoy (`node scripts/spike_786_casos.js` →
+`simulador_ocular/docs/validacion/786/hoy.txt`: el arnés de este ADR sobre el render con la
+rama solo en `t === 1`, que es el de `origin/main` d7b94ae; texturas fijas de
 `scripts/fixtures/dso/` y `simulador_ocular/dso/`, parche montado por `ps1ParcheDeGalaxia` de
 producción, sin estrellas, SQM 21, T 0,9, AFOV 52°, lienzo 400 px). G = DN del objeto menos DN de
 la misma escena sin objeto, media en el anillo de 1′ a 3′ del centro («disco»):
@@ -31,7 +33,7 @@ la misma escena sin objeto, media en el anillo de 1′ a 3′ del centro («disc
 | NGC 2068 (M78) | 200 | 20,04 → 13,83 → 8,43 | 0,42 |
 | NGC 7635 | 200 | 2,77 → 1,95 → 1,34 | 0,48 |
 
-A 400 mm las razones son 0,45-0,64. En la retina el brillo superficial cae con
+A 400 mm las razones son 0,44-0,65. En la retina el brillo superficial cae con
 dim = (p_salida/p_ojo)²: ×25 de 5 a 1 mm. La ley de hoy deja caer el disco a la mitad.
 
 ## Decisión (prerregistro)
@@ -59,7 +61,9 @@ se pinta con la ley de luminancia de arriba. Nada más cambia:
 
 ### Predicción
 
-Copia de `resources/js/bitacora-gaia-render.js` con la condición cambiada, el mismo arnés, mismas
+Copia de `resources/js/bitacora-gaia-render.js` con la condición cambiada (copia no versionada; el
+resultado versionado es la corrida tras el cambio, `validacion/786/resumen.txt`, que la reproduce
+cifra a cifra), el mismo arnés, mismas
 celdas (la predicción usó `perceptual` como condición; en estas escenas los píxeles sin máscara
 tienen F = 0 y la rama no se alcanza, así que da lo mismo que `t >= 0`):
 
@@ -75,15 +79,15 @@ tienen F = 0 y la rama no se alcanza, así que da lo mismo que `t >= 0`):
 | NGC 7635 | 200 / 400 | 3,14 → 0,91 → 0,34 / 3,43 → 1,03 → 0,36 | 0,108 / 0,105 | 1,13 / 1,08 |
 
 **Signo predicho por celda:** a D/2 y D/1 el disco baja frente a hoy en las 16 parejas
-(D/1: de 0,42-0,64 a 0,06-0,17 de la razón); a D/5 (p_salida 5 mm, dim ≈ 0,51) queda dentro de
+(D/1: de 0,42-0,65 a 0,06-0,17 de la razón); a D/5 (p_salida 5 mm, dim ≈ 0,51) queda dentro de
 −3 % / +21 % de hoy. Ninguna celda predice subida a D/1.
 
 ### Casos malos (calculados antes de fijar los listones)
 
 | Caso | Qué es | razón D/1:D/5 del disco | D/5 caso ÷ hoy |
 |---|---|---|---|
-| Ley de hoy | contraste, no cae con la pupila | 0,42-0,64 (16/16 ≥ 0,42) | 1 |
-| Doble atenuación | `F·dim` dentro de la ley (dim dos veces) | 0,002-0,009 (16/16 < 0,01) | 0,63-0,79 |
+| Ley de hoy (`validacion/786/hoy.txt`) | contraste, no cae con la pupila | 0,42-0,65 (16/16 ≥ 0,42) | 1 |
+| Doble atenuación (`validacion/786/doble.txt`) | `F·dim` dentro de la ley (dim dos veces) | 0,000-0,010 (16/16 ≤ 0,010) | 0,63-0,82 |
 
 La doble atenuación es el fallo «la rampa la da por vista pero no llega a la pantalla»: a D/1 el
 disco pinta < 0,2 DN en las 16 parejas.
@@ -91,9 +95,9 @@ disco pinta < 0,2 DN en las 16 parejas.
 ### Listones (celdas juzgadas: 8 objetos × D 200 y 400 mm = 16 parejas)
 
 - **L1 (forma):** G_disco estrictamente decreciente D/5 > D/2 > D/1 **y**
-  0,02 ≤ G_disco(D/1) / G_disco(D/5) ≤ 0,30. Rechaza hoy (≥ 0,42) y la doble atenuación (≤ 0,009).
+  0,02 ≤ G_disco(D/1) / G_disco(D/5) ≤ 0,30. Rechaza hoy (≥ 0,42) y la doble atenuación (≤ 0,010).
 - **L2 (amplitud a pupila grande, suelo):** G_disco(D/5) con la ley ≥ 0,90 × G_disco(D/5) de hoy.
-  Rechaza la doble atenuación (≤ 0,79). Es la guarda contra «visible para la rampa, invisible en
+  Rechaza la doble atenuación (≤ 0,82). Es la guarda contra «visible para la rampa, invisible en
   pantalla» en el régimen donde el objeto debe verse.
 
 - **L0 (pareja juzgable):** G_disco(D/5) con la ley ≥ 2 DN. Si no, la pareja cuenta como fallo
@@ -106,7 +110,7 @@ el cambio de producción y la deuda #786 sigue abierta con lo medido.
 Los umbrales 0,02 / 0,30 / 0,90 se eligieron **después** de ver la predicción y los casos malos
 (post-hoc): aceptarlos es decisión del dueño. Margen con la predicción: L1 0,062 frente a 0,02
 (×3,1) y 0,172 frente a 0,30 (×1,7); L2 0,97 frente a 0,90. Margen con los casos malos: L1 0,42
-frente a 0,30 y 0,009 frente a 0,02 (×2,2); L2 0,79 frente a 0,90.
+frente a 0,30 y 0,010 frente a 0,02 (×2); L2 0,82 frente a 0,90.
 
 ### Puntos de CODING_STANDARDS § Prerregistros
 
@@ -160,6 +164,21 @@ arreglada**. Las cifras coinciden con la predicción (razón D/1:D/5 0,063-0,172
 - I2: `scripts/test_glow_luminancia_780.js` en verde, con la máscara 0 afirmando la ley nueva y
   los píxeles sin máscara igual que antes.
 - I3: batería rápida 153/153 en verde; ningún test de PS1 tuvo que moverse.
+
+### Cifras rehechas en la revisión de código
+
+La revisión de Standards pidió origen versionado para las tablas «hoy» y «casos malos». Se
+rehicieron con `scripts/spike_786_casos.js`. «Hoy» sale idéntica. La doble atenuación da 0,000-0,010 y
+0,63-0,82 donde el prerregistro decía 0,002-0,009 y 0,63-0,79 (la primera copia no se guardó).
+Sigue rechazada por L1 y L2 en 16/16. Ningún umbral cambió.
+
+## Alternativas descartadas
+
+- **Unificar también placas y niebla ahora:** su F no es absoluto (placas) o no tienen máscara ni
+  arnés de forma (niebla, velo); aplicarles la ley sería un número sin anclar. Va a #799.
+- **Quitar la gamma de `realzarPerceptual` en la máscara 0 antes de la ley:** cambiaría a la vez
+  forma con la pupila y amplitud a D/5, dos efectos en un solo cambio. Se mantiene igual que hoy.
+  Medirlo por separado si el dueño ve PS1 demasiado contrastado.
 
 ## Consecuencias
 
