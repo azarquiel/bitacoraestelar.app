@@ -1120,3 +1120,160 @@ en cd599bb con la aserción de g 6 sin topar. Commit revisado: **cd599bb**.
    rama: se queda en una rama `prototype/`. El dato que usan los spikes ya
    está versionado (`ngc1528_gaia_751.json`).
 6. Batería completa; los rojos que no estén aquí se anotan antes de tocar nada.
+
+## Enmienda #690: L666-1 sobre la base de #751 y criterio 3 con paso partido (prerregistro)
+
+**Origen.** Tras #666 y #751, `scripts/test_aureola_radio.js` da cuatro rojos
+en `ESPERADOS` (#690): L666-1 en f_e 40, 12 y 2,5, y el criterio 3 literal.
+El dueño elige A + C:
+
+- **A:** recalibrar el listón de L666-1.
+- **C:** reescribir el criterio 3 con la prueba del paso partido.
+
+Descarta B (subir `CFG.aureolaUmbral`). El prototipo de la rama
+`prototype/aureola-umbral-690` (`scripts/prototipo_690_aureola_umbral.js`)
+mostró que ningún `umbral` lleva f_e 2,5 a ×1,35, porque se estanca en ×1,271.
+`umbral` 32 recupera f_e 40 y 12 por 0,008 y deja Sirio a 0,04 del techo de
+L666-3. A ojo, en los PNG, no se distingue de 28.
+
+**Nada cambia en el código de producción.** `radioAureola`, `CFG.aureolaUmbral`
+(28) y la ley de § «#666» se quedan igual. Solo cambian dos asserts de
+`scripts/test_aureola_radio.js`.
+
+### A. L666-1: listón sobre la base de hoy (post-hoc)
+
+**Post-hoc, por escrito.** Los listones nuevos se fijan después de ver las
+cifras de `main` tras #751. Aceptarlos es decisión del dueño (#690).
+
+**Por qué se mueve la base.** La ley de la aureola es la misma; lo que cambió es
+el denominador. #551 y #547 hacen crecer el disco con el aumento (§ «Resultado
+de la corrida de #666»). #751 sube el suelo por magnitud a 30 / 6,8, y el disco
+de la g 2 crece más que el de la g 0, que ya iba al tope. La aureola de la g 0
+pesa menos en la suma. Ópticamente es lo esperado: a mucho aumento el disco de
+seeing se extiende y diluye la diferencia entre las dos.
+
+**Regla del listón.** Es la misma que en el prerregistro de #666: un 4,3–5,1 %
+por debajo de la predicción, redondeado hacia abajo a 0,01. Cubre el ±3 %
+frente a Chrome (criterio 7 de #666) y el redondeo. La predicción es la cifra
+de `main` (`umbral` 28), con el arnés y el equipo de referencia.
+
+Celdas medidas con el arnés, todas con el mismo procedimiento:
+
+- variantes de la ley: render parcheado en memoria, sin tocar el fichero;
+- `umbral` 21–27: `CFG.aureolaUmbral` en memoria.
+
+| f_e | listón nuevo (antes) | margen | `main` (`umbral` 28) | sin crecer | `umbral` 21 | `umbral` 24 | `umbral` 25 | factor 1 (Stellarium) |
+|---|---|---|---|---|---|---|---|---|
+| 40 | ≥ ×1,39 (×1,50) | 5,1 % | ×1,464 | ×1,019 | ×1,306 | ×1,376 | ×1,399 | ×1,413 |
+| 12 | ≥ ×1,37 (×1,50) | 4,5 % | ×1,435 | ×1,021 | ×1,285 | ×1,350 | ×1,372 | ×1,385 |
+| 2,5 | ≥ ×1,17 (×1,35) | 4,7 % | ×1,228 | ×1,028 | ×1,155 | ×1,186 | ×1,197 | ×1,203 |
+
+**Caso malo rechazado.** En las tres filas caen por debajo del listón:
+
+- **sin crecer** (`radioAureola` devuelve siempre `aureolaRadio`);
+- **compresión de más** (`umbral` 21, el caso malo de #666).
+
+**Potencia en el rango libre.** No hay parámetro libre: `umbral` está fijo en 28.
+Aun así se barrió `umbral` de 21 a 27 a pasos de 1 (22 da ×1,329 / ×1,306 /
+×1,166; 23 da ×1,354 / ×1,329 / ×1,177; 26 da ×1,423 / ×1,395 / ×1,209;
+27 da ×1,444 / ×1,415 / ×1,218) para saber hasta dónde rechaza cada fila:
+
+- **f_e 40 y 12:** rechazan la compresión hasta `umbral` 24 y la dejan pasar
+  desde 25.
+- **f_e 2,5:** solo rechaza hasta `umbral` 22. Es la fila débil. Ahí la
+  aureola ya pesa poco en la suma, y es justo la dilución que acepta A.
+
+**Lo que este listón no rechaza:**
+
+- **La fórmula literal de Stellarium (factor 1).** Pasa en las tres filas,
+  igual que con el listón de #666. La caza C.
+- **Una compresión algo mayor que la de hoy.** Con f_e 40 y 12 pasa
+  `umbral` ≥ 25; con f_e 2,5, `umbral` ≥ 23. Ninguna otra fila la rechaza:
+  L666-3 solo acota el radio por arriba. Se acepta porque el tamaño es
+  convención (P3).
+- **El margen de f_e 2,5 frente al caso malo** (`umbral` 21) es 1,3 %, menos
+  que el ±3 % de Chrome. El test corre en el lienzo software, que coincidió
+  con Chrome a 0,1 % (§ «Resultado de la corrida de #666»). Si se corriera
+  en Chrome con un 3 % de desvío, `umbral` 21 podría pasar esa fila.
+
+**Referencia no degenerada.** El cociente divide por Σ(g 2), que no se juzga
+contra sí misma. Hay tres celdas juzgadas (una por f_e) y cada una tiene su
+listón.
+
+**Grados de libertad y forma.** Ninguno de los dos aplica: no se ajusta nada y
+el cociente no separa forma de amplitud.
+
+**Signo predicho.** El código no cambia, así que todas las celdas de
+`test_aureola_radio.js` dan lo mismo que en `main`. Los asserts de L666-2,
+L666-3, el criterio 4a y Δ = 0 con g ≥ 2 siguen verdes, y L666-1 pasa a
+verde con las cifras de la tabla. Si una cifra de L666-1 no coincide a
+±0,001 con la tabla, es que la base se ha movido y hay que volver a juzgar.
+
+**Alcance.** El mismo de L666-1: 200 mm, estrella aislada en el centro, blanca,
+sin araña y f_e 40, 12 y 2,5.
+
+### C. Criterio 3: sin codo en el umbral, con paso partido
+
+**El criterio literal deja de ser listón.** Pedía que el salto de pendiente
+junto al umbral no superara al de lejos. Ninguna compresión de raíz con
+pendiente continua lo cumple: `f''` salta de 0 a −½ en el empalme, así que la
+curvatura es máxima justo ahí (§ «Resultado de la corrida de #666»). Mide la
+curvatura, no el codo.
+
+**La prueba nueva.** `q = S(h/2) / S(h)`, donde `S(h)` es el mayor
+`|(f(g−h) − f(g)) − (f(g) − f(g+h))|` en g = g_U + k·h, con k = −3 … 3. g_U es
+la g del empalme (`r = umbral`, 200 mm) y `f` es `radioAureola(g, 200)`.
+Se usa h = 0,01 mag, la misma función `saltoUmbral` que ya escribe la medida
+informativa.
+
+- **Sin codo** (pendiente continua), `S` ∝ h²·f'', así que `q` → ¼.
+- **Con codo** (salto Δf' en la pendiente), `S` ∝ h·Δf', así que `q` → ½.
+
+**Listón: `q` ≤ 0,375**, el punto medio entre ¼ y ½. Sale de la teoría, no de
+los datos. La medida informativa (×0,27 y ×0,49) ya se había visto en #666;
+el corte no se elige con ella.
+
+**Caso malo rechazado y potencia.** Se barre el factor `c` de la compresión
+`u + c·(√(1 + r − u) − 1)`. La pendiente en el empalme es `c/2`; la ley usa
+`c` = 2 y Stellarium `c` = 1.
+
+| paso h | ley (`c` 2) | `c` 1 | `c` 1,5 | `c` 1,8 | `c` 1,9 | `c` 1,95 |
+|---|---|---|---|---|---|---|
+| 0,1 | 0,391 | 0,477 | 0,440 | 0,388 | 0,357 | 0,387 |
+| 0,05 | 0,338 | 0,482 | 0,451 | 0,398 | 0,358 | 0,338 |
+| 0,02 | 0,292 | 0,490 | 0,471 | 0,429 | 0,388 | 0,300 |
+| **0,01** | **0,272** | **0,494** | **0,483** | **0,455** | **0,421** | **0,379** |
+| 0,005 | 0,262 | 0,497 | 0,491 | 0,474 | 0,450 | 0,416 |
+
+- **Con h = 0,01**, la ley pasa con 0,272 y se rechaza todo codo con `c` ≤ 1,95.
+  Eso es un salto de pendiente del 2,5 % o mayor.
+- **Con h = 0,02**, `c` 1,95 ya pasa (0,300).
+- **Con h = 0,1**, la ley misma suspende (0,391): el término de curvatura todavía
+  no es pequeño frente al de codo.
+
+Por eso h queda fijo en 0,01, el paso que ya usaba la medida informativa de
+#666 (escrita antes de esta enmienda). Con ese paso, `S`(0,01) = 6,5·10⁻³ y
+`S`(0,005) = 1,8·10⁻³, lejos del redondeo de coma flotante. Bajar a 0,005
+daría algo más de potencia, pero no se elige el paso mirando esta tabla.
+
+**El caso malo que ya estaba se queda.** El assert de que la fórmula literal
+(factor 1) hace codo pasa a la prueba nueva: `q` = 0,494 > 0,375.
+
+**Grados de libertad, forma y referencia.** No aplican: no se ajusta nada, y
+`q` es un cociente de la misma función consigo misma a dos pasos.
+
+**Signo predicho.** `q` de la ley es ×0,272 (la medida informativa de hoy). Si
+sale por encima de 0,375, la ley tiene codo y es un fallo de implementación.
+
+**Alcance.** Es solo el codo de la compresión (`r = umbral`), con 200 mm. El
+codo del tope (exceso 1) es otro y queda fuera, como en #666.
+
+### Lo que se corre después del commit revisado
+
+1. En `scripts/test_aureola_radio.js`:
+   - **L666-1:** listones 1,39 / 1,37 / 1,17.
+   - **Criterio 3:** el assert literal y su caso malo (`saltos`) se cambian por
+     `q ≤ 0,375` para la ley y `q > 0,375` para el factor 1, con h = 0,01.
+2. Sacar `test_aureola_radio.js` de `ESPERADOS` en `scripts/bateria.js`.
+3. `node scripts/test_aureola_radio.js` y la batería rápida. Los rojos que no
+   estén aquí se anotan antes de tocar nada.
