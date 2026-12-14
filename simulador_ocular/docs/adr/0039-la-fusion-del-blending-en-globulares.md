@@ -2122,6 +2122,40 @@ casilla sin cubrir de la regla (orden de evaluación). Segunda pasada sobre
 de AC2 = E − F, potencia del control extratidal (≈ 25 estrellas, F + 19) y
 texto del caso malo. Ninguno cambia la regla.
 
+### Resultado (#596)
+
+Corrida: `node scripts/spike_596_exceso.js`, salida en
+`simulador_ocular/docs/validacion/exceso_596.txt`; datos de VB21 en
+`simulador_ocular/docs/validacion/m13_vb21_astrometria_596.csv` (generador
+`scripts/gen_m13_vb21_astrometria.py`).
+
+- Control de E: N_cat 426, `∫Σ·num·c` 295,1, E = 130,9 ± 20,6. Reproduce el
+  arnés.
+- Caja: centro μ = (−3,146; −2,574) mas/año, ϖ = 0,129 mas; R_μ (p95) =
+  0,870 mas/año. Los 1 011 miembros de 2-4 tienen pareja en VB21.
+- Control r_t-25′ (577,0 arcmin²): 236 filas con cortes, **7 en la caja**.
+  F = 5,2 ± 2,0, lejos de los ≈ 131 que pedía «campo» (N_ctrl ≈ 175).
+- E − F = 125,7, σ = 20,7: **6,1σ**. F = 5,2 ≤ T = 34,4.
+- Extratidales: 3 en r_t-23′ y 4 en 23-25′, −0,26σ. El control vale.
+
+**Veredicto: NO CAMPO.** El campo que imita a M13 en movimiento propio y
+paralaje explica ≈ 4 % del exceso. AC3 no aplica.
+
+Informativo, sin voto:
+- La caja no depende del percentil: p90 da F = 4,5 y p99 (R_μ = 4,7
+  mas/año, ya fuera del cúmulo) F = 24,6, aún ≤ T.
+- 374 de 426 miembros de 4-8 caen en la caja (88 %; 2-4: 92 %).
+- Forma radial: cat/modelo por subanillo 1,35 (4-5), 1,47 (5-6), 1,70
+  (6-7), 1,48 (7-8). El exceso sigue a Σ(r) y no es plano como el campo
+  (0,012 /arcmin² frente a 0,63-0,09): apunta a la amplitud o pendiente del
+  perfil en 406-811″, o a la pertenencia de VB21 con su prior radial. La
+  prueba no separa esas dos (ver «“No campo” no es “perfil”»).
+
+Qué queda: AC2 pide su propio prerregistro con prueba positiva de perfil y
+ancla publicada (objetivo E − F ≈ 126), sin ajustar a este catálogo. Un
+cambio de perfil toca a todos los globulares de Trager. Esta historia se
+cierra con el veredicto de AC1; AC2 y AC4 quedan para la de seguimiento.
+
 **Prohibido** (ticket, ADR 0004): cifras de estrellas dibujadas; ajustar un
 umbral de pertenencia o un factor de perfil a este catálogo; mover caja,
 control o listón tras contar.
