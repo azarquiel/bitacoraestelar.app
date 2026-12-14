@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: prerregistro (enmienda a ADR 0035 si se adopta)
+Estado: sin veredicto (puerta del solucionador, 2026-12-14); enmienda de la puerta pendiente del dueño
 Ticket #596, AC2 y AC4 (épica #598, padre #590). Tocaría producción: `resources/js/bitacora-cumulos.js`
 (`formaTrager`) y `simulador_ocular/resources/js/globulares-datos.js`.
 
@@ -197,7 +197,29 @@ Los huecos 1, 3 y 6 cambian la regla: hay una segunda revisión.
 Ningún hueco de la segunda pasada cambia la regla, el listón ni el estadístico: el prerregistro
 queda cerrado.
 
-## Alternativas descartadas
+## Resultado (2026-12-14)
+
+Salida en `simulador_ocular/docs/validacion/limepy_puerta_596.txt`, de
+`scripts/spike_596_limepy.js` sobre `simulador_ocular/docs/validacion/deboer2019_b1.tsv` (B1 completa,
+81 filas, espejo CfA de VizieR).
+
+- **Puerta del solucionador: falla por la mediana.** ≤3 %: 75/81 (92,6 %, pasa); mediana 1,01 %
+  (listón < 1 %, falla). Regla 1 → **sin veredicto**. No se ha calculado M_nuevo ni E3.2b con LIMEPY.
+- **La puerta no mide el solucionador.** Comprobaciones hechas después del fallo, sin tocar M13:
+  - el `limepy` oficial (Gieles) da lo mismo: 75/81, mediana 1,01 %, 74/81 positivos;
+  - JS frente a `limepy` oficial en rh/rt: mediana 0,003 %, máx 0,018 %;
+  - el paso de integración no cambia nada (convergido);
+  - el redondeo de B1 (W0 y g a 0,01) mueve rh/rt una mediana de 0,79 % (máx 3,9 %), y el artículo
+    da los parámetros como resultado de MCMC: rh/rt de (W0, g) no tiene por qué reproducir la tabla.
+- Fila de M13 vista (`ngc6205`: W0 4,11, g 2,63, rhLime 4,18 pc, rtLime 138,92 pc, `rtie` 6,12′).
+  `rtie` ≤ rUlt (21,3′) y < 4 r_h (6,76′): M13 pasa las dos condiciones de r_s. Su error en la
+  puerta: 0,82 %.
+- **Lo que queda.** Cambiar la puerta ahora es una enmienda posterior al fallo: la decide el dueño
+  del ticket, no quien mide. Propuesta: sustituirla por «JS frente a `limepy` oficial ≤0,1 % en
+  rh/rt para todas las filas», que sí mide el solucionador, sin otra cifra nueva. Sin esa decisión,
+  #596 AC2 queda no cumplido y AC4 sin cambio (k = 1,310 sobre el total).
+
+
 
 - **Un factor por cúmulo ajustado al catálogo.** Sería sintonía: se descarta (ADR 0005).
 - **King o Wilson de de Boer.** El propio artículo dice que no reproducen la extensión.
