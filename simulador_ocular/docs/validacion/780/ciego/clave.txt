@@ -1,0 +1,5 @@
+M13_200mm_100x: A = cortado, B = entero (corte en r = 1.93′)
+M13_400mm_200x: A = cortado, B = entero (corte en r = 1.85′)
+M5_200mm_100x: A = entero, B = cortado (corte en r = 2.17′)
+M5_400mm_200x: A = cortado, B = entero (corte en r = 2.08′)
+M3_200mm_100x: TRAMPA, A = B (las dos enteras)

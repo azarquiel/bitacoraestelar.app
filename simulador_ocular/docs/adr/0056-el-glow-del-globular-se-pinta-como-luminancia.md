@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: aceptado y medido (forma arreglada 4/4); ciego pendiente del dueño
+Estado: aceptado y medido (forma arreglada 4/4; ciego: entero preferido 4/4)
 Ticket #780 (hijo de #779, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0056 · El glow del globular se pinta como luminancia, igual que el cielo
@@ -202,3 +202,12 @@ Corrida de la sección «Corrida» con la ley en `pintarFot`. **Forma arreglada:
   se commitea en `ciego/clave.txt` después del juicio y se comprueba el hash.
 - El veredicto de 0055 en la misma corrida pasa a «forma mal en 0/4, refutada (amplitud/
   codificación)». La amplitud sigue pendiente, en #596.
+
+### Juicio ciego (2026-12-14)
+
+El dueño juzgó sin ver la clave. Después se versionó `ciego/clave.txt` y su SHA-256 coincide con el
+de arriba. Prefiere el halo **entero en 4/4** y en la trampa M3 dice «no aprecio diferencia», que
+es acierto. Según la regla de 0055, el halo exterior a 0,5·r_p no sobra; lo mismo dice la extensión
+en 0055. Lo que el dueño usó para decidir fue el borde duro del corte («el fin del núcleo es
+demasiado abrupto»). El ciego no prueba si una cola más tenue gustaría más: eso es amplitud y va
+en #596. Detalle en `ciego/juicio.txt`.
