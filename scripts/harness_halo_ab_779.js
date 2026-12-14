@@ -8,7 +8,11 @@
    1-4 del ADR. Con --ciego escribe además los pares A/B del test ciego (medida 5).
    Determinista: sintéticas de realización 0, sin fecha, orden A/B por semilla fija.
 
-   node scripts/harness_halo_ab_779.js [--celdas M13:200] [--ciego DIR] [--salida FICH] [--size 400] */
+   node scripts/harness_halo_ab_779.js [--celdas M13:200] [--ciego DIR] [--corte-rp 0.5] [--salida FICH] [--size 400]
+
+ --corte-rp f (ADR 0057, #780): el corte del ciego va a f·r_p de la propia celda, no a 0,4·D_cat, y
+ el par se descarta también si el anillo [corte, r_p] del glow solo no llega a 1 DN de media sobre
+ el fondo. Tras el veredicto de 0055 sale el de 0057 (L1, L2, L3). */
 'use strict';
 
 global.window = {};
@@ -25,7 +29,7 @@ var PNG = require('./lib_png.js');
 var R = global.window.BitacoraGaiaRender;
 
 function argS(n, def) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; }
-var CIEGO = argS('ciego', null), SIZE = +argS('size', 400), FILTRO = argS('celdas', null);
+var CORTE_RP = argS('corte-rp', null), CIEGO = argS('ciego', null), SIZE = +argS('size', 400), FILTRO = argS('celdas', null);
 var SQM = 21, AFOV = 52, T = 0.9, POJO = 7;
 var VAL = path.join(__dirname, '../simulador_ocular/docs/validacion/');
 /* D_cat: MajAx de OpenNGC (database_files/NGC.csv, master, 2026-12-14), arcmin. */
@@ -118,6 +122,16 @@ function nucleo(on, off, vacia, rhAs) {
   }
   return { glow: g / n, estrellas: s / n, razon: s > 0 ? g / s : Infinity };
 }
+/* ADR 0057: DN medio de a − b en el anillo r0 ≤ r ≤ r1 (arcsec). */
+function anillo(a, b, r0, r1) {
+  var asPx = a.arcmin * 60 / SIZE, c0 = (SIZE - 1) / 2, g = 0, n = 0;
+  for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
+    var r = Math.hypot(x - c0, y - c0) * asPx;
+    if (r < r0 || r > r1) continue;
+    var i = y * SIZE + x; g += dn(a.px, i) - dn(b.px, i); n++;
+  }
+  return n ? g / n : 0;
+}
 
 /* Medida 4: flujo por anillo, casilla encendida, contra Trager→V_t. */
 var ANILLOS = [0, 0.25, 0.5, 1, 2, 4, 8];
@@ -187,7 +201,7 @@ CUMULOS.forEach(function (cd) {
       var interiores = fl.slice(0, 3).filter(Boolean), qbar = null;
       if (interiores.length) qbar = interiores.reduce(function (a, b) { return a + b.qFis; }, 0) / interiores.length;
       var rnorm = qbar ? rad.rpCon(1 / qbar) : null;
-      var celda = { M: M, G: nu.glow, dp: 2 * rad.rp / 60, dnorm: rnorm == null ? null : 2 * rnorm / 60,
+      var celda = { M: M, G: nu.glow, GS: gs.glow, dp: 2 * rad.rp / 60, dnorm: rnorm == null ? null : 2 * rnorm / 60,
         dctl: FACTORES.map(function (f) { return 2 * rad.rpCon(f) / 60; }), qbar: qbar };
       if ((cd.nom === 'M13' || cd.nom === 'M5') && D >= 200) (juzgadas[etq] = juzgadas[etq] || { dcat: cd.dcat, celdas: [] }).celdas.push(celda);
       sal([cd.nom.padEnd(9), ('D' + D).padEnd(5), ('M' + M).padEnd(5),
@@ -203,18 +217,27 @@ CUMULOS.forEach(function (cd) {
           '   qEst ' + fl.map(function (a) { return a ? a.qEst.toFixed(3) : 'fuera'; }).join(' '));
       var ciego = (cd.nom === 'M13' || cd.nom === 'M5') && D >= 200, trampa = cd.nom === 'M3' && D === 200;
       if (CIEGO && p === 2 && (ciego || trampa)) {
-        var corte = trampa ? on : escena(cum, filas, D, M, true, { recorteAs: 0.4 * cd.dcat * 60 });
+        var rCorte = CORTE_RP ? +CORTE_RP * rad.rp : 0.4 * cd.dcat * 60;   // arcsec
+        var corte = trampa ? on : escena(cum, filas, D, M, true, { recorteAs: rCorte });
         var aEsEntero = azar() < 0.5, base = cd.nom.replace(' ', '') + '_' + D + 'mm_' + M + 'x';
         // Par degenerado: el corte cae fuera del glow pintado. No se escribe: no hay nada que elegir.
         if (!trampa && corte.px.every(function (v, i) { return v === on.px[i]; })) {
-          clave.push(base + ': DESCARTADO, A = B (el glow pintado acaba antes del corte en r = ' + (0.4 * cd.dcat).toFixed(2) + '′)');
+          clave.push(base + ': DESCARTADO, A = B (el glow pintado acaba antes del corte en r = ' + (rCorte / 60).toFixed(2) + '′)');
           sal('    ciego ' + base + ': A = B byte a byte, par descartado');
           return;
+        }
+        if (CORTE_RP) {
+          var dnAnillo = anillo(solo, vacia, rCorte, rad.rp);
+          sal('    ciego ' + base + ': corte ' + (rCorte / 60).toFixed(2) + '′ = ' + CORTE_RP + '·r_p, anillo [corte, r_p] del glow solo ' + dnAnillo.toFixed(2) + ' DN');
+          if (dnAnillo < 1) {
+            clave.push(base + ': DESCARTADO, anillo [corte, r_p] ' + dnAnillo.toFixed(2) + ' DN < 1');
+            return;
+          }
         }
         guarda(path.join(CIEGO, base + '_A.png'), aEsEntero ? on.px : corte.px);
         guarda(path.join(CIEGO, base + '_B.png'), aEsEntero ? corte.px : on.px);
         clave.push(base + ': ' + (trampa ? 'TRAMPA, A = B (las dos enteras)' : 'A = ' + (aEsEntero ? 'entero' : 'cortado') +
-          ', B = ' + (aEsEntero ? 'cortado' : 'entero') + ' (corte en r = ' + (0.4 * cd.dcat).toFixed(2) + '′)'));
+          ', B = ' + (aEsEntero ? 'cortado' : 'entero') + ' (corte en r = ' + (rCorte / 60).toFixed(2) + '′)'));
       }
     });
   });
@@ -257,7 +280,37 @@ if (parejas.length === 4) {
   if (formaMal > 0 && formaMal < 3) v += ' · forma parcial (' + formaMal + '/4 parejas mal)';
   var fragil = formaMal < 3 && (porAncla[0] !== porAncla[1] || porAncla[2] !== porAncla[1]);
   sal('forma mal en ' + formaMal + '/4 parejas → VEREDICTO: ' + v + (fragil ? ' · FRÁGIL (cambia con el ancla)' : ''));
+
+  /* ADR 0057: L1 = forma de G (ticket), L2 = glow solo decrece y 0,05 ≤ D/1 / D/5 ≤ 0,5,
+     L3 = glow solo a D/5 por encima del de 779 en la misma pareja. Pasa con ≥ 3/4 parejas. */
+  var ref779 = {}, cab = null;
+  fs.readFileSync(path.join(VAL, '779/resumen.txt'), 'utf8').split('\n').forEach(function (l) {
+    var m = l.match(/^(M\d+)\s+D(\d+)\s+M(\d+)/);
+    if (m) { cab = m[1] + ':' + m[2] + ':' + m[3]; return; }
+    var g = l.match(/glow solo \(sin estrellas\) ([\d.]+)/);
+    if (g && cab) { ref779[cab] = +g[1]; cab = null; }
+  });
+  sal('\n# Veredicto ADR 0057 (L1 forma de G, L2 glow solo, L3 D/5 sobre 779)');
+  var pasan = 0;
+  parejas.forEach(function (k) {
+    var cs = juzgadas[k].celdas, g = cs.map(function (c) { return c.G; }), gs = cs.map(function (c) { return c.GS; });
+    var l1 = g[1] < g[0] && g[2] < g[1] && g[2] <= 0.5 * g[0];
+    var raz = gs[2] / gs[0], l2 = gs[1] < gs[0] && gs[2] < gs[1] && raz >= 0.05 && raz <= 0.5;
+    var r779 = ref779[k + ':' + cs[0].M], l3 = r779 != null && gs[0] > r779;
+    if (l1 && l2 && l3) pasan++;
+    sal('0057 ' + k.padEnd(8) + ' L1 G ' + g.map(function (x) { return x.toFixed(1); }).join(' → ') + (l1 ? ' bien' : ' MAL') +
+      ' · L2 solo ' + gs.map(function (x) { return x.toFixed(1); }).join(' → ') + ' (' + raz.toFixed(3) + ')' + (l2 ? ' bien' : ' MAL') +
+      ' · L3 D/5 ' + gs[0].toFixed(1) + ' frente a 779 ' + (r779 == null ? '—' : r779.toFixed(1)) + (l3 ? ' bien' : ' MAL'));
+  });
+  sal('0057 pasan ' + pasan + '/4 parejas → VEREDICTO 0057: ' + (pasan >= 3 ? 'forma arreglada' : 'ROJO, revertir (sin segunda ley sin enmienda revisada)'));
 }
 var SALIDA = argS('salida', null);
 if (SALIDA) fs.writeFileSync(SALIDA, lineas.join('\n') + '\n');
-if (CIEGO) fs.writeFileSync(path.join(CIEGO, 'clave.txt'), clave.join('\n') + '\n');
+/* La clave NO va junto a los PNG: quien juzga abre esa carpeta y la PR la enseña (#780).
+   Se escribe en .tmp/ (sin versionar) y se imprime su SHA-256; tras el juicio se copia a
+   <ciego>/clave.txt y se comprueba el hash. */
+if (CIEGO) {
+  var txtClave = clave.join('\n') + '\n', rutaClave = path.join('.tmp', path.basename(CIEGO) === 'ciego' ? path.basename(path.dirname(CIEGO)) + '-clave.txt' : 'clave-ciego.txt');
+  fs.mkdirSync('.tmp', { recursive: true }); fs.writeFileSync(rutaClave, txtClave);
+  console.log('clave del ciego en ' + rutaClave + ' (SHA-256 ' + require('crypto').createHash('sha256').update(txtClave).digest('hex') + '); no la abras antes de juzgar');
+}

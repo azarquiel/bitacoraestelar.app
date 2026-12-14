@@ -7,6 +7,8 @@ Fecha: 2026-11-11. Estado: investigación y medida, sin cambios en producción.
 > lineal, sin gamma: lo que esta nota dice de `GAMMA_PERCEPTUAL` con t = s_halo
 > (§0.2, §2, §6) ya no describe a los globulares en producción. La parte del
 > perfil (§3) la amplía `perfil-king-contra-trager-globulares.md` (#537).
+> Desde #780 (ADR 0057) el halo con t = 1 ya no usa la transferencia de §1.4: se
+> pinta como luminancia sumada al cielo y cae con la pupila de salida.
 
 **Pregunta del usuario.** ¿En qué nos basamos para fijar el brillo del halo de los
 cúmulos globulares? Parece demasiado brillante. ¿Es una impresión o lo dicen los datos?

@@ -1,0 +1,9 @@
+Juicio ciego del dueño, 2026-12-14, antes de ver la clave (hash comprobado: 3cc23f1e…129495).
+M13_200mm_100x: prefiere B = entero
+M13_400mm_200x: prefiere B = entero
+M5_200mm_100x:  prefiere A = entero
+M5_400mm_200x:  prefiere B = entero
+M3_200mm_100x (trampa, A = B): "no aprecio diferencia" (acierto)
+Motivo dado: "el fin del núcleo es demasiado abrupto" en la otra; en unas el halo sigue hasta las estrellas externas y en otras se corta antes.
+Resultado: prefiere el entero en 4/4 y la trampa sale limpia. Por la regla de 0055, el halo exterior no sobra.
+Matiz: lo que se detecta es el borde duro del corte. El ciego no dice si un halo más tenue en la cola gustaría más.

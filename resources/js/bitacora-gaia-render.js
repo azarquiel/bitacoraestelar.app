@@ -325,7 +325,9 @@
      objeto por igual: conserva el contraste y baja el suelo.
 
      AQUÍ vive el término de pupila (−2,5·log10(dim·T)). Ningún motor que produzca
-     un Fobj debe volver a aplicarlo, o lo contaría dos veces. */
+     un Fobj debe volver a aplicarlo, o lo contaría dos veces. Excepción: el glow
+     del globular (máscara 1) se codifica como luminancia y la pupila entra en su
+     codificación, una sola vez, dentro de pintarFot (ADR 0057). */
   /* `thetaIntArcmin` (opcional): diámetro intrínseco del objeto en MINUTOS DE
      ARCO —la isofota μ=25 circularizada, ver ps1ThetaIntArcmin—. Solo lo usa la
      ley H2c y solo con FOT.H2C activa; sin ella se ignora y la cadena es la de
@@ -678,6 +680,16 @@
          disco—; lo que cambia es la gamma, que la fija la t del modelo. */
       if (perceptual && difuso > 0) {
         difuso = realzarPerceptual(difuso, c.Fcielo, c.rango, marcado ? t : s, o.realceMax);
+      }
+      /* Glow del globular (máscara 1, solo pintarCumulo): luminancia sumada a la
+         del cielo con la codificación del fondo (ADR 0009), así cae con la pupila
+         de salida como en la retina. Se devuelve a flujo equivalente para que la
+         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057, #780.
+         shortcut: solo el globular sigue esta ley; PS1, placas y niebla siguen la de
+         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#786). */
+      if (t === 1 && difuso > 0) {
+        var dn = codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO));
+        difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
       }
       for (var ch = 0; ch < canales; ch++) {
         var F = difuso;
