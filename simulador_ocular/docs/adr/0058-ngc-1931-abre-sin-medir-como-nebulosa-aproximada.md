@@ -35,6 +35,10 @@ El #785 intentó medir NGC 1931 en PS1 g con máscara y su control falló
 
 ## Decisión
 
+> Prevista, no aplicada (ver «Resultado»): `PS1_CLN_APROXIMADAS`, el aviso,
+> el «≈» y el test de una fila no existen en el código. Al llegar el #800,
+> se aplican tal cual.
+
 NGC 1931 entra en la capa PS1 **sin medir su brillo**, por decisión de
 producto del dueño (#798): el observador ve una nebulosa donde la hay, en vez
 del cúmulo solo, y la interfaz le avisa de que es aproximada.
@@ -303,5 +307,6 @@ Solo cambia la definición de hueco de la Enmienda 2, con una condición más:
 
 ### Dónde quedan las cifras
 
-Script `scripts/spike_ngc1931_forma.py`; resultado en
+Script `scripts/spike_ngc1931_forma.py` (diagnósticos de las corridas:
+`scripts/spike_ngc1931_forma_diag.py`); resultado en
 `simulador_ocular/docs/validacion/ngc1931_forma_798.md`.

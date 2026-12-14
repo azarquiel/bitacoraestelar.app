@@ -1,6 +1,7 @@
 # NGC 1931: regla de forma PS1 frente a IPHAS (#798)
 
 Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador.
+Las cifras de las secciones «Diagnóstico» salen de `scripts/spike_ngc1931_forma_diag.py`.
 
 ## Datos
 
