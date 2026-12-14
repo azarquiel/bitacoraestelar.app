@@ -1723,7 +1723,7 @@
      fuera 'Neb' y 'Cl+N' —cajón de sastre y mezcla cúmulo+nebulosa—; cada
      apertura exige su validación, no más código. Cl+N se midió y sigue
      cerrada: no se pudo descartar que su mag_v sea luz de estrellas que ya
-     pinta Gaia (ADR 0054 del simulador, #781). */
+     pinta Gaia (ADR 0056 del simulador, #781). */
   var PS1_CLASES_DIFUSAS = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
 
   /* Borde REAL de un objeto compacto (″, semieje mayor), 0 si no lo tiene.

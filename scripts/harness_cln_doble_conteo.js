@@ -1,8 +1,8 @@
-// ADR 0054 (#781): ¿la mag_v de un Cl+N es luz de las estrellas que Gaia ya pinta?
+// ADR 0056 (#781): ¿la mag_v de un Cl+N es luz de las estrellas que Gaia ya pinta?
 // En el círculo A de radio 1,27·R (R = r_e / 0,30): f_bruta = L_in·(1+cola_ext)/L_ancla decide;
 // f_neta = (L_in − L_campo)/L_ancla para el control. Reglas fijadas en el ADR antes de medir.
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/harness_cln_doble_conteo.js [--sin-red]
-// Las consultas TAP se guardan en .tmp/0054-cln-doble-conteo/; con --sin-red se leen de ahí.
+// Las consultas TAP se guardan en .tmp/0056-cln-doble-conteo/; con --sin-red se leen de ahí.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,7 @@ require('../simulador_ocular/resources/js/nebulosas-datos.js');
 const FILAS = global.BITACORA_NEBULOSAS;
 
 // Caché local (5,6 MB, no versionada); la salida va en docs/validacion/cln_doble_conteo_781.txt.
-const DIR = path.join(__dirname, '../.tmp/0054-cln-doble-conteo');
+const DIR = path.join(__dirname, '../.tmp/0056-cln-doble-conteo');
 const SIN_RED = process.argv.includes('--sin-red');
 const TAP = 'https://dc.g-vo.org/tap/sync';
 const RE_SOBRE_SEMIEJE = 0.30;   // scripts/gen_nebulosas.py
@@ -25,7 +25,7 @@ const MARGEN_COLOR = Math.pow(10, 0.4 * 0.3);  // g − V ≈ −0,3 de las OB: 
 const UMBRAL_F = 0.5;
 const S_CAMPO_MAX = 0.25;
 
-// Conjunto juzgado y control: fijados en el ADR 0054 antes de medir.
+// Conjunto juzgado y control: fijados en el ADR 0056 antes de medir.
 const JUZGADAS = ['IC1848', 'NGC1333', 'NGC1624', 'NGC1931', 'NGC1980', 'NGC1981', 'NGC2071',
   'NGC2175', 'NGC2239', 'NGC2264', 'NGC6530', 'NGC6823', 'NGC6997', 'NGC7129', 'IC5146'];
 // V cruda del OpenNGC de las 8 recortadas de control (NGC 1980 fuera: ι Ori satura Gaia).

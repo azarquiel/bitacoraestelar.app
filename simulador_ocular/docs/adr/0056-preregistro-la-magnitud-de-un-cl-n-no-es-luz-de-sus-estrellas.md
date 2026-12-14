@@ -1,4 +1,4 @@
-# 0054 · Prerregistro — un Cl+N entra en la capa PS1 solo si su magnitud no es la luz de sus estrellas
+# 0056 · Prerregistro — un Cl+N entra en la capa PS1 solo si su magnitud no es la luz de sus estrellas
 
 Fecha: 2026-12-14
 Estado: medido
@@ -107,7 +107,7 @@ Para cada fila juzgada:
 Fuente: TAP de GAVO, tabla `gaia.dr3lite`, sin cuenta. El render usa DR4 por
 ESA, y DR3 y DR4 difieren en G − V hasta 0,07 mag (ADR 0048): es un 7 % de f.
 Script: `scripts/harness_cln_doble_conteo.js`. Guarda las consultas en
-`.tmp/0054-cln-doble-conteo/` (5,6 MB, no versionada). La salida está en
+`.tmp/0056-cln-doble-conteo/` (5,6 MB, no versionada). La salida está en
 `simulador_ocular/docs/validacion/cln_doble_conteo_781.txt`.
 
 ## Conjunto juzgado (alcance)

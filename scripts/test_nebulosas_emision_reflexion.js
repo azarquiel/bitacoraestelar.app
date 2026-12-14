@@ -51,7 +51,7 @@ ok(!fila(cat, 'NGC1333') || NEB.filter(function (f) { return f[0] === 'NGC1333';
   'las clases no abiertas (Neb, Cl+N) siguen fuera');
 ok(!fila(cat, 'IC1805') === (fila(NEB, 'IC1805')[12] === 'Cl+N'), 'coherencia Cl+N (IC1805)');
 ok(fila(NEB, 'NGC1931')[12] === 'Cl+N' && !fila(cat, 'NGC1931'),
-  'NGC 1931 (Cl+N) sigue fuera: su mag_v puede ser luz de estrellas Gaia (ADR 0054, #781)');
+  'NGC 1931 (Cl+N) sigue fuera: su mag_v puede ser luz de estrellas Gaia (ADR 0056, #781)');
 
 /* μ ASUMIDA (ADR 0024). En la clase RfN la magnitud del OpenNGC es la de la
    estrella que ilumina, no la de la nebulosa: 12 de las 13 filas que la traen
