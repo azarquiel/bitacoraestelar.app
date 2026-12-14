@@ -74,6 +74,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0052 · ¿DR4 cuenta dos veces la luz en M5 y NGC 6397?](0052-conservacion-dr4-en-m5-y-ngc-6397.md) | prerregistro y medida | #727: con DR4 y k = 75, **M5 no pasa** la conservación del ADR 0048 en el núcleo (1,146 frente a 1,102); NGC 6397 pasa sin potencia. Se abre la historia de `c` por release, #737 (M5, M13 y NGC 6397 como datos) |
 | [0053 · La completitud `c` sabe con qué release se dibuja el campo](0053-completitud-c-por-release.md) | prerregistro y medida | #737: `c` elige k por release (cableado adoptado). El k_DR4 ajustado con M13 y NGC 6752 (56) **no se adopta**: M5 sigue contando dos veces el núcleo (1,112 frente a 1,102) y bajar k quita luz por igual en todos los anillos. k_DR4 = 75; DR3 byte a byte igual |
 | [0054 · La completitud `c` con M10 (Cantat-Gaudin et al. 2023)](0054-completitud-c-con-m10.md) | prerregistro y medida | #735: `c = min(1, f_rel·min(c_campo, S(G\|M10)))` por anillo y release. **No se adopta**: la principal suspende 1, 3, 4a, 5 y 7; la variante de 1,5′, 1-4b. Caso malo suspende (6 cumplido). Límite declarado; k = 75, producción igual |
+| [0055 · Arnés A/B del halo de globulares](0055-arnes-ab-del-halo-de-globulares.md) | prerregistro y medida | #779: ¿el halo sobra por extensión, amplitud o codificación? Barrido 5 cúmulos × 3 aperturas × 3 aumentos; juzga M13 y M5 a 200 y 400 mm. **Error de forma**: el glow del núcleo no cae con el aumento (sube, 4/4 parejas). La extensión no sobra (2r_p ≤ 0,70 D_cat). Ciego degenerado (3/4 pares A = B), se rehace en #780 |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -102,6 +103,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0055).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0056).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
