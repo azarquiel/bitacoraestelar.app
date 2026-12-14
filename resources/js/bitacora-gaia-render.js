@@ -686,7 +686,7 @@
          de salida como en la retina. Se devuelve a flujo equivalente para que la
          suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0056, #780.
          shortcut: solo el globular sigue esta ley; PS1, placas y niebla siguen la de
-         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila. */
+         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#786). */
       if (t === 1 && difuso > 0) {
         var dn = codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO));
         difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;

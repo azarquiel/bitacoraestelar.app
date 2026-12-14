@@ -306,4 +306,11 @@ if (parejas.length === 4) {
 }
 var SALIDA = argS('salida', null);
 if (SALIDA) fs.writeFileSync(SALIDA, lineas.join('\n') + '\n');
-if (CIEGO) fs.writeFileSync(path.join(CIEGO, 'clave.txt'), clave.join('\n') + '\n');
+/* La clave NO va junto a los PNG: quien juzga abre esa carpeta y la PR la enseña (#780).
+   Se escribe en .tmp/ (sin versionar) y se imprime su SHA-256; tras el juicio se copia a
+   <ciego>/clave.txt y se comprueba el hash. */
+if (CIEGO) {
+  var txtClave = clave.join('\n') + '\n', rutaClave = path.join('.tmp', path.basename(CIEGO) === 'ciego' ? path.basename(path.dirname(CIEGO)) + '-clave.txt' : 'clave-ciego.txt');
+  fs.mkdirSync('.tmp', { recursive: true }); fs.writeFileSync(rutaClave, txtClave);
+  console.log('clave del ciego en ' + rutaClave + ' (SHA-256 ' + require('crypto').createHash('sha256').update(txtClave).digest('hex') + '); no la abras antes de juzgar');
+}

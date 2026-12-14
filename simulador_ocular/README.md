@@ -778,6 +778,10 @@ no a un ajuste visual:
   halo de fondo en su posición es tenue frente a su propio brillo (comparación en
   magnitudes, `mu(r)` del halo vs. magnitud de la estrella), para que las estrellas del
   cúmulo se vean nítidas sobre el resplandor en vez de difuminadas por él.
+- **Se pinta como luminancia (ADR 0056, #780)**: el glow del cúmulo (máscara 1) se suma
+  a la luminancia del cielo con la misma codificación que el fondo, así que se apaga al
+  bajar la pupila de salida igual que el cielo. Las demás capas difusas (PS1, placas,
+  niebla) siguen la ley de contraste. Test: `scripts/test_glow_luminancia_780.js`.
 - Todo verificado sin navegador en `scripts/test_globulares.js` (forma del perfil,
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`
