@@ -1,7 +1,7 @@
 # 0059 · NGC 1931 se pinta con una textura IPHAS Hα generada fuera de línea
 
 Fecha: 2026-12-14
-Estado: prerregistro; corrida 1 en rojo por el barrido; Enmienda 1 (post-hoc) pendiente de revisión
+Estado: aplicado en la rama del #800; corrida 1 en rojo por el barrido; Enmienda 1 (post-hoc) revisada, **pendiente de aceptación del dueño** (aceptar = fusionar la PR del #800)
 Ticket: #800
 Enmienda a: [0058](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) (aplica su «Decisión» con imagen IPHAS)
 
@@ -190,5 +190,19 @@ enmienda es decisión del dueño del ticket, no del revisor.
   prerregistro, se declara: el listón no distingue el cielo del vecino del de
   la ley del marco en este objeto (signo «menor» cumplido, −0,17″).
 
-La corrida 2 vuelve a correr lo mismo con este filo, después de la revisión
-de esta enmienda.
+- **Lo que se pierde:** el barrido juzgado pasa de 19 a 15 de sus 21 puntos
+  (sin juicio: 0,65, 0,70, 0,75, 1,25, 1,30 y 1,35). 0,65 lo rechazaba bien
+  la corrida 1 y ya no cuenta.
+- **Sin corrida 2.** Los datos son deterministas: con este filo, la tabla de
+  la corrida 1 da 0 desacuerdos por construcción. Correrla otra vez solo
+  reetiquetaría la 1, así que no se corre; el fichero de validación queda con
+  su «NO PASA» por la letra del prerregistro.
+
+### Revisión de la enmienda
+
+3.ª revisión (mismo subagente revisor) sobre `20fe56f`: cifras con origen y
+coincidentes, ningún grado de libertad nuevo, post-hoc bien declarado. Huecos
+cerrados en el commit siguiente: «la corrida 2 solo reetiqueta la 1» y los
+puntos que se pierden. Queda abierto, a propósito, lo que no es del revisor:
+**la aceptación del dueño**. Hasta entonces la textura y el código viven solo
+en la rama del #800.

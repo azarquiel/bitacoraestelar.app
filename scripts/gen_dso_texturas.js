@@ -1287,6 +1287,7 @@ function publicarIphas(ruta) {
   return publicar(f, gal, p, vecino, null, PS1.ps1IdTextura(gal.nombre), FIXTURES).then(function () {
     // De simulador_ocular/dso + fixtures, como cualquier tirada: no pierde ninguna fila.
     console.log('manifiesto: ' + escribirManifiesto(path.join(RAIZ, 'simulador_ocular', 'dso')) + ' fila(s)');
+    escribirInforme(path.join(RAIZ, 'simulador_ocular', 'dso'));
   });
 }
 if (arg('--iphas', '')) {
