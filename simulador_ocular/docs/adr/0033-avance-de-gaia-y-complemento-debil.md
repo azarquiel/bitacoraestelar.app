@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda)
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda) · [enmienda #747](#enmienda-747-2026-12-14-cota-por-source_id-sin-muestreo) (cota por `source_id` sin muestreo)
 
 ## Contexto
 
@@ -253,10 +253,8 @@ a las celdas que tocan el cono más 0,2° (sin acotar, Cygnus 1,5° en 15 ≤ G 
 acotado, 17 s). La igualdad con el método anterior se comprobó en un cono (Cygnus 0,89°, G < 15:
 4419 = 4419). Si la cota perdiera filas, el `COUNT` bajaría y el cociente subiría, hacia el lado que
 dispara; aun así no disparó. Órdenes y salidas de esas cifras: `../validacion/pista_dr4_704/metodo.txt`.
-Desde #747 la cota ya no sale del muestreo con 0,2° de margen: entra toda celda n6 cuyo centro está a
-≤ radio + 0,954° (el `max_pixrad` de HEALPix) del centro del cono, así que vale en los polos y a
-cualquier radio. Contiene a la de 0,2° en los 24 conos, y como el `CONTAINS` decide, las cuentas
-archivadas no cambian. Test sin red: `scripts/test_spike_704_pista.php`.
+La cota tiene test sin red: `scripts/test_spike_704_pista.php` comprueba que toda celda de los 24 conos
+cae dentro de sus rangos de `source_id`.
 
 **Potencia del AC 4.** La pista solo se evalúa a `mag` múltiplo de 0,5 (`GAIA_QUANT_MAG`), así que la
 rejilla de 15 a 20 cubre todas las peticiones posibles de esos 24 conos; y sin `desde`, porque con
@@ -265,3 +263,16 @@ cerca del umbral. Para otro campo, cruzar solo por la release exige que su previ
 U / (DR4/DR3) y U: en los campos del plano y extensos (×1,002–1,006 a mag 20) es una franja de
 0,2–0,6 % bajo 159 090; en los de aglomeración, ancha (M7 ×1,09: 8 %; M13 ×1,18: 15 %; Baade ×1,39:
 28 %). El «0 de 24» no dice cuántos campos del cielo caen en esas franjas.
+
+## Enmienda #747 (2026-12-14): cota por `source_id` sin muestreo
+
+La cota por `source_id` de la medida #704 salía del muestreo de fracciones (~4000 puntos) con 0,2°
+de margen: una celda que solo rozara el cono podía quedar fuera y el `COUNT` perder filas sin
+avisar, sobre todo cerca de los polos o con radios grandes. Desde #747 `p704_rangos` recorre las
+49 152 celdas n6 y guarda las de centro a ≤ radio + 0,954° del cono (el `max_pixrad` de HEALPix: una
+celda que corta el disco tiene ahí su centro). No cambia ninguna regla ni umbral. La cota nueva
+contiene a la de 0,2° en los 24 conos y el `CONTAINS` sigue decidiendo, así que las cuentas de #704
+valen sin repetirlas. Cuesta más celdas (Cygnus 1,5°: de 18 a 23); el tiempo en ESA con la cota
+nueva no está medido. Test sin red: `scripts/test_spike_704_pista.php` (ida y vuelta de las 49 152
+celdas, `max_pixrad` contra ~485 000 puntos, y conos polares, de 5° y en RA 0/360 contra un
+muestreo denso).
