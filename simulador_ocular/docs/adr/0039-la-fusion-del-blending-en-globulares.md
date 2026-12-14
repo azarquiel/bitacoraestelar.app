@@ -1965,10 +1965,13 @@ lo causa; el arreglo va después, según el veredicto.
 
 - Cocientes cat/`num·c` por anillo y rango: `atribucion_590.txt`,
   `fusion_blending_621.txt` y la corrida de hoy del arnés
-  (`node scripts/harness_fusion_blending.js --atribucion`). En 4-8, V ≤ 18,07:
+  (`node scripts/harness_fusion_blending.js --atribucion`), guardada en
+  `simulador_ocular/docs/validacion/atribucion_596.txt` (tablas «≤4 r_h» y
+  «≤8 r_h»; de ahí salen todas las cifras de esta lista). En 4-8, V ≤ 18,07:
   N_cat = 10 + 89 + 82 + 245 = **426** contra `∫Σ·num` = 9,9 + 54,5 + 41,8 +
   188,9 = **295,1**, exceso E = **130,9**. En 2-4 el mismo total da 1 011
-  contra 1 008,7 (1,002).
+  contra 1 008,7 (1,002). El 433 de la atribución (#590) es anterior al
+  criterio de #621 (catálogo = 5/6p + BP−RP), que quita 7 filas.
 - Por rango, el cociente de 4-8 dividido por el de 2-4 sale 1,71 / 1,46 /
   1,56 / 1,39 (y 1,30 en 18,07-19,07): plano o algo decreciente hacia las
   débiles. La premisa del ticket («crece hacia los brillantes») se apoya en
@@ -2016,33 +2019,58 @@ una caja astrométrica, igual dentro y fuera.
 - **Predicción de campo, sin parámetros libres.** F = ρ · A(4-8 r_h), con
   σ_F = F / √N_ctrl. Supone que todo imitador dentro de 4-8 sale miembro
   (p ≥ 0,5), una cota alta: la caja contiene el 95 % del cúmulo.
-- **E y su σ.** E = 130,9 (arriba), σ_E = √426 = 20,6 (Poisson del catálogo;
-  el modelo no tiene ruido de conteo). σ = √(σ_E² + σ_F²).
+- **E y su σ.** E = N_cat − `∫Σ·num·c` lo recalcula el spike con los mismos
+  cortes que el arnés; tiene que dar 130,9 ± 0,5 (arriba) o el spike no vale.
+  σ_E = √N_cat = 20,6 (Poisson del catálogo; el modelo no tiene ruido de
+  conteo). σ_F = √max(N_ctrl, 1) · A(4-8) / A_ctrl (con N_ctrl = 0 vale la
+  de una estrella, no 0). σ = √(σ_E² + σ_F²).
+- **Umbral de «campo despreciable»: T = 2·√M**, con M = `∫Σ·num·c` de 4-8
+  (295,1, T = 34,4). Un campo F ≤ T no puede mover el anillo más que su
+  propio ±2σ de Poisson, que es lo que juzga AC4: quitarlo no cambia nada.
+  No es libre: sale del listón de AC4.
 
 **Regla.**
 
+Se evalúa en este orden; la primera fila que se cumple decide.
+
 | veredicto | condición | qué sigue |
 |---|---|---|
-| campo | \|E − F\| ≤ 2σ y F > 2σ_F | AC3: regla de pertenencia con ancla; se actualiza #583 |
-| perfil | F ≤ 2σ_F y E − F > 2σ | AC2: forma nueva con ancla publicada |
-| ambos | F > 2σ_F y E − F > 2σ | ni arreglo ni ajuste; se reparte E en informe, 🟡 |
-| sin veredicto | F − E > 2σ | el control sobra: la caja o el control no valen; 🟡 |
+| sin veredicto | F − E > 2σ, o gradiente extratidal (abajo) | la caja o el control no valen; 🟡 |
+| campo | \|E − F\| ≤ 2σ | AC3, con su propio prerregistro; se actualiza #583 |
+| no campo | E − F > 2σ y F ≤ T | AC2, con su propio prerregistro (abajo) |
+| ambos | E − F > 2σ y F > T | ni arreglo ni ajuste; se reparte E en informe, 🟡 |
 
-En «ambos» y «sin veredicto» no se arregla nada en esta historia.
+Las cuatro filas cubren todo el plano (E, F): o F − E > 2σ, o |E − F| ≤ 2σ,
+o E − F > 2σ, y en este último F ≤ T o F > T. En «ambos» y «sin veredicto»
+no se arregla nada en esta historia.
+
+**«No campo» no es «perfil».** La medida solo prueba campo: un veredicto «no
+campo» deja abiertos el perfil de Trager, el prior radial de la pertenencia
+de VB21 (que en 4-8 sube p) y el punto 5. Antes de tocar la forma (AC2) hace
+falta un prerregistro propio con una prueba positiva de perfil y ancla
+publicada, sin ajustar a este catálogo. AC3 igual: la regla de pertenencia
+y su ancla se prerregistran antes de aplicarlas. Esta historia solo
+garantiza el veredicto de AC1.
+
+**Validez del control: extratidales.** Si la densidad en la caja en
+r_t-23′ supera a la de 23-25′ en más de 2σ (Poisson de las dos cuentas),
+el control lleva estrellas de M13 y el veredicto es «sin veredicto».
 
 **Signo predicho por hipótesis.**
 - Campo: F del orden de E (≈ 131), es decir N_ctrl ≈ 131 · A_ctrl / A(4-8)
-  ≈ 175.
-- Perfil: F ≈ 0. El campo halo a b = +41° tiene PM de varios mas/año, y la
-  caja de M13 es de décimas: la fracción del campo que entra es pequeña.
+  ≈ 175 (A(4-8) = 430,7 arcmin², A_ctrl = 575,5).
+- No campo: F ≤ T = 34,4, es decir N_ctrl ≤ 46. El campo halo a b = +41°
+  tiene PM de varios mas/año, y la caja de M13 es de décimas: se espera una
+  fracción pequeña del campo, del orden de unidades a pocas decenas.
 
 **Caso malo rechazado.**
 - Si todo E fuera campo (F = 131): σ_F ≈ 131/√175 = 9,9, así que F > 2σ_F
   sobra, y E − F = 0 < 2σ. «Perfil» sale rechazado.
-- Si todo E fuera perfil (F ≈ 0): E − F = 131 contra 2σ ≈ 41. «Campo» sale
-  rechazado con 6σ.
-- La franja «ambos» (F entre ≈ 2σ_F y E − 2σ ≈ 90) no se cuenta como
-  ninguno de los dos.
+- Si todo E fuera no campo (F ≈ 0): E − F = 131 contra 2σ ≈ 41. «Campo» sale
+  rechazado con 6σ, y F ≤ T da «no campo».
+- La franja «ambos» (F entre T = 34 y E − 2σ ≈ 85) no se cuenta como
+  ninguno de los dos: ahí el campo pesa más que el ruido de AC4 y tampoco lo
+  explica todo.
 
 **Mismo régimen.** Control y anillo juzgado comparten latitud (los separan
 < 25′), cortes de magnitud, color y astrometría, y aglomeración despreciable
@@ -2067,11 +2095,21 @@ atribución).
   2-4, por rango.
 - **Fracción dentro de la caja** de los miembros de 4-8: si es mucho menor
   que 95 %, la caja no es la del cúmulo en 4-8.
+- **Sensibilidad de la caja**: F con R_μ en el percentil 90 y 99 en lugar
+  del 95. No vota.
 
 **AC4 (cómo se juzgará, fijado ahora).** Tras el arreglo, en ≤8 cada rango
 con cat/mod a más de 2σ de 1 se mira también en ≤4: si allí tampoco pasa,
 el residuo es del punto 5 (fuera de alcance) y AC4 sale **parcial** para ese
-rango, sin forzarlo.
+rango, sin forzarlo. Esta lectura suaviza el AC4 del ticket: aceptarla es
+decisión del dueño.
+
+**Revisión.** Revisor con contexto limpio sobre `763f952`. Huecos cerrados en
+el commit siguiente: «perfil» ganado por exclusión (pasa a «no campo» y AC2/AC3
+piden prerregistro propio); umbral de F sin cifra (T = 2√M, del listón de
+AC4); N_ctrl = 0 sin σ; extratidales sin voto (pasan a condición de validez);
+corrida del arnés sin fichero (`atribucion_596.txt`) y el 433 frente a 426;
+casilla sin cubrir de la regla (orden de evaluación).
 
 **Prohibido** (ticket, ADR 0004): cifras de estrellas dibujadas; ajustar un
 umbral de pertenencia o un factor de perfil a este catálogo; mover caja,
