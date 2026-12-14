@@ -201,6 +201,33 @@ El resto queda igual: fondo, σ, pico, umbral, vecindad, área de hueco, ±30 %,
 casos malos y barridos. Si con esta enmienda los controles siguen en rojo, no
 hay segunda enmienda: el criterio queda no cumplido y decide el dueño.
 
+### Enmienda 2: el entrante abierto cuenta como hueco (post-hoc)
+
+**Post-hoc respecto a los controles de IPHAS.** La corrida 2 pasó el control
+de tamaño pero no el de hueco. Un disco de ≥ 5″ en el pico abre el contorno
+hacia fuera y queda como entrante, no encerrado, y el paso 7 no lo ve. PS1 no
+se ha medido. La enmienda la decidió el dueño del ticket (2026-12-14), que
+pide contar el entrante abierto como hueco. Contradice la Enmienda 1, donde
+se decía «no hay segunda enmienda»: la excepción es por decisión expresa del
+dueño, no del analista.
+
+Solo cambia el paso 7:
+
+- **Hueco en el centro:** región conexa (vecindad 4) de píxeles por debajo
+  del umbral que caen dentro de la **envolvente convexa** de la componente
+  del paso 5 (centros de píxel; un píxel está dentro si su centro está en la
+  envolvente o en su borde). Cuenta si su área es ≥ 16 px y algún píxel queda
+  a menos de r_eq del pico. Un hueco encerrado sigue contando; un entrante
+  abierto también, si cae dentro de la envolvente.
+- **Pasa a ser también condición de la referencia:** si IPHAS sin tocar ya
+  tiene un hueco con esta definición, la referencia es degenerada (la regla
+  no podría distinguir la nebulosa de sí misma).
+- El tamaño (paso 6) no cambia: área de la componente con los huecos
+  encerrados rellenos, no la envolvente.
+
+El resto queda igual que tras la Enmienda 1. Si los controles siguen en rojo,
+el criterio queda no cumplido y decide el dueño.
+
 ### Dónde quedan las cifras
 
 Script `scripts/spike_ngc1931_forma.py`; resultado en
