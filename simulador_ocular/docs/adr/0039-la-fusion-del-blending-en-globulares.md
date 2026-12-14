@@ -2027,7 +2027,10 @@ una caja astrométrica, igual dentro y fuera.
 - **Umbral de «campo despreciable»: T = 2·√M**, con M = `∫Σ·num·c` de 4-8
   (295,1, T = 34,4). Un campo F ≤ T no puede mover el anillo más que su
   propio ±2σ de Poisson, que es lo que juzga AC4: quitarlo no cambia nada.
-  No es libre: sale del listón de AC4.
+  No es libre: sale del listón de AC4. Se usa el total del anillo, no cada
+  rango: AC1 juzga el anillo entero. Un F ≤ T concentrado en un rango (en
+  17,07-18,07, 2√188,9 = 27,5) puede aún romper AC4 en ese rango: eso se
+  mira en AC4, no aquí. F se toma tal cual, sin sumarle σ_F.
 
 **Regla.**
 
@@ -2045,16 +2048,21 @@ o E − F > 2σ, y en este último F ≤ T o F > T. En «ambos» y «sin veredic
 no se arregla nada en esta historia.
 
 **«No campo» no es «perfil».** La medida solo prueba campo: un veredicto «no
-campo» deja abiertos el perfil de Trager, el prior radial de la pertenencia
+campo» (que admite F hasta T = 34, más del 25 % de E) deja abiertos el
+perfil de Trager, el prior radial de la pertenencia
 de VB21 (que en 4-8 sube p) y el punto 5. Antes de tocar la forma (AC2) hace
 falta un prerregistro propio con una prueba positiva de perfil y ancla
-publicada, sin ajustar a este catálogo. AC3 igual: la regla de pertenencia
+publicada, sin ajustar a este catálogo; su objetivo es E − F, no E. AC3 igual: la regla de pertenencia
 y su ancla se prerregistran antes de aplicarlas. Esta historia solo
 garantiza el veredicto de AC1.
 
 **Validez del control: extratidales.** Si la densidad en la caja en
 r_t-23′ supera a la de 23-25′ en más de 2σ (Poisson de las dos cuentas),
 el control lleva estrellas de M13 y el veredicto es «sin veredicto».
+Potencia declarada (caso malo): con ≈ 175 en la caja, 274 arcmin² en
+r_t-23′ y 302 en 23-25′, pasan sin detectar ≈ 25 extratidales, que suben F
+en ≈ 19. Basta para pasar de «no campo» a «ambos»: un «ambos» con F cerca
+de T se lee con esa duda.
 
 **Signo predicho por hipótesis.**
 - Campo: F del orden de E (≈ 131), es decir N_ctrl ≈ 131 · A_ctrl / A(4-8)
@@ -2064,8 +2072,8 @@ el control lleva estrellas de M13 y el veredicto es «sin veredicto».
   fracción pequeña del campo, del orden de unidades a pocas decenas.
 
 **Caso malo rechazado.**
-- Si todo E fuera campo (F = 131): σ_F ≈ 131/√175 = 9,9, así que F > 2σ_F
-  sobra, y E − F = 0 < 2σ. «Perfil» sale rechazado.
+- Si todo E fuera campo (F = 131): σ_F ≈ 131/√175 = 9,9, E − F = 0 < 2σ
+  ≈ 46: «campo». «No campo» sale rechazado (pide E − F > 2σ).
 - Si todo E fuera no campo (F ≈ 0): E − F = 131 contra 2σ ≈ 41. «Campo» sale
   rechazado con 6σ, y F ≤ T da «no campo».
 - La franja «ambos» (F entre T = 34 y E − 2σ ≈ 85) no se cuenta como
@@ -2109,7 +2117,10 @@ el commit siguiente: «perfil» ganado por exclusión (pasa a «no campo» y AC2
 piden prerregistro propio); umbral de F sin cifra (T = 2√M, del listón de
 AC4); N_ctrl = 0 sin σ; extratidales sin voto (pasan a condición de validez);
 corrida del arnés sin fichero (`atribucion_596.txt`) y el 433 frente a 426;
-casilla sin cubrir de la regla (orden de evaluación).
+casilla sin cubrir de la regla (orden de evaluación). Segunda pasada sobre
+`819b31c`: T sobre el total y no por rango (declarado), F sin σ_F, objetivo
+de AC2 = E − F, potencia del control extratidal (≈ 25 estrellas, F + 19) y
+texto del caso malo. Ninguno cambia la regla.
 
 **Prohibido** (ticket, ADR 0004): cifras de estrellas dibujadas; ajustar un
 umbral de pertenencia o un factor de perfil a este catálogo; mover caja,
