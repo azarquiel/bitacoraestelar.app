@@ -36,8 +36,8 @@ Lo que se ha visto de este catálogo antes de escribir esto:
   subanillos 1,35/1,47/1,70/1,48 (ADR 0039).
 - Las fracciones dentro de la caja: 374/426 y 930/1011.
 - Los puntos crudos de Trager en 406-811″, que van a la altura del ajuste o más débiles.
-- E3.2b de hoy (`node scripts/test_halo_v7_e3.js`): en M13, los tramos 2-4, 4-8 y 8-∞ r_h dan
-  −0,07, +0,05 y −0,22 mag frente a Trager.
+- E3.2b de hoy (`simulador_ocular/docs/validacion/halo_e3_596.txt`): en M13, los tramos 2-4, 4-8 y
+  8-∞ r_h dan −0,07, +0,05 y −0,22 mag frente a Trager.
 
 ## Decisión (prerregistro, escrito ANTES de leer la fila de ningún cúmulo)
 
@@ -141,7 +141,45 @@ Si no hay arreglo, el código vuelve a `main`, y el spike y su salida se quedan 
 
 ### Revisión
 
-(pendiente)
+Revisor con contexto limpio sobre `b3ab6ed`. Sin ver ninguna fila de B1. Los huecos se cierran
+aquí, y lo que se escribe aquí manda sobre lo de arriba:
+
+1. **E3.2b recorta la ventana por arriba.** Con un factor k, el tramo 4-8 de M13 pasa a
+   +0,05 − 2,5·log k: −0,17 con k = 1,22, −0,24 con 1,31 y −0,32 con 1,40 (−0,30 con la
+   renormalización). En 8-∞ ya está en −0,22, y una cola más lenta lo baja más. No se predice una
+   cifra: depende de la forma de LIMEPY fuera de 8 r_h, que no se ha visto. Salida 4 por E3.2b
+   es un resultado probable. **Se fija ahora:** si E3.2b falla en M13, cuenta como «Gaia y Trager
+   no concuerdan en el halo». No hay arreglo y el listón de E3.2b no se mueve. Decidir cuál de los
+   dos manda es del dueño, en otra historia.
+2. **El signo no separa el perfil de la completitud de Gaia.** El prior de VB21 predice k ≈ 1
+   (salida 2). La completitud de Gaia, si depende del radio, la hereda el ancla y predice k > 1,
+   igual que el perfil. **La salida 5 no excluye la completitud**, y así se informará.
+3. **r_s = `rtie`**, en arcmin. Hace falta además que `rtie` ≤ rUlt, el último nodo de Trager, para
+   que Σ_T(r_s) sea Trager y no el empalme King. Si `rtie` > rUlt en un cúmulo, ese cúmulo se queda
+   como hoy. Si le pasa a M13, sin veredicto.
+4. **Normalización.** La de hoy: `areaNumerica` hasta r_t de Harris (en `poblacion()`), con todo el
+   tramo 8 r_h-r_t nuevo dentro. El 1,7 % de arriba solo valía con 8-r_t fijo. Se mide con el arnés
+   y lo que vale es el punto 2 de AC2. Si `rtLime` > r_t de Harris, se corta en r_t de Harris (como
+   hoy) y se informa del flujo de LIMEPY que queda fuera.
+5. **Forma frente a amplitud.** AC4 juzga amplitud, por mandato del ticket. La forma se informa
+   sin voto: k_forma = (M48/M24)_nuevo / (M48/M24)_hoy frente a N48/N24 ÷ M48/M24 = 1,31/0,957 =
+   1,37. Ese cociente cancela V_t y la N_tot de la LF. Un error de V_t entra entero en k.
+6. **Grados de libertad ocultos.**
+   - (a) `rhLime` es el radio de media masa en 3D (convención de limepy, Gieles y Zocchi 2015). Si
+     la comprobación del solucionador falla, sin veredicto. No se prueba con el radio proyectado.
+   - (b) **No hay segundo intento en M13 con el mismo listón.** SPES u otro modelo serían otra
+     historia con su propio prerregistro y otro control, no M13.
+   - (c) La ventana solo lleva el Poisson del catálogo. Los errores de W0, g y r_t de B1 se ignoran
+     y se declaran.
+   - (d) Las predicciones por rango suponen el mismo k en todas las magnitudes. En 18-19, c cambia
+     con el radio dentro del anillo: es una aproximación.
+   - La ventana se escribe sobre M_nuevo: **783 ≤ M_nuevo ≤ 899**. k es solo la forma de leerla.
+   - Falta la fila –14,07: 0,83 (−0,6σ) con k = 1,22 y 0,72 (−1,2σ) con 1,40.
+7. **Control informativo.** Se publican k_forma y E3.2b en los otros 12 globulares del seed que
+   tengan fila en B1, sin voto.
+8. **Origen de las cifras.** La salida de E3.2b queda versionada en `halo_e3_596.txt`.
+
+Los huecos 1, 3 y 6 cambian la regla: hay una segunda revisión.
 
 ## Alternativas descartadas
 

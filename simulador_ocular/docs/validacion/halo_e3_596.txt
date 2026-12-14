@@ -1,0 +1,57 @@
+
+E3.1 · integral numérica de Sigma(r)·2·pi·r dr sobre el cielo == 1
+  ok   NGC 6205: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 7078: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6121: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 104: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 5139: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 7089: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 5904: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6333: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6254: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6218: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6402: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6656: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 7099: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6809: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   NGC 6266: integral = 1.000000 (desvío 0.0000 %), y Sigma(r > r_t) = 0
+  ok   124 globulares con curva de Trager: Sigma finita, ≥ 0 y cierre a 1 ± 0,001 en todos
+
+E3.2 · mu_V(r) del perfil implementado contra Trager+1995 (0,5·r_c a 3·r_c)
+  ok   los cuatro cúmulos de referencia están en el TSV con puntos de peso 1: ngc6205=128 ngc7078=405 ngc6121=230 ngc104=204
+  ok   NGC 6205 (r_c = 37.2"): residuo medio 0.163 mag en 31 puntos (sesgo -0.114)
+  ok   NGC 7078 (r_c = 8.4"): residuo medio 0.216 mag en 129 puntos (sesgo -0.215)
+  ok   NGC 6121 (r_c = 69.6"): residuo medio 0.166 mag en 84 puntos (sesgo -0.130)
+  ok   NGC 104 (r_c = 21.6"): residuo medio 0.087 mag en 70 puntos (sesgo -0.076)
+
+E3.2b · halo (2·r_h a r_t) contra Trager+1995, solo forma, 13 del seed
+  ok   mediana: par e impar
+  ok   M2 (NGC 7089): tramos 2-4/4-8/8-∞ r_h 0.04(30) 0.01(10) -0.20(5), ΔV -0.05, último nodo 16.8' (r_t 12.4')
+  ok   M4 (NGC 6121): tramos 2-4/4-8/8-∞ r_h 0.07(9) -0.02(3) —(0), ΔV 0.17, último nodo 23.5' (r_t 51.8')
+  ok   M5 (NGC 5904): tramos 2-4/4-8/8-∞ r_h 0.03(21) 0.07(36) 0.10(14), ΔV 0.22, último nodo 23.0' (r_t 23.6')
+  ok   M9 (NGC 6333): tramos 2-4/4-8/8-∞ r_h 0.13(11) 0.20(5) —(0), ΔV 0.10, último nodo 6.2' (r_t 8.0')
+  ok   M10 (NGC 6254): tramos 2-4/4-8/8-∞ r_h 0.01(15) 0.02(14) —(1), ΔV 0.04, último nodo 16.3' (r_t 18.5')
+  ok   M12 (NGC 6218): tramos 2-4/4-8/8-∞ r_h -0.10(17) 0.03(13) —(0), ΔV 0.47, último nodo 12.4' (r_t 17.3')
+  ok   M13 (NGC 6205): tramos 2-4/4-8/8-∞ r_h -0.07(19) 0.05(35) -0.22(15), ΔV 0.09, último nodo 21.3' (r_t 21.0')
+  ok   M14 (NGC 6402): tramos 2-4/4-8/8-∞ r_h 0.09(14) —(1) —(0), ΔV 0.17, último nodo 6.2' (r_t 7.7')
+  ok   M15 (NGC 7078): tramos 2-4/4-8/8-∞ r_h 0.05(49) -0.03(31) 0.09(17), ΔV 0.21, último nodo 15.1' (r_t 27.3')
+  ok   M22 (NGC 6656): tramos 2-4/4-8/8-∞ r_h 0.15(6) —(1) —(0), ΔV 0.13, último nodo 15.2' (r_t 31.9')
+  ok   M30 (NGC 7099): tramos 2-4/4-8/8-∞ r_h -0.03(11) 0.21(4) —(2), ΔV 0.42, último nodo 10.1' (r_t 19.0')
+  ok   M55 (NGC 6809): tramos 2-4/4-8/8-∞ r_h 0.11(24) -0.17(4) —(0), ΔV 0.50, último nodo 14.0' (r_t 15.3')
+  ok   M62 (NGC 6266): tramos 2-4/4-8/8-∞ r_h 0.00(20) 0.12(9) —(0), ΔV 0.12, último nodo 5.7' (r_t 11.3')
+
+E3.4 · M13: último radio con ≥ 1 DN (cifras de la §3 del spike #537)
+  ok   200 mm / 100×: r(≥ 1 DN) = 5.33' (spike: 5.33' ± 0,05')
+  ok   406 mm / 50×: r(≥ 1 DN) = 6.15' (spike: 6.15' ± 0,05')
+
+E3.5 · M13: estrellas sintéticas más allá de 2·r_h contra la integral de Sigma(r)
+  ok   69871 estrellas: fracción más allá de 2·r_h 0.1915 contra la integral de Sigma 0.1924 (desvío -0.5 %)
+
+E3.3 · alas a r > 4·r_h por debajo de cielo + Cmin (captura de D1: M13, 200 mm, 146x, SQM 21,5)
+  ok   4·r_h = 406" cae dentro del lienzo (borde 1261", r_t = 1261")
+  ok   el contraste máximo del ala es 8.686e-2 < Cmin = 4.906e-1 (12 anillos medidos)
+  ok   y lo que el tap deja en el ala no llega a un nivel de 8 bits en ninguno de los 12 anillos (lo más, 0.00e+0 del cielo, contra 1/255 = 3.92e-3)
+  ok   y el tap se come el 100.00 % del flujo del ala (deja 0.00e+0)
+  ok   el último radio con contraste >= Cmin está en 281" = 2.77·r_h, dentro de 4·r_h
+
+E3 verde
