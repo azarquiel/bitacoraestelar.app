@@ -2133,7 +2133,8 @@ Corrida: `node scripts/spike_596_exceso.js`, salida en
   arnés.
 - Caja: centro μ = (−3,146; −2,574) mas/año, ϖ = 0,129 mas; R_μ (p95) =
   0,870 mas/año. Los 1 011 miembros de 2-4 tienen pareja en VB21.
-- Control r_t-25′ (577,0 arcmin²): 236 filas con cortes, **7 en la caja**.
+- Control r_t-25′ (577,0 arcmin² con r_t = 1 261″; el 575,5 del prerregistro
+  usaba r_t = 21,0′ redondeado): 236 filas con cortes, **7 en la caja**.
   F = 5,2 ± 2,0, lejos de los ≈ 131 que pedía «campo» (N_ctrl ≈ 175).
 - E − F = 125,7, σ = 20,7: **6,1σ**. F = 5,2 ≤ T = 34,4.
 - Extratidales: 3 en r_t-23′ y 4 en 23-25′, −0,26σ. El control vale.
@@ -2153,8 +2154,10 @@ Informativo, sin voto:
 
 Qué queda: AC2 pide su propio prerregistro con prueba positiva de perfil y
 ancla publicada (objetivo E − F ≈ 126), sin ajustar a este catálogo. Un
-cambio de perfil toca a todos los globulares de Trager. Esta historia se
-cierra con el veredicto de AC1; AC2 y AC4 quedan para la de seguimiento.
+cambio de perfil toca a todos los globulares de Trager. AC2 y AC4 siguen
+abiertos en #596: separarlos en otra historia lo decide el dueño. La
+pregunta de amplitud de la cola del halo (comentario de #780, ADR 0057)
+entra en ese prerregistro de AC2: es la misma prueba de perfil.
 
 **Prohibido** (ticket, ADR 0004): cifras de estrellas dibujadas; ajustar un
 umbral de pertenencia o un factor de perfil a este catálogo; mover caja,
