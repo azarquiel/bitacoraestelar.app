@@ -1152,9 +1152,12 @@ de la g 2 crece más que el de la g 0, que ya iba al tope. La aureola de la g 0
 pesa menos en la suma. Ópticamente es lo esperado: a mucho aumento el disco de
 seeing se extiende y diluye la diferencia entre las dos.
 
-**Regla del listón.** Es la misma que en el prerregistro de #666: un 4,3–5,1 %
-por debajo de la predicción, redondeado hacia abajo a 0,01. Cubre el ±3 %
-frente a Chrome (criterio 7 de #666) y el redondeo. La predicción es la cifra
+**Regla del listón.** El listón es el mayor múltiplo de 0,01 que queda al
+menos un 4,3 % por debajo de la predicción. El 4,3 % es el margen más
+estrecho del prerregistro de #666. Cubre el ±3 % frente a Chrome (criterio 7
+de #666) y el redondeo. La regla da un solo valor por fila, sin elegir:
+1,464 · 0,957 = 1,401 → 1,40; 1,435 · 0,957 = 1,373 → 1,37;
+1,228 · 0,957 = 1,175 → 1,17. La predicción es la cifra
 de `main` (`umbral` 28), con el arnés y el equipo de referencia.
 
 Celdas medidas con el arnés, todas con el mismo procedimiento:
@@ -1164,11 +1167,11 @@ Celdas medidas con el arnés, todas con el mismo procedimiento:
 
 | f_e | listón nuevo (antes) | margen | `main` (`umbral` 28) | sin crecer | `umbral` 21 | `umbral` 24 | `umbral` 25 | factor 1 (Stellarium) |
 |---|---|---|---|---|---|---|---|---|
-| 40 | ≥ ×1,39 (×1,50) | 5,1 % | ×1,464 | ×1,019 | ×1,306 | ×1,376 | ×1,399 | ×1,413 |
+| 40 | ≥ ×1,40 (×1,50) | 4,4 % | ×1,464 | ×1,019 | ×1,306 | ×1,376 | ×1,399 | ×1,413 |
 | 12 | ≥ ×1,37 (×1,50) | 4,5 % | ×1,435 | ×1,021 | ×1,285 | ×1,350 | ×1,372 | ×1,385 |
 | 2,5 | ≥ ×1,17 (×1,35) | 4,7 % | ×1,228 | ×1,028 | ×1,155 | ×1,186 | ×1,197 | ×1,203 |
 
-**Caso malo rechazado.** En las tres filas caen por debajo del listón:
+**Caso malo rechazado.** En las tres filas caen por debajo del listón (1,40 / 1,37 / 1,17):
 
 - **sin crecer** (`radioAureola` devuelve siempre `aureolaRadio`);
 - **compresión de más** (`umbral` 21, el caso malo de #666).
@@ -1178,8 +1181,9 @@ Aun así se barrió `umbral` de 21 a 27 a pasos de 1 (22 da ×1,329 / ×1,306 /
 ×1,166; 23 da ×1,354 / ×1,329 / ×1,177; 26 da ×1,423 / ×1,395 / ×1,209;
 27 da ×1,444 / ×1,415 / ×1,218) para saber hasta dónde rechaza cada fila:
 
-- **f_e 40 y 12:** rechazan la compresión hasta `umbral` 24 y la dejan pasar
-  desde 25.
+- **f_e 40:** rechaza la compresión hasta `umbral` 25 (×1,399, por 0,001) y
+  la deja pasar desde 26.
+- **f_e 12:** la rechaza hasta `umbral` 24 y la deja pasar desde 25.
 - **f_e 2,5:** solo rechaza hasta `umbral` 22. Es la fila débil. Ahí la
   aureola ya pesa poco en la suma, y es justo la dilución que acepta A.
 
@@ -1187,8 +1191,8 @@ Aun así se barrió `umbral` de 21 a 27 a pasos de 1 (22 da ×1,329 / ×1,306 /
 
 - **La fórmula literal de Stellarium (factor 1).** Pasa en las tres filas,
   igual que con el listón de #666. La caza C.
-- **Una compresión algo mayor que la de hoy.** Con f_e 40 y 12 pasa
-  `umbral` ≥ 25; con f_e 2,5, `umbral` ≥ 23. Ninguna otra fila la rechaza:
+- **Una compresión algo mayor que la de hoy.** Pasa con `umbral` ≥ 26 en
+  f_e 40, ≥ 25 en f_e 12 y ≥ 23 en f_e 2,5. Ninguna otra fila la rechaza:
   L666-3 solo acota el radio por arriba. Se acepta porque el tamaño es
   convención (P3).
 - **El margen de f_e 2,5 frente al caso malo** (`umbral` 21) es 1,3 %, menos
@@ -1198,7 +1202,12 @@ Aun así se barrió `umbral` de 21 a 27 a pasos de 1 (22 da ×1,329 / ×1,306 /
 
 **Referencia no degenerada.** El cociente divide por Σ(g 2), que no se juzga
 contra sí misma. Hay tres celdas juzgadas (una por f_e) y cada una tiene su
-listón.
+listón. Las tres son obligatorias. Si alguna no se puede medir (Σ(g 2) = 0 o un
+cociente que no es finito), el assert falla: `NaN ≥ listón` es falso.
+
+**Controles del mismo régimen.** Los casos malos (sin crecer, `umbral` 21–27,
+factor 1) corren con el mismo arnés, el mismo equipo, la misma estrella y las
+mismas f_e que las celdas juzgadas. Solo cambia la ley del radio.
 
 **Grados de libertad y forma.** Ninguno de los dos aplica: no se ajusta nada y
 el cociente no separa forma de amplitud.
@@ -1245,8 +1254,17 @@ el corte no se elige con ella.
 | **0,01** | **0,272** | **0,494** | **0,483** | **0,455** | **0,421** | **0,379** |
 | 0,005 | 0,262 | 0,497 | 0,491 | 0,474 | 0,450 | 0,416 |
 
-- **Con h = 0,01**, la ley pasa con 0,272 y se rechaza todo codo con `c` ≤ 1,95.
-  Eso es un salto de pendiente del 2,5 % o mayor.
+- **Con h = 0,01**, la ley pasa con 0,272. Hacia abajo se rechaza todo codo
+  con `c` ≤ 1,95, que es un salto de pendiente del 2,5 % o mayor. Ahí hay
+  precipicio: `c` 1,96 da 0,337 y pasa.
+- **Codos hacia arriba (`c` > 2), barridos a pasos de 0,01 con h = 0,01:** de
+  `c` 1,98 a 2,08, `q` = 0,272, igual que la ley. El máximo de `S` lo pone la
+  curvatura en los puntos lejos del empalme, no el codo. Luego 2,09 da 0,296,
+  2,10 da 0,342 y desde 2,11 se rechaza (0,387; 2,15 da 0,563).
+- **En resumen,** la prueba no ve los codos con `c` entre 1,96 y 2,10, es
+  decir, un salto de pendiente de menos del 2,5 % hacia abajo o de menos del
+  5,5 % hacia arriba. El caso malo que se busca, la compresión de Stellarium,
+  es hacia abajo y del 50 %.
 - **Con h = 0,02**, `c` 1,95 ya pasa (0,300).
 - **Con h = 0,1**, la ley misma suspende (0,391): el término de curvatura todavía
   no es pequeño frente al de codo.
@@ -1271,9 +1289,14 @@ codo del tope (exceso 1) es otro y queda fuera, como en #666.
 ### Lo que se corre después del commit revisado
 
 1. En `scripts/test_aureola_radio.js`:
-   - **L666-1:** listones 1,39 / 1,37 / 1,17.
-   - **Criterio 3:** el assert literal y su caso malo (`saltos`) se cambian por
-     `q ≤ 0,375` para la ley y `q > 0,375` para el factor 1, con h = 0,01.
+   - **L666-1:** listones 1,40 / 1,37 / 1,17, y un assert más por fila: la
+     cifra coincide con la tabla (×1,464 / ×1,435 / ×1,228) a ±0,001.
+   - **Criterio 3:** el assert literal y su caso malo se cambian por `q ≤ 0,375`
+     para la ley y `q > 0,375` para el factor 1, con h = 0,01.
+   - Se borran la función `saltos`, que queda muerta, y las dos líneas `info`
+     del paso partido, que pasan a ser asserts. También el comentario «Medida
+     informativa, no listón: no está en el prerregistro», que deja de ser
+     verdad. La cabecera del criterio 3 apunta a esta sección.
 2. Sacar `test_aureola_radio.js` de `ESPERADOS` en `scripts/bateria.js`.
 3. `node scripts/test_aureola_radio.js` y la batería rápida. Los rojos que no
    estén aquí se anotan antes de tocar nada.
