@@ -1955,6 +1955,128 @@ producto. `completitud` sigue como en `main`, con la sigmoide,
 `gaiaCrowdingK` y `dmagCrowd`. El déficit central de M13 sigue sin explicar.
 Coste: el spike, sin tocar producción.
 
+## El exceso de 4-8 r_h: perfil o campo (#596, 2026-12-14)
+
+Punto 3 de la atribución (#590). En 4-8 r_h, con `c = 1` (V ≤ 18,07), el
+catálogo de miembros trae más que `∫Σ·num` y en ≤4 no. Aquí se mide qué
+lo causa; el arreglo va después, según el veredicto.
+
+### Lo que ya se ha visto (declarado antes del prerregistro)
+
+- Cocientes cat/`num·c` por anillo y rango: `atribucion_590.txt`,
+  `fusion_blending_621.txt` y la corrida de hoy del arnés
+  (`node scripts/harness_fusion_blending.js --atribucion`). En 4-8, V ≤ 18,07:
+  N_cat = 10 + 89 + 82 + 245 = **426** contra `∫Σ·num` = 9,9 + 54,5 + 41,8 +
+  188,9 = **295,1**, exceso E = **130,9**. En 2-4 el mismo total da 1 011
+  contra 1 008,7 (1,002).
+- Por rango, el cociente de 4-8 dividido por el de 2-4 sale 1,71 / 1,46 /
+  1,56 / 1,39 (y 1,30 en 18,07-19,07): plano o algo decreciente hacia las
+  débiles. La premisa del ticket («crece hacia los brillantes») se apoya en
+  cocientes contra el modelo, que llevan en todos los anillos el bulto de
+  16-17 (punto 5 de la atribución). Contra 2-4 el gradiente es débil. Por
+  eso la LF **no decide** aquí.
+- Las densidades de campo de `simulador_ocular/docs/notas/pertenencia-vb21.md`
+  (p < 0,5, por anillo), y que el fixture llega a 8,51 r_h, con 227 filas de
+  campo de 1 084 en 4-8.
+- El perfil: para M13 el último nodo de Trager (10^3,106 = 1 276″) cae más
+  allá de r_t (≈ 1 261″), así que el empalme con King nunca entra. «Perfil»
+  aquí es el ajuste `muVf` de Trager en 406-811″, que sigue los puntos
+  crudos de `trager1995.tsv` (residuos ≲ 0,2 mag con peso ≥ 0,5).
+
+No se ha mirado: el movimiento propio ni la paralaje de ninguna fila, ni nada
+de VB21 fuera del fixture.
+
+### Prerregistro (AC1, escrito ANTES de medir)
+
+**Pregunta.** ¿El campo que imita al cúmulo en astrometría da para el exceso
+E de 4-8 r_h?
+
+**Medida decisiva: campo imitador fuera de r_t** (`scripts/spike_596_exceso.js`,
+salida `simulador_ocular/docs/validacion/exceso_596.txt`). La pertenencia de
+VB21 lleva un prior radial de Plummer, así que su `memberprob` fuera de r_t
+no es del mismo régimen que dentro. Por eso no se usa: se cuenta densidad en
+una caja astrométrica, igual dentro y fuera.
+
+- **Datos.** El catálogo de M13 de VB21 (Zenodo 4891252, el mismo de #575),
+  recortado por `scripts/gen_m13_vb21_astrometria.py` a G ≤ 18,5 y r ≥ 2 r_h,
+  con pmra, pmdec, paralaje y su error: 
+  `simulador_ocular/docs/validacion/m13_vb21_astrometria_596.csv`.
+- **Cortes iguales en todas las muestras** (los del arnés): G ≤ 18,5 (el del
+  fixture), BP−RP presente, V = `magVGaia` de producción, V ≤ 18,07 (el borde
+  de `c = 1`). Todas las filas de VB21 tienen astrometría 5/6p.
+- **Centro de la caja.** Mediana de pmra, pmdec y paralaje de los miembros
+  del arnés en 2-4 r_h (filas del fixture que cuentan como catálogo y no
+  son campo), cruzados con VB21 por posición (< 0,05″, como #575).
+- **Caja.** |Δμ| ≤ R_μ, con R_μ el percentil 95 de |Δμ| de esos mismos
+  miembros de 2-4, y |ϖ − ϖ_cl| ≤ 3·σ_ϖ de cada fila. 2-4 no es el anillo
+  juzgado.
+- **Control.** Filas de VB21 en r_t-25′ (r_t = `pob.rtAs` del arnés; 25′ es
+  el radio de VB21) que entran en la caja y pasan los cortes. Densidad
+  ρ = N_ctrl / A_ctrl.
+- **Predicción de campo, sin parámetros libres.** F = ρ · A(4-8 r_h), con
+  σ_F = F / √N_ctrl. Supone que todo imitador dentro de 4-8 sale miembro
+  (p ≥ 0,5), una cota alta: la caja contiene el 95 % del cúmulo.
+- **E y su σ.** E = 130,9 (arriba), σ_E = √426 = 20,6 (Poisson del catálogo;
+  el modelo no tiene ruido de conteo). σ = √(σ_E² + σ_F²).
+
+**Regla.**
+
+| veredicto | condición | qué sigue |
+|---|---|---|
+| campo | \|E − F\| ≤ 2σ y F > 2σ_F | AC3: regla de pertenencia con ancla; se actualiza #583 |
+| perfil | F ≤ 2σ_F y E − F > 2σ | AC2: forma nueva con ancla publicada |
+| ambos | F > 2σ_F y E − F > 2σ | ni arreglo ni ajuste; se reparte E en informe, 🟡 |
+| sin veredicto | F − E > 2σ | el control sobra: la caja o el control no valen; 🟡 |
+
+En «ambos» y «sin veredicto» no se arregla nada en esta historia.
+
+**Signo predicho por hipótesis.**
+- Campo: F del orden de E (≈ 131), es decir N_ctrl ≈ 131 · A_ctrl / A(4-8)
+  ≈ 175.
+- Perfil: F ≈ 0. El campo halo a b = +41° tiene PM de varios mas/año, y la
+  caja de M13 es de décimas: la fracción del campo que entra es pequeña.
+
+**Caso malo rechazado.**
+- Si todo E fuera campo (F = 131): σ_F ≈ 131/√175 = 9,9, así que F > 2σ_F
+  sobra, y E − F = 0 < 2σ. «Perfil» sale rechazado.
+- Si todo E fuera perfil (F ≈ 0): E − F = 131 contra 2σ ≈ 41. «Campo» sale
+  rechazado con 6σ.
+- La franja «ambos» (F entre ≈ 2σ_F y E − 2σ ≈ 90) no se cuenta como
+  ninguno de los dos.
+
+**Mismo régimen.** Control y anillo juzgado comparten latitud (los separan
+< 25′), cortes de magnitud, color y astrometría, y aglomeración despreciable
+(fuera de 4 r_h). Lo que no comparten: el control no tiene cúmulo, que es lo
+que se busca. Sesgos declarados:
+- Estrellas extratidales reales de M13 en el control suben F (hacia
+  «campo»). Informativo: densidad de la caja en r_t-23′ contra 23-25′.
+- El campo que ya marca #575 (p < 0,5) dentro de 4-8 no está en E; los
+  imitadores de la caja casi nunca tienen p < 0,5. Si alguno lo tiene, F
+  sobrestima (hacia «campo»).
+
+**Alcance.** Solo 4-8 r_h y V ≤ 18,07. Fuera: 18,07-19,07 (corte de #594,
+`c < 1`), el bulto de 16-17 de todos los anillos y el G→V (punto 5 de la
+atribución).
+
+**Informativo, sin voto** (cada uno con su signo escrito ahora):
+- **Forma radial del exceso** en 4-5, 5-6, 6-7, 7-8 r_h: campo predice
+  densidad de exceso (obs − modelo) plana por arcmin²; un factor de perfil
+  predice exceso ∝ Σ(r), que cae. No separa una pendiente mal de Trager del
+  campo (las dos suben obs/modelo hacia fuera), por eso no vota.
+- **LF**: la de los imitadores del control contra la de los miembros de
+  2-4, por rango.
+- **Fracción dentro de la caja** de los miembros de 4-8: si es mucho menor
+  que 95 %, la caja no es la del cúmulo en 4-8.
+
+**AC4 (cómo se juzgará, fijado ahora).** Tras el arreglo, en ≤8 cada rango
+con cat/mod a más de 2σ de 1 se mira también en ≤4: si allí tampoco pasa,
+el residuo es del punto 5 (fuera de alcance) y AC4 sale **parcial** para ese
+rango, sin forzarlo.
+
+**Prohibido** (ticket, ADR 0004): cifras de estrellas dibujadas; ajustar un
+umbral de pertenencia o un factor de perfil a este catálogo; mover caja,
+control o listón tras contar.
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.
