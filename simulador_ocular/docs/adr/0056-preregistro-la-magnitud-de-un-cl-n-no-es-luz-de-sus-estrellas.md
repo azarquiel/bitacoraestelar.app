@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-14
 Estado: medido
-Prerregistro revisado (84c9f9f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
+Prerregistro revisado (18fed4f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
 Ticket: #781
 
 ## Contexto
@@ -238,10 +238,10 @@ enmienda candidata, con su propio prerregistro.
   parecidas justo cuando hay doble conteo. Queda como siguiente paso si D deja
   fuera filas que se quieran.
 - **Medir f solo con las estrellas pintadas, barriendo mlim** (lo que propuso
-  la revisión de `af703e1`): mide solo un lado del error. La f total acota los
+  la revisión de `24f6194`): mide solo un lado del error. La f total acota los
   dos lados para cualquier mlim.
 
-## Cierre de la revisión de `af703e1`
+## Cierre de la revisión de `24f6194`
 
 1. **Recortadas: 9, no 5. Fuera de PS1: 23, no 20.** Corregido. El control
    pasa a 8 filas, con listón 6 de 8.
@@ -258,7 +258,7 @@ enmienda candidata, con su propio prerregistro.
 6. **σ de la resta.** σ_f lleva el factor √(1 + 1/4).
 7. **La extinción en las recortadas.** Se separa en la tabla de signos.
 
-## Cierre de la revisión de `d71d3b4`
+## Cierre de la revisión de `df97a77`
 
 1. **La cota perdía las fuentes de campo conservadas, el anillo entre R y la
    escena o el cuadrado, y lo que Gaia no ve.** Ahora hay dos f en el círculo
@@ -274,7 +274,7 @@ enmienda candidata, con su propio prerregistro.
    del parche, S_bajo pasa también al lado H1. Sigue acotado: S_bajo ≤ S ≤ B,
    así que f_bruta lo cubre.
 
-## Cierre de la revisión de `5782e5e`
+## Cierre de la revisión de `b15a21a`
 
 1. **Color.** Se añade el margen de 1,32 (f_juez).
 2. **Ruido de Δgiro.** Se pide N ≥ 100, suma móvil de 3 bins y, en empate, el
@@ -294,7 +294,7 @@ NGC 1931 sigue sin nebulosa PS1. El test
 ## Resultado (2026-12-14)
 
 Salida completa en `simulador_ocular/docs/validacion/cln_doble_conteo_781.txt`. Reglas sin tocar
-desde 84c9f9f. Los únicos cambios posteriores al script son reintentos ante
+desde 18fed4f. Los únicos cambios posteriores al script son reintentos ante
 errores transitorios de GAVO y la ruta de la caché.
 
 **C falla: 3 de 8** con f_neta_cruda ≥ 0,5 (NGC 2175 0,51; NGC 2264 0,57;
