@@ -12,6 +12,7 @@ Datos (no van al repo):
     alrededor de (82,85563, 34,24656), sin corte en G.
 Uso: python scripts/spike_ngc1931_forma.py DIR [--corrida1]  (necesita numpy, scipy, astropy)
   --corrida1 repite la corrida 1 (máscara ps1RadioMascaraAs(G), solo filas con G).
+  --corrida2 repite la corrida 2 (disco de 3″, hueco solo si está encerrado).
 """
 import base64
 import csv
@@ -23,6 +24,7 @@ import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
 from scipy import ndimage
+from scipy.spatial import Delaunay
 
 RA, DEC = 82.85563, 34.24656
 SEEING, MAG_REF, MASC_MAX = 1.1, 22.0, 60.0   # PS1.seeingAs, mascaraMagRef, mascaraMaxAs
@@ -33,6 +35,7 @@ AREA_HUECO = 16
 TOL = 0.30
 R_FIJO_AS = 3.0   # enmienda 1 del ADR 0058; con --corrida1, ps1RadioMascaraAs(G)
 CORRIDA1 = '--corrida1' in sys.argv
+CORRIDA2 = CORRIDA1 or '--corrida2' in sys.argv   # hueco solo encerrado (antes de la enmienda 2)
 
 
 def radio_mascara_as(g):  # ps1RadioMascaraAs
@@ -132,7 +135,18 @@ def medir(limpia, fondo, wcs, esc):
     lleno = ndimage.binary_fill_holes(comp)
     r_eq_px = math.sqrt(lleno.sum() / math.pi)
     borde = comp[0].any() or comp[-1].any() or comp[:, 0].any() or comp[:, -1].any()
-    hl, n = ndimage.label(lleno & ~comp)  # vecindad 4 por defecto
+    if CORRIDA2:
+        candidato = lleno & ~comp
+    else:  # enmienda 2: por debajo del umbral dentro de la envolvente convexa
+        ys, xs = np.nonzero(comp)
+        tri = Delaunay(np.column_stack([xs, ys]).astype(float))
+        caja = np.zeros(comp.shape, bool)
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        by, bx = np.mgrid[y0:y1, x0:x1]
+        dentro = tri.find_simplex(np.column_stack([bx.ravel(), by.ravel()]).astype(float), tol=1e-9) >= 0
+        caja[y0:y1, x0:x1] = dentro.reshape(by.shape)
+        candidato = caja & ~sobre   # intersección primero (lectura fijada en la enmienda 2)
+    hl, n = ndimage.label(candidato)  # vecindad 4 por defecto
     d = np.hypot(xx - px, yy - py)
     huecos = []
     for k in range(1, n + 1):
@@ -166,7 +180,8 @@ def main(d):
     L = []
     L.append('# NGC 1931: regla de forma PS1 frente a IPHAS (#798)\n')
     L.append('Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador (%s).\n' % (
-        'corrida 1, máscara ps1RadioMascaraAs(G)' if CORRIDA1 else 'enmienda 1, disco fijo de 3″'))
+        'corrida 1, máscara ps1RadioMascaraAs(G)' if CORRIDA1 else
+        'enmienda 1, disco fijo de 3″' if CORRIDA2 else 'enmiendas 1 y 2, disco de 3″ y hueco por envolvente convexa'))
     L.append('## Datos\n')
     L.append('- PS1 g: %d×%d px a %.4f″/px, lado %.2f′, celdas %d/%d.' % (
         p['ancho'], p['alto'], esc, p['ladoArcmin'], p['celdasCosidas'], p['celdasPedidas']))
@@ -189,7 +204,7 @@ def main(d):
                for (x, y), e in zip(pos, estrellas) if e[2] is not None and e[2] < 14)
     L.append('- Distancia del pico a la estrella de G < 14 más cercana: %.1f″%s.' % (
         dmin, ' (dato, no criterio)' if CORRIDA1 else ' (degenerada si < 6″)'))
-    if ref['r_eq_as'] < 2.2 or ref['borde'] or (not CORRIDA1 and dmin < 6):
+    if ref['r_eq_as'] < 2.2 or ref['borde'] or (not CORRIDA1 and dmin < 6) or (not CORRIDA2 and ref['huecos']):
         L.append('\n**Referencia degenerada: la regla no se juzga.**')
         return L
     px, py = ref['px'], ref['py']
@@ -218,13 +233,20 @@ def main(d):
     L.append('\n| radio hueco (″) | huecos (px) | ve hueco |')
     L.append('|---|---|---|')
     minimo = None
+    vistos = []
     for rh in np.arange(1.0, 8.01, 0.5):
         m = medir(disco_a_fondo(il, px, py, rh / esc, fi), fi, wcs, esc)
         ve = bool(m['huecos'])
+        vistos.append((rh, ve))
         if ve and minimo is None:
             minimo = rh
         L.append('| %.1f | %s | %s |' % (rh, m['huecos'], 'sí' if ve else 'no'))
     L.append('\nRadio mínimo de hueco que la regla ve: %s.' % (('%.1f″' % minimo) if minimo else 'ninguno'))
+    if not CORRIDA2:  # enmienda 2: visto en todo el tramo [mínimo, 8″] y mínimo ≤ 6″
+        ciegos = [float(rh) for rh, ve in vistos if minimo and rh >= minimo and not ve]
+        if minimo is None or minimo > 6 or ciegos:
+            fallos += 1
+            L.append('Barrido de hueco en rojo: mínimo %s, radios sin ver por encima: %s.' % (minimo, ciegos))
     if aa or ab or fallos:
         L.append('\n**La regla no pasa sus controles: no se aplica a PS1.**')
         return L

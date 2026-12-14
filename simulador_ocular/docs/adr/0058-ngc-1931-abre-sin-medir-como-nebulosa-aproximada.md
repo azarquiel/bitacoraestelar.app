@@ -122,7 +122,8 @@ en el centro**. Si no, la forma sale de IPHAS.
   ya en producción (`ps1Cielo`, `ps1RadioMascaraAs`) o del #788 (anillo
   4–6′). La G por g y el relleno plano son desviaciones declaradas en el
   paso 2. La máscara `ps1RadioMascaraAs` y la G por g quedan sustituidas por
-  el disco fijo de 3″ de la Enmienda 1. Ninguno se toca tras ver datos; si alguno se toca, se declara
+  el disco fijo de 3″ de la Enmienda 1. La definición de hueco del paso 7 y
+  el aprobado de su barrido quedan sustituidos por la Enmienda 2. Ninguno se toca tras ver datos; si alguno se toca, se declara
   post-hoc aquí y lo acepta el dueño.
 - **Forma separada de la amplitud.** La regla mira solo el contorno
   normalizado al pico; el brillo sale de mag_v y no de la imagen.
@@ -162,7 +163,18 @@ de r_e, FWHM y G−g, cerradas en el commit siguiente (no cambian la regla).
 Tercera revisión limpia, sobre la Enmienda 1 (0467fa6): pico sobre una
 estrella sin condición fijada, discos sin anillo libre, fuente del seeing,
 lista de grados de libertad y signo. Cerrados en el commit siguiente, antes
-de la corrida 2.
+de la corrida 2. Cuarta revisión limpia, sobre la Enmienda 2: lectura ambigua
+de «región dentro de la envolvente» y falta del aprobado del barrido de hueco.
+Cerrados antes de la corrida 3.
+
+**Fuga declarada (2026-12-14, antes de la corrida 3).** Al comprobar que el
+script reproducía la corrida 1, un fallo de edición quitó la parada «la regla
+no pasa sus controles» y el modo `--corrida1` midió PS1. Se vio un número, con
+la máscara de la corrida 1 (ya descartada): r_eq(PS1) = 20,0″ frente a 13,4″
+de IPHAS, razón 1,48, signo contrario al predicho. El texto de la Enmienda 2 y
+el cierre de sus huecos estaban ya escritos en disco antes de esa ejecución, y
+no se tocan después. La corrida 3 aplica la regla tal como está aquí; el dueño
+sabe de la fuga y la puede ponderar.
 
 ### Enmienda 1: máscara al tamaño del seeing (post-hoc)
 
@@ -222,6 +234,15 @@ Solo cambia el paso 7:
 - **Pasa a ser también condición de la referencia:** si IPHAS sin tocar ya
   tiene un hueco con esta definición, la referencia es degenerada (la regla
   no podría distinguir la nebulosa de sí misma).
+- **Lectura fijada:** primero se hace la intersección (píxeles por debajo
+  del umbral **y** dentro de la envolvente) y después se buscan sus
+  componentes conexas, con el área contada dentro de la envolvente. No vale
+  partir de las componentes del conjunto bajo el umbral entero, que unirían
+  el entrante con el cielo de fuera.
+- **Aprobado del barrido de hueco:** sigue en rojo si algún radio del barrido
+  entre el mínimo que la regla ve y 8″ queda sin ver, o si ese mínimo pasa de
+  6″. Así el caso malo se rechaza en todo el tramo desde que la regla empieza
+  a verlo («Potencia en todo el rango libre»).
 - El tamaño (paso 6) no cambia: área de la componente con los huecos
   encerrados rellenos, no la envolvente.
 
