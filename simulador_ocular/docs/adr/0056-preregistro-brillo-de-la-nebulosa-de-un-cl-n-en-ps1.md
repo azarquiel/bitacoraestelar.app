@@ -1,6 +1,7 @@
 Fecha: 2026-12-14
 Estado: prerregistro (sin medir)
-Ticket: #785 (sigue a #781). Enmienda de `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`.
+Ticket: #785 (sigue a #781)
+Enmienda a: `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`
 
 # 0056 · Prerregistro — brillo de la nebulosa de un Cl+N medido en PS1 con las estrellas Gaia enmascaradas
 
@@ -24,8 +25,14 @@ Dos avisos previos condicionan el diseño:
   (galaxias fuera del plano) no podían ver ese fallo. Aquí los controles comparten tamaño
   y plano galáctico con las filas juzgadas; el tipo de luz solo lo comparte uno (abajo).
 
-Ningún píxel PS1 de un control ni de una fila juzgada se ha bajado antes de este commit.
-Las cifras de selección salen del catálogo y de Gaia: `node scripts/spike_785_controles.js`.
+Para este ADR no se ha bajado ni medido ningún píxel PS1. Las cifras de selección salen del
+catálogo y de Gaia: `node scripts/spike_785_controles.js`. Hay dos salvedades, ambas de antes
+de este ticket:
+
+- El banco DSO ya publica la PS1 g de los tres controles positivos (`simulador_ocular/dso/`:
+  `NGC1952`, `NGC6853` e `IC0063`, a 0,5″/px en asinh, del 2026-11-15). Quien escribe este ADR
+  no las ha mirado para elegir. La medida usa un recorte nuevo a 0,25″/px, no el banco.
+- IC 63 ya se midió en #701 (abajo).
 
 ## La medida
 
@@ -40,10 +47,12 @@ Para una fila con centro (α, δ), radio de apertura R = r_e / 0,30 (el de
    (`ps1RadioMascaraAs`, `resources/js/bitacora-ps1.js:486`). Los píxeles
    enmascarados quedan **NaN, no se rellenan**: rellenar (`ps1QuitarEstrellas`) inventa
    nebulosa con la mediana del borde, y esa es justo la luz que se quiere medir.
-   - Estrellas G < 6 a menos de 2·R del centro: sus halos y reflejos pasan de 60″.
-     La fila es **no medible**.
-   - Píxeles saturados de PS1 (valor ≥ el SATURATE de la cabecera) que caigan fuera de la
-     máscara: también NaN, con un margen de 5″.
+   - Estrellas G < 6 a menos de 4,5·R del centro de la apertura (el anillo de cielo llega
+     a 2,5·R, y los halos de estas estrellas pasan de 2·R): sus halos y reflejos pasan de 60″.
+     Si es el objeto, la fila es **no medible**; si es un campo vacío, ese campo se descarta.
+   - Píxeles saturados de PS1 (valor linealizado ≥ el `SATURATE` de la cabecera del recorte):
+     NaN con un margen de 5″. Si la cabecera no trae `SATURATE`, la máscara es solo la de Gaia,
+     y la salida lo dice («sin SATURATE»). No se elige otro umbral después de ver los datos.
    - Las estrellas G > 20 no se enmascaran. Su luz queda como residuo; la mide el control
      negativo (abajo).
 3. **Cielo.** Mediana de los píxeles válidos del anillo 1,5·R–2,5·R (cielo vecino del ADR 0028).
@@ -54,13 +63,25 @@ Para una fila con centro (α, δ), radio de apertura R = r_e / 0,30 (el de
 5. **Magnitud.** m = −2,5·log10(F) + zp. Sin conversión g → V: la diferencia de color entre g
    y V de una nebulosa no está medida en este proyecto, así que esa conversión no se aplica. La
    absorbe el listón del control positivo, y solo para el tipo de luz que ese control tiene.
-6. **σ de la medida.** Desviación típica de F en 8 campos vacíos: la misma apertura, máscara
-   (con su Gaia) y anillo, centrados a 3·R del objeto, a 0°, 45°, …, 315°. Un campo
-   que toque otra fila de nebulosa o un recorte sin datos se descarta. Con menos de 5 campos,
-   la fila es **no medible**. σ_m = 1,086·σ_F / F.
+6. **σ de la medida.** Desviación típica de F en 8 campos vacíos, centrados a 4·R del objeto,
+   a 0°, 45°, …, 315°. A 4·R su apertura (de 3·R a 5·R del objeto) no pisa el anillo de cielo
+   del objeto (hasta 2,5·R). Cada campo se mide igual que el objeto: recorte propio de lado 5·R,
+   máscara con su Gaia, su anillo y la división por su w. Los píxeles sin datos (borde de la
+   skycell) cuentan como enmascarados, así que un recorte vacío cae por w < 0,5. Se descarta el
+   campo que toque otra fila de nebulosa (separación < R + R_fila) o tenga w < 0,5. Con menos
+   de 5 campos, la fila es **no medible**. σ_m = 1,086·σ_F / F.
+   **Sesgo de los campos:** si |media de F en los campos| > 2·σ_F/√n, el cielo o la máscara
+   dejan un resto sistemático y la fila es **no medible**.
 
 Todo esto es nuevo, en un harness (`scripts/harness_cln_ps1_mascara.js`). No cambia
-`bitacora-ps1.js` hasta que pase.
+`bitacora-ps1.js`.
+
+**w_min = 0,5 se fijó sabiendo que w(NGC 1931) = 0,533.** Lo justifica que por debajo de 0,5 la
+mitad del flujo sería modelo, no medida. Pero no se eligió a ciegas y se declara. Su riesgo
+está acotado por el spike: si la nebulosa se concentra alrededor de las estrellas (modelo
+∝ Σ L_i/(d² + 10″²) con las G < 19 dentro de R) en vez de seguir la exponencial, w baja a 0,490.
+m sale entonces **0,09 mag más débil**. El sesgo va en un solo sentido, una nebulosa menos
+brillante, que es el lado seguro frente al doble conteo. Se publica como está y se cita.
 
 ## Conjunto juzgado (alcance)
 
@@ -78,6 +99,14 @@ por abajo, no hay controles. Salida del spike:
 | NGC 7129 | 63 | 9,9 | 11,5 | dentro |
 
 IC 1848 y NGC 1333 no se miden y siguen fuera, pase lo que pase. La historia no habla de ellas.
+
+**Solo se juzga NGC 1931** (cierre de la revisión). El control negativo se elige y se mide con
+el campo y la apertura de NGC 1931. NGC 1624 (R 90″), NGC 6997 (R 207″, Cygnus) y NGC 7129
+(R 63″) tienen otra apertura y otra densidad de campo, y ningún control las cubre: quedan
+**fuera, sin control**, y la historia no habla de ellas. La cobertura de tamaño es por
+monotonía: los controles positivos van de 164″ a 201″. NGC 1931 (144″) es más pequeña, y la
+resta de fondo de PS1 se come menos luz cuanto menor es R. Lo que valga para 164″ vale, como
+mínimo, para 144″.
 
 ## Controles
 
@@ -139,6 +168,18 @@ Se miden con la apertura de NGC 1931 (R = 144″, r_e = 43,2″ para w). Estadí
 Es la fracción de luz estelar que se escapa de la máscara, sumada a la de las G > 20.
 σ_k = σ_F / L_in, con σ_F de sus 8 campos vacíos.
 
+- **Unidades.** F está en g de PS1 y L_in en V de Gaia, así que k no es una fracción pura:
+  es «flujo g por flujo V». Se aplica a NGC 1931 con su L_in en V, la misma definición. El color
+  se cancela en la medida en que las poblaciones se parezcan, y el emparejamiento por campo
+  busca justo eso.
+- **Cola débil.** Los 5 cúmulos tienen menos estrellas de 19 ≤ G < 20 a < 144″ que NGC 1931
+  (111): entre 0,51× (SAC 9916, 57) y 0,93× (Tr 6, 103), según el spike. La fuga de las débiles
+  puede ser mayor en NGC 1931. Para trasladar el listón a NGC 1931 se escala por el peor
+  cociente: **k_1931 = 0,09 · 111/57 = 0,18**, con 0,09 = 0,05 + 2·0,02, el máximo que deja
+  pasar el listón 2.
+- **Falsos rojos.** Con 5 cúmulos y «todos ≤ k + 2σ_k» de un lado, un método bueno falla
+  ~11 % de las veces (1 − 0,977⁵). Se acepta: el error caro es dejar pasar el doble conteo.
+
 ## Listones
 
 1. **Control positivo (AC2).** Las tres (IC 63, NGC 1952, NGC 6853) son medibles, con
@@ -146,18 +187,31 @@ Es la fracción de luz estelar que se escapa de la máscara, sumada a la de las 
    no es medible, el control falla: quedarían 2, por debajo del mínimo de 3 que fija este ADR.
 2. **Control negativo (AC3).** Al menos 3 cúmulos medibles con σ_k ≤ 0,02, y todos con
    k ≤ 0,05 + 2·σ_k. Si quedan menos de 3 con esa potencia, el control falla.
-3. **Fila juzgada (AC4).** Una fila del régimen entra si es medible y cumple:
-   - σ_m,tot ≤ 0,3, con σ_m,tot² = σ_m² + (1,086·k_max·L_in/F)², donde
-     k_max = 0,05 es la fuga que el listón 2 deja pasar;
-   - m ≥ m_cat − 0,3: la nebulosa sola no puede brillar más que nebulosa más cúmulo.
-   La `mag_v` que se publica es m, en g sin convertir, dentro de lo que el listón 1 dejó pasar.
+3. **Fila juzgada (AC4), solo NGC 1931.** Entra si es medible y cumple:
+   - σ_m,tot ≤ 0,3, con σ_m,tot² = σ_m² + (1,086·k_1931·L_in/F)², k_1931 = 0,18;
+   - m ≥ m_cat − 0,3: la nebulosa sola no puede brillar más que nebulosa más cúmulo;
+   - m ≤ m_cat + 2,5: más débil que eso es que PS1 se ha comido la nebulosa (las HII del 0046
+     dieron 5,4–6,0). Si pasa, la fila queda **fuera**, no se publica como cota.
+   La `mag_v` medida es m, en g sin convertir, dentro de lo que el listón 1 dejó pasar.
 4. **AC6.** Si falla el listón 1 o el 2, no entra ninguna fila. `Cl+N` sigue cerrada y el
    Resultado dice cuál falló y con qué cifra. Nada de esto se cambia después de medir.
 
-Si pasan los listones 1 y 2 y alguna fila pasa el 3, abrirla exige un cambio de
-producción: pintar esa fila en PS1 sin ninguna estrella Gaia en el parche, para no contarlas
-dos veces (AC4). En ese caso el ticket se parte, como él mismo prevé: #785 cierra el método,
-los controles y la medida, y la apertura va a un ticket nuevo.
+**Partición, decidida antes de medir.** El ticket prevé partirse si pasa de 8 puntos en dos
+piezas: 1) método y controles; 2) apertura de la clase. Pasa: el método, los dos controles y
+el harness ya llenan la estimación. Abrir la clase exige además:
+
+- que el parche de producción quite **todas** las estrellas Gaia de la nebulosa (hoy rellena
+  con `ps1QuitarEstrellas` y conserva las brillantes, ADR 0054), mientras el simulador las
+  sigue pintando encima;
+- que la cifra que ancla el parche (apertura y cielo de `ps1AnclarACatalogo`) sea la misma
+  cantidad que m;
+- el subconjunto en `scripts/gen_nebulosas.py` (AC5) y los goldens vecinos de M78/NGC 2071,
+  M43/NGC 1980-1981 y NGC 7000/NGC 6997 (AC7).
+
+Así que **#785 cierra el método, los controles y la medida de NGC 1931** (AC1, AC2, AC3, AC6 y
+la mitad «medida» de AC4). Si NGC 1931 pasa el listón 3, un ticket nuevo prerregistra el
+anclaje y abre la fila. Si no pasa, o falla un control, nada cambia en producción:
+`scripts/test_nebulosas_emision_reflexion.js` ya fija que `Cl+N` sigue cerrada (AC5 y AC7).
 
 ## Caso malo rechazado
 
@@ -171,16 +225,22 @@ los controles y la medida, y la apertura va a un ticket nuevo.
 | Control sin potencia (σ grande) | pasaría «compatible con cero» | σ_k ≤ 0,02 y σ_m ≤ 0,2 obligatorios |
 
 **Potencia en el rango libre.** El único parámetro libre es la geometría de la máscara ajena
-(el escalado R_control/R_1931), y es fija. El listón 2 a su extremo (k = 0,09) significa una
-fuga de 0,09·L_in. En NGC 1931, L_in ≈ L_ancla (f_bruta ≈ 1,0 en
-`simulador_ocular/docs/validacion/cln_doble_conteo_781.txt`). Si su nebulosa fuera la mitad
-del ancla, esa fuga movería m en 2,5·log10(1 + 0,09/0,5) = 0,18 mag, por debajo del 0,3 del
-listón 3; y el listón 3 ya la suma a σ_m,tot.
+(el escalado R_control/R_1931), y es fija. Con el listón 2 en su extremo, escalado por la cola débil
+(k_1931 = 0,18), la fuga es 0,18·L_in. En NGC 1931, L_in(R = 144″, G < 19) = 0,884·L_ancla
+(spike). Si su nebulosa fuera la mitad del ancla (F = 0,5·L_ancla), el término de fuga de
+σ_m,tot sería 1,086·0,18·0,884/0,5 = 0,35 > 0,3: **la fila no entra**. Con F = L_ancla, el
+término es 0,17 y entra si σ_m lo permite. El listón 3 rechaza una nebulosa débil frente a la
+luz de su cúmulo, que es justo donde el doble conteo pesa.
 
 ## Predicción
 
 - IC 63 falla el listón 1 o sale no medible (ver arriba). Si es así, la clase sigue cerrada.
-- Si pasa, NGC 1931 sale más débil que 10,1: parte de esa magnitud es cúmulo (ADR 0054).
+- Si los controles pasan: NGC 1931 sale entre 10,1 y 12,6 (de 0 % a 90 % de la luz del
+  catálogo fuera de la nebulosa), más débil que 10,1 porque parte de esa magnitud es cúmulo
+  (ADR 0054). El 0054 no acota más: f_neta 0,09 con σ_f 0,66.
+- Con IC 63 fuera, el listón 1 no dice nada sobre si PS1 se come la nebulosa con la luz de
+  NGC 1931. En las PN y la SNR, la emisión [O III] y Hβ en g (Δ < 0) puede tapar la resta de
+  fondo (Δ > 0).
 
 ## Referencia, grados de libertad y forma
 
@@ -214,7 +274,21 @@ Una hipótesis que prediga Δ < 0 en las tres PN/SNR y Δ > 0 en IC 63 apunta al
 
 ## Cierre de revisiones
 
-(pendiente: SHA revisado y huecos cerrados)
+Revisado b583632 por un subagente limpio (13 huecos). Cerrados en este commit:
+
+1. Control negativo solo vale para NGC 1931 → solo se juzga NGC 1931; las otras tres, fuera sin control.
+2. Nebulosa concentrada en las estrellas → sesgo acotado en 0,09 mag (spike), de un solo sentido; w_min declarado.
+3. AC4 en producción indefinido → partición decidida antes de medir; el anclaje va a otro ticket.
+4. k_max y L_in → k_1931 = 0,18 (extremo del listón 2 × cola débil) y L_in/L_ancla = 0,884 del spike.
+5. Régimen sin controles → solo NGC 1931 (144″) y monotonía de la resta de fondo.
+6. «Ningún píxel» era falso → salvedades del banco DSO y de #701.
+7. SATURATE y halos → plan B sin umbral nuevo; G < 6 a 4,5·R de cada apertura.
+8. Campos vacíos → a 4·R, recorte propio, divididos por w, borde = máscara, listón de sesgo.
+9. Predicción y cota → rango 10,1–12,6 y m ≤ m_cat + 2,5.
+10. Unidades, cola débil, falsos rojos → declarados y escalados.
+11. AC5/AC7 → en la partición.
+12. Formato → línea «Enmienda a:», marca inversa en el 0054.
+13. PN tapan la resta → declarado en la predicción.
 
 ## Decisión
 

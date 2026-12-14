@@ -143,6 +143,46 @@ function sep(ra1, d1, ra2, d2) {
     var gs = t2.trim().split(/\r?\n/).slice(1);
     console.log('  ' + nombre + ': ' + (gs.length ? 'FUERA, estrella central G ' + (+gs[0]).toFixed(2) : 'sin estrella central') );
   }
+  // Revisión de b583632 (huecos 4, 10, 2): cifras para el cierre.
+  async function tap(q, nombre) {
+    var fi = path.join(DIR, nombre + '.json');
+    if (fs.existsSync(fi)) return JSON.parse(fs.readFileSync(fi, 'utf8'));
+    var tx = await (await fetch('https://dc.g-vo.org/tap/sync', { method: 'POST', body: new URLSearchParams(
+      { REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', MAXREC: '200000', QUERY: q }) })).text();
+    var fl = tx.trim().split(/\r?\n/).slice(1).map(function (l) { return l.split(',').map(function (v) { return v === '' ? null : +v; }); });
+    fs.writeFileSync(fi, JSON.stringify(fl));
+    return fl;
+  }
+  function gV(x) { return x == null || !(x > -0.5 && x < 5) ? null : -0.02704 + 0.01424 * x - 0.2156 * x * x + 0.01426 * x * x * x; }
+  var e1931 = await tap('SELECT ra,dec,phot_g_mean_mag,phot_bp_mean_mag,phot_rp_mean_mag FROM gaia.dr3lite WHERE ' +
+    'DISTANCE(POINT(ra,dec),POINT(82.85563,34.24656)) < ' + (144 / 3600) + ' AND phot_g_mean_mag < 20', 'NGC1931_R_g20');
+  var Lin = 0, est19 = [];
+  e1931.forEach(function (e) {
+    if (e[2] >= 19) return;
+    var c = gV(e[3] != null && e[4] != null ? e[3] - e[4] : null), L = Math.pow(10, -0.4 * (c == null ? e[2] : e[2] - c));
+    Lin += L; est19.push([(e[0] - 82.85563) * cd * 3600, (e[1] - 34.24656) * 3600, L]);
+  });
+  console.log('\nNGC 1931: L_in(R = 144″, G < 19) / L_ancla(V 10,1) = ' + (Lin / Math.pow(10, -0.4 * 10.1)).toFixed(3));
+  // Sesgo por nebulosa concentrada en las estrellas: modelo ∝ Σ L_i/(d² + 10″²) en vez de la exponencial.
+  var totC = 0, valC = 0;
+  for (var x2 = -144; x2 <= 144; x2 += 2) for (var y2 = -144; y2 <= 144; y2 += 2) {
+    if (Math.hypot(x2, y2) > 144) continue;
+    var mc = 0; est19.forEach(function (e) { mc += e[2] / ((x2 - e[0]) * (x2 - e[0]) + (y2 - e[1]) * (y2 - e[1]) + 100); });
+    totC += mc;
+    if (!D.some(function (d) { return Math.hypot(x2 - d[0], y2 - d[1]) < d[2]; })) valC += mc;
+  }
+  console.log('  w con nebulosa ∝ Σ L_i/(d² + 10″²): ' + (valC / totC).toFixed(3) + ' → sesgo hacia más débil ' +
+    (2.5 * Math.log10((val / tot) / (valC / totC))).toFixed(2) + ' mag');
+  var n1920 = function (fl) { return fl.filter(function (e) { return e[2] >= 19 && e[2] < 20; }).length; };
+  var ref1920 = n1920(e1931);
+  console.log('  N(19 ≤ G < 20) a < 144″: NGC 1931 ' + ref1920);
+  for (var cj of pasan.slice(0, 5)) {
+    var tc = cum.filter(function (x) { return x[0] === cj[0]; })[0];
+    var fc = await tap('SELECT ra,dec,phot_g_mean_mag FROM gaia.dr3lite WHERE DISTANCE(POINT(ra,dec),POINT(' + tc[1] + ',' + tc[2] +
+      ')) < ' + (144 / 3600) + ' AND phot_g_mean_mag < 20', cj[0] + '_R_g20');
+    var r1920 = n1920(fc) / ref1920;
+    console.log('  ' + cj[0] + ': N(19–20) ' + n1920(fc) + ' (× ' + r1920.toFixed(2) + ') → ' + (r1920 >= 0.5 && r1920 <= 2 ? 'sigue' : 'FUERA'));
+  }
   console.log('\nNGC 1931: ' + st.length + ' fuentes G ≤ 20 a < 204″; w = ' + (val / tot).toFixed(3) +
     '; sin corregir w, Δ = ' + (2.5 * Math.log10(tot / val)).toFixed(2));
 })();
