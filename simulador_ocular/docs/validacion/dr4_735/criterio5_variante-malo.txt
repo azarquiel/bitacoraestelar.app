@@ -1,0 +1,40 @@
+k de la completitud de Gaia (#684, ADR 0048). Núcleo r ≤ 0.25 r_h, celdas con N_HST ≥ 100.
+Cuentan las filas 5/6p con BP−RP. En Gaia: fuente a ≤ 0.4″ no más de 0,75 mag más débil.
+Suelo casual: HST desplazadas 3″ en 4 direcciones; c = (bruta − suelo)/(1 − suelo). k en 1-400.
+
+   m13      16-17     130   DR3  bruta 0,323  suelo 0,025  c 0,306   modelo k=75 0,003   M10 variante-malo 0,664   informa
+   m13      17-18     417   DR3  bruta 0,026  suelo 0,034  c 0,000   modelo k=75 0,000   M10 variante-malo 0,239
+   m13      18-19    1565   DR3  bruta 0,024  suelo 0,042  c 0,000   modelo k=75 0,000   M10 variante-malo 0,060
+   m13      19-20    2348   DR3  bruta 0,016  suelo 0,039  c 0,000   modelo k=75 0,000   M10 variante-malo 0,000
+   ngc6752  16-17     422   DR3  bruta 0,111  suelo 0,030  c 0,084   modelo k=75 0,009   M10 variante-malo 0,491   informa
+   ngc6752  17-18    1191   DR3  bruta 0,024  suelo 0,039  c 0,000   modelo k=75 0,000   M10 variante-malo 0,250
+   ngc6752  18-19    1491   DR3  bruta 0,026  suelo 0,035  c 0,000   modelo k=75 0,000   M10 variante-malo 0,039
+   ngc6752  19-20    1237   DR3  bruta 0,020  suelo 0,031  c 0,000   modelo k=75 0,000   M10 variante-malo 0,000
+
+Caso malo B1 (DR4 = DR3): k = 75, mueve → no
+Caso malo B2 (DR4 = DR3 con ruido de Poisson): mueve k en 0 de 20 (listón ≤ 2)
+Control positivo P (k = 30 inyectado con ruido): mueve k en 20 de 20 (listón ≥ 18); k recuperado mediana 57, rango 52-58
+Control positivo P2 (+0.20 de completitud medida en las celdas informativas): mueve k en 0 de 20 (listón ≥ 18); k mediana 70, rango 69-71
+Celdas informativas con DR3: 2 de 8
+Potencia: NO: un cambio medido de +0,20 (P2) no mueve k; k no se puede recalibrar con estas celdas y sigue en 75
+
+   m13      16-17     130   DR4  bruta 0,754  suelo 0,056  c 0,739   modelo k=75 0,003   M10 variante-malo 0,821   informa
+   m13      17-18     417   DR4  bruta 0,297  suelo 0,078  c 0,238   modelo k=75 0,000   M10 variante-malo 0,551   informa
+   m13      18-19    1565   DR4  bruta 0,107  suelo 0,091  c 0,017   modelo k=75 0,000   M10 variante-malo 0,294
+   m13      19-20    2348   DR4  bruta 0,055  suelo 0,087  c 0,000   modelo k=75 0,000   M10 variante-malo 0,036
+   ngc6752  16-17     422   DR4  bruta 0,455  suelo 0,083  c 0,406   modelo k=75 0,009   M10 variante-malo 0,696   informa
+   ngc6752  17-18    1191   DR4  bruta 0,169  suelo 0,087  c 0,089   modelo k=75 0,000   M10 variante-malo 0,575   informa
+   ngc6752  18-19    1491   DR4  bruta 0,078  suelo 0,089  c 0,000   modelo k=75 0,000   M10 variante-malo 0,284
+   ngc6752  19-20    1237   DR4  bruta 0,078  suelo 0,079  c 0,000   modelo k=75 0,000   M10 variante-malo 0,031
+
+ADR 0054 · modo variante-malo · pares con tabla: NGC 104 dr3/dr4, NGC 288 dr3, NGC 362 dr3/dr4, NGC 1261 dr3, NGC 1851 dr3, NGC 2298 dr3, NGC 2808 dr3/dr4, NGC 4147 dr3, NGC 5053 dr3, NGC 5139 dr3, NGC 5272 dr3/dr4, NGC 5286 dr3, NGC 5466 dr3, NGC 5904 dr3/dr4, NGC 5927 dr3, NGC 5986 dr3, NGC 6121 dr3, NGC 6205 dr3/dr4, NGC 6341 dr3/dr4, NGC 6366 dr3, NGC 6388 dr3/dr4, NGC 6397 dr3, NGC 6441 dr3/dr4, NGC 6541 dr3/dr4, NGC 6656 dr3, NGC 6715 dr3/dr4, NGC 6752 dr3/dr4, NGC 6779 dr3, NGC 6809 dr3, NGC 6838 dr3, NGC 7078 dr3/dr4, NGC 7089 dr3/dr4, NGC 7099 dr3, Pal 1 dr3, Pal 2 dr3
+  criterio 5 · M13 HST G16-17 DR4: medida 73.9, c_modelo 82.1 (en [63,9; 83,9]): pasa
+  criterio 8 · M13 HST G16-17 DR4: c_main 0.3 → c_nueva 82.1 (Δc 81.8, predicho sube): pasa
+  M10 DR4 de M13 por anillo: 21.1 21.1 21.1 21.1  (centros 0.4438 0.9438 1.5 3 r_h)
+
+Objetivo por celda (modelo(75) + c_DR4 − c_DR3) y modelo en k = 65:
+   m13      16-17   objetivo 0,019   modelo 0,023
+   ngc6752  16-17   objetivo 0,062   modelo 0,025
+k_DR4 = 65  (Δχ² ≤ 40.7: 61-400)  χ²_min = 10.2 con 1 g.l.;  Δχ²(75) = 19.3
+Rechaza 75: no   signo k < 75: sí   en el borde de la rejilla: no
+VEREDICTO: k para DR4 = 75 (se queda el de DR3)

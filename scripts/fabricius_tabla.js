@@ -31,8 +31,8 @@ var LADO = 202, H = 4, REGIONES = { core: [0, 30], out: [30, 132] }, G0 = 11, NB
 function bprp(Mv) { return Mv < 0 ? C.config.bprpGigante : Mv < 3.5 ? C.config.bprpSubgigante : C.config.bprpSecuencia; }
 
 // Celdas de un cúmulo con el CFG del momento: modelo y tabla (puntos %),
-// región y bin b (G de G0 + b a G0 + b + 2).
-function celdas(t) {
+// región y bin b (G de G0 + b a G0 + b + 2). `release` (ADR 0054) va a pob.completitud.
+function celdas(t, release) {
   var fila = t.fila;
   var pob = C.poblacion(C.fichaDeFila(fila));
   var mAp = pob.magnitudes, nb = pob.estrellasPorBin, dm = pob.dm, d = [];
@@ -48,7 +48,7 @@ function celdas(t) {
       for (var i = 0; i < mAp.length; i++) {
         var c = null;
         for (var b = Math.max(0, bin[i] - 1); b <= bin[i] && b < NB; b++) {   // los bins se solapan
-          if (c === null) c = pob.completitud(mAp[i], r);
+          if (c === null) c = pob.completitud(mAp[i], r, undefined, release);
           sn[b] += s * nb[i]; sc[b] += s * nb[i] * c;
         }
       }

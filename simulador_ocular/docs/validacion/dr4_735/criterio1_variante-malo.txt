@@ -1,0 +1,20 @@
+  ok   el G por bin del test es el de producción (0 bins distintos)
+  ok   filas de la tabla con cúmulo en el catálogo: 25 (Lynga 7 no está)
+ADR 0054 · criterio 1 · modo variante-malo · release dr3 · pares con tabla: NGC 104 dr3/dr4, NGC 288 dr3, NGC 362 dr3/dr4, NGC 1261 dr3, NGC 1851 dr3, NGC 2298 dr3, NGC 2808 dr3/dr4, NGC 4147 dr3, NGC 5053 dr3, NGC 5139 dr3, NGC 5272 dr3/dr4, NGC 5286 dr3, NGC 5466 dr3, NGC 5904 dr3/dr4, NGC 5927 dr3, NGC 5986 dr3, NGC 6121 dr3, NGC 6205 dr3/dr4, NGC 6341 dr3/dr4, NGC 6366 dr3, NGC 6388 dr3/dr4, NGC 6397 dr3, NGC 6441 dr3/dr4, NGC 6541 dr3/dr4, NGC 6656 dr3, NGC 6715 dr3/dr4, NGC 6752 dr3/dr4, NGC 6779 dr3, NGC 6809 dr3, NGC 6838 dr3, NGC 7078 dr3/dr4, NGC 7089 dr3/dr4, NGC 7099 dr3, Pal 1 dr3, Pal 2 dr3
+  A  sesgo sin M13 (327 celdas): 1.42 (|·| ≤ 3): pasa
+  B  rms M13: 13.5 (≤ 10): SUSPENDE
+  mejora (celdas con |c_nueva − c_main| > 1): 263 celdas, rms_main 18.32 ≥ 1,05 · rms_nueva 17.81 (≥ 3 celdas): SUSPENDE
+     informativo sin M13: 249 celdas, rms_main 18.71, rms_nueva 17.94
+  CRITERIO 1: SUSPENDE
+  criterio 8 · M13 A.1 core G15-17: c_main 7.6 → c_nueva 74.2 (Δc 66.6, predicho sube): pasa
+  (con modo no cuentan el caso malo k = 30 ni D: miden la c de main)
+A  sesgo del conjunto sin M13 (327 celdas)
+  ok   k = 75: sesgo -0.44 puntos (|·| ≤ 3)
+  ok   caso malo k = 30: sesgo 10.18, el listón lo rechaza
+B  M13, fuera del ajuste
+  ok   k = 75: rms 7.6 puntos (≤ 10)
+  ok   caso malo k = 30: rms 19.8, el listón lo rechaza
+  ok   D  conjunto prerregistrado de #635: 119 celdas (119)
+     informativo: gaiaM50 20, gaiaAncho 0.4: sesgo 4.07 puntos (listón futuro ±3)
+
+todo ok (main)

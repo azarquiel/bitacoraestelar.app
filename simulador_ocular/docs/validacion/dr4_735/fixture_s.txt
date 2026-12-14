@@ -1,0 +1,5 @@
+# gaiaunlimited src/gaiaunlimited/selectionfunctions/surveyTCG.py, commit 7472a9a:
+# sigmoid y m10_to_completeness tal cual, extraídas con ast (el paquete no instala aquí)
+G 16.5  M10 17.2  S 0.863887
+G 17.5  M10 19.0  S 0.978768
+G 20.5  M10 21.1  S 0.998197

@@ -246,6 +246,7 @@ med.forEach(function (f) {
     });
   });
 });
+if (K.M.modo) criterios0054();
 console.log('');
 if (negativos.length) console.log('Modelo más de 10 puntos POR ENCIMA de la medida (no es el desvío de M13, no vota): ' + negativos.join(', '));
 if (med.length < MEDIBLES_MIN) console.log('VEREDICTO: no se decide (' + med.length + ' medibles, hacen falta ' + MEDIBLES_MIN + ').');
@@ -254,3 +255,35 @@ else if (desvian.length) console.log('VEREDICTO: se desvían como M13: ' + desvi
 else if (noConPot.length >= MEDIBLES_MIN) console.log('VEREDICTO: ninguno se desvía en ' + (POT_DELTA * 100) + ' puntos o más; entre ' + UMBRAL + ' y ' + (POT_DELTA * 100) +
                                                      ' sin potencia. Con potencia: ' + noConPot.join(', ') + '. El 1,218 de M13 queda como límite declarado (ADR 0048 y 0049); #721 se cierra con este motivo, con ese alcance.');
 else console.log('VEREDICTO: no se decide: ninguno se desvía, pero solo ' + noConPot.length + ' medible(s) con potencia (hacen falta ' + MEDIBLES_MIN + ').');
+
+/* ADR 0054 (#735), con --modo: criterio 2 (M3 DR3), 3 (G 16-17 DR3 de los medibles menos M3, excepción N1 en
+   NGC 6397), signos del 8 (M3 y NGC 6397) e informe M3 DR4. d = medida − modelo, puntos. */
+function criterios0054() {
+  console.log('\nADR 0054 · modo ' + K.M.modo + ' · pares con tabla: ' + K.M.pares());
+  console.log('   cúmulo     celda  rel  medida  c_main  c_nueva  d_main  d_nueva');
+  var malos3 = [], n3 = 0, malos2 = [];
+  med.forEach(function (f) {
+    ['dr3', 'dr4'].forEach(function (rel) {
+      f[rel].forEach(function (cel) {
+        if (cel.g[0] > 17) return;
+        var ob = 100 * cel.obs, mm = 100 * K.modelo(cel, K.K_DR3), mn = 100 * K.modelo(cel, K.K_DR3, true);
+        var dm = ob - mm, dn = ob - mn, txt = '';
+        if (rel === 'dr3' && f.harris === 'NGC 5272') {
+          var p2 = Math.abs(dn) < 10; if (!p2) malos2.push(cel.g.join('-'));
+          txt = '   criterio 2: ' + (p2 ? 'pasa' : 'SUSPENDE');
+          if (cel.g[0] === 16) txt += '; criterio 8: ' + (mn - mm > 0.1 ? 'pasa' : 'SUSPENDE') + ' (Δc ' + f1(mn - mm) + ')';
+        } else if (rel === 'dr3' && cel.g[0] === 16) {
+          n3++;
+          var falla = f.harris === 'NGC 6397' ? Math.abs(dn) >= 10 && Math.abs(dn) > Math.abs(dm) : Math.abs(dn) >= 10;
+          if (falla) malos3.push(f.harris);
+          txt = '   criterio 3: ' + (falla ? 'SUSPENDE' : 'pasa') + (f.harris === 'NGC 6397' ? ' (excepción N1)' : '');
+          if (f.harris === 'NGC 6397') txt += '; criterio 8: ' + (mn - mm > 0.1 ? 'pasa' : 'SUSPENDE') + ' (Δc ' + f1(mn - mm) + ')';
+        } else if (rel === 'dr4' && f.harris === 'NGC 5272' && cel.g[0] === 16) txt = '   informe M3 DR4 (sin veredicto)';
+        console.log('   ' + f.harris.padEnd(9) + '  ' + cel.g.join('-') + '  ' + rel + '  ' + f1(ob).padStart(6) + '  ' + f1(mm).padStart(6) +
+                    '  ' + f1(mn).padStart(7) + '  ' + f1(dm).padStart(6) + '  ' + f1(dn).padStart(7) + txt);
+      });
+    });
+  });
+  console.log('CRITERIO 2 (M3 DR3, G 16-17 y 17-18, |d| < 10): ' + (malos2.length ? 'SUSPENDE en ' + malos2.join(', ') : 'pasa'));
+  console.log('CRITERIO 3 (' + n3 + ' celdas G 16-17 DR3, ninguna |d| ≥ 10): ' + (malos3.length ? 'SUSPENDE en ' + malos3.join(', ') : 'pasa'));
+}
