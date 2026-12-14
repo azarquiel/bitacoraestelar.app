@@ -13,6 +13,7 @@ Datos (no van al repo):
 Uso: python scripts/spike_ngc1931_forma.py DIR [--corrida1]  (necesita numpy, scipy, astropy)
   --corrida1 repite la corrida 1 (máscara ps1RadioMascaraAs(G), solo filas con G).
   --corrida2 repite la corrida 2 (disco de 3″, hueco solo si está encerrado).
+  --corrida3 repite la corrida 3 (hueco por envolvente, sin condición de profundidad).
 """
 import base64
 import csv
@@ -36,6 +37,8 @@ TOL = 0.30
 R_FIJO_AS = 3.0   # enmienda 1 del ADR 0058; con --corrida1, ps1RadioMascaraAs(G)
 CORRIDA1 = '--corrida1' in sys.argv
 CORRIDA2 = CORRIDA1 or '--corrida2' in sys.argv   # hueco solo encerrado (antes de la enmienda 2)
+CORRIDA3 = CORRIDA2 or '--corrida3' in sys.argv   # hueco sin condición de profundidad (antes de la enmienda 3)
+HONDO = 0.5  # enmienda 3: mínimo del hueco ≤ HONDO × umbral
 
 
 def radio_mascara_as(g):  # ps1RadioMascaraAs
@@ -151,7 +154,9 @@ def medir(limpia, fondo, wcs, esc):
     huecos = []
     for k in range(1, n + 1):
         m = hl == k
-        if m.sum() >= AREA_HUECO and (d[m] < r_eq_px).any():
+        v = s[m][np.isfinite(s[m])]
+        hondo = CORRIDA3 or v.size == 0 or v.min() <= HONDO * UMBRAL * pico
+        if m.sum() >= AREA_HUECO and (d[m] < r_eq_px).any() and hondo:
             huecos.append(int(m.sum()))
     return {'r_eq_as': r_eq_px * esc, 'pico': float(pico), 'px': int(px), 'py': int(py),
             'borde': bool(borde), 'huecos': huecos}
@@ -181,7 +186,9 @@ def main(d):
     L.append('# NGC 1931: regla de forma PS1 frente a IPHAS (#798)\n')
     L.append('Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador (%s).\n' % (
         'corrida 1, máscara ps1RadioMascaraAs(G)' if CORRIDA1 else
-        'enmienda 1, disco fijo de 3″' if CORRIDA2 else 'enmiendas 1 y 2, disco de 3″ y hueco por envolvente convexa'))
+        'enmienda 1, disco fijo de 3″' if CORRIDA2 else
+        'enmiendas 1 y 2, disco de 3″ y hueco por envolvente convexa' if CORRIDA3 else
+        'enmiendas 1–3, disco de 3″, hueco por envolvente convexa y hondo (≤ 0,5 × umbral)'))
     L.append('## Datos\n')
     L.append('- PS1 g: %d×%d px a %.4f″/px, lado %.2f′, celdas %d/%d.' % (
         p['ancho'], p['alto'], esc, p['ladoArcmin'], p['celdasCosidas'], p['celdasPedidas']))

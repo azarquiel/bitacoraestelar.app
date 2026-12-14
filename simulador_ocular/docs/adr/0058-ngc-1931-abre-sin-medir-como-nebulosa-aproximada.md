@@ -123,7 +123,9 @@ en el centro**. Si no, la forma sale de IPHAS.
   4–6′). La G por g y el relleno plano son desviaciones declaradas en el
   paso 2. La máscara `ps1RadioMascaraAs` y la G por g quedan sustituidas por
   el disco fijo de 3″ de la Enmienda 1. La definición de hueco del paso 7 y
-  el aprobado de su barrido quedan sustituidos por la Enmienda 2. Ninguno se toca tras ver datos; si alguno se toca, se declara
+  el aprobado de su barrido quedan sustituidos por la Enmienda 2. La
+  definición de hueco de la Enmienda 2 gana la condición de profundidad de la
+  Enmienda 3. Ninguno se toca tras ver datos; si alguno se toca, se declara
   post-hoc aquí y lo acepta el dueño.
 - **Forma separada de la amplitud.** La regla mira solo el contorno
   normalizado al pico; el brillo sale de mag_v y no de la imagen.
@@ -165,7 +167,9 @@ estrella sin condición fijada, discos sin anillo libre, fuente del seeing,
 lista de grados de libertad y signo. Cerrados en el commit siguiente, antes
 de la corrida 2. Cuarta revisión limpia, sobre la Enmienda 2: lectura ambigua
 de «región dentro de la envolvente» y falta del aprobado del barrido de hueco.
-Cerrados antes de la corrida 3.
+Cerrados antes de la corrida 3. Quinta revisión limpia, sobre la Enmienda 3:
+faltaba en la lista de grados de libertad. Cerrado antes de la corrida 4, con
+dos aclaraciones (qué pico y qué umbral, y regiones solo NaN).
 
 **Fuga declarada (2026-12-14, antes de la corrida 3).** Al comprobar que el
 script reproducía la corrida 1, un fallo de edición quitó la parada «la regla
@@ -264,7 +268,10 @@ Solo cambia la definición de hueco de la Enmienda 2, con una condición más:
 
 - **Profundidad:** la región cuenta como hueco si además su mínimo de
   (suavizada − fondo) es ≤ 0,5 × umbral, es decir ≤ 0,25 × pico. El mínimo se
-  toma sobre los píxeles de la región dentro de la envolvente.
+  toma sobre los píxeles de la región dentro de la envolvente. «Pico» y
+  «umbral» son los de la imagen que se mide (en el caso malo, los del pico
+  nuevo). Los NaN no entran en el mínimo; una región que solo tiene NaN cuenta
+  como honda (no hay señal).
 - **Por qué 0,5:** un hueco de verdad (núcleo tapado, falta de señal) cae
   hasta el fondo. En la corrida 2, el centro del disco de 5–6″ quedó al
   2–14 % del umbral. Una concavidad normal del borde se queda cerca del
