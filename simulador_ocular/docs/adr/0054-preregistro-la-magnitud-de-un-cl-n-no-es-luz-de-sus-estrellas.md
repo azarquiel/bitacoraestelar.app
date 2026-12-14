@@ -107,7 +107,7 @@ Fuente: TAP de GAVO, tabla `gaia.dr3lite`, sin cuenta. El render usa DR4 por
 ESA, y DR3 y DR4 difieren en G − V hasta 0,07 mag (ADR 0048): es un 7 % de f.
 Script: `scripts/harness_cln_doble_conteo.js`. Guarda las consultas en
 `.tmp/0054-cln-doble-conteo/` (5,6 MB, no versionada). La salida está en
-`simulador_ocular/docs/adr/0054-cln-doble-conteo/resultado.txt`.
+`simulador_ocular/docs/validacion/cln_doble_conteo_781.txt`.
 
 ## Conjunto juzgado (alcance)
 
@@ -285,7 +285,7 @@ enmienda candidata, con su propio prerregistro.
 
 ## Resultado (2026-12-14)
 
-Salida completa en `0054-cln-doble-conteo/resultado.txt`. Reglas sin tocar
+Salida completa en `simulador_ocular/docs/validacion/cln_doble_conteo_781.txt`. Reglas sin tocar
 desde 84c9f9f. Los únicos cambios posteriores al script son reintentos ante
 errores transitorios de GAVO y la ruta de la caché.
 

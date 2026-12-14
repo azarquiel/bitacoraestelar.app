@@ -11,7 +11,7 @@ global.window = global;
 require('../simulador_ocular/resources/js/nebulosas-datos.js');
 const FILAS = global.BITACORA_NEBULOSAS;
 
-// Caché local (5,6 MB, no versionada); la salida va en docs/adr/0054-cln-doble-conteo/resultado.txt.
+// Caché local (5,6 MB, no versionada); la salida va en docs/validacion/cln_doble_conteo_781.txt.
 const DIR = path.join(__dirname, '../.tmp/0054-cln-doble-conteo');
 const SIN_RED = process.argv.includes('--sin-red');
 const TAP = 'https://dc.g-vo.org/tap/sync';
