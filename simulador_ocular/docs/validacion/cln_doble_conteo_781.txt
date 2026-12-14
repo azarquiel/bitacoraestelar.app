@@ -1,0 +1,30 @@
+Control C (f_neta con la V cruda del OpenNGC):
+  NGC1981  V cruda 4.20  f_neta_cruda 0.255
+  NGC2071  V cruda 7.70  f_neta_cruda 0.265
+  NGC2175  V cruda 6.80  f_neta_cruda 0.512
+  NGC2239  V cruda 4.80  f_neta_cruda 0.430
+  NGC2264  V cruda 3.90  f_neta_cruda 0.574
+  NGC6530  V cruda 4.60  f_neta_cruda 0.197
+  NGC6823  V cruda 7.10  f_neta_cruda 0.572
+  IC5146   V cruda 7.20  f_neta_cruda -0.235
+C: 3/8 con f_neta_cruda ≥ 0,5 -> FALLA
+
+fila       R″  mag_v  f_juez  f_neta   σ_f     r  cola_ext Δgiro  N_giro medible veredicto
+IC1848     600   6.50    2.327   1.112  0.355  0.73     0.026  0.00 11489   false  fuera
+NGC1333    585  10.60    4.395  -2.338  3.753  0.52     0.003  0.00   325   false  fuera
+NGC1624     90  11.80    5.007   3.031  0.275  0.44     0.007  0.00   324   false  fuera
+NGC1931    144  10.10    1.322   0.086  0.660  0.70     0.039  0.00   555   false  fuera
+NGC1980    279   7.69  127.698  95.512  2.371  0.18     0.000  3.00   137   false  fuera
+NGC1981    270   7.76   10.173   6.765  1.195  0.57     0.000  0.00   356   false  fuera
+NGC2071    177   8.67    0.882   0.646  0.033  0.66     0.001  1.00    46   false  fuera
+NGC2175    162   8.87    5.110   3.448  0.137  0.81     0.003  0.00   272    true  fuera
+NGC2239    279   7.69    8.648   6.157  0.232  0.56     0.002  0.00  1885    true  fuera
+NGC2264    342   7.25   17.269  12.567  0.761  0.45     0.000  0.00   632   false  fuera
+NGC6530    180   8.64   14.983   8.125  4.904  0.72     0.004  0.00  2592   false  fuera
+NGC6823    180   8.64    3.846   2.363  0.352  0.77     0.009  0.00  1121   false  fuera
+NGC6997    207  10.00    8.451   2.765  4.538  0.75     0.031  0.00  2224   false  fuera
+NGC7129     63  11.50    8.957   6.014  0.933  0.35     0.001  0.00    70   false  fuera
+IC5146     300   7.54    0.659  -0.322  0.627  0.64     0.010  0.00  1165   false  fuera
+
+Referencia: NGC 1931 FUERA; entran 0 -> FALLA
+Decisión: la clase sigue cerrada (AC5)

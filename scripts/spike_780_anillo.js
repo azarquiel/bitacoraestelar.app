@@ -1,5 +1,5 @@
-// #780 · ADR 0056: predicción del anillo [corte, r_p] del ciego. Se corrió sobre ac3658c (render sin la ley): con la ley ya en pintarFot la aplicaría dos veces.
-// Predicción del perfil radial del glow con la ley de ADR 0056 a D/2, desde el difuso de producción (sin parche).
+// #780 · ADR 0057: predicción del anillo [corte, r_p] del ciego. Se corrió sobre ac3658c (render sin la ley): con la ley ya en pintarFot la aplicaría dos veces.
+// Predicción del perfil radial del glow con la ley de ADR 0057 a D/2, desde el difuso de producción (sin parche).
 // Cúmulo: máscara 1 ⇒ s=1 y realce con t=1 (gamma 1): el flujo pintado es difuso[i] tal cual.
 global.window={};global.document=undefined;require('../scripts/lib_lienzo_software.js').instalar();
 ['bitacora-gaia-color','bitacora-gaia-render','lf-globulares-datos'].forEach(f=>require('../resources/js/'+f+'.js'));

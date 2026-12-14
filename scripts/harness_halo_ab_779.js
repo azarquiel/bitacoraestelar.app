@@ -10,9 +10,9 @@
 
    node scripts/harness_halo_ab_779.js [--celdas M13:200] [--ciego DIR] [--corte-rp 0.5] [--salida FICH] [--size 400]
 
- --corte-rp f (ADR 0056, #780): el corte del ciego va a f·r_p de la propia celda, no a 0,4·D_cat, y
+ --corte-rp f (ADR 0057, #780): el corte del ciego va a f·r_p de la propia celda, no a 0,4·D_cat, y
  el par se descarta también si el anillo [corte, r_p] del glow solo no llega a 1 DN de media sobre
- el fondo. Tras el veredicto de 0055 sale el de 0056 (L1, L2, L3). */
+ el fondo. Tras el veredicto de 0055 sale el de 0057 (L1, L2, L3). */
 'use strict';
 
 global.window = {};
@@ -122,7 +122,7 @@ function nucleo(on, off, vacia, rhAs) {
   }
   return { glow: g / n, estrellas: s / n, razon: s > 0 ? g / s : Infinity };
 }
-/* ADR 0056: DN medio de a − b en el anillo r0 ≤ r ≤ r1 (arcsec). */
+/* ADR 0057: DN medio de a − b en el anillo r0 ≤ r ≤ r1 (arcsec). */
 function anillo(a, b, r0, r1) {
   var asPx = a.arcmin * 60 / SIZE, c0 = (SIZE - 1) / 2, g = 0, n = 0;
   for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
@@ -281,7 +281,7 @@ if (parejas.length === 4) {
   var fragil = formaMal < 3 && (porAncla[0] !== porAncla[1] || porAncla[2] !== porAncla[1]);
   sal('forma mal en ' + formaMal + '/4 parejas → VEREDICTO: ' + v + (fragil ? ' · FRÁGIL (cambia con el ancla)' : ''));
 
-  /* ADR 0056: L1 = forma de G (ticket), L2 = glow solo decrece y 0,05 ≤ D/1 / D/5 ≤ 0,5,
+  /* ADR 0057: L1 = forma de G (ticket), L2 = glow solo decrece y 0,05 ≤ D/1 / D/5 ≤ 0,5,
      L3 = glow solo a D/5 por encima del de 779 en la misma pareja. Pasa con ≥ 3/4 parejas. */
   var ref779 = {}, cab = null;
   fs.readFileSync(path.join(VAL, '779/resumen.txt'), 'utf8').split('\n').forEach(function (l) {
@@ -290,7 +290,7 @@ if (parejas.length === 4) {
     var g = l.match(/glow solo \(sin estrellas\) ([\d.]+)/);
     if (g && cab) { ref779[cab] = +g[1]; cab = null; }
   });
-  sal('\n# Veredicto ADR 0056 (L1 forma de G, L2 glow solo, L3 D/5 sobre 779)');
+  sal('\n# Veredicto ADR 0057 (L1 forma de G, L2 glow solo, L3 D/5 sobre 779)');
   var pasan = 0;
   parejas.forEach(function (k) {
     var cs = juzgadas[k].celdas, g = cs.map(function (c) { return c.G; }), gs = cs.map(function (c) { return c.GS; });
@@ -298,11 +298,11 @@ if (parejas.length === 4) {
     var raz = gs[2] / gs[0], l2 = gs[1] < gs[0] && gs[2] < gs[1] && raz >= 0.05 && raz <= 0.5;
     var r779 = ref779[k + ':' + cs[0].M], l3 = r779 != null && gs[0] > r779;
     if (l1 && l2 && l3) pasan++;
-    sal('0056 ' + k.padEnd(8) + ' L1 G ' + g.map(function (x) { return x.toFixed(1); }).join(' → ') + (l1 ? ' bien' : ' MAL') +
+    sal('0057 ' + k.padEnd(8) + ' L1 G ' + g.map(function (x) { return x.toFixed(1); }).join(' → ') + (l1 ? ' bien' : ' MAL') +
       ' · L2 solo ' + gs.map(function (x) { return x.toFixed(1); }).join(' → ') + ' (' + raz.toFixed(3) + ')' + (l2 ? ' bien' : ' MAL') +
       ' · L3 D/5 ' + gs[0].toFixed(1) + ' frente a 779 ' + (r779 == null ? '—' : r779.toFixed(1)) + (l3 ? ' bien' : ' MAL'));
   });
-  sal('0056 pasan ' + pasan + '/4 parejas → VEREDICTO 0056: ' + (pasan >= 3 ? 'forma arreglada' : 'ROJO, revertir (sin segunda ley sin enmienda revisada)'));
+  sal('0057 pasan ' + pasan + '/4 parejas → VEREDICTO 0057: ' + (pasan >= 3 ? 'forma arreglada' : 'ROJO, revertir (sin segunda ley sin enmienda revisada)'));
 }
 var SALIDA = argS('salida', null);
 if (SALIDA) fs.writeFileSync(SALIDA, lineas.join('\n') + '\n');

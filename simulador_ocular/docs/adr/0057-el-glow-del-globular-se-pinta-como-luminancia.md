@@ -2,7 +2,7 @@ Fecha: 2026-12-14
 Estado: aceptado y medido (forma arreglada 4/4; ciego: entero preferido 4/4)
 Ticket #780 (hijo de #779, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
-# 0056 · El glow del globular se pinta como luminancia, igual que el cielo
+# 0057 · El glow del globular se pinta como luminancia, igual que el cielo
 
 ## Contexto
 

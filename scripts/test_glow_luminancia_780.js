@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* #780 · El glow del globular se pinta como luminancia sumada a la del cielo
-   (simulador_ocular/docs/adr/0056-el-glow-del-globular-se-pinta-como-luminancia.md).
+   (simulador_ocular/docs/adr/0057-el-glow-del-globular-se-pinta-como-luminancia.md).
 
    Píxel con difusoMask 1 (solo lo escribe pintarCumulo):
      DN = codigoSRGB((Fcielo + F)·dim·T / F_blanco),  F_blanco = 10^(−0,4·SB_CIELO_BLANCO)
@@ -71,7 +71,7 @@ var MARGEN = 1e-3;
   });
 });
 
-// Signo predicho (ADR 0056): el incremento del glow sobre el fondo cae con la pupila de salida.
+// Signo predicho (ADR 0057): el incremento del glow sobre el fondo cae con la pupila de salida.
 var inc = [5, 2, 1].map(function (p) {
   var cielo = { pupilaSalida: p, pupilaOjo: 7, sqm: SQM, transmision: 0.9, aumentos: D / p, perceptual: true };
   var c = R.ctxFotometrico(cielo);

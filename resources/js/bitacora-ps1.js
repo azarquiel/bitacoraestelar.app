@@ -1721,7 +1721,9 @@
      validadas con M57 y M1), y 'HII'/'EmN'/'RfN' (validadas con M78, NGC 7635
      y NGC 6888: sin borde real, siguen la isofota como las galaxias). Quedan
      fuera 'Neb' y 'Cl+N' —cajón de sastre y mezcla cúmulo+nebulosa—; cada
-     apertura exige su validación, no más código. */
+     apertura exige su validación, no más código. Cl+N se midió y sigue
+     cerrada: no se pudo descartar que su mag_v sea luz de estrellas que ya
+     pinta Gaia (ADR 0056 del simulador, #781). */
   var PS1_CLASES_DIFUSAS = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
 
   /* Borde REAL de un objeto compacto (″, semieje mayor), 0 si no lo tiene.

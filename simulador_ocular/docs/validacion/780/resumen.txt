@@ -159,9 +159,9 @@ controles con ancla 0.8 (informativo): f=0,1 refuta 4/4 · f=10 confirma 4/4
 controles con ancla 1.0 (informativo): f=0,1 refuta 4/4 · f=10 confirma 2/4
 forma mal en 0/4 parejas → VEREDICTO: refutada (amplitud/codificación) (provisional)
 
-# Veredicto ADR 0056 (L1 forma de G, L2 glow solo, L3 D/5 sobre 779)
-0056 M13:200  L1 G 87.3 → 20.1 → 5.8 bien · L2 solo 171.8 → 61.9 → 27.2 (0.158) bien · L3 D/5 171.8 frente a 779 105.9 bien
-0056 M13:400  L1 G 70.7 → 12.0 → 5.3 bien · L2 solo 148.7 → 54.3 → 21.4 (0.144) bien · L3 D/5 148.7 frente a 779 92.7 bien
-0056 M5:200   L1 G 121.1 → 34.8 → 11.9 bien · L2 solo 210.4 → 88.2 → 37.8 (0.180) bien · L3 D/5 210.4 frente a 779 120.9 bien
-0056 M5:400   L1 G 122.8 → 23.7 → 11.6 bien · L2 solo 196.5 → 73.7 → 33.1 (0.168) bien · L3 D/5 196.5 frente a 779 110.1 bien
-0056 pasan 4/4 parejas → VEREDICTO 0056: forma arreglada
+# Veredicto ADR 0057 (L1 forma de G, L2 glow solo, L3 D/5 sobre 779)
+0057 M13:200  L1 G 87.3 → 20.1 → 5.8 bien · L2 solo 171.8 → 61.9 → 27.2 (0.158) bien · L3 D/5 171.8 frente a 779 105.9 bien
+0057 M13:400  L1 G 70.7 → 12.0 → 5.3 bien · L2 solo 148.7 → 54.3 → 21.4 (0.144) bien · L3 D/5 148.7 frente a 779 92.7 bien
+0057 M5:200   L1 G 121.1 → 34.8 → 11.9 bien · L2 solo 210.4 → 88.2 → 37.8 (0.180) bien · L3 D/5 210.4 frente a 779 120.9 bien
+0057 M5:400   L1 G 122.8 → 23.7 → 11.6 bien · L2 solo 196.5 → 73.7 → 33.1 (0.168) bien · L3 D/5 196.5 frente a 779 110.1 bien
+0057 pasan 4/4 parejas → VEREDICTO 0057: forma arreglada
