@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: sin veredicto (puerta del solucionador, 2026-12-14); enmienda de la puerta pendiente del dueño
+Estado: rechazado (salida 2, k = 1,094 < 1,220; 2026-12-14). Producción sin cambio; ADR 0035 sigue vigente
 Ticket #596, AC2 y AC4 (épica #598, padre #590). Tocaría producción: `resources/js/bitacora-cumulos.js`
 (`formaTrager`) y `simulador_ocular/resources/js/globulares-datos.js`.
 
