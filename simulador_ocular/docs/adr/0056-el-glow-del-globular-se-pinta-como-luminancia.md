@@ -62,7 +62,10 @@ niebla, velo y estrellas siguen con la ley de contraste, byte a byte. Esto deja 
 difuso, contra ADR 0007 (una sola capa física): es deuda, se apunta con `shortcut:` en el código y
 abre ticket de seguimiento para extender la ley a todas las capas difusas.
 
-Fuera del alcance (no se juzga): la amplitud (q̄, #596), la extensión (refutada en 0055), cielos
+Fuera del alcance (no se juzga): un error de escala de la ley (F×k, con F_blanco o T mal) entre
+k ≈ 0,5 y k ≥ 2 pasa L1+L2+L3 (revisión: k = 0,5 da razón solo 0,13-0,15 y D/5 sobre 779; k =
+0,25 cae por L3 en 3 de 4). Eso es amplitud, no forma: L3 mide amplitud a D/5 solo para separar
+leyes. La amplitud se mide aparte (q̄, #596), la extensión (refutada en 0055), cielos
 distintos de SQM 21, y la saturación del núcleo a D/5 (ver «Signo predicho»).
 
 ### Predicción (antes de tocar código)
@@ -170,3 +173,6 @@ el veredicto de este ADR; 779 queda intacto.
   4. «Dentro del glow por construcción» era falso: el corte pasa a 0,5·r_p con el DN del anillo
      predicho (antes 0,75·r_p, anillo 1,7-2,6 DN).
   5. Post-hoc declarados: suelo 0,05, corte 0,5·r_p y umbral 1 DN.
+- Revisado 43106c7 (segunda pasada, mismo subagente): todos los puntos OK. Hueco menor cerrado
+  en el commit siguiente: el error de escala ×0,5-×2 pasa el listón y se declara amplitud, fuera
+  de alcance. No cambia la regla, así que no hace falta una tercera revisión.
