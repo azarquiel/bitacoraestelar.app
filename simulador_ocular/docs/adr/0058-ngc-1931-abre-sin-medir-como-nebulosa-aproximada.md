@@ -249,6 +249,34 @@ Solo cambia el paso 7:
 El resto queda igual que tras la Enmienda 1. Si los controles siguen en rojo,
 el criterio queda no cumplido y decide el dueño.
 
+### Enmienda 3: el hueco tiene que ser hondo (post-hoc)
+
+**Post-hoc respecto a la corrida 3 y después de la fuga de PS1** (ver
+«Revisión»). En la corrida 3, IPHAS sin tocar ya tenía dos entrantes dentro de
+la envolvente (51 y 31 px), y la referencia salió degenerada. No se miró la
+profundidad de esos entrantes antes de escribir esta enmienda. La decidió el
+dueño del ticket (2026-12-14) frente a la recomendación del analista, que era
+renunciar a PS1. Es la última: si los controles siguen en rojo o la
+referencia sale degenerada, el criterio queda no cumplido y NGC 1931 se queda
+sin imagen.
+
+Solo cambia la definición de hueco de la Enmienda 2, con una condición más:
+
+- **Profundidad:** la región cuenta como hueco si además su mínimo de
+  (suavizada − fondo) es ≤ 0,5 × umbral, es decir ≤ 0,25 × pico. El mínimo se
+  toma sobre los píxeles de la región dentro de la envolvente.
+- **Por qué 0,5:** un hueco de verdad (núcleo tapado, falta de señal) cae
+  hasta el fondo. En la corrida 2, el centro del disco de 5–6″ quedó al
+  2–14 % del umbral. Una concavidad normal del borde se queda cerca del
+  umbral. La mitad del umbral está entre las dos, y la cifra se fija sin
+  haber medido los entrantes naturales.
+- Todo lo demás sigue igual: la lectura (primero la intersección), los 16 px,
+  «algún píxel a menos de r_eq del pico», la referencia degenerada si IPHAS
+  sin tocar tiene un hueco, y el aprobado del barrido (rojo si queda un radio
+  sin ver entre el mínimo y 8″, o si el mínimo pasa de 6″).
+- **Lo que puede pasar:** con σ = 2″, los huecos pequeños quizá no caigan a
+  la mitad del umbral, y el radio mínimo visto subiría. Si pasa de 6″, rojo.
+
 ### Dónde quedan las cifras
 
 Script `scripts/spike_ngc1931_forma.py`; resultado en
