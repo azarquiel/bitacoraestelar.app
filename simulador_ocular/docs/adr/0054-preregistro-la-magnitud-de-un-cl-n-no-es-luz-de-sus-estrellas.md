@@ -1,7 +1,8 @@
 # 0054 · Prerregistro — un Cl+N entra en la capa PS1 solo si su magnitud no es la luz de sus estrellas
 
 Fecha: 2026-12-14
-Estado: prerregistro revisado (84c9f9f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
+Estado: medido
+Prerregistro revisado (84c9f9f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
 Ticket: #781
 
 ## Contexto
@@ -283,6 +284,13 @@ enmienda candidata, con su propio prerregistro.
 4. **D quizá demasiado duro.** La predicción queda escrita: lo más probable
    es AC5. La relajación por la escena es la enmienda candidata.
 
+## Decisión
+
+`Cl+N` sigue fuera de `PS1_CLASES_DIFUSAS`. El control C falla (3 de 8), así
+que el método no puede descartar el doble conteo con Gaia (AC5 de #781).
+NGC 1931 sigue sin nebulosa PS1. El test
+`scripts/test_nebulosas_emision_reflexion.js` lo fija.
+
 ## Resultado (2026-12-14)
 
 Salida completa en `simulador_ocular/docs/validacion/cln_doble_conteo_781.txt`. Reglas sin tocar
@@ -304,13 +312,19 @@ Además, el listón 4 falla por su cuenta:
   es el suelo de μ, no una medida.
 - Entran 0 filas.
 
-Por qué falla C, según las cifras (no es una regla nueva):
+Por qué falla C. Son hipótesis, no medidas, y no son una regla nueva:
 
 - s_campo es del orden de la señal: σ_f de 0,03 a 4,9.
 - En NGC 1981 y NGC 6530, la V cruda del OpenNGC incluye estrellas más
   brillantes de lo que Gaia DR3 mide bien, o sobre una apertura mayor que `A`.
 - La aritmética de luz Gaia contra una magnitud integrada de catálogo no tiene
   la precisión que este listón pide.
+
+**Defecto del harness que no cambia el veredicto (lo decide C).** Δgiro no
+midió nada. En 14 de las 15 regiones, las cuentas suben hasta el corte de la
+consulta (G < 21), así que el pico se queda en el último bin, 20,25, dentro y
+en el campo. Por eso Δgiro = 0,00 en 13 filas. Una enmienda tiene que
+consultar más hondo (G < 22) o rechazar un pico que caiga en el último bin.
 
 Siguiente paso, si se quiere NGC 1931 con nebulosa: no reintentar con la misma
 fuente. La vía honesta es una enmienda con un control distinto, por ejemplo una

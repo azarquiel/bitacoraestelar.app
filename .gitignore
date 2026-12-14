@@ -56,3 +56,4 @@ scripts/fixtures/gaia/canales_*.json
 # Serena: config por checkout (project_name cambia en cada worktree)
 .serena/
 graphify-out/
+.tmp/
