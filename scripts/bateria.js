@@ -62,7 +62,6 @@ var LENTOS = [
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
 var ESPERADOS = {
-  'test_aureola_radio.js': { fallas: 4, motivo: '#690 · L666-1 en las tres f_e tras #751 (×1,464 / ×1,435 / ×1,228) y criterio 3 literal; ADR 0043 § Resultado de #666' }
 };
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
