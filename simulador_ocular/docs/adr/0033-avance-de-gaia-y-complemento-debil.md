@@ -253,8 +253,10 @@ a las celdas que tocan el cono más 0,2° (sin acotar, Cygnus 1,5° en 15 ≤ G 
 acotado, 17 s). La igualdad con el método anterior se comprobó en un cono (Cygnus 0,89°, G < 15:
 4419 = 4419). Si la cota perdiera filas, el `COUNT` bajaría y el cociente subiría, hacia el lado que
 dispara; aun así no disparó. Órdenes y salidas de esas cifras: `../validacion/pista_dr4_704/metodo.txt`.
-La cota tiene test sin red: `scripts/test_spike_704_pista.php` comprueba que toda celda de los 24 conos
-cae dentro de sus rangos de `source_id`.
+Desde #747 la cota ya no sale del muestreo con 0,2° de margen: entra toda celda n6 cuyo centro está a
+≤ radio + 0,954° (el `max_pixrad` de HEALPix) del centro del cono, así que vale en los polos y a
+cualquier radio. Contiene a la de 0,2° en los 24 conos, y como el `CONTAINS` decide, las cuentas
+archivadas no cambian. Test sin red: `scripts/test_spike_704_pista.php`.
 
 **Potencia del AC 4.** La pista solo se evalúa a `mag` múltiplo de 0,5 (`GAIA_QUANT_MAG`), así que la
 rejilla de 15 a 20 cubre todas las peticiones posibles de esos 24 conos; y sin `desde`, porque con
