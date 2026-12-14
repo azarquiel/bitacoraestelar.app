@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* #780 · El glow del globular se pinta como luminancia sumada a la del cielo
-   (simulador_ocular/docs/adr/0057-el-glow-del-globular-se-pinta-como-luminancia.md).
+/* #780, #786 · El difuso con máscara se pinta como luminancia sumada a la del cielo
+   (simulador_ocular/docs/adr/0057-el-glow-del-globular-se-pinta-como-luminancia.md,
+   simulador_ocular/docs/adr/0058-el-difuso-con-mascara-se-pinta-como-luminancia.md).
 
-   Píxel con difusoMask 1 (solo lo escribe pintarCumulo):
-     DN = codigoSRGB((Fcielo + F)·dim·T / F_blanco),  F_blanco = 10^(−0,4·SB_CIELO_BLANCO)
-   Píxel con máscara 0 (PS1) o sin máscara (−1): la ley de contraste de siempre.
+   Píxel con difusoMask t ≥ 0 (1 pintarCumulo, 0 PS1), con F' = realzarPerceptual(F, …, t):
+     DN = codigoSRGB((Fcielo + F')·dim·T / F_blanco),  F_blanco = 10^(−0,4·SB_CIELO_BLANCO)
+   Píxel sin máscara (−1): la ley de contraste de siempre.
    Se mide la salida real de pintarFot sin estrellas (canal único) en tres pupilas,
    la de 1 mm con la guarda SB_SUELO_PINTADO activa.
 
@@ -60,13 +61,13 @@ var MARGEN = 1e-3;
     var px = function (i) { return im.data[i * 4]; };
 
     var ley = srgb((c.Fcielo + F) * c.dim * c.T / F_BLANCO);
-    var contraste0 = c.nivelFondo + R.valorDeFlujo(R.realzarPerceptual(F, c.Fcielo, c.rango, 0), c.FcieloPintado, c.rango);
+    var ley0 = Math.max(c.nivelFondo, srgb((c.Fcielo + R.realzarPerceptual(F, c.Fcielo, c.rango, 0)) * c.dim * c.T / F_BLANCO));
     var s = R.visibilidadDifusa(F, c.Fcielo * c.Cmin, true);
     var d1 = F * s; if (d1 > 0) d1 = R.realzarPerceptual(d1, c.Fcielo, c.rango, s);
     var contraste1 = c.nivelFondo + R.valorDeFlujo(d1, c.FcieloPintado, c.rango);
     var et = 'pupila ' + p + ' mm, F = ' + x + '·Fcielo';
     ok(Math.abs(px(0) - ley) < MARGEN, et + ': máscara 1 sigue la ley (' + px(0).toFixed(3) + ' frente a ' + ley.toFixed(3) + ')');
-    ok(Math.abs(px(1) - Math.min(255, contraste0)) < MARGEN, et + ': máscara 0 (PS1) sin cambio (' + px(1).toFixed(3) + ')');
+    ok(Math.abs(px(1) - ley0) < MARGEN, et + ': máscara 0 (PS1) sigue la ley tras su gamma (' + px(1).toFixed(3) + ' frente a ' + ley0.toFixed(3) + ')');
     ok(Math.abs(px(2) - Math.min(255, contraste1)) < MARGEN, et + ': sin máscara sin cambio (' + px(2).toFixed(3) + ')');
   });
 });

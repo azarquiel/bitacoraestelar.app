@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: prerregistro
+Estado: aceptado (forma arreglada 16/16), pendiente del juicio del dueño en producción
 Ticket #786 (deuda de #780, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0058 · El difuso con máscara se pinta como luminancia, no solo el globular
@@ -148,6 +148,18 @@ escrito arriba. Ningún umbral cambió tras la revisión.
 ### Juicio del dueño
 
 No hay ciego. La aceptación es del dueño tras ver M51 y M101 en producción a bajo y alto aumento.
+
+## Resultado
+
+Medido tras el cambio con `node scripts/harness_ley_difusa_786.js --salida
+simulador_ocular/docs/validacion/786/resumen.txt`: **16/16 parejas con L0, L1 y L2 → forma
+arreglada**. Las cifras coinciden con la predicción (razón D/1:D/5 0,063-0,172; D/5 ÷ hoy
+0,97-1,21; D/5 mínimo 3,14 DN). M57 informativo, sin cambio de lectura.
+
+- I1: `harness_halo_ab_779.js` da el mismo `resumen.txt` de 0057 (solo cambia la línea del SHA).
+- I2: `scripts/test_glow_luminancia_780.js` en verde, con la máscara 0 afirmando la ley nueva y
+  los píxeles sin máscara igual que antes.
+- I3: batería rápida 153/153 en verde; ningún test de PS1 tuvo que moverse.
 
 ## Consecuencias
 
