@@ -1286,6 +1286,28 @@ sale por encima de 0,375, la ley tiene codo y es un fallo de implementación.
 **Alcance.** Es solo el codo de la compresión (`r = umbral`), con 200 mm. El
 codo del tope (exceso 1) es otro y queda fuera, como en #666.
 
+### Revisión de la enmienda #690
+
+Subagente limpio, en dos rondas.
+
+**Primera ronda, sobre 03a6deb.** Encontró cinco huecos y se cerraron en 3f0b34b:
+
+- La regla del listón era un intervalo y no fijaba el valor de cada fila. Ahora
+  es «el mayor múltiplo de 0,01 a ≥ 4,3 %», y f_e 40 pasa de 1,39 a 1,40.
+- La potencia de C no miraba los codos con `c` > 2.
+- El plan no decía qué borrar ni comprobaba la tabla a ±0,001.
+- Faltaba decir qué pasa si una celda no se puede medir.
+- Faltaba escribir que los controles son del mismo régimen.
+
+**Segunda ronda, sobre 3f0b34b.** Sin huecos. El revisor amplió el barrido de
+`c` a 0–4 y, fuera del tramo 1,90–2,30, todo `q` es ≥ 0,421. Commit revisado:
+**3f0b34b**.
+
+**Aviso del revisor, aceptado.** El assert de ±0,001 convierte L666-1 en una
+prueba de valor fijo. Cualquier cambio del render que toque Σ lo pondrá en
+rojo, aunque el listón siga pasando. Es lo que pide «Signo predicho»: un
+cambio de base obliga a volver a juzgar.
+
 ### Lo que se corre después del commit revisado
 
 1. En `scripts/test_aureola_radio.js`:
