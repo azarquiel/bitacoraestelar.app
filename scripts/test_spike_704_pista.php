@@ -41,29 +41,77 @@ ok(!p704_cruza(159091, 200000), 'los dos encima: no');
 ok(!p704_cruza(100, 159090), 'los dos debajo: no');
 ok(!p704_cruza(null, 200000), 'sin previsión: no');
 
+echo "p704_centro / P704_RADIO_CELDA (HEALPix n6):\n";
+$dist = fn(float $r1, float $d1, float $r2, float $d2): float => rad2deg(2 * asin(sqrt(min(1.0,
+    sin(deg2rad($d2 - $d1) / 2) ** 2 + cos(deg2rad($d1)) * cos(deg2rad($d2)) * sin(deg2rad($r2 - $r1) / 2) ** 2))));
+$ncel = 12 * 4 ** GAIA_AVANCE_NIVEL;
+$mal = 0;
+for ($i = 0; $i < $ncel; $i++) {
+    [$ra, $dec] = p704_centro($i);
+    $mal += gaia_ang2pix_nest(GAIA_AVANCE_NIVEL, $ra, $dec) === $i ? 0 : 1;
+}
+ok($mal === 0, "ang2pix(centro(i)) = i en las $ncel celdas");
+// Todo punto está a ≤ P704_RADIO_CELDA del centro de su celda: rejilla (paso 0,1° cerca de
+// los polos y de la frontera de casquete dec = ±41,8°, RA 0/360 incluida) más aleatorios.
+$peor = 0.0;
+$n = 0;
+$mide = function (float $ra, float $dec) use (&$peor, &$n, $dist): void {
+    [$rc, $dc] = p704_centro(gaia_ang2pix_nest(GAIA_AVANCE_NIVEL, $ra, $dec));
+    $peor = max($peor, $dist($ra, $dec, $rc, $dc));
+    $n++;
+};
+foreach ([[-90, -86], [-44, -39], [39, 44], [86, 90]] as [$d0, $d1]) {
+    for ($dec = $d0; $dec <= $d1; $dec += 0.1) {
+        for ($ra = 0; $ra < 360; $ra += 0.1 / max(cos(deg2rad($dec)), 0.05)) { $mide($ra, $dec); }
+    }
+}
+mt_srand(704);
+for ($k = 0; $k < 200000; $k++) { $mide(mt_rand() / mt_getrandmax() * 360, rad2deg(asin(2 * mt_rand() / mt_getrandmax() - 1))); }
+ok($peor <= P704_RADIO_CELDA && $peor > 0.95 * P704_RADIO_CELDA, sprintf('máx. punto–centro %.4f° ≤ %.4f°, y la cota no es holgada (%d puntos)', $peor, P704_RADIO_CELDA, $n));
+
 echo "p704_rangos (la cota por source_id no pierde celdas del cono):\n";
 $d = 4 ** (12 - GAIA_AVANCE_NIVEL) * 2 ** 35;
-foreach (P704_CONOS as $c) {
+$en = function (array $c, array $celdas) use ($d): int {
     preg_match_all('/BETWEEN (\d+) AND (\d+)/', p704_rangos($c), $m, PREG_SET_ORDER);
     $fuera = 0;
-    foreach (array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3])) as $i) {
+    foreach ($celdas as $i) {
         $dentro = false;
         foreach ($m as [, $lo, $hi]) {
             $dentro = $dentro || ((int) $lo <= $i * $d && ($i + 1) * $d - 1 <= (int) $hi);
         }
         $fuera += $dentro ? 0 : 1;
     }
-    if ($fuera) { ok(false, p704_clave($c) . ": $fuera celdas fuera de la cota"); }
-}
-ok(true, 'las celdas de los 24 conos caen dentro de su cota');
-// Punto del borde del cono (rumbo 45°): su celda, calculada aparte, está en la cota.
-foreach ([[0, 'Cygnus 0,89°'], [9, 'LMC'], [17, 'PNG']] as [$k, $et]) {
-    $c = P704_CONOS[$k];
-    $dec = $c[2] + $c[3] * 0.7071;
-    $ra = $c[1] + $c[3] * 0.7071 / cos(deg2rad($dec));
-    $i = gaia_ang2pix_nest(GAIA_AVANCE_NIVEL, $ra, $dec);
-    preg_match_all('/BETWEEN (\d+) AND (\d+)/', p704_rangos($c), $m, PREG_SET_ORDER);
-    ok((bool) array_filter($m, fn($r) => (int) $r[1] <= $i * $d && $i * $d <= (int) $r[2]), "$et: celda del borde dentro");
+    return $fuera;
+};
+// La cota vieja (muestreo + 0,2°) con la que se midió #704 cabe en la nueva: las cuentas archivadas valen.
+$fuera = 0;
+foreach (P704_CONOS as $c) { $fuera += $en($c, array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3] + 0.2))); }
+ok($fuera === 0, 'los 24 conos: la cota vieja de #704 cabe en la nueva');
+// Conos que el muestreo no cubría (#747): polo, radio grande, RA 0/360. Muestreo independiente
+// denso del disco (paso 0,02°) y de su borde (paso 0,005°).
+// Punto a `rho` grados de (ra, dec) con rumbo `th` (trigonometría esférica directa).
+$punto = function (float $ra, float $dec, float $rho, float $th): array {
+    [$d, $p] = [deg2rad($dec), deg2rad($rho)];
+    $d2 = asin(max(-1.0, min(1.0, sin($d) * cos($p) + cos($d) * sin($p) * cos($th))));
+    return [$ra + rad2deg(atan2(sin($th) * sin($p) * cos($d), cos($p) - sin($d) * sin($d2))), rad2deg($d2)];
+};
+$denso = function (float $ra, float $dec, float $r) use ($punto): array {
+    $c = [];
+    $anillos = range(0.0, $r, 0.02);
+    $anillos[] = $r;
+    foreach ($anillos as $rho) {
+        $n = max(1, (int) ceil(2 * M_PI * sin(deg2rad($rho)) / deg2rad($rho === $r ? 0.005 : 0.02)));
+        for ($j = 0; $j < $n; $j++) {
+            [$pr, $pd] = $punto($ra, $dec, $rho, 2 * M_PI * $j / $n);
+            $c[gaia_ang2pix_nest(GAIA_AVANCE_NIVEL, $pr, $pd)] = true;
+        }
+    }
+    return array_keys($c);
+};
+foreach ([['polo', 10.0, 89.5, 1.5], ['polo sur', 200.0, -89.9, 0.89], ['radio 5°', 120.0, 20.0, 5.0],
+          ['RA 0/360', 359.9, 0.3, 1.0], ['frontera casquete', 45.0, 41.81, 1.5], ['Cygnus 0,89°', 305.008, 40.0, 0.89]] as $c) {
+    $f = $en($c, $denso($c[1], $c[2], $c[3]));
+    ok($f === 0, "{$c[0]}: celdas del muestreo denso dentro de la cota" . ($f ? " ($f fuera)" : ''));
 }
 
 echo "p704_malo (casos malos sobre los datos versionados):\n";
