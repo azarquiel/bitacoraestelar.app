@@ -97,6 +97,7 @@ y los logs de sus sesiones (`~/.claude/projects/*/<sesión>.jsonl`). La deuda pe
 - `gh` es x86_64 y el `git` del sistema pasa por xcrun: da el repo dentro de la orden (la ruta de `gh api` o `--repo azarquiel/bitacoraestelar.app`), nunca con `GH_REPO=…` delante: con una variable delante `gh` deja de ser orden sola, cae en el sandbox y falla con «not in this command's allowed_domains». Usa `gh api`, no `gh pr create`/`gh pr merge`/`gh issue view`.
 - Desde un worktree, el guardián rechaza texto largo en línea: cuerpos a fichero con `-F body=@<ruta>`, GraphQL en un script de Python en `$CLAUDE_JOB_DIR/tmp`, y nada de `&&` entre `git` y `gh`.
 - `gh pr merge` desde un worktree falla al volver a `main` aunque el merge ya esté hecho: comprueba el estado antes de reintentar.
+- `gh pr checks --watch` justo tras abrir la PR o tras un push sale con «no checks reported» (código 1): los checks aún no existen. Espera a que `gh pr checks` liste alguno y entonces lanza `--watch` en segundo plano.
 - Mergear un borrador da `405`. Quitar el borrador solo por GraphQL (`markPullRequestReadyForReview`).
 - IDs de opción del tablero con `-f`, nunca `-F` (el de Done son solo dígitos).
 - El merge borra el worktree de la rama: todo commiteado antes del paso 5, y lo que siga (pasos 6-8) son llamadas a la API, sin tocar ficheros.
