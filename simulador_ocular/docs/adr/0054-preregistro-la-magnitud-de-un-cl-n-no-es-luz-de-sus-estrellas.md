@@ -85,15 +85,23 @@ Para cada fila juzgada:
 - **f_neta = (L_in − L_campo) / L_ancla.**
 - **σ_f = s_campo·√(1 + 1/8) / L_ancla**: la dispersión del campo dentro de la
   apertura, más la de la media de 8.
-- **cola_ext**: luz más allá de G = 19, extrapolada. Sea `l_k` la luz de las
-  fuentes de `A` con k ≤ G < k+1. Entonces `r = l_18 / l_17` y
-  `cola_ext = (l_18 / L_in)·r / (1 − r)` (serie geométrica por magnitud).
-  Si r ≥ 1, la serie no converge y la fila no es medible.
-- **Completitud**: giro = centro del bin de 0,5 mag de G con más fuentes,
-  entre G = 12 y G = 21 y sin corte en 19 (esta consulta llega hasta G < 21).
-  Se mide dentro de `A` y en el campo sumado. **Δgiro = giro_campo −
-  giro_dentro.** Si Δgiro ≥ 0,5 mag, Gaia pierde estrellas en el objeto antes
-  que en el campo.
+- **cola_ext**: luz más allá de G = 19, extrapolada. Sea `l_18` la luz de las
+  fuentes de `A` con 18 ≤ G < 19, y `N_k` las que tienen k ≤ G < k+1.
+  Entonces `r = 10^(−0,4)·N_18 / N_17` (por cuentas: una sola estrella no
+  lo mueve) y `cola_ext = (l_18 / L_in)·r / (1 − r)` (serie geométrica por
+  magnitud). Si r ≥ 1, la serie no converge y la fila no es medible.
+- **Completitud**: histograma de G en bins de 0,5 mag entre G = 12 y G = 21
+  (esta consulta llega hasta G < 21), suavizado con una suma móvil de 3 bins.
+  giro = centro del bin con más cuentas; si hay empate, el más débil. Se mide
+  dentro de `A` y en el campo sumado. **Δgiro = giro_campo − giro_dentro.**
+  Si Δgiro ≥ 0,5 mag, Gaia pierde estrellas en el objeto antes que en el
+  campo. Hace falta `N_dentro(G < 21) ≥ 100`; con menos, el pico es ruido de
+  Poisson y la fila no es medible.
+- **Margen de color:** el parche es de la banda g, y el anclaje reparte la luz
+  según el flujo en g. Las OB de un Cl+N joven tienen g − V ≈ −0,3, así que
+  se comen unas 10^(0,12) = 1,32 veces lo que dice B en V. D usa
+  **f_juez = 1,32·f_bruta**. Con estrellas rojas o embebidas, el margen
+  sobra (lado seguro).
 
 Fuente: TAP de GAVO, tabla `gaia.dr3lite`, sin cuenta. El render usa DR4 por
 ESA, y DR3 y DR4 difieren en G − V hasta 0,07 mag (ADR 0048): es un 7 % de f.
@@ -146,8 +154,8 @@ observada, así que un núcleo incompleto lo pasaría con más facilidad.
    cerrada (AC5).
 2. **Medible:** σ_f ≤ 0,25, r < 1, cola_ext ≤ 0,05 y Δgiro < 0,5. Una fila
    no medible no entra.
-3. **D (error acotado):** una fila medible entra si **f_bruta < 0,5** (por
-   tanto f_neta < 0,5).
+3. **D (error acotado):** una fila medible entra si **f_juez = 1,32·f_bruta
+   < 0,5** (por tanto f_neta < 0,5).
 4. **Referencia (AC2 y AC3):** NGC 1931 y al menos otra fila pasan 2 y 3. Si
    no, el ticket se cierra por AC5: la clase sigue cerrada y este ADR guarda
    las cifras.
@@ -172,13 +180,30 @@ que pase D, el método tendría que perder la mitad de la luz: 0,75 mag.
   Con s de 8 aperturas (7 g.l., t de Student), eso es un 96 % a una cola, no
   el 97,7 % de la normal. f_bruta no resta el campo: el caso malo solo pasaría
   D si f_bruta < 0,5, y f_bruta ≥ f_neta.
-- **Incompletitud en el núcleo:** la vigila Δgiro en cada fila.
+- **Incompletitud en el núcleo:** la vigila Δgiro en cada fila. No ve
+  parejas cerradas ni una estrella brillante que falte en un núcleo pequeño;
+  en las 6 decisivas la más brillante es de V 8 a 10, así que es poco
+  probable. Una nube oscura (NGC 1333, NGC 7129) adelanta el pico sin que Gaia
+  pierda nada: descarta filas de más, no las deja pasar.
 
 Sin parámetros libres: R, R_A = 1,27·R, el desplazamiento 3·R_A, las 8
 aperturas, G < 19 (G < 21 para el giro), el bin de 0,5, el umbral 0,5 y los
 topes de σ_f, r, cola_ext y Δgiro quedan fijados aquí, antes de consultar
 nada. mlim no hace falta barrerlo: la cota vale para todo mlim (sección «Por
 qué dos f acotan»).
+
+## Predicción por escrito
+
+**Lo más probable es cerrar por AC5.** El listón es duro a propósito: B
+incluye el campo en todo `A`. NGC 1931 está en b ≈ +0,3°. Un cálculo grosero
+da que el campo hasta G < 19 en `A` (unos 29 arcmin²) integra V ≈ 10 a 11,
+frente a un ancla de V = 10,1. Solo el campo deja f_bruta en torno a 0,4–0,7,
+antes de contar el cúmulo.
+
+La relajación honesta sería medir B solo dentro de la escena (isofota μ = 25),
+porque las fuentes de A que quedan fuera se pintan y no se comen el ancla. No
+se usa aquí: este ADR fija A para los dos lados. Si cierra por AC5, esa es la
+enmienda candidata, con su propio prerregistro.
 
 ## Referencia, grados de libertad, forma
 
@@ -197,6 +222,7 @@ qué dos f acotan»).
 | Incompletitud en el núcleo | baja f: falso nebular, el lado peligroso; lo vigila Δgiro |
 | Fuentes conservadas, del objeto o del campo (en H0) | la nebulosa sale más débil, el lado peligroso; lo acota f_bruta |
 | Fuentes fuera de Gaia (G > 19 o no detectadas) | igual que las conservadas; lo acotan cola_ext y Δgiro |
+| Color de las fuentes (parche en g) | las azules se comen más ancla que su V; lo cubre el margen de 1,32 |
 | Extinción, en las 6 decisivas | no mueve f: Gaia y la `mag_v` la ven igual |
 | Extinción, en las 9 recortadas | f compara con el suelo, no con una medida, así que la extinción no aplica |
 
@@ -245,3 +271,13 @@ qué dos f acotan»).
 5. **La niebla bajo mlim (ADR 0022).** Si la capa de estrellas la pinta dentro
    del parche, S_bajo pasa también al lado H1. Sigue acotado: S_bajo ≤ S ≤ B,
    así que f_bruta lo cubre.
+
+## Cierre de la revisión de `5782e5e`
+
+1. **Color.** Se añade el margen de 1,32 (f_juez).
+2. **Ruido de Δgiro.** Se pide N ≥ 100, suma móvil de 3 bins y, en empate, el
+   bin más débil. La confusión con la extinción queda escrita y va al lado
+   seguro.
+3. **r con un solo bin de luz.** Ahora r va por cuentas.
+4. **D quizá demasiado duro.** La predicción queda escrita: lo más probable
+   es AC5. La relajación por la escena es la enmienda candidata.
