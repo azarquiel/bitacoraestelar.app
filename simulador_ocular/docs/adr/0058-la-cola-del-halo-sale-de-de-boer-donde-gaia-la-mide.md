@@ -51,7 +51,7 @@ No hay ningún parámetro libre: todo sale de la tabla y de la distancia de Harr
   Se resuelve la ecuación de Poisson con ρ̂(φ) = e^φ·P(g + 3/2, φ) (Gieles y Zocchi 2015) a partir
   de W0 = `WLime` y g = `gLime`, y se escala para que su r_t coincida con `rtLime`. Para pasar a
   segundos de arco: `rtLime`[pc]·206 265/(1000·d_kpc de Harris).
-- r_s = max(`rtie`, primer nodo de Trager). Es la frontera que usa el propio artículo: fuera de ella,
+- r_s = `rtie`, con `rtie` ≤ rUlt (Revisión 3). Es la frontera que usa el propio artículo: fuera de ella,
   su perfil es Gaia. El empalme es continuo en Σ, así que no hay escalón (invariante 7 del render).
 - A partir de r_t de Harris, cero, como hoy (ADR 0035). Si `rtLime` cae antes, L ya es cero desde ahí.
 - **Por qué LIMEPY y no otro modelo.** El artículo concluye que King y Wilson son demasiado simples:
@@ -81,7 +81,7 @@ cosas: se declaran.
 k = M_nuevo/M_hoy, donde M es Σ ∫Σ·num·c en el anillo 4-8 r_h y V ≤ 19,07 (las cinco filas de la tabla
 «≤8 r_h» de `node scripts/harness_fusion_blending.js --atribucion`). Hoy M = 641,9 y N = 841.
 - **AC4 (total):** pasa si |N − M_nuevo| ≤ 2√N = 58,0. Es decir, si M_nuevo está entre 783 y 899, o k
-  entre **1,220 y 1,400**. N no cambia con el arreglo.
+  entre **1,220 y 1,400** (se juzga sobre M_nuevo: 783-899, Revisión 6). N no cambia con el arreglo.
 - **AC2:** pasa si los cuatro puntos siguientes se cumplen.
   1. Se cumple AC4. El ancla sostiene la amplitud del exceso.
   2. En las filas de ≤2 r_h y ≤4 r_h, cada cat/mod se mueve ≤ 2σ, donde σ es la de esa fila en
@@ -125,7 +125,7 @@ Si no hay arreglo, el código vuelve a `main`, y el spike y su salida se quedan 
   - Con k = 1,40: 14-16 da 1,17 (+1,7σ), 16-17 da 1,40 (+3,6σ), 17-18 da 0,93 (−1,4σ) y 18-19
     da 0,86 (−3,8σ).
   - En toda la ventana, 16-17 sigue alto: es el bulto del punto 5, fuera de alcance.
-- **Anillos interiores:** 4-8 lleva el 4,2 % de ∫Σ. Con k = 1,4, ≤2 y ≤4 bajan un 1,7 % solo por
+- **Anillos interiores:** 4-8 lleva el 4,2 % de ∫Σ. (Sustituido, ver Revisión 4.) Con k = 1,4 y 8-r_t fijo, ≤2 y ≤4 bajarían un 1,7 % por
   renormalizar, por debajo de 1σ en todas sus filas (la menor es σ = 2,6 % en ≤2, 18-19). Si el empalme
   en r_s < 4 r_h cambia también 2-4, eso se mide con el arnés. La predicción es que se mueve menos que
   4-8.
@@ -181,10 +181,26 @@ aquí, y lo que se escribe aquí manda sobre lo de arriba:
 
 Los huecos 1, 3 y 6 cambian la regla: hay una segunda revisión.
 
+**Segunda revisión** (sobre `9440270`): 1, 2, 3, 5, 7 cerrados. Se cierran aquí:
+- **4.** Signo predicho: si el tramo 4 r_h-r_t gana flujo, el modelo interior baja y cat/mod
+  **sube** en todas las filas de ≤2 y ≤4. Si 2-4 cambia por el empalme, se mueve menos que 4-8. Un
+  movimiento de signo contrario delata un error del solucionador → sin veredicto.
+- **6a.** La columna `rhLime` del ReadMe de B1 dice «Half-mass radius from the Limepy model fit»,
+  sin decir si es 3D o proyectado. Se toma 3D (convención de limepy). Si la comprobación falla:
+  sin veredicto, nunca un pase falso.
+- **8.** `halo_e3_596.txt` sale de `node scripts/test_halo_v7_e3.js` sobre `0690337`.
+- **A (nuevo).** Un fallo de E3.2b en **cualquier** cúmulo de la regla lleva a la salida 4. Se
+  dice cuál y no se excluye a posteriori. Ya cerca del listón: M2 8-∞ −0,20 (5 puntos) y M55
+  4-8 −0,17 (4 puntos).
+- **B (nuevo).** Las frases de la Decisión que contradecían esto se corrigen en su sitio.
+
+Ningún hueco de la segunda pasada cambia la regla, el listón ni el estadístico: el prerregistro
+queda cerrado.
+
 ## Alternativas descartadas
 
 - **Un factor por cúmulo ajustado al catálogo.** Sería sintonía: se descarta (ADR 0005).
 - **King o Wilson de de Boer.** El propio artículo dice que no reproducen la extensión.
-- **SPES.** Añade parámetros (η, B) y deja r_t por debajo de Jacobi. Se puede probar más adelante si
-  LIMEPY no pasa, pero con su propio prerregistro.
+- **SPES.** Añade parámetros (η, B) y deja r_t por debajo de Jacobi. No hay segundo intento en M13
+  (Revisión 6b).
 - **Arreglo solo para M13.** Se descarta por generalidad: `formaTrager` sirve a 124 globulares.
