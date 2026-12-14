@@ -1,7 +1,7 @@
 # 0059 · NGC 1931 se pinta con una textura IPHAS Hα generada fuera de línea
 
 Fecha: 2026-12-14
-Estado: prerregistro, sin corrida
+Estado: prerregistro; corrida 1 en rojo por el barrido; Enmienda 1 (post-hoc) pendiente de revisión
 Ticket: #800
 Enmienda a: [0058](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) (aplica su «Decisión» con imagen IPHAS)
 
@@ -155,3 +155,40 @@ afín, no «monótono»).
 2.ª revisión sobre `84319b2`: cerrados en el commit siguiente el paso del
 barrido (0,05) y la cifra del sondeo sin fichero; corregidos «Grados de
 libertad» (0,4994″/px) y «Controles». Sin huecos abiertos.
+
+## Corrida 1: rojo por el barrido
+
+`simulador_ocular/docs/validacion/ngc1931_iphas_800.md` (commit de la
+corrida, sobre `bfbf5ae`): la textura publicada da r_eq 21,65″ (razón
+0,984), sin borde ni hueco; la predicción se cumple (0,00″ frente al recorte
+en coma flotante); el reescalado 0,6× se rechaza (0,627). Pero el barrido de
+potencia **acepta k = 1,35** (razón 1,296) donde el prerregistro esperaba
+rechazo. Por la letra, **no pasa**: NGC 1931 no se publica con esta corrida.
+
+Causa: la columna «esperado» suponía razón = k. La respuesta es compresiva
+(0,6 → 0,627; 1,35 → 1,296) y el parche parte de 0,984, no de 1. Este ADR
+estrechó el filo a 0,70 y 1,30; el 0058 lo juzgaba con un paso de tolerancia
+(`scripts/spike_ngc1931_forma.py:235`, ±0,05 alrededor del filo).
+
+## Enmienda 1 (post-hoc): el filo del barrido es el del 0058
+
+**Declarada post-hoc: escrita después de ver la corrida 1.** No hay
+atenuante en ficheros previos: en `ngc1931_forma_798.md` la corrida 1 del
+0058 aceptaba 1,35 (1,271) y la corrida 4 lo rechazaba (1,317). Aceptar esta
+enmienda es decisión del dueño del ticket, no del revisor.
+
+- **Cambia:** sin juicio en el barrido los k a un paso (0,05) del filo, como
+  en el 0058: 0,65–0,75 y 1,25–1,35. Juzgados: 0,50–0,60 (rechaza),
+  0,80–1,20 (acepta) y 1,40–1,50 (rechaza). Ningún parámetro nuevo: es la
+  banda que ya usaba la regla madre.
+- **No cambia:** listón, referencia 22,0″, medida, caso malo 0,6× (debe seguir
+  rechazado), predicción ±1″ y el resto del prerregistro.
+- **Potencia real, declarada:** en esta tubería un parche encogido se rechaza
+  desde 0,65× y uno inflado no se rechaza hasta 1,40×. El listón deja pasar
+  parches hasta un ~35 % más grandes que la textura.
+- **Cielo del marco:** dio 21,48″ y pasa el listón. Como prevé el
+  prerregistro, se declara: el listón no distingue el cielo del vecino del de
+  la ley del marco en este objeto (signo «menor» cumplido, −0,17″).
+
+La corrida 2 vuelve a correr lo mismo con este filo, después de la revisión
+de esta enmienda.
