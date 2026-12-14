@@ -29,7 +29,7 @@ fracción la imprime la corrida.
 2. **RICE: astropy, solo en el generador.** `scripts/gen_iphas_recorte.py`
    (numpy, scipy, astropy; se corre con
    `uv run --no-project --with astropy --with numpy --with scipy python -I`)
-   descomprime el CCD, lo reproyecta (bilineal) a una rejilla TAN de 0,5″/px
+   descomprime el CCD, lo reproyecta (bilineal) a una rejilla TAN
    centrada en la fila del catálogo, con el lado y los píxeles de la fila
    (`ps1LadoArcmin` = 4,32′, `ps1SalidaParche` = 519 px, 0,4994″/px: la
    misma rejilla que tendría un parche PS1 de esta fila), y mide en el CCD el cielo (mediana)
@@ -102,8 +102,8 @@ Si pasa, se publica; si no, NGC 1931 sigue como en `main` y se reabre el #800.
 Antes de escribir esto se pasó **el recorte en coma flotante, sin PNG16**
 por `montar` (scripts no versionados) para saber si el runtime destruía la
 forma (amenazas del 0058: máscara, cielo del marco, estrellas de la escena).
-Dio r_eq dentro del listón y a menos de 0,1″ del recorte sin montar. Esas
-cifras no se citan: la corrida las rehace con scripts versionados. Ninguna
+No destruyó la forma. Sus cifras no se citan: la corrida las rehace con
+scripts versionados. Ninguna
 cifra de la regla se tocó después.
 
 ### Puntos de `CODING_STANDARDS.md` § Prerregistros
@@ -118,15 +118,15 @@ cifra de la regla se tocó después.
   tiene nebulosa, cielo más alto → contorno más pequeño). Se publica su cifra;
   no decide nada. Si cae dentro del listón, se declara que el listón no
   distingue el cielo.
-- **Potencia.** Barrido de reescalado 0,5×, 0,6×, 0,7×, 0,8×, 1,2×, 1,3×,
-  1,4×, 1,5× sobre el `datos` de producción: acepta en 0,8×–1,2× y rechaza
-  en 0,5×–0,6× y 1,4×–1,5× (lo esperado con ±30 %). 0,7× y 1,3× están en el
-  filo y se publican sin juicio. La regla del 0058 no se toca: no hay
+- **Potencia.** Barrido de reescalado de 0,50× a 1,50× en pasos de 0,05 (el
+  paso del 0058) sobre el `datos` de producción: acepta en 0,75×–1,25× y
+  rechaza en 0,50×–0,65× y 1,35×–1,50× (lo esperado con ±30 %). 0,70× y
+  1,30× están en el filo y se publican sin juicio. La regla del 0058 no se toca: no hay
   parámetro libre que ajustar.
 - **Referencia no degenerada.** La referencia (22,0″) es de otra corrida y
   otra rejilla (IPHAS crudo, corrida 4); lo juzgado es el parche de runtime.
-- **Grados de libertad.** Ninguno ajustado: lado 4,32′ y 0,5″/px son los del
-  0058; cielo y σ salen del anillo 4–6′ ya fijado; la máscara y la medida son
+- **Grados de libertad.** Ninguno ajustado: lado 4,32′ y la rejilla de 0,4994″/px son
+  los de la fila (`ps1LadoArcmin`, `ps1SalidaParche`); cielo y σ salen del anillo 4–6′ ya fijado; la máscara y la medida son
   las de sus enmiendas.
 - **Forma separada de la amplitud.** El contorno es relativo al pico; el
   brillo lo fija mag_v.
@@ -139,7 +139,8 @@ cifra de la regla se tocó después.
   para otros objetos. La desviación del #462 (`console.warn`) vale solo para
   las filas de `PS1_CLN_APROXIMADAS`.
 - **Controles del mismo régimen.** No hay: la regla elige la imagen de una
-  fila. Los casos (a) y (b) hacen de control.
+  fila. El reescalado 0,6× y la imagen PS1 g
+  hacen de control.
 
 ### Revisión
 
@@ -150,3 +151,7 @@ barrido de potencia por la tubería nueva; cifras sin fichero versionado
 versionados; puente JS→Python con nombre; NaN, Gaia DR4 y rejilla
 declarados; argumento del signo corregido (decodificación lineal + anclaje
 afín, no «monótono»).
+
+2.ª revisión sobre `84319b2`: cerrados en el commit siguiente el paso del
+barrido (0,05) y la cifra del sondeo sin fichero; corregidos «Grados de
+libertad» (0,4994″/px) y «Controles». Sin huecos abiertos.
