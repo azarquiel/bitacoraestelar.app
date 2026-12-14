@@ -101,10 +101,11 @@ Parche, cielo y anclaje:
 | [0045 · μ asumida en regiones HII](0045-preregistro-mu-asumida-en-regiones-hii.md) | prerregistro | enmienda 0031; enmendado por 0046 |
 | [0046 · El brillo de las HII sin fotometría se mide en PS1](0046-preregistro-brillo-medido-en-ps1-para-regiones-hii.md) | prerregistro (M1 saltado por el dueño, post hoc) | enmienda 0045; enmendado por 0047 |
 | [0047 · El brillo de las HII sin magnitud sale de su continuo de radio](0047-preregistro-brillo-de-radio-para-regiones-hii.md) | decisión del dueño (post hoc) | enmienda 0046 |
-| [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. |
+| [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. Enmendado por 0058. |
+| [0058 · Brillo de la nebulosa de un Cl+N en PS1 con estrellas Gaia enmascaradas](0058-preregistro-brillo-de-la-nebulosa-de-un-cl-n-en-ps1.md) | prerregistro y medida | enmienda 0056; #785: **control positivo falla** (NGC 1952 Δ +0,92; IC 63 y NGC 6853 no medibles), negativo pasa (4 cúmulos); NGC 1931 m 11,26 σ_tot 0,50, fuera. `Cl+N` sigue cerrada (AC6). |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0058).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0059).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
