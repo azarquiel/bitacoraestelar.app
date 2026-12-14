@@ -88,8 +88,9 @@ M3 y M15 (informativos): razón G 0,067-0,253, razón solo 0,15-0,35.
    así que juega contra el listón: no lo ayuda.
 3. A D/2 y D/1 el glow solo sale **más oscuro** que hoy en las 4 parejas.
 4. El halo tenue (0 < sHalo < 1) sale más oscuro que hoy en todas las pupilas: con x = F/Fcielo
-   pequeño, Δ ≈ (pendiente sRGB · L_cielo)·x, entre 4x (fondo 4 DN) y 14,5x (fondo 21 DN), frente
-   a 24x de la ley de contraste. `scripts/test_halo_exterior_lineal.js` (DN ≤ DN_lineal) debe
+   pequeño, Δ ≈ (pendiente sRGB · L_cielo)·x: 14,5x a D/5 (fondo 20,6 DN), 4x a D/2 (fondo
+   3,8 DN) y ~1x a D/1 (fondo 0,96 DN), frente a 24x de la ley de contraste (≈ 19x a D/1, donde
+   el suelo SB_SUELO_PINTADO está activo: SBe > 25,08 con p < 1,12 mm). `scripts/test_halo_exterior_lineal.js` (DN ≤ DN_lineal) debe
    seguir en verde sin tocarlo.
 
 ### Listón (juzga #780)
@@ -101,20 +102,29 @@ celdas; la razón usa su propia D/5, nunca una celda sola.
 - **L2 (glow solo, segunda medida juzgada).** Glow solo decrece en cada paso y
   0,05 ≤ G_solo(D/1)/G_solo(D/5) ≤ 0,5. G con estrellas lo confunde el tapado del núcleo (lo dice
   el ticket), así que el glow solo juzga también.
-- **Veredicto.** «Forma arreglada» si L1 y L2 se cumplen en ≥ 3 de 4 parejas. Si no: se revierte
+- **L3 (signo 2, separa la ley del caso malo F·dim).** A D/5 el glow solo sale **mayor** que el
+  de 779 en la misma pareja (105,9 / 92,7 / 120,9 / 110,1 DN). F·dim da razón de glow solo
+  0,113-0,168, que L2 no separa de la ley (0,149-0,166); a D/5 baja (90,0 / 77,0 / 104,9 /
+  94,1) y la ley sube (181,6 / 137,5 / 234,4 / 198,0).
+- **Veredicto.** «Forma arreglada» si L1, L2 y L3 se cumplen en ≥ 3 de 4 parejas. Si no: se revierte
   el cambio de producción, el ticket queda con el veredicto y no se prueba otra ley sin una
   enmienda revisada.
 
 ### Casos malos y rechazo
 
-| Caso malo | razón G | razón solo | Lo rechaza |
-|---|---|---|---|
-| Ley de hoy (no arreglar) | 1,13-1,49 (aprox.), 779: 1,26-1,41 | 0,79-0,82 | L1 y L2 (> 0,5) |
-| Doble conteo (F·dim y luego luminancia) | −0,001 a 0,000 | 0,006-0,008 | L2 (< 0,05) |
-| Ley predicha | 0,047-0,074 | 0,149-0,166 | pasa los dos |
+| Caso malo | razón G | razón solo | D/5 solo vs 779 | Lo rechaza |
+|---|---|---|---|---|
+| Ley de hoy (no arreglar) | 779: 1,22-1,49 | 0,79-0,82 | igual | L1 y L2 (> 0,5) |
+| F·dim antes de `valorDeFlujo` (ley descartada) | no calculada | 0,113-0,168 | baja 13-17 % | L3 |
+| Doble conteo (F·dim y luego luminancia) | −0,001 a 0,000 | 0,006-0,008 | baja | L2 (< 0,05) y L3 |
+| Ley predicha | 0,047-0,074 | 0,149-0,166 | sube 48-94 % | pasa los tres |
 
-El suelo 0,05 de L2 queda a ×3 de la predicción más baja (0,149) y a ×6 del doble conteo más alto
-(0,008). No hay parámetro libre: la ley no se ajusta, así que no hay rango que barrer.
+La ley no tiene parámetro libre: no se ajusta y no hay rango que barrer.
+
+**Post-hoc declarado.** El suelo 0,05 de L2 se eligió viendo la predicción (0,149) y el doble
+conteo (0,008); queda a ×3 y ×6. El corte del ciego (0,5·r_p) y el «≥ 1 DN» del anillo, abajo,
+se eligieron viendo el fracaso de 779 y la predicción del anillo. El tope 0,5 viene del ticket.
+Aceptarlos es decisión del dueño.
 
 ### Invariantes (criterio 3 del ticket)
 
@@ -131,9 +141,14 @@ El suelo 0,05 de L2 queda a ×3 de la predicción más baja (0,149) y a ×6 del 
 
 - Pares: M13 y M5 a 200 y 400 mm con M = D/2, más la trampa M3 a 200 mm (A = B). Orden por la
   semilla fija de 0055.
-- **Corte: 0,75·r_p de la propia celda** (r_p a D/2, de 779: M13 3,86′ y 3,69′, M5 4,34′ y
-  4,15′; cortes 2,90′, 2,77′, 3,26′, 3,11′). r_p no cambia con la ley (invariante 1), así que
-  el corte se fija ya. Queda dentro del glow pintado por construcción (sHalo ≥ 0,5 en r ≤ r_p).
+- **Corte: 0,5·r_p de la propia celda** (r_p a D/2, de 779: M13 3,86′ y 3,69′, M5 4,34′ y
+  4,15′; cortes 1,93′, 1,85′, 2,17′, 2,08′). r_p no cambia con la ley (invariante 1), así que
+  el corte se fija ya. Que caiga dentro del glow pintado no sale de sHalo (r_p es el mayor r con
+  sHalo ≥ 0,5, y sHalo ≥ 0,5 no garantiza DN > 0), sino de la predicción del anillo con el
+  difuso de producción a D/2 y la ley (`.tmp/anillo780.js`): media en [0,5·r_p, r_p] de
+  5,95 / 4,57 / 5,01 / 3,76 DN (M13 200, M13 400, M5 200, M5 400) y 4,94 en la trampa M3; el
+  glow de la ley llega a 1 DN en 1,0-1,1·r_p. Con 0,75·r_p el anillo daría 1,7-2,6 DN, demasiado
+  cerca del umbral de 1 DN: se descartó.
 - El arnés comprueba A ≠ B byte a byte y que el anillo [corte, r_p] del glow entero tenga
   ≥ 1 DN de media sobre el fondo; si no, el par se descarta y se apunta.
 - Regla de 0055: prefiere el cortado en 4/4 = el halo aún sobra. El ciego lo hace el dueño: hasta
@@ -142,5 +157,16 @@ El suelo 0,05 de L2 queda a ×3 de la predicción más baja (0,149) y a ×6 del 
 ### Corrida
 
 `node scripts/harness_halo_ab_779.js --ciego simulador_ocular/docs/validacion/780/ciego
---corte-rp 0.75 --salida simulador_ocular/docs/validacion/780/resumen.txt`. El arnés añade L2 y
+--corte-rp 0.5 --salida simulador_ocular/docs/validacion/780/resumen.txt`. El arnés añade L2, L3 y
 el veredicto de este ADR; 779 queda intacto.
+
+## Revisión del prerregistro
+
+- Revisado caa89c1 (subagente limpio). Huecos cerrados en el commit siguiente:
+  1. El listón no separaba la ley de F·dim (razón solo 0,113-0,168): se añade L3 (D/5 sube) y la
+     fila en casos malos.
+  2. Rango de 779 corregido a 1,22-1,49 (solo las 4 parejas juzgadas).
+  3. Pendientes del signo 4 por pupila, con D/1 (~1x frente a ≈ 19x con el suelo activo).
+  4. «Dentro del glow por construcción» era falso: el corte pasa a 0,5·r_p con el DN del anillo
+     predicho (antes 0,75·r_p, anillo 1,7-2,6 DN).
+  5. Post-hoc declarados: suelo 0,05, corte 0,5·r_p y umbral 1 DN.
