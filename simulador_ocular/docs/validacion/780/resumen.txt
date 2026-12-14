@@ -1,0 +1,167 @@
+# Arnés A/B del halo (#779, ADR 0055 con sus enmiendas 1 y 2)
+# node scripts/harness_halo_ab_779.js --ciego simulador_ocular/docs/validacion/780/ciego --corte-rp 0.5 --salida simulador_ocular/docs/validacion/780/resumen.txt
+# arnés en f1136b3
+# SQM 21, T 0.9, pupila 7 mm, AFOV 52°, lienzo 400 px, DR4, sintéticas realización 0, perceptual, H2C
+# r_p: mayor r con sHalo ≥ 0,5 · r_cola: sHalo > 0,01 · r_C: Crumey con H2c (θ = 2r) · r_norm: r_p con Im/q̄ · radios en arcmin
+# G = glow en r ≤ 0,25 r_h (DN_on − DN_off tras pintarFot) · razón = G/estrellas · q por anillo [0-0,25-0,5-1-2-4-8 r_h]: (ΣF_dib + ∫Im·sHalo)/∫Σ·S1_tot; qFís con sHalo = 1
+M13        D100   M20    r_p 3.90  r_cola 5.87  r_C 21.01  r_norm 3.41  2r_p/Dcat 0.47  2r_norm/Dcat 0.41  2r_C/Dcat 2.55  2r_p/r_h 4.61  2r_p/r_c 12.57
+    G 103.0  estrellas 80.0  razón 1.288  q̄(0-1 r_h) 1.54  ctl 2r_p/Dcat f=0,1 0.19 f=10 0.90  glow solo (sin estrellas) 184.3 sobre fondo 21.0
+    q    1.600 1.478 1.541 1.583 fuera fuera   qFís 1.600 1.478 1.541 1.635 fuera fuera   qEst 0.600 0.478 0.541 0.635 fuera fuera
+M13        D100   M50    r_p 3.61  r_cola 5.50  r_C 15.35  r_norm 3.24  2r_p/Dcat 0.44  2r_norm/Dcat 0.39  2r_C/Dcat 1.86  2r_p/r_h 4.27  2r_p/r_c 11.65
+    G 24.5  estrellas 59.5  razón 0.411  q̄(0-1 r_h) 1.42  ctl 2r_p/Dcat f=0,1 0.18 f=10 0.84  glow solo (sin estrellas) 72.8 sobre fondo 4.0
+    q    1.439 1.403 1.406 1.481 fuera fuera   qFís 1.439 1.403 1.406 1.560 fuera fuera   qEst 0.439 0.402 0.409 0.615 fuera fuera
+M13        D100   M100   r_p 3.28  r_cola 5.09  r_C 11.74  r_norm 2.95  2r_p/Dcat 0.40  2r_norm/Dcat 0.36  2r_C/Dcat 1.42  2r_p/r_h 3.88  2r_p/r_c 10.59
+    G 9.1  estrellas 36.1  razón 0.253  q̄(0-1 r_h) 1.36  ctl 2r_p/Dcat f=0,1 0.15 f=10 0.79  glow solo (sin estrellas) 31.1 sobre fondo 1.0
+    q    1.372 1.368 1.355 1.388 fuera fuera   qFís 1.372 1.368 1.355 1.514 fuera fuera   qEst 0.376 0.388 0.423 0.654 fuera fuera
+M13        D200   M40    r_p 4.43  r_cola 6.52  r_C 21.01  r_norm 4.02  2r_p/Dcat 0.54  2r_norm/Dcat 0.49  2r_C/Dcat 2.55  2r_p/r_h 5.24  2r_p/r_c 14.29
+    G 87.3  estrellas 82.3  razón 1.062  q̄(0-1 r_h) 1.37  ctl 2r_p/Dcat f=0,1 0.25 f=10 0.99  glow solo (sin estrellas) 171.8 sobre fondo 21.0
+    q    1.394 1.350 1.374 1.509 fuera fuera   qFís 1.394 1.350 1.374 1.520 fuera fuera   qEst 0.394 0.350 0.392 0.632 fuera fuera
+M13        D200   M100   r_p 3.86  r_cola 5.83  r_C 14.44  r_norm 3.61  2r_p/Dcat 0.47  2r_norm/Dcat 0.44  2r_C/Dcat 1.75  2r_p/r_h 4.56  2r_p/r_c 12.44
+    G 20.1  estrellas 53.9  razón 0.373  q̄(0-1 r_h) 1.24  ctl 2r_p/Dcat f=0,1 0.20 f=10 0.89  glow solo (sin estrellas) 61.9 sobre fondo 4.0
+    q    1.212 1.232 1.280 1.369 fuera fuera   qFís 1.212 1.232 1.280 1.407 fuera fuera   qEst 0.285 0.337 0.450 0.655 fuera fuera
+    ciego M13_200mm_100x: corte 1.93′ = 0.5·r_p, anillo [corte, r_p] del glow solo 5.77 DN
+M13        D200   M200   r_p 3.32  r_cola 5.01  r_C 10.59  r_norm 3.12  2r_p/Dcat 0.40  2r_norm/Dcat 0.38  2r_C/Dcat 1.28  2r_p/r_h 3.93  2r_p/r_c 10.72
+    G 5.8  estrellas 41.4  razón 0.140  q̄(0-1 r_h) 1.22  ctl 2r_p/Dcat f=0,1 0.16 f=10 0.77  glow solo (sin estrellas) 27.2 sobre fondo 1.0
+    q    1.236 1.188 1.238 1.252 fuera fuera   qFís 1.236 1.188 1.238 1.337 fuera fuera   qEst 0.425 0.403 0.499 0.667 fuera fuera
+M13        D400   M80    r_p 4.39  r_cola 6.52  r_C 19.37  r_norm 4.19  2r_p/Dcat 0.53  2r_norm/Dcat 0.51  2r_C/Dcat 2.35  2r_p/r_h 5.20  2r_p/r_c 14.16
+    G 70.7  estrellas 77.1  razón 0.916  q̄(0-1 r_h) 1.18  ctl 2r_p/Dcat f=0,1 0.26 f=10 0.99  glow solo (sin estrellas) 148.7 sobre fondo 21.0
+    q    1.150 1.169 1.210 1.317 fuera fuera   qFís 1.150 1.169 1.210 1.322 fuera fuera   qEst 0.243 0.303 0.420 0.628 fuera fuera
+M13        D400   M200   r_p 3.69  r_cola 5.66  r_C 12.39  r_norm 3.57  2r_p/Dcat 0.45  2r_norm/Dcat 0.43  2r_C/Dcat 1.50  2r_p/r_h 4.37  2r_p/r_c 11.91
+    G 12.0  estrellas 65.8  razón 0.182  q̄(0-1 r_h) 1.12  ctl 2r_p/Dcat f=0,1 0.19 f=10 0.86  glow solo (sin estrellas) 54.3 sobre fondo 4.0
+    q    1.200 1.091 1.075 1.149 fuera fuera   qFís 1.200 1.091 1.075 1.184 fuera fuera   qEst 0.464 0.380 0.489 0.685 fuera fuera
+    ciego M13_400mm_200x: corte 1.85′ = 0.5·r_p, anillo [corte, r_p] del glow solo 4.38 DN
+M13        D400   M400   r_p 3.20  r_cola 5.01  r_C 8.94  r_norm 3.12  2r_p/Dcat 0.39  2r_norm/Dcat 0.38  2r_C/Dcat 1.08  2r_p/r_h 3.79  2r_p/r_c 10.32
+    G 5.3  estrellas 42.5  razón 0.124  q̄(0-1 r_h) 1.07  ctl 2r_p/Dcat f=0,1 0.14 f=10 0.77  glow solo (sin estrellas) 21.4 sobre fondo 1.0
+    q    1.145 1.007 1.046 1.092 fuera fuera   qFís 1.145 1.007 1.046 1.171 fuera fuera   qEst 0.585 0.470 0.544 0.704 fuera fuera
+M5         D100   M20    r_p 4.34  r_cola 6.88  r_C 22.71  r_norm 3.78  2r_p/Dcat 0.58  2r_norm/Dcat 0.50  2r_C/Dcat 3.03  2r_p/r_h 4.90  2r_p/r_c 19.72
+    G 128.3  estrellas 77.5  razón 1.655  q̄(0-1 r_h) 1.44  ctl 2r_p/Dcat f=0,1 0.20 f=10 1.17  glow solo (sin estrellas) 206.8 sobre fondo 21.0
+    q    1.416 1.468 1.432 1.455 fuera fuera   qFís 1.416 1.468 1.432 1.509 fuera fuera   qEst 0.415 0.467 0.432 0.508 fuera fuera
+M5         D100   M50    r_p 4.02  r_cola 6.42  r_C 16.48  r_norm 3.60  2r_p/Dcat 0.54  2r_norm/Dcat 0.48  2r_C/Dcat 2.20  2r_p/r_h 4.54  2r_p/r_c 18.25
+    G 38.3  estrellas 65.1  razón 0.588  q̄(0-1 r_h) 1.35  ctl 2r_p/Dcat f=0,1 0.18 f=10 1.10  glow solo (sin estrellas) 97.3 sobre fondo 4.0
+    q    1.327 1.361 1.354 1.350 fuera fuera   qFís 1.327 1.361 1.354 1.432 fuera fuera   qEst 0.327 0.360 0.354 0.463 fuera fuera
+M5         D100   M100   r_p 3.65  r_cola 5.91  r_C 12.65  r_norm 3.28  2r_p/Dcat 0.49  2r_norm/Dcat 0.44  2r_C/Dcat 1.69  2r_p/r_h 4.12  2r_p/r_c 16.57
+    G 13.6  estrellas 40.7  razón 0.334  q̄(0-1 r_h) 1.31  ctl 2r_p/Dcat f=0,1 0.16 f=10 1.02  glow solo (sin estrellas) 42.0 sobre fondo 1.0
+    q    1.287 1.314 1.342 1.256 fuera fuera   qFís 1.287 1.314 1.342 1.390 fuera fuera   qEst 0.286 0.320 0.387 0.487 fuera fuera
+M5         D200   M40    r_p 5.08  r_cola 7.75  r_C 22.89  r_norm 4.66  2r_p/Dcat 0.68  2r_norm/Dcat 0.62  2r_C/Dcat 3.05  2r_p/r_h 5.74  2r_p/r_c 23.08
+    G 121.1  estrellas 87.6  razón 1.382  q̄(0-1 r_h) 1.30  ctl 2r_p/Dcat f=0,1 0.28 f=10 1.30  glow solo (sin estrellas) 210.4 sobre fondo 21.0
+    q    1.272 1.333 1.300 1.391 fuera fuera   qFís 1.272 1.333 1.300 1.399 fuera fuera   qEst 0.271 0.332 0.311 0.474 fuera fuera
+M5         D200   M100   r_p 4.34  r_cola 6.88  r_C 15.74  r_norm 4.02  2r_p/Dcat 0.58  2r_norm/Dcat 0.54  2r_C/Dcat 2.10  2r_p/r_h 4.90  2r_p/r_c 19.72
+    G 34.8  estrellas 59.2  razón 0.587  q̄(0-1 r_h) 1.25  ctl 2r_p/Dcat f=0,1 0.22 f=10 1.17  glow solo (sin estrellas) 88.2 sobre fondo 4.0
+    q    1.211 1.283 1.251 1.251 fuera fuera   qFís 1.211 1.283 1.251 1.289 fuera fuera   qEst 0.223 0.346 0.388 0.501 fuera fuera
+    ciego M5_200mm_100x: corte 2.17′ = 0.5·r_p, anillo [corte, r_p] del glow solo 4.83 DN
+M5         D200   M200   r_p 3.74  r_cola 6.00  r_C 11.68  r_norm 3.51  2r_p/Dcat 0.50  2r_norm/Dcat 0.47  2r_C/Dcat 1.56  2r_p/r_h 4.22  2r_p/r_c 16.99
+    G 11.9  estrellas 40.0  razón 0.298  q̄(0-1 r_h) 1.18  ctl 2r_p/Dcat f=0,1 0.17 f=10 1.04  glow solo (sin estrellas) 37.8 sobre fondo 1.0
+    q    1.147 1.207 1.188 1.146 fuera fuera   qFís 1.147 1.207 1.188 1.235 fuera fuera   qEst 0.247 0.379 0.419 0.517 fuera fuera
+M5         D400   M80    r_p 5.22  r_cola 7.85  r_C 21.28  r_norm 5.03  2r_p/Dcat 0.70  2r_norm/Dcat 0.67  2r_C/Dcat 2.84  2r_p/r_h 5.89  2r_p/r_c 23.70
+    G 122.8  estrellas 71.8  razón 1.709  q̄(0-1 r_h) 1.15  ctl 2r_p/Dcat f=0,1 0.30 f=10 1.32  glow solo (sin estrellas) 196.5 sobre fondo 21.0
+    q    1.111 1.169 1.161 1.186 fuera fuera   qFís 1.111 1.169 1.161 1.188 fuera fuera   qEst 0.129 0.256 0.342 0.454 fuera fuera
+M5         D400   M200   r_p 4.15  r_cola 6.60  r_C 13.61  r_norm 4.02  2r_p/Dcat 0.55  2r_norm/Dcat 0.54  2r_C/Dcat 1.82  2r_p/r_h 4.69  2r_p/r_c 18.88
+    G 23.7  estrellas 62.7  razón 0.378  q̄(0-1 r_h) 1.08  ctl 2r_p/Dcat f=0,1 0.20 f=10 1.13  glow solo (sin estrellas) 73.7 sobre fondo 4.0
+    q    1.096 1.099 1.038 1.022 fuera fuera   qFís 1.096 1.099 1.038 1.058 fuera fuera   qEst 0.275 0.351 0.398 0.532 fuera fuera
+    ciego M5_400mm_200x: corte 2.08′ = 0.5·r_p, anillo [corte, r_p] del glow solo 3.58 DN
+M5         D400   M400   r_p 3.51  r_cola 5.77  r_C 9.92  r_norm 3.46  2r_p/Dcat 0.47  2r_norm/Dcat 0.46  2r_C/Dcat 1.32  2r_p/r_h 3.96  2r_p/r_c 15.94
+    G 11.6  estrellas 40.4  razón 0.286  q̄(0-1 r_h) 1.04  ctl 2r_p/Dcat f=0,1 0.15 f=10 1.00  glow solo (sin estrellas) 33.1 sobre fondo 1.0
+    q    1.078 1.057 0.980 0.947 fuera fuera   qFís 1.078 1.057 0.980 1.034 fuera fuera   qEst 0.354 0.470 0.456 0.543 fuera fuera
+M3         D100   M20    r_p 3.37  r_cola 5.33  r_C 17.22  r_norm 2.92  2r_p/Dcat 0.42  2r_norm/Dcat 0.36  2r_C/Dcat 2.13  2r_p/r_h 2.91  2r_p/r_c 18.19
+    G 129.5  estrellas 75.3  razón 1.721  q̄(0-1 r_h) 1.49  ctl 2r_p/Dcat f=0,1 0.17 f=10 0.87  glow solo (sin estrellas) 205.8 sobre fondo 21.0
+    q    1.466 1.473 1.533 fuera fuera fuera   qFís 1.466 1.473 1.539 fuera fuera fuera   qEst 0.466 0.472 0.538 fuera fuera fuera
+M3         D100   M50    r_p 3.09  r_cola 4.88  r_C 12.62  r_norm 2.75  2r_p/Dcat 0.38  2r_norm/Dcat 0.34  2r_C/Dcat 1.56  2r_p/r_h 2.67  2r_p/r_c 16.68
+    G 29.2  estrellas 62.2  razón 0.469  q̄(0-1 r_h) 1.41  ctl 2r_p/Dcat f=0,1 0.16 f=10 0.80  glow solo (sin estrellas) 80.7 sobre fondo 4.0
+    q    1.379 1.389 1.442 fuera fuera fuera   qFís 1.379 1.389 1.458 fuera fuera fuera   qEst 0.378 0.387 0.458 fuera fuera fuera
+M3         D100   M100   r_p 2.75  r_cola 4.43  r_C 9.87  r_norm 2.47  2r_p/Dcat 0.34  2r_norm/Dcat 0.30  2r_C/Dcat 1.22  2r_p/r_h 2.38  2r_p/r_c 14.86
+    G 10.4  estrellas 37.0  razón 0.282  q̄(0-1 r_h) 1.36  ctl 2r_p/Dcat f=0,1 0.14 f=10 0.72  glow solo (sin estrellas) 33.4 sobre fondo 1.0
+    q    1.324 1.348 1.375 fuera fuera fuera   qFís 1.324 1.348 1.417 fuera fuera fuera   qEst 0.323 0.346 0.448 fuera fuera fuera
+M3         D200   M40    r_p 3.81  r_cola 6.00  r_C 17.89  r_norm 3.48  2r_p/Dcat 0.47  2r_norm/Dcat 0.43  2r_C/Dcat 2.21  2r_p/r_h 3.30  2r_p/r_c 20.62
+    G 95.3  estrellas 86.8  razón 1.099  q̄(0-1 r_h) 1.36  ctl 2r_p/Dcat f=0,1 0.21 f=10 0.97  glow solo (sin estrellas) 183.5 sobre fondo 21.0
+    q    1.326 1.338 1.423 fuera fuera fuera   qFís 1.326 1.338 1.423 fuera fuera fuera   qEst 0.325 0.336 0.435 fuera fuera fuera
+M3         D200   M100   r_p 3.25  r_cola 5.10  r_C 12.51  r_norm 2.97  2r_p/Dcat 0.40  2r_norm/Dcat 0.37  2r_C/Dcat 1.54  2r_p/r_h 2.82  2r_p/r_c 17.59
+    G 27.5  estrellas 52.5  razón 0.524  q̄(0-1 r_h) 1.29  ctl 2r_p/Dcat f=0,1 0.17 f=10 0.83  glow solo (sin estrellas) 71.9 sobre fondo 4.0
+    q    1.231 1.274 1.344 fuera fuera fuera   qFís 1.231 1.274 1.351 fuera fuera fuera   qEst 0.231 0.317 0.488 fuera fuera fuera
+    ciego M3_200mm_100x: corte 1.63′ = 0.5·r_p, anillo [corte, r_p] del glow solo 4.75 DN
+M3         D200   M200   r_p 2.80  r_cola 4.49  r_C 9.37  r_norm 2.58  2r_p/Dcat 0.35  2r_norm/Dcat 0.32  2r_C/Dcat 1.16  2r_p/r_h 2.43  2r_p/r_c 15.16
+    G 9.4  estrellas 37.3  razón 0.251  q̄(0-1 r_h) 1.25  ctl 2r_p/Dcat f=0,1 0.15 f=10 0.73  glow solo (sin estrellas) 31.7 sobre fondo 1.0
+    q    1.216 1.262 1.252 fuera fuera fuera   qFís 1.216 1.262 1.283 fuera fuera fuera   qEst 0.287 0.409 0.505 fuera fuera fuera
+M3         D400   M80    r_p 3.93  r_cola 6.17  r_C 17.22  r_norm 3.70  2r_p/Dcat 0.48  2r_norm/Dcat 0.46  2r_C/Dcat 2.13  2r_p/r_h 3.40  2r_p/r_c 21.23
+    G 98.1  estrellas 71.6  razón 1.370  q̄(0-1 r_h) 1.24  ctl 2r_p/Dcat f=0,1 0.22 f=10 1.00  glow solo (sin estrellas) 171.9 sobre fondo 21.0
+    q    1.171 1.255 1.296 fuera fuera fuera   qFís 1.171 1.255 1.296 fuera fuera fuera   qEst 0.175 0.330 0.489 fuera fuera fuera
+M3         D400   M200   r_p 3.03  r_cola 4.77  r_C 11.22  r_norm 2.92  2r_p/Dcat 0.37  2r_norm/Dcat 0.36  2r_C/Dcat 1.39  2r_p/r_h 2.62  2r_p/r_c 16.37
+    G 22.0  estrellas 53.4  razón 0.412  q̄(0-1 r_h) 1.10  ctl 2r_p/Dcat f=0,1 0.17 f=10 0.78  glow solo (sin estrellas) 62.1 sobre fondo 4.0
+    q    1.088 1.096 1.118 fuera fuera fuera   qFís 1.088 1.096 1.127 fuera fuera fuera   qEst 0.241 0.333 0.463 fuera fuera fuera
+M3         D400   M400   r_p 2.52  r_cola 4.10  r_C 8.13  r_norm 2.47  2r_p/Dcat 0.31  2r_norm/Dcat 0.30  2r_C/Dcat 1.00  2r_p/r_h 2.19  2r_p/r_c 13.64
+    G 10.6  estrellas 34.1  razón 0.312  q̄(0-1 r_h) 1.07  ctl 2r_p/Dcat f=0,1 0.12 f=10 0.67  glow solo (sin estrellas) 27.8 sobre fondo 1.0
+    q    1.087 1.052 1.018 fuera fuera fuera   qFís 1.087 1.052 1.058 fuera fuera fuera   qEst 0.337 0.401 0.538 fuera fuera fuera
+M15        D100   M20    r_p 2.40  r_cola 4.05  r_C 17.17  r_norm 2.03  2r_p/Dcat 0.43  2r_norm/Dcat 0.37  2r_C/Dcat 3.09  2r_p/r_h 4.80  2r_p/r_c 34.27
+    G 120.3  estrellas 82.0  razón 1.466  q̄(0-1 r_h) 1.47  ctl 2r_p/Dcat f=0,1 0.14 f=10 0.97  glow solo (sin estrellas) 203.5 sobre fondo 21.0
+    q    1.445 1.450 1.522 1.437 fuera fuera   qFís 1.445 1.450 1.522 1.509 fuera fuera   qEst 0.431 0.446 0.520 0.508 fuera fuera
+M15        D100   M50    r_p 2.40  r_cola 4.00  r_C 12.64  r_norm 2.08  2r_p/Dcat 0.43  2r_norm/Dcat 0.37  2r_C/Dcat 2.28  2r_p/r_h 4.80  2r_p/r_c 34.27
+    G 56.6  estrellas 84.3  razón 0.671  q̄(0-1 r_h) 1.41  ctl 2r_p/Dcat f=0,1 0.14 f=10 0.96  glow solo (sin estrellas) 136.0 sobre fondo 4.0
+    q    1.377 1.406 1.438 1.388 fuera fuera   qFís 1.377 1.406 1.438 1.460 fuera fuera   qEst 0.363 0.401 0.436 0.459 fuera fuera
+M15        D100   M100   r_p 2.24  r_cola 3.79  r_C 9.86  r_norm 2.03  2r_p/Dcat 0.40  2r_norm/Dcat 0.37  2r_C/Dcat 1.78  2r_p/r_h 4.48  2r_p/r_c 31.99
+    G 24.4  estrellas 58.9  razón 0.415  q̄(0-1 r_h) 1.31  ctl 2r_p/Dcat f=0,1 0.13 f=10 0.91  glow solo (sin estrellas) 72.8 sobre fondo 1.0
+    q    1.238 1.333 1.366 1.315 fuera fuera   qFís 1.238 1.333 1.366 1.409 fuera fuera   qEst 0.224 0.329 0.364 0.429 fuera fuera
+M15        D200   M40    r_p 3.15  r_cola 5.01  r_C 17.81  r_norm 2.83  2r_p/Dcat 0.57  2r_norm/Dcat 0.51  2r_C/Dcat 3.21  2r_p/r_h 6.29  2r_p/r_c 44.94
+    G 134.0  estrellas 100.0  razón 1.340  q̄(0-1 r_h) 1.32  ctl 2r_p/Dcat f=0,1 0.22 f=10 1.18  glow solo (sin estrellas) 234.0 sobre fondo 21.0
+    q    1.233 1.351 1.369 1.396 fuera fuera   qFís 1.233 1.351 1.369 1.399 fuera fuera   qEst 0.218 0.346 0.367 0.404 fuera fuera
+M15        D200   M100   r_p 2.77  r_cola 4.53  r_C 12.48  r_norm 2.56  2r_p/Dcat 0.50  2r_norm/Dcat 0.46  2r_C/Dcat 2.25  2r_p/r_h 5.54  2r_p/r_c 39.61
+    G 75.4  estrellas 66.3  razón 1.138  q̄(0-1 r_h) 1.22  ctl 2r_p/Dcat f=0,1 0.19 f=10 1.08  glow solo (sin estrellas) 142.4 sobre fondo 4.0
+    q    1.133 1.238 1.298 1.293 fuera fuera   qFís 1.133 1.238 1.298 1.309 fuera fuera   qEst 0.119 0.233 0.334 0.442 fuera fuera
+M15        D200   M200   r_p 2.45  r_cola 4.11  r_C 9.44  r_norm 2.29  2r_p/Dcat 0.44  2r_norm/Dcat 0.41  2r_C/Dcat 1.70  2r_p/r_h 4.91  2r_p/r_c 35.04
+    G 33.8  estrellas 36.1  razón 0.935  q̄(0-1 r_h) 1.18  ctl 2r_p/Dcat f=0,1 0.16 f=10 0.98  glow solo (sin estrellas) 66.1 sobre fondo 1.0
+    q    1.101 1.180 1.273 1.219 fuera fuera   qFís 1.101 1.180 1.273 1.261 fuera fuera   qEst 0.091 0.244 0.421 0.478 fuera fuera
+M15        D400   M80    r_p 3.52  r_cola 5.54  r_C 17.17  r_norm 3.36  2r_p/Dcat 0.63  2r_norm/Dcat 0.61  2r_C/Dcat 3.09  2r_p/r_h 7.04  2r_p/r_c 50.27
+    G 156.9  estrellas 73.2  razón 2.145  q̄(0-1 r_h) 1.16  ctl 2r_p/Dcat f=0,1 0.26 f=10 1.30  glow solo (sin estrellas) 230.9 sobre fondo 21.0
+    q    1.066 1.173 1.238 1.259 fuera fuera   qFís 1.066 1.173 1.238 1.259 fuera fuera   qEst 0.052 0.170 0.309 0.446 fuera fuera
+M15        D400   M200   r_p 2.72  r_cola 4.48  r_C 11.36  r_norm 2.61  2r_p/Dcat 0.49  2r_norm/Dcat 0.47  2r_C/Dcat 2.05  2r_p/r_h 5.44  2r_p/r_c 38.84
+    G 79.2  estrellas 50.8  razón 1.557  q̄(0-1 r_h) 1.10  ctl 2r_p/Dcat f=0,1 0.20 f=10 1.06  glow solo (sin estrellas) 128.6 sobre fondo 4.0
+    q    1.086 1.068 1.142 1.113 fuera fuera   qFís 1.086 1.068 1.142 1.120 fuera fuera   qEst 0.116 0.219 0.376 0.431 fuera fuera
+M15        D400   M400   r_p 2.35  r_cola 3.89  r_C 8.21  r_norm 2.24  2r_p/Dcat 0.42  2r_norm/Dcat 0.40  2r_C/Dcat 1.48  2r_p/r_h 4.69  2r_p/r_c 33.51
+    G 21.0  estrellas 51.1  razón 0.410  q̄(0-1 r_h) 1.11  ctl 2r_p/Dcat f=0,1 0.16 f=10 0.94  glow solo (sin estrellas) 56.2 sobre fondo 1.0
+    q    1.154 1.076 1.113 0.969 fuera fuera   qFís 1.154 1.076 1.113 1.009 fuera fuera   qEst 0.297 0.322 0.436 0.499 fuera fuera
+NGC 6397   D100   M20    r_p 4.97  r_cola 8.65  r_C 15.81  r_norm 4.26  2r_p/Dcat 0.65  2r_norm/Dcat 0.56  2r_C/Dcat 2.07  2r_p/r_h 3.43  2r_p/r_c 198.88
+    G 67.8  estrellas 67.8  razón 1.000  q̄(0-1 r_h) 1.44  ctl 2r_p/Dcat f=0,1 0.20 f=10 1.54  glow solo (sin estrellas) 132.9 sobre fondo 21.0
+    q    1.435 1.408 1.458 fuera fuera fuera   qFís 1.435 1.408 1.463 fuera fuera fuera   qEst 0.470 0.545 0.673 fuera fuera fuera
+NGC 6397   D100   M50    r_p 3.77  r_cola 6.86  r_C 12.23  r_norm 3.30  2r_p/Dcat 0.49  2r_norm/Dcat 0.43  2r_C/Dcat 1.60  2r_p/r_h 2.60  2r_p/r_c 150.70
+    G 15.7  estrellas 52.6  razón 0.298  q̄(0-1 r_h) 1.40  ctl 2r_p/Dcat f=0,1 0.15 f=10 1.24  glow solo (sin estrellas) 47.4 sobre fondo 4.0
+    q    1.331 1.493 1.355 fuera fuera fuera   qFís 1.331 1.493 1.383 fuera fuera fuera   qEst 0.539 0.774 0.716 fuera fuera fuera
+NGC 6397   D100   M100   r_p 3.12  r_cola 5.96  r_C 8.43  r_norm 2.75  2r_p/Dcat 0.41  2r_norm/Dcat 0.36  2r_C/Dcat 1.10  2r_p/r_h 2.15  2r_p/r_c 124.76
+    G 5.7  estrellas 29.9  razón 0.192  q̄(0-1 r_h) 1.28  ctl 2r_p/Dcat f=0,1 0.11 f=10 1.09  glow solo (sin estrellas) 17.6 sobre fondo 1.0
+    q    1.210 1.401 1.141 fuera fuera fuera   qFís 1.210 1.402 1.232 fuera fuera fuera   qEst 0.514 0.845 0.745 fuera fuera fuera
+NGC 6397   D200   M40    r_p 4.97  r_cola 8.71  r_C 15.81  r_norm 4.48  2r_p/Dcat 0.65  2r_norm/Dcat 0.59  2r_C/Dcat 2.07  2r_p/r_h 3.43  2r_p/r_c 198.88
+    G 45.9  estrellas 73.2  razón 0.627  q̄(0-1 r_h) 1.27  ctl 2r_p/Dcat f=0,1 0.20 f=10 1.55  glow solo (sin estrellas) 113.0 sobre fondo 21.0
+    q    1.196 1.425 1.189 fuera fuera fuera   qFís 1.196 1.425 1.192 fuera fuera fuera   qEst 0.430 0.750 0.691 fuera fuera fuera
+NGC 6397   D200   M100   r_p 3.95  r_cola 7.20  r_C 10.50  r_norm 3.61  2r_p/Dcat 0.52  2r_norm/Dcat 0.47  2r_C/Dcat 1.37  2r_p/r_h 2.73  2r_p/r_c 158.11
+    G 9.4  estrellas 50.4  razón 0.187  q̄(0-1 r_h) 1.19  ctl 2r_p/Dcat f=0,1 0.14 f=10 1.30  glow solo (sin estrellas) 34.1 sobre fondo 4.0
+    q    1.014 1.354 1.174 fuera fuera fuera   qFís 1.014 1.354 1.201 fuera fuera fuera   qEst 0.495 0.894 0.763 fuera fuera fuera
+NGC 6397   D200   M200   r_p 3.18  r_cola 6.05  r_C 7.66  r_norm 2.90  2r_p/Dcat 0.42  2r_norm/Dcat 0.38  2r_C/Dcat 1.00  2r_p/r_h 2.19  2r_p/r_c 127.23
+    G 2.9  estrellas 34.0  razón 0.085  q̄(0-1 r_h) 1.21  ctl 2r_p/Dcat f=0,1 0.09 f=10 1.11  glow solo (sin estrellas) 12.3 sobre fondo 1.0
+    q    1.075 1.364 1.123 fuera fuera fuera   qFís 1.075 1.365 1.194 fuera fuera fuera   qEst 0.622 0.940 0.784 fuera fuera fuera
+NGC 6397   D400   M80    r_p 5.19  r_cola 9.05  r_C 14.79  r_norm 4.82  2r_p/Dcat 0.68  2r_norm/Dcat 0.63  2r_C/Dcat 1.93  2r_p/r_h 3.58  2r_p/r_c 207.52
+    G 17.5  estrellas 80.1  razón 0.218  q̄(0-1 r_h) 1.19  ctl 2r_p/Dcat f=0,1 0.21 f=10 1.60  glow solo (sin estrellas) 77.9 sobre fondo 21.0
+    q    1.031 1.355 1.182 fuera fuera fuera   qFís 1.031 1.355 1.183 fuera fuera fuera   qEst 0.541 0.917 0.769 fuera fuera fuera
+NGC 6397   D400   M200   r_p 3.83  r_cola 6.95  r_C 9.57  r_norm 3.58  2r_p/Dcat 0.50  2r_norm/Dcat 0.47  2r_C/Dcat 1.25  2r_p/r_h 2.64  2r_p/r_c 153.17
+    G 7.5  estrellas 52.4  razón 0.143  q̄(0-1 r_h) 1.14  ctl 2r_p/Dcat f=0,1 0.14 f=10 1.26  glow solo (sin estrellas) 29.3 sobre fondo 4.0
+    q    1.017 1.297 1.094 fuera fuera fuera   qFís 1.017 1.297 1.119 fuera fuera fuera   qEst 0.600 0.909 0.756 fuera fuera fuera
+NGC 6397   D400   M400   r_p 2.81  r_cola 5.44  r_C 6.55  r_norm 2.69  2r_p/Dcat 0.37  2r_norm/Dcat 0.35  2r_C/Dcat 0.86  2r_p/r_h 1.94  2r_p/r_c 112.41
+    G 3.8  estrellas 28.6  razón 0.132  q̄(0-1 r_h) 1.10  ctl 2r_p/Dcat f=0,1 0.09 f=10 1.01  glow solo (sin estrellas) 10.6 sobre fondo 1.0
+    q    1.002 1.247 0.991 fuera fuera fuera   qFís 1.002 1.248 1.064 fuera fuera fuera   qEst 0.621 0.914 0.766 fuera fuera fuera
+
+# Veredicto (ADR 0055, enmiendas 1 y 2; ciego sin hacer)
+forma M13:200  G = 87.3 → 20.1 → 5.8  bien
+forma M13:400  G = 70.7 → 12.0 → 5.3  bien
+forma M5:200   G = 121.1 → 34.8 → 11.9  bien
+forma M5:400   G = 122.8 → 23.7 → 11.6  bien
+control f=0,1 refuta en 4/4 · f=10 confirma en 4/4 → con potencia
+ancla 0.5·D_cat: r_p confirma 2/4, refuta 0/4 · r_norm confirma 2/4, refuta 1/4 → no confirma
+ancla 0.8·D_cat: r_p confirma 0/4, refuta 4/4 · r_norm confirma 0/4, refuta 4/4 → no confirma
+ancla 1.0·D_cat: r_p confirma 0/4, refuta 4/4 · r_norm confirma 0/4, refuta 4/4 → no confirma
+controles con ancla 0.5 (informativo): f=0,1 refuta 4/4 · f=10 confirma 4/4
+controles con ancla 0.8 (informativo): f=0,1 refuta 4/4 · f=10 confirma 4/4
+controles con ancla 1.0 (informativo): f=0,1 refuta 4/4 · f=10 confirma 2/4
+forma mal en 0/4 parejas → VEREDICTO: refutada (amplitud/codificación) (provisional)
+
+# Veredicto ADR 0056 (L1 forma de G, L2 glow solo, L3 D/5 sobre 779)
+0056 M13:200  L1 G 87.3 → 20.1 → 5.8 bien · L2 solo 171.8 → 61.9 → 27.2 (0.158) bien · L3 D/5 171.8 frente a 779 105.9 bien
+0056 M13:400  L1 G 70.7 → 12.0 → 5.3 bien · L2 solo 148.7 → 54.3 → 21.4 (0.144) bien · L3 D/5 148.7 frente a 779 92.7 bien
+0056 M5:200   L1 G 121.1 → 34.8 → 11.9 bien · L2 solo 210.4 → 88.2 → 37.8 (0.180) bien · L3 D/5 210.4 frente a 779 120.9 bien
+0056 M5:400   L1 G 122.8 → 23.7 → 11.6 bien · L2 solo 196.5 → 73.7 → 33.1 (0.168) bien · L3 D/5 196.5 frente a 779 110.1 bien
+0056 pasan 4/4 parejas → VEREDICTO 0056: forma arreglada

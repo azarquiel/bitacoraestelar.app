@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: prerregistrado (sin corrida con el código parcheado)
+Estado: aceptado y medido (forma arreglada 4/4); ciego pendiente del dueño
 Ticket #780 (hijo de #779, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0056 · El glow del globular se pinta como luminancia, igual que el cielo
@@ -70,7 +70,7 @@ distintos de SQM 21, y la saturación del núcleo a D/5 (ver «Signo predicho»)
 
 ### Predicción (antes de tocar código)
 
-Calculada con `.tmp/pred780b.js` (en la rama, no se versiona): invierte el DN versionado de 779 a
+Calculada con `scripts/spike_780_prediccion.js` (`node scripts/spike_780_prediccion.js`): invierte el DN versionado de 779 a
 F/Fcielo, aplica la ley y vuelve a pintar con las medias del disco (la misma aproximación
 reproduce el G de 779 con ±2 DN). Razón = D/1 : D/5.
 
@@ -148,7 +148,7 @@ Aceptarlos es decisión del dueño.
   4,15′; cortes 1,93′, 1,85′, 2,17′, 2,08′). r_p no cambia con la ley (invariante 1), así que
   el corte se fija ya. Que caiga dentro del glow pintado no sale de sHalo (r_p es el mayor r con
   sHalo ≥ 0,5, y sHalo ≥ 0,5 no garantiza DN > 0), sino de la predicción del anillo con el
-  difuso de producción a D/2 y la ley (`.tmp/anillo780.js`): media en [0,5·r_p, r_p] de
+  difuso de producción a D/2 y la ley (`scripts/spike_780_anillo.js`, corrido sobre ac3658c: aplica la ley a mano sobre el difuso sin parchear): media en [0,5·r_p, r_p] de
   5,95 / 4,57 / 5,01 / 3,76 DN (M13 200, M13 400, M5 200, M5 400) y 4,94 en la trampa M3; el
   glow de la ley llega a 1 DN en 1,0-1,1·r_p. Con 0,75·r_p el anillo daría 1,7-2,6 DN, demasiado
   cerca del umbral de 1 DN: se descartó.
@@ -176,3 +176,29 @@ el veredicto de este ADR; 779 queda intacto.
 - Revisado 43106c7 (segunda pasada, mismo subagente): todos los puntos OK. Hueco menor cerrado
   en el commit siguiente: el error de escala ×0,5-×2 pasa el listón y se declara amplitud, fuera
   de alcance. No cambia la regla, así que no hace falta una tercera revisión.
+
+## Resultado (2026-12-14)
+
+Corrida de la sección «Corrida» con la ley en `pintarFot`. **Forma arreglada: 4/4 parejas.**
+
+| Pareja | L1 G (D/5→D/2→D/1) | L2 glow solo (razón) | L3 D/5 frente a 779 |
+|---|---|---|---|
+| M13 200 | 87,3 → 20,1 → 5,8 | 171,8 → 61,9 → 27,2 (0,158) | 171,8 > 105,9 |
+| M13 400 | 70,7 → 12,0 → 5,3 | 148,7 → 54,3 → 21,4 (0,144) | 148,7 > 92,7 |
+| M5 200 | 121,1 → 34,8 → 11,9 | 210,4 → 88,2 → 37,8 (0,180) | 210,4 > 120,9 |
+| M5 400 | 122,8 → 23,7 → 11,6 | 196,5 → 73,7 → 33,1 (0,168) | 196,5 > 110,1 |
+
+- Predicho frente a medido: la razón del glow solo, 0,149-0,166 predicha y 0,144-0,180 medida.
+  G a D/5 sale por debajo de la predicción en M13 (87 frente a 100) y por encima en M5. La
+  aproximación de medias del disco no ve la saturación de cada píxel.
+- Invariantes: r_p, r_cola, r_C y q̄ de las 45 celdas son byte a byte iguales a los de 779. Batería
+  rápida: 153 tests, que son los 152 de la base más el nuevo, y solo falla #690, que es ESPERADO.
+  `scripts/test_glow_luminancia_780.js` comprueba la ley con máscara 1, la ley de contraste con
+  máscara 0 y sin máscara, y el signo.
+- Ciego: 5 pares (4 juzgados y la trampa M3), con el corte a 0,5·r_p. El anillo [corte, r_p]
+  del glow solo da 5,77 / 4,38 / 4,83 / 3,58 DN y 4,75 en M3; lo predicho era 5,95 / 4,57 /
+  5,01 / 3,76 / 4,94. Ningún par sale degenerado. Lo juzga el dueño (`validacion/780/ciego/`). La clave NO se versiona
+  hasta el juicio: SHA-256 3cc23f1eb324f64fd2555ef967d16d7c053bafca5c7d1dbd8e0ae9f676129495;
+  se commitea en `ciego/clave.txt` después del juicio y se comprueba el hash.
+- El veredicto de 0055 en la misma corrida pasa a «forma mal en 0/4, refutada (amplitud/
+  codificación)». La amplitud sigue pendiente, en #596.
