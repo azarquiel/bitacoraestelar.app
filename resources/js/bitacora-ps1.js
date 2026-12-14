@@ -1723,9 +1723,19 @@
      fuera 'Neb' y 'Cl+N' —cajón de sastre y mezcla cúmulo+nebulosa—; cada
      apertura exige su validación, no más código. Cl+N se midió y sigue
      cerrada: no se pudo descartar que su mag_v sea luz de estrellas que ya
-     pinta Gaia (ADR 0056 del simulador, #781). NGC 1931 tampoco entra con
-     aviso: la regla de forma rechaza PS1 (ADR 0058, #798; IPHAS en #800). */
+     pinta Gaia (ADR 0056 del simulador, #781). */
   var PS1_CLASES_DIFUSAS = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
+
+  /* Excepción POR NOMBRE a la clase Cl+N cerrada: nebulosas aproximadas
+     (ADR 0058 y 0059 del simulador). Su forma sale de una textura IPHAS Hα y su
+     brillo, de la mag_v entera del catálogo, que puede contar luz de estrellas
+     que Gaia ya pinta; la interfaz lo avisa. Nunca se pintan desde el proxy PS1
+     (su imagen g no pasó la regla de forma) y, sin textura, callan. Revertir:
+     quitar el nombre. test_nebulosas_emision_reflexion.js falla si entra otro. */
+  var PS1_CLN_APROXIMADAS = ['NGC1931'];
+  function ps1EsAproximada(nombre) { return PS1_CLN_APROXIMADAS.indexOf(nombre) >= 0; }
+  var TEXTO_APROXIMADA = 'Nebulosa aproximada: la forma sale de una imagen Hα de IPHAS y el brillo, ' +
+    'de la magnitud del catálogo, que puede incluir luz de las estrellas del cúmulo.';
 
   /* Borde REAL de un objeto compacto (″, semieje mayor), 0 si no lo tiene.
      Una galaxia se acaba donde su perfil cae bajo el ruido —su «borde» es una
@@ -1755,7 +1765,8 @@
   function ps1CatalogoDifuso(galaxias, nebulosas) {
     var out = (galaxias || []).slice();
     for (var i = 0; i < (nebulosas || []).length; i++) {
-      if (PS1_CLASES_DIFUSAS.indexOf(nebulosas[i][12]) >= 0) out.push(nebulosas[i]);
+      if (PS1_CLASES_DIFUSAS.indexOf(nebulosas[i][12]) >= 0 ||
+          (nebulosas[i][12] === 'Cl+N' && ps1EsAproximada(nebulosas[i][0]))) out.push(nebulosas[i]);
     }
     return out;
   }
@@ -1990,7 +2001,7 @@
      DecompressionStream— da null con el motivo en `notas`, nunca una imagen a
      medias: quien llama pinta la fila del catálogo, el mismo respaldo que
      cuando el proxy no responde. */
-  function ps1LeerTextura(urlPng, urlJson, notas, signal) {
+  function ps1LeerTextura(urlPng, urlJson, notas, signal, callado) {
     /* El guardián va FUERA de la promesa: que falte el módulo del códec es un
        error de carga de la página, no una textura rota, y tiene que sonar en
        vez de disfrazarse de fallo de red (ADR 0020). */
@@ -2050,7 +2061,8 @@
     }).catch(function (e) {
       /* Un error al decodificar es un fallo de código, no de red: sale en
          consola y no se reintenta en cada repintado (#462). */
-      if (!(e && e.falloRed)) console.error('[Bitácora] Error al leer la textura ' + urlPng + ':', e);
+      // Una aproximada sin textura calla (ADR 0059): consta, pero no como error.
+      if (!(e && e.falloRed)) console[callado ? 'warn' : 'error']('[Bitácora] Error al leer la textura ' + urlPng + ':', e);
       if (!notas.motivo) notas.motivo = (e && e.falloRed) ? 'red' : 'lectura';
       return null;
     });
@@ -2084,11 +2096,11 @@
     R().unirse(ent, signal);
     if (fila && fila[1] === 'imagen') {
       var base = TEXTURAS_URL + ps1IdTextura(gal.nombre) + '.' + fila[2];
-      p = ps1LeerTextura(base + '.png', base + '.json', notas, ent.ctrl.signal);
+      p = ps1LeerTextura(base + '.png', base + '.json', notas, ent.ctrl.signal, ps1EsAproximada(gal.nombre));
     } else if (fila) {
       notas.motivo = fila[6] || 'fila';
       return Promise.resolve(null);
-    } else if (!PS1.proxyRespaldo) {
+    } else if (!PS1.proxyRespaldo || ps1EsAproximada(gal.nombre)) {
       notas.motivo = 'sin-textura';
       return Promise.resolve(null);
     } else {
@@ -2541,7 +2553,7 @@
     var campo = ps1GalaxiasDelCampo(catalogo, o.ra0, o.dec0, o.arcmin);
     var apuntada = ps1FilaApuntada(catalogo, o.ra0, o.dec0);
     var vivo = o.vivo || function () { return true; };
-    var apuntadaSinParche = false;
+    var apuntadaSinParche = false, aproximadaPintada = false;
     /* Propietario visual único: las fuentes que un parche conserva dentro de su
        escena salen del dibujo de estrellas antes del repintado, para no verse
        dos veces (en la imagen del parche Y como sprite). Se acumulan entre
@@ -2584,6 +2596,7 @@
           apertura: o.apertura
         });
         R().pintarFot(difuso, ctx, cieloParche, capaSinExcluidas());
+        if (esLaApuntada && ps1EsAproximada(gal.nombre)) aproximadaPintada = true;
       }).catch(function () { /* una galaxia que falla no tumba el campo entero */ });
     })).then(function () {
       /* Aviso SOLO del objeto apuntado, y con la causa: cambia lo que el
@@ -2600,6 +2613,11 @@
          manifiesto (sin fila, con el respaldo encendido: nadie ha declarado
          nada y el 502 del proxy no distingue el sur de una caída), y el
          servicio, para ese mismo camino. */
+      /* Aproximada (ADR 0059): con parche, su aviso y nada más; sin él, solo
+         Gaia y ningún aviso: ni de servicio ni de textura. */
+      if (apuntada && ps1EsAproximada(ps1NombreFila(apuntada))) {
+        return { aviso: aproximadaPintada ? TEXTO_APROXIMADA : '', aproximada: aproximadaPintada };
+      }
       var filaAp = apuntada ? ps1FilaTextura(ps1NombreFila(apuntada)) : null;
       /* Una fila declarada sin motivo (manifiesto viejo) es «no hay imagen»,
          que es lo único que se sabe de ella; sin esto caería hasta el servicio,
@@ -2633,6 +2651,7 @@
 
   window.BitacoraPS1 = {
     cfg: PS1,
+    PS1_CLN_APROXIMADAS: PS1_CLN_APROXIMADAS,
     ps1LadoArcmin: ps1LadoArcmin,
     ps1LadoDeFila: ps1LadoDeFila,
     ps1LadoSeMide: ps1LadoSeMide,
