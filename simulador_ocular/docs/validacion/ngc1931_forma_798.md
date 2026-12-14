@@ -228,3 +228,104 @@ antes de correr. PS1 no se juzgó (ver la fuga declarada en el ADR).
 - Era el riesgo que la cuarta revisión dio como no bloqueante: 16 px son unos
   4″², y una concavidad natural basta para dejar la regla sin juzgar.
 - Criterio de forma: no cumplido. Decide el dueño.
+
+
+---
+
+# NGC 1931: regla de forma PS1 frente a IPHAS (#798)
+
+Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador (enmiendas 1–3, disco de 3″, hueco por envolvente convexa y hondo (≤ 0,5 × umbral)).
+
+## Datos
+
+- PS1 g: 519×519 px a 0.4995″/px, lado 4.32′, celdas 2/2.
+- Gaia DR3 (gaia.dr3lite, GAVO), cono 3,1′: 580 estrellas con G.
+- IPHAS r598669-1: fondo (mediana anillo 4–6′) = 42.00; cobertura del anillo 56 %.
+- IPHAS reproyectado: 29281 píxeles NaN de 269361.
+- Estrellas tapadas en la rejilla: 410 (sin anillo útil: 10).
+
+## Referencia IPHAS
+
+- r_eq = 22.0″, pico 1183.7 cuentas en (167, 270), toca borde: False, huecos: [].
+- Distancia del pico a la estrella de G < 14 más cercana: 22.4″ (degenerada si < 6″).
+
+## Casos malos (antes de mirar PS1)
+
+- (a) disco de 6″ al fondo en el pico: razón 0.983, huecos [642] → rechaza.
+- (b) reescalado 0,6×: razón 0.641, huecos [] → rechaza.
+
+## Potencia
+
+| escala | razón | acepta | esperado |
+|---|---|---|---|
+| 0.50 | 0.549 | no | no |
+| 0.55 | 0.595 | no | no |
+| 0.60 | 0.641 | no | no |
+| 0.65 | 0.686 | no | no |
+| 0.70 | 0.731 | sí | sí |
+| 0.75 | 0.776 | sí | sí |
+| 0.80 | 0.821 | sí | sí |
+| 0.85 | 0.866 | sí | sí |
+| 0.90 | 0.911 | sí | sí |
+| 0.95 | 0.956 | sí | sí |
+| 1.00 | 1.000 | sí | sí |
+| 1.05 | 1.047 | sí | sí |
+| 1.10 | 1.092 | sí | sí |
+| 1.15 | 1.137 | sí | sí |
+| 1.20 | 1.183 | sí | sí |
+| 1.25 | 1.228 | sí | sí |
+| 1.30 | 1.273 | sí | sí |
+| 1.35 | 1.317 | no | no |
+| 1.40 | 1.362 | no | no |
+| 1.45 | 1.407 | no | no |
+| 1.50 | 1.451 | no | no |
+
+Desacuerdos fuera del paso de tolerancia: 0.
+
+| radio hueco (″) | huecos (px) | ve hueco |
+|---|---|---|
+| 1.0 | [] | no |
+| 1.5 | [] | no |
+| 2.0 | [] | no |
+| 2.5 | [] | no |
+| 3.0 | [] | no |
+| 3.5 | [128] | sí |
+| 4.0 | [203] | sí |
+| 4.5 | [298] | sí |
+| 5.0 | [477] | sí |
+| 5.5 | [560] | sí |
+| 6.0 | [642] | sí |
+| 6.5 | [742] | sí |
+| 7.0 | [838] | sí |
+| 7.5 | [919] | sí |
+| 8.0 | [1000] | sí |
+
+Radio mínimo de hueco que la regla ve: 3.5″.
+
+## PS1
+
+- NaN en el parche: 88; estrellas tapadas 410 (sin anillo útil: 0); fondo del marco (ps1Cielo) -8.871.
+- r_eq = 10.7″, pico 18696.980 en (222, 262), toca borde: False, huecos: [].
+- Razón r_eq(PS1)/r_eq(IPHAS) = 0.487 (signo predicho < 1: sí).
+
+## Veredicto
+
+**Sale IPHAS: no hay camino de entrega, decide el dueño.**
+
+---
+
+Corrida 4 (2026-12-14), con la Enmienda 3 revisada y sus huecos cerrados
+antes de correr. Es la última enmienda.
+
+- Pasan todos los controles: (a) ve el hueco de 6″, (b) rechaza el 0,6×,
+  el barrido de tamaño no tiene ningún desacuerdo y el barrido de hueco ve
+  todos los radios de 3,5″ a 8″.
+- PS1: r_eq = 10,7″ frente a 22,0″ de IPHAS, razón 0,487, fuera de ±30 %.
+  El signo es el predicho. **Veredicto de la regla: sale IPHAS.** No hay
+  camino de entrega de IPHAS, así que el criterio de forma queda no cumplido
+  y decide el dueño.
+- Diagnóstico (dato, no criterio, mirado después del veredicto): el pico de
+  PS1 está a 0,4″ de una estrella de G = 17,6 y a 3,0″ (el borde del disco)
+  de una de G = 11,3. El contorno de PS1 parece el ala de esa estrella, no la
+  nebulosa. El pico de IPHAS está a 27,8″ de él. Es el lado prudente: la regla
+  rechaza.
