@@ -53,7 +53,8 @@ mirar.
   (réplica de `ps1-proxy.php`).
 - **IPHAS Hα**: el CCD r598669-1 (A++, 2007, 0,333″/px) que identificó
   `simulador_ocular/docs/investigacion/cln-halpha-788.md` (rama
-  `research/cln-halpha-788`, commit b369ce4; no está en `main`). Se reproyecta a la rejilla del parche PS1
+  `research/cln-halpha-788`, commit b369ce4; no está en `main`; se recupera con
+  `git show b369ce4:simulador_ocular/docs/investigacion/cln-halpha-788.md`). Se reproyecta a la rejilla del parche PS1
   (WCS de cada FITS, interpolación bilineal).
 
 ### Medida, igual para las dos
@@ -138,6 +139,11 @@ en el centro**. Si no, la forma sale de IPHAS.
 
 - El perfil radial IPHAS de NGC 1931 (#788, medianas por anillo): 0–0,5′
   379, 1–2′ 110, 2–3′ 51, 3–4′ 45, 4–5′ 43, 6–8′ 40; cielo 39,67.
+- Fuentes de los parámetros fijos: r_e = 43,2″ es la columna 4 de la fila de
+  NGC 1931 en `simulador_ocular/resources/js/nebulosas-datos.js`; FWHM 1,1″ es `PS1.seeingAs`
+  de `resources/js/bitacora-ps1.js`; la diferencia G−g ~0,3 mag es un orden
+  de magnitud para estrellas de tipo solar, no una medida, y solo mueve el
+  radio de máscara un 10 %.
 - Que la fotometría PS1 g con máscara del #785 falló. Ninguna imagen PS1 de
   NGC 1931 se ha mirado para este ticket.
 
@@ -149,7 +155,9 @@ plano, sin NaN); el caso malo de hueco se centra en el pico y crece a 6″;
 barrido del radio del hueco; centro e interpolación del reescalado; fuente y
 corte de Gaia; umbral sobre suavizado − fondo; vecindad del hueco; anillo
 4–6′ incompleto; cifras del #785 sin fichero versionado (retiradas) y SHA de
-la investigación del #788.
+la investigación del #788. Segunda revisión limpia sobre 550fd5e: sin huecos
+en § Prerregistros; en § Cifras, la orden para recuperar el #788 y la fuente
+de r_e, FWHM y G−g, cerradas en el commit siguiente (no cambian la regla).
 
 ### Dónde quedan las cifras
 
