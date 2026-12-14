@@ -520,6 +520,8 @@
         el.textContent = duenos.length ? 'Equipo de ' + duenos.join(' y ') + '.' : '';
         el.hidden = !duenos.length;
       }
+      var AVISO_APROXIMADA = 'Nebulosa aproximada: su brillo no se ha podido medir aparte del de las estrellas. ' +
+        'Lo que veas en el ocular puede variar según el cielo y el observador.';
       function actualizar() {
         pintarPrestado();
         var aviso = $('sim-aviso');
@@ -563,6 +565,9 @@
         var brillo = Math.pow(pEf / pOjo, 2);
         var sqm = parseFloat($('sim-sqm').value) || 21;
         $('sim-v-brillo').innerHTML = (brillo * 100).toFixed(0) + '<em>%</em>';
+        // La marca de «aproximado» (ADR 0058) es de la capa del render anterior.
+        $('sim-v-brillo').removeAttribute('title');
+        $('sim-v-brillo').removeAttribute('aria-label');
         $('sim-v-cielo').innerHTML  = (sqm + 5 * Math.log10(pOjo / pEf)).toFixed(1) + '<em>mag/arcsec²</em>';
         // Mag. límite como RANGO típico–óptimo: el óptimo es el valor de Torres
         // Lapasió (optimista); el típico resta un margen para el observador medio.
@@ -820,8 +825,18 @@
             if (procesando && peticion.vivo()) procesando.hidden = true;
             // El aviso no pisa a los que ya puso actualizar() (campo recortado,
             // pupila, catálogo agotado): esos son del equipo y mandan.
-            if (!peticion.vivo() || !capa.aviso) return;
-            if (!$('sim-aviso').textContent) $('sim-aviso').textContent = capa.aviso;
+            if (!peticion.vivo()) return;
+            var av = $('sim-aviso');
+            if (capa.aviso && !av.textContent) av.textContent = capa.aviso;
+            /* Nebulosa pintada sin medir (ADR 0058): se añade DETRÁS de lo que
+               haya —un fallo va primero— y no pisa nada. */
+            if (capa.aproximada) {
+              av.textContent = (av.textContent ? av.textContent + '\n' : '') + AVISO_APROXIMADA;
+              var vb = $('sim-v-brillo');
+              vb.innerHTML = '≈ ' + vb.innerHTML;
+              vb.title = 'Brillo aproximado: la nebulosa no se ha podido medir aparte de sus estrellas';
+              vb.setAttribute('aria-label', 'Brillo superficial aproximado: ' + vb.textContent.replace('≈ ', ''));
+            }
           });
         }).catch(function (err) {
           if (!peticion.vivo()) return;

@@ -401,7 +401,7 @@ function cubiertas(sidecars) {
     if (out[d.nombre]) return;
     var cos = Math.cos(d.dec * Math.PI / 180), media = d.ladoArcmin / 2;
     sidecars.forEach(function (s) {
-      if (s === d || out[s.nombre] || !PS1.ps1LadoSeMide(clase[s.nombre])) return;
+      if (s === d || out[s.nombre] || !PS1.ps1LadoSeMide(clase[s.nombre], s.nombre)) return;
       var de = Math.abs((((s.ra - d.ra) + 540) % 360) - 180) * cos * 60, dn = Math.abs(s.dec - d.dec) * 60;
       if (de <= media && dn <= media) out[s.nombre] = d.nombre;
     });
@@ -559,7 +559,7 @@ function planDe(f, dir) {
      entera; el resto, solo su lado de catálogo, como siempre. La escalera es
      determinista, así que todos los nombres posibles de la textura se conocen
      antes de pedir nada y la tirada sigue siendo reanudable. */
-  var mide = PS1.ps1LadoSeMide(f[12]);
+  var mide = PS1.ps1LadoSeMide(f[12], PS1.ps1NombreFila(f));
   var escalera = mide ? PS1.ps1EscaleraLados(lado0) : [lado0];
   var id = PS1.ps1IdTextura(campo[0].nombre), resuelto = null;
   for (var k = 0; k < escalera.length && !resuelto; k++) {
