@@ -159,6 +159,33 @@ la investigación del #788. Segunda revisión limpia sobre 550fd5e: sin huecos
 en § Prerregistros; en § Cifras, la orden para recuperar el #788 y la fuente
 de r_e, FWHM y G−g, cerradas en el commit siguiente (no cambian la regla).
 
+### Enmienda 1: máscara al tamaño del seeing (post-hoc)
+
+**Post-hoc respecto a los controles de IPHAS.** La corrida 1 (ver
+`simulador_ocular/docs/validacion/ngc1931_forma_798.md`) no pasó sus casos
+malos. Con `ps1RadioMascaraAs(G)`, cinco estrellas de G 11–14 a menos de 22″
+del centro llevan discos de 13–29″ y tapan el 67 % del núcleo. El relleno
+plano borra la nebulosa que se quiere medir. PS1 no se midió en esa corrida
+ni antes de esta enmienda. La enmienda la decidió el dueño del ticket
+(2026-12-14) entre tres opciones: esta, renunciar a PS1, o cerrar el ticket.
+
+Solo cambia el paso 2:
+
+- **Radio del disco:** 3″ fijo para toda fila de Gaia del cono, tenga G o no
+  (así entran también las dos filas sin G). 3″ son 2 FWHM para un seeing de
+  1,5″, el peor que cabe esperar en IPHAS; con el 1,1″ de PS1 son 2,7 FWHM.
+  No depende de G. El relleno sigue igual: mediana del anillo r–2r sin otros
+  discos.
+- **Lo que deja:** las alas de las estrellas brillantes más allá de 3″. El
+  suavizado de 2″ las reparte. Si el pico de la referencia cae sobre una de
+  ellas, el contorno es el de una estrella y no el de la nebulosa. Eso lo
+  cazan los casos malos (a) y (b), sin regla nueva. Se publica, como dato y
+  no como criterio, la distancia del pico a la estrella de G < 14 más cercana.
+
+El resto queda igual: fondo, σ, pico, umbral, vecindad, área de hueco, ±30 %,
+casos malos y barridos. Si con esta enmienda los controles siguen en rojo, no
+hay segunda enmienda: el criterio queda no cumplido y decide el dueño.
+
 ### Dónde quedan las cifras
 
 Script `scripts/spike_ngc1931_forma.py`; resultado en
