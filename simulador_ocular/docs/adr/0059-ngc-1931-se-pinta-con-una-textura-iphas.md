@@ -13,10 +13,10 @@ IPHAS. El #788 intentó leer el FITS de IPHAS a mano y su decodificador RICE
 falló en 2 de 4 ficheros. Además, IPHAS solo sirve por http sin TLS
 (`http://www.igapsimages.org/…` redirige a `http://www.star.ucl.ac.uk/IGAPS/…`).
 
-Imagen: CCD r598669-1, Hα, 0,333″/px, seeing 0,97″,
-SHA-256 `d17545bfc9e8b5032175d044cc9a4579b60090530b0200f5488fa968b781cf5c`
-(5 604 480 bytes, descargado el 2026-12-14). NGC 1931 cae a 1,7′ del borde
-del CCD por un lado.
+Imagen: CCD r598669-1, Hα, 0,333″/px, seeing 0,97″ (datos del #800). Su
+SHA-256 queda fijado en `scripts/gen_iphas_recorte.py` (`SHA256`). NGC 1931
+cae cerca del borde del CCD: parte del recorte queda sin píxeles (NaN); la
+fracción la imprime la corrida.
 
 ## Decisión
 
@@ -30,8 +30,9 @@ del CCD por un lado.
    (numpy, scipy, astropy; se corre con
    `uv run --no-project --with astropy --with numpy --with scipy python -I`)
    descomprime el CCD, lo reproyecta (bilineal) a una rejilla TAN de 0,5″/px
-   centrada en la fila del catálogo, con el lado de la fila
-   (`ps1LadoArcmin(r_e)` = 4,32′, 519 px), y mide en el CCD el cielo (mediana)
+   centrada en la fila del catálogo, con el lado y los píxeles de la fila
+   (`ps1LadoArcmin` = 4,32′, `ps1SalidaParche` = 519 px, 0,4994″/px: la
+   misma rejilla que tendría un parche PS1 de esta fila), y mide en el CCD el cielo (mediana)
    y σ (1,4826·MAD) del anillo de 4–6′ (la medida del #788 y del 0058). Saca
    un JSON. El PNG, el sidecar y el manifiesto los escribe
    `scripts/gen_dso_texturas.js --iphas <json>` con las leyes de siempre
@@ -66,41 +67,62 @@ del CCD por un lado.
 
 Qué se mide (AC1 del #800): el `datos` que sale del montaje de producción
 (`scripts/lib_parche_produccion.js`, `montar`) alimentado con la **textura
-publicada** (PNG16 decodificado con `bitacora-png16.js` + sidecar: cielo y σ
-del vecino), con las estrellas Gaia DR4 pineadas
-(`scripts/fixtures/gaia/gaia_ngc1931.csv`) y `mlim = PS1.mascaraProf`. Sobre
-ese `datos` se aplica la medida del 0058 con sus tres enmiendas
-(`scripts/spike_ngc1931_forma.py`: disco fijo de 3″, relleno r–2r/4r/8r,
-σ = 2″, pico a ≤ 1,5′, contorno ≥ 0,5·pico 8-conexo, huecos rellenos) con
-fondo 0, porque el anclaje ya restó el cielo.
+publicada**, leída con la misma `ps1LeerTextura` del navegador (PNG16
+decodificado + sidecar: cielo y σ del vecino), con las estrellas Gaia DR4
+pineadas (`scripts/fixtures/gaia/gaia_ngc1931.csv`, versionado con esta
+corrida) y `mlim = PS1.mascaraProf`. Sobre ese `datos` se aplica la medida
+del 0058 con sus tres enmiendas (`scripts/spike_ngc1931_forma.py`: disco fijo
+de 3″ con las mismas estrellas DR4, relleno r–2r/4r/8r, σ = 2″, pico a ≤ 1,5′,
+contorno ≥ 0,5·pico 8-conexo, huecos rellenos) con fondo 0, porque el anclaje
+ya restó el cielo. Los NaN del borde del CCD siguen NaN: el suavizado los
+ignora y no entran en el contorno; «toca borde» es tocar el borde del parche.
+
+Puente: `scripts/spike_ngc1931_iphas.js` lee la textura y monta (JS);
+`scripts/spike_ngc1931_iphas.py` mide (Python, la medida del 0058) y escribe
+`simulador_ocular/docs/validacion/ngc1931_iphas_800.md`, que es el origen de
+toda cifra de la corrida. La corrida imprime también el cielo y σ del sidecar
+(el fondo 0 supone que el anclaje restó ese cielo).
+
+Diferencias con la referencia, declaradas: la referencia usó Gaia DR3 de GAVO
+y una rejilla PS1 de 0,4995″/px; aquí, Gaia DR4 pineada y 0,4994″/px. Ninguna
+cambia la regla; cambian las estrellas tapadas.
 
 **Listón:** |r_eq / 22,0″ − 1| ≤ 0,30 (15,4″–28,6″), sin contorno tocando el
 borde y sin hueco. 22,0″ es el r_eq de IPHAS de la corrida 4 del 0058
 (`simulador_ocular/docs/validacion/ngc1931_forma_798.md`).
+
+**Predicción:** r_eq dentro de ±1″ del recorte en coma flotante sin PNG (que
+la corrida también mide y publica). Si cae fuera de ±1″ pero dentro del
+listón, se publica igual y se declara como predicción fallida.
 
 Si pasa, se publica; si no, NGC 1931 sigue como en `main` y se reabre el #800.
 
 ### Sondeo previo (declarado)
 
 Antes de escribir esto se pasó **el recorte en coma flotante, sin PNG16**
-por `montar` para saber si el runtime destruía la forma (amenazas del 0058:
-máscara, cielo del marco, estrellas de la escena). Dio r_eq 21,66″; el mismo
-recorte sin montar, 21,75″. Ninguna cifra de la regla se tocó después. La
-corrida prerregistrada es la de la textura publicada, que añade la
-cuantización asinh16 y el sidecar.
+por `montar` (scripts no versionados) para saber si el runtime destruía la
+forma (amenazas del 0058: máscara, cielo del marco, estrellas de la escena).
+Dio r_eq dentro del listón y a menos de 0,1″ del recorte sin montar. Esas
+cifras no se citan: la corrida las rehace con scripts versionados. Ninguna
+cifra de la regla se tocó después.
 
 ### Puntos de `CODING_STANDARDS.md` § Prerregistros
 
-- **Caso malo rechazado.** (a) La imagen PS1 g del 0058 da 0,49× → fuera.
-  (b) Un parche cuyo cielo se lea mal hacia arriba (el marco a 2,16′ aún tiene
-  nebulosa: 51 cuentas a 2–3′ frente a 42,0 de cielo, #788) recorta el
-  contorno; el caso malo concreto se corre: el mismo montaje **sin** cielo de
-  vecino (ley del marco) debe dar r_eq distinto del de la textura, y se
-  publica su cifra. Si el caso (b) pasara también el listón, el listón no
-  distingue el cielo y se declara así, sin cambiarlo.
-- **Potencia.** La regla es la del 0058 sin cambios; su barrido de
-  reescalado 0,50×–1,50× y de huecos ya está publicado allí. No se ajusta
-  ningún parámetro aquí: no hay rango libre que barrer.
+- **Caso malo rechazado, en la tubería nueva.** El `datos` de producción
+  reescalado 0,6× alrededor de su pico (`reescalar` del spike, fondo 0) debe
+  caer fuera: razón prevista ≈ 0,6 (< 0,70). En el 0058, sobre IPHAS crudo,
+  dio 0,641. Si pasara el listón, la corrida no vale y NGC 1931 no se publica.
+  Además, la imagen PS1 g (0058) dio 0,49×: rechazada, en otra tubería.
+- **Caso informativo, cielo del marco.** El mismo montaje **sin** cielo de
+  vecino (ley del marco del parche): signo previsto r_eq menor (el marco aún
+  tiene nebulosa, cielo más alto → contorno más pequeño). Se publica su cifra;
+  no decide nada. Si cae dentro del listón, se declara que el listón no
+  distingue el cielo.
+- **Potencia.** Barrido de reescalado 0,5×, 0,6×, 0,7×, 0,8×, 1,2×, 1,3×,
+  1,4×, 1,5× sobre el `datos` de producción: acepta en 0,8×–1,2× y rechaza
+  en 0,5×–0,6× y 1,4×–1,5× (lo esperado con ±30 %). 0,7× y 1,3× están en el
+  filo y se publican sin juicio. La regla del 0058 no se toca: no hay
+  parámetro libre que ajustar.
 - **Referencia no degenerada.** La referencia (22,0″) es de otra corrida y
   otra rejilla (IPHAS crudo, corrida 4); lo juzgado es el parche de runtime.
 - **Grados de libertad.** Ninguno ajustado: lado 4,32′ y 0,5″/px son los del
@@ -108,15 +130,23 @@ cuantización asinh16 y el sidecar.
   las de sus enmiendas.
 - **Forma separada de la amplitud.** El contorno es relativo al pico; el
   brillo lo fija mag_v.
-- **Signo predicho.** La cuantización asinh16 y el anclaje (resta del cielo y
-  factor) son monótonos por píxel: r_eq igual a ±1 px (0,5″) que el sondeo.
-  El caso (b): r_eq menor que con vecino (cielo más alto → contorno más
-  pequeño).
+- **Signo predicho.** `bitacora-png16.js` deshace el asinh al leer
+  (`decodificar` devuelve flujo lineal, error de cuantización publicado en el
+  sidecar), y el anclaje es afín (resta el cielo del sidecar y escala): el
+  umbral 0,5·pico se conserva. Predicción: r_eq a ±1″ del recorte sin PNG.
+  Cielo del marco: r_eq menor.
 - **Alcance.** Una fila, NGC 1931. Ni la clase `Cl+N`, ni NGC 1624, ni IPHAS
-  para otros objetos.
+  para otros objetos. La desviación del #462 (`console.warn`) vale solo para
+  las filas de `PS1_CLN_APROXIMADAS`.
 - **Controles del mismo régimen.** No hay: la regla elige la imagen de una
   fila. Los casos (a) y (b) hacen de control.
 
 ### Revisión
 
-Pendiente.
+1.ª revisión (subagente limpio) sobre `a07ef4d`. Huecos cerrados en el commit
+siguiente: caso malo del runtime con valor previsto (reescalado 0,6×);
+barrido de potencia por la tubería nueva; cifras sin fichero versionado
+(sondeo, SHA, borde del CCD, perfil del #788) retiradas o movidas a scripts
+versionados; puente JS→Python con nombre; NaN, Gaia DR4 y rejilla
+declarados; argumento del signo corregido (decodificación lineal + anclaje
+afín, no «monótono»).

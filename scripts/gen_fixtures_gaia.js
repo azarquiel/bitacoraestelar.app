@@ -54,7 +54,9 @@ var OBJS = [
      razón de la decisión 9.1 para no versionar es que «una vista no exige
      entrada estable»; un guardián sí, y sin el CSV en el repo el test revienta
      en un clon nuevo. */
-  { cat: 'NGC 205',  csv: 'gaia_ngc205.csv',  fuente: global.window.BITACORA_GALAXIAS }
+  { cat: 'NGC 205',  csv: 'gaia_ngc205.csv',  fuente: global.window.BITACORA_GALAXIAS },
+  // Nebulosa aproximada con imagen IPHAS (ADR 0059, #800): guardián de su parche.
+  { cat: 'NGC1931',  csv: 'gaia_ngc1931.csv', fuente: global.window.BITACORA_NEBULOSAS }
 ];
 
 /* Objetos que SOLO se miran (harness_vistas_np.js), nunca bit a bit. NO se
