@@ -193,3 +193,38 @@ correr (commits 0467fa6 y siguiente). PS1 no se midió.
   (21,6–22,6″ frente a 22,0″).
 - Según la Enmienda 1 no hay segunda enmienda: el criterio de forma queda no
   cumplido y decide el dueño.
+
+
+---
+
+# NGC 1931: regla de forma PS1 frente a IPHAS (#798)
+
+Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador (enmiendas 1 y 2, disco de 3″ y hueco por envolvente convexa).
+
+## Datos
+
+- PS1 g: 519×519 px a 0.4995″/px, lado 4.32′, celdas 2/2.
+- Gaia DR3 (gaia.dr3lite, GAVO), cono 3,1′: 580 estrellas con G.
+- IPHAS r598669-1: fondo (mediana anillo 4–6′) = 42.00; cobertura del anillo 56 %.
+- IPHAS reproyectado: 29281 píxeles NaN de 269361.
+- Estrellas tapadas en la rejilla: 410 (sin anillo útil: 10).
+
+## Referencia IPHAS
+
+- r_eq = 22.0″, pico 1183.7 cuentas en (167, 270), toca borde: False, huecos: [51, 31].
+- Distancia del pico a la estrella de G < 14 más cercana: 22.4″ (degenerada si < 6″).
+
+**Referencia degenerada: la regla no se juzga.**
+
+---
+
+Corrida 3 (2026-12-14), con la Enmienda 2 revisada y sus huecos cerrados
+antes de correr. PS1 no se juzgó (ver la fuga declarada en el ADR).
+
+- La referencia IPHAS sin tocar ya tiene dos entrantes de 51 y 31 px dentro
+  de la envolvente convexa y a menos de r_eq del pico. La nebulosa es
+  irregular de por sí. Según la Enmienda 2, eso hace la referencia degenerada
+  y la regla no se juzga.
+- Era el riesgo que la cuarta revisión dio como no bloqueante: 16 px son unos
+  4″², y una concavidad natural basta para dejar la regla sin juzgar.
+- Criterio de forma: no cumplido. Decide el dueño.
