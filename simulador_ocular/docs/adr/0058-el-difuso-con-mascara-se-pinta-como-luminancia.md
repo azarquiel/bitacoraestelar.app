@@ -96,7 +96,11 @@ disco pinta < 0,2 DN en las 16 parejas.
   Rechaza la doble atenuación (≤ 0,79). Es la guarda contra «visible para la rampa, invisible en
   pantalla» en el régimen donde el objeto debe verse.
 
-**Veredicto:** «forma arreglada» si L1 y L2 se cumplen en ≥ 15 de 16 parejas. Si no, se revierte
+- **L0 (pareja juzgable):** G_disco(D/5) con la ley ≥ 2 DN. Si no, la pareja cuenta como fallo
+  (el total sigue en 16): por debajo, la razón de L1 la decide la cuantización de 8 bits. La
+  predicción más baja es NGC 7635 a 200 mm, 3,14 DN.
+
+**Veredicto:** «forma arreglada» si L0, L1 y L2 se cumplen en ≥ 15 de 16 parejas. Si no, se revierte
 el cambio de producción y la deuda #786 sigue abierta con lo medido.
 
 Los umbrales 0,02 / 0,30 / 0,90 se eligieron **después** de ver la predicción y los casos malos
@@ -116,7 +120,9 @@ frente a 0,30 y 0,009 frente a 0,02 (×2,2); L2 0,79 frente a 0,90.
 - **Forma separada de la amplitud:** L1 es una razón (forma con la pupila, amplitud fuera); L2 es
   amplitud a D/5, por separado.
 - **Signo predicho:** escrito por celda arriba.
-- **Alcance:** juzga solo PS1 con máscara (galaxias y nebulosas). Placas, niebla y velo espacial
+- **Alcance:** juzga solo PS1 con máscara (galaxias y nebulosas), con SQM 21, T 0,9, AFOV 52°,
+  D 200/400 mm y el anillo de 1′-3′; el veredicto vale para esas condiciones, no para otro cielo
+  u otra apertura. Placas, niebla y velo espacial
   fuera, deuda #799 abierta ahora. NGC 6720 (M57) fuera del juicio: el anillo de 1′-3′ cae fuera
   del objeto (G_disco ≤ 0,2 DN con las tres leyes); su núcleo es informativo. Los núcleos no se
   juzgan: con la ley a D/5 saturan (234 DN = 255 − fondo) y la razón queda capada.
@@ -133,6 +139,12 @@ frente a 0,30 y 0,009 frente a 0,02 (×2,2); L2 0,79 frente a 0,90.
 - I3. Batería rápida: solo los rojos de `ESPERADOS`. Un test de PS1 que fije DN y se mueva se
   actualiza citando este ADR, y se lista en el informe.
 
+### Revisión del prerregistro
+
+Revisado por un subagente limpio sobre b024af9: listo salvo un hueco (suelo del denominador de L1
+y regla de la pareja no juzgable), cerrado con L0, y un matiz de alcance (condiciones del juicio),
+escrito arriba. Ningún umbral cambió tras la revisión.
+
 ### Juicio del dueño
 
 No hay ciego. La aceptación es del dueño tras ver M51 y M101 en producción a bajo y alto aumento.
@@ -141,5 +153,5 @@ No hay ciego. La aceptación es del dueño tras ver M51 y M101 en producción a 
 
 - Las galaxias y nebulosas PS1 se apagan con el aumento como el cielo: M101 a D/1 queda a ~2 DN
   sobre el fondo. Es lo físico, pero cambia lo que el usuario veía.
-- Queda una sola ley para todo difuso con máscara; la deuda se estrecha a placas, niebla y velo
+- Queda una sola ley para todo difuso con máscara (juzgada en las condiciones del alcance); la deuda se estrecha a placas, niebla y velo
   espacial (#799).
