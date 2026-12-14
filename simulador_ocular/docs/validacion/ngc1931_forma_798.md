@@ -98,3 +98,98 @@ Conclusión: en un Cl+N con estrellas brillantes sobre el núcleo, la regla
 «contorno al 50 % del pico» no se puede juzgar tal como está fijada. Cambiarla
 ahora sería post-hoc respecto a los controles de IPHAS. Decide el dueño
 del ticket.
+
+- Corrida 1 repetida con `--corrida1`, idéntica: la distancia del pico a la estrella de G < 14 más cercana era 26,0″.
+
+---
+
+# NGC 1931: regla de forma PS1 frente a IPHAS (#798)
+
+Generado por `scripts/spike_ngc1931_forma.py` con la regla del ADR 0058 del simulador (enmienda 1, disco fijo de 3″).
+
+## Datos
+
+- PS1 g: 519×519 px a 0.4995″/px, lado 4.32′, celdas 2/2.
+- Gaia DR3 (gaia.dr3lite, GAVO), cono 3,1′: 580 estrellas con G.
+- IPHAS r598669-1: fondo (mediana anillo 4–6′) = 42.00; cobertura del anillo 56 %.
+- IPHAS reproyectado: 29281 píxeles NaN de 269361.
+- Estrellas tapadas en la rejilla: 410 (sin anillo útil: 10).
+
+## Referencia IPHAS
+
+- r_eq = 22.0″, pico 1183.7 cuentas en (167, 270), toca borde: False, huecos: [].
+- Distancia del pico a la estrella de G < 14 más cercana: 22.4″ (degenerada si < 6″).
+
+## Casos malos (antes de mirar PS1)
+
+- (a) disco de 6″ al fondo en el pico: razón 0.983, huecos [] → ACEPTA (mal).
+- (b) reescalado 0,6×: razón 0.641, huecos [] → rechaza.
+
+## Potencia
+
+| escala | razón | acepta | esperado |
+|---|---|---|---|
+| 0.50 | 0.549 | no | no |
+| 0.55 | 0.595 | no | no |
+| 0.60 | 0.641 | no | no |
+| 0.65 | 0.686 | no | no |
+| 0.70 | 0.731 | sí | sí |
+| 0.75 | 0.776 | sí | sí |
+| 0.80 | 0.821 | sí | sí |
+| 0.85 | 0.866 | sí | sí |
+| 0.90 | 0.911 | sí | sí |
+| 0.95 | 0.956 | sí | sí |
+| 1.00 | 1.000 | sí | sí |
+| 1.05 | 1.047 | sí | sí |
+| 1.10 | 1.092 | sí | sí |
+| 1.15 | 1.137 | sí | sí |
+| 1.20 | 1.183 | sí | sí |
+| 1.25 | 1.228 | sí | sí |
+| 1.30 | 1.273 | sí | sí |
+| 1.35 | 1.317 | no | no |
+| 1.40 | 1.362 | no | no |
+| 1.45 | 1.407 | no | no |
+| 1.50 | 1.451 | no | no |
+
+Desacuerdos fuera del paso de tolerancia: 0.
+
+| radio hueco (″) | huecos (px) | ve hueco |
+|---|---|---|
+| 1.0 | [] | no |
+| 1.5 | [] | no |
+| 2.0 | [] | no |
+| 2.5 | [22] | sí |
+| 3.0 | [73] | sí |
+| 3.5 | [128] | sí |
+| 4.0 | [203] | sí |
+| 4.5 | [298] | sí |
+| 5.0 | [] | no |
+| 5.5 | [] | no |
+| 6.0 | [] | no |
+| 6.5 | [] | no |
+| 7.0 | [] | no |
+| 7.5 | [] | no |
+| 8.0 | [] | no |
+
+Radio mínimo de hueco que la regla ve: 2.5″.
+
+**La regla no pasa sus controles: no se aplica a PS1.**
+
+---
+
+Corrida 2 (2026-12-14), con la Enmienda 1 del ADR 0058 revisada antes de
+correr (commits 0467fa6 y siguiente). PS1 no se midió.
+
+## Diagnóstico de la corrida 2 (sin mirar PS1)
+
+- El control de tamaño pasa: el reescalado 0,6× queda fuera (razón 0,641) y
+  el barrido 0,50–1,50 no tiene ningún desacuerdo.
+- El control de hueco falla: el disco de 6″ en el pico no se ve. El barrido
+  ve huecos de 2,5″ a 4,5″ y deja de verlos de 5″ en adelante.
+- Causa: el hueco es real (su centro queda al 2–14 % del umbral), pero el pico
+  de IPHAS está cerca del borde del contorno. Un disco de 5″ o más abre el
+  contorno hacia fuera y queda como entrante, no encerrado. El paso 7 solo
+  cuenta regiones encerradas. El pico nuevo cae a 18″ y r_eq apenas cambia
+  (21,6–22,6″ frente a 22,0″).
+- Según la Enmienda 1 no hay segunda enmienda: el criterio de forma queda no
+  cumplido y decide el dueño.
