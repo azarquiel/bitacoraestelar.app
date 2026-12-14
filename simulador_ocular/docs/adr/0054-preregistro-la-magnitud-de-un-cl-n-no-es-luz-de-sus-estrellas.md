@@ -1,7 +1,7 @@
 # 0054 · Prerregistro — un Cl+N entra en la capa PS1 solo si su magnitud no es la luz de sus estrellas
 
 Fecha: 2026-12-14
-Estado: prerregistro
+Estado: prerregistro revisado (84c9f9f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
 Ticket: #781
 
 ## Contexto
@@ -105,8 +105,9 @@ Para cada fila juzgada:
 
 Fuente: TAP de GAVO, tabla `gaia.dr3lite`, sin cuenta. El render usa DR4 por
 ESA, y DR3 y DR4 difieren en G − V hasta 0,07 mag (ADR 0048): es un 7 % de f.
-Script: `scripts/harness_cln_doble_conteo.js`, que guarda las consultas en
-`simulador_ocular/docs/adr/0054-cln-doble-conteo/`.
+Script: `scripts/harness_cln_doble_conteo.js`. Guarda las consultas en
+`.tmp/0054-cln-doble-conteo/` (5,6 MB, no versionada). La salida está en
+`simulador_ocular/docs/adr/0054-cln-doble-conteo/resultado.txt`.
 
 ## Conjunto juzgado (alcance)
 
@@ -281,3 +282,37 @@ enmienda candidata, con su propio prerregistro.
 3. **r con un solo bin de luz.** Ahora r va por cuentas.
 4. **D quizá demasiado duro.** La predicción queda escrita: lo más probable
    es AC5. La relajación por la escena es la enmienda candidata.
+
+## Resultado (2026-12-14)
+
+Salida completa en `0054-cln-doble-conteo/resultado.txt`. Reglas sin tocar
+desde 84c9f9f. Los únicos cambios posteriores al script son reintentos ante
+errores transitorios de GAVO y la ruta de la caché.
+
+**C falla: 3 de 8** con f_neta_cruda ≥ 0,5 (NGC 2175 0,51; NGC 2264 0,57;
+NGC 6823 0,57). Las demás dan entre −0,24 (IC 5146) y 0,43 (NGC 2239). El
+método no recupera la luz estelar ni en cúmulos dominados por estrellas
+brillantes, así que según el listón 1 su resultado no habla: **la clase sigue
+cerrada**.
+
+Además, el listón 4 falla por su cuenta:
+
+- NGC 1931 da f_neta = 0,09, lo que apunta a una `mag_v` de nebulosa, pero
+  σ_f = 0,66 (> 0,25) y f_juez = 1,32. El campo del plano galáctico domina la
+  apertura, como predijo la revisión.
+- Solo NGC 2175 y NGC 2239 son medibles, y las dos dan f_juez > 5. Su `mag_v`
+  es el suelo de μ, no una medida.
+- Entran 0 filas.
+
+Por qué falla C, según las cifras (no es una regla nueva):
+
+- s_campo es del orden de la señal: σ_f de 0,03 a 4,9.
+- En NGC 1981 y NGC 6530, la V cruda del OpenNGC incluye estrellas más
+  brillantes de lo que Gaia DR3 mide bien, o sobre una apertura mayor que `A`.
+- La aritmética de luz Gaia contra una magnitud integrada de catálogo no tiene
+  la precisión que este listón pide.
+
+Siguiente paso, si se quiere NGC 1931 con nebulosa: no reintentar con la misma
+fuente. La vía honesta es una enmienda con un control distinto, por ejemplo una
+fotometría de la nebulosa con las estrellas enmascaradas. Su prerregistro
+tendría que superar el M1 que la PS1 ya falló con las HII (ADR 0046).

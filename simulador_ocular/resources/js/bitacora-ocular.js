@@ -753,7 +753,7 @@
 
         var ra0 = centro.ra, dec0 = centro.dec;
         var eq = datosOcular();
-        // Galaxias + nebulosas cuya clase ya trata el pipeline (v1: planetarias).
+        // Galaxias + nebulosas de las clases abiertas en PS1_CLASES_DIFUSAS (bitacora-ps1.js).
         var catDifuso = BitacoraPS1.ps1CatalogoDifuso(
           window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
         /* «procesando información»: solo si la capa está encendida y hay de

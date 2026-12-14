@@ -2,8 +2,7 @@
 // En el círculo A de radio 1,27·R (R = r_e / 0,30): f_bruta = L_in·(1+cola_ext)/L_ancla decide;
 // f_neta = (L_in − L_campo)/L_ancla para el control. Reglas fijadas en el ADR antes de medir.
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/harness_cln_doble_conteo.js [--sin-red]
-// Las consultas TAP se guardan en simulador_ocular/docs/adr/0054-cln-doble-conteo/;
-// con --sin-red se leen de ahí (reproducible sin GAVO).
+// Las consultas TAP se guardan en .tmp/0054-cln-doble-conteo/; con --sin-red se leen de ahí.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +11,8 @@ global.window = global;
 require('../simulador_ocular/resources/js/nebulosas-datos.js');
 const FILAS = global.BITACORA_NEBULOSAS;
 
-const DIR = path.join(__dirname, '../simulador_ocular/docs/adr/0054-cln-doble-conteo');
+// Caché local (5,6 MB, no versionada); la salida va en docs/adr/0054-cln-doble-conteo/resultado.txt.
+const DIR = path.join(__dirname, '../.tmp/0054-cln-doble-conteo');
 const SIN_RED = process.argv.includes('--sin-red');
 const TAP = 'https://dc.g-vo.org/tap/sync';
 const RE_SOBRE_SEMIEJE = 0.30;   // scripts/gen_nebulosas.py
@@ -57,9 +57,20 @@ async function consulta(clave, ra, dec, rGrados) {
   const q = `SELECT phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag FROM gaia.dr3lite ` +
     `WHERE DISTANCE(POINT(ra,dec),POINT(${ra},${dec})) < ${rGrados} AND phot_g_mean_mag < ${G_GIRO}`;
   const cuerpo = new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', MAXREC: '200000', QUERY: q });
-  const r = await fetch(TAP, { method: 'POST', body: cuerpo });
-  const txt = await r.text();
-  if (!r.ok || /QUERY_STATUS" value="ERROR/.test(txt)) throw new Error(clave + ': ' + txt.slice(0, 300));
+  let r, txt;
+  for (let intento = 1; ; intento++) {  // GAVO da a veces «stale lock on jobs table»: transitorio
+    try {
+      r = await fetch(TAP, { method: 'POST', body: cuerpo });
+      txt = await r.text();
+    } catch (e) {  // timeout de red: también transitorio
+      if (intento === 4) throw e;
+      await new Promise(ok => setTimeout(ok, 5000 * intento));
+      continue;
+    }
+    if ((r.ok && !/QUERY_STATUS" value="ERROR/.test(txt)) || intento === 4) break;
+    await new Promise(ok => setTimeout(ok, 5000 * intento));
+  }
+  if (!r.ok || /QUERY_STATUS" value="ERROR/.test(txt)) throw new Error(clave + ': ' + txt.replace(/<[^>]*>/g, " ").slice(0, 1500));
   const num = s => (s === '' ? null : Number(s));
   const filas = txt.trim().split(/\r?\n/).slice(1).map(l => l.split(',').map(num));
   fs.mkdirSync(DIR, { recursive: true });
