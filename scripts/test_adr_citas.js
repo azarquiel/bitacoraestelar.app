@@ -59,6 +59,24 @@ adrs.forEach(function (a) {
 errores.forEach(function (e) { console.error('     ' + e); });
 ok(adrs.length > 50 && errores.length === 0, adrs.length + ' ADR: todas las citas de .txt y de node scripts/ existen (' + errores.length + ' rotas)');
 
+// Número de ADR único por directorio. Retro de #780: #781 y #780 tomaron 0056 a la vez y
+// hubo que renumerar tras el merge. Los repetidos históricos quedan permitidos; no crecen.
+var REPETIDOS_HISTORICOS = new Set(['0012', '0015', '0016', '0018', '0025', '0030'].map(function (n) { return 'simulador_ocular/docs/adr/' + n; }));
+function repetidos(rutas) {
+  var vistos = {}, dup = [];
+  rutas.forEach(function (r) {
+    var m = r.match(/^(.*\/)(\d{4})-/);
+    if (!m) return;
+    var k = m[1] + m[2];
+    if (vistos[k] && dup.indexOf(k) < 0) dup.push(k);
+    vistos[k] = true;
+  });
+  return dup.filter(function (k) { return !REPETIDOS_HISTORICOS.has(k); });
+}
+var dups = repetidos(adrs);
+ok(dups.length === 0, 'ningún número de ADR repetido nuevo por directorio' + (dups.length ? ': ' + dups.join(', ') + ' (renumera al siguiente libre de origin/main)' : ''));
+ok(repetidos(['x/docs/adr/0099-a.md', 'x/docs/adr/0099-b.md']).length === 1, 'caso malo: dos ADR con el mismo número se rechazan');
+
 // Casos malos (AGENTS.md: el listón tiene que rechazar el fallo que busca).
 ok(revisar('## A\nDa 1,2 (`inventado_999.txt`).\n', existeEnHead, VALIDACION).length === 1, 'caso malo: un .txt que no existe se rechaza');
 ok(revisar('## A\n`node scripts/no_existe_999.js`\n', existeEnHead, VALIDACION).length === 1, 'caso malo: un script que no existe y sin SHA se rechaza');

@@ -142,18 +142,57 @@ function p704_http(string $url, ?string $post = null, ?string $rango = null): st
     throw new RuntimeException("sin respuesta: $url");
 }
 
+/** Centro (ra, dec) en grados de la celda NESTED `$ipix` de nivel n6: pix2ang_nest de
+    HEALPix (Górski et al. 2005), inverso de gaia_ang2pix_nest. */
+function p704_centro(int $ipix): array {
+    $ns = 1 << GAIA_AVANCE_NIVEL;
+    [$cara, $ipf] = [intdiv($ipix, $ns * $ns), $ipix % ($ns * $ns)];
+    [$ix, $iy] = [0, 0];
+    for ($b = 0; $b < GAIA_AVANCE_NIVEL; $b++) {
+        $ix |= (($ipf >> (2 * $b)) & 1) << $b;
+        $iy |= (($ipf >> (2 * $b + 1)) & 1) << $b;
+    }
+    $jr = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4][$cara] * $ns - $ix - $iy - 1;
+    if ($jr < $ns) {
+        [$nr, $z, $k] = [$jr, 1 - $jr * $jr / (3.0 * $ns * $ns), 0];
+    } elseif ($jr > 3 * $ns) {
+        $nr = 4 * $ns - $jr;
+        [$z, $k] = [$nr * $nr / (3.0 * $ns * $ns) - 1, 0];
+    } else {
+        [$nr, $z, $k] = [$ns, (2 * $ns - $jr) * 2 / (3.0 * $ns), ($jr - $ns) & 1];
+    }
+    $jp = intdiv([1, 3, 5, 7, 0, 2, 4, 6, 1, 3, 5, 7][$cara] * $nr + $ix - $iy + 1 + $k, 2);
+    $jp += $jp > 4 * $ns ? -4 * $ns : ($jp < 1 ? 4 * $ns : 0);
+    return [($jp - ($k + 1) * 0.5) * 90.0 / $nr, rad2deg(asin($z))];
+}
+
+/** Distancia máxima del centro de una celda n6 a cualquier punto suyo (max_pixrad de
+    HEALPix: del vértice en z = 2/3, φ = π/4n al de z = 1 − (1 − 1/n)²/3, φ = 0). */
+define('P704_RADIO_CELDA', (function (): float {
+    $n = 1 << GAIA_AVANCE_NIVEL;
+    $t = (1 - 1 / $n) ** 2;
+    [$za, $zb] = [2 / 3, 1 - $t / 3];
+    $cos = sqrt(1 - $za * $za) * sqrt(1 - $zb * $zb) * cos(M_PI / (4 * $n)) + $za * $zb;
+    return rad2deg(acos($cos));
+})());
+
 /** Filtro por source_id (HEALPix n6 en sus bits altos, como gen_avance_gaia.py) de las
-    celdas que tocan el cono, con 0,2° de margen: sin él ESA recorre el índice de G
-    (15 ≤ G < 18 en todo el cielo) y un cono de 1,5° pasó de 27 min sin acabar. Solo
-    acota; el CONTAINS sigue decidiendo.
-    shortcut: el margen de 0,2° cubre celdas que el muestreo de las fracciones (~4000
-    puntos) no toca; si un COUNT acotado no cuadra con uno sin acotar, ampliar el margen (#747). */
+    celdas que pueden cortar el cono: sin él ESA recorre el índice de G (15 ≤ G < 18 en
+    todo el cielo) y un cono de 1,5° pasó de 27 min sin acabar. Una celda que corta el
+    disco tiene su centro a ≤ radio + P704_RADIO_CELDA del centro del cono: se recorren
+    las 49 152 celdas, sin muestreo, y la cota vale en los polos y a cualquier radio (#747).
+    Solo acota; el CONTAINS sigue decidiendo. */
 function p704_rangos(array $c): string {
     $d = 4 ** (12 - GAIA_AVANCE_NIVEL) * 2 ** 35;
-    $celdas = array_keys(gaia_fracciones_cono($c[1], $c[2], $c[3] + 0.2));
-    sort($celdas);
+    [$ra, $dec] = [deg2rad($c[1]), deg2rad($c[2])];
+    $lim = cos(deg2rad(min(180.0, $c[3] + P704_RADIO_CELDA)));
     $tramos = [];
-    foreach ($celdas as $i) {
+    for ($i = 0; $i < 12 * 4 ** GAIA_AVANCE_NIVEL; $i++) {
+        [$rc, $dc] = p704_centro($i);
+        [$rc, $dc] = [deg2rad($rc), deg2rad($dc)];
+        if (sin($dec) * sin($dc) + cos($dec) * cos($dc) * cos($ra - $rc) < $lim) {
+            continue;
+        }
         $n = count($tramos);
         if ($n && $tramos[$n - 1][1] === $i - 1) {
             $tramos[$n - 1][1] = $i;
