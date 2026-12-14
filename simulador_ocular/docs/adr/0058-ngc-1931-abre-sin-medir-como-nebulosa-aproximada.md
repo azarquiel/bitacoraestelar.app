@@ -1,7 +1,7 @@
 # 0058 · NGC 1931 se abre sin medir, como nebulosa aproximada
 
 Fecha: 2026-12-14
-Estado: aceptado con resultado negativo para PS1; su «Decisión» se aplica con imagen IPHAS en el [0059](0059-ngc-1931-se-pinta-con-una-textura-iphas.md) (#800)
+Estado: enmendado por [0059-ngc-1931-se-pinta-con-una-textura-iphas.md](0059-ngc-1931-se-pinta-con-una-textura-iphas.md) (aplica la «Decisión» con imagen IPHAS, #800)
 Ticket: #798
 Enmienda a: [0056](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) (solo para una fila)
 

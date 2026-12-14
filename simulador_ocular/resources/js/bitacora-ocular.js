@@ -833,7 +833,8 @@
               casi.setAttribute('aria-label', 'aproximado');
               casi.title = 'aproximado';
               casi.textContent = '≈ ';
-              $('sim-v-brillo').insertBefore(casi, $('sim-v-brillo').firstChild);
+              var vb = $('sim-v-brillo');
+              vb.insertBefore(casi, vb.firstChild);
               return;
             }
             if (!av.textContent) av.textContent = capa.aviso;

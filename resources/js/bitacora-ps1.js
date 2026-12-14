@@ -1732,10 +1732,12 @@
      que Gaia ya pinta; la interfaz lo avisa. Nunca se pintan desde el proxy PS1
      (su imagen g no pasó la regla de forma) y, sin textura, callan. Revertir:
      quitar el nombre. test_nebulosas_emision_reflexion.js falla si entra otro. */
+  // shortcut: excepción por nombre, de una fila; si otro Cl+N la pide, ADR propio y regla de clase.
   var PS1_CLN_APROXIMADAS = ['NGC1931'];
   function ps1EsAproximada(nombre) { return PS1_CLN_APROXIMADAS.indexOf(nombre) >= 0; }
-  var TEXTO_APROXIMADA = 'Nebulosa aproximada: la forma sale de una imagen Hα de IPHAS y el brillo, ' +
-    'de la magnitud del catálogo, que puede incluir luz de las estrellas del cúmulo.';
+  // Texto UX del #798 (llevado al #800): para el observador, sin catálogos ni jerga.
+  var TEXTO_APROXIMADA = 'Nebulosa aproximada: su brillo no se ha podido medir aparte del de las estrellas. ' +
+    'Lo que veas en el ocular puede variar según el cielo y el observador.';
 
   /* Borde REAL de un objeto compacto (″, semieje mayor), 0 si no lo tiene.
      Una galaxia se acaba donde su perfil cae bajo el ruido —su «borde» es una

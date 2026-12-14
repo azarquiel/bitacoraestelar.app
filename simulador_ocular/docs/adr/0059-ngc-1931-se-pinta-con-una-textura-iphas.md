@@ -1,7 +1,7 @@
 # 0059 · NGC 1931 se pinta con una textura IPHAS Hα generada fuera de línea
 
 Fecha: 2026-12-14
-Estado: aplicado en la rama del #800; corrida 1 en rojo por el barrido; Enmienda 1 (post-hoc) revisada, **pendiente de aceptación del dueño** (aceptar = fusionar la PR del #800)
+Estado: medido (corrida 1 en rojo por el barrido; Enmienda 1 post-hoc revisada, **pendiente de aceptación del dueño**: aceptar = fusionar la PR del #800)
 Ticket: #800
 Enmienda a: [0058](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) (aplica su «Decisión» con imagen IPHAS)
 
@@ -13,7 +13,7 @@ IPHAS. El #788 intentó leer el FITS de IPHAS a mano y su decodificador RICE
 falló en 2 de 4 ficheros. Además, IPHAS solo sirve por http sin TLS
 (`http://www.igapsimages.org/…` redirige a `http://www.star.ucl.ac.uk/IGAPS/…`).
 
-Imagen: CCD r598669-1, Hα, 0,333″/px, seeing 0,97″ (datos del #800). Su
+Imagen: CCD r598669-1, Hα (URL en `scripts/gen_iphas_recorte.py`). Su
 SHA-256 queda fijado en `scripts/gen_iphas_recorte.py` (`SHA256`). NGC 1931
 cae cerca del borde del CCD: parte del recorte queda sin píxeles (NaN); la
 fracción la imprime la corrida.
