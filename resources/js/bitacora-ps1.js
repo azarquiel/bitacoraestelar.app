@@ -378,9 +378,8 @@
      recto (scripts/test_costura_parches.js). El generador sube el lado por la
      escalera hasta que el marco llega al cielo; las compactas (PN, SNR) tienen
      borde real y las galaxias, su isofota: a ellas no se les mide. */
-  function ps1LadoSeMide(clase, nombre) {
-    return (PS1_CLASES_DIFUSAS.indexOf(clase) >= 0 || ps1EsAproximada(nombre)) &&
-      PS1_CLASES_COMPACTAS.indexOf(clase) < 0;
+  function ps1LadoSeMide(clase) {
+    return PS1_CLASES_DIFUSAS.indexOf(clase) >= 0 && PS1_CLASES_COMPACTAS.indexOf(clase) < 0;
   }
 
   /* Los lados que se prueban, en orden: el del catálogo y luego ×ladoPaso
@@ -1724,15 +1723,9 @@
      fuera 'Neb' y 'Cl+N' —cajón de sastre y mezcla cúmulo+nebulosa—; cada
      apertura exige su validación, no más código. Cl+N se midió y sigue
      cerrada: no se pudo descartar que su mag_v sea luz de estrellas que ya
-     pinta Gaia (ADR 0056 del simulador, #781). */
+     pinta Gaia (ADR 0056 del simulador, #781). NGC 1931 tampoco entra con
+     aviso: la regla de forma rechaza PS1 (ADR 0058, #798; IPHAS en #800). */
   var PS1_CLASES_DIFUSAS = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
-
-  /* Excepción POR NOMBRE a la clase cerrada: filas Cl+N que entran sin medir,
-     con la mag_v entera y el aviso de «nebulosa aproximada» en la interfaz
-     (ADR 0058 del simulador, #798). Una lista de un elemento a propósito:
-     revertir es quitar el nombre; añadir otro exige su propio ADR. */
-  var PS1_CLN_APROXIMADAS = ['NGC1931'];
-  function ps1EsAproximada(nombre) { return PS1_CLN_APROXIMADAS.indexOf(nombre) >= 0; }
 
   /* Borde REAL de un objeto compacto (″, semieje mayor), 0 si no lo tiene.
      Una galaxia se acaba donde su perfil cae bajo el ruido —su «borde» es una
@@ -1762,8 +1755,7 @@
   function ps1CatalogoDifuso(galaxias, nebulosas) {
     var out = (galaxias || []).slice();
     for (var i = 0; i < (nebulosas || []).length; i++) {
-      if (PS1_CLASES_DIFUSAS.indexOf(nebulosas[i][12]) >= 0 ||
-          ps1EsAproximada(ps1NombreFila(nebulosas[i]))) out.push(nebulosas[i]);
+      if (PS1_CLASES_DIFUSAS.indexOf(nebulosas[i][12]) >= 0) out.push(nebulosas[i]);
     }
     return out;
   }
@@ -2550,7 +2542,6 @@
     var apuntada = ps1FilaApuntada(catalogo, o.ra0, o.dec0);
     var vivo = o.vivo || function () { return true; };
     var apuntadaSinParche = false;
-    var aproximada = false;   // se pintó una fila de PS1_CLN_APROXIMADAS (ADR 0058)
     /* Propietario visual único: las fuentes que un parche conserva dentro de su
        escena salen del dibujo de estrellas antes del repintado, para no verse
        dos veces (en la imagen del parche Y como sprite). Se acumulan entre
@@ -2588,7 +2579,6 @@
         // `cielo`: el mismo objeto que pinta el fondo. De ahí sale el umbral de
         // contraste de la rampa de opacidad (Fcielo·Cmin); la puerta del halo no
         // mira el cielo, solo el objeto.
-        if (ps1EsAproximada(gal.nombre)) aproximada = true;
         ps1PintarParche(difuso, parche, {
           ra0: o.ra0, dec0: o.dec0, arcmin: o.arcmin, size: o.size, cielo: cieloParche,
           apertura: o.apertura
@@ -2637,7 +2627,7 @@
            motivo exacto vive en el sidecar, que es quien lo va a arreglar. */
         aviso = CIELO_SIN_MEDIR;
       }
-      return { aviso: aviso, aproximada: aproximada };
+      return { aviso: aviso };
     });
   }
 
@@ -2689,8 +2679,6 @@
     ps1DatosConPsf: ps1DatosConPsf,
     ps1CabeEnParche: ps1CabeEnParche,
     ps1CatalogoDifuso: ps1CatalogoDifuso,
-    ps1EsAproximada: ps1EsAproximada,
-    PS1_CLN_APROXIMADAS: PS1_CLN_APROXIMADAS,
     ps1NombreFila: ps1NombreFila,
     ps1RadioBordeAs: ps1RadioBordeAs,
     ps1ThetaIntDeGal: ps1ThetaIntDeGal,

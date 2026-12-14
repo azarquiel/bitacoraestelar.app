@@ -1,9 +1,26 @@
 # 0058 · NGC 1931 se abre sin medir, como nebulosa aproximada
 
 Fecha: 2026-12-14
-Estado: prerregistro (regla de forma fijada antes de mirar los píxeles)
+Estado: aceptado con resultado negativo: NGC 1931 sigue sin imagen (ver «Resultado»)
 Ticket: #798
 Enmienda a: [0056](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) (solo para una fila)
+
+## Resultado (2026-12-14)
+
+La regla de forma, tras tres enmiendas post-hoc revisadas antes de cada
+corrida, pasó sus controles en la corrida 4 y rechazó PS1: r_eq(PS1) es 0,49×
+el de IPHAS, fuera de ±30 %. Según el ticket la forma saldría de IPHAS, pero
+no hay camino de entrega de IPHAS. El dueño decidió (2026-12-14) **entregar
+sin imagen**:
+
+- NGC 1931 sigue como en `main`: la clase `Cl+N` fuera de la capa PS1, solo
+  las estrellas de Gaia, sin aviso de «aproximada» y sin «≈». No hay lista
+  de excepción en el código.
+- La decisión de abrir NGC 1931 sin medir (abajo) queda en pie como decisión
+  de producto, pero no se aplica hasta tener una imagen que la regla acepte.
+  El camino de IPHAS es el #800.
+- Las cifras de las cuatro corridas están en
+  `simulador_ocular/docs/validacion/ngc1931_forma_798.md`.
 
 ## Contexto
 
