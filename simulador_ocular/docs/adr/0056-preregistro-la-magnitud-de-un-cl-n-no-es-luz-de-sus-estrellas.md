@@ -4,6 +4,7 @@ Fecha: 2026-12-14
 Estado: medido
 Prerregistro revisado (18fed4f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
 Ticket: #781
+Enmendado por: [0058](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) (NGC 1931 sin medir, como decisión de producto; sin efecto en código hasta #800)
 
 ## Contexto
 
