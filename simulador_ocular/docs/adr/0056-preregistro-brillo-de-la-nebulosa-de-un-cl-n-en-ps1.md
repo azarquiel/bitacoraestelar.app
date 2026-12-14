@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: prerregistro (sin medir)
+Estado: medido. Controles: positivo FALLA, negativo pasa; `Cl+N` sigue cerrada.
 Ticket: #785 (sigue a #781)
 Enmienda a: `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`
 
@@ -290,7 +290,40 @@ Revisado b583632 por un subagente limpio (13 huecos). Cerrados en este commit:
 12. Formato → línea «Enmienda a:», marca inversa en el 0054.
 13. PN tapan la resta → declarado en la predicción.
 
+El cierre se commiteó en 0d1b5c3 antes de bajar ningún recorte; se midió con ese commit, sin segunda revisión.
+
+## Resultado
+
+Medido con `scripts/harness_cln_ps1_mascara.js` en 0d1b5c3; salida íntegra en
+`simulador_ocular/docs/validacion/cln_ps1_mascara_785.txt`.
+
+**Listón 1 (control positivo): FALLA.**
+
+| control | m | m_cat | Δ | Δ_masc | w | veredicto |
+|---|---|---|---|---|---|---|
+| IC 63 | — | 13,03 | — | — | 0,45 | no medible (w < 0,5) |
+| NGC 1952 | 9,32 | 8,4 | +0,92 | +0,95 | 0,86 / 0,59 | falla (|Δ| > 0,5; sesgo de campos con la máscara ajena) |
+| NGC 6853 | — | 7,4 | — | — | 0,41 | no medible (w < 0,5) |
+
+La Cangrejo sale 0,92 mag más débil que el catálogo: PS1 pierde ~57 % de su luz en g, el
+caso malo «PS1 se come la nebulosa» (+0,75) que el listón 1 debía rechazar. IC 63 falla
+como se predijo. La Dumbbell queda no medible por la máscara de las estrellas de campo.
+
+**Listón 2 (control negativo): pasa.** 4 cúmulos con potencia (Berk 55 k 0,003 σ_k 0,011;
+SAC 9916 −0,003/0,002; Cr 34 0,005/0,020; Tr 6 0,004/0,005); NGC 1496 no medible (w 0,42).
+La máscara no deja escapar luz estelar medible: el método no hace doble conteo.
+
+**Listón 3 (NGC 1931): fuera** aunque los controles hubieran pasado. m = 11,26 (cat 10,1,
+dentro de la predicción 10,1–12,6), w 0,53, L_in/F = 2,58 ⇒ término de fuga
+1,086·0,18·2,58 = 0,50 > 0,3. La nebulosa medida es ~0,39 de la luz de sus estrellas
+G < 19: demasiado débil frente a su cúmulo para descartar el doble conteo con este listón.
+
+**Sin verificar:** σ_m de NGC 1952 sale 0,00 (dispersión de los campos < 0,5 % de F); es
+coherente con un objeto de V 8,4, pero no se ha inspeccionado.
+
 ## Decisión
 
-Pendiente de medir. Hasta entonces, `Cl+N` sigue cerrada y
-`scripts/test_nebulosas_emision_reflexion.js` lo fija.
+Falla el listón 1 ⇒ AC6: `Cl+N` sigue cerrada, ninguna fila entra y nada cambia en producción.
+`scripts/test_nebulosas_emision_reflexion.js` ya lo fija. No se reabre ajustando listones: el
+fallo de la Cangrejo es el de PS1 restando fondo a nebulosas de ~3′, el mismo del ADR 0046.
+Un intento nuevo necesita otra fuente de imagen sin esa resta (fuera de #785).

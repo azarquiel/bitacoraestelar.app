@@ -1,0 +1,20 @@
+Máscara de NGC1931: 241 fuentes G ≤ 20 a < R
+
+Listón 1 · control positivo (|Δ| ≤ 0.5, σ_m ≤ 0.2)
+  IC0063  NO MEDIBLE: w 0.45 < 0.5
+  NGC1952  m 9.32 (cat 8.4)  Δ 0.92  σ_m 0.00 [8 campos]  w 0.86  |  Δ_masc 0.95  σ 0.00  w 0.59  SESGO de campos  (sin SATURATE)  → FALLA
+  NGC6853  NO MEDIBLE: w 0.41 < 0.5
+  listón 1 → FALLA
+
+Listón 2 · control negativo con la apertura de NGC1931 (k ≤ 0.05 + 2σ_k, σ_k ≤ 0.02, ≥ 3)
+  NGC1496  NO MEDIBLE: w 0.42 < 0.5
+  Berk55  k 0.003  σ_k 0.011 [8 campos]  w 0.90  → PASA
+  SAC9916  k -0.003  σ_k 0.002 [8 campos]  w 0.73  → PASA
+  Cr34  k 0.005  σ_k 0.020 [8 campos]  w 0.78  → PASA
+  Tr6  k 0.004  σ_k 0.005 [7 campos]  w 0.82  → PASA
+  con potencia 4 → listón 2 PASA
+
+Listón 3 · NGC 1931 (σ_m,tot ≤ 0.3, m_cat − 0.3 ≤ m ≤ m_cat + 2.5)
+  NGC1931  m 11.26 (cat 10.1)  σ_m,tot 0.50 [8 campos]  w 0.53  L_in/F 2.58  → FUERA
+
+Veredicto: controles FALLAN → Cl+N sigue cerrada (AC6)
