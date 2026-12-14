@@ -1,13 +1,13 @@
 Fecha: 2026-12-14
 Estado: medido. Controles: positivo FALLA, negativo pasa; `Cl+N` sigue cerrada.
 Ticket: #785 (sigue a #781)
-Enmienda a: `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`
+Enmienda a: `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`
 
-# 0056 · Prerregistro — brillo de la nebulosa de un Cl+N medido en PS1 con las estrellas Gaia enmascaradas
+# 0058 · Prerregistro — brillo de la nebulosa de un Cl+N medido en PS1 con las estrellas Gaia enmascaradas
 
 ## Contexto
 
-En el ADR 0054 (`0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`) la
+En el ADR 0056 (`0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`) la
 aritmética de luz Gaia contra la magnitud integrada del catálogo no pudo separar cúmulo de
 nebulosa: el control C falló (3 de 8) y NGC 1931 quedó no medible (f_neta 0,09, σ_f 0,66).
 La clase `Cl+N` sigue cerrada. Ese ADR propuso como siguiente paso esta enmienda: medir
@@ -154,7 +154,7 @@ Regla, aplicada por el spike sobre `mapa/datos/cumulos_abiertos.csv`:
 - Dec > −30°, |b| ≤ 10°;
 - ninguna fila de `nebulosas-datos.js`, de ninguna clase (también `Neb` y `Cl+N`), a menos
   de 30′;
-- en un círculo de 183″ (el A = 1,27·R de NGC 1931, `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`): N(G < 19) entre 0,5× y 2×
+- en un círculo de 183″ (el A = 1,27·R de NGC 1931, `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`): N(G < 19) entre 0,5× y 2×
   el de NGC 1931 y la estrella más brillante a ±1,5 mag de la de NGC 1931.
 
 Resultado del spike: NGC 1931 tiene N = 187 y G más brillante 11,34. Pasan 15 cúmulos.
@@ -201,7 +201,7 @@ piezas: 1) método y controles; 2) apertura de la clase. Pasa: el método, los d
 el harness ya llenan la estimación. Abrir la clase exige además:
 
 - que el parche de producción quite **todas** las estrellas Gaia de la nebulosa (hoy rellena
-  con `ps1QuitarEstrellas` y conserva las brillantes, `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`), mientras el simulador las
+  con `ps1QuitarEstrellas` y conserva las brillantes, `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`), mientras el simulador las
   sigue pintando encima;
 - que la cifra que ancla el parche (apertura y cielo de `ps1AnclarACatalogo`) sea la misma
   cantidad que m;
@@ -237,7 +237,7 @@ luz de su cúmulo, que es justo donde el doble conteo pesa.
 - IC 63 falla el listón 1 o sale no medible (ver arriba). Si es así, la clase sigue cerrada.
 - Si los controles pasan: NGC 1931 sale entre 10,1 y 12,6 (de 0 % a 90 % de la luz del
   catálogo fuera de la nebulosa), más débil que 10,1 porque parte de esa magnitud es cúmulo
-  (`0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`). Ese ADR no acota más: f_neta 0,09 con σ_f 0,66.
+  (`0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`). Ese ADR no acota más: f_neta 0,09 con σ_f 0,66.
 - Con IC 63 fuera, el listón 1 no dice nada sobre si PS1 se come la nebulosa con la luz de
   NGC 1931. En las PN y la SNR, la emisión [O III] y Hβ en g (Δ < 0) puede tapar la resta de
   fondo (Δ > 0).
@@ -267,14 +267,14 @@ Una hipótesis que prediga Δ < 0 en las tres PN/SNR y Δ > 0 en IC 63 apunta al
 
 - **Rellenar las estrellas (`ps1QuitarEstrellas`), como en el 0046.** Se descarta: el relleno
   es la mediana del borde de cada disco, es decir, nebulosa inventada justo donde está la estrella.
-- **Seguir con la aritmética de luz de `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md` con más hondura (G < 22).** Se descarta: C falló por
+- **Seguir con la aritmética de luz de `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md` con más hondura (G < 22).** Se descarta: C falló por
   la precisión de la aritmética, no por la hondura.
 - **Controles fuera del plano (galaxias, como el 0046).** Se descarta: no ven la resta de fondo
   de PS1 en el régimen de NGC 1931 (`CODING_STANDARDS.md`, controles del mismo régimen).
 
 ## Cierre de revisiones
 
-Revisado b583632 por un subagente limpio (13 huecos). Cerrados en este commit:
+Revisado b583632 (96ea369 tras el rebase sobre main, que renumeró este ADR de 0056 a 0058) por un subagente limpio (13 huecos). Cerrados en este commit:
 
 1. Control negativo solo vale para NGC 1931 → solo se juzga NGC 1931; las otras tres, fuera sin control.
 2. Nebulosa concentrada en las estrellas → sesgo acotado en 0,09 mag (spike), de un solo sentido; w_min declarado.
@@ -287,7 +287,7 @@ Revisado b583632 por un subagente limpio (13 huecos). Cerrados en este commit:
 9. Predicción y cota → rango 10,1–12,6 y m ≤ m_cat + 2,5.
 10. Unidades, cola débil, falsos rojos → declarados y escalados.
 11. AC5/AC7 → en la partición.
-12. Formato → línea «Enmienda a:», marca inversa en `0054-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`.
+12. Formato → línea «Enmienda a:», marca inversa en `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`.
 13. PN tapan la resta → declarado en la predicción.
 
 El cierre se commiteó en 0d1b5c3 antes de bajar ningún recorte; se midió con ese commit, sin segunda revisión.
