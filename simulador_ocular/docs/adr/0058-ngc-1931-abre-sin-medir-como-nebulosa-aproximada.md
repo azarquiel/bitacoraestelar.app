@@ -13,8 +13,8 @@ nebular que no se puede medir. Entre sus alternativas descartadas está
 **«Abrir la clase sin medir»**, porque rompía su AC4 (no contar dos veces la
 luz de las estrellas) a ciegas.
 
-El #785 intentó medir NGC 1931 en PS1 g con máscara (m = 11,26, σ 0,50) y el
-control NGC 1952 se desvió 0,92 mag contra 0,5 permitidas: tampoco hay medida.
+El #785 intentó medir NGC 1931 en PS1 g con máscara y su control falló
+(informe de /burn en el propio #785): tampoco hay medida.
 
 ## Decisión
 
@@ -53,31 +53,38 @@ mirar.
   (réplica de `ps1-proxy.php`).
 - **IPHAS Hα**: el CCD r598669-1 (A++, 2007, 0,333″/px) que identificó
   `simulador_ocular/docs/investigacion/cln-halpha-788.md` (rama
-  `research/cln-halpha-788`). Se reproyecta a la rejilla del parche PS1
+  `research/cln-halpha-788`, commit b369ce4; no está en `main`). Se reproyecta a la rejilla del parche PS1
   (WCS de cada FITS, interpolación bilineal).
 
 ### Medida, igual para las dos
 
 1. **Fondo.** PS1: la ley del marco (`ps1Cielo`: mediana del borde del 6 %),
    que es lo que usa el simulador con un parche sin sidecar. IPHAS: mediana
-   del anillo 4–6′ en el CCD completo (IPHAS no resta el cielo; el #788 vio
-   que el perfil llega al cielo a 4–5′).
-2. **Estrellas.** Disco de radio `ps1RadioMascaraAs(G)` alrededor de cada
-   estrella de Gaia DR3 del cono de 3,1′ (la diagonal del parche); los
-   píxeles enmascarados son NaN. Misma máscara en las dos imágenes.
-3. **Suavizado.** Convolución gaussiana normalizada (σ = 2″ = 4 px) que
-   ignora los NaN: suave(dato·w)/suave(w).
-4. **Pico.** Máximo del suavizado menos fondo dentro de 1,5′ del centro de
+   del anillo 4–6′ en el CCD (IPHAS no resta el cielo; el #788 vio que el
+   perfil llega al cielo a 4–5′), con los píxeles del anillo que caigan
+   dentro del CCD; si caen menos del 25 % del área del anillo, la referencia
+   es degenerada.
+2. **Estrellas.** Todas las de Gaia DR3 (tabla `gaia.dr3lite` del TAP de
+   GAVO, sin corte en G) del cono de 3,1′ (la diagonal del parche). Cada una
+   se tapa con un disco de radio `ps1RadioMascaraAs(G)` (G de Gaia en lugar
+   de la g de PS1: la diferencia de color típica, ~0,3 mag, cambia el radio
+   un 10 %) y el disco se rellena con la mediana del anillo r–2r de esa
+   estrella, sin los píxeles de otros discos. Es el relleno plano «un valor
+   por estrella» de `ps1QuitarEstrellas`, sin su relleno por isofotas ni su
+   conservación de fuentes dentro de la escena: **desviación declarada**, la
+   medida es la forma de la nebulosa sin estrellas, no el parche píxel a
+   píxel. Mismo trato en las dos imágenes, y desde aquí no queda ningún NaN.
+3. **Suavizado.** Gaussiana de σ = 2″ = 4 px.
+4. **Pico.** Máximo de (suavizado − fondo) dentro de 1,5′ del centro de
    catálogo (el parche llega a 2,16′; así el pico no cae en el borde).
-5. **Contorno.** Píxeles con valor ≥ 0,5·pico; la componente conexa
-   (vecindad 8) que contiene el pico. Los píxeles enmascarados rodeados por
-   ella cuentan como dentro.
+5. **Contorno.** Píxeles con (suavizado − fondo) ≥ 0,5·pico; la componente
+   conexa (vecindad 8) que contiene el pico.
 6. **Tamaño.** Radio equivalente r_eq = √(área/π) de la componente con los
    huecos rellenos.
-7. **Hueco en el centro.** Región de píxeles no enmascarados por debajo del
-   50 %, encerrada por la componente (relleno de huecos menos componente),
-   de área ≥ 16 px (≈ π·FWHM² con FWHM 1,1″ a 0,5″/px), con algún píxel a
-   menos de r_eq del pico.
+7. **Hueco en el centro.** Región conexa (vecindad 4, la complementaria de
+   la 8) por debajo del umbral, encerrada por la componente (relleno de
+   huecos menos componente), de área ≥ 16 px (≈ π·FWHM² con FWHM 1,1″ a
+   0,5″/px), con algún píxel a menos de r_eq del pico.
 
 ### Regla
 
@@ -94,26 +101,32 @@ en el centro**. Si no, la forma sale de IPHAS.
 
 ### Puntos de `CODING_STANDARDS.md` § Prerregistros
 
-- **Caso malo rechazado.** Dos imágenes sintéticas en el mismo script, antes
-  de los datos: (a) el IPHAS reproyectado con un disco central de 3″ puesto a
-  cero, que debe dar «hueco»; (b) el IPHAS reescalado a 0,6× en radio, que
-  debe dar razón fuera de ±30 %. Si la regla acepta cualquiera de las dos, no
-  se aplica a los datos.
-- **Potencia.** Barrido del IPHAS reescalado en radio de 0,50× a 1,50×, paso
-  0,05: la regla debe aceptar exactamente el tramo con |razón − 1| ≤ 0,30
-  (tolerancia de un paso por la discretización en píxeles).
+- **Caso malo rechazado.** Dos imágenes sintéticas hechas del IPHAS ya
+  reproyectado y sin estrellas (paso 2), antes de mirar PS1: (a) un disco de
+  6″ de radio centrado en el pico, puesto al valor del fondo, que debe dar
+  «hueco»; (b) la imagen reescalada a 0,6× en radio alrededor del pico
+  (interpolación bilineal), que debe dar razón fuera de ±30 %. Si la regla
+  acepta cualquiera de las dos, no se aplica a los datos.
+- **Potencia.** (i) Tamaño: barrido del reescalado de 0,50× a 1,50×, paso
+  0,05, alrededor del pico y bilineal; la regla debe aceptar exactamente el
+  tramo |razón − 1| ≤ 0,30 (tolerancia de un paso por los píxeles). (ii)
+  Hueco: barrido del radio del disco de (a) de 1″ a 8″, paso 0,5″ (un píxel);
+  se publica el radio mínimo que la regla ve. El suavizado de 2″ la deja
+  ciega a huecos más pequeños, y eso se acepta: lo que no sobrevive a 2″ no
+  se ve en el ocular.
 - **Referencia no degenerada.** La condición de r_eq y borde de arriba.
 - **Grados de libertad.** Todos los de la lista están fijados aquí (fondo,
   máscara, σ, radio del pico, umbral 0,5, vecindad, área mínima de hueco,
   ±30 %). El ±30 % y el «sin hueco» vienen del ticket; los demás, de leyes
   ya en producción (`ps1Cielo`, `ps1RadioMascaraAs`) o del #788 (anillo
-  4–6′). Ninguno se toca tras ver datos; si alguno se toca, se declara
+  4–6′). La G por g y el relleno plano son desviaciones declaradas en el
+  paso 2. Ninguno se toca tras ver datos; si alguno se toca, se declara
   post-hoc aquí y lo acepta el dueño.
 - **Forma separada de la amplitud.** La regla mira solo el contorno
   normalizado al pico; el brillo sale de mag_v y no de la imagen.
 - **Signo predicho.** r_eq(PS1) < r_eq(IPHAS): la ley del marco toma un fondo
-  más alto (el borde del parche, a 2,16′, aún tiene nebulosa: el #788 da
-  51 cuentas a 2–3′ contra 39,7 de cielo) y la g de banda ancha la dominan las
+  más alto (el borde del parche, a 2,16′, aún tiene nebulosa; la cifra es de
+  Hα, no de g: el #788 da 51 cuentas a 2–3′ contra 39,7 de cielo) y la g de banda ancha la dominan las
   estrellas enmascaradas. Se espera dentro de ±30 % con confianza baja.
 - **Alcance.** Una fila; no es una ley de clase, así que no hay segunda ley
   ni issue de deuda por ella.
@@ -125,8 +138,18 @@ en el centro**. Si no, la forma sale de IPHAS.
 
 - El perfil radial IPHAS de NGC 1931 (#788, medianas por anillo): 0–0,5′
   379, 1–2′ 110, 2–3′ 51, 3–4′ 45, 4–5′ 43, 6–8′ 40; cielo 39,67.
-- La fotometría PS1 g con máscara del #785. Ninguna imagen PS1 de NGC 1931
-  se ha mirado para este ticket.
+- Que la fotometría PS1 g con máscara del #785 falló. Ninguna imagen PS1 de
+  NGC 1931 se ha mirado para este ticket.
+
+### Revisión
+
+Revisado por un subagente limpio sobre e38f253. Huecos cerrados en el commit
+siguiente: el hueco de relleno quedaba invisible bajo los NaN (ahora relleno
+plano, sin NaN); el caso malo de hueco se centra en el pico y crece a 6″;
+barrido del radio del hueco; centro e interpolación del reescalado; fuente y
+corte de Gaia; umbral sobre suavizado − fondo; vecindad del hueco; anillo
+4–6′ incompleto; cifras del #785 sin fichero versionado (retiradas) y SHA de
+la investigación del #788.
 
 ### Dónde quedan las cifras
 
