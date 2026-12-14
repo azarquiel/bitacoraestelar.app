@@ -121,7 +121,8 @@ en el centro**. Si no, la forma sale de IPHAS.
   ±30 %). El ±30 % y el «sin hueco» vienen del ticket; los demás, de leyes
   ya en producción (`ps1Cielo`, `ps1RadioMascaraAs`) o del #788 (anillo
   4–6′). La G por g y el relleno plano son desviaciones declaradas en el
-  paso 2. Ninguno se toca tras ver datos; si alguno se toca, se declara
+  paso 2. La máscara `ps1RadioMascaraAs` y la G por g quedan sustituidas por
+  el disco fijo de 3″ de la Enmienda 1. Ninguno se toca tras ver datos; si alguno se toca, se declara
   post-hoc aquí y lo acepta el dueño.
 - **Forma separada de la amplitud.** La regla mira solo el contorno
   normalizado al pico; el brillo sale de mag_v y no de la imagen.
@@ -158,6 +159,10 @@ corte de Gaia; umbral sobre suavizado − fondo; vecindad del hueco; anillo
 la investigación del #788. Segunda revisión limpia sobre 550fd5e: sin huecos
 en § Prerregistros; en § Cifras, la orden para recuperar el #788 y la fuente
 de r_e, FWHM y G−g, cerradas en el commit siguiente (no cambian la regla).
+Tercera revisión limpia, sobre la Enmienda 1 (0467fa6): pico sobre una
+estrella sin condición fijada, discos sin anillo libre, fuente del seeing,
+lista de grados de libertad y signo. Cerrados en el commit siguiente, antes
+de la corrida 2.
 
 ### Enmienda 1: máscara al tamaño del seeing (post-hoc)
 
@@ -172,15 +177,25 @@ ni antes de esta enmienda. La enmienda la decidió el dueño del ticket
 Solo cambia el paso 2:
 
 - **Radio del disco:** 3″ fijo para toda fila de Gaia del cono, tenga G o no
-  (así entran también las dos filas sin G). 3″ son 2 FWHM para un seeing de
-  1,5″, el peor que cabe esperar en IPHAS; con el 1,1″ de PS1 son 2,7 FWHM.
-  No depende de G. El relleno sigue igual: mediana del anillo r–2r sin otros
-  discos.
+  (así entran también las dos filas sin G). 3″ son 3,1 FWHM en IPHAS
+  (cabecera `SEEING` = 0,97″ del CCD r598669-1, «Average FWHM (arcsec)») y
+  2,7 FWHM en PS1 (`PS1.seeingAs` = 1,1″). No depende de G.
+- **Relleno:** mediana del anillo r–2r sin píxeles de otros discos, como
+  antes. Si ese anillo no tiene ningún píxel libre, se prueba r–4r y luego
+  r–8r; si tampoco, el disco toma el fondo del paso 1. Así no queda ningún
+  NaN ni ninguna estrella sin tapar (en la corrida 1 quedaron 100 discos sin
+  rellenar).
 - **Lo que deja:** las alas de las estrellas brillantes más allá de 3″. El
   suavizado de 2″ las reparte. Si el pico de la referencia cae sobre una de
-  ellas, el contorno es el de una estrella y no el de la nebulosa. Eso lo
-  cazan los casos malos (a) y (b), sin regla nueva. Se publica, como dato y
-  no como criterio, la distancia del pico a la estrella de G < 14 más cercana.
+  ellas, el contorno es el de una estrella y no el de la nebulosa, y los
+  casos malos no lo cazan (miden la regla, no qué es la referencia). Por eso
+  se añade una condición de **referencia degenerada**: el pico de IPHAS a
+  menos de 6″ (2 radios de disco) de una estrella de Gaia con G < 14. En la
+  corrida 1 estaba a 26″.
+- **Signo predicho:** se mantiene, r_eq(PS1) < r_eq(IPHAS). La ley del marco
+  sigue tomando un fondo más alto en PS1, y las alas que deja el disco de 3″
+  pesan más en g de banda ancha que en Hα. Las dos cosas suben el pico de PS1
+  frente a su nebulosa y estrechan el contorno. Confianza baja, como antes.
 
 El resto queda igual: fondo, σ, pico, umbral, vecindad, área de hueco, ±30 %,
 casos malos y barridos. Si con esta enmienda los controles siguen en rojo, no
