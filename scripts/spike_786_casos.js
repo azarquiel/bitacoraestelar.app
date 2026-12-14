@@ -1,4 +1,4 @@
-/* Origen de las tablas «hoy» y «casos malos» de ADR 0058 (#786).
+/* Origen de las tablas «hoy» y «casos malos» de ADR 0059 (#786).
 
    Monta dos variantes del render de producción cambiando solo la condición o la
    expresión de la rama de luminancia, y corre con cada una el arnés
@@ -15,7 +15,7 @@ var RAIZ = path.join(__dirname, '..');
 var src = fs.readFileSync(path.join(RAIZ, 'resources/js/bitacora-gaia-render.js'), 'utf8');
 var RAMA = 'if (marcado && difuso > 0) {';
 var LEY = 'codigoSRGB((c.Fcielo + difuso) * c.dim';
-if (src.split(RAMA).length !== 2 || src.split(LEY).length !== 2) throw new Error('la rama de ADR 0058 cambió de forma');
+if (src.split(RAMA).length !== 2 || src.split(LEY).length !== 2) throw new Error('la rama de ADR 0059 cambió de forma');
 
 var casos = {
   hoy: src.replace(RAMA, 'if (t === 1 && difuso > 0) {'),

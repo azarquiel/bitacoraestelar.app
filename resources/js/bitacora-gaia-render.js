@@ -327,7 +327,7 @@
      AQUÍ vive el término de pupila (−2,5·log10(dim·T)). Ningún motor que produzca
      un Fobj debe volver a aplicarlo, o lo contaría dos veces. Excepción: el difuso
      con máscara (PS1 0, glow del globular 1) se codifica como luminancia y la pupila
-     entra en su codificación, una sola vez, dentro de pintarFot (ADR 0057, 0058). */
+     entra en su codificación, una sola vez, dentro de pintarFot (ADR 0057, 0059). */
   /* `thetaIntArcmin` (opcional): diámetro intrínseco del objeto en MINUTOS DE
      ARCO —la isofota μ=25 circularizada, ver ps1ThetaIntArcmin—. Solo lo usa la
      ley H2c y solo con FOT.H2C activa; sin ella se ignora y la cadena es la de
@@ -684,7 +684,7 @@
       /* Difuso con máscara (PS1 0, glow del globular 1): luminancia sumada a la
          del cielo con la codificación del fondo (ADR 0009), así cae con la pupila
          de salida como en la retina. Se devuelve a flujo equivalente para que la
-         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057 (#780), ADR 0058 (#786).
+         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057 (#780), ADR 0059 (#786).
          shortcut: placas, niebla y exceso del velo (sin máscara) siguen la ley de
          contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#799). */
       if (marcado && difuso > 0) {

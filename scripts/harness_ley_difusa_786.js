@@ -1,4 +1,4 @@
-/* Arnés de ADR 0058 (#786): ¿cae el difuso PS1 con la pupila de salida?
+/* Arnés de ADR 0059 (#786): ¿cae el difuso PS1 con la pupila de salida?
 
    Monta cada objeto con las texturas fijas (scripts/fixtures/dso/, simulador_ocular/dso/)
    y la composición de producción (ps1ParcheDeGalaxia), lo pinta con pintarFot a
@@ -6,7 +6,7 @@
    sin objeto, media en el anillo de 1′ a 3′. No reimplementa la ley (ADR 0008).
 
    Juzga L0 (G_disco D/5 ≥ 2 DN), L1 (forma) y L2 (suelo a D/5) del prerregistro; la referencia de L2 es la
-   tabla «hoy» del ADR 0058, medida con este arnés antes del cambio.
+   tabla «hoy» del ADR 0059, medida con este arnés antes del cambio.
 
    Uso:  node scripts/harness_ley_difusa_786.js [--salida fichero] [--render fichero] */
 'use strict';
@@ -55,7 +55,7 @@ BANCO.banco().objetos.forEach(function (o) { porNombre[o.nombre] = o.gal; });
 
 var SIZE = 400, AFOV = 52, SQM = 21, T = 0.9, POJO = 7, MLIM_PARCHE = 13;
 var APERTURAS = [200, 400], DIVISORES = [5, 2, 1];
-/* G_disco a D/5 con la ley de contraste (ADR 0058, tabla «hoy»): referencia de L2. */
+/* G_disco a D/5 con la ley de contraste (ADR 0059, tabla «hoy»): referencia de L2. */
 var HOY_D5 = {
   'NGC 5194': [34.66, 34.18], 'NGC 3031': [46.92, 44.77], 'NGC 5457': [23.63, 23.66],
   'NGC 4594': [23.46, 23.42], 'NGC6888': [14.76, 14.65], 'NGC1952': [32.22, 32.60],
@@ -102,7 +102,7 @@ function medir(nombre, parche, D) {
 
 var lineas = [], pasan = 0, total = 0;
 function out(s) { lineas.push(s); console.log(s); }
-out('Arnés ADR 0058 (#786): G_disco (anillo 1′-3′) y G_núcleo en DN sobre la escena vacía');
+out('Arnés ADR 0059 (#786): G_disco (anillo 1′-3′) y G_núcleo en DN sobre la escena vacía');
 out('objeto | D | disco D/5 → D/2 → D/1 | razón D/1:D/5 | D/5 ÷ hoy | núcleo D/5 → D/1 | L1 | L2');
 
 var cadena = Promise.resolve();
@@ -126,7 +126,7 @@ JUZGADOS.concat(INFORMATIVOS).forEach(function (nombre) {
 
 cadena.then(function () {
   out('Parejas con L0, L1 y L2: ' + pasan + '/' + total + ' → ' +
-      (pasan >= 15 ? 'forma arreglada' : 'NO: revertir producción (ADR 0058)'));
+      (pasan >= 15 ? 'forma arreglada' : 'NO: revertir producción (ADR 0059)'));
   var i = process.argv.indexOf('--salida');
   if (i > 0) fs.writeFileSync(process.argv[i + 1], lineas.join('\n') + '\n');
   process.exitCode = pasan >= 15 ? 0 : 1;

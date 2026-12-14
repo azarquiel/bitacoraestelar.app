@@ -2,7 +2,7 @@ Fecha: 2026-12-14
 Estado: medido (forma arreglada 16/16), pendiente del juicio del dueño en producción
 Ticket #786 (deuda de #780, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
-# 0058 · El difuso con máscara se pinta como luminancia, no solo el globular
+# 0059 · El difuso con máscara se pinta como luminancia, no solo el globular
 
 ## Contexto
 

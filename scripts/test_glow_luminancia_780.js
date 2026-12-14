@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* #780, #786 · El difuso con máscara se pinta como luminancia sumada a la del cielo
    (simulador_ocular/docs/adr/0057-el-glow-del-globular-se-pinta-como-luminancia.md,
-   simulador_ocular/docs/adr/0058-el-difuso-con-mascara-se-pinta-como-luminancia.md).
+   simulador_ocular/docs/adr/0059-el-difuso-con-mascara-se-pinta-como-luminancia.md).
 
    Píxel con difusoMask t ≥ 0 (1 pintarCumulo, 0 PS1), con F' = realzarPerceptual(F, …, t):
      DN = codigoSRGB((Fcielo + F')·dim·T / F_blanco),  F_blanco = 10^(−0,4·SB_CIELO_BLANCO)
