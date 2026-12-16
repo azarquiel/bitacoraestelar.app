@@ -103,10 +103,10 @@ Parche, cielo y anclaje:
 | [0047 · El brillo de las HII sin magnitud sale de su continuo de radio](0047-preregistro-brillo-de-radio-para-regiones-hii.md) | decisión del dueño (post hoc) | enmienda 0046 |
 | [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida · enmendado por 0058 | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. |
 | [0058 · NGC 1931 se abre sin medir, como nebulosa aproximada](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) | prerregistro y medida · enmendado por 0059 | #798: decisión de producto de abrir NGC 1931 sin medir, con aviso. La regla de forma (3 enmiendas post-hoc) **rechaza PS1**: r_eq 0,49× IPHAS. Se aplica con IPHAS en 0059 |
-| [0059 · NGC 1931 se pinta con una textura IPHAS Hα](0059-ngc-1931-se-pinta-con-una-textura-iphas.md) | prerregistro y medida · enmienda post-hoc pendiente del dueño | #800: textura generada fuera de línea (astropy descomprime RICE; http solo al generar, con SHA-256). En el runtime r_eq 21,65″ (0,984 de IPHAS); barrido en rojo en 1,35× por la letra, filo del 0058 adoptado post-hoc |
+| [0059 · NGC 1931 se pinta con una textura IPHAS Hα](0059-ngc-1931-se-pinta-con-una-textura-iphas.md) | prerregistro y medida · enmienda post-hoc aceptada | #800: textura generada fuera de línea (astropy descomprime RICE; http solo al generar, con SHA-256). En el runtime r_eq 21,65″ (0,984 de IPHAS); barrido en rojo en 1,35× por la letra, filo del 0058 adoptado post-hoc |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0059).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0060).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.

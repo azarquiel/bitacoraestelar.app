@@ -31,6 +31,7 @@
          node scripts/gen_dso_texturas.js --banco --seco   # qué haría, sin red
          node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
          node scripts/gen_dso_texturas.js --solo "NGC 5194" --nativo  # píxel nativo + remuestreo propio (#370)
+         node scripts/gen_dso_texturas.js --iphas recorte.json  # nebulosa aproximada, de gen_iphas_recorte.py (ADR 0059)
 */
 'use strict';
 

@@ -1,7 +1,7 @@
 # 0059 · NGC 1931 se pinta con una textura IPHAS Hα generada fuera de línea
 
 Fecha: 2026-12-14
-Estado: medido (corrida 1 en rojo por el barrido; Enmienda 1 post-hoc revisada, **pendiente de aceptación del dueño**: aceptar = fusionar la PR del #800)
+Estado: medido (corrida 1 en rojo por el barrido; Enmienda 1 post-hoc revisada y **aceptada por el dueño** el 2026-12-16 al cerrar el #800; lo parcial sigue en #803)
 Ticket: #800
 Enmienda a: [0058](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) (aplica su «Decisión» con imagen IPHAS)
 
