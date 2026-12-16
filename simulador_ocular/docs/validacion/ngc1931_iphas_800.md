@@ -1,6 +1,6 @@
 # NGC 1931: forma del parche IPHAS en el runtime (#800)
 
-Generado por `scripts/spike_ngc1931_iphas.js` (montaje de producción) y `scripts/spike_ngc1931_iphas.py` (regla del ADR 0058 con sus enmiendas 1–3), según el prerregistro del ADR 0059 del simulador.
+Generado por `scripts/spike_ngc1931_iphas.js` (montaje de producción) y `scripts/spike_ngc1931_iphas.py` (regla del ADR 0058 con sus enmiendas 1–3), según el prerregistro del ADR 0060 del simulador.
 
 ## Datos
 

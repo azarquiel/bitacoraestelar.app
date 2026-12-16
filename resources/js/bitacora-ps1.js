@@ -1727,7 +1727,7 @@
   var PS1_CLASES_DIFUSAS = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
 
   /* Excepción POR NOMBRE a la clase Cl+N cerrada: nebulosas aproximadas
-     (ADR 0058 y 0059 del simulador). Su forma sale de una textura IPHAS Hα y su
+     (ADR 0058 y 0060 del simulador). Su forma sale de una textura IPHAS Hα y su
      brillo, de la mag_v entera del catálogo, que puede contar luz de estrellas
      que Gaia ya pinta; la interfaz lo avisa. Nunca se pintan desde el proxy PS1
      (su imagen g no pasó la regla de forma) y, sin textura, callan. Revertir:
@@ -2063,7 +2063,7 @@
     }).catch(function (e) {
       /* Un error al decodificar es un fallo de código, no de red: sale en
          consola y no se reintenta en cada repintado (#462). */
-      // Una aproximada sin textura calla (ADR 0059): consta, pero no como error.
+      // Una aproximada sin textura calla (ADR 0060): consta, pero no como error.
       if (!(e && e.falloRed)) console[callado ? 'warn' : 'error']('[Bitácora] Error al leer la textura ' + urlPng + ':', e);
       if (!notas.motivo) notas.motivo = (e && e.falloRed) ? 'red' : 'lectura';
       return null;
@@ -2615,7 +2615,7 @@
          manifiesto (sin fila, con el respaldo encendido: nadie ha declarado
          nada y el 502 del proxy no distingue el sur de una caída), y el
          servicio, para ese mismo camino. */
-      /* Aproximada (ADR 0059): con parche, su aviso y nada más; sin él, solo
+      /* Aproximada (ADR 0060): con parche, su aviso y nada más; sin él, solo
          Gaia y ningún aviso: ni de servicio ni de textura. */
       if (apuntada && ps1EsAproximada(ps1NombreFila(apuntada))) {
         return { aviso: aproximadaPintada ? TEXTO_APROXIMADA : '', aproximada: aproximadaPintada };

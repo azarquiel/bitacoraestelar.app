@@ -390,7 +390,7 @@ Solo la última línea habla de servicios, y solo la da el **respaldo al proxy**
 un objeto que el manifiesto declara sin imagen nunca acusa al servicio de algo
 que el servicio no ha hecho.
 
-Una **nebulosa aproximada** (NGC 1931, ADR 0059) se sale de esta tabla: con su
+Una **nebulosa aproximada** (NGC 1931, ADR 0060) se sale de esta tabla: con su
 textura IPHAS avisa de que su brillo no se pudo medir aparte del de las estrellas
 y pone «≈» delante del brillo; sin textura no avisa de nada y no va al proxy.
 

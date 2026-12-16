@@ -52,7 +52,7 @@ ok(!fila(cat, 'NGC1333') || NEB.filter(function (f) { return f[0] === 'NGC1333';
   'las clases no abiertas (Neb, Cl+N) siguen fuera');
 ok(!fila(cat, 'IC1805') === (fila(NEB, 'IC1805')[12] === 'Cl+N'), 'coherencia Cl+N (IC1805)');
 /* La clase Cl+N sigue cerrada (ADR 0056, #781); la única excepción es por
-   nombre: NGC 1931, aproximada con textura IPHAS (ADR 0058 y 0059, #800).
+   nombre: NGC 1931, aproximada con textura IPHAS (ADR 0058 y 0060, #800).
    Otra fila Cl+N que entre exige su propio ADR. */
 var clnDentro = cat.filter(function (f) { return f[12] === 'Cl+N'; }).map(function (f) { return f[0]; });
 ok(aprox.length === 1 && aprox[0] === 'NGC1931', 'la lista de aproximadas es [NGC1931] (' + aprox.join(', ') + ')');

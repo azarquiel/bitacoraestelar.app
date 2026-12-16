@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* NGC 1931, nebulosa aproximada con textura IPHAS (ADR 0059 del simulador, #800).
+/* NGC 1931, nebulosa aproximada con textura IPHAS (ADR 0060 del simulador, #800).
 
    Lo que fija, con el código de verdad y un fetch de mentira que sirve
    scripts/fixtures/dso/:

@@ -31,7 +31,7 @@
          node scripts/gen_dso_texturas.js --banco --seco   # qué haría, sin red
          node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
          node scripts/gen_dso_texturas.js --solo "NGC 5194" --nativo  # píxel nativo + remuestreo propio (#370)
-         node scripts/gen_dso_texturas.js --iphas recorte.json  # nebulosa aproximada, de gen_iphas_recorte.py (ADR 0059)
+         node scripts/gen_dso_texturas.js --iphas recorte.json  # nebulosa aproximada, de gen_iphas_recorte.py (ADR 0060)
 */
 'use strict';
 
@@ -53,7 +53,7 @@ var LIBPNG = require('./lib_png.js');
    Coste y sesgo medidos en simulador_ocular/docs/validacion/ps1_nativo_370.md. */
 var LIBBAJAR = require('./lib_bajar_parche.js')(window.BitacoraGaiaRender);
 var METODO = process.argv.indexOf('--nativo') > 0 ? 'nativo' : 'fitscut';
-/* 'iphas' (ADR 0059 del simulador): la imagen no viene de PS1 sino de un recorte
+/* 'iphas' (ADR 0060 del simulador): la imagen no viene de PS1 sino de un recorte
    IPHAS Hα ya hecho por gen_iphas_recorte.py; entra en la semilla del nombre. */
 var bajar = METODO === 'nativo' ? LIBBAJAR.bajarNativo : LIBBAJAR.bajar;
 /* Del banco salen dos cosas que ya estaban resueltas y no se rehacen aquí: la
@@ -1266,7 +1266,7 @@ module.exports = { version: version, filaDe: filaDe, motivoAusencia: motivoAusen
                    INFORME: INFORME };
 if (require.main !== module) return;
 
-/* --iphas <json> (ADR 0059 del simulador, #800): publica en fixtures/dso —para
+/* --iphas <json> (ADR 0060 del simulador, #800): publica en fixtures/dso —para
    que ninguna tirada del banco la pierda del manifiesto— la textura de una
    nebulosa aproximada a partir del recorte de gen_iphas_recorte.py. Cielo y σ
    del sidecar: los del anillo de 4–6′ del CCD, medidos allí. */

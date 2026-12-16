@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Corrida del prerregistro del ADR 0059 del simulador (#800), mitad Python.
+"""Corrida del prerregistro del ADR 0060 del simulador (#800), mitad Python.
 
 Mide con la regla del ADR 0058 y sus tres enmiendas (`spike_ngc1931_forma.py`:
 disco fijo de 3″ con las estrellas Gaia DR4 pineadas, σ = 2″, contorno
@@ -66,7 +66,7 @@ def main(ruta):
     L = ['# NGC 1931: forma del parche IPHAS en el runtime (#800)\n',
          'Generado por `scripts/spike_ngc1931_iphas.js` (montaje de producción) y '
          '`scripts/spike_ngc1931_iphas.py` (regla del ADR 0058 con sus enmiendas 1–3), '
-         'según el prerregistro del ADR 0059 del simulador.\n',
+         'según el prerregistro del ADR 0060 del simulador.\n',
          '## Datos\n',
          '- Textura publicada: `%s`, %d×%d px a %.4f″/px; fila %.2f′, mag_v %.1f.' % (
              J['textura'], n, J['alto'], esc, J['gal']['ladoArcmin'], J['gal']['magV']),

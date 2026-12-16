@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recorte IPHAS Hα de NGC 1931 para su textura (ADR 0059 del simulador, #800).
+"""Recorte IPHAS Hα de NGC 1931 para su textura (ADR 0060 del simulador, #800).
 
 Solo descomprime (RICE, con astropy: el decodificador a mano del #788 falló en
 2 de 4 ficheros), reproyecta y mide el cielo. El PNG, el sidecar y el

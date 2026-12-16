@@ -199,7 +199,7 @@ fs.readdirSync(G.FIXTURES).forEach(function (f) {
 B.GOLDEN.forEach(function (n) {
   ok(enRepo[PS1.ps1IdTextura(n)] === 2, n + ' tiene su PNG y su sidecar en scripts/fixtures/dso/');
 });
-/* Las aproximadas (ADR 0059) también: su textura sale de un FITS IPHAS que no
+/* Las aproximadas (ADR 0060) también: su textura sale de un FITS IPHAS que no
    está en el banco PS1 y el repo es su única copia publicable. */
 PS1.PS1_CLN_APROXIMADAS.forEach(function (n) {
   ok(enRepo[PS1.ps1IdTextura(n)] === 2, n + ' (aproximada, IPHAS) tiene su PNG y su sidecar en scripts/fixtures/dso/');

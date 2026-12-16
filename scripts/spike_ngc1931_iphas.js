@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Corrida del prerregistro del ADR 0059 del simulador (#800), mitad JS.
+/* Corrida del prerregistro del ADR 0060 del simulador (#800), mitad JS.
 
    Monta con el código de producción (`lib_parche_produccion.js`) tres parches
    de NGC 1931 y los deja en un JSON para `spike_ngc1931_iphas.py`, que mide:

@@ -55,7 +55,7 @@ var OBJS = [
      entrada estable»; un guardián sí, y sin el CSV en el repo el test revienta
      en un clon nuevo. */
   { cat: 'NGC 205',  csv: 'gaia_ngc205.csv',  fuente: global.window.BITACORA_GALAXIAS },
-  // Nebulosa aproximada con imagen IPHAS (ADR 0059, #800): guardián de su parche.
+  // Nebulosa aproximada con imagen IPHAS (ADR 0060, #800): guardián de su parche.
   { cat: 'NGC1931',  csv: 'gaia_ngc1931.csv', fuente: global.window.BITACORA_NEBULOSAS }
 ];
 

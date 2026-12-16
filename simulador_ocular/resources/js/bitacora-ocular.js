@@ -822,7 +822,7 @@
             // pupila, catálogo agotado): esos son del equipo y mandan.
             if (!peticion.vivo() || !capa.aviso) return;
             var av = $('sim-aviso');
-            /* Nebulosa aproximada (ADR 0059): su aviso habla del objeto, no del
+            /* Nebulosa aproximada (ADR 0060): su aviso habla del objeto, no del
                equipo, así que se suma a los otros; y el brillo lleva «≈» con
                nombre para lector de pantalla. actualizar() lo borra en el
                siguiente render. */
