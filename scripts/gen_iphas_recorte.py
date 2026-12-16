@@ -26,7 +26,7 @@ from astropy.io import fits
 from astropy.wcs import WCS
 from scipy import ndimage
 
-# shortcut: un solo objeto y un solo CCD fijados a mano; si IPHAS sirve a otro, sacarlos a argumentos.
+# shortcut: un solo objeto y un solo CCD fijados a mano; si IPHAS sirve a otro, sacarlos a argumentos. (#805)
 URL = 'http://www.igapsimages.org/data/images/r598/r598669-1.fits.fz'
 SHA256 = 'd17545bfc9e8b5032175d044cc9a4579b60090530b0200f5488fa968b781cf5c'
 NOMBRE, RA, DEC = 'NGC1931', 82.85563, 34.24656

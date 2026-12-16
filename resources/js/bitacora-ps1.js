@@ -1732,7 +1732,7 @@
      que Gaia ya pinta; la interfaz lo avisa. Nunca se pintan desde el proxy PS1
      (su imagen g no pasó la regla de forma) y, sin textura, callan. Revertir:
      quitar el nombre. test_nebulosas_emision_reflexion.js falla si entra otro. */
-  // shortcut: excepción por nombre, de una fila; si otro Cl+N la pide, ADR propio y regla de clase.
+  // shortcut: excepción por nombre, de una fila; si otro Cl+N la pide, ADR propio y regla de clase. (#804)
   var PS1_CLN_APROXIMADAS = ['NGC1931'];
   function ps1EsAproximada(nombre) { return PS1_CLN_APROXIMADAS.indexOf(nombre) >= 0; }
   // Texto UX del #798 (llevado al #800): para el observador, sin catálogos ni jerga.
