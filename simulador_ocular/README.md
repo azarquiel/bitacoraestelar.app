@@ -784,8 +784,9 @@ no a un ajuste visual:
   cúmulo se vean nítidas sobre el resplandor en vez de difuminadas por él.
 - **Se pinta como luminancia (ADR 0057, #780)**: el glow del cúmulo (máscara 1) se suma
   a la luminancia del cielo con la misma codificación que el fondo, así que se apaga al
-  bajar la pupila de salida igual que el cielo. Las demás capas difusas (PS1, placas,
-  niebla) siguen la ley de contraste. Test: `scripts/test_glow_luminancia_780.js`.
+  bajar la pupila de salida igual que el cielo. Desde ADR 0059 (#786) también el difuso
+  PS1 (máscara 0); placas, niebla y exceso del velo siguen la ley de contraste (#799).
+  Test: `scripts/test_glow_luminancia_780.js`; arnés: `scripts/harness_ley_difusa_786.js`.
 - Todo verificado sin navegador en `scripts/test_globulares.js` (forma del perfil,
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`
