@@ -1322,3 +1322,18 @@ cambio de base obliga a volver a juzgar.
 2. Sacar `test_aureola_radio.js` de `ESPERADOS` en `scripts/bateria.js`.
 3. `node scripts/test_aureola_radio.js` y la batería rápida. Los rojos que no
    estén aquí se anotan antes de tocar nada.
+
+### Cambio de base por #664 (2026-12-17)
+
+El rasterizado por área de la capa de estrellas (ADR 0061) mueve Σ de pantalla y
+el centinela de L666-1 salta, como estaba previsto. Se vuelve a juzgar con la
+misma regla, sin tocar los listones:
+
+| f_e | listón | ×q de la tabla (base #751) | ×q con #664 | ¿pasa? |
+|---|---|---|---|---|
+| 40 | ≥ ×1,40 | ×1,464 | ×1,457 | sí |
+| 12 | ≥ ×1,37 | ×1,435 | ×1,462 | sí |
+| 2,5 | ≥ ×1,17 | ×1,228 | ×1,232 | sí |
+
+L666-2 (Σ crece estrictamente al bajar g) sigue en verde en los tres oculares.
+El assert de ±0,001 de `scripts/test_aureola_radio.js` pasa a la columna «con #664».

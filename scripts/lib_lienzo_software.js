@@ -28,7 +28,12 @@
    que la diferencia con el lienzo normal es solo el recorte. Es la referencia
    del arnés para medir lo que se pierde en 255; ningún navegador lo hace. */
 
-var opciones = { recorte: true };
+/* Interruptores de diagnóstico de la fase subpíxel (#664); los valores por
+   defecto son el lienzo de Chrome. redondeo: false guarda sin redondear (con
+   recorte: false, coma flotante de verdad). submuestras: lado de la rejilla de
+   cobertura del borde del arco. degradado: 'centro' muestrea el color en el
+   centro del píxel; 'area' lo promedia en las submuestras del arco. */
+var opciones = { recorte: true, redondeo: true, submuestras: 4, degradado: 'centro' };
 function bufer(n) { return opciones.recorte ? new Uint8ClampedArray(n) : new Float64Array(n); }
 
 function analizarColor(s) {
@@ -138,8 +143,9 @@ P2._componer = function (px, x, y, c) {
   else if (op === 'source-in') { o = [c[0] * da, c[1] * da, c[2] * da]; oa = sa * da; }
   else throw new Error('lienzo_software: globalCompositeOperation no soportada: ' + op);
   var tope = px instanceof Uint8ClampedArray ? 255 : Infinity;
-  for (var ch = 0; ch < 3; ch++) px[k + ch] = oa > 0 ? Math.round(Math.min(tope, o[ch] / oa)) : 0;
-  px[k + 3] = Math.round(255 * oa);
+  var red = opciones.redondeo ? Math.round : Number;
+  for (var ch = 0; ch < 3; ch++) px[k + ch] = oa > 0 ? red(Math.min(tope, o[ch] / oa)) : 0;
+  px[k + 3] = red(255 * oa);
 };
 P2._colorRelleno = function () {
   if (this.fillStyle instanceof DegradadoRadial) return this.fillStyle;
@@ -177,13 +183,17 @@ P2.fill = function () {
     var arc = this._arcos[a];
     var x0 = Math.max(0, Math.floor(arc.x - arc.r)), x1 = Math.min(W - 1, Math.ceil(arc.x + arc.r));
     var y0 = Math.max(0, Math.floor(arc.y - arc.r)), y1 = Math.min(H - 1, Math.ceil(arc.y + arc.r));
+    var N = opciones.submuestras, area = opciones.degradado === 'area';
     for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
-      var dentro = 0;
-      for (var sy = 0; sy < 4; sy++) for (var sx = 0; sx < 4; sx++) {
-        if (Math.hypot(x + (sx + 0.5) / 4 - arc.x, y + (sy + 0.5) / 4 - arc.y) <= arc.r) dentro++;
+      var dentro = 0, sc = [0, 0, 0, 0];
+      for (var sy = 0; sy < N; sy++) for (var sx = 0; sx < N; sx++) {
+        var qx = x + (sx + 0.5) / N, qy = y + (sy + 0.5) / N;
+        if (Math.hypot(qx - arc.x, qy - arc.y) > arc.r) continue;
+        dentro++;
+        if (area) { var cs = col.en(qx, qy); for (var j = 0; j < 4; j++) sc[j] += cs[j]; }
       }
       if (!dentro) continue;
-      var c = col.en(x + 0.5, y + 0.5), f = ga * dentro / 16;
+      var c = area ? sc.map(function (v) { return v / dentro; }) : col.en(x + 0.5, y + 0.5), f = ga * dentro / (N * N);
       this._componer(px, x, y, [c[0] * f, c[1] * f, c[2] * f, c[3] * f]);
     }
   }

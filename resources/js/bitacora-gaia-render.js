@@ -855,6 +855,10 @@
     // `mlim` (que ya integra apertura, aumentos, transmisión y cielo) en vez de
     // ser una magnitud absoluta.
     margenColorMag: 4.5, tinteNucleo: 0.8,
+    // capaEstrellas rasteriza disco y aureola por área, en flujo (#664). false: el lienzo, como antes (diagnóstico).
+    rasterArea: true,
+    // Tope de valor de capa de rasterizarEstrella: el de 'lighter' en un lienzo de 8 bits. Infinity solo para diagnóstico (#546).
+    topeCapa: 255,
     // Núcleo de estrella de carbono: tinteNucleo normal (0.8) mezcla 80% color +
     // 20% blanco, y a magnificaciones altas Rtot es tan chico que ese núcleo
     // ocupa casi todo el disco -"corazón blanco" reportado (2026-08-01, V Aql,
@@ -2593,9 +2597,13 @@
     var sat = 1 + (GColor.config.saturacion - 1) * f;
     return GColor.colorPorBpRp(v, sat);
   }
+  // Color del stop central del sprite: el núcleo tira a blanco (tinteNucleo).
+  function centroEstrella(rgb, esCarbono) {
+    var tn = esCarbono ? CFG.tinteNucleoCarbono : CFG.tinteNucleo;
+    return [0, 1, 2].map(function (c) { return Math.round(255 + tn * (rgb[c] - 255)); });
+  }
   function dibujarEstrellaColor(ctx, x, y, Rtot, rgb, blur, esCarbono) {
-    var tn = esCarbono ? CFG.tinteNucleoCarbono : CFG.tinteNucleo, col = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
-    var centro = Math.round(255 + tn * (rgb[0] - 255)) + ',' + Math.round(255 + tn * (rgb[1] - 255)) + ',' + Math.round(255 + tn * (rgb[2] - 255));
+    var col = rgb[0] + ',' + rgb[1] + ',' + rgb[2], centro = centroEstrella(rgb, esCarbono).join(',');
     /* Aquí había una rama `puntual` (disco plano sin gradiente) que solo usaba
        la amortiguación del halo de globular, eliminada en la Fase 0. */
     /* dCore al cuadrado, no lineal: con 1/(1+blur) el disco denso (alfa
@@ -3358,6 +3366,7 @@
   /* La capa de galaxias desde imagen real (la ley PS1) vive en su propio
      módulo: resources/js/bitacora-ps1.js (window.BitacoraPS1, ADR 0020). */
 
+  var STOPS_AUREOLA = [[0, 0.9], [0.15, 0.4], [0.35, 0.1], [1, 0]];   // compartidos con flujoContinuo (#664)
   function dibujarAureola(ctx, x, y, radio, rgb, alpha) {
     var col = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
     var gr = ctx.createRadialGradient(x, y, 0, x, y, radio);
@@ -3367,10 +3376,7 @@
        sólido y sin apenas difuminado, en vez de un glare que se apaga rápido
        cerca del núcleo (ver captura del usuario, 2026-08-01). Se adelanta el
        pico y se acelera la caída: mismo brillo central, cola larga y tenue. */
-    gr.addColorStop(0, 'rgba(' + col + ',0.9)');
-    gr.addColorStop(0.15, 'rgba(' + col + ',0.4)');
-    gr.addColorStop(0.35, 'rgba(' + col + ',0.1)');
-    gr.addColorStop(1, 'rgba(' + col + ',0)');
+    for (var k = 0; k < STOPS_AUREOLA.length; k++) gr.addColorStop(STOPS_AUREOLA[k][0], 'rgba(' + col + ',' + STOPS_AUREOLA[k][1] + ')');
     ctx.globalAlpha = alpha;
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, radio, 0, 7); ctx.fill();
   }
@@ -3581,12 +3587,111 @@
      Un píxel de una sola estrella sale con el mismo DN que con 'lighter', y el
      solape ya no se recorta a 255 (el valor puede pasar de 255: pintarFot lo
      decodifica igual). */
+  /* Valor de capa (v, por canal, tope 255) del perfil que pinta pintarEstrella
+     —aureola + disco sumados en 'lighter'— a ρ px del centro. `st` y `cen` son
+     perfilSprite(e.blur) y centroEstrella(e.col, e.carbono). Escribe en v. */
+  function valorEstrella(e, st, cen, rho, v) {
+    var nuc = null, aur = null, Ra = e.Ra || 0;
+    if (rho < e.Rtot) nuc = tramoStops(st, rho / e.Rtot);
+    if (Ra && rho < Ra) aur = tramoStops(STOPS_AUREOLA, rho / Ra);
+    for (var ch = 0; ch < 3; ch++) {
+      var x = 0;
+      if (nuc) x += e.alfa * nuc[0] * (nuc[1] >= 0 ? cen[ch] + nuc[1] * (e.col[ch] - cen[ch]) : e.col[ch]);
+      if (aur) x += e.aAur * aur[0] * e.col[ch];
+      v[ch] = Math.min(CFG.topeCapa, x);
+    }
+  }
+  // [alpha del degradado en t ∈ [0,1], fracción dentro del primer tramo o −1] (el color va del centro al de la estrella en el primero).
+  function tramoStops(stops, t) {
+    for (var k = 1; k < stops.length; k++) if (t <= stops[k][0]) {
+      var f = (t - stops[k - 1][0]) / (stops[k][0] - stops[k - 1][0]);
+      return [stops[k - 1][1] + f * (stops[k][1] - stops[k - 1][1]), k === 1 ? f : -1];
+    }
+    return [0, -1];
+  }
+  /* ΣF continuo de una estrella del plan, por canal, en unidades de
+     flujoDeValor(v, 1, rango)·px²: ∫ F(v(ρ))·2πρ dρ. Gauss-Legendre de 4 puntos
+     por tramo entre stops (el perfil es lineal en cada uno): error ~1e-6. */
+  var GL4 = [[-0.8611363116, 0.3478548451], [-0.3399810436, 0.6521451549], [0.3399810436, 0.6521451549], [0.8611363116, 0.3478548451]];
+  function flujoContinuo(e, rango) {
+    var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), Ra = e.Ra || 0, v = [0, 0, 0];
+    var cortes = st.map(function (s) { return s[0] * e.Rtot; });
+    if (Ra) STOPS_AUREOLA.forEach(function (s) { cortes.push(s[0] * Ra); });
+    cortes.sort(function (a, b) { return a - b; });
+    var T = [0, 0, 0];
+    for (var i = 1; i < cortes.length; i++) {
+      var r0 = cortes[i - 1], r1 = cortes[i];
+      if (!(r1 > r0)) continue;
+      for (var j = 0; j < 4; j++) {
+        var rho = (r0 + r1) / 2 + GL4[j][0] * (r1 - r0) / 2, w = GL4[j][1] * (r1 - r0) / 2 * 2 * Math.PI * rho;
+        valorEstrella(e, st, cen, rho, v);
+        for (var ch = 0; ch < 3; ch++) T[ch] += w * flujoDeValor(v[ch], 1, rango);
+      }
+    }
+    return T;
+  }
+  /* Rasterizado de una estrella por ÁREA, en flujo (#664). El lienzo muestrea el
+     degradado en el centro del píxel y antialiasa el borde por cobertura: el
+     ΣF y la forma cambiaban con la fase subpíxel (hasta −8 % de ΣF y −10 % en
+     pantalla a medio píxel). Aquí cada píxel es la media del flujo en 4×4
+     submuestras —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
+     submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
+     ni de la rejilla. Llama a poner(q, v) por píxel y canal con v > 0. */
+  var NTAB = 96, SUB = 4;
+  function rasterizarEstrella(e, rango, SIZE, poner) {
+    var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
+    var R = Math.max(e.Rtot, e.Ra || 0), paso = R / NTAB, tab = new Float64Array((NTAB + 2) * 3);
+    for (var i = 0; i <= NTAB; i++) {
+      valorEstrella(e, st, cen, i * paso, v);
+      for (var ch = 0; ch < 3; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
+    }
+    var x0 = Math.max(0, Math.floor(e.x - R)), x1 = Math.min(SIZE, Math.ceil(e.x + R));
+    var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
+    var w = x1 - x0, h = y1 - y0;
+    if (w <= 0 || h <= 0) return;
+    var F = new Float64Array(w * h * 3), S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB;
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+      var p = (yy * w + xx) * 3;
+      for (var sy = 0; sy < SUB; sy++) {
+        var dy = y0 + yy + (sy + 0.5) / SUB - e.y;
+        for (var sx = 0; sx < SUB; sx++) {
+          var dx = x0 + xx + (sx + 0.5) / SUB - e.x, d2 = dx * dx + dy * dy;
+          if (d2 >= R2) continue;
+          var u = Math.sqrt(d2) / paso, k = u | 0, f = u - k, t = k * 3;
+          for (ch = 0; ch < 3; ch++) F[p + ch] += tab[t + ch] + f * (tab[t + 3 + ch] - tab[t + ch]);
+        }
+      }
+      for (ch = 0; ch < 3; ch++) { F[p + ch] /= n2; S[ch] += F[p + ch]; }
+    }
+    // Recortada por el borde del lienzo: sin escala (su ΣF continuo no cabe entero).
+    var dentro = e.x - R >= 0 && e.y - R >= 0 && e.x + R <= SIZE && e.y + R <= SIZE;
+    var T = dentro ? flujoContinuo(e, rango) : S, esc = [0, 1, 2].map(function (c) { return S[c] > 0 ? T[c] / S[c] : 0; });
+    for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
+      p = (yy * w + xx) * 3;
+      var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
+      for (ch = 0; ch < 3; ch++) if (F[p + ch] > 0) poner(q + ch, valorDeFlujo(F[p + ch] * esc[ch], 1, rango));
+    }
+  }
+
   function capaEstrellas(estrellas, o, SIZE) {
-    var plan = planEstrellas(estrellas, o, SIZE), capas = capasSinSolape(plan, SIZE);
+    var rango = FOT.SB_NEGRO - FOT.SB_BLANCO, out = new Float32Array(SIZE * SIZE * 3);
+    function acumular(q, v) {
+      var prev = out[q];
+      out[q] = prev > 0 ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango) : v;
+    }
+    // Disco + aureola por área (#664). Al lienzo solo van el glow (sprite bitmap) y
+    // las de espigas: shortcut: las de araña siguen con la fase del lienzo; pintar aparte solo las espigas si se ve.
+    var plan = planEstrellas(estrellas, o, SIZE), lienzo = [];
+    for (var i = 0; i < plan.length; i++) {
+      var e = plan[i];
+      if (!CFG.rasterArea || e.aGlow != null || e.L) lienzo.push(e);
+      else rasterizarEstrella(e, rango, SIZE, acumular);
+    }
+    if (!lienzo.length) return out;
+    var capas = capasSinSolape(lienzo, SIZE);
     var c = document.createElement('canvas'); c.width = c.height = SIZE;
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
-    var out = new Float32Array(SIZE * SIZE * 3), rango = FOT.SB_NEGRO - FOT.SB_BLANCO;
     var ganPrevia = ganActual;
     function leer(capa, x0, y0, w, h, ganancia) {
       ganActual = ganancia;
@@ -3600,8 +3705,8 @@
     try {
     for (var k = 0; k < capas.length; k++) {
       var capa = capas[k], x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0;
-      for (var i = 0; i < capa.length; i++) {
-        var e = capa[i], r = e.r + MARGEN_SOLAPE;
+      for (i = 0; i < capa.length; i++) {
+        e = capa[i]; var r = e.r + MARGEN_SOLAPE;
         x0 = Math.min(x0, Math.floor(e.x - r)); x1 = Math.max(x1, Math.ceil(e.x + r));
         y0 = Math.min(y0, Math.floor(e.y - r)); y1 = Math.max(y1, Math.ceil(e.y + r));
       }
@@ -3615,11 +3720,7 @@
         var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
         for (var ch = 0; ch < 3; ch++) {
           var v = alta[p + ch];
-          if (!(v > 0)) continue;
-          var prev = out[q + ch];
-          out[q + ch] = prev > 0
-            ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango)
-            : v;
+          if (v > 0) acumular(q + ch, v);
         }
       }
     }
