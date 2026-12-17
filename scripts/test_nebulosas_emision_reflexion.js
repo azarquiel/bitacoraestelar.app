@@ -42,16 +42,22 @@ function leerGaia(f) {
 console.log('Las clases de emisión y reflexión entran por la puerta del catálogo:');
 var cat = window.BitacoraPS1.ps1CatalogoDifuso(GAL, NEB);
 var abiertas = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
-var esperadas = GAL.length + NEB.filter(function (f) { return abiertas.indexOf(f[12]) >= 0; }).length;
-ok(cat.length === esperadas, 'catálogo difuso = galaxias + clases abiertas (' +
+var aprox = window.BitacoraPS1.PS1_CLN_APROXIMADAS;
+var esperadas = GAL.length + NEB.filter(function (f) { return abiertas.indexOf(f[12]) >= 0; }).length + aprox.length;
+ok(cat.length === esperadas, 'catálogo difuso = galaxias + clases abiertas + aproximadas (' +
   cat.length + '/' + esperadas + ' filas)');
 ok(!!fila(cat, 'NGC2068'), 'M78 (reflexión) entra');
 ok(!!fila(cat, 'NGC7635'), 'la Burbuja (HII) entra');
 ok(!fila(cat, 'NGC1333') || NEB.filter(function (f) { return f[0] === 'NGC1333'; })[0][12] !== 'Neb',
   'las clases no abiertas (Neb, Cl+N) siguen fuera');
 ok(!fila(cat, 'IC1805') === (fila(NEB, 'IC1805')[12] === 'Cl+N'), 'coherencia Cl+N (IC1805)');
-ok(fila(NEB, 'NGC1931')[12] === 'Cl+N' && !fila(cat, 'NGC1931'),
-  'NGC 1931 (Cl+N) sigue fuera: su mag_v puede ser luz de estrellas Gaia (ADR 0056, #781) y su forma PS1 no pasa la regla (ADR 0058, #798; IPHAS en #800)');
+/* La clase Cl+N sigue cerrada (ADR 0056, #781); la única excepción es por
+   nombre: NGC 1931, aproximada con textura IPHAS (ADR 0058 y 0060, #800).
+   Otra fila Cl+N que entre exige su propio ADR. */
+var clnDentro = cat.filter(function (f) { return f[12] === 'Cl+N'; }).map(function (f) { return f[0]; });
+ok(aprox.length === 1 && aprox[0] === 'NGC1931', 'la lista de aproximadas es [NGC1931] (' + aprox.join(', ') + ')');
+ok(clnDentro.length === 1 && clnDentro[0] === 'NGC1931',
+  'la única Cl+N del catálogo difuso es NGC 1931 (' + clnDentro.join(', ') + ')');
 
 /* μ ASUMIDA (ADR 0024). En la clase RfN la magnitud del OpenNGC es la de la
    estrella que ilumina, no la de la nebulosa: 12 de las 13 filas que la traen

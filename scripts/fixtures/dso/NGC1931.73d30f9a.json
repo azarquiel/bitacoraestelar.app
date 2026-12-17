@@ -1,0 +1,60 @@
+{
+ "nombre": "NGC1931",
+ "version": "73d30f9a",
+ "generador": "gen_dso_texturas 3",
+ "ra": 82.85563,
+ "dec": 34.24656,
+ "fuente": {
+  "descargado": "2026-12-14",
+  "sondeo": "IPHAS/IGAPS",
+  "banda": "Hα",
+  "ccd": "r598669-1",
+  "url": "http://www.igapsimages.org/data/images/r598/r598669-1.fits.fz",
+  "sha256": "d17545bfc9e8b5032175d044cc9a4579b60090530b0200f5488fa968b781cf5c"
+ },
+ "ancho": 519,
+ "alto": 519,
+ "ladoArcmin": 4.320000000000001,
+ "escalaAs": 0.49942196531791916,
+ "wcs": {
+  "ra0": 82.85563,
+  "dec0": 34.24656,
+  "x0": 259,
+  "y0": 259,
+  "gx": -0.000138728323699422,
+  "gy": 0.000138728323699422
+ },
+ "codificacion": {
+  "tipo": "asinh16",
+  "a": 11.150900280761718,
+  "uMin": 1.717268327668288,
+  "uMax": 9.318871199979714,
+  "centinela": 0
+ },
+ "celdas": {
+  "pedidas": null,
+  "cosidas": null
+ },
+ "vecino": {
+  "anilloArcmin": [
+   4,
+   6
+  ],
+  "cielo": 42,
+  "sigma": 5.9304,
+  "px": 1151528,
+  "fracNaN": 0.10855320554942995
+ },
+ "auditoria": {
+  "cielo": 52.82212829589844,
+  "sigma": 11.150900280761718,
+  "fracAusencia": 0.10855320554942995,
+  "fracAusenciaEscena": 0.07301180687781794,
+  "bloqueMayorFrac": 0.10855320554942995,
+  "bloqueRellenoCaja": 0.938985228002569,
+  "bloqueComponentes": 1,
+  "bytes": 449407,
+  "errCuantMaxSigma": 0.000293177723262476,
+  "errCuantMaxRel": 0.00005913050933559205
+ }
+}

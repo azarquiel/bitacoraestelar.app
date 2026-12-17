@@ -1,7 +1,7 @@
 # 0058 · NGC 1931 se abre sin medir, como nebulosa aproximada
 
 Fecha: 2026-12-14
-Estado: aceptado con resultado negativo: NGC 1931 sigue sin imagen (ver «Resultado»)
+Estado: enmendado por [0060-ngc-1931-se-pinta-con-una-textura-iphas.md](0060-ngc-1931-se-pinta-con-una-textura-iphas.md) (aplica la «Decisión» con imagen IPHAS, #800)
 Ticket: #798
 Enmienda a: [0056](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) (solo para una fila)
 
@@ -35,9 +35,9 @@ El #785 intentó medir NGC 1931 en PS1 g con máscara y su control falló
 
 ## Decisión
 
-> Prevista, no aplicada (ver «Resultado»): `PS1_CLN_APROXIMADAS`, el aviso,
-> el «≈» y el test de una fila no existen en el código. Al llegar el #800,
-> se aplican tal cual.
+> Aplicada en el #800 con la textura IPHAS del [0060](0060-ngc-1931-se-pinta-con-una-textura-iphas.md):
+> `PS1_CLN_APROXIMADAS` (`resources/js/bitacora-ps1.js`), el aviso, el «≈» y
+> el test de una fila (`scripts/test_nebulosas_emision_reflexion.js`).
 
 NGC 1931 entra en la capa PS1 **sin medir su brillo**, por decisión de
 producto del dueño (#798): el observador ve una nebulosa donde la hay, en vez
