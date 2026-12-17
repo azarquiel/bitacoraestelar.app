@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro)
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664)
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte

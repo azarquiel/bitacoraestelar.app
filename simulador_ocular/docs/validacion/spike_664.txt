@@ -1,0 +1,25 @@
+1. FWHM lineal (px), g 10
+
+| celda | rasterizado | árbitro | lienzo (main) |
+|---|---|---|---|
+| 70/10 a 684× | 6.048 | 6.013 | 6.014 |
+| 200/10 a 910× | 6.506 | 6.470 | 6.349 |
+
+2. 70/10: FWHM lineal/física por aumento
+
+| M | rasterizado | lienzo (main) |
+|---|---|---|
+| 684 | 1.154 | 1.148 |
+| 827 | 1.108 | 1.120 |
+| 909 | 1.088 | 1.107 |
+| 1000 | 1.058 | 1.114 |
+
+3. g 12,5 a f_e 55: máx |ΔΣ pantalla| con la fase
+
+8 bits: 3.41 %
+sin redondeo del lienzo: 3.41 %
+
+4. Araña (fuera de alcance, #808), g 6: máx |ΔΣF| y |ΔΣ pantalla| con la fase
+
+f_e 55: ΣF 127.3 %, pantalla 16.2 %
+f_e 12: ΣF 104.7 %, pantalla 11.7 %

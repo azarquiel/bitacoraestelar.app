@@ -1,0 +1,127 @@
+# #664, ADR 0061: coste (criterio 6) y Chrome (criterio 3). Regenerar con las órdenes de cada bloque.
+
+## node scripts/medir_coste_capa_estrellas.js --n 10 --raiz .tmp/main  (main, c84a521)
+Árbol: .tmp/main; mediana de 10 ejecuciones de capaEstrellas (lienzo 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | aureola > aureolaRadio | mediana (ms) | mín (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 0 | 399.3 | 393.1 |
+| M45, 406 mm, 52× | 2517 | 1 | 441.3 | 422.8 |
+| M13, 406 mm, 52× | 2598 | 0 | 228.6 | 221.8 |
+
+## node scripts/medir_coste_capa_estrellas.js --n 10  (rama)
+Árbol: .; mediana de 10 ejecuciones de capaEstrellas (lienzo 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | aureola > aureolaRadio | mediana (ms) | mín (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 0 | 378.7 | 373.5 |
+| M45, 406 mm, 52× | 2517 | 1 | 259.3 | 242.4 |
+| M13, 406 mm, 52× | 2598 | 0 | 182.1 | 148.5 |
+
+## node scripts/comparar_lienzo_chrome.js --fe 55 --dy 0
+HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 55 mm, dy 0 px; ventana 20×20 px desde (350, 350)
+
+| marco | magnitud | Chrome | lienzo software | software − Chrome |
+| --- | --- | --- | --- | --- |
+| lineal | ΣV | 696 | 696 | 0.0 % |
+| lineal | ΣF/Fref | 103.2 | 103.2 | 0.0 % |
+| lineal | pico v | 66 | 66 | 0.0 % |
+| lineal | máx |Δv| por píxel (32 px con señal) |  |  | 0 v |
+| pantalla | fondo (DN) | 30 | 30 |  |
+| pantalla | Σ(DN − fondo) en la ventana | 912 | 912 | 0.0 % |
+| pantalla | pico − fondo | 92 | 92 | 0.0 % |
+| pantalla | máx |ΔDN| por píxel |  |  | 0 DN |
+
+v de la capa alrededor del centro (Chrome/software):
+
+DN − fondo alrededor del centro (Chrome/software):
+
+## node scripts/comparar_lienzo_chrome.js --fe 55 --dy 0.5
+HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 55 mm, dy 0.5 px; ventana 20×20 px desde (350, 349)
+
+| marco | magnitud | Chrome | lienzo software | software − Chrome |
+| --- | --- | --- | --- | --- |
+| lineal | ΣV | 697 | 697 | 0.0 % |
+| lineal | ΣF/Fref | 103.2 | 103.2 | 0.0 % |
+| lineal | pico v | 68 | 68 | 0.0 % |
+| lineal | máx |Δv| por píxel (26 px con señal) |  |  | 0 v |
+| pantalla | fondo (DN) | 30 | 30 |  |
+| pantalla | Σ(DN − fondo) en la ventana | 908 | 908 | 0.0 % |
+| pantalla | pico − fondo | 95 | 95 | 0.0 % |
+| pantalla | máx |ΔDN| por píxel |  |  | 0 DN |
+
+v de la capa alrededor del centro (Chrome/software):
+
+DN − fondo alrededor del centro (Chrome/software):
+
+## node scripts/comparar_lienzo_chrome.js --fe 12 --dy 0
+HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 12 mm, dy 0 px; ventana 20×20 px desde (350, 350)
+
+| marco | magnitud | Chrome | lienzo software | software − Chrome |
+| --- | --- | --- | --- | --- |
+| lineal | ΣV | 1274 | 1274 | 0.0 % |
+| lineal | ΣF/Fref | 581.1 | 581.1 | 0.0 % |
+| lineal | pico v | 109 | 109 | 0.0 % |
+| lineal | máx |Δv| por píxel (32 px con señal) |  |  | 0 v |
+| pantalla | fondo (DN) | 3 | 3 |  |
+| pantalla | Σ(DN − fondo) en la ventana | 1796 | 1796 | 0.0 % |
+| pantalla | pico − fondo | 157 | 157 | 0.0 % |
+| pantalla | máx |ΔDN| por píxel |  |  | 0 DN |
+
+v de la capa alrededor del centro (Chrome/software):
+
+DN − fondo alrededor del centro (Chrome/software):
+
+## node scripts/comparar_lienzo_chrome.js --fe 12 --dy 0.5
+HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 12 mm, dy 0.5 px; ventana 20×20 px desde (350, 349)
+
+| marco | magnitud | Chrome | lienzo software | software − Chrome |
+| --- | --- | --- | --- | --- |
+| lineal | ΣV | 1283 | 1283 | 0.0 % |
+| lineal | ΣF/Fref | 581.1 | 581.1 | 0.0 % |
+| lineal | pico v | 112 | 112 | 0.0 % |
+| lineal | máx |Δv| por píxel (26 px con señal) |  |  | 0 v |
+| pantalla | fondo (DN) | 3 | 3 |  |
+| pantalla | Σ(DN − fondo) en la ventana | 1804 | 1804 | 0.0 % |
+| pantalla | pico − fondo | 162 | 162 | 0.0 % |
+| pantalla | máx |ΔDN| por píxel |  |  | 0 DN |
+
+v de la capa alrededor del centro (Chrome/software):
+
+DN − fondo alrededor del centro (Chrome/software):
+
+## node scripts/comparar_lienzo_chrome.js --fe 2.5 --dy 0
+HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 2.5 mm, dy 0 px; ventana 20×20 px desde (350, 350)
+
+| marco | magnitud | Chrome | lienzo software | software − Chrome |
+| --- | --- | --- | --- | --- |
+| lineal | ΣV | 2677 | 2677 | 0.0 % |
+| lineal | ΣF/Fref | 831.3 | 831.3 | 0.0 % |
+| lineal | pico v | 96 | 96 | 0.0 % |
+| lineal | máx |Δv| por píxel (68 px con señal) |  |  | 0 v |
+| pantalla | fondo (DN) | 0 | 0 |  |
+| pantalla | Σ(DN − fondo) en la ventana | 3632 | 3632 | 0.0 % |
+| pantalla | pico − fondo | 137 | 137 | 0.0 % |
+| pantalla | máx |ΔDN| por píxel |  |  | 0 DN |
+
+v de la capa alrededor del centro (Chrome/software):
+
+DN − fondo alrededor del centro (Chrome/software):
+
+## node scripts/comparar_lienzo_chrome.js --fe 2.5 --dy 0.5
+HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 2.5 mm, dy 0.5 px; ventana 20×20 px desde (350, 349)
+
+| marco | magnitud | Chrome | lienzo software | software − Chrome |
+| --- | --- | --- | --- | --- |
+| lineal | ΣV | 2699 | 2699 | 0.0 % |
+| lineal | ΣF/Fref | 831.3 | 831.3 | 0.0 % |
+| lineal | pico v | 98 | 98 | 0.0 % |
+| lineal | máx |Δv| por píxel (74 px con señal) |  |  | 0 v |
+| pantalla | fondo (DN) | 0 | 0 |  |
+| pantalla | Σ(DN − fondo) en la ventana | 3688 | 3688 | 0.0 % |
+| pantalla | pico − fondo | 139 | 139 | 0.0 % |
+| pantalla | máx |ΔDN| por píxel |  |  | 0 DN |
+
+v de la capa alrededor del centro (Chrome/software):
+
+DN − fondo alrededor del centro (Chrome/software):

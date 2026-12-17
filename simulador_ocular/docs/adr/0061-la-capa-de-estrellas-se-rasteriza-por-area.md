@@ -52,8 +52,8 @@ perfil continuo del sprite (disco + aureola, los mismos stops que el lienzo: `pe
 `CFG.rasterArea = false` vuelve al lienzo; solo es para diagnóstico y para el caso malo del guardián.
 
 Descartado: **reescalar cada estrella del lienzo a su ΣF continuo** (un factor por estrella). Da ΣF
-0,00 % pero deja la forma deformada por la fase y la pantalla llega a −9,7 % (g 10, f_e 25), porque
-`pintarFot` no es lineal.
+0,00 % pero deja la forma deformada por la fase, y Σ de pantalla sigue dependiendo de ella porque
+`pintarFot` no es lineal (se probó y se retiró; sin cifra versionada).
 
 ## Resultado
 
@@ -75,13 +75,14 @@ En negrita, las 11 celdas que pasan del 2 %. Con `main`, 20 de 30 celdas pasaban
 Por qué no baja más: `pintarFot` codifica cada píxel con una curva no lineal. Con ΣF fijo, Σ de
 pantalla depende de cómo se reparte el flujo entre píxeles, y una estrella de FWHM ~2,5 px lo reparte
 distinto en el centro de un píxel que en una esquina. Ningún pintado que conserve ΣF lo evita sin
-ensanchar la estrella. En g 12,5 / f_e 55 (Σ ≈ 88 DN, pico 11 DN) un DN es el 1,1 %: con la pantalla
-en coma flotante la celda baja de 3,41 a 0,75 %.
+ensanchar la estrella. En g 12,5 / f_e 55 tampoco es el redondeo a 8 bits del lienzo: sin él la celda
+sigue en 3,41 % (`simulador_ocular/docs/validacion/spike_664.txt`, bloque 3).
 
 ### Criterio 3: Chrome
 
 `node scripts/comparar_lienzo_chrome.js --fe F --dy D` (Chrome headless, la página carga el
-`bitacora-gaia-render.js` de producción). Chrome y Node coinciden al 0,0 %:
+`bitacora-gaia-render.js` de producción). Chrome y Node coinciden al 0,0 %
+(`simulador_ocular/docs/validacion/coste_chrome_664.txt`):
 
 | f_e | ΣF δ=0 → δ=0,5 | Σ pantalla (ventana 20×20) δ=0 → δ=0,5 |
 |---|---|---|
@@ -105,8 +106,9 @@ f_e 55), por #551 y #666. Este ADR justifica el cambio:
 
 ### Criterio 6: coste
 
-`node scripts/medir_coste_capa_estrellas.js --n 10`, en Node, rama frente a `main` en la misma
-máquina: M45 200 mm 30× ~400 → ~377 ms; M45 406 mm 52× ~445 → ~412 ms; M13 406 mm 52× ~228 → ~148 ms.
+`node scripts/medir_coste_capa_estrellas.js --n 10`, en Node, `main` (`--raiz`) frente a la rama en la misma
+máquina, mediana: M45 200 mm 30× 399 → 379 ms; M45 406 mm 52× 441 → 259 ms; M13 406 mm 52× 229 → 182 ms
+(`simulador_ocular/docs/validacion/coste_chrome_664.txt`).
 Node favorece a la rama: quita justo el lienzo emulado. En Chrome no se ha medido.
 
 ## Efectos sobre otros listones
@@ -117,9 +119,9 @@ Node favorece a la rama: quita justo el lienzo emulado. En Chrome no se ha medid
   70/10 a 684× (1,148 → 1,154) y 200/10 a 910× (1,139 → 1,167). Integrar por píxel ensancha la FWHM
   medida. El árbitro (lienzo con el degradado promediado en 16×16 y sin redondeo) da 6,470 px frente a
   6,506 del rasterizado y 6,349 del lienzo en 200/10 a 910×: el ensanche es de integrar por área, no un
-  fallo de `rasterizarEstrella`. El listón no se toca: va a `ESPERADOS` con #807 y lo juzga el dueño.
-  A cambio, la FWHM ya es monótona en M (70/10: 1,154 / 1,108 / 1,087 / 1,058; `main`: 1,148 / 1,120 /
-  1,106 / 1,114).
+  fallo de `rasterizarEstrella` (`simulador_ocular/docs/validacion/spike_664.txt`, bloques 1 y 2). El listón no se toca: va a `ESPERADOS` con #807 y lo juzga el dueño.
+  A cambio, la FWHM ya es monótona en M (70/10: 1,154 / 1,108 / 1,088 / 1,058; `main`: 1,148 / 1,120 /
+  1,107 / 1,114).
 - **`test_solape_flujo.js`:** su fixture suponía que dos estrellas iguales en fases distintas dan el
   mismo v central. Ahora cada una lleva el v de su capa a solas. El pico por píxel sigue variando con la
   fase aunque ΣF se conserve. La de «seis en el mismo punto» pasa a siete, para que 7v > 255.
@@ -127,8 +129,9 @@ Node favorece a la rama: quita justo el lienzo emulado. En Chrome no se ha medid
 ## Fuera de alcance
 
 - **Estrellas con araña:** siguen por el lienzo. Con espigas (g 6, f_e 55 y 12) ΣF varía +127 % y
-  +105 % con la fase, igual que en `main`. Las espigas son líneas de 1 px. El `shortcut:` de
-  `capaEstrellas` lo dice; el arreglo es un ticket aparte.
+  +105 % con la fase (pantalla 16,2 y 11,7 %; `spike_664.txt`, bloque 4), igual que en `main`. Las
+  espigas son líneas de 1 px. Quedan dos leyes de pintado (área y lienzo): deuda en #808, citada en
+  el `shortcut:` de `capaEstrellas`. El glow (g > mlim) sigue el mismo camino y entra en #808.
 - **`dibujar()`:** pinta directo con el lienzo, sin `capaEstrellas`; no lo toca este ADR.
 
 ## Guardián (criterio 5)

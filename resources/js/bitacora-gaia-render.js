@@ -3680,7 +3680,7 @@
       out[q] = prev > 0 ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango) : v;
     }
     // Disco + aureola por área (#664). Al lienzo solo van el glow (sprite bitmap) y
-    // las de espigas: shortcut: las de araña siguen con la fase del lienzo; pintar aparte solo las espigas si se ve.
+    // las de espigas: shortcut: las de araña siguen con la fase del lienzo (#808); pintar aparte solo las espigas si se ve.
     var plan = planEstrellas(estrellas, o, SIZE), lienzo = [];
     for (var i = 0; i < plan.length; i++) {
       var e = plan[i];

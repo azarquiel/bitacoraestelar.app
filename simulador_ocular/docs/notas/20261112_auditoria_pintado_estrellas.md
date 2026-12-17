@@ -355,10 +355,15 @@ Lineal, una selección de filas (las cuarenta, en el volcado):
   a 1207,7 (+5,5 %, el software +5,46 %).
 - **Causa.** Sin aislar. El sprite de una g 10 ocupa 16–32 px; el degradado se muestrea en el
   centro del píxel y la capa codifica en logaritmo.
+- **Aislada por #664 (ADR 0061).** Máx |ΔΣF| con la fase, g 10, quitando cada causa en este orden
+  (no son aditivas): lienzo 7,84 / 3,08 / 4,09 % (f_e 55 / 12 / 2,5); sin 8 bits 7,42 / 3,03 / 3,36;
+  sin antialias 7,58 / 3,06 / 3,35; sin degradado en el centro del píxel 2,17 / 1,81 / 0,51; sin
+  convexidad (área en flujo) 0,00. Domina el muestreo del degradado en el centro del píxel. Tabla:
+  `node scripts/harness_auditoria_estrellas.js posicion`.
 
 ### Pendiente
 
-- **Historia aparte: la fase subpíxel (#664).** El criterio de éxito es que ΣF y Σ de pantalla varíen
+- **Historia aparte: la fase subpíxel (#664, hecho: ADR 0061).** El criterio de éxito es que ΣF y Σ de pantalla varíen
   ≤ 2 % con δ, en los diez oculares.
 - **Sin historia.** El recorte de g ≤ 2 y el exceso del HDR no afectan al dibujo de hoy. Se
   apuntan aquí para #548 y para quien quiera encender `hdrRescate`.
