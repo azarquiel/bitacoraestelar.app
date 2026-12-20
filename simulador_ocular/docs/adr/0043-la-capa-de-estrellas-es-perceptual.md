@@ -1738,43 +1738,69 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
     en el centro frente a 4×4, o pintar a 2880 px frente a 720. Necesita otro
     prerregistro. Decide el dueño.
 
-### Enmienda #807 (4): L551-2 con margen de medida ±0,01 y fase promediada (prerregistro)
+### Enmienda #807 (4): L551-2 con margen ±0,01 y fase promediada (prerregistro)
 
 **Por qué.** Los tres intentos anteriores persiguieron un déficit de 0,0003
-sobre 1,15 (70/10 a 684×, media 16 en 1,1504, `fases_807.txt`), menor que lo
-que varía la medida. Mandar el test a `ESPERADOS` lo deja ciego a un fallo
-futuro por otra causa. La skill `prerregistro` (paso 0) pide en ese caso dar
-margen al listón, no cambiar el código.
+sobre 1,15 (70/10 a 684×, media 16 en 1,1503, `sub8_807.txt`, columna 4×4).
+Mandar el test a `ESPERADOS` lo deja ciego a un fallo futuro por otra causa.
+La skill `prerregistro` (paso 0) pide en ese caso dar margen al listón, no
+cambiar el código.
 
 - **Regla nueva.** La FWHM lineal/física de cada una de las 10 celdas
   congeladas es la media sobre `REJILLA4` (dx, dy ∈ {0; 0,25; 0,5; 0,75}),
-  como en la Enmienda #807 (1). La banda pasa de [0,85; 1,15] a
-  **[0,84; 1,16]**. δ = 0 deja de juzgarse.
+  como en la Enmienda #807 (1); no es un grado de libertad nuevo. La banda
+  pasa de [0,85; 1,15] a **[0,84; 1,16]**. δ = 0 deja de juzgarse; si se
+  juzgara, 200/10 a 910× daría 1,167 y saldría rojo (`fases_807.txt`).
 - **Origen del 0,01 (post hoc).** Lo fija el dueño después de ver los datos.
-  Cubre, redondeado hacia arriba, el mayor término de medida medido: la
-  diferencia entre promediar flujo y promediar valor dentro del píxel, que
-  llega a 0,0090 (`sub8_807.txt`, rama16 − árbitro; causa en
-  `diagnostico_807.txt`). También cubre la dispersión del estimador de FWHM
-  entre pintados (|Δ| ≤ 0,003, `fases_807.txt`). Aceptarlo es decisión del
-  dueño.
-- **Predicción** (rama, `fases_807.txt`, media 16): verde en las 10 celdas.
-  La peor es 70/10 a 684×, con 1,150 ± 0,001, a 0,010 del listón. 200/10 a
-  910× da 1,138. Si alguna celda sale de [0,84; 1,16], la enmienda no se
-  ajusta: L551-2 sigue rojo.
-- **Robustez.** Con la mediana 16 (peor 1,150) y la media 10 de #664 (peor
-  1,153) el veredicto es el mismo: verde.
+  No es solo dispersión de medida: absorbe dos términos.
+  - Un sesgo conocido y positivo del producto: el rasterizado promedia flujo
+    y no valor dentro del píxel. Vale hasta 0,0086 (`diagnostico_807.txt`,
+    de R4 a R5). La diferencia total rama16 − árbitro llega a 0,0090
+    (`sub8_807.txt`).
+  - La dispersión del estimador de FWHM entre pintados: |Δ| ≤ 0,003
+    (`fases_807.txt`).
+  - **Banda simétrica por decisión del dueño.** El sesgo es positivo, así
+    que bajar el límite inferior a 0,84 no se justifica con él. Solo resta
+    potencia a un lado que ya no la tenía (ver «Caso malo»). Se declara.
+  Aceptarlo es decisión del dueño.
+- **Predicción** (rama, media 16): verde en las 10 celdas. La peor es 70/10 a
+  684×, con 1,1503 (`sub8_807.txt`; 8×8 y rama16 dan 1,1498 y 1,1495, así
+  que el submuestreo la mueve ≤ 0,0008). Queda a 0,0097 del listón. 200/10 a
+  910× da 1,138 (`fases_807.txt`). Si alguna celda sale de [0,84; 1,16], la
+  enmienda no se ajusta: L551-2 sigue rojo.
+- **Robustez (solo la rama).** Con la mediana 16 (peor 1,150) y la media 10
+  de #664 (peor 1,153) el veredicto es el mismo: verde (`fases_807.txt`). Los
+  casos malos se juzgan solo con la media 16, que es la regla.
 - **Caso malo rechazado.**
-  - `main` (fase sin corregir): 70/10 a 684× da 1,173 con la media 16. Queda
-    fuera por 0,013: rojo.
+  - `main` (fase sin corregir): 70/10 a 684× da 1,173 con la media 16, fuera
+    por 0,013. Con la mediana 16 da 1,172 y con la media 10, 1,165: rojo con
+    los tres estimadores (`fases_807.txt`).
   - Caso malo de fase (rama ×1,10 en las tres diagonales no nulas): 70/10 a
-    684× da 1,172, rechazado. 200/10 a 910× da 1,159 y ahora pasa (con 1,15
-    se rechazaba). Queda un rechazo de 10, no dos.
-  - Caso malo original de L551-2 (70 mm, g 10, ×1,33 y ×1,29): rechazado.
-  - Lado inferior: los casos malos 1 y 2 seguían sin potencia con 0,85
-    (0,895, `fases_807.txt`). Con 0,84 tampoco la tienen. No cambia.
+    684× da 1,172, rechazado con un margen de 0,012, unas 4 veces la
+    dispersión de 0,003. 200/10 a 910× da 1,159 y ahora pasa (con 1,15 se
+    rechazaba). Queda un rechazo de 10, no dos (`fases_807.txt`).
+  - Caso malo original de L551-2 (70 mm, g 10, ×1,33 y ×1,29, en «L551-2.
+    La FWHM sigue a la física» de este ADR): rechazado.
+  - Lado inferior: los casos malos 1 y 2 ya no tenían potencia con 0,85
+    (0,895, `fases_807.txt`). Con 0,84 tampoco la tienen.
+- **Control del mismo régimen.** El árbitro (lienzo por área, 16×16, sin
+  redondeo) usa las mismas 10 celdas y el mismo pintado. Da 0 de 10 fuera, y
+  la peor es 70/10 a 684× con 1,142 (`fases_807.txt`). Tiene que seguir
+  dentro de [0,84; 1,16].
+- **Control nulo.** No hay control nulo: la enmienda no predice ninguna
+  diferencia, solo un veredicto sobre cifras ya medidas.
+- **Forma frente a amplitud.** No aplica, como en la Enmienda #807 (2): la
+  FWHM mide forma, y el ΣF se escala a `flujoContinuo`.
 - **Signo predicho.** No hay hipótesis nueva: el código no cambia. Solo
   cambian la medida y la banda.
 - **Alcance.** Solo L551-2. No toca L551-1, L551-3, L666, los guardianes de
   #664 ni las celdas congeladas (#751). La dispersión de la FWHM con la fase
   sigue sin listón (#809). Si el test pasa, sale de `ESPERADOS` en
   `scripts/bateria.js`.
+- **Revisión del prerregistro.** Subagente limpio sobre 90adcaf. Huecos
+  cerrados en el commit siguiente:
+  - el 0,01 se llamaba «de medida» cuando es sobre todo el sesgo del píxel;
+  - la banda simétrica no estaba declarada;
+  - 1,1504 sin versionar (ahora 1,1503) y el ±0,001 sin origen;
+  - robustez de los casos malos, control del mismo régimen y forma frente a
+    amplitud.
