@@ -115,7 +115,7 @@ const GAIA_LOG_FILE        = GAIA_CACHE_DIR . '/.hits.log';   // log de aciertos
    aborta a 60 s; con cuenta, 7200 s (ver GAIA_ESA_LOGIN). Las URL de los jobs
    están en GAIA_PROVEEDORES (`async`). */
 const GAIA_ASYNC_REINTENTAR = 15;                 // s: `reintentar_en` del 202; los pasos duran minutos
-const GAIA_UWS_TIMEOUT      = 8;                  // s: crear el job, arrancarlo y preguntar su fase (se hace con el lock tomado)
+const GAIA_UWS_TIMEOUT      = 8;                  // s: crear el job, arrancarlo, preguntar su fase y leer su XML (nrows, #773) (se hace con el lock tomado)
 const GAIA_ASYNC_TTL        = 7200 + 600;         // s: el executionduration que anuncia GAVO, más margen; pasado, el .job caduca
 /* ESA aborta a los 60 s los jobs anónimos (M6 y M7 no terminan el histograma);
    con cuenta registrada el plazo es 7200 s (medido el 2026-12-07,
@@ -675,17 +675,20 @@ function gaia_job_parametros(string $paso, float $ra, float $dec, float $rad, fl
     gaia_cadena_avance y el cliente: `metadata` con los nombres y `data` con
     filas posicionales. NULL (así lo escribe AIP), vacío o NaN es null, lo
     numérico es número. Devuelve
-    null si no es un CSV completo (vacío, sin cabecera, una fila cortada):
+    null si no es un CSV completo (vacío, sin cabecera, una fila cortada, o
+    menos filas que `$nrows`, el recuento del XML del job, #773):
     AIP ha dado 200 con el cuerpo vacío (#710). Pura. */
-function gaia_csv_a_tap(string $csv): ?string {
+function gaia_csv_a_tap(string $csv, ?int $nrows = null): ?string {
     $lineas = preg_split('/\r\n|\n|\r/', rtrim($csv, "\r\n"));
     $cab = str_getcsv((string) array_shift($lineas), ',', '"', '');
     // Cada nombre de columna es un identificador ADQL: una página HTML de mantenimiento con 200 no pasa por CSV.
     if (array_filter($cab, static fn($c) => preg_match('/^\w+$/', (string) $c) !== 1) !== []) {
         return null;
     }
-    // shortcut: un cuerpo cortado justo en un fin de línea se lee como completo; hist y espacial no tienen recuento que lo cace (34 de 34 descargas medidas, vacías o enteras, #726). Pagar con el `nrows` del XML del job si aparece un corte (#773).
-
+    // Un cuerpo cortado justo en un fin de línea solo se ve contando filas (#773).
+    if ($nrows !== null && count($lineas) < $nrows) {
+        return null;
+    }
     $data = [];
     foreach ($lineas as $l) {
         $f = str_getcsv($l, ',', '"', '');
@@ -695,6 +698,12 @@ function gaia_csv_a_tap(string $csv): ?string {
         $data[] = array_map(static fn($v) => (is_numeric($v) ? $v + 0 : (in_array(strtolower((string) $v), ['', 'null', 'nan'], true) ? null : $v)), $f);
     }
     return json_encode(['metadata' => array_map(static fn($n) => ['name' => $n], $cab), 'data' => $data], JSON_PRESERVE_ZERO_FRACTION);   // 10.0 sigue siendo float, como en el JSON del TAP
+}
+
+/** Filas del resultado según el XML del job de AIP (`<uws:parameter id="nrows">`),
+    o null si no viene. Pura. */
+function gaia_job_nrows(string $xml): ?int {
+    return preg_match('#<uws:parameter id="nrows">\s*(\d+)\s*<#', $xml, $m) === 1 ? (int) $m[1] : null;
 }
 
 /**
@@ -1198,7 +1207,13 @@ function gaia_cadena_avanzar(string $ruta_job, array $cono, ?callable $pedir = n
     if ($decision === 'listo') {
         $d = GAIA_PROVEEDORES[$prov];
         [$http, $res] = gaia_uws($job . '/results/result', null, $d['descarga'] ?? GAIA_REQUEST_TIMEOUT, $pedir);
-        $res = ($res === '') ? null : ((($d['formato'] ?? 'json') === 'csv') ? gaia_csv_a_tap($res) : $res);
+        if ($res !== '' && ($d['formato'] ?? 'json') === 'csv') {
+            // El recuento del job caza un CSV cortado en un fin de línea (#773); sin XML, sin recuento.
+            // Un cuerpo de error (504 con HTML) no pide el XML: no pasaría por CSV de todos modos.
+            [$hx, $xml] = ($http >= 200 && $http < 300) ? gaia_uws($job, null, GAIA_UWS_TIMEOUT, $pedir) : [0, ''];
+            $res = gaia_csv_a_tap($res, $hx === 200 ? gaia_job_nrows((string) $xml) : null);
+        }
+        $res = ($res === '') ? null : $res;
         // Tropiezo al descargar (red, 5xx, o 2xx vacío o ilegible, como AIP en #726): se reintenta
         // en la siguiente pregunta, pero no para siempre (GAVO guarda el resultado ~48 h).
         $bajada = gaia_descarga_decision($http, $res, _gaia_cadena_caducado($ruta_job, $prov));
