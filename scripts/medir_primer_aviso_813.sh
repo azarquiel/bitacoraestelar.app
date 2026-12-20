@@ -1,6 +1,6 @@
 #!/bin/bash
 # Línea base #813: tiempo hasta el primer 202 y hasta el 200 final de un cono denso en frío.
-# Uso: linea_base.sh <etiqueta> <ra> <dec>   (rad=0.5 mag=19.5 desde=15, como el simulador)
+# Uso: medir_primer_aviso_813.sh <etiqueta> <ra> <dec>   (rad=0.5 mag=19.5 desde=15, como el simulador)
 B="https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php"
 et=$1; ra=$2; dec=$3
 U="$B?ra=$ra&dec=$dec&rad=0.5&mag=19.5&desde=15"
