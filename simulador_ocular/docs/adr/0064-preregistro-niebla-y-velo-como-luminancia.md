@@ -1,5 +1,5 @@
 Fecha: 2026-12-20
-Estado: prerregistro
+Estado: medido (cumple L0-L4, reproduce la predicción), pendiente del juicio del dueño en producción
 Ticket #799 (deuda de #786, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0064 · Prerregistro: la niebla sub-mlim y el exceso del velo se pintan como luminancia
@@ -125,15 +125,15 @@ redondear:
 sube. También a D/5: con p = 5 mm, dim = (5/7)² = 0,51 atenúa cielo y objeto juntos, y en la curva
 sRGB la misma razón F/Fcielo da menos DN sobre un fondo más oscuro.
 
-Tests de la capa con la variante `ley` montada (lo comprobó la primera corrida de f7b4587 con el
-render cambiado a mano; se repite al implementar): `test_niebla_abiertos`, `test_parche_niebla`,
-`test_velo_espacial`, `test_h2_realimentacion` y `test_placa_ley_contraste_799` en verde;
-`test_glow_luminancia_780` falla en «sin máscara sin cambio», que es justo lo que este ADR cambia
-(I4).
+Tests de la capa con la variante `ley` montada (comprobado en las revisiones limpias con una copia
+del render en `$TMPDIR`; se repite al implementar): `test_niebla_abiertos`, `test_parche_niebla`,
+`test_velo_espacial`, `test_h2_realimentacion`, `test_placa_ley_contraste_799` y
+`test_glow_luminancia_780` (ya reescrito como L4) en verde. Con el render de hoy L4 da 9 rojos, uno
+por pupila y flujo, todos en «sin máscara sigue la ley con su s».
 
 ### Casos malos (calculados antes de fijar los listones)
 
-Todos con `--ley <caso>`; cada uno en su fichero de `validacion/799/` (`hoy.txt`, `doble.txt`, `contraste.txt`, `potencia_0.6.txt`, `potencia_0.7.txt`, `potencia_0.8.txt`).
+Todos con `--ley <caso>`; cada uno en su fichero de `validacion/799/` (`hoy.txt`, `doble.txt`, `contraste.txt`, `potencia_0.5.txt` a `potencia_0.9.txt`).
 
 | Caso | Qué es | D/2÷D/5 M11 200 / 400 | D/5÷hoy M11 200 / M11 400 / NGC 7789 200 | D/2÷hoy M11 200 / 400 | Lo rechaza |
 |---|---|---|---|---|---|
@@ -143,7 +143,8 @@ Todos con `--ley <caso>`; cada uno en su fichero de `validacion/799/` (`hoy.txt`
 | `potencia --k 0.6/0.7/0.8` | contraste con `F·dim^k` | 0,396-0,282 / 0,215-0,155 | 0,72-0,65 / 0,70-0,64 / 0,67-0,58 | 0,283-0,181 / 0,276-0,184 | solo L4 |
 
 `contraste` es la ley errónea clásica. La familia `potencia` la generaliza: con k de 0,6 a 0,8 cae
-dentro de L0-L3 (k 0,7 queda a ~0,15 DN de la predicción) y k 0,5 y 0,9 salen por L1 y L3. Con
+dentro de L0-L3 (k 0,7 queda a ≤ 0,14 DN de la predicción) y k 0,5 y 0,9 salen por L1 (0,464) y L3
+(0,143 / 0,159). Con
 estos datos la amplitud no separa leyes de esa familia: solo L4 la rechaza, porque fija la
 expresión píxel a píxel.
 
@@ -177,8 +178,9 @@ Todos sobre las cifras sin redondear, tal como los evalúa el arnés.
   `F' = realzarPerceptual(F·s, …, s)`, a pupila 5/2/1 mm y F = 0,3/3/30·Fcielo, con margen 10⁻³ DN;
   y sin `perceptual`, la ley de contraste de hoy. Rechaza toda la familia `potencia` (atenúa F en
   vez de sumar luminancias).
-- **Implementación:** `--ley prod` reproduce `prediccion.txt` cifra a cifra, y el signo por celda
-  se cumple (columna «signo» del veredicto del arnés).
+- **Implementación:** `--ley prod` reproduce `prediccion.txt` cifra a cifra (todo igual salvo la
+  primera línea, que nombra la ley), y el signo por celda se cumple (columna «signo» del veredicto
+  del arnés).
 
 **Veredicto:** «ley adoptada» si L0-L4, la reproducción y el signo se cumplen en todas sus filas.
 Si falla uno, se revierte el cambio de producción y la deuda sigue en #799 con lo medido.
@@ -232,15 +234,14 @@ hoy es parte de lo que el dueño acepta o no en producción.
 - **Controles del mismo régimen:** los dos son cúmulos abiertos del plano galáctico, con el campo
   de fondo que la niebla debe llevar.
 
-### Invariantes (se comprueban al implementar)
+### Invariantes (comprobados al implementar, ver «Resultado»)
 
 - I1. `harness_halo_ab_779.js` y `harness_ley_difusa_786.js` dan el mismo `resumen.txt` (los
   píxeles con máscara no cambian).
 - I2. `scripts/test_placa_ley_contraste_799.js` en verde (placas byte a byte).
 - I3. `scripts/test_niebla_abiertos.js` en verde (banco de ADR 0022).
-- I4. `scripts/test_glow_luminancia_780.js` es L4: cambia «sin máscara sin cambio» por la
-  expresión cerrada de luminancia con `perceptual`, citando este ADR, y añade el caso sin
-  `perceptual`, sin cambio.
+- I4. `scripts/test_glow_luminancia_780.js` (L4, reescrito en d5c5b14) en verde. No cubre
+  `thetaDifusaArcmin`, `realceMax` ni estrellas: el cambio solo toca la condición de la rama.
 - I5. `node scripts/bateria.js --rapida` en verde salvo `ESPERADOS`.
 
 ### Revisión
@@ -267,3 +268,26 @@ cerrar la corrida.
 
 L4 entra en la regla: el test de píxel se escribe antes de tocar producción (rojo con el render de
 hoy), y la corrida se hace después.
+
+Tercera revisión limpia (d5c5b14): B1 y B2 cerrados, sin bloqueantes nuevos. L4 verde con la ley
+candidata y rojo con hoy, `contraste` y `potencia` k 0,6-0,8. No bloqueantes cerrados: texto
+viejo de «Predicción» e I4, `potencia_0.5.txt` y `potencia_0.9.txt` versionados, cómo se compara
+la reproducción. Anotado: L4 no cubre `realceMax` (repintado de PS1) ni estrellas.
+
+## Resultado
+
+Cambio en `resources/js/bitacora-gaia-render.js` (`pintarFot`): la condición de la rama de luminancia
+pasa a `(marcado || perceptual) && difuso > 0`; el `shortcut:` queda solo para las placas (#822).
+
+- **Implementación:** `--ley prod` → `validacion/799/resumen.txt`, igual a `prediccion.txt` salvo la
+  primera línea. Veredicto del arnés: «cumple L0-L3 y el signo» en las tres filas juzgadas.
+- **L4:** `scripts/test_glow_luminancia_780.js` en verde (era rojo, 9 de 9, antes del cambio).
+- **I1:** `harness_halo_ab_779.js` da la misma salida con y sin el cambio (los píxeles con máscara no
+  se mueven); `harness_ley_difusa_786.js` reproduce `validacion/786/resumen.txt` byte a byte. El
+  `validacion/779/resumen.txt` versionado ya no coincidía con el arnés antes de este cambio (fila 2
+  de varias celdas, G 103,0 frente a 44,8): deriva previa, no de 0064; se deja para quien rehaga 779.
+- **I2, I3:** `test_placa_ley_contraste_799` y `test_niebla_abiertos` en verde; también
+  `test_parche_niebla`, `test_velo_espacial` y `test_h2_realimentacion`.
+- **Amplitud que juzga el dueño:** la niebla a D/5 queda en 0,60-0,69 de hoy y a D/2 en 0,22-0,24;
+  el velo de M7 (no juzgado) en 0,72 a D/5.
+
