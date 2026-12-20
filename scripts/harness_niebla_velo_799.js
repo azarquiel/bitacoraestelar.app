@@ -10,11 +10,11 @@
      sus filas pineadas (scripts/fixtures/gaia/niebla_<id>.csv). magLimite →
      mlimNiebla (punto fijo, deja cielo.veloSB) → nieblaCampo → pintarFot con su
      θ de juicio. Rejilla de 0059: D 200/400 mm, M = D/5, D/2, D/1.
-   - Velo espacial (ADR 0029): M7 a M 80, con el `fondo` real que el proxy
-     devuelve a esa consulta (truncada), pineado en
-     scripts/fixtures/gaia/velo_m7_799.json. El velo solo existe en la consulta
+   - Velo espacial (ADR 0029): M7 a M 80 y a M 40 (enmienda de #799), con el
+     `fondo` real que el proxy devuelve a cada consulta (truncada), pineado en
+     scripts/fixtures/gaia/velo_<id>_799.json. El velo solo existe en la consulta
      truncada, así que el campo se fija y la pupila se cambia con la apertura:
-     D 400/160/80.
+     D = 5·M, 2·M, 1·M.
 
    G = DN de la escena con la capa − DN de la MISMA escena sin ella (mismo cielo,
    mismo veloSB), media en la zona de la capa: disco de radio min(0,8·R, 0,45·lado)
@@ -30,7 +30,7 @@
      mascara   — niebla y velo marcados con difusoMask 1 (s = 1, realce lineal): alternativa descartada;
      potencia  — como contraste con `F·dim^k` (--k k): la familia que L0-L3 no separan de la ley.
 
-   Uso:  node scripts/harness_niebla_velo_799.js [--ley l] [--k k] [--salida f] [--render f] [--desde m7.json] */
+   Uso:  node scripts/harness_niebla_velo_799.js [--ley l] [--k k] [--salida f] [--render f] [--desde <id> <respuesta.json>] */
 'use strict';
 
 var fs = require('fs'), path = require('path'), os = require('os');
@@ -75,21 +75,23 @@ var R_HOY = LEY === 'hoy' ? R : cargar('hoy');   // referencia de L2/L3
 
 var SIZE = 400, AFOV = 52, SQM = 21, T = 0.9, POJO = 7, G_TOPE = 20, N = 8, TOP = 40000;
 var FIX = path.join(__dirname, 'fixtures', 'gaia');
-var VELO = path.join(FIX, 'velo_m7_799.json');
-var M7 = { ra: 268.463, dec: -34.793 };
+// rad = radioConsulta(52°·60/M), mag = magConsultaGaia(5·M, 0,9, M) redondeada como la pide el cliente.
+var VELOS = [{ id: 'm7', nombre: 'M7', ra: 268.463, dec: -34.793, M: 80, rad: 0.468, mag: 18.3 },
+             { id: 'm7_m40', nombre: 'M7', ra: 268.463, dec: -34.793, M: 40, rad: 0.936, mag: 16.8 }];
+function ficheroVelo(v) { return path.join(FIX, 'velo_' + v.id + '_799.json'); }
 
 /* ── Fixture del velo: `fondo` real de una respuesta truncada del proxy ──
-   --desde <json>: respuesta de gaia_proxy.php a la consulta que hace producción
-   para M7 a M 80 (D 400, AFOV 52°): rad = radioConsulta(39′) = 0,468°,
-   mag = magConsultaGaia(400, 0,9, 80) = 18,3. Trae `fondo` (corte 16,39) y
-   `fondo.espacial` (N 8); solo se guarda eso. */
-function bajarVelo(fich) {
+   --desde <id> <json>: respuesta de gaia_proxy.php a la consulta que hace producción
+   para ese campo (rad y mag de VELOS). Trae `fondo` y `fondo.espacial`; solo se guarda eso. */
+function bajarVelo(id, fich) {
+  var v = VELOS.filter(function (x) { return x.id === id; })[0];
+  if (!v) throw new Error('campo de velo desconocido: ' + id);
   var j = JSON.parse(fs.readFileSync(fich, 'utf8'));
   if (!j.fondo || !j.fondo.espacial) throw new Error('la respuesta no trae fondo.espacial');
-  var fx = { origen: 'gaia_proxy.php ra ' + M7.ra + ' dec ' + M7.dec + ' rad 0.468 mag 18.3, ' + j.data.length + ' filas, harness_niebla_velo_799.js --desde',
+  var fx = { origen: 'gaia_proxy.php ra ' + v.ra + ' dec ' + v.dec + ' rad ' + v.rad + ' mag ' + v.mag + ', ' + j.data.length + ' filas, harness_niebla_velo_799.js --desde',
              fondo: j.fondo };
-  fs.writeFileSync(VELO, JSON.stringify(fx) + '\n');
-  console.log('velo M7: corte ' + j.fondo.corte + ', ' + j.fondo.espacial.celdas.length + ' celdas -> ' + VELO);
+  fs.writeFileSync(ficheroVelo(v), JSON.stringify(fx) + '\n');
+  console.log('velo ' + id + ': corte ' + j.fondo.corte + ', ' + j.fondo.espacial.celdas.length + ' celdas -> ' + ficheroVelo(v));
 }
 
 /* ── Escena ── */
@@ -136,11 +138,11 @@ function niebla(c, filas, D, M) {
   NULO = Math.max(NULO, maxDif(off, pintar(new Float32Array(SIZE * SIZE), cielo, th)));
   return media(pintar(difuso, cielo, th), off, dentro);
 }
-function velo(fx, D, M) {
+function velo(v, fx, D, M) {
   var cielo = cieloDe(D, M), arcmin = AFOV * 60 / M;
   cielo.veloSB = R.veloSB(fx.fondo);
   var difuso = new Float32Array(SIZE * SIZE);
-  var r = R.veloEspacial(difuso, fx.fondo.espacial, { ra0: M7.ra, dec0: M7.dec, arcmin: arcmin, size: SIZE, veloSB: cielo.veloSB });
+  var r = R.veloEspacial(difuso, fx.fondo.espacial, { ra0: v.ra, dec0: v.dec, arcmin: arcmin, size: SIZE, veloSB: cielo.veloSB });
   var th = r ? r.thetaArcmin : 0;
   return media(pintar(difuso, cielo, th), pintar(new Float32Array(SIZE * SIZE), cielo, th), function (i) { return difuso[i] > 0; });
 }
@@ -161,17 +163,17 @@ function correr() {
       filas.push({ capa: 'niebla', objeto: c.nombre, eq: 'D ' + D, g: g, c: c, est: est, D: D });
     });
   });
-  var fx = JSON.parse(fs.readFileSync(VELO, 'utf8'));
-  [80].forEach(function (M) {
-    var g = [5, 2, 1].map(function (p) { return velo(fx, M * p, M); });
-    filas.push({ capa: 'velo', objeto: 'M7', eq: 'M ' + M, g: g });
+  VELOS.forEach(function (v) {
+    var fx = JSON.parse(fs.readFileSync(ficheroVelo(v), 'utf8'));
+    var g = [5, 2, 1].map(function (p) { return velo(v, fx, v.M * p, v.M); });
+    filas.push({ capa: 'velo', objeto: v.nombre, eq: 'M ' + v.M, g: g, v: v, fx: fx });
   });
   // La misma corrida con la ley de hoy, para L2/L3 (sin tocar el diagnóstico ni el control nulo).
   var notas = NOTAS.slice(), nulo = NULO, Rl = R;
   R = R_HOY;
   filas.forEach(function (r) {
     r.h = r.capa === 'niebla' ? [5, 2, 1].map(function (k) { return niebla(r.c, r.est, r.D, r.D / k); })
-                              : [5, 2, 1].map(function (p) { return velo(fx, 80 * p, 80); });
+                              : [5, 2, 1].map(function (p) { return velo(r.v, r.fx, r.v.M * p, r.v.M); });
   });
   R = Rl; NOTAS = notas; NULO = nulo;
   function raz(a, b) { return b > 0 ? (a / b).toFixed(3) : '—'; }
@@ -180,12 +182,12 @@ function correr() {
     out([r.capa, r.objeto, r.eq, r.g.map(f2).join(' → '), raz(r.g[1], r.g[0]), raz(r.g[2], r.g[0]),
          raz(r.g[0], r.h[0]), raz(r.g[1], r.h[1])].join(' | '));
   });
-  /* Veredicto de ADR 0064 sobre las cifras sin redondear. Filas juzgadas: niebla con
-     G_hoy(D/5) ≥ 2 DN (L0, L2); L1 y L3 además con G_hoy(D/2) ≥ 2 DN. */
+  /* Veredicto de ADR 0064 sobre las cifras sin redondear. Filas juzgadas: niebla y velo
+     (enmienda de #799) con G_hoy(D/5) ≥ 2 DN (L0, L2); L1 y L3 además con G_hoy(D/2) ≥ 2 DN. */
   out('');
   var todo = true;
   filas.forEach(function (r) {
-    if (r.capa !== 'niebla' || !(r.h[0] >= 2)) return;
+    if (!(r.h[0] >= 2)) return;
     var g = r.g, c2 = r.h[1] >= 2, l = [];
     l.push(['L0', g[0] >= 2]);
     l.push(['L1', g[1] < g[0] && g[2] <= g[1] && (!c2 || (g[1] / g[0] >= 0.05 && g[1] / g[0] <= 0.40))]);
@@ -193,7 +195,7 @@ function correr() {
     if (c2) l.push(['L3', g[1] >= 0.18 * r.h[1]]);
     l.push(['signo', g.every(function (v, k) { return r.h[k] > 0 ? v < r.h[k] : v === 0; })]);
     l.forEach(function (x) { todo = todo && x[1]; });
-    out('veredicto | ' + r.objeto + ' | ' + r.eq + ' | ' + l.map(function (x) { return x[0] + ' ' + (x[1] ? 'sí' : 'NO'); }).join(' | '));
+    out('veredicto | ' + r.capa + ' | ' + r.objeto + ' | ' + r.eq + ' | ' + l.map(function (x) { return x[0] + ' ' + (x[1] ? 'sí' : 'NO'); }).join(' | '));
   });
   out('veredicto: ' + (todo ? 'cumple L0-L3 y el signo' : 'NO cumple'));
   out('');
@@ -208,7 +210,7 @@ function correr() {
 
 if (require.main === module) {
   var iD = process.argv.indexOf('--desde');
-  if (iD > 0) bajarVelo(process.argv[iD + 1]);
+  if (iD > 0) bajarVelo(process.argv[iD + 1], process.argv[iD + 2]);
   correr();
 }
 module.exports = { correr: correr };
