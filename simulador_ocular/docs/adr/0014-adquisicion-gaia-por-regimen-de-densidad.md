@@ -1,6 +1,6 @@
 # 0014 — Adquisición de Gaia por régimen de densidad
 
-Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (la sonda prueba ARI y ESA en DR4 antes de GAVO, #697), por [#691](#enmienda-691-2026-12-04) (techo 175 000), por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo) y por [#726](#enmienda-726-2026-12-11-aip-delante-en-la-cadena) (AIP delante; criterio 5 cumplido en #772)
+Fecha: 2026-08-19 · Estado: medido · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (la sonda prueba ARI y ESA en DR4 antes de GAVO, #697), por [#691](#enmienda-691-2026-12-04) (techo 175 000), por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo) y por [#726](#enmienda-726-2026-12-11-aip-delante-en-la-cadena) (AIP delante; criterio 5 cumplido en #772)
 
 ## Contexto
 
