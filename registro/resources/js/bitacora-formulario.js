@@ -1164,14 +1164,35 @@
      y focusin burbujean (pointerenter no). consultar() deduplica, así que pasar
      el ratón por encima varias veces no pide varias veces, y un fallo no se
      enseña: lo reintenta el render. */
+  // El simulador (~840 KB) solo sirve a «Generar»: se inyecta al ir a usarlo.
+  // async=false: bajan en paralelo y se ejecutan en el orden del HTML (ADR 0020).
+  var _simCarga=null;
+  function cargarSimulador(){
+    if(_simCarga) return _simCarga;
+    var pend=document.querySelectorAll('script[data-sim-src]');
+    _simCarga=Promise.all(Array.prototype.map.call(pend, function(t){
+      return new Promise(function(fin){   // nunca rechaza: se espera a todos
+        var s=document.createElement('script');
+        s.src=t.getAttribute('data-sim-src'); s.async=false;
+        s.onload=function(){ t.removeAttribute('data-sim-src'); fin(true); };
+        s.onerror=function(){ s.remove(); fin(false); };
+        document.head.appendChild(s);
+      });
+    })).then(function(r){ if(r.indexOf(false)>=0) throw new Error('simulador'); });
+    _simCarga.catch(function(){ _simCarga=null; });   // un fallo de red se reintenta
+    return _simCarga;
+  }
   function precalentarSim(e){
     var btn = e.target && e.target.closest ? e.target.closest('.gen-img') : null;
-    if(!btn || !window.BitacoraGaiaRender || !BitacoraGaiaRender.precalentar) return;
+    if(!btn) return;
     var entrada = btn.closest('.entry');
     if(!entrada) return;
-    var d = datosSimEntrada(entrada);
-    if(d.error) return;   // sin objeto, tubo u ocular no hay nada que pedir
-    BitacoraGaiaRender.precalentar(d);
+    cargarSimulador().then(function(){
+      if(!window.BitacoraGaiaRender || !BitacoraGaiaRender.precalentar) return;
+      var d = datosSimEntrada(entrada);   // tras la carga: lee BitacoraCumulos
+      if(d.error) return;   // sin objeto, tubo u ocular no hay nada que pedir
+      BitacoraGaiaRender.precalentar(d);
+    }, function(){});
   }
   if(entradasBox){
     entradasBox.addEventListener('pointerover', precalentarSim);
@@ -1476,7 +1497,16 @@
     if(st){ st.textContent=''; st.className='gen-status'; }
     var d=datosSimEntrada(el);
     if(d.error){ if(st){ st.textContent=d.error; st.className='gen-status err'; } return; }
-    if(!window.BitacoraGaiaRender){ if(st){ st.textContent='El módulo del simulador no está cargado.'; st.className='gen-status err'; } return; }
+    if(!window.BitacoraGaiaRender){
+      if(st) st.textContent='Cargando el simulador…';
+      cargarSimulador().then(function(){
+        if(window.BitacoraGaiaRender) abrirModalGenerar(el);
+        else if(st){ st.textContent='El módulo del simulador no está cargado.'; st.className='gen-status err'; }
+      }, function(){
+        if(st){ st.textContent='No se pudo cargar el simulador. Revisa la conexión y vuelve a pulsar.'; st.className='gen-status err'; }
+      });
+      return;
+    }
     var ov=construirModalSim();
     _simEntrada={ el:el, d:d };
     // El encuadre es de ESTA imagen, no una preferencia: al abrir, centrado.

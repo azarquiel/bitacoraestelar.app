@@ -29,7 +29,9 @@ var PAGINAS = ['simulador_ocular/ocular-wordpress.html',
 PAGINAS.forEach(function (p) {
   var html = fs.readFileSync(path.join(RAIZ, p), 'utf8');
   function pos(f) {
-    var m = html.match(new RegExp('<script src="/wp-content/uploads/bitacora/' + f.replace(/\./g, '\\.') + '\\?v=[0-9_]+" defer>'));
+    // El registro los lleva inertes (data-sim-src) y el formulario los inyecta
+    // en el orden del HTML: la regla del orden es la misma.
+    var m = html.match(new RegExp('<script (?:type="text/plain" data-sim-)?src="/wp-content/uploads/bitacora/' + f.replace(/\./g, '\\.') + '\\?v=[0-9_]+"( defer)?>'));
     return m ? m.index : -1;
   }
   var ps1 = pos('bitacora-ps1.js'), png = pos('bitacora-png16.js'), man = pos('dso-texturas-datos.js');
@@ -38,6 +40,21 @@ PAGINAS.forEach(function (p) {
   ok(png >= 0 && png < ps1, 'bitacora-png16.js va antes que bitacora-ps1.js');
   ok(man >= 0 && man < ps1, 'dso-texturas-datos.js va antes que bitacora-ps1.js');
 });
+
+/* Carga perezosa del simulador en el registro: ninguno de sus ficheros baja al
+   abrir la página, gaia-color sigue antes que gaia-render (lo lee al evaluarse)
+   y el formulario los inyecta conservando el orden. */
+(function () {
+  var html = fs.readFileSync(path.join(RAIZ, PAGINAS[1]), 'utf8');
+  var js = fs.readFileSync(path.join(RAIZ, 'registro/resources/js/bitacora-formulario.js'), 'utf8');
+  var arranque = (html.match(/<script src="[^"]+" defer>/g) || []).join(' ');
+  console.log('registro, simulador perezoso:');
+  ok(!/gaia-render|gaia-color|bitacora-ps1|png16|cumulos|galaxias|nebulosas|globulares|brillantes|texturas/.test(arranque),
+     'ningún fichero del simulador se carga al arrancar');
+  ok((html.match(/data-sim-src=/g) || []).length === 11, 'las 11 etiquetas del simulador van inertes');
+  ok(html.indexOf('bitacora-gaia-color.js') < html.indexOf('bitacora-gaia-render.js'), 'gaia-color va antes que gaia-render');
+  ok(/script\[data-sim-src\]/.test(js) && /s\.async\s*=\s*false/.test(js), 'el formulario los inyecta en orden (async=false)');
+})();
 
 /* Servidor de desarrollo: un php -S efímero sobre una copia de la fixture en
    simulador_ocular/dso/ (ignorado en git), que se borra al acabar. */

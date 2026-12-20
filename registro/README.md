@@ -769,6 +769,12 @@ Y, para el botón *Generar con el simulador*, los del simulador de ocular:
 (`galaxias-datos.js`, `globulares-datos.js`, `nebulosas-datos.js`,
 `estrellas-carbono-datos.js`).
 
+En `registrar-observacion-wordpress.html` esos ficheros van inertes
+(`<script type="text/plain" data-sim-src="…">`): no bajan al abrir la página.
+`bitacora-formulario.js` (`cargarSimulador`) los inyecta, en el orden del HTML,
+al pasar el ratón o el foco por *Generar con el simulador*. Un fichero nuevo
+del simulador se añade ahí con `data-sim-src`, no con `defer`.
+
 > WordPress **no permite** subir `.js` desde la biblioteca de medios.
 
 ### 3. Crear las páginas
