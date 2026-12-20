@@ -94,7 +94,7 @@ no cambia.
 | Grupo | Rutas |
 |---|---|
 | Observaciones | `/observaciones`, `/observaciones/{id}`, `…/restaurar`, `…/ficha`, `…/ficha-datos` |
-| Objetos del mapa | `/objetos`, `/resolver`, `/datos.js` |
+| Objetos del mapa | `/objetos`, `/resolver`, `/datos.js`, `/sesion.js` |
 | Observadores | `/observadores`, `/observadores/{clave}/episodios` |
 | Equipo | `/equipo`, `/equipo/catalogo`, `/equipo/{telescopio\|ocular\|auxiliar}[/{id}]`, `/equipo/compartir` |
 | Bases | `/bases`, `/bases/{id}`, `…/salud`, `…/compartir` |
@@ -151,7 +151,7 @@ noche y llama a `bitacora_asegurar_objeto_mapa()`, que resuelve el objeto en
 SIMBAD y su distancia por la escalera de fuentes. Si no hay distancia, la
 observación se guarda igual y el formulario la pide a mano.
 
-**Ver el mapa.** `mapa.html` carga `/datos.js` (los datos del visor)
+**Ver el mapa.** `mapa.html` carga `datos-publico.php` (los datos del visor, un fichero que el plugin rehace al escribir: `mapa/docs/adr/0003-los-datos-publicos-son-un-fichero.md`) y `/sesion.js` (quién mira)
 y coloca cada objeto por sus coordenadas galácticas y su distancia. El buscador
 usa `/resolver` para objetos que aún no están en el mapa.
 

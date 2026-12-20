@@ -122,12 +122,16 @@ Bitácora Registro** desde la base de datos (ver la carpeta `registro/`).
 | `js/via-lactea-centro.js` | Centro de la escena: proyección respecto al objeto centrado y vuelo de la cámara (pura) | Servidor (`/bitacora-mapa/js/`) |
 | `js/via-lactea-escena3d.js` | Escena 3D compartida por el Grupo Local y el vecindario: cámara, gestos, rejilla, marcadores y bucle | Servidor (`/bitacora-mapa/js/`) |
 | `js/via-lactea-viaje.js` | La ruta de un viaje: orden, tramos y trazo dorado | Servidor (`/bitacora-mapa/js/`) |
+| `datos-publico.php` | Sirve la parte pública de los datos sin arrancar WordPress ([ADR 0003](docs/adr/0003-los-datos-publicos-son-un-fichero.md)) | Servidor (`/wp-content/uploads/bitacora/`) |
 | `images/` | Imágenes del mapa (cenital, de canto y bocetos) | Servidor (`/bitacora-mapa/images/`) |
 
-Los **datos** (objetos y fichas) no son un archivo: los emite el plugin en
-`/wp-json/bitacora/v1/datos.js`, en el mismo formato `OBSERVADORES` /
-`OBJECTS` / `OBSERVACIONES` que usaba el antiguo `via-lactea-datos.js` (que
-sigue funcionando como respaldo si se descomenta en `mapa.html`).
+Los **datos** (objetos y fichas) los escribe el plugin en
+`uploads/bitacora/datos-publico.js` cada vez que cambia la base, y los sirve
+`datos-publico.php` sin arrancar WordPress. Mismo formato `OBSERVADORES` /
+`OBJECTS` / `OBSERVACIONES` / `VIAJES` que el antiguo `via-lactea-datos.js`.
+La sesión (`OBSERVADOR_ACTIVO`, `SESION_INICIADA`) va aparte, sin caché, en
+`/wp-json/bitacora/v1/sesion.js`. `/wp-json/bitacora/v1/datos.js` sigue
+emitiendo las dos partes juntas y de paso rehace el fichero.
 
 **Por qué los `.js` van por FTP y no pegados en el editor.** El editor de
 bloques de WordPress escapa el carácter `&` al guardar: convierte cada `&&`
@@ -171,7 +175,8 @@ Si tus rutas no coinciden, ajusta las del final del fragmento:
 
 ```html
 <script src="/bitacora-mapa/js/via-lactea-config.js?v=1"></script>
-<script src="/wp-json/bitacora/v1/datos.js?v=1"></script>
+<script src="/wp-content/uploads/bitacora/datos-publico.php"></script>
+<script src="/wp-json/bitacora/v1/sesion.js"></script>
 <script src="/bitacora-mapa/js/via-lactea-viaje.js?v=1"></script>
 <script src="/bitacora-mapa/js/grupo-local.js?v=1"></script>
 <!-- …y el resto, en el orden que trae mapa.html… -->

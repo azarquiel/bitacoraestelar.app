@@ -680,7 +680,8 @@ Todas las rutas cuelgan de `/wp-json/bitacora/v1/`.
 | `POST` | `/objetos` | Sí | Registra un objeto por identificador (lo resuelve en SIMBAD y calcula su posición) |
 | `GET` | `/resolver?q=M104` | No | Localiza un objeto en SIMBAD **sin guardarlo** (para el buscador del mapa) |
 | `GET` | `/observadores` | No | Lista los observadores |
-| `GET` | `/datos.js` | No | Emite `OBSERVADORES`/`OBJECTS`/`OBSERVACIONES`/`VIAJES` como JavaScript para el visor |
+| `GET` | `/datos.js` | No | Emite `OBSERVADORES`/`OBJECTS`/`OBSERVACIONES`/`VIAJES` y la sesión como JavaScript, y rehace `datos-publico.js` (respaldo del visor) |
+| `GET` | `/sesion.js` | No | Emite `OBSERVADOR_ACTIVO` y `SESION_INICIADA` de quien pide, sin caché |
 | `GET` | `/equipo/catalogo` | Sí | Catálogo global de telescopios/oculares/auxiliares/filtros |
 | `GET` | `/equipo` | Sí | Equipo personal del usuario más el compartido con él (#495): cada pieza ajena lleva `de`, el nombre visible del propietario (nunca su login ni su correo). Orden: propias, luego compartidas por propietario y por nombre |
 | `GET` | `/equipo/compartir` | Sí | Las dos listas, `{comparto, conmigo}`, con nombres de usuario: a quién comparto mi flota y quién la comparte conmigo (#494) |

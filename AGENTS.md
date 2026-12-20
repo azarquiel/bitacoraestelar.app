@@ -16,7 +16,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 ## Arquitectura y estilo
 
 ### Backend (WordPress & PHP)
-- Ubicación: el plugin WordPress vive en `resources/plugins/bitacora-registro`; los proxys PHP del simulador, en `simulador_ocular/*.php`.
+- Ubicación: el plugin WordPress vive en `resources/plugins/bitacora-registro`; los proxys PHP del simulador, en `simulador_ocular/*.php`; `mapa/datos-publico.php` sirve los datos públicos del mapa sin WordPress y se sube a `/wp-content/uploads/bitacora/` (`mapa/docs/adr/0003-los-datos-publicos-son-un-fichero.md`).
 - Base de Datos: nombres de tabla vía `bitacora_nombre_tabla*()` y `bitacora_equipo_tabla()` en el plugin. Usa `$wpdb`. Prefijo de tablas en producción: `dgrh_` (`dgrh_bitacora_observaciones`, `dgrh_bitacora_entradas`...). Base de datos: `mdgboybv_yfbj1`.
 - API: Endpoints REST bajo el namespace `/wp-json/bitacora/v1/*`.
 - Producción: El dominio base es `bitacoraestelar.app`.
