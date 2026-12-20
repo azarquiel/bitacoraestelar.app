@@ -280,3 +280,6 @@ histograma de ~20 filas. Aun así:
    mientras AIP no entregue.
 6. **Se despliega sin esperar a que AIP funcione.** El criterio 5 de #726 (M6 y M7 en DR4 por
    debajo de 600 s de mediana) queda abierto, y se vuelve a medir cuando AIP entregue.
+   **Resultado (#772, 2026-12-20):** AIP vuelve a entregar y el criterio se cumple: 6 de 6
+   cadenas de M6 y M7 en DR4, medianas 40,6 s (M6) y 48,9 s (M7), sin relevo ni corte de 6 h
+   (`../validacion/cadena_aip_772.txt`). Medida de un solo día: no dice cuánto falla AIP.
