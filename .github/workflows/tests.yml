@@ -32,7 +32,7 @@ jobs:
       - name: Sintaxis
         run: |
           fallos=0
-          for f in resources/plugins/bitacora-registro/*.php simulador_ocular/*.php scripts/*.php; do
+          for f in resources/plugins/bitacora-registro/*.php simulador_ocular/*.php mapa/*.php scripts/*.php; do
             php -l "$f" > /dev/null || fallos=1
           done
           exit $fallos
