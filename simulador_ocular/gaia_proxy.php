@@ -115,7 +115,7 @@ const GAIA_LOG_FILE        = GAIA_CACHE_DIR . '/.hits.log';   // log de aciertos
    aborta a 60 s; con cuenta, 7200 s (ver GAIA_ESA_LOGIN). Las URL de los jobs
    están en GAIA_PROVEEDORES (`async`). */
 const GAIA_ASYNC_REINTENTAR = 15;                 // s: `reintentar_en` del 202; los pasos duran minutos
-const GAIA_UWS_TIMEOUT      = 8;                  // s: crear el job, arrancarlo y preguntar su fase (se hace con el lock tomado)
+const GAIA_UWS_TIMEOUT      = 8;                  // s: crear el job, arrancarlo, preguntar su fase y leer su XML (nrows, #773) (se hace con el lock tomado)
 const GAIA_ASYNC_TTL        = 7200 + 600;         // s: el executionduration que anuncia GAVO, más margen; pasado, el .job caduca
 /* ESA aborta a los 60 s los jobs anónimos (M6 y M7 no terminan el histograma);
    con cuenta registrada el plazo es 7200 s (medido el 2026-12-07,
@@ -1209,7 +1209,8 @@ function gaia_cadena_avanzar(string $ruta_job, array $cono, ?callable $pedir = n
         [$http, $res] = gaia_uws($job . '/results/result', null, $d['descarga'] ?? GAIA_REQUEST_TIMEOUT, $pedir);
         if ($res !== '' && ($d['formato'] ?? 'json') === 'csv') {
             // El recuento del job caza un CSV cortado en un fin de línea (#773); sin XML, sin recuento.
-            [$hx, $xml] = gaia_uws($job, null, GAIA_UWS_TIMEOUT, $pedir);
+            // Un cuerpo de error (504 con HTML) no pide el XML: no pasaría por CSV de todos modos.
+            [$hx, $xml] = ($http >= 200 && $http < 300) ? gaia_uws($job, null, GAIA_UWS_TIMEOUT, $pedir) : [0, ''];
             $res = gaia_csv_a_tap($res, $hx === 200 ? gaia_job_nrows((string) $xml) : null);
         }
         $res = ($res === '') ? null : $res;
