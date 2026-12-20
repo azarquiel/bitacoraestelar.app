@@ -52,17 +52,17 @@ CELDAS.forEach(function (c) {
 console.log('\n1. L551-2 (media 16, 10 celdas): ' + (verde ? 'verde' : 'ROJO'));
 console.log('2. Robustez (mediana 16, media 10): ' + (robusto ? 'mismo veredicto' : 'CAMBIA'));
 console.log('3. Cifra predicha (1,1407 y 1,1292 ± 0,002): ' + (enTol ? 'dentro' : 'FUERA'));
-console.log('4. Caso malo de fase: ' + malo + ' de 10 rechazadas (predichas 2)' + (malo >= 1 ? '' : ' — SIN POTENCIA'));
-console.log('4b. Predicho: 1 segura (70/10 684×), la segunda indeterminada (1,150 ± 0,001)');
+console.log('4. Caso malo de fase: ' + malo + ' de 10 rechazadas (predicho: 1 segura, la segunda indeterminada, 1,150 ± 0,001)' + (malo >= 1 ? '' : ' — SIN POTENCIA'));
 var fisica = true;
-console.log('\n7. Física del término: FWHM_área² − FWHM_centro² (media 16) frente a c² = ' + C2.toFixed(4) + ' ± 30 %\n');
-console.log('| celda | FWHM área | FWHM centro | diferencia de cuadrados | ¿en [0,323; 0,601]? |\n|---|---|---|---|---|');
+console.log('\n7. Física del término: FWHM_área² − FWHM_centro² (media 16) predicha 0,433 px² (0,9375 · c²), banda [0,303; 0,563]; nula ≈ 0 ± 0,03\n');
+console.log('| celda | FWHM área | FWHM centro | diferencia de cuadrados | ¿en [0,303; 0,563]? |\n|---|---|---|---|---|');
 CELDAS.forEach(function (c) {
   var op = { D: c[0], f: c[1], fe: c[1] / c[3], g: c[2] };
   var fa = media(H.fwhmFases(Object.assign({}, op, AREA), H.REJILLA4)), fc = media(H.fwhmFases(Object.assign({}, op, CENTRO), H.REJILLA4));
-  var d = fa * fa - fc * fc, en = d >= 0.7 * C2 && d <= 1.3 * C2;
+  var d = fa * fa - fc * fc, P = 0.9375 * C2, en = d >= 0.7 * P && d <= 1.3 * P;
   if (!en) fisica = false;
-  console.log('| ' + c[0] + '/' + c[2] + ' ' + c[3] + '× | ' + t(fa) + ' | ' + t(fc) + ' | ' + t(d) + ' | ' + (en ? 'sí' : 'NO') + ' |');
+  var lect = d < 0.1 ? ' (racionalización)' : en ? '' : ' (caja, magnitud no gaussiana)';
+  console.log('| ' + c[0] + '/' + c[2] + ' ' + c[3] + '× | ' + t(fa) + ' | ' + t(fc) + ' | ' + t(d) + ' | ' + (en ? 'sí' : 'NO' + lect) + ' |');
 });
 console.log('\n7. Física del término: ' + (fisica ? 'dentro en las 10' : 'FUERA'));
 console.log('5. Caso malo δ = 0, 200/10 910× (predicho 1,158, rojo): ' + t(delta0) + (pasa(delta0) ? ' — PASA' : ' — rojo'));

@@ -1665,11 +1665,28 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
      muestrea el centro del píxel (`rasterArea: false`, `recorte: false`,
      lienzo `degradado: 'centro'`, 16 submuestras de cobertura, sin redondeo)
      debe cumplir, con la media de la FWHM lineal sobre la rejilla 4×4:
-     FWHM_área² − FWHM_centro² = c² = 0,462 px² ± 30 % ([0,323; 0,601]) en las
-     10 celdas. Fuera de esa banda en alguna celda, el término es una
-     racionalización y la enmienda no se acepta. El centro muestrea el valor y
-     lo pasa a flujo, que en el centro del píxel es el flujo de ese punto: la
-     única diferencia entre los dos pintados es la caja.
+     d = FWHM_área² − FWHM_centro² dentro de [0,303; 0,563] px² en las 10
+     celdas.
+     - **Cifra predicha: 0,433 px².** La rama integra el píxel con 4×4
+       muestras puntuales, no con una caja continua: su varianza por eje es
+       (1 − 1/16) / 12, y d = 0,9375 · c².
+     - **Hipótesis nula (no hay caja): d ≈ 0 ± 0,03.** Las otras diferencias
+       entre la rama y el lienzo (tope, tabla de 96 tramos, interpolar en
+       flujo, escala a `flujoContinuo`) mueven el cociente ≤ 0,0002
+       (`diagnostico_807.txt`), ≈ 0,012 px² en d; el ruido de medida añade
+       ≈ 0,03 px². Las 16 submuestras de cobertura del centro solo tocan el
+       borde del disco, lejos de media altura.
+     - **La banda (±30 % de 0,433) es ad hoc,** sin derivar del perfil real.
+       Su trabajo es separar d ≈ 0 (no hay caja) de d ≈ 0,43 (caja con la
+       magnitud gaussiana). El perfil del sprite no es gaussiano, y la
+       aproximación en cuadratura puede errar más de un 30 %. Por eso la
+       lectura es doble y se fija ahora:
+       - d < 0,1 en alguna celda: el término es una racionalización.
+       - d entre 0,1 y 0,303, o sobre 0,563: la caja existe, pero c²
+         gaussiano no es su magnitud.
+
+       En los dos casos la enmienda no se acepta tal como está escrita, y un
+       término calculado con el perfil real necesita otro prerregistro.
 - **Potencia frente a un ensanche uniforme.** El término baja los cocientes
   entre un 0,4 % (70/10 a 1000×, FWHM_fís ≈ 7,66 px) y un 0,8 % (70/10 a 684×). En la peor celda queda un margen de
   ≈ 0,009: un ensanche uniforme del sprite de más de ≈ 0,8 % se rechaza, uno
@@ -1689,5 +1706,8 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
   0,4–0,8 %, segundo rechazo del caso malo indeterminado, cifras de robustez,
   banda equivalente y, lo más grave, que nada ponía a prueba la física del
   término (condición 7). Cerrados en el commit siguiente.
+- **Segunda revisión** (sobre 4aee66f): la cifra predicha pasa a 0,433 por
+  las 4×4 muestras; la banda se declara ad hoc con su doble lectura; la nula,
+  d ≈ 0 ± 0,03, con su origen. Cerrados en el commit siguiente.
 - **Resultado.** Pendiente. Se corre con `node scripts/spike_807_pixel.js` y se
   versiona en `simulador_ocular/docs/validacion/pixel_807.txt`.
