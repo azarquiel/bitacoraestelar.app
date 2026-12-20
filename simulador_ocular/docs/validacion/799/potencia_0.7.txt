@@ -4,11 +4,16 @@ niebla | M11 | D 200 | 9.45 → 3.00 → 0.83 | 0.318 | 0.088 | 0.679 | 0.214
 niebla | M11 | D 400 | 7.00 → 1.25 → 0.00 | 0.179 | 0.000 | 0.695 | 0.228
 niebla | NGC 7789 | D 200 | 2.61 → 0.00 → 0.00 | 0.000 | 0.000 | 0.622 | —
 niebla | NGC 7789 | D 400 | 0.00 → 0.00 → 0.00 | 0.000 | 0.000 | 0.536 | —
-velo | M7 | M 80 | 0.84 → 0.01 → 0.00 | 0.013 | 0.000 | 0.620 | 0.079
+velo | M7 | M 80 | 2.08 → 0.33 → 0.00 | 0.156 | 0.000 | 0.657 | 0.183
+velo | M7 | M 40 | 2.75 → 0.54 → 0.02 | 0.195 | 0.006 | 0.630 | 0.226
+velo | M24 | M 40 | 2.49 → 0.52 → 0.11 | 0.207 | 0.043 | 0.679 | 0.213
 
-veredicto | M11 | D 200 | L0 sí | L1 sí | L2 sí | L3 sí | signo sí
-veredicto | M11 | D 400 | L0 sí | L1 sí | L2 sí | L3 sí | signo sí
-veredicto | NGC 7789 | D 200 | L0 sí | L1 sí | L2 sí | signo sí
+veredicto | niebla | M11 | D 200 | L0 sí | L1 sí | L2 sí | L3 sí | signo sí
+veredicto | niebla | M11 | D 400 | L0 sí | L1 sí | L2 sí | L3 sí | signo sí
+veredicto | niebla | NGC 7789 | D 200 | L0 sí | L1 sí | L2 sí | signo sí
+veredicto | velo | M7 | M 80 | L0 sí | L1 sí | L2 sí | signo sí
+veredicto | velo | M7 | M 40 | L0 sí | L1 sí | L2 sí | L3 sí | signo sí
+veredicto | velo | M24 | M 40 | L0 sí | L1 sí | L2 sí | L3 sí | signo sí
 veredicto: cumple L0-L3 y el signo
 
 control nulo: max |ΔDN| entre dos pintadas de la escena sin capa = 0

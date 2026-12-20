@@ -1,5 +1,5 @@
 Fecha: 2026-12-20
-Estado: niebla medida (cumple L0-L4); enmienda del velo prerregistrada, pendiente de corrida
+Estado: medido (niebla y velo cumplen L0-L4, reproduce la predicción), pendiente del juicio del dueño en producción
 Ticket #799 (deuda de #786, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (su deuda: niebla y velo pasan a luminancia; las placas siguen en contraste, #822)
 
@@ -357,3 +357,21 @@ pasa a `(marcado || perceptual) && difuso > 0`; el `shortcut:` queda solo para l
 - **Amplitud que juzga el dueño** (antes de la enmienda del velo): la niebla a D/5 queda en 0,60-0,69 de hoy y a D/2 en 0,22-0,24;
   el velo de M7 (no juzgado) en 0,72 a D/5.
 
+### Resultado de la enmienda del velo (21-12-2026)
+
+`--ley ley` → `prediccion.txt`, `--ley prod` → `resumen.txt`: iguales salvo la primera línea. Las filas
+de niebla mantienen las cifras de la versión anterior de `prediccion.txt`. Veredicto del arnés:
+«cumple L0-L3 y el signo» en las seis filas juzgadas.
+
+| Capa | Objeto | Equipo | G con la ley, pupila 5 → 2 → 1 mm | D/2÷D/5 | D/5÷hoy | D/2÷hoy |
+|---|---|---|---|---|---|---|
+| velo | M7 | M 80 | 2,62 → 0,57 → 0,00 | 0,216 | 0,825 | 0,318 |
+| velo | M7 | M 40 | 3,80 → 0,99 → 0,02 | 0,261 | 0,871 | 0,418 |
+| velo | M24 | M 40 | 2,70 → 0,64 → 0,09 | 0,237 | 0,736 | 0,263 |
+
+- L0 en M7 M 80, el riesgo declarado, pasa con 2,62 DN (×1,31). D/5÷hoy 0,74-0,87 queda por encima
+  del rango estimado (0,60-0,72): la estimación venía de la niebla y del fixture viejo.
+- L3 pasa en las dos filas de M 40 (0,418 y 0,263 frente a 0,18).
+- Casos malos regenerados con el formato nuevo: `doble`, `contraste`, `mascara` y `potencia` k 0,5, 0,8
+  y 0,9 salen «NO cumple»; `potencia` k 0,6 y 0,7 pasan L0-L3, como estaba previsto, y los rechaza L4.
+- **Amplitud que juzga el dueño:** el velo a D/5 queda en 0,74-0,87 de hoy y a D/2 en 0,26-0,42.
