@@ -1,0 +1,94 @@
+#813 · Primer aviso (202) de un campo denso en frío: línea base, reparto por etapas y causa
+Fecha: 2026-12-20 (domingo, ~18:15-18:42 hora local). Conos rad 0,5°, mag 19,5, desde=15 (complemento débil, #518).
+
+Órdenes exactas
+  Línea base (producción, curl cada 10 s hasta el 200):
+    bash scripts/medir_primer_aviso_813_todas.sh 0.011
+    (desplazamientos en dec +0,013/+0,015/+0,017 para no dar en caché; esos conos ya están
+     cacheados: repetirla pide otra base, p. ej. 0.031)
+  Reparto por etapas (proxy local, el mismo gaia_fetch con un $pedir que cronometra cada petición):
+    BITACORA_GAIA_CACHE=<temporal vacío> php scripts/medir_etapas_813.php <etiqueta> <ra> <dec> <dir avance>
+    con dec desplazado −0,021…−0,025 (conos distintos de los de producción).
+  Sondas de salud:
+    curl -w ... 'https://gaia.ari.uni-heidelberg.de/tap/sync?...SELECT TOP 1 ra FROM gaiadr4.gaia_source'
+    curl -w ... 'https://gea.esac.esa.int/tap-server/tap/sync?...SELECT TOP 1 ra FROM gaiadr4.gaia_source'
+
+1. Línea base en producción (criterio 1)
+campo  rep  primer 202   200 final  release
+M6     r1      146 s        215 s    dr4
+M6     r2      139 s        205 s    dr4
+M6     r3      130 s        197 s    dr4
+M7     r1        2 s         82 s    dr4
+M7     r2        2 s         86 s    dr4
+M7     r3        3 s         83 s    dr4
+M13n   r1   ninguno          50 s    dr4
+M13n   r2   ninguno          46 s    dr4
+M13n   r3   ninguno          44 s    dr4   (curl cortó a 98 304 B; la entrada en caché está entera: 1 942 983 B)
+Medianas: M6 primer 202 139 s (final 205 s); M7 primer 202 2 s (final 83 s); núcleo de M13 sin 202, 200 en 46 s.
+
+2. Reparto por etapas (criterio 2), proxy local
+M6-l1 pista 70 984 (umbral 159 090)
+   0,0 +40,0 ari sonda    http 0    (plazo 40)
+  40,0 +40,0 esa sonda    http 0    (plazo 40)
+  80,0 +23,6 gavo sonda   http 500  «timed out» → corta el failover (plazo_denso): CDS no se pide
+ 103,7 +23,9 gavo segura  http 500  ídem: CDS no se pide
+ 127,6  +3,4 aip crear + run (cadena lanzada)          FIN 131,0 s → 202
+M6-l2  40,0 + 40,0 + 33,6 + 27,2 + 2,8                FIN 143,5 s → 202
+M6-l3  40,0 + 40,0 + 25,7 + 31,9 + 4,0                FIN 141,6 s → 202
+M7-l1 pista 508 504 > umbral: aip crear + run 3,1 s   FIN   3,2 s → 202
+M13-l1 pista 21 641: ari 40,0 (http 0) + esa 13,2 (200, 32 121 filas DR4)   FIN 53,4 s → 200 dr4
+
+Local y producción cuadran: M6 131-144 s frente a 130-146 s; M7 3 s frente a 2-3 s; M13 53 s frente a 44-50 s.
+
+Salud de los proveedores ese día:
+  ARI  SELECT TOP 1 → 0 B a los 40,0 s; /tap/availability sin respuesta en 20 s; su web, 200 en 0,9 s.
+       El TAP de ARI está caído o colgado ese día: sus 40 s son plazo agotado, no un campo caro.
+  ESA  SELECT TOP 1 → 200 en 4,2 s. ESA está viva: su plazo agotado en M6 es el coste del cono
+       (~71 000 filas sin ORDER BY), que sí sirve en 13 s para el núcleo de M13 (~32 000 filas).
+
+3. Causa (criterio 3)
+La hipótesis se confirma. La pista (#517) prevé FILAS y las compara con el techo de filas (175 000 / 1,1):
+contesta «¿la sonda vendría truncada?». M6 prevé ~71 000: no vendría truncada, así que la pista no salta
+y M6 recorre la vía síncrona entera. Pero lo que decide si esa vía termina es el TIEMPO de cada proveedor,
+y con ~71 000 filas fallan todos por plazo:
+  ARI   40 s  (ese día, caído; un día sano está sin medir aquí)
+  ESA   40 s  (plazo agotado por coste)
+  GAVO  25-34 s sonda + 24-32 s segura, ambas 500 «timed out»
+  AIP   3 s   (lanzar la cadena)
+Suma 131-144 s antes del primer 202. La segura repite en GAVO un cono que GAVO acaba de rechazar por plazo,
+ahora con ORDER BY (más caro): son 24-32 s perdidos casi seguro.
+La cadena en sí no es el problema: una vez lanzada, M6 acaba en DR4 en 58-69 s más (de 130-146 a 197-215).
+
+4. Contradicciones con el ticket
+  - M7 ya cumple el criterio 5: su pista salta (507 435 > 159 090) y el primer 202 llega en 2-3 s.
+  - El núcleo de M13 no emite 202 nunca: espera 44-53 s en silencio y sirve DR4 por la sonda (ESA).
+    Es el caso malo de cualquier propuesta: no puede volverse más lento ni perder DR4.
+  - El ticket suma «55 + 55»; el código encadena ARI 40 → ESA 40 → GAVO 55 (sonda), GAVO 55 (segura),
+    con CDS saltado por plazo_denso en las dos.
+
+5. Propuesta (criterio 4). Decide el dueño; nada de esto está implementado.
+Caso malo común a las tres: el núcleo de M13 (o cualquier campo poco denso, o uno que la sonda sirve en DR4
+por ARI o ESA) no puede tardar más en su 200 ni bajar de DR4 a DR3.
+
+A. Saltar la segura cuando GAVO ya dio 500 «timed out» en la sonda (sin umbral ni plazo nuevos).
+   La segura solo lleva GAVO y CDS, y CDS ya queda fuera por plazo_denso: hoy repite en GAVO un cono que
+   GAVO acaba de rechazar por plazo, con ORDER BY encima.
+   Ganancia: −24-32 s → M6 ~100-115 s. No llega a ≤ 60 s.
+   Caso malo: un campo donde la sonda de GAVO agota el plazo y la segura sí termina. Es raro (la segura
+   es más cara), pero hay que medirlo antes: el log de producción da sus casos con etapa=densa y la traza.
+B. Segundo umbral de la pista por coste (prerregistro obligatorio, regla del ticket).
+   Si la previsión pasa de U₂ (entre ~22 000, servido por ESA en 13 s, y ~71 000, que agota todos los plazos),
+   el campo va directo a la cadena como M7.
+   Ganancia: M6 primer 202 en ~3 s y 200 DR4 en ~60-70 s (lo que tarda hoy la cadena tras lanzarse).
+   Caso malo: un campo con previsión > U₂ que la sonda serviría rápido pasa a tardar lo que la cadena
+   (~60-80 s frente a ~15-50 s). La release no baja: la cadena empieza por AIP DR4 y, si AIP falla,
+   recurre a ESA y luego a GAVO, como hoy.
+   El prerregistro no puede calibrar U₂ con M6, M7 ni M13: ya están vistos aquí. Necesita conos nuevos
+   entre 20 000 y 100 000 filas, con el tiempo de la sonda medido en ESA un día con ARI sano.
+C. Presupuesto de tiempo de la vía síncrona (cambia plazos: prerregistro).
+   Si la sonda pasa de ~45 s sin JSON, se lanza la cadena sin intentar la segura.
+   Ganancia: primer 202 ≤ ~50 s para cualquier campo, sin depender de la pista.
+   Caso malo: igual que B, más un campo que ESA serviría entre 45 y 80 s.
+Recomendación: A ya (barata; su caso malo se comprueba en el log) y B con prerregistro, para cumplir
+el criterio 5. C solo si B no aguanta su caso malo.
+Criterios 5 y 6 (primer aviso ≤ 60 s en M6; test guardián) quedan pendientes de la decisión del dueño.
