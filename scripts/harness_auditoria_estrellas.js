@@ -212,6 +212,13 @@ function recorte() {
 var FASES = [0.25, 0.5, 0.75];
 var DESPLAZAMIENTOS = [].concat(
   FASES.map(function (d) { return [d, 0]; }), FASES.map(function (d) { return [0, d]; }), FASES.map(function (d) { return [d, d]; }));
+// L551-2 (#807, ADR 0043): rejilla uniforme 4×4 de fases dentro del píxel.
+var REJILLA4 = [];
+[0, 0.25, 0.5, 0.75].forEach(function (dy) { [0, 0.25, 0.5, 0.75].forEach(function (dx) { REJILLA4.push([dx, dy]); }); });
+// FWHM lineal (px) de op en cada fase [dx, dy]; arcmin no depende de la fase.
+function fwhmFases(op, fases) {
+  return fases.map(function (d) { return medir(Object.assign({}, op, { dx: d[0], dy: d[1], pantalla: false })).lineal.fwhmPx; });
+}
 // Máximo |Δ| de ΣF lineal y de Σ de pantalla frente a δ = 0 (porcentaje con signo).
 function fase(op) {
   var base = medir(op), F = 0, P = 0, peor = '';
@@ -301,4 +308,4 @@ if (require.main === module) {
   else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
-module.exports = { fase: fase, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+module.exports = { fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

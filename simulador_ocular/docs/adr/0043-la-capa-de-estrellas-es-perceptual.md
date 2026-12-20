@@ -1385,19 +1385,29 @@ decisión del dueño.
   - *sprite:* la rama oscila más que el árbitro en más de 0,01.
 
   Se predice **estimador** (en la diagonal ya vista difieren 0,001 y 0,000). Se
-  publica la dispersión de rama, `main` y árbitro en las 10 celdas.
+  publica la dispersión de rama, `main` y árbitro en las 10 celdas. Si gana
+  *sprite* en alguna de las dos celdas rojas, la enmienda **no se acepta**: el
+  ensanche es del pintado y se vuelve a las opciones de pintado.
 - **Signo predicho de la media frente a δ = 0.** Por debajo en las dos celdas
   rojas: 200/10 a 910× (< 1,167; poco arriesgado, las diagonales ya bajan) y
   70/10 a 684× (< 1,154; arriesgado, x e y no se han visto).
 - **Cifra predicha.** Pasan las 10 celdas. La peor es 70/10 a 684×, en
   [1,135; 1,150]. Si sale de 1,15, la enmienda **no se ajusta**: L551-2 sigue
   rojo con #807 y se vuelve a las opciones de pintado.
-- **Casos malos 1 y 2.** Se juzgan en δ = 0, sobre lo ya versionado: no se
-  regenera el código viejo con 16 fases. Van de 0,520 a 0,795 (caso 1,
-  `rejilla_551_main.txt`) y de 0,500 a 0,832 (caso 2). Con la oscilación de
-  fase más ancha vista (0,070), la media podría subir hasta 0,035 sobre δ = 0, y
-  el caso 2 quedaría en 0,867 en la cota peor. Por eso solo se afirma el rechazo
-  en δ = 0, no con la media.
+- **Casos malos 1 y 2: sin potencia demostrada con la media.** Ninguno se puede
+  medir a 16 fases: el 1 es código viejo (`rejilla_551_main.txt`, 0,520 a 0,795)
+  y el 2 sale del prototipo `fwhmSintetica` (`sintetico_551.txt`, 0,500 a
+  0,832), no del arnés. La media puede quedar sobre δ = 0 tanto como todo el
+  recorrido de fase. Con el mayor visto, 0,070 (`main`, 200/10 a 910×), las
+  cotas peores son 0,865 y 0,902, dentro de la banda. Condición cerrada, con las
+  cifras de `fases_807.txt`: si la dispersión relativa máxima r = (máx − mín) /
+  media de las 16 fases, en rama, `main` y árbitro y en las 10 celdas, cumple
+  0,832 × (1 + r) < 0,85 (r < 2,2 %), los dos siguen rechazados; si no, se
+  escribe que no tienen potencia demostrada con la media. Se predice que **no**
+  se cumple (`main` ya da 6,3 % en la diagonal). Un estrechamiento uniforme sí
+  queda cubierto: la media de valores escalados es la media escalada, así que la
+  regla lo rechaza igual que en δ = 0. El riesgo que no queda cubierto es un
+  sprite estrecho a menos de r de 0,85.
 - **Caso malo de fase: la media diluye.** Un ensanche uniforme del sprite no
   sirve de caso malo, porque la media de valores escalados es la media escalada.
   El riesgo que añade la regla es un defecto que solo aparece en algunas fases.
@@ -1405,7 +1415,10 @@ decisión del dueño.
   de la rejilla ((0,25; 0,25), (0,5; 0,5), (0,75; 0,75)), aplicado a las medidas.
   La media sube 3/16 × 10 % = 1,9 %.
   - Se predice rechazo solo donde la media de la rama pase de 1,15/1,019 =
-    1,129: las dos celdas rojas. En las otras 8, la media **no** lo rechaza.
+    1,129: las dos celdas rojas. En las otras 8, la media **no** lo rechaza
+    (sin cifra de la rama en esas celdas; en `main` con δ = 0, 70/6 a 752× y
+    200/10 a 1000× ya dan 1,141). Esta predicción es informativa: si falla, se
+    anota y no cambia el veredicto.
   - Es potencia limitada, y queda dicho. Un listón de dispersión de la FWHM con
     la fase falta, y es deuda en #809. El guardián de #664 no lo cubre: mide ΣF
     y Σ de pantalla, no la FWHM.
@@ -1419,5 +1432,12 @@ decisión del dueño.
 - **Alcance.** Solo L551-2, en las 10 celdas congeladas. No toca L551-1,
   L551-3, L666 ni el guardián de #664. Una sola ley de pintado en esas celdas:
   g 6 y g 10 sin araña ni glow van por el área (la araña es #808).
+- **Revisión del prerregistro.** Subagente limpio sobre b218881: huecos en el caso
+  malo (un ensanche uniforme no prueba la media), el conjunto de fases (ejes
+  sobreponderados → rejilla 4×4), cifras sin versionar, la frase sobre el
+  guardián y estimador frente a sprite; cerrados en 53a3bb0. Segunda vuelta sobre
+  53a3bb0: casos malos 1 y 2 sin potencia con la media, qué pasa si gana
+  *sprite* y el carácter informativo del caso malo de fase; cerrados en el commit
+  siguiente, sin cambiar la regla.
 - **Resultado.** Pendiente. Se corre con `node scripts/spike_807_fases.js` y se
   versiona en `simulador_ocular/docs/validacion/fases_807.txt`.
