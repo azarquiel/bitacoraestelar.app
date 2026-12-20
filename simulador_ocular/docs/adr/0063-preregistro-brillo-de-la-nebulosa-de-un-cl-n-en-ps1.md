@@ -1,5 +1,5 @@
 Fecha: 2026-12-14
-Estado: medido. Controles: positivo FALLA, negativo pasa; `Cl+N` sigue cerrada.
+Estado: medido; segunda revisión hecha después de medir (veredicto en pie). Controles: positivo FALLA, negativo pasa; `Cl+N` sigue cerrada.
 Ticket: #785 (sigue a #781)
 Enmienda a: `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`
 
@@ -305,7 +305,7 @@ Medido con `scripts/harness_cln_ps1_mascara.js` en 0d1b5c3; salida íntegra en
 | NGC 1952 | 9,32 | 8,4 | +0,92 | +0,95 | 0,86 / 0,59 | falla (|Δ| > 0,5; sesgo de campos con la máscara ajena) |
 | NGC 6853 | — | 7,4 | — | — | 0,41 | no medible (w < 0,5) |
 
-La Cangrejo sale 0,92 mag más débil que el catálogo: PS1 pierde ~57 % de su luz en g, el
+La Cangrejo sale 0,92 mag más débil que el catálogo: PS1 pierde hasta ~57 % de su luz en g (sin descontar g−V ni la apertura circular), el
 caso malo «PS1 se come la nebulosa» (+0,75) que el listón 1 debía rechazar. IC 63 falla
 como se predijo. La Dumbbell queda no medible por la máscara de las estrellas de campo.
 
@@ -323,7 +323,31 @@ coherente con un objeto de V 8,4, pero no se ha inspeccionado.
 
 ## Decisión
 
-Falla el listón 1 ⇒ AC6: `Cl+N` sigue cerrada, ninguna fila entra y nada cambia en producción.
+Falla el listón 1 ⇒ AC6: `Cl+N` sigue cerrada, ninguna fila entra por esta vía y nada cambia en producción para la clase. NGC 1931 se abrió después por otro camino (IPHAS, `0060-ngc-1931-se-pinta-con-una-textura-iphas.md`, #800).
 `scripts/test_nebulosas_emision_reflexion.js` ya lo fija. No se reabre ajustando listones: el
 fallo de la Cangrejo es el de PS1 restando fondo a nebulosas de ~3′, el mismo del ADR 0046.
 Un intento nuevo necesita otra fuente de imagen sin esa resta (fuera de #785).
+
+## Segunda revisión (después de medir, 2026-12-20)
+
+Hecha sobre 11e5df0 por un subagente limpio. El AC1 de #785 pedía revisar antes de medir; esta
+ronda llega tarde y solo puede anotar huecos, no cambiar listones. Veredicto: **se sostiene**. El
+listón 1 falla por tres caminos independientes (IC 63 w 0,45; NGC 6853 w 0,41; NGC 1952 Δ +0,92) y
+el harness aplica lo prerregistrado (entre 0d1b5c3 y HEAD solo cambian comentarios). Cifras del
+Resultado cotejadas con `simulador_ocular/docs/validacion/cln_ps1_mascara_785.txt`: cuadran.
+
+Huecos anotados; ninguno cambia el veredicto:
+
+1. w < 0,5 cuenta también el borde de la skycell como máscara; «máscara de las estrellas de campo»
+   no está separado del borde.
+2. La pérdida de la Cangrejo es una cota («hasta ~57 %»): no descuenta g−V (~0,25) ni la apertura
+   circular sobre 7′×5′. Atribuirla a la resta de fondo es interpretación posterior; la refuerza,
+   de forma independiente, el ADR 0058 (`0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md`:
+   r_eq de PS1 0,49× el de IPHAS en NGC 1931).
+3. σ_m 0,00 sale de campos aplanados por la misma resta de fondo: no mide el error sistemático.
+4. SATURATE faltó en las cabeceras; se aplicó el plan B (solo máscara Gaia), pero la salida solo lo
+   avisa en NGC 1952.
+5. Estrellas a más de 8 px fuera del recorte no se enmascaran aunque su halo entre: sube el cielo y
+   empuja Δ hacia positivo (mismo sentido que el fallo).
+6. Ambigüedades resueltas por el harness sin declararlas: «todos» del listón 2 = los cúmulos con
+   potencia; la máscara ajena de NGC 1931 se suma a la propia.
