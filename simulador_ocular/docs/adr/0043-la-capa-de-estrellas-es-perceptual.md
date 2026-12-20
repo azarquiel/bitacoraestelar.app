@@ -1620,34 +1620,58 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
 - **Cifra predicha.** El factor es `FWHM_fís / FWHM_ref`. Con la FWHM física
   sacada de las medidas versionadas (FWHM px / cociente en δ = 0,
   `spike_664.txt` y `fase_807_diagonal.txt`):
-  - 70/10 a 684×: FWHM_fís = 6,048 / 1,154 = 5,241 px, factor 0,9916. Media 16
+  - 70/10 a 684×: FWHM_fís = 6,048 / 1,154 = 5,241 px, factor 0,9917. Media 16
     de la rama 1,1503 (`sub8_807.txt`, 4×4) → **1,1407**.
   - 200/10 a 910×: 6,506 / 1,167 = 5,575 px, factor 0,9926. 1,1376 →
     **1,1292**.
 
   Las otras 8 ya están bajo 1,15 sin el término (`sub8_807.txt`) y solo bajan.
   Tolerancia ±0,002 en las dos: fuera de ella hay un fallo de implementación, y
-  no se acepta hasta encontrarlo.
+  no se acepta hasta encontrarlo. Esta cifra solo comprueba la implementación
+  (es una cifra ya medida por un factor analítico); la física del término la
+  arriesga la condición 7.
+- **Banda equivalente, a la vista del dueño.** Dividir por FWHM_ref es lo mismo
+  que subir el tope de cada celda a 1,15 / factor: 1,1596 en 70/10 a 684×,
+  1,1585 en 200/10 a 910×, ≈ 1,1545 en 70/10 a 1000×. La enmienda rescata un
+  déficit de 0,0003 (1,1503) con un margen de 0,009.
 - **Signo predicho.** Baja en las 10 celdas, porque `FWHM_ref > FWHM_fís`. Es
-  aritmética y no arriesga nada; la cifra predicha es la que arriesga.
+  aritmética y no arriesga nada. Lo que arriesga es la condición 7.
 - **Condiciones de aceptación**, todas en la misma corrida:
   1. L551-2 verde en las 10 celdas con la regla nueva.
   2. Robustez de la enmienda #807: mismo veredicto con mediana 16 y media de las
-     10 fases de #664, con el mismo denominador.
+     10 fases de #664, con el mismo denominador. Predichas en la peor celda:
+     mediana 16 ≈ 1,153 × 0,9917 = 1,1434 (`fases_807.txt`) y, en 200/10 a 910×,
+     1,143 × 0,9927 = 1,1346.
   3. Cifras dentro de la tolerancia de la cifra predicha.
   4. Caso malo de fase (×1,10 en las 3 diagonales no nulas, enmienda #807):
-     rechaza al menos 1 celda de 10. Se predicen 2: rechaza donde la media pase
-     de 1,15 / 1,019 = 1,1286, y 1,1407 y 1,1292 pasan de ahí; 1,1292 por poco.
-     Si no rechaza ninguna, la regla no tiene potencia frente a la fase.
+     rechaza al menos 1 celda de 10. Una segura, 70/10 a 684× (1,172 × 0,9917
+     = 1,162, `fases_807.txt`). La segunda, 200/10 a 910×, queda indeterminada:
+     con las diagonales reales (`fase_807_diagonal.txt`) el caso malo multiplica
+     la media por r = 1,0186 y el listón efectivo es 1,15 / r = 1,1290, frente a
+     1,1292 predicho: 1,150 ± 0,001. El término quita ≈ 0,009 de potencia frente
+     a la fase en cada celda. Si no rechaza ninguna, la regla no tiene potencia
+     frente a la fase.
   5. Caso malo de δ = 0: el término del píxel solo, sin la media de fases, no
      basta. 200/10 a 910× en δ = 0 con la regla nueva debe seguir rojo (se
      predice 1,167 × 0,9926 = 1,158). Si pasa, la media de fases sobra y la
      enmienda se reescribe.
   6. Batería rápida (`NODE_USE_ENV_PROXY=1 node scripts/bateria.js --rapida`)
      con `test_551_reparto.js` cambiado a la regla nueva: verde salvo
-     `ESPERADOS`, y se quita su entrada de #807.
-- **Potencia frente a un ensanche uniforme.** El término baja todos los
-  cocientes entre un 0,7 y un 0,9 %. En la peor celda queda un margen de
+     `ESPERADOS`, y se quita su entrada de #807. Va en el mismo commit que el
+     cambio del test, no en la corrida del script.
+  7. **La física del término, con riesgo.** Si un píxel que muestra el flujo
+     medio de su área es una convolución con una caja de 1 px, la rama (media
+     en flujo, `rasterArea: true`, `recorte: false`) frente a un pintado que
+     muestrea el centro del píxel (`rasterArea: false`, `recorte: false`,
+     lienzo `degradado: 'centro'`, 16 submuestras de cobertura, sin redondeo)
+     debe cumplir, con la media de la FWHM lineal sobre la rejilla 4×4:
+     FWHM_área² − FWHM_centro² = c² = 0,462 px² ± 30 % ([0,323; 0,601]) en las
+     10 celdas. Fuera de esa banda en alguna celda, el término es una
+     racionalización y la enmienda no se acepta. El centro muestrea el valor y
+     lo pasa a flujo, que en el centro del píxel es el flujo de ese punto: la
+     única diferencia entre los dos pintados es la caja.
+- **Potencia frente a un ensanche uniforme.** El término baja los cocientes
+  entre un 0,4 % (70/10 a 1000×, FWHM_fís ≈ 7,66 px) y un 0,8 % (70/10 a 684×). En la peor celda queda un margen de
   ≈ 0,009: un ensanche uniforme del sprite de más de ≈ 0,8 % se rechaza, uno
   menor no. Hasta ahora el margen era negativo (rojo). Por abajo, el término
   sube el denominador, así que los casos malos 1 y 2 (0,520 a 0,832) bajan y
@@ -1661,5 +1685,9 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
 - **Alcance.** Solo L551-2 en las 10 celdas congeladas. No toca L551-1, L551-3,
   L666, los guardianes de #664 ni el umbral 1,76 de qué celdas se juzgan (las
   fijó #751). La dispersión de la FWHM con la fase sigue sin listón (#809).
+- **Revisión del prerregistro.** Subagente limpio sobre f332ad6: rango del
+  0,4–0,8 %, segundo rechazo del caso malo indeterminado, cifras de robustez,
+  banda equivalente y, lo más grave, que nada ponía a prueba la física del
+  término (condición 7). Cerrados en el commit siguiente.
 - **Resultado.** Pendiente. Se corre con `node scripts/spike_807_pixel.js` y se
   versiona en `simulador_ocular/docs/validacion/pixel_807.txt`.

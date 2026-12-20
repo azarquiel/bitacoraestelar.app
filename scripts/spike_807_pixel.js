@@ -13,6 +13,8 @@ var CELDAS = [[70, 700, 6, 752], [70, 700, 6, 827], [70, 700, 6, 909], [70, 700,
   [200, 1200, 10, 910], [200, 1200, 10, 1000]];
 var ARBITRO = { rasterArea: false, recorte: false, lienzo: { degradado: 'area', submuestras: 16, redondeo: false } };
 var MAIN = { rasterArea: false };
+var CENTRO = { rasterArea: false, recorte: false, lienzo: { degradado: 'centro', submuestras: 16, redondeo: false } };
+var AREA = { rasterArea: true, recorte: false };
 var C2 = 8 * Math.LN2 / 12, BANDA = [0.85, 1.15];
 var FASES10 = [[0, 0]].concat(H.DESPLAZAMIENTOS), DIAG = [[0.25, 0.25], [0.5, 0.5], [0.75, 0.75]];
 var PRED = { '70/10 684': 1.1407, '200/10 910': 1.1292 }, TOL = 0.002;
@@ -51,4 +53,19 @@ console.log('\n1. L551-2 (media 16, 10 celdas): ' + (verde ? 'verde' : 'ROJO'));
 console.log('2. Robustez (mediana 16, media 10): ' + (robusto ? 'mismo veredicto' : 'CAMBIA'));
 console.log('3. Cifra predicha (1,1407 y 1,1292 ± 0,002): ' + (enTol ? 'dentro' : 'FUERA'));
 console.log('4. Caso malo de fase: ' + malo + ' de 10 rechazadas (predichas 2)' + (malo >= 1 ? '' : ' — SIN POTENCIA'));
+console.log('4b. Predicho: 1 segura (70/10 684×), la segunda indeterminada (1,150 ± 0,001)');
+var fisica = true;
+console.log('\n7. Física del término: FWHM_área² − FWHM_centro² (media 16) frente a c² = ' + C2.toFixed(4) + ' ± 30 %\n');
+console.log('| celda | FWHM área | FWHM centro | diferencia de cuadrados | ¿en [0,323; 0,601]? |\n|---|---|---|---|---|');
+CELDAS.forEach(function (c) {
+  var op = { D: c[0], f: c[1], fe: c[1] / c[3], g: c[2] };
+  var fa = media(H.fwhmFases(Object.assign({}, op, AREA), H.REJILLA4)), fc = media(H.fwhmFases(Object.assign({}, op, CENTRO), H.REJILLA4));
+  var d = fa * fa - fc * fc, en = d >= 0.7 * C2 && d <= 1.3 * C2;
+  if (!en) fisica = false;
+  console.log('| ' + c[0] + '/' + c[2] + ' ' + c[3] + '× | ' + t(fa) + ' | ' + t(fc) + ' | ' + t(d) + ' | ' + (en ? 'sí' : 'NO') + ' |');
+});
+console.log('\n7. Física del término: ' + (fisica ? 'dentro en las 10' : 'FUERA'));
 console.log('5. Caso malo δ = 0, 200/10 910× (predicho 1,158, rojo): ' + t(delta0) + (pasa(delta0) ? ' — PASA' : ' — rojo'));
+var acepta = verde && robusto && enTol && malo >= 1 && !pasa(delta0) && fisica;
+console.log('\nVeredicto (condiciones 1-5 y 7; la 6 va con el commit del test): ' + (acepta ? 'se acepta' : 'NO se acepta'));
+process.exitCode = acepta ? 0 : 1;
