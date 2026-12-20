@@ -4,7 +4,7 @@
    ejecuciones en Node, con el lienzo software. No es un test: el tiempo depende
    de la máquina; se compara la rama con otro árbol en la MISMA máquina.
 
-   node scripts/medir_coste_capa_estrellas.js [--raiz <árbol>] [--n 20]
+   node scripts/medir_coste_capa_estrellas.js [--raiz <árbol>] [--n 20] [--sub 8]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive`
              de main); por defecto, este.
 
@@ -22,6 +22,7 @@ L.instalar();
 require(path.join(raiz, 'resources/js/bitacora-gaia-color.js'));
 require(path.join(raiz, 'resources/js/bitacora-gaia-render.js'));
 var R = global.window.BitacoraGaiaRender, CFG = R.config;
+if (argumento('sub')) CFG.subRaster = +argumento('sub');   // #807: submuestras de rasterizarEstrella
 
 function csv(f) {
   var l = fs.readFileSync(path.join(__dirname, '..', f), 'utf8').trim().split('\n'), cab = l.shift().split(',');

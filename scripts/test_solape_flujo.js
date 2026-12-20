@@ -93,17 +93,20 @@ var dos = capa([una, una.slice()])[c * 3];
 var esperado = vdf(2 * fdv(v));
 ok(Math.abs(dos - esperado) <= 0.5, 'dos iguales en el mismo punto: centro ' + dos.toFixed(2) + ' = valorDeFlujo(2·flujoDeValor(v)) = ' + esperado.toFixed(2) + ' (no 2v = ' + 2 * v + ')');
 
-var lejos = capa([una, [100, 20 + 10 / 60, 14, null]]);
+var norte = [100, 20 + 10 / 60, 14, null];
+var lejos = capa([una, norte]);
 var c2 = Math.floor(SIZE / 2 - 10 / 30 * SIZE) * SIZE + SIZE / 2;   // 10′ al norte en un campo de 30′
-ok(lejos[c * 3] === v && lejos[c2 * 3] === v, 'dos lejos: cada una con su v (' + lejos[c * 3] + ', ' + lejos[c2 * 3] + ')');
+// Cae en otra fase subpíxel (y = 10,67): su v es el de su capa a solas, no el de la central (#664).
+var v2 = capa([norte])[c2 * 3];
+ok(lejos[c * 3] === v && lejos[c2 * 3] === v2, 'dos lejos: cada una con su v (' + lejos[c * 3] + ' = ' + v + ', ' + lejos[c2 * 3] + ' = ' + v2 + ')');
 
-var muchas = [una, una, una, una, una, una, [100, 20 + 10 / 60, 14, null]];   // seis en el centro: 6v > 255
+var muchas = [una, una, una, una, una, una, una, norte];   // siete en el centro: 7v > 255
 var cm = capa(muchas), porSeparado = 0;
 for (var k = 0; k < muchas.length; k++) porSeparado += sumaFlujo(capa([muchas[k]]));
 var err = Math.abs(sumaFlujo(cm) - porSeparado) / porSeparado;
 ok(err <= 0.005, 'conservación: Σ flujo de la capa = Σ por separado (error ' + (100 * err).toFixed(3) + ' %)');
-var seis = vdf(6 * fdv(v));
-ok(6 * v > 255 && Math.abs(cm[c * 3] - seis) <= 0.5, 'seis en el mismo punto no recortan a 255 por solape (centro ' + cm[c * 3].toFixed(1) + ', esperado ' + seis.toFixed(1) + ')');
+var siete = vdf(7 * fdv(v));
+ok(7 * v > 255 && Math.abs(cm[c * 3] - siete) <= 0.5, 'siete en el mismo punto no recortan a 255 por solape (centro ' + cm[c * 3].toFixed(1) + ', esperado ' + siete.toFixed(1) + ')');
 
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

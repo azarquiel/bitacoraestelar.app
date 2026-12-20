@@ -4,7 +4,7 @@
    Ley y prerregistro: ADR 0043 § «Prerregistro», L666-1..3.
 
    Marco PANTALLA (L666-1, L666-2): Σ(DN − fondo) del arnés de la auditoría.
-   Radio (L666-3, criterio 3) y guardián de M13 (criterio 4a): sin render.
+   Radio (L666-3, criterio 3 con paso partido, #690) y guardián de M13 (criterio 4a): sin render.
    Ningún assert mezcla el marco lineal con el de pantalla (ADR 0006). */
 var fs = require('fs'), path = require('path');
 var H = require('./harness_auditoria_estrellas.js');
@@ -23,42 +23,9 @@ ok(Math.abs(rSirio - 38.61) < 0.01, 'L666-3: coincide con el prototipo (38,61, a
   ok(R.radioAureola(g, 200) === CFG.aureolaRadio, 'g ' + g + ' con 200 mm: radio = aureolaRadio exacto');
 });
 
-// ── Criterio 3: sin codo en el umbral. Barrido de g a 0,1 mag con 200 mm.
-// La pendiente salta en el umbral solo si la compresión mete codo; se compara
-// con los saltos lejos del umbral, dentro del tramo que ya crece (el codo del
-// tope, exceso 1, es otro y queda 15 pasos más allá, ADR 0043).
-function saltos(radio) {
-  var gs = [], r = [], k;
-  for (k = -30; k <= 20; k++) gs.push(k / 10);   // g −3,0 … 2,0
-  gs.forEach(function (g) { r.push(radio(g)); });
-  var s = [];
-  for (k = 1; k < r.length; k++) s.push(r[k] - r[k - 1]);
-  var cerca = 0, lejos = 0;
-  for (k = 1; k < s.length; k++) {
-    var salto = Math.abs(s[k] - s[k - 1]);
-    var rMed = r[k];   // radio en el punto donde cambia la pendiente
-    if (!(r[k + 1] > CFG.aureolaRadio) || !(r[k - 1] > CFG.aureolaRadio)) continue;   // codo del tope: fuera
-    var umb = CFG.aureolaUmbral;
-    if (Math.abs(rMed - umb) < 3) cerca = Math.max(cerca, salto);
-    else lejos = Math.max(lejos, salto);
-  }
-  return { cerca: cerca, lejos: lejos };
-}
-var sReal = saltos(function (g) { return R.radioAureola(g, 200); });
-ok(sReal.cerca > 0 && sReal.cerca <= sReal.lejos,
-  'criterio 3: salto de pendiente junto al umbral ' + sReal.cerca.toFixed(3) + ' ≤ lejos ' + sReal.lejos.toFixed(3));
-// Caso malo: la fórmula literal de Stellarium (factor 1) deja pendiente ½ en el empalme.
-var sLiteral = saltos(function (g) {
-  var exceso = CFG.aureolaAlfaK * Math.pow(10, -0.4 * g) / CFG.aureolaAlfaMax;
-  var r = exceso > 1 ? CFG.aureolaRadio * Math.sqrt(exceso) : CFG.aureolaRadio, u = CFG.aureolaUmbral;
-  return r <= u ? r : u + (Math.sqrt(1 + r - u) - 1);
-});
-ok(sLiteral.cerca > sLiteral.lejos, 'criterio 3, caso malo: la fórmula literal (factor 1) sí hace codo ('
-  + sLiteral.cerca.toFixed(3) + ' > ' + sLiteral.lejos.toFixed(3) + ')');
-// El listón literal de arriba también lo pierde la ley del ADR: f'' salta de 0 a
-// −½ en el empalme, así que la curvatura es máxima justo ahí (ver #666, informe).
-// Lo que distingue un codo (salto de f') de una curva sin codo: al partir el paso
-// por la mitad, el salto de pendiente junto al umbral cae ×½ con codo y ×¼ sin él.
+// ── Criterio 3: sin codo en el umbral, con paso partido (ADR 0043 § «Enmienda #690»).
+// Junto al empalme (r = umbral, 200 mm), S(h) = mayor |segunda diferencia| de f.
+// Sin codo S ∝ h²·f'' y q = S(h/2)/S(h) → ¼; con codo S ∝ h·Δf' y q → ½. Listón: q ≤ 0,375.
 function saltoUmbral(radio, h) {
   var u = CFG.aureolaUmbral, gU = -2.5 * Math.log10(Math.pow(u / CFG.aureolaRadio, 2) * CFG.aureolaAlfaMax / CFG.aureolaAlfaK);
   var m = 0;
@@ -68,6 +35,7 @@ function saltoUmbral(radio, h) {
   }
   return m;
 }
+// Caso malo: la fórmula literal de Stellarium (factor 1) deja pendiente ½ en el empalme.
 function radioLiteral(g) {
   var exceso = CFG.aureolaAlfaK * Math.pow(10, -0.4 * g) / CFG.aureolaAlfaMax;
   var r = exceso > 1 ? CFG.aureolaRadio * Math.sqrt(exceso) : CFG.aureolaRadio, u = CFG.aureolaUmbral;
@@ -75,9 +43,8 @@ function radioLiteral(g) {
 }
 var radioReal = function (g) { return R.radioAureola(g, 200); };
 var qReal = saltoUmbral(radioReal, 0.005) / saltoUmbral(radioReal, 0.01), qLit = saltoUmbral(radioLiteral, 0.005) / saltoUmbral(radioLiteral, 0.01);
-// Medida informativa, no listón: no está en el prerregistro (ADR 0043); prerregistrarla es decisión del dueño.
-console.log('info  criterio 3, paso partido: el salto de pendiente en el umbral cae ×' + qReal.toFixed(2) + ' (≈ ¼: sin codo)');
-console.log('info  criterio 3, paso partido, fórmula literal: cae ×' + qLit.toFixed(2) + ' (≈ ½: codo)');
+ok(qReal <= 0.375, 'criterio 3: paso partido en el umbral, q = ×' + qReal.toFixed(3) + ' ≤ 0,375 (sin codo)');
+ok(qLit > 0.375, 'criterio 3, caso malo: la fórmula literal (factor 1) da q = ×' + qLit.toFixed(3) + ' > 0,375 (codo)');
 
 // ── Criterio 4a: M13 con 406 mm, Ra y r idénticos a main (ninguna llega al tope).
 var filas = fs.readFileSync(path.join(__dirname, '../simulador_ocular/docs/validacion/m13_gaia_dr3.csv'), 'utf8')
@@ -100,13 +67,15 @@ ok(resueltas > 100 && distintas === 0, 'criterio 4a: M13 (406 mm, ' + resueltas 
 
 // ── L666-2 y L666-1, marco PANTALLA, equipo de referencia (200 mm).
 var GS = [-1.5, 0, 1, 2, 3, 4, 6];
-[[40, 1.50], [12, 1.50], [2.5, 1.35]].forEach(function (p) {
-  var fe = p[0], liston = p[1];
+// Listones: ADR 0043 § «Enmienda #690» (post-hoc, sobre la base de #751); cifras: § «Cambio de base por #664».
+[[40, 1.40, 1.457], [12, 1.37, 1.462], [2.5, 1.17, 1.232]].forEach(function (p) {
+  var fe = p[0], liston = p[1], tabla = p[2];
   var S = GS.map(function (g) { return H.medir({ fe: fe, g: g }).pantalla.suma; });
   var mono = S.every(function (s, i) { return i === 0 || S[i - 1] > s; });
   ok(mono, 'L666-2, f_e ' + fe + ': Σ_pantalla crece estrictamente al bajar g (' + S.map(function (s) { return s.toFixed(0); }).join(' > ') + ')');
   var q = S[GS.indexOf(0)] / S[GS.indexOf(2)];
   ok(q >= liston, 'L666-1, f_e ' + fe + ': Σ_pantalla(g 0)/Σ_pantalla(g 2) = ×' + q.toFixed(3) + ' ≥ ×' + liston.toFixed(2));
+  ok(Math.abs(q - tabla) <= 0.001, 'L666-1, f_e ' + fe + ': coincide con la tabla del ADR (×' + tabla.toFixed(3) + ' ± 0,001); si no, la base se ha movido');
 });
 
 if (fallos) { console.log('\n' + fallos + ' fallo(s)'); process.exit(1); }

@@ -94,7 +94,12 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   reintenta la descarga en la siguiente pregunta. Medidas de la cadena en
   `../validacion/cadena_aip_726.txt`. El 2026-12-12, 0 de 4 jobs se bajaron (200 vacío o 504
   con 636 B de HTML), aun con `nrows` en el XML del job. Un paso de AIP que caduca saca a AIP
-  de la cadena 6 h (ADR 0014, decisión del dueño); volver a medir en #772.
+  de la cadena 6 h (ADR 0014, decisión del dueño). El 2026-12-20 (#772) AIP vuelve a entregar:
+  las descargas bajan en ~5 s con cuerpo y M6, M7 y el núcleo de M13 acaban en DR4 en 19-53 s
+  (`../validacion/cadena_aip_772.txt`). Desde #773, tras bajar un CSV de AIP el proxy lee el XML
+  del job y compara las filas con su `<uws:parameter id="nrows">`: un CSV cortado justo en un fin
+  de línea se reintenta como una descarga vacía. Sin XML legible o sin `nrows`, no hay recuento y el CSV pasa
+  como antes.
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 

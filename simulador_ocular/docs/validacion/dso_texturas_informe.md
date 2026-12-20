@@ -10,7 +10,7 @@ ve como lo que es. El banco lo fija el ADR 0024 y lo devuelve
 | modelo / motivo | objetos |
 |---|---|
 | ausencia-excesiva | 1 |
-| imagen | 68 |
+| imagen | 69 |
 | no-cabe | 4 |
 | sur | 1 |
 | pendientes del banco | 8 |
@@ -34,8 +34,8 @@ así que un objeto ya bajado no vuelve a la red.
 
 | medida | valor |
 |---|---|
-| texturas escritas | 68 |
-| total de los PNG | 214.7 MB |
+| texturas escritas | 69 |
+| total de los PNG | 215.1 MB |
 | bytes/px (mediana) | 1.91 |
 
 ## Histograma de `escalaAs`
@@ -44,7 +44,7 @@ así que un objeto ya bajado no vuelve a la red.
 |---|---|
 | < 0,15 | 0 |
 | 0,15 – 0,25 | 0 |
-| 0,25 – 0,5 | 29 |
+| 0,25 – 0,5 | 30 |
 | ≥ 0,5 | 39 |
 
 ## Lista de revisión
@@ -66,6 +66,7 @@ no traen la medida en su sidecar y no salen aquí: para esas está
 
 | objeto | mayor bloque | relleno de su caja | componentes |
 |---|---|---|---|
+| NGC1931 | 10.86 % | 94 % | 1 |
 | Abell 12 | 3.46 % | 59 % | 3 |
 
 ## Texturas sin cielo medido

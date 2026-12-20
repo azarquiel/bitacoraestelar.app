@@ -964,6 +964,15 @@ eq(gaia_csv_a_tap(''), null, 'CSV vacío → null');
 eq(gaia_csv_a_tap("<!DOCTYPE html>\n<head>\n<title>Leibniz-Institut</title>\n"), null, 'página HTML con 200 (mantenimiento) → null, no una tabla de una columna');
 eq(gaia_csv_a_tap("g100,n\n1500,3\n1501\n"), null, 'CSV con una fila cortada → null');
 eq(gaia_csv_a_tap("g100,n\r\n"), '{"metadata":[{"name":"g100"},{"name":"n"}],"data":[]}', 'solo cabecera (CRLF) → data vacía');
+// #773: un CSV cortado justo en un fin de línea solo se caza con el `nrows` del XML del job.
+$XML_AIP = '<uws:job version="1.1" xmlns:uws="http://www.ivoa.net/xml/UWS/v1.0"><uws:phase>COMPLETED</uws:phase><uws:parameters>'
+    . '<uws:parameter id="queue">30s</uws:parameter><uws:parameter id="nrows">3</uws:parameter><uws:parameter id="size">93</uws:parameter></uws:parameters></uws:job>';   // AIP real, 2026-12-20
+eq(gaia_job_nrows($XML_AIP), 3, 'nrows del XML real de AIP → 3');
+eq(gaia_job_nrows(''), null, 'sin XML → nrows null');
+eq(gaia_job_nrows('<uws:job><uws:phase>COMPLETED</uws:phase></uws:job>'), null, 'XML sin nrows → null');
+eq(gaia_csv_a_tap("g100,n\n1500,3\n1501,2\n", 3), null, 'CSV cortado en un fin de línea (2 filas de 3) → null');
+eq(gaia_csv_a_tap("g100,n\n1500,3\n1501,2\n", 2), '{"metadata":[{"name":"g100"},{"name":"n"}],"data":[[1500,3],[1501,2]]}', 'filas = nrows → pasa');
+eq(gaia_csv_a_tap("g100,n\n1500,3\n1501,2\n", null), '{"metadata":[{"name":"g100"},{"name":"n"}],"data":[[1500,3],[1501,2]]}', 'sin nrows (XML ilegible) → como antes');
 $csv_json = static fn(string $csv, array $data): array => [json_decode((string) gaia_csv_a_tap($csv), true)['data'] ?? null, $data];
 [$a, $b] = $csv_json("g100,n,flujo,m2\n1500,3,1.2e-06,5.0E-13\n1501,\"2\",NaN,\n", [[1500, 3, 1.2e-6, 5.0e-13], [1501, 2, null, null]]);
 eq($a, $b, 'CSV → filas posicionales; números como número, NaN y vacío como null');

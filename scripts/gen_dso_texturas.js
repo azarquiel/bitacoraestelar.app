@@ -31,6 +31,7 @@
          node scripts/gen_dso_texturas.js --banco --seco   # qué haría, sin red
          node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
          node scripts/gen_dso_texturas.js --solo "NGC 5194" --nativo  # píxel nativo + remuestreo propio (#370)
+         node scripts/gen_dso_texturas.js --iphas recorte.json  # nebulosa aproximada, de gen_iphas_recorte.py (ADR 0060)
 */
 'use strict';
 
@@ -52,6 +53,8 @@ var LIBPNG = require('./lib_png.js');
    Coste y sesgo medidos en simulador_ocular/docs/validacion/ps1_nativo_370.md. */
 var LIBBAJAR = require('./lib_bajar_parche.js')(window.BitacoraGaiaRender);
 var METODO = process.argv.indexOf('--nativo') > 0 ? 'nativo' : 'fitscut';
+/* 'iphas' (ADR 0060 del simulador): la imagen no viene de PS1 sino de un recorte
+   IPHAS Hα ya hecho por gen_iphas_recorte.py; entra en la semilla del nombre. */
 var bajar = METODO === 'nativo' ? LIBBAJAR.bajarNativo : LIBBAJAR.bajar;
 /* Del banco salen dos cosas que ya estaban resueltas y no se rehacen aquí: la
    clave con la que se busca un nombre (las galaxias van 'NGC 5194' y las
@@ -213,7 +216,7 @@ function version(gal, salida, metodo) {
   var semilla = [GENERADOR, SONDEO, PS1.cfg.banda, gal.nombre,
                  gal.ra.toFixed(5), gal.dec.toFixed(5),
                  gal.ladoArcmin.toFixed(3), salida, 'asinh16']
-    .concat(metodo === 'nativo' ? ['nativo'] : []).join('|');
+    .concat(metodo === 'nativo' || metodo === 'iphas' ? [metodo] : []).join('|');
   return crypto.createHash('sha256').update(semilla).digest('hex').slice(0, 8);
 }
 
@@ -526,6 +529,8 @@ function generar(nombre, dir) {
   /* Un objeto que no cabe o está al sur no se descarga ni se escribe: su fila de
      manifiesto sale del banco (`filasControl`), sin disco y sin red. */
   if (motivo) throw new Error(nombre + ' no admite textura (' + motivo + '): su fila la pone el manifiesto, no una textura');
+  // Una aproximada nunca sale de PS1: su imagen g no pasó la regla de forma (ADR 0058).
+  if (PS1.PS1_CLN_APROXIMADAS.indexOf(f[0]) >= 0) throw new Error(nombre + ' es aproximada: su textura sale de --iphas');
 
   var plan = planDe(f, dir);
   if (plan.resuelto) {
@@ -856,7 +861,7 @@ function publicar(f, gal, p, vecinoHecho, marco, id, dir) {
       var sidecar = {
         nombre: gal.nombre, version: v, generador: GENERADOR,
         ra: gal.ra, dec: gal.dec,
-        fuente: { sondeo: SONDEO, banda: PS1.cfg.banda, descargado: new Date().toISOString().slice(0, 10) },
+        fuente: p.fuente || { sondeo: SONDEO, banda: PS1.cfg.banda, descargado: new Date().toISOString().slice(0, 10) },
         /* Solo si no es el de siempre, para no tocar los sidecars ya publicados. */
         remuestreo: METODO === 'nativo' ? 'nativo+area' : undefined,
         ancho: p.ancho, alto: p.alto, ladoArcmin: gal.ladoArcmin, escalaAs: p.escalaAs,
@@ -912,7 +917,7 @@ function publicar(f, gal, p, vecinoHecho, marco, id, dir) {
       if (vecino.motivo) {
         console.log('  AVISO · sin cielo medido fuera del objeto (' + vecino.motivo +
           '): el runtime cae a la ley del marco y el objeto queda marcado (#287)');
-      } else {
+      } else if (vecino.direccion) {   // el anillo IPHAS (--iphas) no tiene dirección
         console.log('  campo vecino: ' + vecino.direccion + ' a ' +
           vecino.offsetArcmin.toFixed(1) + '′, difusa más cerca a ' +
           (vecino.difusaMasCercaArcmin === Infinity ? '∞' : vecino.difusaMasCercaArcmin.toFixed(1)) +
@@ -1260,6 +1265,36 @@ module.exports = { version: version, filaDe: filaDe, motivoAusencia: motivoAusen
                    GENERADOR: GENERADOR, FIXTURES: FIXTURES, MANIFIESTO: MANIFIESTO,
                    INFORME: INFORME };
 if (require.main !== module) return;
+
+/* --iphas <json> (ADR 0060 del simulador, #800): publica en fixtures/dso —para
+   que ninguna tirada del banco la pierda del manifiesto— la textura de una
+   nebulosa aproximada a partir del recorte de gen_iphas_recorte.py. Cielo y σ
+   del sidecar: los del anillo de 4–6′ del CCD, medidos allí. */
+function publicarIphas(ruta) {
+  var J = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+  var f = filaDe(J.nombre);
+  if (!f || PS1.PS1_CLN_APROXIMADAS.indexOf(f[0]) < 0) throw new Error(J.nombre + ' no es una nebulosa aproximada');
+  var gal = BANCO.gal(f);
+  if (Math.abs(gal.ladoArcmin - J.ladoArcmin) > 1e-9 || PS1.ps1SalidaParche(gal.ladoArcmin) !== J.ancho) {
+    throw new Error('el recorte (' + J.ladoArcmin + '′, ' + J.ancho + ' px) no es la rejilla de la fila (' +
+      gal.ladoArcmin + '′, ' + PS1.ps1SalidaParche(gal.ladoArcmin) + ' px)');
+  }
+  var b = Buffer.from(J.datos, 'base64'), datos = new Float32Array(J.ancho * J.alto);
+  for (var i = 0; i < datos.length; i++) datos[i] = b.readFloatLE(i * 4);
+  METODO = 'iphas';
+  var p = { ancho: J.ancho, alto: J.alto, escalaAs: J.escalaAs, wcs: J.wcs, datos: datos,
+            fuente: Object.assign({ descargado: new Date().toISOString().slice(0, 10) }, J.fuente) };
+  var vecino = { anilloArcmin: [4, 6], cielo: J.cielo, sigma: J.sigma, px: J.pxAnillo, fracNaN: J.fracNaN };
+  return publicar(f, gal, p, vecino, null, PS1.ps1IdTextura(gal.nombre), FIXTURES).then(function () {
+    // De simulador_ocular/dso + fixtures, como cualquier tirada: no pierde ninguna fila.
+    console.log('manifiesto: ' + escribirManifiesto(path.join(RAIZ, 'simulador_ocular', 'dso')) + ' fila(s)');
+    escribirInforme(path.join(RAIZ, 'simulador_ocular', 'dso'));
+  });
+}
+if (arg('--iphas', '')) {
+  publicarIphas(arg('--iphas', '')).catch(function (e) { console.error('FALLO: ' + e.message); process.exit(1); });
+  return;
+}
 
 var nombre = arg('--solo', '');
 var dir = path.resolve(RAIZ, arg('--dir', path.join('simulador_ocular', 'dso')));

@@ -1,0 +1,29 @@
+#596 · exceso de 4-8 r_h: perfil o campo (ADR 0039). node scripts/spike_596_exceso.js
+borde V de c = 1 (MBORDE) 18,07, G ≤ 18,5, r_t 1261″, r_h 101,4″
+
+── Caja (miembros del catálogo en 2-4 r_h: 1011, con pareja en VB21 1011)
+centro pmra -3,146 pmdec -2,574 mas/a, ϖ 0,129 mas; R_μ (p95) 0,870 mas/a; |Δϖ| ≤ 3σ_ϖ
+
+── Control r_t-25′: área 577,0 arcmin²; filas con cortes 236, en la caja N_ctrl = 7
+ρ = 0,0121 /arcmin²; área 4-8 r_h 430,7 arcmin²; F = 5,2 ± 2,0
+
+── Exceso 4-8 r_h, V ≤ 18,07: N_cat 426, ∫Σ·num·c 295,1, E = 130,9 ± 20,6
+E − F = 125,7, σ = 20,7 → 6,06σ; T = 2√M = 34,4
+extratidales: densidad en la caja r_t-23′ 0,0109 (3) − 23-25′ 0,0133 (4) = -0,0024 ± 0,0091 /arcmin² (-0,26σ)
+VEREDICTO: NO CAMPO
+
+── Informativo, sin voto
+fracción en la caja de los miembros de 4-8 con pareja: 374/426 (de 2-4: 930/1011)
+sensibilidad: R_μ p90 = 0,520 → N_ctrl 6, F = 4,5
+sensibilidad: R_μ p99 = 4,711 → N_ctrl 33, F = 24,6
+memberprob de los de la caja en el control: 6 con p ≥ 0,5 de 7
+forma radial: subanillo  N_cat  modelo  (obs−mod)/arcmin²  campo predicho/arcmin² 0,0121
+  4-5 r_h    198   146,9    0,6332 ± 0,1742
+  5-6 r_h    114    77,8    0,3670 ± 0,1082
+  6-7 r_h     75    44,0    0,2657 ± 0,0742
+  7-8 r_h     39    26,4    0,0933 ± 0,0464
+LF: rango V   imitadores del control   miembros 2-4 (fracción)
+  –14,07      0 (0,00)      20 (0,02)
+  14,07–16,07      1 (0,14)     208 (0,21)
+  16,07–17,07      1 (0,14)     180 (0,18)
+  17,07–18,07      5 (0,71)     603 (0,60)

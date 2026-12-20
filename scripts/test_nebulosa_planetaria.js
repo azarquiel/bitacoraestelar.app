@@ -45,10 +45,11 @@ ok(typeof window.BitacoraPS1.ps1CatalogoDifuso === 'function', 'existe window.Bi
 var cat = window.BitacoraPS1.ps1CatalogoDifuso ? window.BitacoraPS1.ps1CatalogoDifuso(GAL, NEB) : [];
 // Clases abiertas hoy: PN (esta prueba), HII/EmN/RfN (validadas en
 // test_nebulosas_emision_reflexion.js) y SNR (test_resto_supernova.js).
-// Neb y Cl+N siguen cerradas.
+// Neb y Cl+N siguen cerradas, salvo las aproximadas por nombre (ADR 0060).
 var abiertas = ['PN', 'HII', 'EmN', 'RfN', 'SNR'];
-ok(cat.length === GAL.length + NEB.filter(function (f) { return abiertas.indexOf(f[12]) >= 0; }).length,
-  'catálogo difuso = galaxias + clases abiertas (' + cat.length + ' filas)');
+ok(cat.length === GAL.length + NEB.filter(function (f) { return abiertas.indexOf(f[12]) >= 0; }).length +
+  window.BitacoraPS1.PS1_CLN_APROXIMADAS.length,
+  'catálogo difuso = galaxias + clases abiertas + aproximadas (' + cat.length + ' filas)');
 ok(!!fila(cat, 'NGC6720'), 'M57 entra');
 ok(!fila(cat, 'NGC1333'), 'una clase cerrada (Cl+N, NGC 1333) NO entra');
 ok(!!fila(cat, 'NGC 5194'), 'M51 sigue entrando');

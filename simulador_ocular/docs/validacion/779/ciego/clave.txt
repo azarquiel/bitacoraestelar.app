@@ -1,0 +1,5 @@
+M13_200mm_100x: DESCARTADO, A = B (el glow pintado acaba antes del corte en r = 6.60′)
+M13_400mm_200x: DESCARTADO, A = B (el glow pintado acaba antes del corte en r = 6.60′)
+M5_200mm_100x: A = entero, B = cortado (corte en r = 6.00′)
+M5_400mm_200x: DESCARTADO, A = B (el glow pintado acaba antes del corte en r = 6.00′)
+M3_200mm_100x: TRAMPA, A = B (las dos enteras)

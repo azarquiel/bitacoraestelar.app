@@ -31,6 +31,7 @@ require('../resources/js/bitacora-gaia-render.js');
 require('../resources/js/lf-globulares-datos.js');
 require('../resources/js/bitacora-cumulos.js');
 var R = global.window.BitacoraGaiaRender, C = global.window.BitacoraCumulos;
+var M = require('./m10_modo.js');                // ADR 0054: tabla de M10 bajo --modo
 
 // ── Listones del ADR 0048 (prerregistro): no se tocan después del commit ──
 var K_REJILLA = []; for (var kk = 1; kk <= 400; kk++) K_REJILLA.push(kk);
@@ -84,20 +85,24 @@ function celdas(id, release, campo) {
       return a + en.filter(function (s) { return enGaia(idx, s, d[0], d[1]); }).length / en.length;
     }, 0) / DESPLAZAMIENTOS.length;
     var sb = Math.sqrt(suelo * (1 - suelo) / (DESPLAZAMIENTOS.length * en.length) + bruta * (1 - bruta) / en.length);
-    return { id: id, g: b, n: en.length, bruta: bruta, suelo: suelo, obs: corrige(bruta, suelo), pob: pob, sb: sb,
+    return { id: id, release: release, g: b, n: en.length, bruta: bruta, suelo: suelo, obs: corrige(bruta, suelo), pob: pob, sb: sb,
              informa: bruta > suelo + 2 * sb,
              hst: en.map(function (s) { return { v: vDeG(s.g, pob.dm), r: s.r }; }) };
   }).filter(function (x) { return x.n >= S.N_MIN_CELDA; });
 }
 function corrige(bruta, suelo) { return Math.max(0, (bruta - suelo) / (1 - suelo)); }
-function modelo(cel, k) {
+// c del modelo en la celda con la release de la celda; conM10 (ADR 0054) usa la tabla del modo, si no la c de main con k.
+function modelo(cel, k, conM10) {
   cel.cache = cel.cache || {};
-  if (cel.cache[k] != null) return cel.cache[k];
-  var guardado = C.config.gaiaCrowdingK;
-  C.config.gaiaCrowdingK = k;
+  var clave = k + (conM10 ? '|' + M.modo : '');
+  if (cel.cache[clave] != null) return cel.cache[clave];
+  var g3 = C.config.gaiaCrowdingK, g4 = C.config.gaiaCrowdingKDr4;
+  C.config.gaiaCrowdingK = C.config.gaiaCrowdingKDr4 = k;
   try {
-    return (cel.cache[k] = cel.hst.reduce(function (a, s) { return a + cel.pob.completitud(s.v, s.r); }, 0) / cel.hst.length);
-  } finally { C.config.gaiaCrowdingK = guardado; }
+    return (cel.cache[clave] = M.conTabla(!!conM10, function () {
+      return cel.hst.reduce(function (a, s) { return a + cel.pob.completitud(s.v, s.r, undefined, cel.release); }, 0) / cel.hst.length;
+    }));
+  } finally { C.config.gaiaCrowdingK = g3; C.config.gaiaCrowdingKDr4 = g4; }
 }
 function varianza(o, n) { return (o * (1 - o) + 1 / n) / n; }
 function logit(c) { c = Math.min(1 - 1e-6, Math.max(1e-6, c)); return Math.log(c / (1 - c)); }
@@ -141,8 +146,21 @@ function binomial(n, p) { for (var i = 0, k = 0; i < n; i++) if (azar() < p) k++
 function f3(x) { return x.toFixed(3).replace('.', ','); }
 
 // #716 y #722: las mismas celdas, el modelo y el alineado en caché, sin correr la regla.
-module.exports = { celdas: celdas, corrige: corrige, modelo: modelo, K_DR3: K_DR3, hstCache: hstCache };
+module.exports = { celdas: celdas, corrige: corrige, modelo: modelo, K_DR3: K_DR3, hstCache: hstCache, M: M };
 if (require.main !== module) return;
+/* ADR 0054, criterio 5 y la celda M13 HST DR4 del 8: M13 G 16-17 DR4, c_modelo con la tabla en [63,9; 83,9]. */
+function criterio5(cs4) {
+  console.log('\nADR 0054 · modo ' + M.modo + ' · pares con tabla: ' + M.pares());
+  cs4.filter(function (x) { return x.id === 'm13' && x.g[0] === 16; }).forEach(function (x) {
+    var n = 100 * modelo(x, K_DR3, true), m = 100 * modelo(x, K_DR3);
+    console.log('  criterio 5 · M13 HST G16-17 DR4: medida ' + (100 * x.obs).toFixed(1) + ', c_modelo ' + n.toFixed(1)
+      + ' (en [63,9; 83,9]): ' + (n >= 63.9 && n <= 83.9 ? 'pasa' : 'SUSPENDE'));
+    console.log('  criterio 8 · M13 HST G16-17 DR4: c_main ' + m.toFixed(1) + ' → c_nueva ' + n.toFixed(1) + ' (Δc ' + (n - m).toFixed(1)
+      + ', predicho sube): ' + (n - m > 0.1 ? 'pasa' : 'SUSPENDE'));
+  });
+  if (M.tabla['NGC 6205'] && M.tabla['NGC 6205'].dr4) console.log('  M10 DR4 de M13 por anillo: ' + M.tabla['NGC 6205'].dr4.m10.join(' ')
+    + '  (centros ' + M.tabla['NGC 6205'].dr4.centros.join(' ') + ' r_h)');
+}
 var SOLO_MALOS = process.argv.indexOf('--solo-malos') > 0;   // solo DR3: los casos malos, antes de ver DR4
 var cs = celdas('m13', 'dr3').concat(celdas('ngc6752', 'dr3'));
 var c3 = cs.map(function (c) { return c.obs; });
@@ -153,7 +171,8 @@ console.log('Cuentan las filas 5/6p con BP−RP. En Gaia: fuente a ≤ ' + S.R_M
 console.log('Suelo casual: HST desplazadas ' + DESPLAZA + '″ en 4 direcciones; c = (bruta − suelo)/(1 − suelo). k en 1-400.\n');
 function tabla(rel, cel) {
   console.log('   ' + cel.id.padEnd(8) + ' ' + cel.g[0] + '-' + cel.g[1] + '  ' + String(cel.n).padStart(6) + '   ' + rel +
-              '  bruta ' + f3(cel.bruta) + '  suelo ' + f3(cel.suelo) + '  c ' + f3(cel.obs) + '   modelo k=75 ' + f3(modelo(cel, K_DR3)) + (cel.informa ? '   informa' : ''));
+              '  bruta ' + f3(cel.bruta) + '  suelo ' + f3(cel.suelo) + '  c ' + f3(cel.obs) + '   modelo k=75 ' + f3(modelo(cel, K_DR3)) +
+              (M.modo ? '   M10 ' + M.modo + ' ' + f3(modelo(cel, K_DR3, true)) : '') + (cel.informa ? '   informa' : ''));
 }
 cs.forEach(function (cel) { tabla('DR3', cel); });
 
@@ -208,6 +227,7 @@ if (SOLO_MALOS) { console.log('\n(--solo-malos: sin DR4)'); return; }
 var cs4 = celdas('m13', 'dr4').concat(celdas('ngc6752', 'dr4'));
 console.log('');
 cs4.forEach(function (cel) { tabla('DR4', cel); });
+if (M.modo) criterio5(cs4);
 var c4 = cs4.map(function (c) { return c.obs; });
 var inf = cs.map(function (c, i) { return inf3[i] && cs4[i].informa; });
 var r = regla(cs, c3, c4, inf);

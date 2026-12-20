@@ -1,0 +1,710 @@
+Tabla de #735 (ADR 0054, regla principal). Anillos en r_h; M10 en G; f_rel por celda de G.
+
+NGC 104 dr3 (r_h 3.17′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [])
+  0.000-0.125     61  13.249  0.47
+  0.125-0.250    324  14.771  0.40
+  0.250-0.500   1233  16.893  0.54
+  0.500-1.000   4232  17.810  0.55
+  1.000-2.000  10105  19.401  0.65
+  2.000-4.000   5082  20.835  1.00
+
+NGC 104 dr4 (r_h 3.17′)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [14, 15, 16, 17, 18, 19])
+  0.000-0.125    143  14.890  0.53 0.11 0.03 0.00 0.00 0.00 0.00
+  0.125-0.250    432  16.078  0.87 0.61 0.38 0.07 0.00 0.00 0.00
+  0.250-0.500   1214  16.824  0.97 0.91 0.79 0.48 0.14 0.01 0.00
+  0.500-1.000   3484  17.756  1.00 0.98 0.97 0.89 0.64 0.18 0.01
+  1.000-2.000   7218  18.916  1.01 1.01 0.99 0.97 0.95 0.76 0.30
+  2.000-4.000   5381  19.589  1.00 1.00 1.00 1.00 1.00 1.00 1.00
+
+NGC 288 dr3 (r_h 2.23′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [19, 20])
+  0.000-0.125     29  20.372  0.66 0.16 0.00
+  0.125-0.250    100  20.311  0.68 0.20 0.02
+  0.250-0.500    262  20.415  0.80 0.33 0.05
+  0.500-1.000    567  20.694  0.86 0.58 0.30
+  1.000-2.000    611  20.876  0.95 0.87 0.76
+  2.000-4.000    280  20.939  1.00 1.00 1.00
+
+NGC 362 dr3 (r_h 0.82′)
+  anillo 0-0.125 r_h: 11 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15])
+  0.000-0.250     39  15.311  0.45 0.18
+  0.250-0.500    104  17.166  0.79 0.51
+  0.500-1.000    438  18.220  0.99 0.55
+  1.000-2.000   1458  19.306  0.98 0.60
+  2.000-4.000   1978  20.460  1.00 1.00
+
+NGC 362 dr4 (r_h 0.82′)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15])
+  0.000-0.125     24  16.096  0.42 0.04
+  0.125-0.250     62  16.595  0.64 0.12
+  0.250-0.500    202  17.285  0.86 0.42
+  0.500-1.000    810  18.362  0.97 0.57
+  1.000-2.000   2127  19.612  0.98 0.66
+  2.000-4.000   1894  20.570  1.00 1.00
+
+NGC 1261 dr3 (r_h 0.68′)
+  anillo 0-0.125 r_h: 5 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [17, 18])
+  0.000-0.250     34  18.931  0.43 0.07 0.00
+  0.250-0.500     81  19.180  0.63 0.21 0.01
+  0.500-1.000    336  19.648  0.85 0.53 0.13
+  1.000-2.000    786  20.405  0.96 0.89 0.39
+  2.000-4.000    462  20.886  1.00 1.00 1.00
+
+NGC 1851 dr3 (r_h 0.51′)
+  anillo 0-0.125 r_h: 6 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15])
+  0.000-0.250     23  15.938  0.46 0.00
+  0.250-0.500     53  16.210  0.81 0.31
+  0.500-1.000    169  18.536  0.98 0.59
+  1.000-2.000    713  19.381  0.97 0.64
+  2.000-4.000   1380  20.354  1.00 1.00
+
+NGC 2298 dr3 (r_h 0.98′)
+  anillo 0-0.125 r_h: 19 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [17, 18, 19])
+  0.000-0.250     75  19.740  0.81 0.42 0.12 0.00
+  0.250-0.500    149  20.168  0.95 0.69 0.39 0.09
+  0.500-1.000    226  20.700  0.98 0.97 0.79 0.36
+  1.000-2.000    207  20.928  1.00 0.98 0.99 0.76
+  2.000-4.000    132  20.992  1.00 1.00 1.00 1.00
+
+NGC 2808 dr3 (r_h 0.80′)
+  anillo 0-0.125 r_h: 6 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [14, 15, 16])
+  0.000-0.250     44  15.960  0.92 0.30 0.06 0.00
+  0.250-0.500    144  16.370  0.93 0.76 0.25 0.05
+  0.500-1.000    364  17.629  0.98 0.97 0.64 0.38
+  1.000-2.000   1423  19.054  0.98 0.99 0.90 0.61
+  2.000-4.000   3294  20.082  1.00 1.00 1.00 1.00
+
+NGC 2808 dr4 (r_h 0.80′)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15])
+  0.000-0.125     25  15.350  0.45 0.00
+  0.125-0.250     75  16.068  0.55 0.17
+  0.250-0.500    279  16.748  0.83 0.32
+  0.500-1.000    907  17.844  0.98 0.60
+  1.000-2.000   2938  19.116  1.02 0.71
+  2.000-4.000   4376  20.206  1.00 1.00
+
+NGC 4147 dr3 (r_h 0.48′)
+  anillo 0-0.125 r_h: 1 trazadores, se funde con 0.125-0.25
+  anillo 0-0.25 r_h: 10 trazadores, se funde con 0.25-0.5
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [18, 19, 20])
+  0.000-0.500     71  20.170  0.57 0.10 0.01 0.00
+  0.500-1.000    109  20.651  0.86 0.41 0.32 0.11
+  1.000-2.000    110  20.831  1.00 0.86 0.78 0.52
+  2.000-4.000     71  20.953  1.00 1.00 1.00 1.00
+
+NGC 5053 dr3 (r_h 2.61′)
+  anillo 0-0.125 r_h: 7 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [19, 20, 21])
+  0.000-0.250     46  20.983  0.96 0.89 0.67 1.00
+  0.250-0.500     70  20.994  1.00 0.90 0.77 1.00
+  0.500-1.000    176  21.046  1.00 0.96 0.82 1.00
+  1.000-2.000    169  21.065  1.00 0.97 0.95 1.00
+  2.000-4.000     67  21.086  1.00 1.00 1.00 1.00
+
+NGC 5139 dr3 (r_h 5.00′)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [14, 15, 16])
+  0.000-0.125    262  15.680  0.47 0.26 0.14 0.03
+  0.125-0.250    703  15.913  0.49 0.36 0.21 0.05
+  0.250-0.500   2325  16.575  0.77 0.57 0.42 0.12
+  0.500-1.000   8777  17.726  0.95 0.88 0.81 0.35
+  1.000-2.000  28881  19.202  1.00 0.99 0.97 0.58
+  2.000-4.000  18026  20.632  1.00 1.00 1.00 1.00
+
+NGC 5272 dr3 (r_h 2.31′)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17])
+  0.000-0.125     60  17.529  0.92 0.56 0.10 0.02
+  0.125-0.250    182  18.059  0.88 0.80 0.50 0.07
+  0.250-0.500    693  18.709  0.99 0.92 0.83 0.22
+  0.500-1.000   2062  19.793  1.00 0.98 0.98 0.42
+  1.000-2.000   2265  20.716  1.00 1.00 1.00 0.72
+  2.000-4.000   1071  20.988  1.00 1.00 1.00 1.00
+
+NGC 5272 dr4 (r_h 2.31′)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17, 18])
+  0.000-0.125    187  17.418  0.92 0.63 0.27 0.06 0.02
+  0.125-0.250    425  17.934  0.94 0.84 0.64 0.26 0.06
+  0.250-0.500   1369  18.765  1.00 0.94 0.90 0.64 0.30
+  0.500-1.000   3445  19.892  1.04 1.00 1.01 0.96 0.44
+  1.000-2.000   2603  20.761  1.04 1.00 1.01 1.01 0.74
+  2.000-4.000   1204  21.056  1.00 1.00 1.00 1.00 1.00
+
+NGC 5286 dr3 (r_h 0.73′)
+  anillo 0-0.125 r_h: 8 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17])
+  0.000-0.250     30  17.020  0.73 0.17 0.02 0.00
+  0.250-0.500     96  17.866  0.87 0.48 0.19 0.00
+  0.500-1.000    351  18.904  0.97 0.83 0.49 0.18
+  1.000-2.000   1191  19.816  0.97 0.94 0.93 0.46
+  2.000-4.000   1564  20.569  1.00 1.00 1.00 1.00
+
+NGC 5466 dr3 (r_h 2.30′)
+  anillo 0-0.125 r_h: 10 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [19, 20])
+  0.000-0.250     54  20.929  1.01 0.76 0.46
+  0.250-0.500    113  20.947  0.97 0.81 0.58
+  0.500-1.000    250  20.984  1.00 0.92 0.80
+  1.000-2.000    288  21.006  1.00 0.98 0.91
+  2.000-4.000    113  21.038  1.00 1.00 1.00
+
+NGC 5904 dr3 (r_h 1.77′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.125     32  16.864  0.83 0.42 0.06
+  0.125-0.250    117  17.198  0.87 0.40 0.09
+  0.250-0.500    415  17.810  0.91 0.73 0.20
+  0.500-1.000   1346  18.529  1.00 0.95 0.36
+  1.000-2.000   3561  19.723  1.01 0.99 0.53
+  2.000-4.000   2281  20.720  1.00 1.00 1.00
+
+NGC 5904 dr4 (r_h 1.77′)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17])
+  0.000-0.125     66  17.106  0.90 0.51 0.23 0.03
+  0.125-0.250    211  17.474  0.93 0.73 0.41 0.10
+  0.250-0.500    644  18.037  0.99 0.92 0.77 0.42
+  0.500-1.000   2000  19.071  1.00 0.98 0.94 0.53
+  1.000-2.000   3314  20.117  1.01 1.01 0.99 0.68
+  2.000-4.000   1966  20.950  1.00 1.00 1.00 1.00
+
+NGC 5927 dr3 (r_h 1.10′)
+  anillo 0-0.125 r_h: 18 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17, 18, 19])
+  0.000-0.250     63  18.884  0.81 0.48 0.03 0.01 0.00
+  0.250-0.500    180  19.062  0.86 0.67 0.31 0.06 0.00
+  0.500-1.000    633  19.425  0.95 0.81 0.71 0.38 0.07
+  1.000-2.000   1746  20.030  1.00 0.97 0.93 0.79 0.44
+  2.000-4.000   2355  20.650  1.00 1.00 1.00 1.00 1.00
+
+NGC 5986 dr3 (r_h 0.98′)
+  anillo 0-0.125 r_h: 15 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17, 18])
+  0.000-0.250     57  18.666  0.92 0.47 0.04 0.00
+  0.250-0.500    132  18.988  0.81 0.55 0.15 0.01
+  0.500-1.000    489  19.502  0.90 0.83 0.54 0.15
+  1.000-2.000   1438  20.319  1.00 0.93 0.89 0.44
+  2.000-4.000    976  20.895  1.00 1.00 1.00 1.00
+
+NGC 6121 dr3 (r_h 4.33′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17, 18, 19])
+  0.000-0.125    124  18.518  0.99 0.82 0.64 0.26 0.05 0.00
+  0.125-0.250    255  19.459  1.00 0.90 0.77 0.46 0.14 0.02
+  0.250-0.500    393  20.272  1.02 0.92 0.89 0.69 0.51 0.25
+  0.500-1.000    439  20.914  1.01 0.97 0.96 0.90 0.80 0.64
+  1.000-2.000    791  21.103  1.02 1.00 0.99 0.97 0.93 0.90
+  2.000-4.000   1490  21.114  1.00 1.00 1.00 1.00 1.00 1.00
+
+NGC 6205 dr3 (r_h 1.69′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17])
+  0.000-0.125     35  17.496  0.84 0.23 0.00
+  0.125-0.250    127  17.613  0.87 0.37 0.03
+  0.250-0.500    401  17.887  0.92 0.56 0.08
+  0.500-1.000   1458  18.538  0.97 0.87 0.31
+  1.000-2.000   4180  19.791  1.00 0.95 0.51
+  2.000-4.000   2216  20.853  1.00 1.00 1.00
+
+NGC 6205 dr4 (r_h 1.69′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17, 18])
+  0.000-0.125    104  17.575  0.90 0.56 0.21 0.00
+  0.125-0.250    263  17.648  0.91 0.61 0.27 0.07
+  0.250-0.500    861  17.990  0.94 0.83 0.43 0.14
+  0.500-1.000   2732  18.770  0.99 0.95 0.79 0.38
+  1.000-2.000   5073  19.942  1.01 0.99 0.95 0.58
+  2.000-4.000   2737  20.840  1.00 1.00 1.00 1.00
+
+NGC 6341 dr3 (r_h 1.02′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16])
+  0.000-0.125     24  16.232  0.40 0.16
+  0.125-0.250     52  16.855  0.46 0.05
+  0.250-0.500    174  17.779  0.73 0.23
+  0.500-1.000    606  18.598  0.95 0.35
+  1.000-2.000   1882  19.750  0.96 0.55
+  2.000-4.000   1639  20.717  1.00 1.00
+
+NGC 6341 dr4 (r_h 1.02′)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.125     36  16.584  0.76 0.26 0.06
+  0.125-0.250     90  17.216  0.89 0.56 0.10
+  0.250-0.500    337  17.865  0.95 0.80 0.34
+  0.500-1.000   1094  18.760  1.03 0.96 0.50
+  1.000-2.000   2526  19.939  1.00 0.99 0.62
+  2.000-4.000   1776  20.840  1.00 1.00 1.00
+
+NGC 6366 dr3 (r_h 2.92′)
+  anillo 0-0.125 r_h: 12 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [17, 18, 19, 20])
+  0.000-0.250     36  20.936  0.95 0.89 0.78 0.49 0.31
+  0.250-0.500     66  20.876  1.01 0.91 0.83 0.66 0.53
+  0.500-1.000    189  20.961  1.01 0.99 0.92 0.78 0.73
+  1.000-2.000    324  21.017  1.00 0.98 0.98 0.93 0.91
+  2.000-4.000    517  21.026  1.00 1.00 1.00 1.00 1.00
+
+NGC 6388 dr3 (r_h 0.52′)
+  anillo 0-0.125 r_h: 0 trazadores, se funde con 0.125-0.25
+  anillo 0-0.25 r_h: 14 trazadores, se funde con 0.25-0.5
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.500     92  16.276  0.51 0.04 0.00
+  0.500-1.000    210  16.889  0.83 0.46 0.15
+  1.000-2.000    493  18.699  0.98 0.89 0.75
+  2.000-4.000   1853  20.055  1.00 1.00 1.00
+
+NGC 6388 dr4 (r_h 0.52′)
+  anillo 0-0.125 r_h: 7 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.250     47  15.510  0.30 0.00 0.00
+  0.250-0.500    130  16.365  0.63 0.12 0.00
+  0.500-1.000    297  17.007  0.95 0.55 0.31
+  1.000-2.000    867  18.962  1.00 0.93 0.81
+  2.000-4.000   2543  20.167  1.00 1.00 1.00
+
+NGC 6397 dr3 (r_h 2.90′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17, 18])
+  0.000-0.125    117  17.425  0.83 0.65 0.26 0.06 0.00
+  0.125-0.250    257  18.057  0.95 0.81 0.60 0.18 0.03
+  0.250-0.500    693  19.070  1.00 0.93 0.76 0.46 0.13
+  0.500-1.000   1063  20.208  0.97 0.98 0.92 0.76 0.44
+  1.000-2.000   1264  20.819  1.00 1.00 0.97 0.94 0.79
+  2.000-4.000   2211  20.954  1.00 1.00 1.00 1.00 1.00
+
+NGC 6441 dr3 (r_h 0.57′)
+  anillo 0-0.125 r_h: 10 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.250     33  16.173  0.67 0.00 0.00
+  0.250-0.500     92  16.864  0.89 0.22 0.03
+  0.500-1.000    259  17.434  0.94 0.56 0.21
+  1.000-2.000    520  18.968  1.00 0.95 0.65
+  2.000-4.000   1229  19.815  1.00 1.00 1.00
+
+NGC 6441 dr4 (r_h 0.57′)
+  anillo 0-0.125 r_h: 17 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17])
+  0.000-0.250     56  16.145  0.42 0.02 0.00 0.00
+  0.250-0.500    126  16.715  0.86 0.32 0.02 0.00
+  0.500-1.000    323  17.510  0.99 0.71 0.30 0.25
+  1.000-2.000    743  19.088  0.99 0.97 0.91 0.72
+  2.000-4.000   1812  19.969  1.00 1.00 1.00 1.00
+
+NGC 6541 dr3 (r_h 1.06′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [])
+  0.000-0.125     28  16.338  0.43
+  0.125-0.250     57  17.114  0.46
+  0.250-0.500    203  17.913  0.53
+  0.500-1.000    662  18.577  0.58
+  1.000-2.000   1943  19.576  0.60
+  2.000-4.000   2299  20.461  1.00
+
+NGC 6541 dr4 (r_h 1.06′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17])
+  0.000-0.125     31  16.680  0.57 0.18 0.07 0.00
+  0.125-0.250     83  17.225  0.86 0.72 0.21 0.10
+  0.250-0.500    306  18.014  0.91 0.88 0.69 0.32
+  0.500-1.000    908  18.887  1.05 0.98 0.94 0.52
+  1.000-2.000   2233  19.928  1.02 1.05 1.01 0.66
+  2.000-4.000   2179  20.700  1.00 1.00 1.00 1.00
+
+NGC 6656 dr3 (r_h 3.36′)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [14, 15, 16, 17])
+  0.000-0.125    142  16.951  0.90 0.80 0.59 0.16 0.03
+  0.125-0.250    348  17.196  0.95 0.84 0.74 0.33 0.08
+  0.250-0.500   1255  17.529  0.97 0.87 0.78 0.56 0.21
+  0.500-1.000   4027  18.370  0.99 0.96 0.96 0.83 0.53
+  1.000-2.000  10137  19.591  1.00 0.99 0.99 0.97 0.81
+  2.000-4.000  23314  20.408  1.00 1.00 1.00 1.00 1.00
+
+NGC 6715 dr3 (r_h 0.82′)
+  anillo 0-0.125 r_h: 15 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17])
+  0.000-0.250     62  16.837  0.32 0.00 0.00
+  0.250-0.500    139  17.842  0.63 0.21 0.00
+  0.500-1.000    362  19.102  0.93 0.68 0.27
+  1.000-2.000    779  20.223  1.00 0.98 0.54
+  2.000-4.000    926  20.630  1.00 1.00 1.00
+
+NGC 6715 dr4 (r_h 0.82′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17])
+  0.000-0.125     27  16.300  0.20 0.00 0.00
+  0.125-0.250     60  16.867  0.38 0.03 0.01
+  0.250-0.500    176  17.934  0.83 0.38 0.12
+  0.500-1.000    536  19.633  0.95 0.84 0.41
+  1.000-2.000    915  20.649  1.01 1.02 0.69
+  2.000-4.000   1083  20.928  1.00 1.00 1.00
+
+NGC 6752 dr3 (r_h 1.91′)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.125     61  16.786  0.71 0.29 0.06
+  0.125-0.250    169  17.236  0.89 0.57 0.14
+  0.250-0.500    502  17.738  0.94 0.81 0.30
+  0.500-1.000   1397  18.645  0.99 0.96 0.48
+  1.000-2.000   2634  20.021  1.01 0.99 0.63
+  2.000-4.000   1551  20.988  1.00 1.00 1.00
+
+NGC 6752 dr4 (r_h 1.91′)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [14, 15, 16, 17])
+  0.000-0.125    103  16.820  0.88 0.75 0.33 0.11 0.02
+  0.125-0.250    240  17.419  1.00 0.87 0.86 0.58 0.18
+  0.250-0.500    690  18.070  1.04 1.02 0.94 0.83 0.44
+  0.500-1.000   1929  18.982  1.05 0.98 1.00 0.95 0.59
+  1.000-2.000   2492  20.064  1.07 1.02 1.01 0.98 0.78
+  2.000-4.000   2275  21.049  1.00 1.00 1.00 1.00 1.00
+
+NGC 6779 dr3 (r_h 1.10′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [18, 19])
+  0.000-0.125     27  19.258  0.45 0.05 0.00
+  0.125-0.250     58  19.467  0.57 0.12 0.00
+  0.250-0.500    200  19.677  0.75 0.26 0.03
+  0.500-1.000    571  20.233  0.91 0.59 0.21
+  1.000-2.000    674  20.789  0.98 0.92 0.59
+  2.000-4.000    513  20.976  1.00 1.00 1.00
+
+NGC 6809 dr3 (r_h 2.83′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [17, 18])
+  0.000-0.125     71  18.616  0.84 0.36 0.12
+  0.125-0.250    220  18.592  0.80 0.46 0.08
+  0.250-0.500    767  18.863  0.90 0.60 0.19
+  0.500-1.000   2775  19.509  0.96 0.76 0.32
+  1.000-2.000   3190  20.404  0.99 0.92 0.66
+  2.000-4.000   1410  20.786  1.00 1.00 1.00
+
+NGC 6838 dr3 (r_h 1.67′)
+  anillo 0-0.125 r_h: 12 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [17, 18, 19, 20])
+  0.000-0.250     62  19.684  0.88 0.67 0.23 0.08 0.00
+  0.250-0.500    141  20.012  0.97 0.76 0.47 0.09 0.02
+  0.500-1.000    264  20.535  0.98 0.87 0.68 0.44 0.23
+  1.000-2.000    412  20.890  0.99 0.97 0.88 0.83 0.70
+  2.000-4.000    899  21.009  1.00 1.00 1.00 1.00 1.00
+
+NGC 7078 dr3 (r_h 1.00′)
+  anillo 0-0.125 r_h: 16 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [14, 15, 16])
+  0.000-0.250     53  16.517  0.88 0.47 0.21 0.03
+  0.250-0.500    130  17.837  0.96 0.80 0.65 0.20
+  0.500-1.000    524  18.829  0.97 0.93 0.90 0.30
+  1.000-2.000   1842  19.908  1.00 0.98 0.94 0.51
+  2.000-4.000   1917  20.756  1.00 1.00 1.00 1.00
+
+NGC 7078 dr4 (r_h 1.00′)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 14 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16])
+  0.000-0.125     30  16.220  0.57 0.06 0.00
+  0.125-0.250     89  16.589  0.78 0.34 0.06
+  0.250-0.500    280  17.750  0.97 0.75 0.32
+  0.500-1.000    904  18.845  0.97 0.92 0.52
+  1.000-2.000   2440  20.051  0.98 0.99 0.63
+  2.000-4.000   2116  20.850  1.00 1.00 1.00
+
+NGC 7089 dr3 (r_h 1.06′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16])
+  0.000-0.125     28  16.425  0.31 0.00
+  0.125-0.250     50  16.713  0.41 0.02
+  0.250-0.500    152  17.538  0.57 0.19
+  0.500-1.000    660  18.723  0.85 0.34
+  1.000-2.000   2385  19.770  0.99 0.47
+  2.000-4.000   2156  20.710  1.00 1.00
+
+NGC 7089 dr4 (r_h 1.06′)
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [15, 16, 17])
+  0.000-0.125     30  16.596  0.85 0.16 0.00 0.00
+  0.125-0.250     85  16.590  0.73 0.35 0.04 0.02
+  0.250-0.500    304  17.740  0.83 0.65 0.42 0.13
+  0.500-1.000   1137  18.748  0.94 0.90 0.81 0.38
+  1.000-2.000   2868  19.970  0.99 0.99 0.98 0.58
+  2.000-4.000   2174  20.840  1.00 1.00 1.00 1.00
+
+NGC 7099 dr3 (r_h 1.03′)
+  anillo 0-0.125 r_h: 18 trazadores, se funde con 0.125-0.25
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 19 (la celda más débil no llega a 20)
+  G: se quita el borde 20 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la primera celda no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [16, 17, 18])
+  0.000-0.250     78  18.066  0.52 0.12 0.03 0.00
+  0.250-0.500    202  18.839  0.84 0.65 0.35 0.03
+  0.500-1.000    481  19.706  0.98 0.82 0.66 0.24
+  1.000-2.000    806  20.550  0.99 1.00 0.95 0.52
+  2.000-4.000    569  21.008  1.00 1.00 1.00 1.00
+
+Pal 1 dr3 (r_h 0.46′)
+  anillo 0-0.125 r_h: 0 trazadores, se funde con 0.125-0.25
+  anillo 0-0.25 r_h: 3 trazadores, se funde con 0.25-0.5
+  anillo 0-0.5 r_h: 6 trazadores, se funde con 0.5-1
+  anillo 0-1 r_h: 8 trazadores, se funde con 1-2
+  anillo 0-2 r_h: 12 trazadores, se funde con 2-4
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 18 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [19, 20])
+  0.000-4.000     20  20.954  1.00 1.00 1.00
+
+Pal 2 dr3 (r_h 0.50′)
+  anillo 0-0.125 r_h: 2 trazadores, se funde con 0.125-0.25
+  anillo 0-0.25 r_h: 5 trazadores, se funde con 0.25-0.5
+  anillo 0-0.5 r_h: 18 trazadores, se funde con 0.5-1
+  anillo 2-4 r_h: 10 trazadores, se funde con 1-2
+  G: se quita el borde 14 (la celda más débil no llega a 20)
+  G: se quita el borde 15 (la celda más débil no llega a 20)
+  G: se quita el borde 16 (la celda más débil no llega a 20)
+  G: se quita el borde 17 (la celda más débil no llega a 20)
+  G: se quita el borde 21 (la celda más débil no llega a 20)
+  anillo r_h    N traz  M10     f_rel por celda de G (bordes [18, 19, 20])
+  0.000-1.000     43  20.869  1.00 0.80 0.51 0.35
+  1.000-4.000     30  21.003  1.00 1.00 1.00 1.00
+
