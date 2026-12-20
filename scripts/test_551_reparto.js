@@ -3,7 +3,7 @@
 /* #551, listones L551-2 y L551-3 del ADR 0043 (enmienda tras #547), marco
    LINEAL, con el arnés de #544 sobre el render de producción.
 
-   L551-2  FWHM lineal / física ∈ [0,85; 1,15] en las 9 celdas congeladas del prerregistro.
+   L551-2  FWHM lineal / física ∈ [0,85; 1,15] en las 10 celdas congeladas del prerregistro.
    L551-3  −0,02 ≤ Δln FWHM ≤ Δln M + 0,02 entre pasos (70 mm g 6 y 10; 200 mm g 10).
 
    Rejilla: D 70 y 200 mm, g 6 y 10, desde d = 1 mm hasta 1000× con razón ≤ 1,1

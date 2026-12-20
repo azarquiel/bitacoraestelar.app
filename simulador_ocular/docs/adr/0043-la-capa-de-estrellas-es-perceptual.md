@@ -1344,56 +1344,80 @@ Escrita después de ver el rojo de #807, y declarada **post-hoc**: aceptarla es
 decisión del dueño.
 
 - **Diagnóstico del rojo.** Con el rasterizado por área (ADR 0061), dos celdas
-  pasan de 1,15 en δ = 0: 70/10 a 684× da 1,155 y 200/10 a 910× da 1,167
-  (`simulador_ocular/docs/validacion/spike_664.txt`, bloques 1 y 2). La FWHM
-  medida en píxeles cambia con la fase de la estrella dentro del píxel. Vista en
-  diagonal (δ 0 / 0,25 / 0,5 px, medida del 2026-12-20, sin versionar todavía:
-  la corrida del punto «Resultado» la versiona), y peor que en `main` antes de #664:
-  - 70/10 684×: `main` 1,148 / 1,168 / 1,127; rama 1,155 / 1,151 / 1,142;
-  - 200/10 910×: `main` 1,139 / 1,105 / 1,069; rama 1,167 / 1,133 / 1,123.
+  pasan de 1,15 en δ = 0: 70/10 a 684× da 1,154 y 200/10 a 910× da 1,167. La
+  FWHM lineal/física cambia con la fase de la estrella dentro del píxel. Ya visto
+  antes de escribir esto, en tres fases diagonales (δ = dx = dy = 0 / 0,25 /
+  0,5 px; `simulador_ocular/docs/validacion/fase_807_diagonal.txt`,
+  `node scripts/spike_807_diagonal.js`):
+
+  | celda | pintado | δ 0 | δ 0,25 | δ 0,5 | media | máx − mín |
+  |---|---|---|---|---|---|---|
+  | 70/10 a 684× | rama | 1,154 | 1,150 | 1,142 | 1,149 | 0,013 |
+  | 70/10 a 684× | `main` | 1,148 | 1,168 | 1,127 | 1,147 | 0,041 |
+  | 70/10 a 684× | árbitro | 1,147 | 1,141 | 1,135 | 1,141 | 0,012 |
+  | 200/10 a 910× | rama | 1,167 | 1,132 | 1,123 | 1,141 | 0,044 |
+  | 200/10 a 910× | `main` | 1,139 | 1,105 | 1,069 | 1,104 | 0,070 |
+  | 200/10 a 910× | árbitro | 1,160 | 1,126 | 1,116 | 1,134 | 0,044 |
 
   `main` ya pasaba de 1,15 en δ = 0,25. El test mira una sola fase, δ = 0, así
-  que el veredicto depende de dónde caiga el centro en el píxel, no del sprite.
+  que el veredicto depende de dónde caiga el centro en el píxel.
 - **Regla nueva.** Para L551-2, la FWHM lineal/física de cada celda es la
-  **media aritmética de 10 medidas**: δ = 0 y los 9 desplazamientos de
-  `DESPLAZAMIENTOS` de `scripts/harness_auditoria_estrellas.js` (x, y y diagonal,
-  a 0,25 / 0,5 / 0,75 px). La banda [0,85; 1,15], las 10 celdas congeladas de
-  la enmienda #751 y la FWHM física no cambian. L551-3 sigue en δ = 0.
-- **Grados de libertad.** Dos: el conjunto de fases y el estadístico.
-  - Las fases no se eligen aquí: son las 9 de #664 (ADR 0061), fijadas antes de
-    este rojo, más δ = 0.
-  - Se prefiere la media a la mediana o al máximo porque es lo que ve quien
-    mueve el campo: la estrella pasa por todas las fases. El máximo convertiría
-    L551-2 en un listón de fase, que es el trabajo del guardián de #664.
-  - Las tres fases diagonales ya se vieron antes de escribir esto (medias de la
-    rama 1,149 y 1,141). Las otras seis, no.
-- **Signo predicho.** En 200/10 a 910× la media de las 10 queda **por debajo**
-  de δ = 0 (1,167), porque las tres fases diagonales ya están por debajo. En
-  70/10 a 684× no se predice el signo frente a δ = 0.
-- **Cifra predicha.** Las 10 celdas pasan. La peor es 70/10 a 684×, en
-  [1,135; 1,150], con margen menor de 0,015. Si sale de 1,15, la enmienda **no
-  se ajusta**: L551-2 sigue rojo con #807 y se vuelve a las opciones de
-  pintado (más submuestras o estrechar el sprite).
-- **Caso malo 1 (`rejilla_551_main.txt`) y caso malo 2 (sin calibrar).** Hoy van de
-  0,50 a 0,83, a más de 0,02 de la banda. La fase mueve la FWHM un 3–4 %, así
-  que siguen rechazados en las 10 celdas. Se comprueba con la misma media de 10.
-- **Caso malo nuevo: un sprite más ancho.** La regla debe rechazar el pintado
-  de `main` con la FWHM física dividida entre 1,03; es decir, juzgar `main` con
-  la banda [0,85; 1,15/1,03]. Esto equivale a un sprite un 3 % más ancho, que
-  es el tamaño de la oscilación de fase. Se predice rechazado en al menos una
-  celda. Si pasa en las 10, la media esconde un ensanche del orden de la
-  oscilación y la regla no tiene potencia.
-- **Controles del mismo régimen.** Con la regla nueva se juzgan también `main`
-  (`rasterArea: false`) y el árbitro de `spike_664.txt` (lienzo con degradado
-  promediado, 16×16, sin redondeo, sin recorte). Se predice que los dos pasan en
-  las 10. Si `main` no pasa, se dice: L551-2 ya era rojo en `main` en otras
-  fases.
-- **Potencia en todo el rango libre.** La única libertad es el conjunto de
-  fases, que está fijado. Con 1 fase (δ = 0), el veredicto de 70/10 a 684× cambia
-  con la fase (de 1,127 a 1,168 en `main`). Con 10, la cifra no depende de una
-  fase sola.
+  **media aritmética sobre la rejilla uniforme de fases 4×4**: dx, dy ∈ {0;
+  0,25; 0,5; 0,75} px, 16 medidas. La banda [0,85; 1,15], las 10 celdas
+  congeladas de la enmienda #751 y la FWHM física no cambian. L551-3 sigue en
+  δ = 0, porque compara pasos en la misma fase.
+- **Grados de libertad.** Dos, sin ajuste numérico:
+  - *Conjunto de fases.* La rejilla 4×4 muestrea uniforme la celda del píxel,
+    que es lo que recorre una estrella al mover el campo. Se descartó el
+    conjunto de #664 (δ 0 + 9 desplazamientos) porque sobrepondera los ejes
+    (x e y entran 6 veces, la diagonal 3, el centro 1); lo señaló el revisor,
+    no los datos.
+  - *Estadístico.* La media, porque es lo que ve quien mueve el campo. Se eligió
+    **después** de ver las tres diagonales de la tabla: queda por escrito.
+  - *Robustez.* El veredicto de las 10 celdas debe salir igual con la mediana
+    de las 16 y con la media de las 10 fases de #664. Si cambia en alguna
+    celda, la regla depende de la elección y la enmienda no se acepta.
+- **Forma separada de la amplitud (estimador frente a sprite).** `fwhmRadial`
+  toma como pico la muestra máxima, así que su FWHM depende de la fase aunque el
+  sprite no cambie. Dos hipótesis, con signo:
+  - *estimador:* la dispersión (máx − mín sobre las 16) de la rama y la del árbitro
+    difieren ≤ 0,01 en las dos celdas rojas;
+  - *sprite:* la rama oscila más que el árbitro en más de 0,01.
+
+  Se predice **estimador** (en la diagonal ya vista difieren 0,001 y 0,000). Se
+  publica la dispersión de rama, `main` y árbitro en las 10 celdas.
+- **Signo predicho de la media frente a δ = 0.** Por debajo en las dos celdas
+  rojas: 200/10 a 910× (< 1,167; poco arriesgado, las diagonales ya bajan) y
+  70/10 a 684× (< 1,154; arriesgado, x e y no se han visto).
+- **Cifra predicha.** Pasan las 10 celdas. La peor es 70/10 a 684×, en
+  [1,135; 1,150]. Si sale de 1,15, la enmienda **no se ajusta**: L551-2 sigue
+  rojo con #807 y se vuelve a las opciones de pintado.
+- **Casos malos 1 y 2.** Se juzgan en δ = 0, sobre lo ya versionado: no se
+  regenera el código viejo con 16 fases. Van de 0,520 a 0,795 (caso 1,
+  `rejilla_551_main.txt`) y de 0,500 a 0,832 (caso 2). Con la oscilación de
+  fase más ancha vista (0,070), la media podría subir hasta 0,035 sobre δ = 0, y
+  el caso 2 quedaría en 0,867 en la cota peor. Por eso solo se afirma el rechazo
+  en δ = 0, no con la media.
+- **Caso malo de fase: la media diluye.** Un ensanche uniforme del sprite no
+  sirve de caso malo, porque la media de valores escalados es la media escalada.
+  El riesgo que añade la regla es un defecto que solo aparece en algunas fases.
+  Caso malo: la rama con la FWHM ×1,10 solo en las 3 fases diagonales no nulas
+  de la rejilla ((0,25; 0,25), (0,5; 0,5), (0,75; 0,75)), aplicado a las medidas.
+  La media sube 3/16 × 10 % = 1,9 %.
+  - Se predice rechazo solo donde la media de la rama pase de 1,15/1,019 =
+    1,129: las dos celdas rojas. En las otras 8, la media **no** lo rechaza.
+  - Es potencia limitada, y queda dicho. Un listón de dispersión de la FWHM con
+    la fase falta, y es deuda en #809. El guardián de #664 no lo cubre: mide ΣF
+    y Σ de pantalla, no la FWHM.
+- **Controles del mismo régimen.** Con la misma regla se juzgan `main`
+  (`rasterArea: false`) y el árbitro (lienzo con degradado promediado, 16×16,
+  sin redondeo ni recorte). Se predice que los dos pasan en las 10. Si `main` no
+  pasa, se anota que la regla de celdas de #751 ya estaba al borde en `main` y
+  se cita en #809; no cambia el veredicto de la rama.
+- **Referencia no degenerada.** El denominador es la FWHM física teórica,
+  constante por celda; no hay celda de referencia.
 - **Alcance.** Solo L551-2, en las 10 celdas congeladas. No toca L551-1,
   L551-3, L666 ni el guardián de #664. Una sola ley de pintado en esas celdas:
-  g 6 y g 10 sin araña ni glow van por el área.
+  g 6 y g 10 sin araña ni glow van por el área (la araña es #808).
 - **Resultado.** Pendiente. Se corre con `node scripts/spike_807_fases.js` y se
   versiona en `simulador_ocular/docs/validacion/fases_807.txt`.
