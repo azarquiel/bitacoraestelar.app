@@ -1,4 +1,4 @@
-/* Spike #596 AC2 (ADR 0058): la cola del halo con el LIMEPY de de Boer et al. 2019.
+/* Spike #596 AC2 (ADR 0062): la cola del halo con el LIMEPY de de Boer et al. 2019.
    Uso:
      node scripts/spike_596_limepy.js            comprobación del solucionador + k aproximado por cúmulo
      node -r ./scripts/spike_596_limepy.js <script>   con LIMEPY_596=1: reescribe la curva de Trager de
@@ -93,7 +93,7 @@ function idHarris(n) { // ngc6205 → NGC 6205; pal5 → Pal 5; resto tal cual
   return pre + ' ' + m[2];
 }
 
-/* Curva nueva de la regla (ADR 0058) sobre la fila e de BITACORA_GLOBULARES, o null si no aplica. */
+/* Curva nueva de la regla (ADR 0062) sobre la fila e de BITACORA_GLOBULARES, o null si no aplica. */
 var cache = {};
 function curvaNueva(e, b) {
   var t = e[13]; if (!t) return null;
@@ -134,7 +134,7 @@ if (require.main !== module && process.env.LIMEPY_596) {
 
 if (require.main === module) {
   var b1 = leerB1(), errs = [];
-  console.log('Comprobación del solucionador (ADR 0058): rh3D/rt del modelo frente a rhLime/rtLime de B1');
+  console.log('Comprobación del solucionador (ADR 0062): rh3D/rt del modelo frente a rhLime/rtLime de B1');
   b1.forEach(function (b) {
     var m = cache[b.nombre] = limepy(b.W0, b.g), obs = b.rh / b.rt, e = (m.rhSobreRt - obs) / obs;
     errs.push(Math.abs(e));

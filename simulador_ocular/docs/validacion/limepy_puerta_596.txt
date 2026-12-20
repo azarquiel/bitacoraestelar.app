@@ -1,7 +1,7 @@
-# Puerta del solucionador LIMEPY (ADR 0058), #596. 2026-12-14.
+# Puerta del solucionador LIMEPY (ADR 0062), #596. 2026-12-14.
 # Orden: node scripts/spike_596_limepy.js ; datos simulador_ocular/docs/validacion/deboer2019_b1.tsv (VizieR J/MNRAS/485/4906/tableb1, espejo vizier.cfa.harvard.edu).
 
-Comprobación del solucionador (ADR 0058): rh3D/rt del modelo frente a rhLime/rtLime de B1
+Comprobación del solucionador (ADR 0062): rh3D/rt del modelo frente a rhLime/rtLime de B1
   >3 %  ngc1261 W0 3.63 g 2.82 modelo 0.0203 B1 0.0197 (3.2 %)
   >3 %  ngc3201 W0 5.75 g 2.3 modelo 0.0208 B1 0.0200 (3.9 %)
   >3 %  ngc4590 W0 5.17 g 2.46 modelo 0.0204 B1 0.0194 (5.0 %)

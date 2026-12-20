@@ -2112,13 +2112,13 @@ el residuo es del punto 5 (fuera de alcance) y AC4 sale **parcial** para ese
 rango, sin forzarlo. Esta lectura suaviza el AC4 del ticket: aceptarla es
 decisión del dueño.
 
-**Revisión.** Revisor con contexto limpio sobre `763f952`. Huecos cerrados en
+**Revisión.** Revisor con contexto limpio sobre `8a0cb39`. Huecos cerrados en
 el commit siguiente: «perfil» ganado por exclusión (pasa a «no campo» y AC2/AC3
 piden prerregistro propio); umbral de F sin cifra (T = 2√M, del listón de
 AC4); N_ctrl = 0 sin σ; extratidales sin voto (pasan a condición de validez);
 corrida del arnés sin fichero (`atribucion_596.txt`) y el 433 frente a 426;
 casilla sin cubrir de la regla (orden de evaluación). Segunda pasada sobre
-`819b31c`: T sobre el total y no por rango (declarado), F sin σ_F, objetivo
+`12b68c5`: T sobre el total y no por rango (declarado), F sin σ_F, objetivo
 de AC2 = E − F, potencia del control extratidal (≈ 25 estrellas, F + 19) y
 texto del caso malo. Ninguno cambia la regla.
 

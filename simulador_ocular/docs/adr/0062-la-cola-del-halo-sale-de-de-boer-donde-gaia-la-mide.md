@@ -3,7 +3,7 @@ Estado: rechazado (salida 2, k = 1,094 < 1,220; 2026-12-14). Producción sin cam
 Ticket #596, AC2 y AC4 (épica #598, padre #590). Tocaría producción: `resources/js/bitacora-cumulos.js`
 (`formaTrager`) y `simulador_ocular/resources/js/globulares-datos.js`.
 
-# 0058 · La cola del halo sale del ajuste LIMEPY de de Boer et al. 2019 donde Gaia la mide
+# 0062 · La cola del halo sale del ajuste LIMEPY de de Boer et al. 2019 donde Gaia la mide
 
 ## Contexto
 
@@ -141,7 +141,7 @@ Si no hay arreglo, el código vuelve a `main`, y el spike y su salida se quedan 
 
 ### Revisión
 
-Revisor con contexto limpio sobre `b3ab6ed`. Sin ver ninguna fila de B1. Los huecos se cierran
+Revisor con contexto limpio sobre `6966723`. Sin ver ninguna fila de B1. Los huecos se cierran
 aquí, y lo que se escribe aquí manda sobre lo de arriba:
 
 1. **E3.2b recorta la ventana por arriba.** Con un factor k, el tramo 4-8 de M13 pasa a
@@ -181,14 +181,14 @@ aquí, y lo que se escribe aquí manda sobre lo de arriba:
 
 Los huecos 1, 3 y 6 cambian la regla: hay una segunda revisión.
 
-**Segunda revisión** (sobre `9440270`): 1, 2, 3, 5, 7 cerrados. Se cierran aquí:
+**Segunda revisión** (sobre `e3a77a1`): 1, 2, 3, 5, 7 cerrados. Se cierran aquí:
 - **4.** Signo predicho: si el tramo 4 r_h-r_t gana flujo, el modelo interior baja y cat/mod
   **sube** en todas las filas de ≤2 y ≤4. Si 2-4 cambia por el empalme, se mueve menos que 4-8. Un
   movimiento de signo contrario delata un error del solucionador → sin veredicto.
 - **6a.** La columna `rhLime` del ReadMe de B1 dice «Half-mass radius from the Limepy model fit»,
   sin decir si es 3D o proyectado. Se toma 3D (convención de limepy). Si la comprobación falla:
   sin veredicto, nunca un pase falso.
-- **8.** `halo_e3_596.txt` sale de `node scripts/test_halo_v7_e3.js` sobre `0690337`.
+- **8.** `halo_e3_596.txt` sale de `node scripts/test_halo_v7_e3.js` sobre `b18351f`.
 - **A (nuevo).** Un fallo de E3.2b en **cualquier** cúmulo de la regla lleva a la salida 4. Se
   dice cuál y no se excluye a posteriori. Ya cerca del listón: M2 8-∞ −0,20 (5 puntos) y M55
   4-8 −0,17 (4 puntos).
