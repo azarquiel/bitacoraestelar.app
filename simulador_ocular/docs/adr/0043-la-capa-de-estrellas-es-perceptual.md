@@ -1482,12 +1482,16 @@ dos se juzgan juntas.
      las 10 fases de #664.
   3. Los guardianes de #664 en `scripts/test_arnes_auditoria_estrellas.js`
      (ΣF ≤ 2 % con la fase) y L551-3, L666-1 y el resto de la batería rápida
-     sin rojos nuevos. Si L666-1 pasa pero su centinela de base se mueve, se
-     actualiza su tabla con #807 como origen, como en #664.
+     sin rojos nuevos. Se juzga con `subRaster: 8` puesto en producción, sin
+     commit, en la misma sesión: `NODE_USE_ENV_PROXY=1 node scripts/bateria.js
+     --rapida`, con su resumen en `simulador_ocular/docs/validacion/sub8_807_bateria.txt`.
+     Los rojos que el cambio de `test_551_reparto.js` arreglaría (L551-2 en
+     δ = 0) no cuentan: ese test se juzga con la condición 1.
   4. Coste: `node scripts/medir_coste_capa_estrellas.js --n 10`, mediana, en
      las tres escenas, ≤ 1,10 × `main` (`--raiz`, c84a521) en la misma máquina
-     y la misma sesión. El 1,10 es el criterio 6 de #664 («no crece más de un
-     10 % frente a `main`»), y `main` es el de ese criterio: el lienzo, sin
+     y la misma sesión. El 1,10 es el criterio 6 del cuerpo de la issue #664
+     (https://github.com/azarquiel/bitacoraestelar.app/issues/664: «no crece más
+     de un 10 % frente a `main`»), y `main` es el de ese criterio: el lienzo, sin
      rasterizado por área. Se publica además el cociente frente a la rama con
      4×4, solo informativo: puede salir hasta un 40-70 % más lento que hoy y
      pasar.
@@ -1524,7 +1528,8 @@ dos se juzgan juntas.
   sin versionar). Se vuelve a medir en la corrida con 4 decimales y se cita de
   `sub8_807.txt`; la regla tiene que rechazarlo.
 - **Caso malo de coste.** 16×16 (16× el bucle de 4×4) tiene que dar rojo en el
-  listón de coste, o el listón no rechaza nada. Se mide en la misma corrida.
+  listón de coste, o el listón no rechaza nada. Se mide en la misma corrida. Si
+  16×16 pasa, la condición 4 no cuenta y la enmienda no se acepta.
 - **Potencia de la media frente a δ = 0.** Los casos malos 1 y 2 siguen sin
   potencia demostrada con la media (enmienda #807, r máx = 7,6 %). No cambia
   aquí.
@@ -1535,5 +1540,11 @@ dos se juzgan juntas.
   lo hace en δ = 0); sale de `ESPERADOS`. La araña y el glow siguen en el lienzo
   (#808). La dispersión de la FWHM con la fase sigue sin vigilar (#809). El coste
   en Chrome no se mide; si Node sale verde, queda como «no verificado».
+- **Revisión del prerregistro.** Subagente limpio sobre 7209b79: árbitro ≠ límite
+  del rasterizado, signo sin umbral, caso malo de fase no repetido, origen del
+  1,10, forma/amplitud, 1,1504 sin versionar; cerrados en ce4daa3. Segunda vuelta
+  sobre ce4daa3: cita del 1,10, cómo se corre la condición 3 y el caso malo de
+  coste que pasa; cerrados en el commit siguiente (procedimiento, sin cambiar
+  la regla).
 - **Resultado.** Pendiente. Se corre con `node scripts/spike_807_sub8.js` y se
   versiona en `simulador_ocular/docs/validacion/sub8_807.txt`.
