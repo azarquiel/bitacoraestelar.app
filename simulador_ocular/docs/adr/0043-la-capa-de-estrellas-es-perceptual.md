@@ -1337,3 +1337,63 @@ misma regla, sin tocar los listones:
 
 L666-2 (Σ crece estrictamente al bajar g) sigue en verde en los tres oculares.
 El assert de ±0,001 de `scripts/test_aureola_radio.js` pasa a la columna «con #664».
+
+### Enmienda #807: L551-2 se mide promediando la fase subpíxel (prerregistro)
+
+Escrita después de ver el rojo de #807, y declarada **post-hoc**: aceptarla es
+decisión del dueño.
+
+- **Diagnóstico del rojo.** Con el rasterizado por área (ADR 0061), dos celdas
+  pasan de 1,15 en δ = 0: 70/10 a 684× da 1,155 y 200/10 a 910× da 1,167
+  (`simulador_ocular/docs/validacion/spike_664.txt`, bloques 1 y 2). La FWHM
+  medida en píxeles cambia con la fase de la estrella dentro del píxel. Vista en
+  diagonal (δ 0 / 0,25 / 0,5 px, medida del 2026-12-20, sin versionar todavía:
+  la corrida del punto «Resultado» la versiona), y peor que en `main` antes de #664:
+  - 70/10 684×: `main` 1,148 / 1,168 / 1,127; rama 1,155 / 1,151 / 1,142;
+  - 200/10 910×: `main` 1,139 / 1,105 / 1,069; rama 1,167 / 1,133 / 1,123.
+
+  `main` ya pasaba de 1,15 en δ = 0,25. El test mira una sola fase, δ = 0, así
+  que el veredicto depende de dónde caiga el centro en el píxel, no del sprite.
+- **Regla nueva.** Para L551-2, la FWHM lineal/física de cada celda es la
+  **media aritmética de 10 medidas**: δ = 0 y los 9 desplazamientos de
+  `DESPLAZAMIENTOS` de `scripts/harness_auditoria_estrellas.js` (x, y y diagonal,
+  a 0,25 / 0,5 / 0,75 px). La banda [0,85; 1,15], las 10 celdas congeladas de
+  la enmienda #751 y la FWHM física no cambian. L551-3 sigue en δ = 0.
+- **Grados de libertad.** Dos: el conjunto de fases y el estadístico.
+  - Las fases no se eligen aquí: son las 9 de #664 (ADR 0061), fijadas antes de
+    este rojo, más δ = 0.
+  - Se prefiere la media a la mediana o al máximo porque es lo que ve quien
+    mueve el campo: la estrella pasa por todas las fases. El máximo convertiría
+    L551-2 en un listón de fase, que es el trabajo del guardián de #664.
+  - Las tres fases diagonales ya se vieron antes de escribir esto (medias de la
+    rama 1,149 y 1,141). Las otras seis, no.
+- **Signo predicho.** En 200/10 a 910× la media de las 10 queda **por debajo**
+  de δ = 0 (1,167), porque las tres fases diagonales ya están por debajo. En
+  70/10 a 684× no se predice el signo frente a δ = 0.
+- **Cifra predicha.** Las 10 celdas pasan. La peor es 70/10 a 684×, en
+  [1,135; 1,150], con margen menor de 0,015. Si sale de 1,15, la enmienda **no
+  se ajusta**: L551-2 sigue rojo con #807 y se vuelve a las opciones de
+  pintado (más submuestras o estrechar el sprite).
+- **Caso malo 1 (`rejilla_551_main.txt`) y caso malo 2 (sin calibrar).** Hoy van de
+  0,50 a 0,83, a más de 0,02 de la banda. La fase mueve la FWHM un 3–4 %, así
+  que siguen rechazados en las 10 celdas. Se comprueba con la misma media de 10.
+- **Caso malo nuevo: un sprite más ancho.** La regla debe rechazar el pintado
+  de `main` con la FWHM física dividida entre 1,03; es decir, juzgar `main` con
+  la banda [0,85; 1,15/1,03]. Esto equivale a un sprite un 3 % más ancho, que
+  es el tamaño de la oscilación de fase. Se predice rechazado en al menos una
+  celda. Si pasa en las 10, la media esconde un ensanche del orden de la
+  oscilación y la regla no tiene potencia.
+- **Controles del mismo régimen.** Con la regla nueva se juzgan también `main`
+  (`rasterArea: false`) y el árbitro de `spike_664.txt` (lienzo con degradado
+  promediado, 16×16, sin redondeo, sin recorte). Se predice que los dos pasan en
+  las 10. Si `main` no pasa, se dice: L551-2 ya era rojo en `main` en otras
+  fases.
+- **Potencia en todo el rango libre.** La única libertad es el conjunto de
+  fases, que está fijado. Con 1 fase (δ = 0), el veredicto de 70/10 a 684× cambia
+  con la fase (de 1,127 a 1,168 en `main`). Con 10, la cifra no depende de una
+  fase sola.
+- **Alcance.** Solo L551-2, en las 10 celdas congeladas. No toca L551-1,
+  L551-3, L666 ni el guardián de #664. Una sola ley de pintado en esas celdas:
+  g 6 y g 10 sin araña ni glow van por el área.
+- **Resultado.** Pendiente. Se corre con `node scripts/spike_807_fases.js` y se
+  versiona en `simulador_ocular/docs/validacion/fases_807.txt`.
