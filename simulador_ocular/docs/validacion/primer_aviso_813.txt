@@ -57,7 +57,7 @@ y M6 recorre la vía síncrona entera. Pero lo que decide si esa vía termina es
 y con ~71 000 filas fallan todos por plazo:
   ARI   40 s  (ese día, caído; un día sano está sin medir aquí)
   ESA   40 s  (plazo agotado por coste)
-  GAVO  25-34 s sonda + 24-32 s segura, ambas 500 «timed out»
+  GAVO  24-34 s sonda + 24-32 s segura, ambas 500 «timed out»
   AIP   3 s   (lanzar la cadena)
 Suma 131-144 s antes del primer 202. La segura repite en GAVO un cono que GAVO acaba de rechazar por plazo,
 ahora con ORDER BY (más caro): son 24-32 s perdidos casi seguro.

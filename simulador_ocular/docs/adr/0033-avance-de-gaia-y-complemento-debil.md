@@ -280,7 +280,7 @@ muestreo denso).
 ## Enmienda #813 (2026-12-20): umbral de la pista por coste de la sonda
 
 **Por qué.** M6 (pista ~71 000, bajo 159 090) recibe su primer 202 a los 130-146 s en producción, porque
-la vía síncrona agota todos los plazos: ARI 40 s, ESA 40 s, GAVO 25-34 s en la sonda y 24-32 s en la
+la vía síncrona agota todos los plazos: ARI 40 s, ESA 40 s, GAVO 24-34 s en la sonda y 24-32 s en la
 segura (`../validacion/primer_aviso_813.txt` §1-§3). El umbral de hoy mide filas contra el techo
 (175 000 / 1,1); lo que decide la espera es si la sonda termina. #526 (abierto) pedía lo mismo con dos
 semanas de log; aquí se mide directo, porque el log de producción no se lee desde fuera y solo guarda
@@ -294,64 +294,88 @@ predictor sigue siendo `prevision` (G ≤ `mag`, desde `desde`, histograma del A
 añade un segundo umbral: con el mismo predictor, el de 159 090 quedaría muerto. `prevision_cono`
 (G ≤ 21) queda como informativo: cambiar de predictor es otra regla y no se juzga aquí.
 
-**Métrica.** Por cono: ¿la sonda sirve el cono? Sirve = devuelve JSON TAP con filas dentro de sus
-plazos de hoy (ARI 40 s, ESA 40 s, GAVO 55 s, CDS 55 s, cortando en plazo como el proxy). Se anotan
-además el tiempo hasta ese JSON, el proveedor y la release. Un cono que la sonda no sirve hoy acaba en
-la cadena; con B llega a la misma cadena ~80-140 s antes, así que no pierde ni tiempo hasta las
-estrellas ni release. El único perjudicado por B es un cono **servido** con pista ≥ U₂: pasaría de
-estrellas en ≤ ~135 s (DR4 si sirve ARI o ESA) a 202 + cadena, que en un mal día de AIP acaba en DR3
-(9 de 9 cadenas, `../validacion/cadena_aip_726.txt`). Ese es el caso malo de #813 y lo que juzga la
-regla.
+**Métrica.** Por cono se corre solo la sonda, con la función del proxy (`gaia_fetch_urls(..., 'sonda',
+true)`): plazos ARI 40 s, ESA 40 s, GAVO 55 s, CDS 55 s; tras un 500 «timed out» de GAVO, CDS no se
+pide (`gaia_tras_plazo`); si GAVO da http 0, sí. Se anota el tiempo, el proveedor, la release y las
+filas. Un cono es **perjudicable** si la sonda lo sirve sin truncar (filas < 175 000, como
+`gaia_truncada` en `gaia_fetch`) y además lo sirve ARI o ESA (DR4) o tarda ≤ 70 s (lo que tarda una
+cadena AIP rápida: 82-86 s hasta el 200 en M7, `../validacion/primer_aviso_813.txt` §1). Con B, ese
+cono pasaría a 202 + cadena, que en un mal día de AIP acaba en DR3 (9 de 9 cadenas,
+`../validacion/cadena_aip_726.txt`): es el caso malo de #813. Un cono que la sonda sirve tarde por GAVO
+o CDS (DR3, hasta 40 + 40 + 55 + 55 = 190 s) o que no sirve (va a la segura, que puede servir DR3
+truncado, o a la cadena) no es perjudicable: con B llega antes a la cadena, que da DR4 o, en el peor
+caso, la misma DR3. Ese «antes» no se mide aquí.
 
-**Puerta de salud (antes y después de la tirada).** `SELECT TOP 1 ra FROM gaiadr4.gaia_source` en el
-TAP síncrono de ARI y de ESA, cada uno 200 con datos en ≤ 10 s. Si falla al empezar, no se corre. Si
-falla al terminar, la tirada no vale y se repite otro día. Hoy (2026-12-20 19:38) ARI no contesta:
-la tirada no se corre hoy.
+**Puerta de salud (al empezar y al terminar).** `SELECT TOP 1 ra FROM gaiadr4.gaia_source` en el TAP
+síncrono de ARI y de ESA, cada uno 200 con una fila en ≤ 10 s (elección: el TOP 1 de ESA tardó 4,2 s el
+2026-12-20, `../validacion/primer_aviso_813.txt`). Si falla al empezar, no se corre. Si falla al
+terminar, la tirada no vale. Hoy (2026-12-20 19:38) ARI no contesta: la tirada no se corre hoy.
+
+**Control positivo intercalado.** Antes del cono 1 y cada 10 conos, el cono de la rejilla con pista más
+cercana a 15 000 (fuera de la muestra). Tiene que salir perjudicable (servido por ARI o ESA). Si falla
+una vez, la tirada no vale: la salud se ha caído a mitad, o el TOP 1 no representa una consulta real.
 
 **Conos.** Elegidos por el script, no a mano: rejilla galáctica l = 0°, 5°, …, 355° × b = −8°, −4°,
-−2°, 0°, 2°, 4°, 8°, con rad 0,5°, mag 19,5 y desde 15 (la petición del simulador en la línea base).
-Fuera los que caen a < 2° de M6, M7 y M13 (ya vistos en #813). Se calcula la pista de cada uno (sin red)
-y se quedan los de 20 000 ≤ pista < 159 090. De ellos se toman 40, repartidos por igual en log(pista)
-(el más cercano a cada uno de 40 cuantiles). Script: `scripts/medir_sonda_813.php`, que solo corre
-la sonda (`gaia_fetch_urls(..., 'sonda', true)`), sin segura ni cadena, en orden de pista creciente.
-Salida a `sonda_pista_813` (fichero de texto en `docs/validacion/`, se crea al correr), con la orden exacta y la puerta de salud.
+−2°, 0°, 2°, 4°, 8°, con rad 0,5°, mag 19,5 y desde 15 (la petición de la línea base). Fuera los que
+caen a < 2° de M6, M7 y M13 (ya vistos en #813). Se calcula la pista de cada uno (sin red) y quedan los
+de 20 000 ≤ pista < 159 090. Se toman 80: para i = 0…79, el candidato aún no elegido con log(pista) más
+cercano a log 20 000 + (log 159 090 − log 20 000)·(i + 0,5)/80. Si hay menos de 80 candidatos, la
+tirada no decide. Se miden en orden aleatorio (`mt_srand(813)` y `shuffle`), para que una deriva de
+carga a lo largo de la tarde no se confunda con la pista. Script: `scripts/medir_sonda_813.php`.
+Salida a `sonda_pista_813` (fichero de texto en `docs/validacion/`, se crea al correr), con la orden
+exacta, la puerta de salud y el estado del repo.
 
-**Rejilla de la regla.** La pista es continua; los candidatos a U₂ son las pistas medidas. Con 40
-conos repartidos en log de 20 000 a 159 090, el paso es ~5 % de pista: es la resolución de U₂.
+**Rejilla de la regla.** Los candidatos a U₂ son las pistas medidas: paso ln(159 090/20 000)/79 =
+2,6 % de pista.
 
 **Regla.**
-1. Sea P* la mayor pista de un cono servido. U₂ = 1,1 · P*, redondeado a millar hacia arriba (el
-   mismo margen 1,1 que el umbral de hoy; cubre que un cono servido justo encima de P* no se haya
-   muestreado). Si no hay ningún cono servido, P* = 20 000.
-2. **Potencia:** hacen falta ≥ 12 conos medidos con U₂ ≤ pista < 159 090, todos no servidos. Si
-   la verdadera tasa de servicio en esa franja fuera del 15 %, ver 0 de 12 pasa con p = 0,85¹² = 0,14.
-3. B pasa si U₂ < 159 090 y se cumple 2. Entonces `GAIA_PISTA_UMBRAL = U₂`.
-4. B se rechaza si U₂ ≥ 159 090 o hay < 12 conos en la franja: los servidos y los no servidos se
-   solapan hasta cerca del umbral de hoy, como sugiere #526 (fallos desde 29 000, éxitos que rozan el
-   corte). Entonces se va a la opción C de #813 (tope de tiempo a la vía síncrona), que es otra
-   enmienda con su prerregistro.
+1. P* = mayor pista de un cono perjudicable de la muestra. Si no hay ninguno, la tirada no vale (con
+   M13 servido por ESA en 13 s, cero perjudicables indica salud rota).
+2. **Confirmación de la frontera.** El cono P* y los 3 conos medidos inmediatamente por encima se
+   miden 2 veces más, al final. Si cualquiera de los 3 sale perjudicable en alguna repetición, pasa a
+   ser P* (y se repite este paso con sus 3 siguientes). Si P* no sale perjudicable en ninguna de sus
+   2 repeticiones, se anota pero P* no baja (el lado conservador). Una caché caliente en el TAP sesga
+   las repeticiones hacia «servido», también hacia el lado conservador.
+3. U₂ = max(24 000, 1,1 · P*), redondeado a millar hacia arriba. El 1,1 cubre el hueco de la muestra
+   entre P* y el siguiente cono (~4 pasos de la rejilla). El suelo 24 000 = 1,1 × 21 641, la pista de
+   M13, el caso malo conocido (ESA lo sirve en DR4 en 13 s).
+4. **Potencia.** Hacen falta ≥ 36 conos medidos con U₂ ≤ pista < 159 090 (todos no perjudicables, por
+   construcción). #526 AC 3 fija el punto de equilibrio: saltar la sonda compensa si falla en más del
+   ~92 % de la franja. Si la tasa real de perjudicables en la franja fuera del 8 %, ver 0 de 36 pasa con
+   p = 0,92³⁶ = 0,05. Con 80 conos al 2,6 %, eso exige U₂ ≲ 159 090 · e^(−36 · 0,026) ≈ 62 000, es
+   decir P* ≲ 56 000. Rango libre de U₂: de 24 000 a ~62 000.
+5. B pasa si se cumplen 1, 2 y 4. Entonces `GAIA_PISTA_UMBRAL = U₂`.
+6. B se rechaza si no se cumple 4 (P* demasiado alto o perjudicables y no perjudicables solapados
+   hasta cerca del umbral de hoy). Entonces se va a la opción C de #813 (tope de tiempo a la vía
+   síncrona), con su propia enmienda y prerregistro.
 
-**Signo predicho.** La fracción de conos servidos baja al subir la pista. Por la línea base, M13
-(pista 21 641) la sirve ESA en 13 s y M6 (~71 000) no la sirve nadie: se espera P* entre esas dos.
-Si hay servidos por encima de 100 000 y no servidos por debajo de 30 000 a la vez (sin separación),
-la pista no ordena el coste: B se rechaza aunque la regla dé un U₂.
+**Signo predicho.** La fracción de perjudicables baja al subir la pista, y P* cae entre la pista de M13
+(21 641, servida por ESA en 13 s) y la de M6 (70 984-71 338, no la sirve nadie el 2026-12-20). Si
+P* > 56 000, la regla 4 ya rechaza B. Si hay perjudicables por encima de 100 000 y no servidos por
+debajo de 30 000 a la vez, la pista no ordena el coste: B se rechaza aunque la regla dé un U₂.
 
-**Grados de libertad.** Uno (U₂), fijado por la regla. El margen 1,1, el mínimo de 12, la rejilla y
-el filtro de conos se fijan aquí, antes de ver datos.
+**#813 AC 5.** Con B aceptado, U₂ ≤ 62 000 < 70 984 (la pista de M6), así que M6 va directo a la cadena
+y su primer 202 sale en ~3 s (como M7, `../validacion/primer_aviso_813.txt` §1). Si B se rechaza, el
+AC 5 queda para la opción C.
+
+**Grados de libertad.** Uno (U₂), fijado por la regla. El suelo, el margen 1,1, el mínimo de 36, la
+rejilla, la semilla y el filtro de conos se fijan aquí, antes de ver datos.
 
 **Forma frente a amplitud.** No aplica: la regla es un corte en una variable, no una curva.
 
-**Control del mismo régimen y control nulo.** 6 conos de la muestra (el 1.º, 8.º, 15.º, 22.º, 29.º y
-36.º por pista) se miden otra vez al final de la tirada. Si alguno cambia de servido a no servido o al
-revés, se anota; si cambian ≥ 2 de 6, la medida es inestable a nivel de cono y la tirada no decide
-(se repite otro día con la misma regla).
+**Control nulo y del mismo régimen.** El control positivo intercalado (salud durante la tirada) y la
+confirmación de la frontera (regla 2: la medida se repite donde movería U₂). Cada cambio de servido a
+no servido, o al revés, en las repeticiones se anota.
 
-**Alcance.** Solo rad 0,5°, mag 19,5 y desde 15. El umbral se aplica a todas las peticiones, así que con
-otro radio o magnitud, el mismo número de filas previstas puede costar distinto en la sonda. Si B pasa,
-se abre issue de deuda para medir rad 1° y mag 20. Un solo día con la puerta de salud verde.
+**Alcance.** Solo rad 0,5°, mag 19,5 y desde 15, un solo día con la puerta de salud verde. El umbral se
+aplica a todas las peticiones, y con otro radio o magnitud el mismo número de filas previstas puede
+costar distinto: deuda en #817 (medir rad 1°, mag 20 y sin desde).
 
-**Informativo, sin listón.** `prevision_cono` de cada cono, el tiempo esperado al primer dato con la
-fórmula de #526 AC 3 por franja, y el proveedor que sirve.
+**Contexto, no cifra de la regla.** #526 cuenta 13 de 17 campos del plano con la sonda de GAVO fallida,
+con previsiones de 29 000 a 186 000 (texto de #517, sin fichero versionado).
 
-**Test guardián (#813 AC 6).** En `scripts/test_gaia_regimen.php`: con pista U₂ + 1, la primera petición
-es crear la cadena (ninguna sonda); con U₂, la primera es la sonda.
+**Informativo, sin listón.** `prevision_cono` de cada cono, el proveedor que sirve, y el tiempo
+esperado al primer dato por franja con la fórmula de #526 AC 3.
+
+**Test guardián (#813 AC 6).** En `scripts/test_gaia_regimen.php`: la pista de M13 (21 641) va a la
+sonda, la de M6 (70 984) a la cadena, y U₂ + 1 crea la cadena sin ninguna sonda.
