@@ -55,8 +55,8 @@ for ($i = 0; $i < S813_N && $cand; $i++) {
 }
 if (count($muestra) < S813_N) { exit("# menos de " . S813_N . " candidatos: la tirada no decide\n"); }
 usort($muestra, fn($a, $b) => $a['p'] <=> $b['p']);
-/* Control positivo: el cono sobrante con pista más cercana a 15 000 (se busca en toda la rejilla, fuera de la muestra). */
-$pos = null;
+/* Control positivo: los 9 conos de la rejilla con pista más cercana a 15 000 (fuera de la muestra), uno por pasada. */
+$pos = [];
 foreach (range(0, 355, 5) as $l) {
     foreach ([-8, -4, -2, 0, 2, 4, 8] as $b) {
         [$ra, $de] = s813_gal_a_ecu($l, $b);
@@ -64,10 +64,12 @@ foreach (range(0, 355, 5) as $l) {
         [$qra, $qde, $qrad, $qmag] = gaia_cuantizar($ra, $de, S813_RAD, S813_MAG);
         $cono = null;
         $p = gaia_pista_prevision($qra, $qde, $qrad, $qmag, S813_DESDE, $avance, $cono);
-        if ($p !== null && $p < S813_MIN && ($pos === null || abs($p - 15000) < abs($pos['p'] - 15000))) { $pos = compact('l', 'b', 'qra', 'qde', 'qrad', 'qmag', 'p', 'cono'); }
+        if ($p !== null && $p < S813_MIN) { $pos[] = compact('l', 'b', 'qra', 'qde', 'qrad', 'qmag', 'p', 'cono'); }
     }
 }
-printf("# control positivo: l=%d b=%+d ra=%s dec=%s pista=%d\n", $pos['l'], $pos['b'], $pos['qra'], $pos['qde'], $pos['p']);
+usort($pos, fn($a, $b) => abs($a['p'] - 15000) <=> abs($b['p'] - 15000));
+$pos = array_slice($pos, 0, 9);
+foreach ($pos as $c) { printf("# control positivo: l=%d b=%+d ra=%s dec=%s pista=%d\n", $c['l'], $c['b'], $c['qra'], $c['qde'], $c['p']); }
 printf("# muestra: %d conos (de la rejilla, %d candidatos sobrantes)  %s\n", count($muestra), count($cand), date('c'));
 if ($solo_conos) {
     foreach ($muestra as $i => $c) { printf("%2d  l=%3d b=%+2d  ra=%s dec=%s  pista=%d  cono=%s\n", $i + 1, $c['l'], $c['b'], $c['qra'], $c['qde'], $c['p'], $c['cono']); }
@@ -105,13 +107,14 @@ $medir = static function (array $c): array {
     $n = $json === null ? null : gaia_num_filas($json);
     $servido = $n !== null && $n > 0 && !gaia_truncada($n);
     $prov = $servido ? explode(' ', end($traza))[0] : '-';
-    // Perjudicable (prerregistro): servido sin truncar por ARI o ESA (DR4), o por cualquiera en ≤ 70 s.
-    $perj = $servido && (in_array($prov, ['ari', 'esa'], true) || $t <= 70.0);
+    // Perjudicable (prerregistro): servido sin truncar por ARI o ESA (DR4), o por cualquiera en ≤ 86 s.
+    $perj = $servido && (in_array($prov, ['ari', 'esa'], true) || $t <= 86.0);
     return [$perj, $t, $servido ? "$prov " . gaia_release_de($json) . " $n filas" : ($n ? "truncado $n" : '-'), implode(' → ', $traza)];
 };
-$positivo = static function () use ($medir, $pos): void {
-    [$s, $t, $rel, $tr] = $medir($pos);
-    printf("P   pista %d  %s  %.1f  %s  %s\n", $pos['p'], $s ? 'PERJ' : 'no', $t, $rel, $tr);
+$positivo = static function () use ($medir, &$pos): void {
+    $c = array_shift($pos);
+    [$s, $t, $rel, $tr] = $medir($c);
+    printf("P   pista %d  %s  %.1f  %s  %s\n", $c['p'], $s ? 'PERJ' : 'no', $t, $rel, $tr);
     if (!preg_match('/^(ari|esa) /', $rel)) { exit("# control positivo fallido (no lo sirven ARI ni ESA): la tirada no vale\n"); }
 };
 $orden = array_keys($muestra);
@@ -150,7 +153,7 @@ $pstar = $muestra[$kp]['p'];
 $u2 = (int) (ceil(max(24000, 1.1 * $pstar) / 1000) * 1000);
 $franja = count(array_filter($muestra, fn($c) => $c['p'] >= $u2));
 printf("# P* = %d (cono %d)  U2 = %d  conos en [U2, 159090): %d  → %s\n", $pstar, $kp + 1, $u2, $franja,
-    $franja >= 36 ? "B PASA: GAIA_PISTA_UMBRAL = $u2" : 'B SE RECHAZA (potencia < 36): opción C');
+    $franja >= 36 && $u2 < 70000 ? "B PASA: GAIA_PISTA_UMBRAL = $u2" : 'B SE RECHAZA (potencia < 36 o U2 >= 70 000): opción C');
 $alto = count(array_filter($muestra, fn($c, $k) => $c['p'] > 100000 && $perj[$k], ARRAY_FILTER_USE_BOTH));
 $bajo = count(array_filter($muestra, fn($c, $k) => $c['p'] < 30000 && !$perj[$k], ARRAY_FILTER_USE_BOTH));
 printf("# signo: perjudicables > 100 000: %d; no perjudicables < 30 000: %d%s\n", $alto, $bajo, $alto && $bajo ? '  → SIN SEPARACIÓN: B se rechaza' : '');

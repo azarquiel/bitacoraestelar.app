@@ -298,8 +298,9 @@ añade un segundo umbral: con el mismo predictor, el de 159 090 quedaría muerto
 true)`): plazos ARI 40 s, ESA 40 s, GAVO 55 s, CDS 55 s; tras un 500 «timed out» de GAVO, CDS no se
 pide (`gaia_tras_plazo`); si GAVO da http 0, sí. Se anota el tiempo, el proveedor, la release y las
 filas. Un cono es **perjudicable** si la sonda lo sirve sin truncar (filas < 175 000, como
-`gaia_truncada` en `gaia_fetch`) y además lo sirve ARI o ESA (DR4) o tarda ≤ 70 s (lo que tarda una
-cadena AIP rápida: 82-86 s hasta el 200 en M7, `../validacion/primer_aviso_813.txt` §1). Con B, ese
+`gaia_truncada` en `gaia_fetch`) y además lo sirve ARI o ESA (DR4) o tarda ≤ 86 s (lo que tarda la
+cadena hasta el 200 en M7: 82-86 s, `../validacion/primer_aviso_813.txt` §1; el corte alto es el lado
+conservador). Con B, ese
 cono pasaría a 202 + cadena, que en un mal día de AIP acaba en DR3 (9 de 9 cadenas,
 `../validacion/cadena_aip_726.txt`): es el caso malo de #813. Un cono que la sonda sirve tarde por GAVO
 o CDS (DR3, hasta 40 + 40 + 55 + 55 = 190 s) o que no sirve (va a la segura, que puede servir DR3
@@ -311,9 +312,11 @@ síncrono de ARI y de ESA, cada uno 200 con una fila en ≤ 10 s (elección: el 
 2026-12-20, `../validacion/primer_aviso_813.txt`). Si falla al empezar, no se corre. Si falla al
 terminar, la tirada no vale. Hoy (2026-12-20 19:38) ARI no contesta: la tirada no se corre hoy.
 
-**Control positivo intercalado.** Antes del cono 1 y cada 10 conos, el cono de la rejilla con pista más
-cercana a 15 000 (fuera de la muestra). Tiene que salir perjudicable (servido por ARI o ESA). Si falla
-una vez, la tirada no vale: la salud se ha caído a mitad, o el TOP 1 no representa una consulta real.
+**Control positivo intercalado.** Antes del cono 1, cada 10 conos y al final (9 pasadas), un cono en frío
+distinto cada vez: los 9 de la rejilla con pista más cercana a 15 000 (fuera de la muestra), en orden de
+cercanía, cada uno una sola vez para que la caché del TAP no lo caliente. Tiene que servirlo ARI o ESA.
+Si falla una vez, la tirada no vale: la salud se ha caído a mitad, o el TOP 1 no representa una consulta
+real.
 
 **Conos.** Elegidos por el script, no a mano: rejilla galáctica l = 0°, 5°, …, 355° × b = −8°, −4°,
 −2°, 0°, 2°, 4°, 8°, con rad 0,5°, mag 19,5 y desde 15 (la petición de la línea base). Fuera los que
@@ -344,17 +347,22 @@ exacta, la puerta de salud y el estado del repo.
    ~92 % de la franja. Si la tasa real de perjudicables en la franja fuera del 8 %, ver 0 de 36 pasa con
    p = 0,92³⁶ = 0,05. Con 80 conos al 2,6 %, eso exige U₂ ≲ 159 090 · e^(−36 · 0,026) ≈ 62 000, es
    decir P* ≲ 56 000. Rango libre de U₂: de 24 000 a ~62 000.
-5. B pasa si se cumplen 1, 2 y 4. Entonces `GAIA_PISTA_UMBRAL = U₂`.
-6. B se rechaza si no se cumple 4 (P* demasiado alto o perjudicables y no perjudicables solapados
-   hasta cerca del umbral de hoy). Entonces se va a la opción C de #813 (tope de tiempo a la vía
+5. B pasa si se cumplen 1, 2 y 4, y además U₂ < 70 000 (bajo la pista de M6, 70 984; cubre una
+   muestra que no salga uniforme en log). Entonces `GAIA_PISTA_UMBRAL = U₂`.
+6. B se rechaza si no se cumple 4 o U₂ ≥ 70 000 (P* demasiado alto o perjudicables y no perjudicables
+   solapados hasta cerca del umbral de hoy). Entonces se va a la opción C de #813 (tope de tiempo a la vía
    síncrona), con su propia enmienda y prerregistro.
+
+**Tiradas que no valen.** Una tirada que no vale (puerta de salud, control positivo, cero perjudicables
+o menos de 80 candidatos) se descarta entera: no se mezclan conos de días distintos. La primera tirada
+válida decide; si rechaza B, no se repite para buscar otro resultado.
 
 **Signo predicho.** La fracción de perjudicables baja al subir la pista, y P* cae entre la pista de M13
 (21 641, servida por ESA en 13 s) y la de M6 (70 984-71 338, no la sirve nadie el 2026-12-20). Si
 P* > 56 000, la regla 4 ya rechaza B. Si hay perjudicables por encima de 100 000 y no servidos por
 debajo de 30 000 a la vez, la pista no ordena el coste: B se rechaza aunque la regla dé un U₂.
 
-**#813 AC 5.** Con B aceptado, U₂ ≤ 62 000 < 70 984 (la pista de M6), así que M6 va directo a la cadena
+**#813 AC 5.** Con B aceptado, U₂ < 70 000 < 70 984 (la pista de M6), así que M6 va directo a la cadena
 y su primer 202 sale en ~3 s (como M7, `../validacion/primer_aviso_813.txt` §1). Si B se rechaza, el
 AC 5 queda para la opción C.
 
@@ -378,4 +386,6 @@ con previsiones de 29 000 a 186 000 (texto de #517, sin fichero versionado).
 esperado al primer dato por franja con la fórmula de #526 AC 3.
 
 **Test guardián (#813 AC 6).** En `scripts/test_gaia_regimen.php`: la pista de M13 (21 641) va a la
-sonda, la de M6 (70 984) a la cadena, y U₂ + 1 crea la cadena sin ninguna sonda.
+sonda, la de M6 (70 984) a la cadena, U₂ va a la sonda (el corte es `>` estricto, `gaia_pista_densa`)
+y U₂ + 1 crea la cadena sin ninguna sonda. La rejilla da 325 candidatos entre 20 000 y 159 090
+(`php scripts/medir_sonda_813.php <dir_avance> --solo-conos`, 2026-12-20), así que la muestra de 80 cabe.
