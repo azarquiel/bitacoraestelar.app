@@ -857,6 +857,8 @@
     margenColorMag: 4.5, tinteNucleo: 0.8,
     // capaEstrellas rasteriza disco y aureola por área, en flujo (#664). false: el lienzo, como antes (diagnóstico).
     rasterArea: true,
+    // Submuestras por lado de rasterizarEstrella (#807, ADR 0043 § Enmienda #807 (2)).
+    subRaster: 4,
     // Tope de valor de capa de rasterizarEstrella: el de 'lighter' en un lienzo de 8 bits. Infinity solo para diagnóstico (#546).
     topeCapa: 255,
     // Núcleo de estrella de carbono: tinteNucleo normal (0.8) mezcla 80% color +
@@ -3634,10 +3636,10 @@
      degradado en el centro del píxel y antialiasa el borde por cobertura: el
      ΣF y la forma cambiaban con la fase subpíxel (hasta −8 % de ΣF y −10 % en
      pantalla a medio píxel). Aquí cada píxel es la media del flujo en 4×4
-     submuestras —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
+     submuestras (CFG.subRaster por lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
      submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
      ni de la rejilla. Llama a poner(q, v) por píxel y canal con v > 0. */
-  var NTAB = 96, SUB = 4;
+  var NTAB = 96;
   function rasterizarEstrella(e, rango, SIZE, poner) {
     var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
     var R = Math.max(e.Rtot, e.Ra || 0), paso = R / NTAB, tab = new Float64Array((NTAB + 2) * 3);
@@ -3649,7 +3651,7 @@
     var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
     var w = x1 - x0, h = y1 - y0;
     if (w <= 0 || h <= 0) return;
-    var F = new Float64Array(w * h * 3), S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB;
+    var SUB = CFG.subRaster, F = new Float64Array(w * h * 3), S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB;
     for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
       var p = (yy * w + xx) * 3;
       for (var sy = 0; sy < SUB; sy++) {

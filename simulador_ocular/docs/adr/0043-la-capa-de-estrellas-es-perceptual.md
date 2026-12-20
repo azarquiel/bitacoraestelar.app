@@ -1484,29 +1484,55 @@ dos se juzgan juntas.
      (ΣF ≤ 2 % con la fase) y L551-3, L666-1 y el resto de la batería rápida
      sin rojos nuevos. Si L666-1 pasa pero su centinela de base se mueve, se
      actualiza su tabla con #807 como origen, como en #664.
-  4. Coste (criterio 6 de #664): `node scripts/medir_coste_capa_estrellas.js
-     --n 10`, mediana, en las tres escenas, ≤ 1,10 × `main` (`--raiz`, c84a521)
-     en la misma máquina y la misma sesión.
+  4. Coste: `node scripts/medir_coste_capa_estrellas.js --n 10`, mediana, en
+     las tres escenas, ≤ 1,10 × `main` (`--raiz`, c84a521) en la misma máquina
+     y la misma sesión. El 1,10 es el criterio 6 de #664 («no crece más de un
+     10 % frente a `main`»), y `main` es el de ese criterio: el lienzo, sin
+     rasterizado por área. Se publica además el cociente frente a la rama con
+     4×4, solo informativo: puede salir hasta un 40-70 % más lento que hoy y
+     pasar.
+  5. Signo en las dos celdas rojas: la media con 8×8 baja más de 0,0005 frente
+     a 4×4 en 70/10 a 684× y 200/10 a 910×. Si no baja, no se acepta aunque
+     L551-2 salga verde: el mecanismo no sería el submuestreo.
+  6. El caso malo de fase (×1,10 en las 3 diagonales no nulas, enmienda #807)
+     sobre la rama con 8×8 rechaza al menos 1 celda de 10. Si no rechaza
+     ninguna, la regla no tiene potencia frente a la fase con 8×8.
 - **Grados de libertad.** Uno, el número de submuestras, fijado en 8 sin
   barrido: es el siguiente valor que divide el píxel en potencias de 2, y 16 es
   el árbitro. Si sale rojo, no se prueba 6, 10 ni 12 sin otro prerregistro.
-- **Cifra predicha.** El error del muestreo por punto medio baja con 1/n², así
-  que de 4 a 8 queda la cuarta parte de la distancia al árbitro: 70/10 a 684×
-  en 1,142 + 0,008 / 4 ≈ **1,144** (pasa con margen 0,006). Coste: no se
+- **Límite propio.** El árbitro no es `rasterizarEstrella` con 16×16: es el
+  lienzo emulado (`degradado: 'area'`, sin recorte ni redondeo). Por eso la
+  corrida mide también la rama con `CFG.subRaster = 16` como límite del
+  rasterizado. Si la rama con 16 no cae cerca del árbitro (|Δ| > 0,003 en la
+  media 16), lo que queda no es submuestreo (tabla de NTAB, corte en R); se
+  anota, y vale el veredicto de las seis condiciones.
+- **Cifra predicha.** Con error en 1/n² (punto medio), de 4 a 8 queda la cuarta
+  parte de la distancia al límite: 70/10 a 684× en 1,142 + 0,008 / 4 ≈
+  **1,144**. Con el corte duro `d2 >= R2` del borde, el error baja como 1/n y
+  queda la mitad: ≈ 1,146. Las dos pasan; el margen peor es 0,004. Coste: no se
   predice cifra. El bucle interior hace 4× más trabajo y su peso en M13 no está
   medido; puede salir rojo.
 - **Signo predicho.** En las 10 celdas la rama de 4×4 queda sobre el árbitro
-  (0,004 a 0,009 en la media 16). Con 8×8, la media baja en las 10, sin cruzar
-  el árbitro. Una celda que suba refuta la lectura «es el submuestreo».
-- **Caso malo rechazado.** La rama con 4×4 (lo de hoy): 1,1504 > 1,15 en
-  70/10 a 684×, ya medido. La regla lo rechaza. Se vuelve a medir en la corrida
-  como control: tiene que salir igual.
+  (0,004 a 0,009 en la media 16, `fases_807.txt`). Con 8×8 la media baja en las
+  10 (más de 0,0005) y queda entre 4×4 y la rama con 16. En las dos celdas
+  rojas es la condición 5; en las otras 8 es diagnóstico: si sube alguna, se
+  anota y no cambia el veredicto.
+- **Forma frente a amplitud.** No aplica: la FWHM es de forma, y ΣF se escala a
+  `flujoContinuo`, que no depende del número de submuestras.
+- **Caso malo rechazado.** La rama con 4×4 (lo de hoy): 1,150 en 70/10 a 684×
+  (`fases_807.txt`, 3 decimales; el cuarto, 1,1504, salió de una orden suelta
+  sin versionar). Se vuelve a medir en la corrida con 4 decimales y se cita de
+  `sub8_807.txt`; la regla tiene que rechazarlo.
 - **Caso malo de coste.** 16×16 (16× el bucle de 4×4) tiene que dar rojo en el
   listón de coste, o el listón no rechaza nada. Se mide en la misma corrida.
 - **Potencia de la media frente a δ = 0.** Los casos malos 1 y 2 siguen sin
   potencia demostrada con la media (enmienda #807, r máx = 7,6 %). No cambia
   aquí.
-- **Alcance.** Solo disco y aureola. La araña y el glow siguen en el lienzo
+- **L666-1.** Se juzga su listón. Su centinela de base no es condición: si se
+  mueve, se actualiza la tabla con #807 como origen y se publica cuánto se movió.
+- **Alcance.** Solo disco y aureola. Si se acepta, `CFG.subRaster` pasa a 8 y
+  `scripts/test_551_reparto.js` juzga L551-2 con la media de la rejilla 4×4 (hoy
+  lo hace en δ = 0); sale de `ESPERADOS`. La araña y el glow siguen en el lienzo
   (#808). La dispersión de la FWHM con la fase sigue sin vigilar (#809). El coste
   en Chrome no se mide; si Node sale verde, queda como «no verificado».
 - **Resultado.** Pendiente. Se corre con `node scripts/spike_807_sub8.js` y se
