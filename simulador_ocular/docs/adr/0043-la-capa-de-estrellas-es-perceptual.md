@@ -1460,3 +1460,54 @@ decisión del dueño.
     rasterizado (4×4 submuestras) y el árbitro (16×16): 1,150 frente a 1,142.
     El siguiente paso es la opción de pintado con más submuestras, con su coste
     y un prerregistro propio. Decisión del dueño.
+
+### Enmienda #807 (2): 8×8 submuestras y fase promediada (prerregistro)
+
+Escrita después de ver el resultado de la enmienda #807 (arriba), y declarada
+**post-hoc**: aceptarla es decisión del dueño. Cambia dos cosas a la vez, y las
+dos se juzgan juntas.
+
+- **Por qué las dos.** En δ = 0 ni el árbitro (16×16 submuestras) pasa:
+  200/10 a 910× da 1,160 (`fase_807_diagonal.txt`). Ningún número de submuestras
+  deja verde L551-2 en δ = 0. Con la media de 16 fases el árbitro pasa las 10
+  celdas (peor, 1,142), y la rama de 4×4 no por 0,0004 (`fases_807.txt`). Lo que
+  falta es acercar la rama al árbitro.
+- **Regla.** `rasterizarEstrella` pasa de 4×4 a 8×8 submuestras por píxel
+  (constante de producción, `CFG.subRaster`). L551-2 se juzga como en la
+  enmienda #807: media de la FWHM lineal/física sobre la rejilla 4×4 de fases,
+  banda [0,85; 1,15], las mismas 10 celdas. Se acepta si se cumplen las cuatro
+  condiciones, todas en la misma corrida:
+  1. L551-2 con la media de 16 fases en las 10 celdas.
+  2. La robustez de la enmienda #807: mismo veredicto con mediana 16 y media de
+     las 10 fases de #664.
+  3. Los guardianes de #664 en `scripts/test_arnes_auditoria_estrellas.js`
+     (ΣF ≤ 2 % con la fase) y L551-3, L666-1 y el resto de la batería rápida
+     sin rojos nuevos. Si L666-1 pasa pero su centinela de base se mueve, se
+     actualiza su tabla con #807 como origen, como en #664.
+  4. Coste (criterio 6 de #664): `node scripts/medir_coste_capa_estrellas.js
+     --n 10`, mediana, en las tres escenas, ≤ 1,10 × `main` (`--raiz`, c84a521)
+     en la misma máquina y la misma sesión.
+- **Grados de libertad.** Uno, el número de submuestras, fijado en 8 sin
+  barrido: es el siguiente valor que divide el píxel en potencias de 2, y 16 es
+  el árbitro. Si sale rojo, no se prueba 6, 10 ni 12 sin otro prerregistro.
+- **Cifra predicha.** El error del muestreo por punto medio baja con 1/n², así
+  que de 4 a 8 queda la cuarta parte de la distancia al árbitro: 70/10 a 684×
+  en 1,142 + 0,008 / 4 ≈ **1,144** (pasa con margen 0,006). Coste: no se
+  predice cifra. El bucle interior hace 4× más trabajo y su peso en M13 no está
+  medido; puede salir rojo.
+- **Signo predicho.** En las 10 celdas la rama de 4×4 queda sobre el árbitro
+  (0,004 a 0,009 en la media 16). Con 8×8, la media baja en las 10, sin cruzar
+  el árbitro. Una celda que suba refuta la lectura «es el submuestreo».
+- **Caso malo rechazado.** La rama con 4×4 (lo de hoy): 1,1504 > 1,15 en
+  70/10 a 684×, ya medido. La regla lo rechaza. Se vuelve a medir en la corrida
+  como control: tiene que salir igual.
+- **Caso malo de coste.** 16×16 (16× el bucle de 4×4) tiene que dar rojo en el
+  listón de coste, o el listón no rechaza nada. Se mide en la misma corrida.
+- **Potencia de la media frente a δ = 0.** Los casos malos 1 y 2 siguen sin
+  potencia demostrada con la media (enmienda #807, r máx = 7,6 %). No cambia
+  aquí.
+- **Alcance.** Solo disco y aureola. La araña y el glow siguen en el lienzo
+  (#808). La dispersión de la FWHM con la fase sigue sin vigilar (#809). El coste
+  en Chrome no se mide; si Node sale verde, queda como «no verificado».
+- **Resultado.** Pendiente. Se corre con `node scripts/spike_807_sub8.js` y se
+  versiona en `simulador_ocular/docs/validacion/sub8_807.txt`.
