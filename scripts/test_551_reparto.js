@@ -3,7 +3,8 @@
 /* #551, listones L551-2 y L551-3 del ADR 0043 (enmienda tras #547), marco
    LINEAL, con el arnés de #544 sobre el render de producción.
 
-   L551-2  FWHM lineal / física ∈ [0,85; 1,15] en las 9 celdas congeladas del prerregistro.
+   L551-2  FWHM lineal / física ∈ [0,84; 1,16], media sobre la rejilla de fase 4×4
+           (H.REJILLA4), en las 10 celdas congeladas (ADR 0043, Enmienda #807 (4)).
    L551-3  −0,02 ≤ Δln FWHM ≤ Δln M + 0,02 entre pasos (70 mm g 6 y 10; 200 mm g 10).
 
    Rejilla: D 70 y 200 mm, g 6 y 10, desde d = 1 mm hasta 1000× con razón ≤ 1,1
@@ -35,8 +36,9 @@ S.EQUIPOS.forEach(function (e) { S.GS.forEach(function (g) {
     if ((CELDAS_L2[k] || []).indexOf(Mr) >= 0) {
       var airy = 1.03 * 550e-9 / (e.D / 1000) * 206264.8;
       var fis = Math.sqrt(airy * airy + CFG.seeingArcsec * CFG.seeingArcsec) * H.REF.size / (m.arcmin * 60);
-      var r2 = m.lineal.fwhmPx / fis;
-      ok(r2 >= 0.85 && r2 <= 1.15, 'L551-2 ' + k + ' a ' + Mr + '×: FWHM lineal/física = ' + t(r2));
+      var fw = H.fwhmFases({ D: e.D, f: e.f, fe: e.f / M, g: g }, H.REJILLA4);
+      var r2 = fw.reduce(function (a, b) { return a + b; }, 0) / fw.length / fis;
+      ok(r2 >= 0.84 && r2 <= 1.16, 'L551-2 ' + k + ' a ' + Mr + '×: FWHM lineal/física (media de fase) = ' + t(r2, 4));
     }
     if (prev && L3[k]) {
       var dl = Math.log(m.lineal.fwhmPx / prev.fw), dM = Math.log(M / prev.M);

@@ -67,8 +67,8 @@ ok(resueltas > 100 && distintas === 0, 'criterio 4a: M13 (406 mm, ' + resueltas 
 
 // ── L666-2 y L666-1, marco PANTALLA, equipo de referencia (200 mm).
 var GS = [-1.5, 0, 1, 2, 3, 4, 6];
-// Listones y cifras de main: ADR 0043 § «Enmienda #690» (post-hoc, sobre la base de #751).
-[[40, 1.40, 1.464], [12, 1.37, 1.435], [2.5, 1.17, 1.228]].forEach(function (p) {
+// Listones: ADR 0043 § «Enmienda #690» (post-hoc, sobre la base de #751); cifras: § «Cambio de base por #664».
+[[40, 1.40, 1.457], [12, 1.37, 1.462], [2.5, 1.17, 1.232]].forEach(function (p) {
   var fe = p[0], liston = p[1], tabla = p[2];
   var S = GS.map(function (g) { return H.medir({ fe: fe, g: g }).pantalla.suma; });
   var mono = S.every(function (s, i) { return i === 0 || S[i - 1] > s; });

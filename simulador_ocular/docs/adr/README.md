@@ -30,7 +30,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0030 · El 27 de ADR-0010 eran dos cantidades físicas y una guarda](0030-el-27-de-adr-0010-eran-dos-cantidades.md) | decisión | enmendada por 0043 |
 | [0018 · El brillo de una estrella es umbral, no contraste](0018-el-brillo-de-una-estrella-es-umbral-no-contraste.md) | decisión | |
 | [0019 · La pendiente del alpha de estrella va separada del rango de la cadena](0019-la-pendiente-del-alpha-de-estrella-va-separada-del-rango-de-la-cadena.md) | decisión | |
-| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551, #666 y #690; enmienda 0030 |
+| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551, #666 y #690; enmienda 0030; base de L666-1 cambiada por 0061; L551-2 con banda [0,84; 1,16] por #807 |
 
 ## Modelo de cúmulos y globulares
 
@@ -44,7 +44,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0016 · La rotura del núcleo se mide con Φ](0016-phi-metrica-de-veredicto-de-la-rotura-del-nucleo.md) · [apoyo](0016-rotura-nucleo/) | decisión | |
 | [0017 · La ausencia manda cuando la máscara pisa un borde real](0017-la-ausencia-manda-cuando-la-mascara-pisa-un-borde-real.md) | decisión | |
 | [0035 · La forma radial de los globulares sale del perfil de Trager 1995](0035-perfil-medido-de-trager-para-el-halo-de-los-globulares.md) | decisión | |
-| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 y 0050 (congelación de `c` levantada para DR4) |
+| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 y 0050 (congelación de `c` levantada para DR4) · #596: el exceso de 4-8 r_h de M13 no es campo (F 5,2 frente a E 130,9) |
 | [0040 · Un solo umbral para ver una o dos estrellas](0040-un-solo-umbral-para-ver-una-o-dos-estrellas.md) | decisión | enmienda 0039; Rayleigh también para las dobles |
 
 ## Niebla y velo de los cúmulos abiertos
@@ -59,11 +59,11 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 
 | ADR | Tipo | Estado |
 |---|---|---|
-| [0014 · Adquisición de Gaia por régimen de densidad](0014-adquisicion-gaia-por-regimen-de-densidad.md) | decisión | derogada en parte por 0033; enmienda #691: techo 175 000 (enmienda 0033 y 0041); enmienda #703: cadena en ESA DR4 con cuenta, GAVO de relevo a los 600 s |
+| [0014 · Adquisición de Gaia por régimen de densidad](0014-adquisicion-gaia-por-regimen-de-densidad.md) | decisión | medido (#772) · derogada en parte por 0033; enmienda #691: techo 175 000 (enmienda 0033 y 0041); enmienda #703: cadena en ESA DR4 con cuenta, GAVO de relevo a los 600 s; enmienda #726: AIP DR4 delante en la cadena (criterio 5 cumplido en #772) |
 | [0015 · El color de una estrella se resuelve por identidad de Gaia](0015-color-de-estrella-por-identidad-no-por-posicion.md) | decisión | |
 | [0018 · Las estrellas que Gaia DR3 no trae son un catálogo aparte](0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md) | decisión | |
 | [0030 · Dos ejes ortogonales para Gaia](0030-dos-ejes-gaia-preregistro-de-listones.md) · [informes](0030-dos-ejes-gaia/) | prerregistro | cerrado: NO PASA |
-| [0033 · Avance de Gaia y complemento débil](0033-avance-de-gaia-y-complemento-debil.md) | decisión | enmienda #683: el Avance sigue la release del proxy (DR4); enmienda #704: umbral de la pista medido con DR4, se queda en 159 090 |
+| [0033 · Avance de Gaia y complemento débil](0033-avance-de-gaia-y-complemento-debil.md) | decisión | enmienda #683: el Avance sigue la release del proxy (DR4); enmienda #704: umbral de la pista medido con DR4, se queda en 159 090; enmienda #747: cota por source_id sin muestreo (todas las celdas n6, radio + 0,954°) |
 | [0041 · Banco del globular: qué pasa fuera de r_t](0041-banco-del-globular.md) | prerregistro y decisión | la regla de #601 da (A); el dueño amplía a 1,25 GB y elige (C); formato 2: fila de 13 B con marca 5/6p (#623) |
 | [0042 · ARI, tercer proveedor de la sonda (ESA desde #692, DR4 y primero desde #681, ARI vuelve delante desde #697)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014 |
 | [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
@@ -76,6 +76,8 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0054 · La completitud `c` con M10 (Cantat-Gaudin et al. 2023)](0054-completitud-c-con-m10.md) | prerregistro y medida | #735: `c = min(1, f_rel·min(c_campo, S(G\|M10)))` por anillo y release. **No se adopta**: la principal suspende 1, 3, 4a, 5 y 7; la variante de 1,5′, 1-4b. Caso malo suspende (6 cumplido). Límite declarado; k = 75, producción igual |
 | [0055 · Arnés A/B del halo de globulares](0055-arnes-ab-del-halo-de-globulares.md) | prerregistro y medida | #779: ¿el halo sobra por extensión, amplitud o codificación? Barrido 5 cúmulos × 3 aperturas × 3 aumentos; juzga M13 y M5 a 200 y 400 mm. **Error de forma**: el glow del núcleo no cae con el aumento (sube, 4/4 parejas). La extensión no sobra (2r_p ≤ 0,70 D_cat). Ciego degenerado (3/4 pares A = B), se rehace en #780 |
 | [0057 · El glow del globular se pinta como luminancia](0057-el-glow-del-globular-se-pinta-como-luminancia.md) | prerregistro y medida | #780: el glow del cúmulo se codifica como luminancia sumada al cielo (ADR 0009), así cae con la pupila de salida. Solo globulares (PS1, placas y niebla siguen la ley de contraste). **Forma arreglada 4/4**: razón D/1:D/5 del glow solo 0,14-0,18; radios y q̄ iguales a 779 |
+| [0059 · El difuso con máscara se pinta como luminancia](0059-el-difuso-con-mascara-se-pinta-como-luminancia.md) | prerregistro y medida | #786: la ley de luminancia de 0057 pasa a todo difuso con máscara (PS1 galaxias y nebulosas, máscara 0). Placas, niebla y velo espacial siguen la de contraste (deuda #799) |
+| [0062 · La cola del halo sale del LIMEPY de de Boer et al. 2019](0062-la-cola-del-halo-sale-de-de-boer-donde-gaia-la-mide.md) | rechazado | #596 AC2/AC4: la cola LIMEPY de de Boer 2019 fuera de `rtie` sube el modelo de M13 en 4-8 r_h solo un 9 % (k = 1,094; hacía falta 1,220-1,400). Sin arreglo; 0035 sigue |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
@@ -101,11 +103,14 @@ Parche, cielo y anclaje:
 | [0045 · μ asumida en regiones HII](0045-preregistro-mu-asumida-en-regiones-hii.md) | prerregistro | enmienda 0031; enmendado por 0046 |
 | [0046 · El brillo de las HII sin fotometría se mide en PS1](0046-preregistro-brillo-medido-en-ps1-para-regiones-hii.md) | prerregistro (M1 saltado por el dueño, post hoc) | enmienda 0045; enmendado por 0047 |
 | [0047 · El brillo de las HII sin magnitud sale de su continuo de radio](0047-preregistro-brillo-de-radio-para-regiones-hii.md) | decisión del dueño (post hoc) | enmienda 0046 |
-| [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. Enmendado por 0058. |
-| [0058 · Brillo de la nebulosa de un Cl+N en PS1 con estrellas Gaia enmascaradas](0058-preregistro-brillo-de-la-nebulosa-de-un-cl-n-en-ps1.md) | prerregistro y medida | enmienda 0056; #785: **control positivo falla** (NGC 1952 Δ +0,92; IC 63 y NGC 6853 no medibles), negativo pasa (4 cúmulos); NGC 1931 m 11,26 σ_tot 0,50, fuera. `Cl+N` sigue cerrada (AC6). |
+| [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida · enmendado por 0058 y 0063 | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. |
+| [0058 · NGC 1931 se abre sin medir, como nebulosa aproximada](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) | prerregistro y medida · enmendado por 0059 | #798: decisión de producto de abrir NGC 1931 sin medir, con aviso. La regla de forma (3 enmiendas post-hoc) **rechaza PS1**: r_eq 0,49× IPHAS. Se aplica con IPHAS en 0059 |
+| [0060 · NGC 1931 se pinta con una textura IPHAS Hα](0060-ngc-1931-se-pinta-con-una-textura-iphas.md) | prerregistro y medida · enmienda post-hoc aceptada | #800: textura generada fuera de línea (astropy descomprime RICE; http solo al generar, con SHA-256). En el runtime r_eq 21,65″ (0,984 de IPHAS); barrido en rojo en 1,35× por la letra, filo del 0058 adoptado post-hoc |
+| [0061 · La capa de estrellas se rasteriza por área, no con el lienzo](0061-la-capa-de-estrellas-se-rasteriza-por-area.md) | medido · pendiente del dueño | #664: ΣF lineal 0,00 % con la fase subpíxel (main hasta 7,8 %); pantalla parcial (10 de 30 celdas > 2 %, congeladas en EXCEPCIONES_PANTALLA; sigue en #810); L551-2 verde con la banda [0,84; 1,16] de #807 (ADR 0043) |
+| [0063 · Brillo de la nebulosa de un Cl+N en PS1 con estrellas Gaia enmascaradas](0063-preregistro-brillo-de-la-nebulosa-de-un-cl-n-en-ps1.md) | prerregistro y medida | enmienda 0056; #785: **control positivo falla** (NGC 1952 Δ +0,92; IC 63 y NGC 6853 no medibles), negativo pasa (4 cúmulos); NGC 1931 m 11,26 σ_tot 0,50, fuera. `Cl+N` sigue cerrada (AC6). |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0059).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0064).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.

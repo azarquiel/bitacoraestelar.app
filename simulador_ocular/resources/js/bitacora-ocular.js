@@ -821,7 +821,23 @@
             // El aviso no pisa a los que ya puso actualizar() (campo recortado,
             // pupila, catálogo agotado): esos son del equipo y mandan.
             if (!peticion.vivo() || !capa.aviso) return;
-            if (!$('sim-aviso').textContent) $('sim-aviso').textContent = capa.aviso;
+            var av = $('sim-aviso');
+            /* Nebulosa aproximada (ADR 0060): su aviso habla del objeto, no del
+               equipo, así que se suma a los otros; y el brillo lleva «≈» con
+               nombre para lector de pantalla. actualizar() lo borra en el
+               siguiente render. */
+            if (capa.aproximada) {
+              av.textContent = av.textContent ? av.textContent + ' ' + capa.aviso : capa.aviso;
+              var casi = document.createElement('span');
+              casi.setAttribute('role', 'img');
+              casi.setAttribute('aria-label', 'aproximado');
+              casi.title = 'aproximado';
+              casi.textContent = '≈ ';
+              var vb = $('sim-v-brillo');
+              vb.insertBefore(casi, vb.firstChild);
+              return;
+            }
+            if (!av.textContent) av.textContent = capa.aviso;
           });
         }).catch(function (err) {
           if (!peticion.vivo()) return;

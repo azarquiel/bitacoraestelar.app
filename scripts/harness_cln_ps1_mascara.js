@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Brillo de la nebulosa de un Cl+N medido en PS1 g con las estrellas Gaia
-   ENMASCARADAS (NaN, sin relleno). ADR 0058, #785. Juzga los controles y las
+   ENMASCARADAS (NaN, sin relleno). ADR 0063, #785. Juzga los controles y las
    filas del régimen con los listones del ADR; no ajusta nada.
 
    Uso:  node scripts/harness_cln_ps1_mascara.js            (todo + juicio)
@@ -16,13 +16,13 @@ var PS1 = window.BitacoraPS1, CFG = PS1.cfg, NEB = window.BITACORA_NEBULOSAS;
 var CACHE = process.env.BITACORA_FOT_DIR || path.join(RAIZ, '.tmp', '785-ps1');
 fs.mkdirSync(CACHE, { recursive: true });
 
-// Fijado en el ADR 0058 antes de medir.
+// Fijado en el ADR 0063 antes de medir.
 var ESCALA = 0.25, B_N = 1.678;                 // ″/px nativo; b de Sérsic n = 1
 var LADO_R = 5, CIELO_IN = 1.5, CIELO_OUT = 2.5, CAMPO_R = 4, N_CAMPOS = 8, CAMPOS_MIN = 5;
 var W_MIN = 0.5, G_HALO = 6, MARGEN_SAT_AS = 5, G_LUZ = 19;
 var POSITIVOS = ['IC0063', 'NGC1952', 'NGC6853'];
 var NEGATIVOS = ['NGC1496', 'Berk55', 'SAC9916', 'Cr34', 'Tr6'];
-var JUZGADAS = ['NGC1931'];   // NGC1624/6997/7129: fuera, sin control de su régimen (ADR 0058)
+var JUZGADAS = ['NGC1931'];   // NGC1624/6997/7129: fuera, sin control de su régimen (ADR 0063)
 var K_1931 = 0.18, MAS_DEBIL = 2.5, HALO_R = 4.5;
 var DELTA_MAX = 0.5, SIGMA_M_MAX = 0.2;          // listón 1
 var K_MAX = 0.05, SIGMA_K_MAX = 0.02, NEG_MIN = 3; // listón 2
@@ -112,7 +112,7 @@ function recorte(ra, dec, ladoAs) {
     });
 }
 
-/* ── la medida (ADR 0058, «La medida») ───────────────────────────────── */
+/* ── la medida (ADR 0063, «La medida») ───────────────────────────────── */
 // obj: {nombre, ra, dec, R, re}. ajena: [[este″, norte″, rAs]] relativos al centro, o null.
 async function flujo(obj, ajena) {
   var lado = LADO_R * obj.R;

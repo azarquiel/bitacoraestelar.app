@@ -3,7 +3,7 @@ Estado: medido. Controles: positivo FALLA, negativo pasa; `Cl+N` sigue cerrada.
 Ticket: #785 (sigue a #781)
 Enmienda a: `0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md`
 
-# 0058 · Prerregistro — brillo de la nebulosa de un Cl+N medido en PS1 con las estrellas Gaia enmascaradas
+# 0063 · Prerregistro — brillo de la nebulosa de un Cl+N medido en PS1 con las estrellas Gaia enmascaradas
 
 ## Contexto
 
@@ -274,7 +274,7 @@ Una hipótesis que prediga Δ < 0 en las tres PN/SNR y Δ > 0 en IC 63 apunta al
 
 ## Cierre de revisiones
 
-Revisado b583632 (96ea369 tras el rebase sobre main, que renumeró este ADR de 0056 a 0058) por un subagente limpio (13 huecos). Cerrados en este commit:
+Revisado b583632 (96ea369 tras el rebase sobre main, que renumeró este ADR de 0056 a 0058; después pasó a 0063 porque main ya usaba el 0058) por un subagente limpio (13 huecos). Cerrados en este commit:
 
 1. Control negativo solo vale para NGC 1931 → solo se juzga NGC 1931; las otras tres, fuera sin control.
 2. Nebulosa concentrada en las estrellas → sesgo acotado en 0,09 mag (spike), de un solo sentido; w_min declarado.

@@ -26,6 +26,13 @@ comandos y las PRs, en [`AGENTS.md`](../AGENTS.md).
   por número.**
 - No se renumera nada. Los huecos y los números repetidos que ya existen (en el
   simulador, 0015, 0018 y 0030) se quedan como están; el índice los aclara.
+  Uno nuevo lo para `scripts/test_adr_numeracion.js`: si otra rama cogió tu
+  número antes de fusionar, toma el siguiente libre en tu rama.
+- Una rama cuyo ADR cita SHAs revisados (prerregistro) se pone al día con
+  `git merge origin/main`, no con rebase: el rebase reescribe esos SHA y deja
+  la cita rota. Si la rama ya lleva fusionada otra PR que entró en main
+  aplastada, `git rebase --onto origin/main <commit-de-esa-fusión>` evita
+  repetir sus commits.
 - Una subcarpeta `NNNN-tema/` junto al ADR guarda su prerregistro, sus informes
   y su veredicto.
 

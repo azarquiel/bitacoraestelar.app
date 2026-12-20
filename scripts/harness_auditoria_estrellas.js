@@ -76,7 +76,11 @@ function medir(op) {
   var opEst = { ra: RA0, dec: DEC0, arcmin: arcmin, mlim: mlim, afov: afov, apertura: D,
                 conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana };
   var dec = DEC0 + (op.r || 0) * arcmin / 120;   // fracción del radio del campo, hacia el norte
-  var fila = [RA0, dec, op.g, (op.bprp != null) ? op.bprp : null];
+  // dx, dy: desplazamiento en px de lienzo (+x este→derecha, +y abajo), para la fase subpíxel (#664).
+  var escv = SIZE / (arcmin / 60);
+  dec -= (op.dy || 0) / escv;
+  var ra = RA0 - (op.dx || 0) / (escv * Math.cos(DEC0 * Math.PI / 180));
+  var fila = [ra, dec, op.g, (op.bprp != null) ? op.bprp : null];
   var plan = R.planEstrellas([fila], opEst, SIZE)[0];
   if (!plan) throw new Error('la estrella (g ' + op.g + ') no entra en el plan de producción: fuera del campo o bajo el glow');
   var cf = R.ctxFotometrico(cielo), rango = cf.rango, Fref = cf.Fref;
@@ -84,10 +88,14 @@ function medir(op) {
   // Marco LINEAL: la capa de estrellas que recibe pintarFot.
   // recorte: false (referencia, #546) quita el tope de 255 del lienzo; se
   // restaura aunque lance.
-  var recorteAntes = L.opciones.recorte, capa;
-  L.opciones.recorte = op.recorte !== false;
+  // op.lienzo (interruptores de lib_lienzo_software) y op.rasterArea: aislar
+  // las causas de la fase subpíxel (#664); solo para la capa, no para la pantalla.
+  var antes = Object.assign({}, L.opciones), rasterAntes = R.config.rasterArea, capa;
+  Object.assign(L.opciones, op.lienzo || {}, { recorte: op.recorte !== false });
+  if (op.rasterArea != null) R.config.rasterArea = op.rasterArea;
+  R.config.topeCapa = op.recorte !== false ? 255 : Infinity;   // el rasterizado por área (#664) lleva su propio tope
   try { capa = R.capaEstrellas([fila], opEst, SIZE); }
-  finally { L.opciones.recorte = recorteAntes; }
+  finally { Object.assign(L.opciones, antes); R.config.rasterArea = rasterAntes; R.config.topeCapa = 255; }
   var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
@@ -200,6 +208,39 @@ function recorte() {
 }
 
 /* #546, criterio 2. La misma g a tres radios del campo, hacia el norte. */
+// Fase subpíxel (#664): desplazamientos en x, en y y en diagonal.
+var FASES = [0.25, 0.5, 0.75];
+var DESPLAZAMIENTOS = [].concat(
+  FASES.map(function (d) { return [d, 0]; }), FASES.map(function (d) { return [0, d]; }), FASES.map(function (d) { return [d, d]; }));
+// L551-2 (#807, ADR 0043): rejilla uniforme 4×4 de fases dentro del píxel.
+var REJILLA4 = [];
+[0, 0.25, 0.5, 0.75].forEach(function (dy) { [0, 0.25, 0.5, 0.75].forEach(function (dx) { REJILLA4.push([dx, dy]); }); });
+// FWHM lineal (px) de op en cada fase [dx, dy]; arcmin no depende de la fase.
+function fwhmFases(op, fases) {
+  return fases.map(function (d) { return medir(Object.assign({}, op, { dx: d[0], dy: d[1], pantalla: false })).lineal.fwhmPx; });
+}
+// Máximo |Δ| de ΣF lineal y de Σ de pantalla frente a δ = 0 (porcentaje con signo).
+function fase(op) {
+  var base = medir(op), F = 0, P = 0, peor = '';
+  DESPLAZAMIENTOS.forEach(function (d) {
+    var m = medir(Object.assign({}, op, { dx: d[0], dy: d[1] }));
+    var a = 100 * (m.lineal.sumaF / base.lineal.sumaF - 1);
+    if (Math.abs(a) > Math.abs(F)) F = a;
+    if (op.pantalla === false) return;
+    var b = 100 * (m.pantalla.suma / base.pantalla.suma - 1);
+    if (Math.abs(b) > Math.abs(P)) { P = b; peor = d.join(', '); }
+  });
+  return { base: base, F: F, P: P, peor: peor };
+}
+// Causas del lienzo, quitadas una tras otra: la última fila es producción.
+var CAUSAS = [
+  ['lienzo (Chrome)', { rasterArea: false }],
+  ['− 8 bits', { rasterArea: false, lienzo: { redondeo: false }, recorte: false }],
+  ['− antialias 4×4', { rasterArea: false, lienzo: { redondeo: false, submuestras: 16 }, recorte: false }],
+  ['− degradado en el centro', { rasterArea: false, lienzo: { redondeo: false, submuestras: 16, degradado: 'area' }, recorte: false }],
+  ['− convexidad (área en flujo)', { rasterArea: true, recorte: false }]
+];
+
 function posicion() {
   var g = +(argumento('g') || 10), fes = lista(argumento('fe'), OCULARES), rs = [0, 0.5, 0.9];
   function d(a, b) { return t(100 * (a / b - 1), 2) + ' %'; }
@@ -212,21 +253,24 @@ function posicion() {
       t(m[0].pantalla.suma, 0), d(m[1].pantalla.suma, m[0].pantalla.suma), d(m[2].pantalla.suma, m[0].pantalla.suma),
       m.map(function (x) { return x.lineal.n; }).join(' / ')]));
   });
-  // r = 0; 0,5 y 0,9 caen en la misma fase de píxel (y = 360, 180, 36): aquí se
-  // separa la fase (δ px hacia el norte) del radio (la misma δ a r = 0,9).
-  var px = REF.size / 2, ds = [0.25, 0.5, 0.75];
-  console.log('\nFase subpíxel: la estrella δ px al norte de r = 0 y de r = 0,9. ΔΣF lineal y ΔΣ de pantalla respecto a r = 0, δ = 0\n');
-  console.log(fila(['f_e'].concat(ds.map(function (d) { return 'ΔΣF δ ' + d + ' r=0'; }), ds.map(function (d) { return 'ΔΣF δ ' + d + ' r=0,9'; }),
-    ds.map(function (d) { return 'ΔΣ pant. δ ' + d + ' r=0'; }))));
-  console.log(fila(Array(1 + 3 * ds.length).fill('---')));
+  // r = 0; 0,5 y 0,9 caen en la misma fase de píxel (y = 360, 180, 36). La
+  // fase se mueve con dx, dy en px (#664): δ = 0 es el centro sobre una
+  // esquina de píxel; δ = 0,5, el centro de un píxel.
+  console.log('\nFase subpíxel (#664): máximo |Δ| frente a δ = 0 en x, en y y en diagonal, δ ∈ {' + FASES.join('; ') + '} px\n');
+  console.log(fila(['f_e', 'ΣF δ=0', 'máx |ΔΣF|', 'Σ pant. δ=0', 'máx |ΔΣ pant.|', 'peor (dx, dy)']));
+  console.log(fila(Array(6).fill('---')));
   fes.forEach(function (fe) {
-    var base = medir({ fe: fe, g: g });
-    var cerca = ds.map(function (x) { return medir({ fe: fe, g: g, r: x / px }); });
-    var lejos = ds.map(function (x) { return medir({ fe: fe, g: g, r: 0.9 + x / px, pantalla: false }); });
-    console.log(fila([fe].concat(
-      cerca.map(function (m) { return d(m.lineal.sumaF, base.lineal.sumaF); }),
-      lejos.map(function (m) { return d(m.lineal.sumaF, base.lineal.sumaF); }),
-      cerca.map(function (m) { return d(m.pantalla.suma, base.pantalla.suma); }))));
+    var f = fase({ fe: fe, g: g });
+    console.log(fila([fe, t(f.base.lineal.sumaF, 1), t(f.F, 2) + ' %', t(f.base.pantalla.suma, 0), t(f.P, 2) + ' %', f.peor]));
+  });
+  // Criterio 1: cada causa, quitándolas en este orden (no son aditivas).
+  console.log('\nCausas (g ' + g + ', solo capa): máximo |ΔΣF| lineal con la fase al quitar, en orden, cada causa del lienzo\n');
+  console.log(fila(['f_e'].concat(CAUSAS.map(function (c) { return c[0]; }))));
+  console.log(fila(Array(1 + CAUSAS.length).fill('---')));
+  fes.forEach(function (fe) {
+    console.log(fila([fe].concat(CAUSAS.map(function (c) {
+      return t(fase(Object.assign({ fe: fe, g: g, pantalla: false }, c[1])).F, 2) + ' %';
+    }))));
   });
 }
 
@@ -264,4 +308,12 @@ if (require.main === module) {
   else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
-module.exports = { medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+/* #664, criterio 2 parcial (ADR 0061): celdas 'g/f_e' cuyo Σ de pantalla varía más del 2 % con la
+   fase en la rama, con su |Δ| (%) medido y congelado (fase_664.txt). Los guardianes admiten +0,1 puntos. */
+var EXCEPCIONES_PANTALLA = {
+  '10/12': 2.51, '10/9': 4.66, '10/6': 4.79, '10/2.5': 2.00,
+  '12.5/55': 4.55, '12.5/40': 2.66, '12.5/25': 2.87, '12.5/17': 2.75, '12.5/12': 3.02, '12.5/9': 2.40
+};
+function topePantalla(g, fe) { var x = EXCEPCIONES_PANTALLA[g + '/' + fe]; return x != null ? x + 0.1 : 2; }
+
+module.exports = { topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

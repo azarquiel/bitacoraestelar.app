@@ -325,9 +325,9 @@
      objeto por igual: conserva el contraste y baja el suelo.
 
      AQUÍ vive el término de pupila (−2,5·log10(dim·T)). Ningún motor que produzca
-     un Fobj debe volver a aplicarlo, o lo contaría dos veces. Excepción: el glow
-     del globular (máscara 1) se codifica como luminancia y la pupila entra en su
-     codificación, una sola vez, dentro de pintarFot (ADR 0057). */
+     un Fobj debe volver a aplicarlo, o lo contaría dos veces. Excepción: el difuso
+     con máscara (PS1 0, glow del globular 1) se codifica como luminancia y la pupila
+     entra en su codificación, una sola vez, dentro de pintarFot (ADR 0057, 0059). */
   /* `thetaIntArcmin` (opcional): diámetro intrínseco del objeto en MINUTOS DE
      ARCO —la isofota μ=25 circularizada, ver ps1ThetaIntArcmin—. Solo lo usa la
      ley H2c y solo con FOT.H2C activa; sin ella se ignora y la cadena es la de
@@ -681,13 +681,13 @@
       if (perceptual && difuso > 0) {
         difuso = realzarPerceptual(difuso, c.Fcielo, c.rango, marcado ? t : s, o.realceMax);
       }
-      /* Glow del globular (máscara 1, solo pintarCumulo): luminancia sumada a la
+      /* Difuso con máscara (PS1 0, glow del globular 1): luminancia sumada a la
          del cielo con la codificación del fondo (ADR 0009), así cae con la pupila
          de salida como en la retina. Se devuelve a flujo equivalente para que la
-         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057, #780.
-         shortcut: solo el globular sigue esta ley; PS1, placas y niebla siguen la de
-         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#786). */
-      if (t === 1 && difuso > 0) {
+         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057 (#780), ADR 0059 (#786).
+         shortcut: placas, niebla y exceso del velo (sin máscara) siguen la ley de
+         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#799). */
+      if (marcado && difuso > 0) {
         var dn = codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO));
         difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
       }
@@ -855,6 +855,12 @@
     // `mlim` (que ya integra apertura, aumentos, transmisión y cielo) en vez de
     // ser una magnitud absoluta.
     margenColorMag: 4.5, tinteNucleo: 0.8,
+    // capaEstrellas rasteriza disco y aureola por área, en flujo (#664). false: el lienzo, como antes (diagnóstico).
+    rasterArea: true,
+    // Submuestras por lado de rasterizarEstrella (#807, ADR 0043 § Enmienda #807 (2)).
+    subRaster: 4,
+    // Tope de valor de capa de rasterizarEstrella: el de 'lighter' en un lienzo de 8 bits. Infinity solo para diagnóstico (#546).
+    topeCapa: 255,
     // Núcleo de estrella de carbono: tinteNucleo normal (0.8) mezcla 80% color +
     // 20% blanco, y a magnificaciones altas Rtot es tan chico que ese núcleo
     // ocupa casi todo el disco -"corazón blanco" reportado (2026-08-01, V Aql,
@@ -2593,9 +2599,13 @@
     var sat = 1 + (GColor.config.saturacion - 1) * f;
     return GColor.colorPorBpRp(v, sat);
   }
+  // Color del stop central del sprite: el núcleo tira a blanco (tinteNucleo).
+  function centroEstrella(rgb, esCarbono) {
+    var tn = esCarbono ? CFG.tinteNucleoCarbono : CFG.tinteNucleo;
+    return [0, 1, 2].map(function (c) { return Math.round(255 + tn * (rgb[c] - 255)); });
+  }
   function dibujarEstrellaColor(ctx, x, y, Rtot, rgb, blur, esCarbono) {
-    var tn = esCarbono ? CFG.tinteNucleoCarbono : CFG.tinteNucleo, col = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
-    var centro = Math.round(255 + tn * (rgb[0] - 255)) + ',' + Math.round(255 + tn * (rgb[1] - 255)) + ',' + Math.round(255 + tn * (rgb[2] - 255));
+    var col = rgb[0] + ',' + rgb[1] + ',' + rgb[2], centro = centroEstrella(rgb, esCarbono).join(',');
     /* Aquí había una rama `puntual` (disco plano sin gradiente) que solo usaba
        la amortiguación del halo de globular, eliminada en la Fase 0. */
     /* dCore al cuadrado, no lineal: con 1/(1+blur) el disco denso (alfa
@@ -3358,6 +3368,7 @@
   /* La capa de galaxias desde imagen real (la ley PS1) vive en su propio
      módulo: resources/js/bitacora-ps1.js (window.BitacoraPS1, ADR 0020). */
 
+  var STOPS_AUREOLA = [[0, 0.9], [0.15, 0.4], [0.35, 0.1], [1, 0]];   // compartidos con flujoContinuo (#664)
   function dibujarAureola(ctx, x, y, radio, rgb, alpha) {
     var col = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
     var gr = ctx.createRadialGradient(x, y, 0, x, y, radio);
@@ -3367,10 +3378,7 @@
        sólido y sin apenas difuminado, en vez de un glare que se apaga rápido
        cerca del núcleo (ver captura del usuario, 2026-08-01). Se adelanta el
        pico y se acelera la caída: mismo brillo central, cola larga y tenue. */
-    gr.addColorStop(0, 'rgba(' + col + ',0.9)');
-    gr.addColorStop(0.15, 'rgba(' + col + ',0.4)');
-    gr.addColorStop(0.35, 'rgba(' + col + ',0.1)');
-    gr.addColorStop(1, 'rgba(' + col + ',0)');
+    for (var k = 0; k < STOPS_AUREOLA.length; k++) gr.addColorStop(STOPS_AUREOLA[k][0], 'rgba(' + col + ',' + STOPS_AUREOLA[k][1] + ')');
     ctx.globalAlpha = alpha;
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, radio, 0, 7); ctx.fill();
   }
@@ -3581,12 +3589,143 @@
      Un píxel de una sola estrella sale con el mismo DN que con 'lighter', y el
      solape ya no se recorta a 255 (el valor puede pasar de 255: pintarFot lo
      decodifica igual). */
+  /* Valor de capa (v, por canal, tope 255) del perfil que pinta pintarEstrella
+     —aureola + disco sumados en 'lighter'— a ρ px del centro. `st` y `cen` son
+     perfilSprite(e.blur) y centroEstrella(e.col, e.carbono). Escribe en v. */
+  var NUC = [0, -1], AUR = [0, -1];   // tramoStops escribe aquí: sin arrays nuevos por llamada (coste, #664)
+  function valorEstrella(e, st, cen, rho, v) {
+    var nuc = false, aur = false, Ra = e.Ra || 0;
+    if (rho < e.Rtot) nuc = tramoStops(st, rho / e.Rtot, NUC);
+    if (Ra && rho < Ra) aur = tramoStops(STOPS_AUREOLA, rho / Ra, AUR);
+    for (var ch = 0; ch < 3; ch++) {
+      var x = 0;
+      if (nuc) x += e.alfa * NUC[0] * (NUC[1] >= 0 ? cen[ch] + NUC[1] * (e.col[ch] - cen[ch]) : e.col[ch]);
+      if (aur) x += e.aAur * AUR[0] * e.col[ch];
+      v[ch] = Math.min(CFG.topeCapa, x);
+    }
+  }
+  // En out: [alpha del degradado en t ∈ [0,1], fracción dentro del primer tramo o −1] (el color va del centro al de la estrella en el primero).
+  function tramoStops(stops, t, out) {
+    out[0] = 0; out[1] = -1;
+    for (var k = 1; k < stops.length; k++) if (t <= stops[k][0]) {
+      var f = (t - stops[k - 1][0]) / (stops[k][0] - stops[k - 1][0]);
+      out[0] = stops[k - 1][1] + f * (stops[k][1] - stops[k - 1][1]); out[1] = k === 1 ? f : -1;
+      break;
+    }
+    return true;
+  }
+  /* ΣF continuo de una estrella del plan, por canal, en unidades de
+     flujoDeValor(v, 1, rango)·px²: ∫ F(v(ρ))·2πρ dρ. Gauss-Legendre de 4 puntos
+     por tramo entre stops (el perfil es lineal en cada uno): error ~1e-6. */
+  var GL4 = [[-0.8611363116, 0.3478548451], [-0.3399810436, 0.6521451549], [0.3399810436, 0.6521451549], [0.8611363116, 0.3478548451]];
+  function flujoContinuo(e, rango, st, cen) {
+    var Ra = e.Ra || 0, v = [0, 0, 0];
+    var cortes = st.map(function (s) { return s[0] * e.Rtot; });
+    if (Ra) STOPS_AUREOLA.forEach(function (s) { cortes.push(s[0] * Ra); });
+    cortes.sort(function (a, b) { return a - b; });
+    var T = [0, 0, 0];
+    for (var i = 1; i < cortes.length; i++) {
+      var r0 = cortes[i - 1], r1 = cortes[i];
+      if (!(r1 > r0)) continue;
+      for (var j = 0; j < 4; j++) {
+        var rho = (r0 + r1) / 2 + GL4[j][0] * (r1 - r0) / 2, w = GL4[j][1] * (r1 - r0) / 2 * 2 * Math.PI * rho;
+        valorEstrella(e, st, cen, rho, v);
+        for (var ch = 0; ch < 3; ch++) T[ch] += w * flujoDeValor(v[ch], 1, rango);
+      }
+    }
+    return T;
+  }
+  /* Rasterizado de una estrella por ÁREA, en flujo (#664). El lienzo muestrea el
+     degradado en el centro del píxel y antialiasa el borde por cobertura: el
+     ΣF y la forma cambiaban con la fase subpíxel (hasta −8 % de ΣF y −10 % en
+     pantalla a medio píxel). Aquí cada píxel es la media del flujo en 4×4
+     submuestras (CFG.subRaster por lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
+     submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
+     ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
+  var bufTab = new Float64Array(0), bufF = new Float64Array(0);   // reusados entre estrellas (coste, #664)
+  // Suma el flujo F al valor de capa out[q]: solo un píxel ya ocupado paga el pow (coste, #664).
+  function sumarFlujo(out, q, F, rango) {
+    var prev = out[q];
+    out[q] = valorDeFlujo(prev > 0 ? flujoDeValor(prev, 1, rango) + F : F, 1, rango);
+  }
+  function rasterizarEstrella(e, rango, SIZE, out) {
+    var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
+    // Tramos de la tabla: 8 por píxel de radio, entre 16 y 96. Con 24 por píxel (mín. 48), M45 a 52× cuesta +15 % en Chrome; la pantalla con la fase baja en unas celdas y sube en otras, hasta +1,1 puntos (fase_664.txt) (coste, #664).
+    var R = Math.max(e.Rtot, e.Ra || 0), NTAB = Math.min(96, Math.max(16, Math.ceil(8 * R))), paso = R / NTAB;
+    if (bufTab.length < (NTAB + 2) * 3) bufTab = new Float64Array((NTAB + 2) * 3);
+    var tab = bufTab;
+    for (var i = 0; i <= NTAB; i++) {
+      valorEstrella(e, st, cen, i * paso, v);
+      for (var ch = 0; ch < 3; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
+    }
+    var x0 = Math.max(0, Math.floor(e.x - R)), x1 = Math.min(SIZE, Math.ceil(e.x + R));
+    var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
+    var w = x1 - x0, h = y1 - y0;
+    if (w <= 0 || h <= 0) return;
+    if (bufF.length < w * h * 3) bufF = new Float64Array(w * h * 3);
+    var F = bufF.fill(0, 0, w * h * 3), SUB = CFG.subRaster, S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB, ip = 1 / paso, Rn2 = e.Rtot * e.Rtot;
+    var off = new Float64Array(SUB);
+    for (var s = 0; s < SUB; s++) off[s] = (s + 0.5) / SUB;
+    for (var yy = 0; yy < h; yy++) {
+      var py = y0 + yy - e.y, ny = Math.max(0, py, -py - 1);   // distancia de la fila al centro, por el lado cercano
+      for (var xx = 0; xx < w; xx++) {
+        var px = x0 + xx - e.x, nx = Math.max(0, px, -px - 1);
+        if (nx * nx + ny * ny >= R2) continue;   // píxel entero fuera del disco
+        var p = (yy * w + xx) * 3, a0 = 0, a1 = 0, a2 = 0;
+        var fx = Math.max(px * px, (px + 1) * (px + 1)), fy = Math.max(py * py, (py + 1) * (py + 1));
+        if (nx * nx + ny * ny >= Rn2 && fx + fy < R2) {
+          // Píxel entero en la aureola, fuera del disco: perfil suave, basta el centro (coste, #664).
+          var u0 = Math.sqrt((px + 0.5) * (px + 0.5) + (py + 0.5) * (py + 0.5)) * ip, k0 = u0 | 0, f0 = u0 - k0, t0 = k0 * 3;
+          F[p] = tab[t0] + f0 * (tab[t0 + 3] - tab[t0]);
+          F[p + 1] = tab[t0 + 1] + f0 * (tab[t0 + 4] - tab[t0 + 1]);
+          F[p + 2] = tab[t0 + 2] + f0 * (tab[t0 + 5] - tab[t0 + 2]);
+          S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
+          continue;
+        }
+        for (var sy = 0; sy < SUB; sy++) {
+          var dy = py + off[sy], dy2 = dy * dy;
+          for (var sx = 0; sx < SUB; sx++) {
+            var dx = px + off[sx], d2 = dx * dx + dy2;
+            if (d2 >= R2) continue;
+            var u = Math.sqrt(d2) * ip, k = u | 0, f = u - k, t = k * 3;
+            a0 += tab[t] + f * (tab[t + 3] - tab[t]);
+            a1 += tab[t + 1] + f * (tab[t + 4] - tab[t + 1]);
+            a2 += tab[t + 2] + f * (tab[t + 5] - tab[t + 2]);
+          }
+        }
+        F[p] = a0 / n2; F[p + 1] = a1 / n2; F[p + 2] = a2 / n2;
+        S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
+      }
+    }
+    // Recortada por el borde del lienzo: sin escala (su ΣF continuo no cabe entero).
+    var dentro = e.x - R >= 0 && e.y - R >= 0 && e.x + R <= SIZE && e.y + R <= SIZE;
+    var T = dentro ? flujoContinuo(e, rango, st, cen) : S;
+    var e0 = S[0] > 0 ? T[0] / S[0] : 0, e1 = S[1] > 0 ? T[1] / S[1] : 0, e2 = S[2] > 0 ? T[2] / S[2] : 0;
+    for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
+      p = (yy * w + xx) * 3;
+      var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
+      if (F[p] > 0) sumarFlujo(out, q, F[p] * e0, rango);
+      if (F[p + 1] > 0) sumarFlujo(out, q + 1, F[p + 1] * e1, rango);
+      if (F[p + 2] > 0) sumarFlujo(out, q + 2, F[p + 2] * e2, rango);
+    }
+  }
+
   function capaEstrellas(estrellas, o, SIZE) {
-    var plan = planEstrellas(estrellas, o, SIZE), capas = capasSinSolape(plan, SIZE);
+    // out guarda v; el solape se suma en flujo (sumarFlujo).
+    var rango = FOT.SB_NEGRO - FOT.SB_BLANCO, out = new Float32Array(SIZE * SIZE * 3);
+    // Disco + aureola por área (#664). Al lienzo solo van el glow (sprite bitmap) y
+    // las de espigas: shortcut: las de araña siguen con la fase del lienzo (#808); pintar aparte solo las espigas si se ve.
+    var plan = planEstrellas(estrellas, o, SIZE), lienzo = [];
+    for (var i = 0; i < plan.length; i++) {
+      var e = plan[i];
+      if (!CFG.rasterArea || e.aGlow != null || e.L) lienzo.push(e);
+      else rasterizarEstrella(e, rango, SIZE, out);
+    }
+    if (!lienzo.length) return out;
+    var capas = capasSinSolape(lienzo, SIZE);
     var c = document.createElement('canvas'); c.width = c.height = SIZE;
     var ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, SIZE, SIZE);
-    var out = new Float32Array(SIZE * SIZE * 3), rango = FOT.SB_NEGRO - FOT.SB_BLANCO;
     var ganPrevia = ganActual;
     function leer(capa, x0, y0, w, h, ganancia) {
       ganActual = ganancia;
@@ -3600,8 +3739,8 @@
     try {
     for (var k = 0; k < capas.length; k++) {
       var capa = capas[k], x0 = SIZE, y0 = SIZE, x1 = 0, y1 = 0;
-      for (var i = 0; i < capa.length; i++) {
-        var e = capa[i], r = e.r + MARGEN_SOLAPE;
+      for (i = 0; i < capa.length; i++) {
+        e = capa[i]; var r = e.r + MARGEN_SOLAPE;
         x0 = Math.min(x0, Math.floor(e.x - r)); x1 = Math.max(x1, Math.ceil(e.x + r));
         y0 = Math.min(y0, Math.floor(e.y - r)); y1 = Math.max(y1, Math.ceil(e.y + r));
       }
@@ -3617,9 +3756,7 @@
           var v = alta[p + ch];
           if (!(v > 0)) continue;
           var prev = out[q + ch];
-          out[q + ch] = prev > 0
-            ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango)
-            : v;
+          out[q + ch] = prev > 0 ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango) : v;
         }
       }
     }

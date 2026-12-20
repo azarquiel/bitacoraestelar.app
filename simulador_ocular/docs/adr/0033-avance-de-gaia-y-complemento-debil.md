@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda)
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda) · [enmienda #747](#enmienda-747-2026-12-14-cota-por-source_id-sin-muestreo) (cota por `source_id` sin muestreo)
 
 ## Contexto
 
@@ -263,3 +263,16 @@ cerca del umbral. Para otro campo, cruzar solo por la release exige que su previ
 U / (DR4/DR3) y U: en los campos del plano y extensos (×1,002–1,006 a mag 20) es una franja de
 0,2–0,6 % bajo 159 090; en los de aglomeración, ancha (M7 ×1,09: 8 %; M13 ×1,18: 15 %; Baade ×1,39:
 28 %). El «0 de 24» no dice cuántos campos del cielo caen en esas franjas.
+
+## Enmienda #747 (2026-12-14): cota por `source_id` sin muestreo
+
+La cota por `source_id` de la medida #704 salía del muestreo de fracciones (~4000 puntos) con 0,2°
+de margen: una celda que solo rozara el cono podía quedar fuera y el `COUNT` perder filas sin
+avisar, sobre todo cerca de los polos o con radios grandes. Desde #747 `p704_rangos` recorre las
+49 152 celdas n6 y guarda las de centro a ≤ radio + 0,954° del cono (el `max_pixrad` de HEALPix: una
+celda que corta el disco tiene ahí su centro). No cambia ninguna regla ni umbral. La cota nueva
+contiene a la de 0,2° en los 24 conos y el `CONTAINS` sigue decidiendo, así que las cuentas de #704
+valen sin repetirlas. Cuesta más celdas (Cygnus 1,5°: de 18 a 23); el tiempo en ESA con la cota
+nueva no está medido. Test sin red: `scripts/test_spike_704_pista.php` (ida y vuelta de las 49 152
+celdas, `max_pixrad` contra ~485 000 puntos, y conos polares, de 5° y en RA 0/360 contra un
+muestreo denso).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Spike del prerregistro de #785 (ADR 0058): aplica las reglas de selección
+/* Spike del prerregistro de #785 (ADR 0063): aplica las reglas de selección
    del control positivo y del alcance SOLO con el catálogo. No baja ni un
    píxel de PS1. Cada cifra del ADR sobre «qué filas» sale de aquí.
 
@@ -63,7 +63,7 @@ NEB.forEach(function (f) {
 console.log('  total: ' + n);
 
 /* Control negativo: cúmulo abierto sin nebulosa con el campo Gaia de NGC 1931.
-   Regla (ADR 0058): mapa/datos/cumulos_abiertos.csv, Dec > −30, |b| ≤ B_MAX,
+   Regla (ADR 0063): mapa/datos/cumulos_abiertos.csv, Dec > −30, |b| ≤ B_MAX,
    ninguna fila de nebulosas-datos.js (de cualquier clase) a < 30′, y en el
    círculo A = 183″ de NGC 1931: N(G < 19) entre 0,5× y 2× el de NGC 1931 y
    G más brillante a ±1,5 mag del de NGC 1931. Consulta Gaia DR3 en GAVO,
