@@ -1,0 +1,7 @@
+Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM 21, T 0.9, AFOV 52°, 400 px) — render: doble atenuación, F·dim dentro de la ley (copia no versionada)
+capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | razón 1:5
+niebla | M11 | D 200 | 5.00 → 0.00 → 0.00 | 0.000
+niebla | M11 | D 400 | 3.98 → 0.00 → 0.00 | 0.000
+niebla | NGC 7789 | D 200 | 1.16 → 0.00 → 0.00 | 0.000
+niebla | NGC 7789 | D 400 | 0.00 → 0.00 → 0.00 | NaN
+velo | M7 | M 80 | 0.46 → 0.00 → 0.00 | 0.000

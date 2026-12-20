@@ -1,0 +1,7 @@
+Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM 21, T 0.9, AFOV 52°, 400 px) — render: ley de hoy (origin/main)
+capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | razón 1:5
+niebla | M11 | D 200 | 13.91 → 14.01 → 7.43 | 0.534
+niebla | M11 | D 400 | 10.08 → 5.49 → 0.00 | 0.000
+niebla | NGC 7789 | D 200 | 4.20 → 0.00 → 0.00 | 0.000
+niebla | NGC 7789 | D 400 | 0.00 → 0.00 → 0.00 | 0.000
+velo | M7 | M 80 | 1.36 → 0.14 → 0.00 | 0.000
