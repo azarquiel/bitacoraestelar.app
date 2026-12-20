@@ -132,6 +132,14 @@ eq($GLOBALS['red_log'], ['aip crear hist', 'aip crear hist', 'gavo crear hist', 
 eq([$estado()['job'] ?? null, $estado()['paso'] ?? null], [$JOB_G, 'hist'], '.job escrito con la URL del job y el paso');
 eq($GLOBALS['cache_lru_extra']['pista'] ?? null, true, 'el log anota la pista usada');
 
+echo "1b. Guardián del umbral (#813, enmienda al ADR 0033): el núcleo de M13 sigue por la sonda\n";
+ok(GAIA_PISTA_UMBRAL >= 24000, 'el umbral no baja del suelo 24 000 = 1,1 × la pista de M13 (21 641), que ESA sirve en DR4 en 13 s');
+foreach (['pista de M13' => 21641, 'pista = umbral (corte estricto)' => GAIA_PISTA_UMBRAL] as $que => $p) {
+    limpiar(); sin_cuenta();
+    [$r, $etapa] = $fetch($p, red(['ari sonda' => $OK]));
+    eq([$etapa, $GLOBALS['red_log']], ['sonda', ['ari sonda']], "$que: sonda, sin cadena");
+}
+
 echo "2. Pista densa sin directorio escribible: el flujo de siempre\n";
 limpiar(); sin_cuenta();
 [$r, $etapa] = $fetch($PISTA_DENSA, red(['ari sonda' => $OK]), $SIN_DIR);
