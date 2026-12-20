@@ -1,0 +1,21 @@
+
+70 mm, g 6:
+  ok   L551-2 70/6 a 752×: FWHM lineal/física (media de fase) = 1.1255
+  ok   L551-2 70/6 a 827×: FWHM lineal/física (media de fase) = 1.1100
+  ok   L551-2 70/6 a 909×: FWHM lineal/física (media de fase) = 1.0965
+  ok   L551-2 70/6 a 1000×: FWHM lineal/física (media de fase) = 1.0843
+  ok   L551-3 70/6: ningún paso encoge ni crece más que M
+
+70 mm, g 10:
+  ok   L551-2 70/10 a 684×: FWHM lineal/física (media de fase) = 1.1506
+  ok   L551-2 70/10 a 827×: FWHM lineal/física (media de fase) = 1.1013
+  ok   L551-2 70/10 a 909×: FWHM lineal/física (media de fase) = 1.0800
+  ok   L551-2 70/10 a 1000×: FWHM lineal/física (media de fase) = 1.0608
+  ok   L551-3 70/10: ningún paso encoge ni crece más que M
+
+200 mm, g 10:
+  ok   L551-2 200/10 a 910×: FWHM lineal/física (media de fase) = 1.1376
+  ok   L551-2 200/10 a 1000×: FWHM lineal/física (media de fase) = 1.1202
+  ok   L551-3 200/10: ningún paso encoge ni crece más que M
+
+✓ Todo correcto.

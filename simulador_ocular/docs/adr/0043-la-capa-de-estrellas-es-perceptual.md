@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1504 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1503 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa · enmienda #807 (3) (término del píxel) no aceptada · enmienda #807 (4) (banda [0,84; 1,16] con fase promediada) aceptada: L551-2 verde
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -1804,3 +1804,9 @@ cambiar el código.
   - 1,1504 sin versionar (ahora 1,1503) y el ±0,001 sin origen;
   - robustez de los casos malos, control del mismo régimen y forma frente a
     amplitud.
+- **Resultado (`margen_807.txt`, `node scripts/test_551_reparto.js` sobre
+  8cf8e5b con la regla nueva): se acepta.** L551-2 queda verde en las 10
+  celdas. La peor es 70/10 a 684×, con 1,1506 (la predicción era 1,1503). La
+  diferencia de 0,0003 está por debajo de la dispersión de 0,003. 200/10 a
+  910× da 1,1376. `test_551_reparto.js` sale de `ESPERADOS`, y #807 queda
+  resuelto por margen, sin tocar el código de producción.

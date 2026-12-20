@@ -62,9 +62,7 @@ var LENTOS = [
    - Cada entrada dice cuántas líneas FALLA da (`fallas`). Si el test da otras
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
-var ESPERADOS = {
-  'test_551_reparto.js': { fallas: 2, motivo: '#807: L551-2, dos celdas de FWHM pasan de 1,15 con el rasterizado por área (#664, ADR 0061)' }
-};
+var ESPERADOS = {};
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
 function contarFallas(salida) { return (salida.match(/^\s*FALLA\b/gm) || []).length; }
