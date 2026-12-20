@@ -48,6 +48,7 @@ function etiqueta(string $url, ?array $post): string {
     if (($post['ACTION'] ?? '') === 'DELETE') { return "$p delete"; }
     if (str_ends_with($url, '/phase')) { return "$p fase"; }
     if (str_ends_with($url, '/results/result')) { return "$p resultado"; }
+    if ($post === null && preg_match('#/async/[^/]+\z#', $url) === 1) { return "$p job"; }
     return "$p ?";
 }
 
@@ -272,6 +273,17 @@ eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, '']]
 eq([$GLOBALS['red_log'], $estado()['job'] ?? null], [['aip fase', 'aip resultado'], $JOB_A], 'sin relevo: el .job sigue en AIP para reintentar');
 eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [0, '']])), false, 'http 0 al bajar: sigue (false)');
 ok(!is_file($CORTE), 'una descarga vacía suelta no corta AIP');
+// CSV cortado justo en un fin de línea (#773): el `nrows` del XML del job lo caza y se reintenta.
+$xml_nrows = static fn(int $n): string => '<uws:job><uws:parameters><uws:parameter id="nrows">' . $n . '</uws:parameter></uws:parameters></uws:job>';
+limpiar(); sin_cuenta();
+$sembrar(['job' => $JOB_A, 'paso' => 'hist']);
+$HIST = "g100,n,flujo,m2\n1200,1,1e-5,1e-10\n1500,1,1e-6,1e-12\n";
+eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, "g100,n,flujo,m2\n1200,1,1e-5,1e-10\n"],
+    'aip job' => [200, $xml_nrows(2)], 'aip crear datos' => [303, '', $JOB_A . 'd'], 'aip run' => [200, '']])), false, 'histograma de 1 fila con nrows 2: sigue (false)');
+eq([$GLOBALS['red_log'], $estado()['paso'] ?? null, $estado()['job'] ?? null], [['aip fase', 'aip resultado', 'aip job'], 'hist', $JOB_A], 'cortado: no lanza datos, el .job sigue en AIP para reintentar');
+eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, $HIST], 'aip job' => [200, $xml_nrows(2)],
+    'aip crear datos' => [303, '', $JOB_A . 'd'], 'aip run' => [200, '']])), false, 'reintento entero (filas = nrows)');
+eq([$estado()['paso'] ?? null, $estado()['n'] ?? null], ['datos', 2], 'entero: lanza datos con las 2 filas');
 // AIP no puede seguir: relevo detrás, sin marca de cono (la marca es de ESA).
 $casos = [
     'sin cuenta → GAVO' => [static function (): void { sin_cuenta(); }, ['gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']], ['aip delete', 'gavo crear hist', 'gavo run'], $JOB_G],
