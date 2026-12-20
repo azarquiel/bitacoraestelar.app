@@ -73,7 +73,7 @@ En negrita, las 10 celdas que pasan del 2 %. Antes de las mejoras de coste (crit
 máximo 5,17 %. La tabla más gruesa (8 tramos por píxel de radio frente a 96 fijos) baja unas celdas
 y sube otras: g 12,5 / f_e 55 pasa de 3,41 a 4,55 % y g 10 / f_e 40 de 1,17 a 1,84 %. Con 24 tramos
 por píxel vuelven las cifras de 96, pero M45 a 52× cuesta +15 % en Chrome. Con `main`, 20 de 30 celdas pasaban del 2 % en pantalla (máximo 16,3 %, g 12,5) y 29 de 30 en ΣF
-(máximo 15,3 %). **El criterio 2 queda parcial en pantalla.**
+(máximo 15,3 %). **El criterio 2 queda parcial en pantalla;** lo que falta sigue en #810.
 
 Por qué no baja más: `pintarFot` codifica cada píxel con una curva no lineal. Con ΣF fijo, Σ de
 pantalla depende de cómo se reparte el flujo entre píxeles, y una estrella de FWHM ~2,5 px lo reparte
