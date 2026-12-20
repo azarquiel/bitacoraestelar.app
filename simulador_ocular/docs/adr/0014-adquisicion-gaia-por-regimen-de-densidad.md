@@ -1,6 +1,6 @@
 # 0014 — Adquisición de Gaia por régimen de densidad
 
-Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (la sonda prueba ARI y ESA en DR4 antes de GAVO, #697), por [#691](#enmienda-691-2026-12-04) (techo 175 000) y por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo)
+Fecha: 2026-08-19 · Estado: aceptada · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (la sonda prueba ARI y ESA en DR4 antes de GAVO, #697), por [#691](#enmienda-691-2026-12-04) (techo 175 000), por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo) y por [#726](#enmienda-726-2026-12-11-aip-delante-en-la-cadena) (AIP delante; criterio 5 cumplido en #772)
 
 ## Contexto
 
@@ -216,7 +216,7 @@ ESA dentro del plazo: salen en DR3 unos 10 min más tarde, y el cliente descarta
 pide otra cadena sin `desde`, que ya va directa a GAVO. Para que también salgan en DR4 haría falta un histograma más
 barato en ESA (por ejemplo, partido en teselas), no un plazo más largo.
 
-## Enmienda (#726, 2026-12-11): AIP delante en la cadena, pendiente de decisión del dueño
+## Enmienda (#726, 2026-12-11): AIP delante en la cadena
 
 La cadena asíncrona pide Gaia DR4 primero a AIP (`gaia.aip.de/tap/async`, `gaiadr4.gaia_source`,
 sin cuenta), recomendado por el spike #710 (`../validacion/esa_teselas_710.txt`). Medidas en
