@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1504 > 1,15
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1504 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -1484,7 +1484,8 @@ dos se juzgan juntas.
      (ΣF ≤ 2 % con la fase) y L551-3, L666-1 y el resto de la batería rápida
      sin rojos nuevos. Se juzga con `subRaster: 8` puesto en producción, sin
      commit, en la misma sesión: `NODE_USE_ENV_PROXY=1 node scripts/bateria.js
-     --rapida`, con su resumen en `simulador_ocular/docs/validacion/sub8_807_bateria.txt`.
+     --rapida`, con su resumen junto a `sub8_807.txt` (no llegó a correrse:
+     ver el resultado).
      Los rojos que el cambio de `test_551_reparto.js` arreglaría (L551-2 en
      δ = 0) no cuentan: ese test se juzga con la condición 1.
   4. Coste: `node scripts/medir_coste_capa_estrellas.js --n 10`, mediana, en
@@ -1546,5 +1547,29 @@ dos se juzgan juntas.
   sobre ce4daa3: cita del 1,10, cómo se corre la condición 3 y el caso malo de
   coste que pasa; cerrados en el commit siguiente (procedimiento, sin cambiar
   la regla).
-- **Resultado.** Pendiente. Se corre con `node scripts/spike_807_sub8.js` y se
-  versiona en `simulador_ocular/docs/validacion/sub8_807.txt`.
+- **Resultado (2026-12-20, `simulador_ocular/docs/validacion/sub8_807.txt`,
+  `node scripts/spike_807_sub8.js --raiz <git archive de c84a521>`): no se
+  acepta.** `CFG.subRaster` sigue en 4.
+  - **Condición 1, cumplida:** L551-2 verde en las 10 celdas con 8×8. La peor es
+    70/10 a 684×, con 1,1498.
+  - **Condición 2, no cumplida:** en esa celda la media de las 10 fases de #664
+    da 1,1519 y cambia el veredicto.
+  - **Condición 5, no cumplida:** 70/10 a 684× baja justo 0,0005 (1,1503 →
+    1,1498), no más. 200/10 a 910× sube 0,0005.
+  - **Condición 6, cumplida:** el caso malo de fase rechaza 2 de 10.
+  - **Condición 4, cumplida en las tres escenas:** 0,99×, 1,05× y 0,70× `main`.
+    16×16 da rojo (1,21× en M45 30×), así que el listón rechaza. Las medianas
+    no son monótonas: M45 52× da 444,6 ms con 8×8 y 372,5 con 16×16; hay ruido
+    de unos 20 %.
+  - **Condición 3:** no se corrió la batería, porque las condiciones 2 y 5 ya
+    deciden.
+  - **Caso malo 4×4:** 1,1503, rechazado.
+  - **Cifra predicha, fallida:** 1,144 o 1,146 predichos frente a 1,1498
+    medido.
+  - **Lectura:** el rasterizado ya está convergido en 4×4. La rama con 16×16
+    queda a ≤ 0,0008 de la de 4×4 en las 10 celdas, y la distancia al árbitro
+    sigue siendo de 0,003 a 0,009. Lo que separa la rama del árbitro **no es el
+    submuestreo**: es otra diferencia entre `rasterizarEstrella` y el lienzo con
+    `degradado: 'area'` (tabla de NTAB = 96 tramos, interpolación en flujo
+    frente a interpolación en valor, o el corte en R). Antes de otra opción de
+    pintado hay que aislarla. Decide el dueño.
