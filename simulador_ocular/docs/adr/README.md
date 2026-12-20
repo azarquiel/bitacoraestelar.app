@@ -44,7 +44,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0016 · La rotura del núcleo se mide con Φ](0016-phi-metrica-de-veredicto-de-la-rotura-del-nucleo.md) · [apoyo](0016-rotura-nucleo/) | decisión | |
 | [0017 · La ausencia manda cuando la máscara pisa un borde real](0017-la-ausencia-manda-cuando-la-mascara-pisa-un-borde-real.md) | decisión | |
 | [0035 · La forma radial de los globulares sale del perfil de Trager 1995](0035-perfil-medido-de-trager-para-el-halo-de-los-globulares.md) | decisión | |
-| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 y 0050 (congelación de `c` levantada para DR4) |
+| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 y 0050 (congelación de `c` levantada para DR4) · #596: el exceso de 4-8 r_h de M13 no es campo (F 5,2 frente a E 130,9) |
 | [0040 · Un solo umbral para ver una o dos estrellas](0040-un-solo-umbral-para-ver-una-o-dos-estrellas.md) | decisión | enmienda 0039; Rayleigh también para las dobles |
 
 ## Niebla y velo de los cúmulos abiertos
@@ -77,6 +77,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0055 · Arnés A/B del halo de globulares](0055-arnes-ab-del-halo-de-globulares.md) | prerregistro y medida | #779: ¿el halo sobra por extensión, amplitud o codificación? Barrido 5 cúmulos × 3 aperturas × 3 aumentos; juzga M13 y M5 a 200 y 400 mm. **Error de forma**: el glow del núcleo no cae con el aumento (sube, 4/4 parejas). La extensión no sobra (2r_p ≤ 0,70 D_cat). Ciego degenerado (3/4 pares A = B), se rehace en #780 |
 | [0057 · El glow del globular se pinta como luminancia](0057-el-glow-del-globular-se-pinta-como-luminancia.md) | prerregistro y medida | #780: el glow del cúmulo se codifica como luminancia sumada al cielo (ADR 0009), así cae con la pupila de salida. Solo globulares (PS1, placas y niebla siguen la ley de contraste). **Forma arreglada 4/4**: razón D/1:D/5 del glow solo 0,14-0,18; radios y q̄ iguales a 779 |
 | [0059 · El difuso con máscara se pinta como luminancia](0059-el-difuso-con-mascara-se-pinta-como-luminancia.md) | prerregistro y medida | #786: la ley de luminancia de 0057 pasa a todo difuso con máscara (PS1 galaxias y nebulosas, máscara 0). Placas, niebla y velo espacial siguen la de contraste (deuda #799) |
+| [0062 · La cola del halo sale del LIMEPY de de Boer et al. 2019](0062-la-cola-del-halo-sale-de-de-boer-donde-gaia-la-mide.md) | rechazado | #596 AC2/AC4: la cola LIMEPY de de Boer 2019 fuera de `rtie` sube el modelo de M13 en 4-8 r_h solo un 9 % (k = 1,094; hacía falta 1,220-1,400). Sin arreglo; 0035 sigue |
 
 ## Objetos difusos: fila de catálogo, textura DSO y parche
 
