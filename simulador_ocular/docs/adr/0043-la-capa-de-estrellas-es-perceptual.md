@@ -1737,3 +1737,44 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
     medio. Por ejemplo, el mismo `rasterizarEstrella` con una muestra por píxel
     en el centro frente a 4×4, o pintar a 2880 px frente a 720. Necesita otro
     prerregistro. Decide el dueño.
+
+### Enmienda #807 (4): L551-2 con margen de medida ±0,01 y fase promediada (prerregistro)
+
+**Por qué.** Los tres intentos anteriores persiguieron un déficit de 0,0003
+sobre 1,15 (70/10 a 684×, media 16 en 1,1504, `fases_807.txt`), menor que lo
+que varía la medida. Mandar el test a `ESPERADOS` lo deja ciego a un fallo
+futuro por otra causa. La skill `prerregistro` (paso 0) pide en ese caso dar
+margen al listón, no cambiar el código.
+
+- **Regla nueva.** La FWHM lineal/física de cada una de las 10 celdas
+  congeladas es la media sobre `REJILLA4` (dx, dy ∈ {0; 0,25; 0,5; 0,75}),
+  como en la Enmienda #807 (1). La banda pasa de [0,85; 1,15] a
+  **[0,84; 1,16]**. δ = 0 deja de juzgarse.
+- **Origen del 0,01 (post hoc).** Lo fija el dueño después de ver los datos.
+  Cubre, redondeado hacia arriba, el mayor término de medida medido: la
+  diferencia entre promediar flujo y promediar valor dentro del píxel, que
+  llega a 0,0090 (`sub8_807.txt`, rama16 − árbitro; causa en
+  `diagnostico_807.txt`). También cubre la dispersión del estimador de FWHM
+  entre pintados (|Δ| ≤ 0,003, `fases_807.txt`). Aceptarlo es decisión del
+  dueño.
+- **Predicción** (rama, `fases_807.txt`, media 16): verde en las 10 celdas.
+  La peor es 70/10 a 684×, con 1,150 ± 0,001, a 0,010 del listón. 200/10 a
+  910× da 1,138. Si alguna celda sale de [0,84; 1,16], la enmienda no se
+  ajusta: L551-2 sigue rojo.
+- **Robustez.** Con la mediana 16 (peor 1,150) y la media 10 de #664 (peor
+  1,153) el veredicto es el mismo: verde.
+- **Caso malo rechazado.**
+  - `main` (fase sin corregir): 70/10 a 684× da 1,173 con la media 16. Queda
+    fuera por 0,013: rojo.
+  - Caso malo de fase (rama ×1,10 en las tres diagonales no nulas): 70/10 a
+    684× da 1,172, rechazado. 200/10 a 910× da 1,159 y ahora pasa (con 1,15
+    se rechazaba). Queda un rechazo de 10, no dos.
+  - Caso malo original de L551-2 (70 mm, g 10, ×1,33 y ×1,29): rechazado.
+  - Lado inferior: los casos malos 1 y 2 seguían sin potencia con 0,85
+    (0,895, `fases_807.txt`). Con 0,84 tampoco la tienen. No cambia.
+- **Signo predicho.** No hay hipótesis nueva: el código no cambia. Solo
+  cambian la medida y la banda.
+- **Alcance.** Solo L551-2. No toca L551-1, L551-3, L666, los guardianes de
+  #664 ni las celdas congeladas (#751). La dispersión de la FWHM con la fase
+  sigue sin listón (#809). Si el test pasa, sale de `ESPERADOS` en
+  `scripts/bateria.js`.
