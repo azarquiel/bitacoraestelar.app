@@ -110,7 +110,7 @@ f_e 55), por #551 y #666. Este ADR justifica el cambio:
 ### Criterio 6: coste
 
 `node scripts/medir_coste_capa_estrellas.js --n 10`, en Node, `main` (`--raiz`) frente a la rama en la misma
-máquina, mediana: M45 200 mm 30× 399 → 379 ms; M45 406 mm 52× 441 → 259 ms; M13 406 mm 52× 229 → 182 ms
+máquina, mediana: M45 200 mm 30× 399 → 375 ms; M45 406 mm 52× 441 → 230 ms; M13 406 mm 52× 229 → 145 ms
 (`simulador_ocular/docs/validacion/coste_chrome_664.txt`).
 Node favorece a la rama: quita justo el lienzo emulado. En Chrome (`node scripts/medir_coste_chrome.js
 --n 30`, 4 rondas alternas con `main`, mediana): M45 30× +0,4 %, M45 52× +5,6 %, M13 −7,8 %. Por mínimos (la columna más estable):
