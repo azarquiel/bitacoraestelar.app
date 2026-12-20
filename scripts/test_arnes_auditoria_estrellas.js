@@ -94,5 +94,21 @@ ok(tenue.lineal.sumaF === tenueRef.lineal.sumaF, 'una estrella que no satura mid
 var conCapa = H.medir({ fe: 12, g: 2, pantalla: false, conCapa: true });
 ok(conCapa.capa && conCapa.capa.length === 3 * H.REF.size * H.REF.size && conCapa.Fref > 0, 'conCapa: capa RGB de ' + H.REF.size + '² y Fref');
 
+// #664, guardián de la fase subpíxel (ADR 0061): ΣF lineal varía ≤ 2 % al mover
+// la estrella δ ∈ {0,25; 0,5; 0,75} px en x, en y y en diagonal. Caso malo: el
+// lienzo de Chrome (rasterArea false) tiene que pasar del 2 % en f_e 55.
+[[10, 55], [10, 12], [10, 2.5], [6, 55], [12.5, 55]].forEach(function (c) {
+  var f = H.fase({ g: c[0], fe: c[1], pantalla: false });
+  ok(Math.abs(f.F) <= 2, '#664 g ' + c[0] + ' a f_e ' + c[1] + ': ΣF lineal con la fase varía ' + f.F.toFixed(2) + ' % (≤ 2 %)');
+});
+var malo = H.fase({ g: 10, fe: 55, pantalla: false, rasterArea: false });
+ok(Math.abs(malo.F) > 2, '#664 caso malo: el lienzo de Chrome varía ' + malo.F.toFixed(2) + ' % (> 2 %, el guardián lo vería)');
+// Σ de pantalla: una celda ≤ 2 % y dos con el exceso congelado (H.EXCEPCIONES_PANTALLA). La rejilla
+// entera va en test_fase_rejilla_664.js (LENTOS).
+[[10, 55], [10, 12], [12.5, 55]].forEach(function (c) {
+  var pant = H.fase({ g: c[0], fe: c[1] }), tope = H.topePantalla(c[0], c[1]);
+  ok(Math.abs(pant.P) <= tope, '#664 g ' + c[0] + ' a f_e ' + c[1] + ': Σ de pantalla con la fase varía ' + pant.P.toFixed(2) + ' % (≤ ' + tope.toFixed(2) + ' %)');
+});
+
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

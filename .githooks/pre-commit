@@ -30,8 +30,19 @@ while IFS= read -r -d '' f; do
   fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
+# Un ADR preparado: sus citas (.txt de validación, scripts) ya versionadas.
+# Mira el disco y el índice, no solo lo preparado; basta para cazar el
+# `.txt` citado sin `git add` antes del commit y no en la batería.
+if git diff --cached --name-only --diff-filter=ACMR | grep -q 'docs/adr/.*\.md$'; then
+  if ! salida=$(node scripts/test_adr_citas.js 2>&1); then
+    echo "pre-commit: citas rotas en un ADR (scripts/test_adr_citas.js):"
+    echo "$salida" | grep -v "^  ok"
+    fallos=1
+  fi
+fi
+
 if [ "$fallos" -ne 0 ]; then
-  echo "pre-commit: commit detenido. Corrige la sintaxis y vuelve a hacer git add."
+  echo "pre-commit: commit detenido. Corrige lo de arriba y vuelve a hacer git add."
   exit 1
 fi
 exit 0
