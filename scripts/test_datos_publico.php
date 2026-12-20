@@ -137,8 +137,14 @@ ok( ! file_exists( $ruta ), 'escritor sin bloqueo: deja el fichero borrado, no u
 $GLOBALS['bloqueo'] = '1';
 
 echo "\nprivacidad (parte pública sin nada por usuario; sesión sin caché):\n";
-$publico = cuerpo( $fuente, 'bitacora_datos_publico_js' );
-foreach ( array( 'OBSERVADOR_ACTIVO', 'SESION_INICIADA', 'get_current_user_id', 'wp_validate_auth_cookie' ) as $p ) {
+// El fichero lo escribe la petición de quien guarda (con sesión, quizá un administrador):
+// ni la función ni las que llama pueden mirar quién pide.
+$publico = '';
+foreach ( array( 'bitacora_datos_publico_js', 'bitacora_lugar_visor', 'bitacora_nave_visor',
+    'bitacora_boton_de_entrada', 'bitacora_orden_de_la_ruta' ) as $f ) {
+    $publico .= cuerpo( $fuente, $f );
+}
+foreach ( array( 'OBSERVADOR_ACTIVO', 'SESION_INICIADA', 'current_user', 'is_user_logged_in', 'wp_validate_auth_cookie' ) as $p ) {
     ok( false === strpos( $publico, $p ), "la parte pública no toca $p" );
 }
 ok( false === strpos( cuerpo( $fuente, 'bitacora_datos_publico_regenerar' ), 'bitacora_sesion_js' ),
