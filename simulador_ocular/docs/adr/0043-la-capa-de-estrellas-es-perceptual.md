@@ -1591,3 +1591,75 @@ dos se juzgan juntas.
     regla, con prerregistro); (b) estrechar el sprite para compensar (cambia el
     aspecto); (c) volver a promediar en valor, lo que rompe ΣF sin fase (#664).
     Decide el dueño.
+
+### Enmienda #807 (3): la FWHM física de L551-2 incluye el píxel (prerregistro)
+
+Escrita después del diagnóstico de la enmienda #807 (2), y declarada
+**post-hoc**: aceptarla es decisión del dueño.
+
+- **Por qué.** La distancia de la rama al árbitro es la media en flujo dentro
+  del píxel (`diagnostico_807.txt`). Esa media es la integral por píxel que pide
+  #664 para que ΣF no dependa de la fase: un píxel de lienzo muestra el flujo
+  medio de su área. La imagen de una estrella hecha de píxeles es, por tanto, el
+  perfil continuo convolucionado con un píxel cuadrado. L551-2 la comparaba con
+  el perfil continuo solo, y lo calibró un pintado que muestreaba el centro del
+  píxel y no integraba en flujo.
+- **Regla.** L551-2 se juzga como en la enmienda #807: media de la FWHM lineal
+  sobre la rejilla 4×4 de fases, banda [0,85; 1,15], las mismas 10 celdas. Solo
+  cambia el denominador:
+  `FWHM_ref = √(FWHM_fís² + c²)`, con FWHM_fís en px de lienzo como hasta ahora
+  y `c² = 8 ln 2 / 12 = 0,4621 px²`. Es la varianza de un píxel cuadrado de
+  1 px (1/12 px² por eje) pasada a FWHM con la aproximación gaussiana
+  (FWHM² = 8 ln 2 · σ²). `CFG.subRaster` sigue en 4 y producción no cambia.
+- **Grados de libertad.** Uno, el término del píxel, sin ajuste: sale de la
+  geometría (1 px de lienzo de lado). Dos elecciones declaradas: la aproximación
+  gaussiana (el perfil no es gaussiano; no se calcula la convolución exacta del
+  perfil real) y el píxel del lienzo de 720 px, no el de la pantalla del
+  usuario, porque es en el lienzo donde se integra. Si sale rojo, no se cambia
+  `c²` ni se prueba otra forma del término sin otro prerregistro.
+- **Cifra predicha.** El factor es `FWHM_fís / FWHM_ref`. Con la FWHM física
+  sacada de las medidas versionadas (FWHM px / cociente en δ = 0,
+  `spike_664.txt` y `fase_807_diagonal.txt`):
+  - 70/10 a 684×: FWHM_fís = 6,048 / 1,154 = 5,241 px, factor 0,9916. Media 16
+    de la rama 1,1503 (`sub8_807.txt`, 4×4) → **1,1407**.
+  - 200/10 a 910×: 6,506 / 1,167 = 5,575 px, factor 0,9926. 1,1376 →
+    **1,1292**.
+
+  Las otras 8 ya están bajo 1,15 sin el término (`sub8_807.txt`) y solo bajan.
+  Tolerancia ±0,002 en las dos: fuera de ella hay un fallo de implementación, y
+  no se acepta hasta encontrarlo.
+- **Signo predicho.** Baja en las 10 celdas, porque `FWHM_ref > FWHM_fís`. Es
+  aritmética y no arriesga nada; la cifra predicha es la que arriesga.
+- **Condiciones de aceptación**, todas en la misma corrida:
+  1. L551-2 verde en las 10 celdas con la regla nueva.
+  2. Robustez de la enmienda #807: mismo veredicto con mediana 16 y media de las
+     10 fases de #664, con el mismo denominador.
+  3. Cifras dentro de la tolerancia de la cifra predicha.
+  4. Caso malo de fase (×1,10 en las 3 diagonales no nulas, enmienda #807):
+     rechaza al menos 1 celda de 10. Se predicen 2: rechaza donde la media pase
+     de 1,15 / 1,019 = 1,1286, y 1,1407 y 1,1292 pasan de ahí; 1,1292 por poco.
+     Si no rechaza ninguna, la regla no tiene potencia frente a la fase.
+  5. Caso malo de δ = 0: el término del píxel solo, sin la media de fases, no
+     basta. 200/10 a 910× en δ = 0 con la regla nueva debe seguir rojo (se
+     predice 1,167 × 0,9926 = 1,158). Si pasa, la media de fases sobra y la
+     enmienda se reescribe.
+  6. Batería rápida (`NODE_USE_ENV_PROXY=1 node scripts/bateria.js --rapida`)
+     con `test_551_reparto.js` cambiado a la regla nueva: verde salvo
+     `ESPERADOS`, y se quita su entrada de #807.
+- **Potencia frente a un ensanche uniforme.** El término baja todos los
+  cocientes entre un 0,7 y un 0,9 %. En la peor celda queda un margen de
+  ≈ 0,009: un ensanche uniforme del sprite de más de ≈ 0,8 % se rechaza, uno
+  menor no. Hasta ahora el margen era negativo (rojo). Por abajo, el término
+  sube el denominador, así que los casos malos 1 y 2 (0,520 a 0,832) bajan y
+  siguen rechazados.
+- **Forma frente a amplitud.** No aplica: la FWHM es de forma, y el término
+  solo cambia la referencia.
+- **Controles.** Se publican el árbitro y `main` (`rasterArea: false`) con la
+  regla nueva, solo informativos. Se predice que el árbitro pasa (peor 1,142 ×
+  0,9916 ≈ 1,133) y que `main` sigue rojo en 70/10 a 684× (1,173 × 0,9916 ≈
+  1,163, `fases_807.txt`).
+- **Alcance.** Solo L551-2 en las 10 celdas congeladas. No toca L551-1, L551-3,
+  L666, los guardianes de #664 ni el umbral 1,76 de qué celdas se juzgan (las
+  fijó #751). La dispersión de la FWHM con la fase sigue sin listón (#809).
+- **Resultado.** Pendiente. Se corre con `node scripts/spike_807_pixel.js` y se
+  versiona en `simulador_ocular/docs/validacion/pixel_807.txt`.
