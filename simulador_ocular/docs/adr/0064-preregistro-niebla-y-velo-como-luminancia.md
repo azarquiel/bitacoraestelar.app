@@ -162,7 +162,8 @@ El velo de M7 da 1,36 DN hoy a D/5: por debajo de 2 DN la razón la decide la cu
 La enmienda «Filas de velo juzgables» (abajo) cambia esto: a la consulta real (mag 20) el velo
 entra con tres filas.
 
-Mínimo de celdas juzgadas: las 3 filas para L0/L2 y las 2 de M11 para L1/L3. Si una corrida deja
+Mínimo de celdas juzgadas: las 3 filas para L0/L2 y las 2 de M11 para L1/L3 (más las de velo de la
+enmienda: las tres para L0/L2, M7 M 40 y M24 M 40 para la razón de L1 y L3). Si una corrida deja
 menos (una fila por debajo de 2 DN donde se predijo por encima), la fila cuenta como fallo.
 
 ### Listones
@@ -312,15 +313,19 @@ campos de velo que pasen el mismo listón de juzgabilidad que la niebla, sin toc
   se estiman con las razones de la niebla: `contraste` ≈ 0,57·hoy y `doble` ≈ 0,36·hoy a D/5, así
   que en el velo solo L2 (≥ 0,50) rechaza `doble`, y `contraste` no se separa de la ley aquí (sí en
   L4).
+- **Cifras viejas de M 80:** las de mag 18,3 de arriba (1,36, 0,98, 0,717/0,151) salen del fixture
+  anterior, ya sobrescrito: `git show 882b7b3:scripts/fixtures/gaia/velo_m7_799.json`.
 - **Valor esperado y potencia, antes de correr:** con las razones de la niebla (D/5÷hoy 0,60-0,69,
   D/2÷hoy 0,22-0,24) y la de M7 M 80 con el fixture anterior (0,717 y 0,151):
   - L0: G_ley(D/5) ≈ 1,90-2,27 (M7 M 80), 2,62-3,13 (M7 M 40), 2,20-2,62 (M24 M 40). **M7 M 80 puede
     caer bajo 2 DN**: margen de −5 % a +14 %.
   - L1 razón: ≈ 0,543·(0,15-0,24)/(0,60-0,72) ≈ 0,11-0,22 y 0,663·… ≈ 0,14-0,27; margen holgado.
-  - L3: D/2÷hoy ≈ 0,15-0,24 frente a 0,18: **puede fallar** en las dos filas de M 40.
+  - L3: D/2÷hoy ≈ 0,15-0,24 frente a 0,18: **puede fallar** en las dos filas de M 40. El extremo bajo
+    (0,151) sale solo de la celda vieja de M 80 (0,14 → 0,02 DN, ruido); con la niebla sola (0,22-0,24)
+    pasaría.
   - Es una estimación, no una corrida de la ley en estas filas.
-- **D/1:** las celdas a pupila 1 mm (0,15 y 0,23 DN hoy) son ruido de cuantización: el signo pasa con
-  0,00 pero no prueba nada. M24 (1,00 DN) tampoco.
+- **D/1:** las celdas a pupila 1 mm de M7 (0,15 y 0,23 DN hoy) son ruido de cuantización, y la de M24
+  (1,00 DN) queda bajo el suelo de 2 DN: el signo pasa con 0,00 pero ninguna de las tres prueba nada.
 - **Alcance:** la pupila se cambia con la apertura (D 5M/2M/M) con un solo fixture por fila, el de la
   consulta a mag 20, que no depende de D. Mide el velo con la capa PS1 encendida; con ella apagada
   la consulta es `magConsultaGaia` y el velo, menor. El velo va en G sobre un cielo en V.
@@ -349,6 +354,6 @@ pasa a `(marcado || perceptual) && difuso > 0`; el `shortcut:` queda solo para l
   de varias celdas, G 103,0 frente a 44,8): deriva previa, no de 0064; se deja para quien rehaga 779.
 - **I2, I3:** `test_placa_ley_contraste_799` y `test_niebla_abiertos` en verde; también
   `test_parche_niebla`, `test_velo_espacial` y `test_h2_realimentacion`.
-- **Amplitud que juzga el dueño:** la niebla a D/5 queda en 0,60-0,69 de hoy y a D/2 en 0,22-0,24;
+- **Amplitud que juzga el dueño** (antes de la enmienda del velo): la niebla a D/5 queda en 0,60-0,69 de hoy y a D/2 en 0,22-0,24;
   el velo de M7 (no juzgado) en 0,72 a D/5.
 
