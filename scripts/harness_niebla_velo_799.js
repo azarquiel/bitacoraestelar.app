@@ -26,9 +26,11 @@
      hoy       — la rama solo con máscara (`marcado`): ley de contraste sin máscara;
      ley       — la rama también sin máscara con perceptual (`marcado || perceptual`);
      doble     — `ley` con `F·dim` dentro: la pupila contada dos veces;
-     contraste — ley de contraste con el objeto atenuado (`F·dim`) y el cielo no.
+     contraste — ley de contraste con el objeto atenuado (`F·dim`) y el cielo no;
+     mascara   — niebla y velo marcados con difusoMask 1 (s = 1, realce lineal): alternativa descartada;
+     potencia  — como contraste con `F·dim^k` (--k k): la familia que L0-L3 no separan de la ley.
 
-   Uso:  node scripts/harness_niebla_velo_799.js [--ley l] [--salida f] [--render f] [--desde m7.json] */
+   Uso:  node scripts/harness_niebla_velo_799.js [--ley l] [--k k] [--salida f] [--render f] [--desde m7.json] */
 'use strict';
 
 var fs = require('fs'), path = require('path'), os = require('os');
@@ -45,24 +47,31 @@ var VARIANTES = {
   doble: [['if (marcado && difuso > 0) {', 'if ((marcado || perceptual) && difuso > 0) {'],
           ['codigoSRGB((c.Fcielo + difuso) * c.dim', 'codigoSRGB((c.Fcielo + difuso * c.dim) * c.dim']],
   contraste: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
-              ['if (marcado && difuso > 0) {', 'if (!marcado && perceptual) difuso *= c.dim;\n      if (marcado && difuso > 0) {']]
+              ['if (marcado && difuso > 0) {', 'if (!marcado && perceptual) difuso *= c.dim;\n      if (marcado && difuso > 0) {']],
+  mascara: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
+            ['var marcado = (t >= 0);', 'if (t < 0 && perceptual) t = 1;\n      var marcado = (t >= 0);']],
+  potencia: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
+             ['if (marcado && difuso > 0) {', 'if (!marcado && perceptual) difuso *= Math.pow(c.dim, ' + (+arg('--k', 1)) + ');\n      if (marcado && difuso > 0) {']]
 };
-(function cargar() {
-  if (LEY === 'prod') { require(RENDER); return; }
-  if (!VARIANTES[LEY]) throw new Error('--ley: prod, ' + Object.keys(VARIANTES).join(', '));
+function cargar(ley) {
+  if (ley === 'prod') { delete require.cache[RENDER]; require(RENDER); return window.BitacoraGaiaRender; }
+  if (!VARIANTES[ley]) throw new Error('--ley: prod, ' + Object.keys(VARIANTES).join(', '));
   var src = fs.readFileSync(RENDER, 'utf8');
-  VARIANTES[LEY].forEach(function (r) {   // un reemplazo que no encaja se salta: la rama ya tiene esa forma
+  VARIANTES[ley].forEach(function (r) {   // se salta solo si la rama ya tiene la forma de destino
     var n = src.split(r[0]).length - 1;
     if (n > 1) throw new Error('rama ambigua: ' + r[0]);
     if (n === 1) src = src.replace(r[0], r[1]);
+    else if (src.split(r[1]).length !== 2) throw new Error('reemplazo que no encaja: ' + r[0]);
   });
   if (src.split('codigoSRGB((c.Fcielo + difuso').length !== 2) throw new Error('la rama de luminancia cambió de forma');
   var f = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'h799-')), 'render.js');
   fs.writeFileSync(f, src);
   require(f);
   fs.rmSync(path.dirname(f), { recursive: true });
-})();
-var R = window.BitacoraGaiaRender;
+  return window.BitacoraGaiaRender;
+}
+var R = cargar(LEY);
+var R_HOY = LEY === 'hoy' ? R : cargar('hoy');   // referencia de L2/L3
 
 var SIZE = 400, AFOV = 52, SQM = 21, T = 0.9, POJO = 7, G_TOPE = 20, N = 8, TOP = 40000;
 var FIX = path.join(__dirname, 'fixtures', 'gaia');
@@ -142,15 +151,14 @@ function out(s) { lineas.push(s); console.log(s); }
 function f2(v) { return v.toFixed(2); }
 
 function correr() {
-  out('Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM ' + SQM + ', T ' + T + ', AFOV ' + AFOV + '°, ' + SIZE + ' px) — ley: ' + LEY);
-  out('capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | D/2÷D/5 | D/1÷D/5');
+  out('Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM ' + SQM + ', T ' + T + ', AFOV ' + AFOV + '°, ' + SIZE + ' px) — ley: ' + LEY + (LEY === 'potencia' ? ' k ' + arg('--k', 1) : ''));
   var filas = [];
   [{ id: 'm11', nombre: 'M11', ra: 282.77083, dec: -6.270, R: 7 },
    { id: 'ngc7789', nombre: 'NGC 7789', ra: 359.334, dec: 56.726, R: 8 }].forEach(function (c) {
     var est = filasNiebla(c.id);
     [200, 400].forEach(function (D) {
       var g = [5, 2, 1].map(function (k) { return niebla(c, est, D, D / k); });
-      filas.push({ capa: 'niebla', objeto: c.nombre, eq: 'D ' + D, g: g });
+      filas.push({ capa: 'niebla', objeto: c.nombre, eq: 'D ' + D, g: g, c: c, est: est, D: D });
     });
   });
   var fx = JSON.parse(fs.readFileSync(VELO, 'utf8'));
@@ -158,14 +166,40 @@ function correr() {
     var g = [5, 2, 1].map(function (p) { return velo(fx, M * p, M); });
     filas.push({ capa: 'velo', objeto: 'M7', eq: 'M ' + M, g: g });
   });
+  // La misma corrida con la ley de hoy, para L2/L3 (sin tocar el diagnóstico ni el control nulo).
+  var notas = NOTAS.slice(), nulo = NULO, Rl = R;
+  R = R_HOY;
   filas.forEach(function (r) {
-    out([r.capa, r.objeto, r.eq, r.g.map(f2).join(' → '), r.g[0] > 0 ? (r.g[1] / r.g[0]).toFixed(3) : '—',
-         r.g[0] > 0 ? (r.g[2] / r.g[0]).toFixed(3) : '—'].join(' | '));
+    r.h = r.capa === 'niebla' ? [5, 2, 1].map(function (k) { return niebla(r.c, r.est, r.D, r.D / k); })
+                              : [5, 2, 1].map(function (p) { return velo(fx, 80 * p, 80); });
   });
+  R = Rl; NOTAS = notas; NULO = nulo;
+  function raz(a, b) { return b > 0 ? (a / b).toFixed(3) : '—'; }
+  out('capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | D/2÷D/5 | D/1÷D/5 | D/5÷hoy | D/2÷hoy');
+  filas.forEach(function (r) {
+    out([r.capa, r.objeto, r.eq, r.g.map(f2).join(' → '), raz(r.g[1], r.g[0]), raz(r.g[2], r.g[0]),
+         raz(r.g[0], r.h[0]), raz(r.g[1], r.h[1])].join(' | '));
+  });
+  /* Veredicto de ADR 0064 sobre las cifras sin redondear. Filas juzgadas: niebla con
+     G_hoy(D/5) ≥ 2 DN (L0, L2); L1 y L3 además con G_hoy(D/2) ≥ 2 DN. */
+  out('');
+  var todo = true;
+  filas.forEach(function (r) {
+    if (r.capa !== 'niebla' || !(r.h[0] >= 2)) return;
+    var g = r.g, c2 = r.h[1] >= 2, l = [];
+    l.push(['L0', g[0] >= 2]);
+    l.push(['L1', g[1] < g[0] && g[2] <= g[1] && (!c2 || (g[1] / g[0] >= 0.05 && g[1] / g[0] <= 0.40))]);
+    l.push(['L2', g[0] >= 0.50 * r.h[0]]);
+    if (c2) l.push(['L3', g[1] >= 0.18 * r.h[1]]);
+    l.push(['signo', g.every(function (v, k) { return r.h[k] > 0 ? v < r.h[k] : v === 0; })]);
+    l.forEach(function (x) { todo = todo && x[1]; });
+    out('veredicto | ' + r.objeto + ' | ' + r.eq + ' | ' + l.map(function (x) { return x[0] + ' ' + (x[1] ? 'sí' : 'NO'); }).join(' | '));
+  });
+  out('veredicto: ' + (todo ? 'cumple L0-L3 y el signo' : 'NO cumple'));
   out('');
   out('control nulo: max |ΔDN| entre dos pintadas de la escena sin capa = ' + NULO);
   out('');
-  out('diagnóstico de la niebla (zona de juicio; banda = filas con G > mlim + colaGlowMag):');
+  out('diagnóstico de la niebla (F/Fcielo y Cmin en la zona de juicio; banda = filas del fixture entero con G > mlim + colaGlowMag):');
   NOTAS.forEach(out);
   var i = process.argv.indexOf('--salida');
   if (i > 0) fs.writeFileSync(process.argv[i + 1], lineas.join('\n') + '\n');

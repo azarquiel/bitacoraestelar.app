@@ -1,14 +1,19 @@
 Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM 21, T 0.9, AFOV 52°, 400 px) — ley: doble
-capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | D/2÷D/5 | D/1÷D/5
-niebla | M11 | D 200 | 5.00 → 0.00 → 0.00 | 0.000 | 0.000
-niebla | M11 | D 400 | 3.98 → 0.00 → 0.00 | 0.000 | 0.000
-niebla | NGC 7789 | D 200 | 1.16 → 0.00 → 0.00 | 0.000 | 0.000
-niebla | NGC 7789 | D 400 | 0.00 → 0.00 → 0.00 | — | —
-velo | M7 | M 80 | 0.46 → 0.00 → 0.00 | 0.000 | 0.000
+capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | D/2÷D/5 | D/1÷D/5 | D/5÷hoy | D/2÷hoy
+niebla | M11 | D 200 | 5.00 → 0.00 → 0.00 | 0.000 | 0.000 | 0.359 | 0.000
+niebla | M11 | D 400 | 3.98 → 0.00 → 0.00 | 0.000 | 0.000 | 0.395 | 0.000
+niebla | NGC 7789 | D 200 | 1.16 → 0.00 → 0.00 | 0.000 | 0.000 | 0.276 | —
+niebla | NGC 7789 | D 400 | 0.00 → 0.00 → 0.00 | — | — | 0.000 | —
+velo | M7 | M 80 | 0.46 → 0.00 → 0.00 | 0.000 | 0.000 | 0.338 | 0.000
+
+veredicto | M11 | D 200 | L0 sí | L1 NO | L2 NO | L3 NO | signo sí
+veredicto | M11 | D 400 | L0 sí | L1 NO | L2 NO | L3 NO | signo sí
+veredicto | NGC 7789 | D 200 | L0 NO | L1 sí | L2 NO | signo sí
+veredicto: NO cumple
 
 control nulo: max |ΔDN| entre dos pintadas de la escena sin capa = 0
 
-diagnóstico de la niebla (zona de juicio; banda = filas con G > mlim + colaGlowMag):
+diagnóstico de la niebla (F/Fcielo y Cmin en la zona de juicio; banda = filas del fixture entero con G > mlim + colaGlowMag):
 niebla | M11 | D 200 | p 5 | mlim 13.72 | banda 24829 | F/Fcielo 0.486 | Cmin 0.200 | veloSB 25.61 | velo/Fcielo 0.014
 niebla | M11 | D 200 | p 2 | mlim 14.57 | banda 23329 | F/Fcielo 0.311 | Cmin 0.286 | veloSB 24.03 | velo/Fcielo 0.058
 niebla | M11 | D 200 | p 1 | mlim 15.02 | banda 22130 | F/Fcielo 0.215 | Cmin 0.388 | veloSB 22.77 | velo/Fcielo 0.164
