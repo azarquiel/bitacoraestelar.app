@@ -20,16 +20,48 @@
    mismo veloSB), media en la zona de la capa: disco de radio min(0,8·R, 0,45·lado)
    en la niebla, píxeles con depósito en el velo. Sin estrellas (como 0059).
 
-   Uso:  node scripts/harness_niebla_velo_799.js [--salida f] [--render f] [--desde m7.json] */
+   --ley elige la ley con una variante del render de producción montada aquí,
+   cambiando solo la rama de luminancia de pintarFot (como spike_786_casos.js):
+     prod      — el render tal cual (por defecto);
+     hoy       — la rama solo con máscara (`marcado`): ley de contraste sin máscara;
+     ley       — la rama también sin máscara con perceptual (`marcado || perceptual`);
+     doble     — `ley` con `F·dim` dentro: la pupila contada dos veces;
+     contraste — ley de contraste con el objeto atenuado (`F·dim`) y el cielo no.
+
+   Uso:  node scripts/harness_niebla_velo_799.js [--ley l] [--salida f] [--render f] [--desde m7.json] */
 'use strict';
 
-var fs = require('fs'), path = require('path');
+var fs = require('fs'), path = require('path'), os = require('os');
 var RAIZ = path.join(__dirname, '..');
 var L = require('./lib_lienzo_software.js');
 L.instalar();
 global.window = global.window || {};
-var iR = process.argv.indexOf('--render');
-require(iR > 0 ? path.resolve(process.argv[iR + 1]) : path.join(RAIZ, 'resources/js/bitacora-gaia-render.js'));
+function arg(k, def) { var i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : def; }
+var LEY = arg('--ley', 'prod');
+var RENDER = arg('--render', null) ? path.resolve(arg('--render')) : path.join(RAIZ, 'resources/js/bitacora-gaia-render.js');
+var VARIANTES = {
+  hoy: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {']],
+  ley: [['if (marcado && difuso > 0) {', 'if ((marcado || perceptual) && difuso > 0) {']],
+  doble: [['if (marcado && difuso > 0) {', 'if ((marcado || perceptual) && difuso > 0) {'],
+          ['codigoSRGB((c.Fcielo + difuso) * c.dim', 'codigoSRGB((c.Fcielo + difuso * c.dim) * c.dim']],
+  contraste: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
+              ['if (marcado && difuso > 0) {', 'if (!marcado && perceptual) difuso *= c.dim;\n      if (marcado && difuso > 0) {']]
+};
+(function cargar() {
+  if (LEY === 'prod') { require(RENDER); return; }
+  if (!VARIANTES[LEY]) throw new Error('--ley: prod, ' + Object.keys(VARIANTES).join(', '));
+  var src = fs.readFileSync(RENDER, 'utf8');
+  VARIANTES[LEY].forEach(function (r) {   // un reemplazo que no encaja se salta: la rama ya tiene esa forma
+    var n = src.split(r[0]).length - 1;
+    if (n > 1) throw new Error('rama ambigua: ' + r[0]);
+    if (n === 1) src = src.replace(r[0], r[1]);
+  });
+  if (src.split('codigoSRGB((c.Fcielo + difuso').length !== 2) throw new Error('la rama de luminancia cambió de forma');
+  var f = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'h799-')), 'render.js');
+  fs.writeFileSync(f, src);
+  require(f);
+  fs.rmSync(path.dirname(f), { recursive: true });
+})();
 var R = window.BitacoraGaiaRender;
 
 var SIZE = 400, AFOV = 52, SQM = 21, T = 0.9, POJO = 7, G_TOPE = 20, N = 8, TOP = 40000;
@@ -62,6 +94,8 @@ function pintar(difuso, cielo, th) {
   for (var i = 0; i < dn.length; i++) dn[i] = (px[4 * i] + px[4 * i + 1] + px[4 * i + 2]) / 3;
   return dn;
 }
+var NOTAS = [], NULO = 0;
+function maxDif(a, b) { var m = 0; for (var i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; }
 function media(on, off, dentro) {
   var s = 0, n = 0;
   for (var i = 0; i < on.length; i++) if (dentro(i)) { s += on[i] - off[i]; n++; }
@@ -81,9 +115,17 @@ function niebla(c, filas, D, M) {
   R.nieblaCampo(difuso, filas, op);
   var th = op.thetaJuicioArcmin || 0;
   var rPx = Math.min(0.8 * c.R, 0.45 * arcmin) * SIZE / arcmin, h = SIZE / 2;
-  return media(pintar(difuso, cielo, th), pintar(new Float32Array(SIZE * SIZE), cielo, th), function (i) {
-    return Math.hypot(i % SIZE - h + 0.5, Math.floor(i / SIZE) - h + 0.5) < rPx;
-  });
+  function dentro(i) { return Math.hypot(i % SIZE - h + 0.5, Math.floor(i / SIZE) - h + 0.5) < rPx; }
+  var off = pintar(new Float32Array(SIZE * SIZE), cielo, th);
+  // Diagnóstico de la celda (origen de las cifras del contexto de ADR 0064).
+  var cx = R.ctxFotometrico(cielo, th), sF = 0, nF = 0;
+  for (var i = 0; i < difuso.length; i++) if (dentro(i)) { sF += difuso[i]; nF++; }
+  var banda = filas.filter(function (r) { return r[2] > op.mlim - 2.5 * Math.log10(R.config.glowCorte / R.config.alfaMin); }).length;   // colaGlowMag, no exportada
+  NOTAS.push(['niebla', c.nombre, 'D ' + D, 'p ' + (D / M), 'mlim ' + op.mlim.toFixed(2), 'banda ' + banda,
+              'F/Fcielo ' + (sF / nF / cx.Fcielo).toFixed(3), 'Cmin ' + cx.Cmin.toFixed(3),
+              'veloSB ' + cielo.veloSB.toFixed(2), 'velo/Fcielo ' + (Math.pow(10, -0.4 * cielo.veloSB) / cx.Fcielo).toFixed(3)].join(' | '));
+  NULO = Math.max(NULO, maxDif(off, pintar(new Float32Array(SIZE * SIZE), cielo, th)));
+  return media(pintar(difuso, cielo, th), off, dentro);
 }
 function velo(fx, D, M) {
   var cielo = cieloDe(D, M), arcmin = AFOV * 60 / M;
@@ -100,8 +142,8 @@ function out(s) { lineas.push(s); console.log(s); }
 function f2(v) { return v.toFixed(2); }
 
 function correr() {
-  out('Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM ' + SQM + ', T ' + T + ', AFOV ' + AFOV + '°, ' + SIZE + ' px)');
-  out('capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | razón 1:5');
+  out('Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM ' + SQM + ', T ' + T + ', AFOV ' + AFOV + '°, ' + SIZE + ' px) — ley: ' + LEY);
+  out('capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | D/2÷D/5 | D/1÷D/5');
   var filas = [];
   [{ id: 'm11', nombre: 'M11', ra: 282.77083, dec: -6.270, R: 7 },
    { id: 'ngc7789', nombre: 'NGC 7789', ra: 359.334, dec: 56.726, R: 8 }].forEach(function (c) {
@@ -117,8 +159,14 @@ function correr() {
     filas.push({ capa: 'velo', objeto: 'M7', eq: 'M ' + M, g: g });
   });
   filas.forEach(function (r) {
-    out([r.capa, r.objeto, r.eq, r.g.map(f2).join(' → '), (r.g[2] / r.g[0]).toFixed(3)].join(' | '));
+    out([r.capa, r.objeto, r.eq, r.g.map(f2).join(' → '), r.g[0] > 0 ? (r.g[1] / r.g[0]).toFixed(3) : '—',
+         r.g[0] > 0 ? (r.g[2] / r.g[0]).toFixed(3) : '—'].join(' | '));
   });
+  out('');
+  out('control nulo: max |ΔDN| entre dos pintadas de la escena sin capa = ' + NULO);
+  out('');
+  out('diagnóstico de la niebla (zona de juicio; banda = filas con G > mlim + colaGlowMag):');
+  NOTAS.forEach(out);
   var i = process.argv.indexOf('--salida');
   if (i > 0) fs.writeFileSync(process.argv[i + 1], lineas.join('\n') + '\n');
   return filas;
