@@ -20,6 +20,8 @@ cada cifra de este ADR: [`../validacion/datos_js_825.txt`](../validacion/datos_j
 | `/wp-json/` (raíz, sin consultas del plugin) | misma tanda, 3 intentos | 1,07 – 1,97 s |
 | `/wp-json/bitacora/v1/objetos` | misma tanda, 3 intentos | 0,89 – 1,40 s |
 | fichero estático de `uploads/bitacora/` | misma tanda, 3 intentos | 0,05 – 0,07 s |
+| `datos-publico.php`, ya desplegado | 2026-12-20 ~23:10, 5 intentos | 0,06 – 0,08 s |
+| `sesion.js`, ya desplegado | misma tanda, 5 intentos | 1,03 – 1,41 s |
 
 El reparto PHP/consultas es una inferencia, no una traza: la raíz de
 `/wp-json/` tarda lo mismo que `datos.js`, así que con el servidor tranquilo
@@ -66,5 +68,5 @@ baja de ~1 s. La parte pública tiene que salir sin cargar WordPress.
 - Toda petición que escribe en esas tablas paga una regeneración al cierre,
   también las que no cambian lo que ve el mapa (equipo, bases).
 - El mapa sigue esperando a `sesion.js`, que arranca WordPress (~1 s).
-  Quitar esa espera exige que la app lea la sesión de forma asíncrona.
+  Quitar esa espera exige que la app lea la sesión de forma asíncrona (#833).
 - Despliegue: `datos-publico.php` va a `/wp-content/uploads/bitacora/`.

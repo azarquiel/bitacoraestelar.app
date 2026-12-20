@@ -101,7 +101,7 @@ no cambia.
 | Viajes | `/viajes`, `/viajes/{id}`, `/viajes/de-la-noche`, `…/tripulacion` |
 | OAL | `/importar-oal`, `/estado-oal`, `/estado-oal-de` |
 
-`/objetos`, `/datos.js` y `/resolver` son públicos; lo que escribe exige sesión de
+`/objetos`, `/datos.js`, `/sesion.js` y `/resolver` son públicos; lo que escribe exige sesión de
 WordPress y solo el dueño (`usuario_id`) edita o borra.
 
 ### Base de datos

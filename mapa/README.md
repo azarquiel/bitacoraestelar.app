@@ -151,6 +151,9 @@ sobre todo, **el orden en que se cargan** están al final de `mapa.html`, que es
 la fuente de la verdad: hay dependencias entre ellos (`via-lactea-viaje.js` antes
 que las capas que lo usan, `bitacora-gaia-color.js` antes que el vecindario…).
 
+Aparte, `datos-publico.php` va a `/wp-content/uploads/bitacora/`: sin él, el
+mapa no recibe datos.
+
 > WordPress **no permite** subir archivos `.js` desde la biblioteca de medios.
 > Hay que hacerlo por FTP.
 
@@ -459,7 +462,7 @@ Una misma estrella puede estar registrada con varios nombres: cada observador
 escribe el suyo (Sheliak, HR 7106) y el registro crea una fila por nombre, todas
 con la misma posición. Los marcadores se solapaban y no se podían separar.
 `js/via-lactea-duplicados.js` lo arregla **al cargar**, justo después de
-`datos.js` y antes de lo que lee `OBJECTS`. No modifica la base de datos.
+`datos-publico.php` y antes de lo que lee `OBJECTS`. No modifica la base de datos.
 
 - **Qué se fusiona:** estrellas (`tipo` estrella o carbono) con la misma `l`, `b`
   y distancia. Objetos de otro tipo en el mismo sitio (IC 1396 y Tr 37) no se tocan.
