@@ -1,6 +1,7 @@
 Fecha: 2026-12-14
 Estado: medido (forma arreglada 16/16), pendiente del juicio del dueño en producción
 Ticket #786 (deuda de #780, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
+Enmendado por: `0064-preregistro-niebla-y-velo-como-luminancia.md` (niebla y velo espacial pasan a luminancia, #799)
 
 # 0059 · El difuso con máscara se pinta como luminancia, no solo el globular
 

@@ -1,6 +1,7 @@
 Fecha: 2026-12-20
 Estado: medido (cumple L0-L4, reproduce la predicción), pendiente del juicio del dueño en producción
 Ticket #799 (deuda de #786, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
+Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (su deuda: niebla y velo pasan a luminancia; las placas siguen en contraste, #822)
 
 # 0064 · Prerregistro: la niebla sub-mlim y el exceso del velo se pintan como luminancia
 
