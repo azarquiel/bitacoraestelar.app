@@ -129,7 +129,8 @@ eq( count( $wpdb->consultas ), 0, 'sin sesión: ninguna consulta' );
 
 echo "\ncableado (datos.js emite la clave, el mapa la usa):\n";
 
-$datos_js = substr( $fuente, strpos( $fuente, 'function bitacora_datos_js(' ) );
+// Desde #825 la parte por usuario vive en bitacora_sesion_js(), que emiten datos.js y sesion.js.
+$datos_js = substr( $fuente, strpos( $fuente, 'function bitacora_sesion_js(' ) );
 $datos_js = substr( $datos_js, 0, strpos( $datos_js, "\n}\n" ) );
 ok( false !== strpos( $datos_js, 'var OBSERVADOR_ACTIVO = ' ),
     'datos.js emite OBSERVADOR_ACTIVO' );
@@ -162,8 +163,8 @@ $html = (string) file_get_contents( __DIR__ . '/../mapa/mapa.html' );
 ok( false !== strpos( $html, 'id="mw-nuevo" href="https://bitacoraestelar.app/simulador/"' ) &&
     false !== strpos( $html, '<span>Simulador</span>' ),
     'sin sesión (HTML de partida), el botón lleva al simulador' );
-ok( false !== strpos( $html, '/wp-json/bitacora/v1/datos.js' ),
-    'mapa.html carga datos.js (es quien trae la clave)' );
+ok( false !== strpos( $html, '<script src="/wp-json/bitacora/v1/sesion.js"></script>' ),
+    'mapa.html carga sesion.js (es quien trae la clave desde #825)' );
 
 if ( $fallos ) { echo "\n$fallos fallo(s).\n"; exit( 1 ); }
 echo "\nTodo verde.\n";

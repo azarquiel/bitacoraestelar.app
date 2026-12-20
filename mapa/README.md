@@ -122,12 +122,16 @@ Bitácora Registro** desde la base de datos (ver la carpeta `registro/`).
 | `js/via-lactea-centro.js` | Centro de la escena: proyección respecto al objeto centrado y vuelo de la cámara (pura) | Servidor (`/bitacora-mapa/js/`) |
 | `js/via-lactea-escena3d.js` | Escena 3D compartida por el Grupo Local y el vecindario: cámara, gestos, rejilla, marcadores y bucle | Servidor (`/bitacora-mapa/js/`) |
 | `js/via-lactea-viaje.js` | La ruta de un viaje: orden, tramos y trazo dorado | Servidor (`/bitacora-mapa/js/`) |
+| `datos-publico.php` | Sirve la parte pública de los datos sin arrancar WordPress ([ADR 0003](docs/adr/0003-los-datos-publicos-son-un-fichero.md)) | Servidor (`/wp-content/uploads/bitacora/`) |
 | `images/` | Imágenes del mapa (cenital, de canto y bocetos) | Servidor (`/bitacora-mapa/images/`) |
 
-Los **datos** (objetos y fichas) no son un archivo: los emite el plugin en
-`/wp-json/bitacora/v1/datos.js`, en el mismo formato `OBSERVADORES` /
-`OBJECTS` / `OBSERVACIONES` que usaba el antiguo `via-lactea-datos.js` (que
-sigue funcionando como respaldo si se descomenta en `mapa.html`).
+Los **datos** (objetos y fichas) los escribe el plugin en
+`uploads/bitacora/datos-publico.js` cada vez que cambia la base, y los sirve
+`datos-publico.php` sin arrancar WordPress. Mismo formato `OBSERVADORES` /
+`OBJECTS` / `OBSERVACIONES` / `VIAJES` que el antiguo `via-lactea-datos.js`.
+La sesión (`OBSERVADOR_ACTIVO`, `SESION_INICIADA`) va aparte, sin caché, en
+`/wp-json/bitacora/v1/sesion.js`. `/wp-json/bitacora/v1/datos.js` sigue
+emitiendo las dos partes juntas y de paso rehace el fichero.
 
 **Por qué los `.js` van por FTP y no pegados en el editor.** El editor de
 bloques de WordPress escapa el carácter `&` al guardar: convierte cada `&&`
@@ -146,6 +150,9 @@ ruta `/bitacora-mapa/js/` **todos** los `.js` de `mapa/js/`. La lista exacta y,
 sobre todo, **el orden en que se cargan** están al final de `mapa.html`, que es
 la fuente de la verdad: hay dependencias entre ellos (`via-lactea-viaje.js` antes
 que las capas que lo usan, `bitacora-gaia-color.js` antes que el vecindario…).
+
+Aparte, `datos-publico.php` va a `/wp-content/uploads/bitacora/`: sin él, el
+mapa no recibe datos.
 
 > WordPress **no permite** subir archivos `.js` desde la biblioteca de medios.
 > Hay que hacerlo por FTP.
@@ -171,7 +178,8 @@ Si tus rutas no coinciden, ajusta las del final del fragmento:
 
 ```html
 <script src="/bitacora-mapa/js/via-lactea-config.js?v=1"></script>
-<script src="/wp-json/bitacora/v1/datos.js?v=1"></script>
+<script src="/wp-content/uploads/bitacora/datos-publico.php"></script>
+<script src="/wp-json/bitacora/v1/sesion.js"></script>
 <script src="/bitacora-mapa/js/via-lactea-viaje.js?v=1"></script>
 <script src="/bitacora-mapa/js/grupo-local.js?v=1"></script>
 <!-- …y el resto, en el orden que trae mapa.html… -->
@@ -454,7 +462,7 @@ Una misma estrella puede estar registrada con varios nombres: cada observador
 escribe el suyo (Sheliak, HR 7106) y el registro crea una fila por nombre, todas
 con la misma posición. Los marcadores se solapaban y no se podían separar.
 `js/via-lactea-duplicados.js` lo arregla **al cargar**, justo después de
-`datos.js` y antes de lo que lee `OBJECTS`. No modifica la base de datos.
+`datos-publico.php` y antes de lo que lee `OBJECTS`. No modifica la base de datos.
 
 - **Qué se fusiona:** estrellas (`tipo` estrella o carbono) con la misma `l`, `b`
   y distancia. Objetos de otro tipo en el mismo sitio (IC 1396 y Tr 37) no se tocan.

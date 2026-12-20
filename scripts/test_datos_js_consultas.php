@@ -88,7 +88,7 @@ if ( ( $argv[1] ?? '' ) === 'hijo' ) {
 
     $fuente = (string) file_get_contents( $PLUGIN );
     foreach ( array( 'bitacora_nave_visor', 'bitacora_lugar_visor', 'bitacora_boton_de_entrada', 'bitacora_orden_de_la_ruta',
-                     'bitacora_observador_clave_de_usuario', 'bitacora_datos_js' ) as $fn ) {
+                     'bitacora_observador_clave_de_usuario', 'bitacora_datos_publico_js', 'bitacora_sesion_js' ) as $fn ) {
         if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $fuente, $m ) ) {
             fwrite( STDERR, "No encuentro $fn() en el plugin\n" );
             exit( 2 );
@@ -96,8 +96,9 @@ if ( ( $argv[1] ?? '' ) === 'hijo' ) {
         eval( $m[0] );
     }
     register_shutdown_function( function () use ( $wpdb ) { echo "\n/*CONSULTAS " . $wpdb->consultas . "*/\n"; } );
-    bitacora_datos_js( new WP_REST_Request() );
-    exit;   // no se llega: la función termina la petición
+    // Lo que emite datos.js: parte pública + sesión (#825), sin escribir el fichero.
+    echo bitacora_datos_publico_js() . bitacora_sesion_js();
+    exit;
 }
 
 // ── El test ──────────────────────────────────────────────────────────────────

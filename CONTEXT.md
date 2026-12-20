@@ -2,7 +2,7 @@
 
 Términos que cruzan varios contextos (ver `CONTEXT-MAP.md`). Un término definido aquí NO se redefine en el CONTEXT.md de cada contexto: se enlaza con `[[nombre]]`.
 
-Producción: **https://bitacoraestelar.app** (WordPress con plugin `resources/plugins/bitacora-registro`). Datos públicos sin sesión — forma más rápida de ver qué ve el mapa de verdad: `/wp-json/bitacora/v1/objetos` (catálogo del mapa), `/wp-json/bitacora/v1/datos.js` (lo que carga el visor) y `/wp-json/bitacora/v1/resolver?q=NGC+2022` (lo que resuelve el buscador).
+Producción: **https://bitacoraestelar.app** (WordPress con plugin `resources/plugins/bitacora-registro`). Datos públicos sin sesión — forma más rápida de ver qué ve el mapa de verdad: `/wp-json/bitacora/v1/objetos` (catálogo del mapa), `/wp-content/uploads/bitacora/datos-publico.php` (lo que carga el visor; `/wp-json/bitacora/v1/datos.js` lee lo mismo de la base y rehace ese fichero) y `/wp-json/bitacora/v1/resolver?q=NGC+2022` (lo que resuelve el buscador).
 
 ## Modelo de color Gaia
 

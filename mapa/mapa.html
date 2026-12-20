@@ -1797,11 +1797,15 @@
      Truco: puedes usar la fecha, p. ej. ?v=20260704
      ============================================================ -->
 <script src="/bitacora-mapa/js/via-lactea-config.js?v=20261012_1300"></script>
-<!-- DATOS DEL VISOR: se leen de la base de datos (plugin Bitacora Registro).
-     El endpoint emite OBSERVADORES/OBJECTS/OBSERVACIONES/VIAJES como JavaScript.
-     Si el endpoint no respondiera, descomenta la linea del archivo estatico: es
-     el mismo formato, pero sin VIAJES, y el mapa se queda sin rutas. -->
-<script src="/wp-json/bitacora/v1/datos.js?v=20260829_1500"></script>
+<!-- DATOS DEL VISOR: salen de la base de datos (plugin Bitacora Registro), en
+     dos partes (#825). La publica (OBSERVADORES/OBJECTS/OBSERVACIONES/VIAJES) la
+     sirve datos-publico.php desde un fichero, sin arrancar WordPress; va SIN ?v=
+     porque responde no-cache + ETag y el navegador pregunta siempre. La de
+     sesion (OBSERVADOR_ACTIVO/SESION_INICIADA) es por usuario y no se cachea.
+     Si no respondieran, descomenta la linea del archivo estatico: es el mismo
+     formato, pero sin VIAJES, y el mapa se queda sin rutas. -->
+<script src="/wp-content/uploads/bitacora/datos-publico.php"></script>
+<script src="/wp-json/bitacora/v1/sesion.js"></script>
 <!-- Una estrella, un marcador: fusiona los nombres duplicados de OBJECTS. Va
      justo DESPUÉS de datos.js y ANTES de todo lo que lee OBJECTS. -->
 <script src="/bitacora-mapa/js/via-lactea-duplicados.js?v=20261012_1000"></script>
