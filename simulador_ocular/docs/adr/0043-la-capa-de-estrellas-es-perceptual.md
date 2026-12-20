@@ -1573,3 +1573,21 @@ dos se juzgan juntas.
     `degradado: 'area'` (tabla de NTAB = 96 tramos, interpolación en flujo
     frente a interpolación en valor, o el corte en R). Antes de otra opción de
     pintado hay que aislarla. Decide el dueño.
+- **Diagnóstico (2026-12-20, `simulador_ocular/docs/validacion/diagnostico_807.txt`,
+  `node scripts/spike_807_diagnostico.js`; sin regla nueva, no toca producción).**
+  Se quitan una a una las diferencias entre la rama y el árbitro:
+  - **El tope 255, la tabla de 96 tramos, interpolar en flujo y la escala a
+    `flujoContinuo` no cuentan:** con todas quitadas la distancia sigue en
+    +0,0042 a +0,0085.
+  - **La causa es promediar el flujo en vez del valor dentro del píxel**, la
+    convexidad que #664 ya aislaba como última causa. Con media de v por píxel
+    queda ≤ 0,0015, y con 16×16 coincide con el árbitro en las 10 celdas
+    (|Δ| < 0,00005).
+  - **Lectura:** el árbitro no es la referencia física: promedia en el espacio
+    perceptual. La media en flujo es la integral por píxel que pide #664 (ΣF sin
+    fase) y ensancha la FWHM lo propio de muestrear con píxeles de área finita.
+    L551-2 se calibró sobre un pintado que no integraba en flujo. Salidas: (a)
+    enmendar L551-2 para que la referencia física incluya el píxel (cambio de
+    regla, con prerregistro); (b) estrechar el sprite para compensar (cambia el
+    aspecto); (c) volver a promediar en valor, lo que rompe ΣF sin fase (#664).
+    Decide el dueño.
