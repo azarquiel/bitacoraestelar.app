@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro)
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1503 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa · enmienda #807 (3) (término del píxel) no aceptada · enmienda #807 (4) (banda [0,84; 1,16] con fase promediada) aceptada: L551-2 verde
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -1322,3 +1322,493 @@ cambio de base obliga a volver a juzgar.
 2. Sacar `test_aureola_radio.js` de `ESPERADOS` en `scripts/bateria.js`.
 3. `node scripts/test_aureola_radio.js` y la batería rápida. Los rojos que no
    estén aquí se anotan antes de tocar nada.
+
+### Cambio de base por #664 (2026-12-17)
+
+El rasterizado por área de la capa de estrellas (ADR 0061) mueve Σ de pantalla y
+el centinela de L666-1 salta, como estaba previsto. Se vuelve a juzgar con la
+misma regla, sin tocar los listones:
+
+| f_e | listón | ×q de la tabla (base #751) | ×q con #664 | ¿pasa? |
+|---|---|---|---|---|
+| 40 | ≥ ×1,40 | ×1,464 | ×1,457 | sí |
+| 12 | ≥ ×1,37 | ×1,435 | ×1,462 | sí |
+| 2,5 | ≥ ×1,17 | ×1,228 | ×1,232 | sí |
+
+L666-2 (Σ crece estrictamente al bajar g) sigue en verde en los tres oculares.
+El assert de ±0,001 de `scripts/test_aureola_radio.js` pasa a la columna «con #664».
+
+### Enmienda #807: L551-2 se mide promediando la fase subpíxel (prerregistro)
+
+Escrita después de ver el rojo de #807, y declarada **post-hoc**: aceptarla es
+decisión del dueño.
+
+- **Diagnóstico del rojo.** Con el rasterizado por área (ADR 0061), dos celdas
+  pasan de 1,15 en δ = 0: 70/10 a 684× da 1,154 y 200/10 a 910× da 1,167. La
+  FWHM lineal/física cambia con la fase de la estrella dentro del píxel. Ya visto
+  antes de escribir esto, en tres fases diagonales (δ = dx = dy = 0 / 0,25 /
+  0,5 px; `simulador_ocular/docs/validacion/fase_807_diagonal.txt`,
+  `node scripts/spike_807_diagonal.js`):
+
+  | celda | pintado | δ 0 | δ 0,25 | δ 0,5 | media | máx − mín |
+  |---|---|---|---|---|---|---|
+  | 70/10 a 684× | rama | 1,154 | 1,150 | 1,142 | 1,149 | 0,013 |
+  | 70/10 a 684× | `main` | 1,148 | 1,168 | 1,127 | 1,147 | 0,041 |
+  | 70/10 a 684× | árbitro | 1,147 | 1,141 | 1,135 | 1,141 | 0,012 |
+  | 200/10 a 910× | rama | 1,167 | 1,132 | 1,123 | 1,141 | 0,044 |
+  | 200/10 a 910× | `main` | 1,139 | 1,105 | 1,069 | 1,104 | 0,070 |
+  | 200/10 a 910× | árbitro | 1,160 | 1,126 | 1,116 | 1,134 | 0,044 |
+
+  `main` ya pasaba de 1,15 en δ = 0,25. El test mira una sola fase, δ = 0, así
+  que el veredicto depende de dónde caiga el centro en el píxel.
+- **Regla nueva.** Para L551-2, la FWHM lineal/física de cada celda es la
+  **media aritmética sobre la rejilla uniforme de fases 4×4**: dx, dy ∈ {0;
+  0,25; 0,5; 0,75} px, 16 medidas. La banda [0,85; 1,15], las 10 celdas
+  congeladas de la enmienda #751 y la FWHM física no cambian. L551-3 sigue en
+  δ = 0, porque compara pasos en la misma fase.
+- **Grados de libertad.** Dos, sin ajuste numérico:
+  - *Conjunto de fases.* La rejilla 4×4 muestrea uniforme la celda del píxel,
+    que es lo que recorre una estrella al mover el campo. Se descartó el
+    conjunto de #664 (δ 0 + 9 desplazamientos) porque sobrepondera los ejes
+    (x e y entran 6 veces, la diagonal 3, el centro 1); lo señaló el revisor,
+    no los datos.
+  - *Estadístico.* La media, porque es lo que ve quien mueve el campo. Se eligió
+    **después** de ver las tres diagonales de la tabla: queda por escrito.
+  - *Robustez.* El veredicto de las 10 celdas debe salir igual con la mediana
+    de las 16 y con la media de las 10 fases de #664. Si cambia en alguna
+    celda, la regla depende de la elección y la enmienda no se acepta.
+- **Forma separada de la amplitud (estimador frente a sprite).** `fwhmRadial`
+  toma como pico la muestra máxima, así que su FWHM depende de la fase aunque el
+  sprite no cambie. Dos hipótesis, con signo:
+  - *estimador:* la dispersión (máx − mín sobre las 16) de la rama y la del árbitro
+    difieren ≤ 0,01 en las dos celdas rojas;
+  - *sprite:* la rama oscila más que el árbitro en más de 0,01.
+
+  Se predice **estimador** (en la diagonal ya vista difieren 0,001 y 0,000). Se
+  publica la dispersión de rama, `main` y árbitro en las 10 celdas. Si gana
+  *sprite* en alguna de las dos celdas rojas, la enmienda **no se acepta**: el
+  ensanche es del pintado y se vuelve a las opciones de pintado.
+- **Signo predicho de la media frente a δ = 0.** Por debajo en las dos celdas
+  rojas: 200/10 a 910× (< 1,167; poco arriesgado, las diagonales ya bajan) y
+  70/10 a 684× (< 1,154; arriesgado, x e y no se han visto).
+- **Cifra predicha.** Pasan las 10 celdas. La peor es 70/10 a 684×, en
+  [1,135; 1,150]. Si sale de 1,15, la enmienda **no se ajusta**: L551-2 sigue
+  rojo con #807 y se vuelve a las opciones de pintado.
+- **Casos malos 1 y 2: sin potencia demostrada con la media.** Ninguno se puede
+  medir a 16 fases: el 1 es código viejo (`rejilla_551_main.txt`, 0,520 a 0,795)
+  y el 2 sale del prototipo `fwhmSintetica` (`sintetico_551.txt`, 0,500 a
+  0,832), no del arnés. La media puede quedar sobre δ = 0 tanto como todo el
+  recorrido de fase. Con el mayor visto, 0,070 (`main`, 200/10 a 910×), las
+  cotas peores son 0,865 y 0,902, dentro de la banda. Condición cerrada, con las
+  cifras de `fases_807.txt`: si la dispersión relativa máxima r = (máx − mín) /
+  media de las 16 fases, en rama, `main` y árbitro y en las 10 celdas, cumple
+  0,832 × (1 + r) < 0,85 (r < 2,2 %), los dos siguen rechazados; si no, se
+  escribe que no tienen potencia demostrada con la media. Se predice que **no**
+  se cumple (`main` ya da 6,3 % en la diagonal). Un estrechamiento uniforme sí
+  queda cubierto: la media de valores escalados es la media escalada, así que la
+  regla lo rechaza igual que en δ = 0. El riesgo que no queda cubierto es un
+  sprite estrecho a menos de r de 0,85.
+- **Caso malo de fase: la media diluye.** Un ensanche uniforme del sprite no
+  sirve de caso malo, porque la media de valores escalados es la media escalada.
+  El riesgo que añade la regla es un defecto que solo aparece en algunas fases.
+  Caso malo: la rama con la FWHM ×1,10 solo en las 3 fases diagonales no nulas
+  de la rejilla ((0,25; 0,25), (0,5; 0,5), (0,75; 0,75)), aplicado a las medidas.
+  La media sube 3/16 × 10 % = 1,9 %.
+  - Se predice rechazo solo donde la media de la rama pase de 1,15/1,019 =
+    1,129: las dos celdas rojas. En las otras 8, la media **no** lo rechaza
+    (sin cifra de la rama en esas celdas; en `main` con δ = 0, 70/6 a 752× y
+    200/10 a 1000× ya dan 1,141). Esta predicción es informativa: si falla, se
+    anota y no cambia el veredicto.
+  - Es potencia limitada, y queda dicho. Un listón de dispersión de la FWHM con
+    la fase falta, y es deuda en #809. El guardián de #664 no lo cubre: mide ΣF
+    y Σ de pantalla, no la FWHM.
+- **Controles del mismo régimen.** Con la misma regla se juzgan `main`
+  (`rasterArea: false`) y el árbitro (lienzo con degradado promediado, 16×16,
+  sin redondeo ni recorte). Se predice que los dos pasan en las 10. Si `main` no
+  pasa, se anota que la regla de celdas de #751 ya estaba al borde en `main` y
+  se cita en #809; no cambia el veredicto de la rama.
+- **Referencia no degenerada.** El denominador es la FWHM física teórica,
+  constante por celda; no hay celda de referencia.
+- **Alcance.** Solo L551-2, en las 10 celdas congeladas. No toca L551-1,
+  L551-3, L666 ni el guardián de #664. Una sola ley de pintado en esas celdas:
+  g 6 y g 10 sin araña ni glow van por el área (la araña es #808).
+- **Revisión del prerregistro.** Subagente limpio sobre b218881: huecos en el caso
+  malo (un ensanche uniforme no prueba la media), el conjunto de fases (ejes
+  sobreponderados → rejilla 4×4), cifras sin versionar, la frase sobre el
+  guardián y estimador frente a sprite; cerrados en 53a3bb0. Segunda vuelta sobre
+  53a3bb0: casos malos 1 y 2 sin potencia con la media, qué pasa si gana
+  *sprite* y el carácter informativo del caso malo de fase; cerrados en el commit
+  siguiente, sin cambiar la regla.
+- **Resultado (2026-12-20, `simulador_ocular/docs/validacion/fases_807.txt`,
+  `node scripts/spike_807_fases.js`): la enmienda no se acepta.**
+  - **Cifra:** 70/10 a 684× da 1,1504 de media en la rama (mediana 1,150; media
+    de las 10 de #664 1,153). Sale de 1,15 por 0,0004. Como estaba escrito, no
+    se ajusta: L551-2 sigue rojo con #807 y el test sigue en δ = 0.
+  - **Las otras 9 celdas** pasan, incluida 200/10 a 910× (1,138). Robustez: el
+    veredicto es el mismo con media 16, mediana 16 y media 10.
+  - **Signo:** acertado en las dos celdas rojas (1,150 < 1,154 y 1,138 < 1,167).
+  - **Estimador frente a sprite:** gana *estimador*. La dispersión de la rama y la
+    del árbitro difieren ≤ 0,003 en las 10 celdas.
+  - **Controles:** el árbitro pasa en las 10 (peor, 1,142 en 70/10 a 684×).
+    `main` **no**: 1,173 en 70/10 a 684×. Con la fase promediada, L551-2 ya era
+    rojo en `main`; se cita en #809.
+  - **Caso malo de fase:** rechazado en las dos celdas rojas, pasa en las otras
+    8. Coincide con la predicción.
+  - **Casos malos 1 y 2:** r máx = 7,6 %, 0,832 × 1,076 = 0,895 ≥ 0,85. No tienen
+    potencia demostrada con la media, como se predijo.
+  - **Lectura:** lo que queda en 70/10 a 684× es la diferencia entre el
+    rasterizado (4×4 submuestras) y el árbitro (16×16): 1,150 frente a 1,142.
+    El siguiente paso es la opción de pintado con más submuestras, con su coste
+    y un prerregistro propio. Decisión del dueño.
+
+### Enmienda #807 (2): 8×8 submuestras y fase promediada (prerregistro)
+
+Escrita después de ver el resultado de la enmienda #807 (arriba), y declarada
+**post-hoc**: aceptarla es decisión del dueño. Cambia dos cosas a la vez, y las
+dos se juzgan juntas.
+
+- **Por qué las dos.** En δ = 0 ni el árbitro (16×16 submuestras) pasa:
+  200/10 a 910× da 1,160 (`fase_807_diagonal.txt`). Ningún número de submuestras
+  deja verde L551-2 en δ = 0. Con la media de 16 fases el árbitro pasa las 10
+  celdas (peor, 1,142), y la rama de 4×4 no por 0,0004 (`fases_807.txt`). Lo que
+  falta es acercar la rama al árbitro.
+- **Regla.** `rasterizarEstrella` pasa de 4×4 a 8×8 submuestras por píxel
+  (constante de producción, `CFG.subRaster`). L551-2 se juzga como en la
+  enmienda #807: media de la FWHM lineal/física sobre la rejilla 4×4 de fases,
+  banda [0,85; 1,15], las mismas 10 celdas. Se acepta si se cumplen las cuatro
+  condiciones, todas en la misma corrida:
+  1. L551-2 con la media de 16 fases en las 10 celdas.
+  2. La robustez de la enmienda #807: mismo veredicto con mediana 16 y media de
+     las 10 fases de #664.
+  3. Los guardianes de #664 en `scripts/test_arnes_auditoria_estrellas.js`
+     (ΣF ≤ 2 % con la fase) y L551-3, L666-1 y el resto de la batería rápida
+     sin rojos nuevos. Se juzga con `subRaster: 8` puesto en producción, sin
+     commit, en la misma sesión: `NODE_USE_ENV_PROXY=1 node scripts/bateria.js
+     --rapida`, con su resumen junto a `sub8_807.txt` (no llegó a correrse:
+     ver el resultado).
+     Los rojos que el cambio de `test_551_reparto.js` arreglaría (L551-2 en
+     δ = 0) no cuentan: ese test se juzga con la condición 1.
+  4. Coste: `node scripts/medir_coste_capa_estrellas.js --n 10`, mediana, en
+     las tres escenas, ≤ 1,10 × `main` (`--raiz`, c84a521) en la misma máquina
+     y la misma sesión. El 1,10 es el criterio 6 del cuerpo de la issue #664
+     (https://github.com/azarquiel/bitacoraestelar.app/issues/664: «no crece más
+     de un 10 % frente a `main`»), y `main` es el de ese criterio: el lienzo, sin
+     rasterizado por área. Se publica además el cociente frente a la rama con
+     4×4, solo informativo: puede salir hasta un 40-70 % más lento que hoy y
+     pasar.
+  5. Signo en las dos celdas rojas: la media con 8×8 baja más de 0,0005 frente
+     a 4×4 en 70/10 a 684× y 200/10 a 910×. Si no baja, no se acepta aunque
+     L551-2 salga verde: el mecanismo no sería el submuestreo.
+  6. El caso malo de fase (×1,10 en las 3 diagonales no nulas, enmienda #807)
+     sobre la rama con 8×8 rechaza al menos 1 celda de 10. Si no rechaza
+     ninguna, la regla no tiene potencia frente a la fase con 8×8.
+- **Grados de libertad.** Uno, el número de submuestras, fijado en 8 sin
+  barrido: es el siguiente valor que divide el píxel en potencias de 2, y 16 es
+  el árbitro. Si sale rojo, no se prueba 6, 10 ni 12 sin otro prerregistro.
+- **Límite propio.** El árbitro no es `rasterizarEstrella` con 16×16: es el
+  lienzo emulado (`degradado: 'area'`, sin recorte ni redondeo). Por eso la
+  corrida mide también la rama con `CFG.subRaster = 16` como límite del
+  rasterizado. Si la rama con 16 no cae cerca del árbitro (|Δ| > 0,003 en la
+  media 16), lo que queda no es submuestreo (tabla de NTAB, corte en R); se
+  anota, y vale el veredicto de las seis condiciones.
+- **Cifra predicha.** Con error en 1/n² (punto medio), de 4 a 8 queda la cuarta
+  parte de la distancia al límite: 70/10 a 684× en 1,142 + 0,008 / 4 ≈
+  **1,144**. Con el corte duro `d2 >= R2` del borde, el error baja como 1/n y
+  queda la mitad: ≈ 1,146. Las dos pasan; el margen peor es 0,004. Coste: no se
+  predice cifra. El bucle interior hace 4× más trabajo y su peso en M13 no está
+  medido; puede salir rojo.
+- **Signo predicho.** En las 10 celdas la rama de 4×4 queda sobre el árbitro
+  (0,004 a 0,009 en la media 16, `fases_807.txt`). Con 8×8 la media baja en las
+  10 (más de 0,0005) y queda entre 4×4 y la rama con 16. En las dos celdas
+  rojas es la condición 5; en las otras 8 es diagnóstico: si sube alguna, se
+  anota y no cambia el veredicto.
+- **Forma frente a amplitud.** No aplica: la FWHM es de forma, y ΣF se escala a
+  `flujoContinuo`, que no depende del número de submuestras.
+- **Caso malo rechazado.** La rama con 4×4 (lo de hoy): 1,150 en 70/10 a 684×
+  (`fases_807.txt`, 3 decimales; el cuarto, 1,1504, salió de una orden suelta
+  sin versionar). Se vuelve a medir en la corrida con 4 decimales y se cita de
+  `sub8_807.txt`; la regla tiene que rechazarlo.
+- **Caso malo de coste.** 16×16 (16× el bucle de 4×4) tiene que dar rojo en el
+  listón de coste, o el listón no rechaza nada. Se mide en la misma corrida. Si
+  16×16 pasa, la condición 4 no cuenta y la enmienda no se acepta.
+- **Potencia de la media frente a δ = 0.** Los casos malos 1 y 2 siguen sin
+  potencia demostrada con la media (enmienda #807, r máx = 7,6 %). No cambia
+  aquí.
+- **L666-1.** Se juzga su listón. Su centinela de base no es condición: si se
+  mueve, se actualiza la tabla con #807 como origen y se publica cuánto se movió.
+- **Alcance.** Solo disco y aureola. Si se acepta, `CFG.subRaster` pasa a 8 y
+  `scripts/test_551_reparto.js` juzga L551-2 con la media de la rejilla 4×4 (hoy
+  lo hace en δ = 0); sale de `ESPERADOS`. La araña y el glow siguen en el lienzo
+  (#808). La dispersión de la FWHM con la fase sigue sin vigilar (#809). El coste
+  en Chrome no se mide; si Node sale verde, queda como «no verificado».
+- **Revisión del prerregistro.** Subagente limpio sobre 7209b79: árbitro ≠ límite
+  del rasterizado, signo sin umbral, caso malo de fase no repetido, origen del
+  1,10, forma/amplitud, 1,1504 sin versionar; cerrados en ce4daa3. Segunda vuelta
+  sobre ce4daa3: cita del 1,10, cómo se corre la condición 3 y el caso malo de
+  coste que pasa; cerrados en el commit siguiente (procedimiento, sin cambiar
+  la regla).
+- **Resultado (2026-12-20, `simulador_ocular/docs/validacion/sub8_807.txt`,
+  `node scripts/spike_807_sub8.js --raiz <git archive de c84a521>`): no se
+  acepta.** `CFG.subRaster` sigue en 4.
+  - **Condición 1, cumplida:** L551-2 verde en las 10 celdas con 8×8. La peor es
+    70/10 a 684×, con 1,1498.
+  - **Condición 2, no cumplida:** en esa celda la media de las 10 fases de #664
+    da 1,1519 y cambia el veredicto.
+  - **Condición 5, no cumplida:** 70/10 a 684× baja justo 0,0005 (1,1503 →
+    1,1498), no más. 200/10 a 910× sube 0,0005.
+  - **Condición 6, cumplida:** el caso malo de fase rechaza 2 de 10.
+  - **Condición 4, cumplida en las tres escenas:** 0,99×, 1,05× y 0,70× `main`.
+    16×16 da rojo (1,21× en M45 30×), así que el listón rechaza. Las medianas
+    no son monótonas: M45 52× da 444,6 ms con 8×8 y 372,5 con 16×16; hay ruido
+    de unos 20 %.
+  - **Condición 3:** no se corrió la batería, porque las condiciones 2 y 5 ya
+    deciden.
+  - **Caso malo 4×4:** 1,1503, rechazado.
+  - **Cifra predicha, fallida:** 1,144 o 1,146 predichos frente a 1,1498
+    medido.
+  - **Lectura:** el rasterizado ya está convergido en 4×4. La rama con 16×16
+    queda a ≤ 0,0008 de la de 4×4 en las 10 celdas, y la distancia al árbitro
+    sigue siendo de 0,003 a 0,009. Lo que separa la rama del árbitro **no es el
+    submuestreo**: es otra diferencia entre `rasterizarEstrella` y el lienzo con
+    `degradado: 'area'` (tabla de NTAB = 96 tramos, interpolación en flujo
+    frente a interpolación en valor, o el corte en R). Antes de otra opción de
+    pintado hay que aislarla. Decide el dueño.
+- **Diagnóstico (2026-12-20, `simulador_ocular/docs/validacion/diagnostico_807.txt`,
+  `node scripts/spike_807_diagnostico.js` sobre 46fcd1e; sin regla nueva, no toca producción).**
+  Se quitan una a una las diferencias entre la rama y el árbitro:
+  - **El tope 255, la tabla de 96 tramos, interpolar en flujo y la escala a
+    `flujoContinuo` no cuentan:** con todas quitadas la distancia sigue en
+    +0,0042 a +0,0085.
+  - **La causa es promediar el flujo en vez del valor dentro del píxel**, la
+    convexidad que #664 ya aislaba como última causa. Con media de v por píxel
+    queda ≤ 0,0015, y con 16×16 coincide con el árbitro en las 10 celdas
+    (|Δ| < 0,00005).
+  - **Lectura:** el árbitro no es la referencia física: promedia en el espacio
+    perceptual. La media en flujo es la integral por píxel que pide #664 (ΣF sin
+    fase) y ensancha la FWHM lo propio de muestrear con píxeles de área finita.
+    L551-2 se calibró sobre un pintado que no integraba en flujo. Salidas: (a)
+    enmendar L551-2 para que la referencia física incluya el píxel (cambio de
+    regla, con prerregistro); (b) estrechar el sprite para compensar (cambia el
+    aspecto); (c) volver a promediar en valor, lo que rompe ΣF sin fase (#664).
+    Decide el dueño.
+
+### Enmienda #807 (3): la FWHM física de L551-2 incluye el píxel (prerregistro)
+
+Escrita después del diagnóstico de la enmienda #807 (2), y declarada
+**post-hoc**: aceptarla es decisión del dueño.
+
+- **Por qué.** La distancia de la rama al árbitro es la media en flujo dentro
+  del píxel (`diagnostico_807.txt`). Esa media es la integral por píxel que pide
+  #664 para que ΣF no dependa de la fase: un píxel de lienzo muestra el flujo
+  medio de su área. La imagen de una estrella hecha de píxeles es, por tanto, el
+  perfil continuo convolucionado con un píxel cuadrado. L551-2 la comparaba con
+  el perfil continuo solo, y lo calibró un pintado que muestreaba el centro del
+  píxel y no integraba en flujo.
+- **Regla.** L551-2 se juzga como en la enmienda #807: media de la FWHM lineal
+  sobre la rejilla 4×4 de fases, banda [0,85; 1,15], las mismas 10 celdas. Solo
+  cambia el denominador:
+  `FWHM_ref = √(FWHM_fís² + c²)`, con FWHM_fís en px de lienzo como hasta ahora
+  y `c² = 8 ln 2 / 12 = 0,4621 px²`. Es la varianza de un píxel cuadrado de
+  1 px (1/12 px² por eje) pasada a FWHM con la aproximación gaussiana
+  (FWHM² = 8 ln 2 · σ²). `CFG.subRaster` sigue en 4 y producción no cambia.
+- **Grados de libertad.** Uno, el término del píxel, sin ajuste: sale de la
+  geometría (1 px de lienzo de lado). Dos elecciones declaradas: la aproximación
+  gaussiana (el perfil no es gaussiano; no se calcula la convolución exacta del
+  perfil real) y el píxel del lienzo de 720 px, no el de la pantalla del
+  usuario, porque es en el lienzo donde se integra. Si sale rojo, no se cambia
+  `c²` ni se prueba otra forma del término sin otro prerregistro.
+- **Cifra predicha.** El factor es `FWHM_fís / FWHM_ref`. Con la FWHM física
+  sacada de las medidas versionadas (FWHM px / cociente en δ = 0,
+  `spike_664.txt` y `fase_807_diagonal.txt`):
+  - 70/10 a 684×: FWHM_fís = 6,048 / 1,154 = 5,241 px, factor 0,9917. Media 16
+    de la rama 1,1503 (`sub8_807.txt`, 4×4) → **1,1407**.
+  - 200/10 a 910×: 6,506 / 1,167 = 5,575 px, factor 0,9926. 1,1376 →
+    **1,1292**.
+
+  Las otras 8 ya están bajo 1,15 sin el término (`sub8_807.txt`) y solo bajan.
+  Tolerancia ±0,002 en las dos: fuera de ella hay un fallo de implementación, y
+  no se acepta hasta encontrarlo. Esta cifra solo comprueba la implementación
+  (es una cifra ya medida por un factor analítico); la física del término la
+  arriesga la condición 7.
+- **Banda equivalente, a la vista del dueño.** Dividir por FWHM_ref es lo mismo
+  que subir el tope de cada celda a 1,15 / factor: 1,1596 en 70/10 a 684×,
+  1,1585 en 200/10 a 910×, ≈ 1,1545 en 70/10 a 1000×. La enmienda rescata un
+  déficit de 0,0003 (1,1503) con un margen de 0,009.
+- **Signo predicho.** Baja en las 10 celdas, porque `FWHM_ref > FWHM_fís`. Es
+  aritmética y no arriesga nada. Lo que arriesga es la condición 7.
+- **Condiciones de aceptación**, todas en la misma corrida:
+  1. L551-2 verde en las 10 celdas con la regla nueva.
+  2. Robustez de la enmienda #807: mismo veredicto con mediana 16 y media de las
+     10 fases de #664, con el mismo denominador. Predichas en la peor celda:
+     mediana 16 ≈ 1,153 × 0,9917 = 1,1434 (`fases_807.txt`) y, en 200/10 a 910×,
+     1,143 × 0,9927 = 1,1346.
+  3. Cifras dentro de la tolerancia de la cifra predicha.
+  4. Caso malo de fase (×1,10 en las 3 diagonales no nulas, enmienda #807):
+     rechaza al menos 1 celda de 10. Una segura, 70/10 a 684× (1,172 × 0,9917
+     = 1,162, `fases_807.txt`). La segunda, 200/10 a 910×, queda indeterminada:
+     con las diagonales reales (`fase_807_diagonal.txt`) el caso malo multiplica
+     la media por r = 1,0186 y el listón efectivo es 1,15 / r = 1,1290, frente a
+     1,1292 predicho: 1,150 ± 0,001. El término quita ≈ 0,009 de potencia frente
+     a la fase en cada celda. Si no rechaza ninguna, la regla no tiene potencia
+     frente a la fase.
+  5. Caso malo de δ = 0: el término del píxel solo, sin la media de fases, no
+     basta. 200/10 a 910× en δ = 0 con la regla nueva debe seguir rojo (se
+     predice 1,167 × 0,9926 = 1,158). Si pasa, la media de fases sobra y la
+     enmienda se reescribe.
+  6. Batería rápida (`NODE_USE_ENV_PROXY=1 node scripts/bateria.js --rapida`)
+     con `test_551_reparto.js` cambiado a la regla nueva: verde salvo
+     `ESPERADOS`, y se quita su entrada de #807. Va en el mismo commit que el
+     cambio del test, no en la corrida del script.
+  7. **La física del término, con riesgo.** Si un píxel que muestra el flujo
+     medio de su área es una convolución con una caja de 1 px, la rama (media
+     en flujo, `rasterArea: true`, `recorte: false`) frente a un pintado que
+     muestrea el centro del píxel (`rasterArea: false`, `recorte: false`,
+     lienzo `degradado: 'centro'`, 16 submuestras de cobertura, sin redondeo)
+     debe cumplir, con la media de la FWHM lineal sobre la rejilla 4×4:
+     d = FWHM_área² − FWHM_centro² dentro de [0,303; 0,563] px² en las 10
+     celdas.
+     - **Cifra predicha: 0,433 px².** La rama integra el píxel con 4×4
+       muestras puntuales, no con una caja continua: su varianza por eje es
+       (1 − 1/16) / 12, y d = 0,9375 · c².
+     - **Hipótesis nula (no hay caja): d ≈ 0 ± 0,03.** Las otras diferencias
+       entre la rama y el lienzo (tope, tabla de 96 tramos, interpolar en
+       flujo, escala a `flujoContinuo`) mueven el cociente ≤ 0,0002
+       (`diagnostico_807.txt`), ≈ 0,012 px² en d; el ruido de medida añade
+       ≈ 0,03 px² (estimación del revisor, sin medir). Las 16 submuestras de cobertura del centro solo tocan el
+       borde del disco, lejos de media altura.
+     - **La banda (±30 % de 0,433) es ad hoc,** sin derivar del perfil real.
+       Su trabajo es separar d ≈ 0 (no hay caja) de d ≈ 0,43 (caja con la
+       magnitud gaussiana). El perfil del sprite no es gaussiano, y la
+       aproximación en cuadratura puede errar más de un 30 %. Por eso la
+       lectura es doble y se fija ahora:
+       - d < 0,1 en alguna celda: el término es una racionalización.
+       - d entre 0,1 y 0,303, o sobre 0,563: la caja existe, pero c²
+         gaussiano no es su magnitud.
+
+       En los dos casos la enmienda no se acepta tal como está escrita, y un
+       término calculado con el perfil real necesita otro prerregistro.
+- **Potencia frente a un ensanche uniforme.** El término baja los cocientes
+  entre un 0,4 % (70/10 a 1000×, FWHM_fís ≈ 7,66 px) y un 0,8 % (70/10 a 684×). En la peor celda queda un margen de
+  ≈ 0,009: un ensanche uniforme del sprite de más de ≈ 0,8 % se rechaza, uno
+  menor no. Hasta ahora el margen era negativo (rojo). Por abajo, el término
+  sube el denominador, así que los casos malos 1 y 2 (0,520 a 0,832) bajan y
+  siguen rechazados.
+- **Forma frente a amplitud.** No aplica: la FWHM es de forma, y el término
+  solo cambia la referencia.
+- **Controles.** Se publican el árbitro y `main` (`rasterArea: false`) con la
+  regla nueva, solo informativos. Se predice que el árbitro pasa (peor 1,142 ×
+  0,9916 ≈ 1,133) y que `main` sigue rojo en 70/10 a 684× (1,173 × 0,9916 ≈
+  1,163, `fases_807.txt`).
+- **Alcance.** Solo L551-2 en las 10 celdas congeladas. No toca L551-1, L551-3,
+  L666, los guardianes de #664 ni el umbral 1,76 de qué celdas se juzgan (las
+  fijó #751). La dispersión de la FWHM con la fase sigue sin listón (#809).
+- **Revisión del prerregistro.** Subagente limpio sobre f332ad6: rango del
+  0,4–0,8 %, segundo rechazo del caso malo indeterminado, cifras de robustez,
+  banda equivalente y, lo más grave, que nada ponía a prueba la física del
+  término (condición 7). Cerrados en el commit siguiente.
+- **Segunda revisión** (sobre 4aee66f): la cifra predicha pasa a 0,433 por
+  las 4×4 muestras; la banda se declara ad hoc con su doble lectura; la nula,
+  d ≈ 0 ± 0,03, con su origen. Cerrados en el commit siguiente.
+- **Resultado (2026-12-20, `simulador_ocular/docs/validacion/pixel_807.txt`,
+  `node scripts/spike_807_pixel.js` sobre 3ddf3d5): no se acepta.** Falla la
+  condición 7. `test_551_reparto.js` no cambia y L551-2 sigue rojo en
+  `ESPERADOS` con #807.
+  - **Condiciones 1 a 5, cumplidas, con las cifras predichas:**
+    - L551-2 verde en las 10 celdas; la peor es 70/10 a 684×, con 1,1408
+      (predicha 1,1407).
+    - 200/10 a 910× da 1,1292 (predicha 1,1292).
+    - Robustez: mediana 16 en 1,1406 y media 10 en 1,1430; mismo veredicto.
+    - El caso malo de fase rechaza 2 de 10. La segunda, 200/10 a 910×, sale
+      1,1502, la indeterminada.
+    - En δ = 0, 200/10 a 910× da 1,1582: rojo, como se predijo (1,158).
+  - **Condición 7, no cumplida.** d no se parece a 0,433 en ninguna celda ni
+    tiene un signo fijo:
+    - g 6 y 200/10: de +1,04 a +1,45 px².
+    - 70/10: de −1,12 a −3,77 px², es decir, el centro sale más ancho que el
+      área.
+  - **Lectura.** La condición 7 no aisló la caja. La nula d ≈ 0 ± 0,03 se
+    apoyaba en `diagnostico_807.txt`, pero ese diagnóstico compara la rama con
+    el árbitro (área, en valor), no con el lienzo que muestrea el centro. Entre
+    la rama y ese lienzo hay diferencias de FWHM de ±0,1 a 0,2 px que no son la
+    caja, y cambian de signo con g. Así que el resultado no confirma el término
+    del píxel, pero tampoco lo refuta: el control estaba mal construido. Por
+    regla, la enmienda no se acepta tal como está escrita.
+  - **Siguiente:** aislar la caja con un control limpio, sin la rama de por
+    medio. Por ejemplo, el mismo `rasterizarEstrella` con una muestra por píxel
+    en el centro frente a 4×4, o pintar a 2880 px frente a 720. Necesita otro
+    prerregistro. Decide el dueño.
+
+### Enmienda #807 (4): L551-2 con margen ±0,01 y fase promediada (prerregistro)
+
+**Por qué.** Los tres intentos anteriores persiguieron un déficit de 0,0003
+sobre 1,15 (70/10 a 684×, media 16 en 1,1503, `sub8_807.txt`, columna 4×4).
+Mandar el test a `ESPERADOS` lo deja ciego a un fallo futuro por otra causa.
+La skill `prerregistro` (paso 0) pide en ese caso dar margen al listón, no
+cambiar el código.
+
+- **Regla nueva.** La FWHM lineal/física de cada una de las 10 celdas
+  congeladas es la media sobre `REJILLA4` (dx, dy ∈ {0; 0,25; 0,5; 0,75}),
+  como en la Enmienda #807 (1); no es un grado de libertad nuevo. La banda
+  pasa de [0,85; 1,15] a **[0,84; 1,16]**. δ = 0 deja de juzgarse; si se
+  juzgara, 200/10 a 910× daría 1,167 y saldría rojo (`fases_807.txt`).
+- **Origen del 0,01 (post hoc).** Lo fija el dueño después de ver los datos.
+  No es solo dispersión de medida: absorbe dos términos.
+  - Un sesgo conocido y positivo del producto: el rasterizado promedia flujo
+    y no valor dentro del píxel. Vale hasta 0,0086 (`diagnostico_807.txt`,
+    de R4 a R5). La diferencia total rama16 − árbitro llega a 0,0090
+    (`sub8_807.txt`).
+  - La dispersión del estimador de FWHM entre pintados: |Δ| ≤ 0,003
+    (`fases_807.txt`).
+  - **Banda simétrica por decisión del dueño.** El sesgo es positivo, así
+    que bajar el límite inferior a 0,84 no se justifica con él. Solo resta
+    potencia a un lado que ya no la tenía (ver «Caso malo»). Se declara.
+  Aceptarlo es decisión del dueño.
+- **Predicción** (rama, media 16): verde en las 10 celdas. La peor es 70/10 a
+  684×, con 1,1503 (`sub8_807.txt`; 8×8 y rama16 dan 1,1498 y 1,1495, así
+  que el submuestreo la mueve ≤ 0,0008). Queda a 0,0097 del listón. 200/10 a
+  910× da 1,138 (`fases_807.txt`). Si alguna celda sale de [0,84; 1,16], la
+  enmienda no se ajusta: L551-2 sigue rojo.
+- **Robustez (solo la rama).** Con la mediana 16 (peor 1,150) y la media 10
+  de #664 (peor 1,153) el veredicto es el mismo: verde (`fases_807.txt`). Los
+  casos malos se juzgan solo con la media 16, que es la regla.
+- **Caso malo rechazado.**
+  - `main` (fase sin corregir): 70/10 a 684× da 1,173 con la media 16, fuera
+    por 0,013. Con la mediana 16 da 1,172 y con la media 10, 1,165: rojo con
+    los tres estimadores (`fases_807.txt`).
+  - Caso malo de fase (rama ×1,10 en las tres diagonales no nulas): 70/10 a
+    684× da 1,172, rechazado con un margen de 0,012, unas 4 veces la
+    dispersión de 0,003. 200/10 a 910× da 1,159 y ahora pasa (con 1,15 se
+    rechazaba). Queda un rechazo de 10, no dos (`fases_807.txt`).
+  - Caso malo original de L551-2 (70 mm, g 10, ×1,33 y ×1,29, en «L551-2.
+    La FWHM sigue a la física» de este ADR): rechazado.
+  - Lado inferior: los casos malos 1 y 2 ya no tenían potencia con 0,85
+    (0,895, `fases_807.txt`). Con 0,84 tampoco la tienen.
+- **Control del mismo régimen.** El árbitro (lienzo por área, 16×16, sin
+  redondeo) usa las mismas 10 celdas y el mismo pintado. Da 0 de 10 fuera, y
+  la peor es 70/10 a 684× con 1,142 (`fases_807.txt`). Tiene que seguir
+  dentro de [0,84; 1,16].
+- **Control nulo.** No hay control nulo: la enmienda no predice ninguna
+  diferencia, solo un veredicto sobre cifras ya medidas.
+- **Forma frente a amplitud.** No aplica, como en la Enmienda #807 (2): la
+  FWHM mide forma, y el ΣF se escala a `flujoContinuo`.
+- **Signo predicho.** No hay hipótesis nueva: el código no cambia. Solo
+  cambian la medida y la banda.
+- **Alcance.** Solo L551-2. No toca L551-1, L551-3, L666, los guardianes de
+  #664 ni las celdas congeladas (#751). La dispersión de la FWHM con la fase
+  sigue sin listón (#809). Si el test pasa, sale de `ESPERADOS` en
+  `scripts/bateria.js`.
+- **Revisión del prerregistro.** Subagente limpio sobre 90adcaf. Huecos
+  cerrados en el commit siguiente:
+  - el 0,01 se llamaba «de medida» cuando es sobre todo el sesgo del píxel;
+  - la banda simétrica no estaba declarada;
+  - 1,1504 sin versionar (ahora 1,1503) y el ±0,001 sin origen;
+  - robustez de los casos malos, control del mismo régimen y forma frente a
+    amplitud.
+- **Resultado (`margen_807.txt`, `node scripts/test_551_reparto.js` sobre
+  8cf8e5b con la regla nueva): se acepta.** L551-2 queda verde en las 10
+  celdas. La peor es 70/10 a 684×, con 1,1506 (la predicción era 1,1503). La
+  diferencia de 0,0003 está por debajo de la dispersión de 0,003. 200/10 a
+  910× da 1,1376. `test_551_reparto.js` sale de `ESPERADOS`, y #807 queda
+  resuelto por margen, sin tocar el código de producción.
+  Tras las mejoras de coste de #664 (criterio 6, ADR 0061) la peor da 1,1500
+  y 200/10 a 910×, 1,1378 (`node scripts/test_551_reparto.js`).

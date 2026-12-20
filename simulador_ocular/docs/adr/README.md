@@ -30,7 +30,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0030 · El 27 de ADR-0010 eran dos cantidades físicas y una guarda](0030-el-27-de-adr-0010-eran-dos-cantidades.md) | decisión | enmendada por 0043 |
 | [0018 · El brillo de una estrella es umbral, no contraste](0018-el-brillo-de-una-estrella-es-umbral-no-contraste.md) | decisión | |
 | [0019 · La pendiente del alpha de estrella va separada del rango de la cadena](0019-la-pendiente-del-alpha-de-estrella-va-separada-del-rango-de-la-cadena.md) | decisión | |
-| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551, #666 y #690; enmienda 0030 |
+| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551, #666 y #690; enmienda 0030; base de L666-1 cambiada por 0061; L551-2 con banda [0,84; 1,16] por #807 |
 
 ## Modelo de cúmulos y globulares
 
@@ -105,6 +105,7 @@ Parche, cielo y anclaje:
 | [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida · enmendado por 0058 | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. |
 | [0058 · NGC 1931 se abre sin medir, como nebulosa aproximada](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) | prerregistro y medida · enmendado por 0059 | #798: decisión de producto de abrir NGC 1931 sin medir, con aviso. La regla de forma (3 enmiendas post-hoc) **rechaza PS1**: r_eq 0,49× IPHAS. Se aplica con IPHAS en 0059 |
 | [0060 · NGC 1931 se pinta con una textura IPHAS Hα](0060-ngc-1931-se-pinta-con-una-textura-iphas.md) | prerregistro y medida · enmienda post-hoc aceptada | #800: textura generada fuera de línea (astropy descomprime RICE; http solo al generar, con SHA-256). En el runtime r_eq 21,65″ (0,984 de IPHAS); barrido en rojo en 1,35× por la letra, filo del 0058 adoptado post-hoc |
+| [0061 · La capa de estrellas se rasteriza por área, no con el lienzo](0061-la-capa-de-estrellas-se-rasteriza-por-area.md) | medido · pendiente del dueño | #664: ΣF lineal 0,00 % con la fase subpíxel (main hasta 7,8 %); pantalla parcial (10 de 30 celdas > 2 %, congeladas en EXCEPCIONES_PANTALLA; sigue en #810); L551-2 verde con la banda [0,84; 1,16] de #807 (ADR 0043) |
 
 ## Un ADR nuevo
 

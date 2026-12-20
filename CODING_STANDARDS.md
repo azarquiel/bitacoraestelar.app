@@ -55,6 +55,12 @@ demuestra.
   fuera del plano galáctico y de hasta 104″ calibraron PS1 para HII de la Vía
   Láctea. No podían ver la resta de fondo de PS1 ni la nebulosa en el vacío, y
   NGC 2359 salió 5,9 mag más débil.
+- **Control nulo medido.** La banda nula de un control sale de una corrida
+  de ese mismo control, con su fichero en `docs/validacion/`. No vale una
+  estimación ni una medida contra otra referencia. En #807 (3), condición 7,
+  la nula ≈ 0 ± 0,03 venía de rama frente a árbitro y el control comparaba
+  con el lienzo pintado desde el centro: salió de −3,77 a +1,45
+  (`pixel_807.txt`).
 
 ## Frontend
 
