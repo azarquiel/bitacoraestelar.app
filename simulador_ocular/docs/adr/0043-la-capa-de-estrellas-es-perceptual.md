@@ -1574,7 +1574,7 @@ dos se juzgan juntas.
     frente a interpolación en valor, o el corte en R). Antes de otra opción de
     pintado hay que aislarla. Decide el dueño.
 - **Diagnóstico (2026-12-20, `simulador_ocular/docs/validacion/diagnostico_807.txt`,
-  `node scripts/spike_807_diagnostico.js`; sin regla nueva, no toca producción).**
+  `node scripts/spike_807_diagnostico.js` sobre 46fcd1e; sin regla nueva, no toca producción).**
   Se quitan una a una las diferencias entre la rama y el árbitro:
   - **El tope 255, la tabla de 96 tramos, interpolar en flujo y la escala a
     `flujoContinuo` no cuentan:** con todas quitadas la distancia sigue en
@@ -1810,3 +1810,5 @@ cambiar el código.
   diferencia de 0,0003 está por debajo de la dispersión de 0,003. 200/10 a
   910× da 1,1376. `test_551_reparto.js` sale de `ESPERADOS`, y #807 queda
   resuelto por margen, sin tocar el código de producción.
+  Tras las mejoras de coste de #664 (criterio 6, ADR 0061) la peor da 1,1500
+  y 200/10 a 910×, 1,1378 (`node scripts/test_551_reparto.js`).

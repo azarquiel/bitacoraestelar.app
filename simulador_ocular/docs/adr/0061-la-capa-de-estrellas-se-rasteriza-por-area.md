@@ -66,18 +66,20 @@ Descartado: **reescalar cada estrella del lienzo a su ΣF continuo** (un factor 
 | g \ f_e | 55 | 40 | 32 | 25 | 17 | 12 | 9 | 6 | 4 | 2,5 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 6 | 0,26 | 0,53 | 0,46 | 0,38 | 0,37 | 0,70 | 0,76 | 0,43 | 0,24 | 0,06 |
-| 10 | 1,21 | 1,84 | 1,23 | 1,53 | 1,44 | **2,51** | **4,66** | **4,79** | 1,74 | 2,00 |
+| 10 | 1,21 | 1,84 | 1,23 | 1,53 | 1,44 | **2,51** | **4,66** | **4,79** | 1,74 | **2,003** |
 | 12,5 | **4,55** | **2,66** | 1,56 | **2,87** | **2,75** | **3,02** | **2,40** | 0,80 | 1,45 | 1,48 |
 
-En negrita, las 9 celdas que pasan del 2 % (con la versión anterior a las mejoras de coste eran 11,
-máximo 5,17 %: la tabla de tramos más gruesa cambia qué celdas fallan, no cuántas ni cuánto). Con `main`, 20 de 30 celdas pasaban del 2 % en pantalla (máximo 16,3 %, g 12,5) y 29 de 30 en ΣF
+En negrita, las 10 celdas que pasan del 2 %. Antes de las mejoras de coste (criterio 6) eran 11, con
+máximo 5,17 %. La tabla más gruesa (8 tramos por píxel de radio frente a 96 fijos) baja unas celdas
+y sube otras: g 12,5 / f_e 55 pasa de 3,41 a 4,55 % y g 10 / f_e 40 de 1,17 a 1,84 %. Con 24 tramos
+por píxel vuelven las cifras de 96, pero M45 a 52× cuesta +15 % en Chrome. Con `main`, 20 de 30 celdas pasaban del 2 % en pantalla (máximo 16,3 %, g 12,5) y 29 de 30 en ΣF
 (máximo 15,3 %). **El criterio 2 queda parcial en pantalla.**
 
 Por qué no baja más: `pintarFot` codifica cada píxel con una curva no lineal. Con ΣF fijo, Σ de
 pantalla depende de cómo se reparte el flujo entre píxeles, y una estrella de FWHM ~2,5 px lo reparte
 distinto en el centro de un píxel que en una esquina. Ningún pintado que conserve ΣF lo evita sin
 ensanchar la estrella. En g 12,5 / f_e 55 tampoco es el redondeo a 8 bits del lienzo: sin él la celda
-sigue en 3,41 % (`simulador_ocular/docs/validacion/spike_664.txt`, bloque 3).
+sigue en 4,55 % (`simulador_ocular/docs/validacion/spike_664.txt`, bloque 3).
 
 ### Criterio 3: Chrome
 
@@ -88,8 +90,8 @@ sigue en 3,41 % (`simulador_ocular/docs/validacion/spike_664.txt`, bloque 3).
 | f_e | ΣF δ=0 → δ=0,5 | Σ pantalla (ventana 20×20) δ=0 → δ=0,5 |
 |---|---|---|
 | 55 | 103,2 → 103,2 (0,0 %) | 912 → 908 (−0,4 %) |
-| 12 | 581,1 → 581,1 (0,0 %) | 1796 → 1804 (+0,4 %) |
-| 2,5 | 831,3 → 831,3 (0,0 %) | 3632 → 3688 (+1,5 %) |
+| 12 | 581,1 → 581,1 (0,0 %) | 1796 → 1806 (+0,6 %) |
+| 2,5 | 831,3 → 831,3 (0,0 %) | 3644 → 3688 (+1,2 %) |
 
 ### Criterio 4: la estrella centrada cambia más de un 2 %
 
@@ -111,8 +113,8 @@ f_e 55), por #551 y #666. Este ADR justifica el cambio:
 máquina, mediana: M45 200 mm 30× 399 → 379 ms; M45 406 mm 52× 441 → 259 ms; M13 406 mm 52× 229 → 182 ms
 (`simulador_ocular/docs/validacion/coste_chrome_664.txt`).
 Node favorece a la rama: quita justo el lienzo emulado. En Chrome (`node scripts/medir_coste_chrome.js
---n 30`, 4 rondas alternas con `main`, mediana): M45 30× +0,4 %, M45 52× +5,6 %, M13 −7,8 %. **Cumple
-el +10 %.** Para llegar hubo que quitar trabajo al rasterizado: tabla de 8 tramos por píxel de radio,
+--n 30`, 4 rondas alternas con `main`, mediana): M45 30× +0,4 %, M45 52× +5,6 %, M13 −7,8 %. Por mínimos (la columna más estable):
+M45 30× +2,2 %, M45 52× +9,8 %, M13 −10,0 %. **Cumple el +10 %, con poco margen en M45 52×.** Para llegar hubo que quitar trabajo al rasterizado: tabla de 8 tramos por píxel de radio,
 búferes reusados, píxeles fuera del disco saltados, aureola fuera del núcleo con una muestra por
 píxel y el solape sumado sin callback. Con 24 tramos por píxel, M45 52× sube a +15 %.
 
@@ -123,9 +125,9 @@ píxel y el solape sumado sin callback. Con 24 tramos por píxel, M45 52× sube 
 - **L551-2 (ADR 0043, FWHM lineal/física ∈ [0,85; 1,15]):** dos celdas de las diez salen del listón:
   70/10 a 684× (1,148 → 1,154) y 200/10 a 910× (1,139 → 1,167). Integrar por píxel ensancha la FWHM
   medida. El árbitro (lienzo con el degradado promediado en 16×16 y sin redondeo) da 6,470 px frente a
-  6,506 del rasterizado y 6,349 del lienzo en 200/10 a 910×: el ensanche es de integrar por área, no un
-  fallo de `rasterizarEstrella` (`simulador_ocular/docs/validacion/spike_664.txt`, bloques 1 y 2). El listón no se toca: va a `ESPERADOS` con #807 y lo juzga el dueño.
-  A cambio, la FWHM ya es monótona en M (70/10: 1,154 / 1,108 / 1,088 / 1,058; `main`: 1,148 / 1,120 /
+  6,507 del rasterizado y 6,349 del lienzo en 200/10 a 910×: el ensanche es de integrar por área, no un
+  fallo de `rasterizarEstrella` (`simulador_ocular/docs/validacion/spike_664.txt`, bloques 1 y 2). Lo resolvió #807: ADR 0043 § Enmienda #807 (4), media de fase en [0,84; 1,16].
+  A cambio, la FWHM ya es monótona en M (70/10: 1,154 / 1,108 / 1,087 / 1,057; `main`: 1,148 / 1,120 /
   1,107 / 1,114).
 - **`test_solape_flujo.js`:** su fixture suponía que dos estrellas iguales en fases distintas dan el
   mismo v central. Ahora cada una lleva el v de su capa a solas. El pico por píxel sigue variando con la
@@ -144,15 +146,20 @@ píxel y el solape sumado sin callback. Con 24 tramos por píxel, M45 52× sube 
 `scripts/test_fase_rejilla_664.js` (LENTOS, ≈ 4 min): la rejilla entera del criterio 2.
 
 - ΣF lineal con la fase ≤ 2 % en las 30 celdas.
-- Σ de pantalla ≤ 2 % salvo 10 celdas EXCEPCIONES, congeladas con su cifra de la tabla del
+- Σ de pantalla ≤ 2 % salvo las 10 celdas EXCEPCIONES (las de negrita), congeladas con su cifra de la tabla del
   criterio 2 (+0,1 puntos de tolerancia): no pueden empeorar.
 - Caso malo: el lienzo (`rasterArea: false`) en g 10 a f_e 40 pasa del 2 % en ΣF y en pantalla
   (−6,83 % y −10,14 %).
+
+**Post-hoc.** Las excepciones y el caso malo de g 10 a f_e 40 se fijaron después de medir la rejilla:
+son un trinquete contra regresiones, no un listón de aceptación. No pasaron por la skill
+`prerregistro`. Que el criterio 2 quede parcial con estas 10 celdas lo decide el dueño.
 
 `scripts/test_arnes_auditoria_estrellas.js`, batería rápida (subconjunto):
 
 - ΣF lineal con la fase ≤ 2 % en g 10 a f_e 55, 12 y 2,5; g 6 y g 12,5 a f_e 55.
 - Caso malo: el lienzo (`rasterArea: false`) a f_e 55 tiene que pasar del 2 % (da −7,84 %).
-- Σ de pantalla ≤ 2 % en g 10 a f_e 55 (0,77 %).
+- Σ de pantalla ≤ 2 % en g 10 a f_e 55 (1,21 %), y con el exceso congelado en g 10 a f_e 12 (2,51 %)
+  y g 12,5 a f_e 55 (4,55 %). Las excepciones viven en `H.EXCEPCIONES_PANTALLA` (arnés), compartidas por los dos tests.
 
 La referencia del 2 % es δ = 0, la misma que en el criterio 2.

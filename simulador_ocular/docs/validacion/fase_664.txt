@@ -69,7 +69,7 @@ imprime node scripts/test_fase_rejilla_664.js (criterio 5); las celdas > 2 % en 
 | 12.5 | 4 | 0.00 % | 1.45 % | 0.5,0 |
 | 12.5 | 2.5 | 0.00 % | 1.48 % | 0.5,0.5 |
 
-Pantalla > 2 %: 9 de 30 celdas (main: 20 de 30, tabla siguiente). ΣF ≤ 2 %: 30 de 30.
+Pantalla > 2 %: 10 de 30 celdas (10/2,5 da 2,0033) (main: 20 de 30, tabla siguiente). ΣF ≤ 2 %: 30 de 30.
 
 Fase subpíxel con main (lienzo), por celda: g f_e máx ΔΣF % máx ΔΣ pantalla %
 6 55 6.52 -1.31

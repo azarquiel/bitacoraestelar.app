@@ -5,7 +5,9 @@
    submuestreo (sub8_807.txt). Diagnóstico, sin regla nueva: no toca producción.
    Carga bitacora-gaia-render.js con interruptores (global.__V807) y quita las
    diferencias una a una; la última fila tiene que caer sobre el árbitro.
-   node scripts/spike_807_diagnostico.js > simulador_ocular/docs/validacion/diagnostico_807.txt */
+   node scripts/spike_807_diagnostico.js > simulador_ocular/docs/validacion/diagnostico_807.txt
+   Congelado: los parches buscan el rasterizarEstrella de 46fcd1e; las mejoras de coste de #664
+   (criterio 6) lo cambiaron. Para repetirlo, sobre un `git archive 46fcd1e`. */
 
 var fs = require('fs'), path = require('path'), Module = require('module');
 var FICH = path.resolve(__dirname, '../resources/js/bitacora-gaia-render.js');

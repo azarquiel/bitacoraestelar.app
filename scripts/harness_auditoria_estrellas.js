@@ -308,4 +308,12 @@ if (require.main === module) {
   else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
-module.exports = { fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+/* #664, criterio 2 parcial (ADR 0061): celdas 'g/f_e' cuyo Σ de pantalla varía más del 2 % con la
+   fase en la rama, con su |Δ| (%) medido y congelado (fase_664.txt). Los guardianes admiten +0,1 puntos. */
+var EXCEPCIONES_PANTALLA = {
+  '10/12': 2.51, '10/9': 4.66, '10/6': 4.79, '10/2.5': 2.00,
+  '12.5/55': 4.55, '12.5/40': 2.66, '12.5/25': 2.87, '12.5/17': 2.75, '12.5/12': 3.02, '12.5/9': 2.40
+};
+function topePantalla(g, fe) { var x = EXCEPCIONES_PANTALLA[g + '/' + fe]; return x != null ? x + 0.1 : 2; }
+
+module.exports = { topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

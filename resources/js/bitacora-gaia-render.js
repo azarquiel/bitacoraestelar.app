@@ -3650,7 +3650,7 @@
   }
   function rasterizarEstrella(e, rango, SIZE, out) {
     var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
-    // Tramos de la tabla: 8 por píxel de radio, entre 16 y 96. Con 24 por píxel (mín. 48), M45 a 52× cuesta +15 % en Chrome; la pantalla con la fase cambia de celda, no a peor (fase_664.txt) (coste, #664).
+    // Tramos de la tabla: 8 por píxel de radio, entre 16 y 96. Con 24 por píxel (mín. 48), M45 a 52× cuesta +15 % en Chrome; la pantalla con la fase baja en unas celdas y sube en otras, hasta +1,1 puntos (fase_664.txt) (coste, #664).
     var R = Math.max(e.Rtot, e.Ra || 0), NTAB = Math.min(96, Math.max(16, Math.ceil(8 * R))), paso = R / NTAB;
     if (bufTab.length < (NTAB + 2) * 3) bufTab = new Float64Array((NTAB + 2) * 3);
     var tab = bufTab;

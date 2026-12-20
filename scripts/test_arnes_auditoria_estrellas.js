@@ -103,8 +103,12 @@ ok(conCapa.capa && conCapa.capa.length === 3 * H.REF.size * H.REF.size && conCap
 });
 var malo = H.fase({ g: 10, fe: 55, pantalla: false, rasterArea: false });
 ok(Math.abs(malo.F) > 2, '#664 caso malo: el lienzo de Chrome varía ' + malo.F.toFixed(2) + ' % (> 2 %, el guardián lo vería)');
-var pant = H.fase({ g: 10, fe: 55 });
-ok(Math.abs(pant.P) <= 2, '#664 g 10 a f_e 55: Σ de pantalla con la fase varía ' + pant.P.toFixed(2) + ' % (≤ 2 %)');
+// Σ de pantalla: una celda ≤ 2 % y dos con el exceso congelado (H.EXCEPCIONES_PANTALLA). La rejilla
+// entera va en test_fase_rejilla_664.js (LENTOS).
+[[10, 55], [10, 12], [12.5, 55]].forEach(function (c) {
+  var pant = H.fase({ g: c[0], fe: c[1] }), tope = H.topePantalla(c[0], c[1]);
+  ok(Math.abs(pant.P) <= tope, '#664 g ' + c[0] + ' a f_e ' + c[1] + ': Σ de pantalla con la fase varía ' + pant.P.toFixed(2) + ' % (≤ ' + tope.toFixed(2) + ' %)');
+});
 
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);

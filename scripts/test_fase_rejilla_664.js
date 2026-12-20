@@ -21,16 +21,13 @@ var H = require('./harness_auditoria_estrellas.js');
 var fallos = 0;
 function ok(c, m) { if (c) console.log('  ok   ' + m); else { fallos++; console.error('  FALLA ' + m); } }
 
-// 'g/f_e': |ΔΣ pantalla| medido sobre la rama (%). Origen: esta misma rejilla, fase_664.txt.
-var EXCEPCIONES = {
-  '10/12': 2.51, '10/9': 4.66, '10/6': 4.79, '10/2.5': 2.00,
-  '12.5/55': 4.55, '12.5/40': 2.66, '12.5/25': 2.87, '12.5/17': 2.75, '12.5/12': 3.02, '12.5/9': 2.40
-};
+// Celdas con el exceso congelado: H.EXCEPCIONES_PANTALLA (origen: esta misma rejilla, fase_664.txt).
+var EXCEPCIONES = H.EXCEPCIONES_PANTALLA;
 
 [6, 10, 12.5].forEach(function (g) { H.OCULARES.forEach(function (fe) {
   var k = g + '/' + fe, f = H.fase({ g: g, fe: fe });
   ok(Math.abs(f.F) <= 2, k + ': ΣF lineal con la fase varía ' + f.F.toFixed(2) + ' % (≤ 2 %)');
-  var tope = EXCEPCIONES[k] != null ? EXCEPCIONES[k] + 0.1 : 2;
+  var tope = H.topePantalla(g, fe);
   ok(Math.abs(f.P) <= tope, k + ': Σ de pantalla con la fase varía ' + f.P.toFixed(2) + ' % (≤ ' + tope.toFixed(2) + ' %' +
     (EXCEPCIONES[k] != null ? ', excepción congelada' : '') + ', peor en ' + f.peor + ')');
 }); });
