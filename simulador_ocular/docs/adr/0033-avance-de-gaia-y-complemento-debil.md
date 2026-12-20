@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda) · [enmienda #747](#enmienda-747-2026-12-14-cota-por-source_id-sin-muestreo) (cota por `source_id` sin muestreo)
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda) · [enmienda #747](#enmienda-747-2026-12-14-cota-por-source_id-sin-muestreo) (cota por `source_id` sin muestreo) · [enmienda #813](#enmienda-813-2026-12-20-umbral-de-la-pista-por-coste-de-la-sonda) (umbral por coste de la sonda: prerregistro, sin medir)
 
 ## Contexto
 
@@ -325,8 +325,10 @@ de 20 000 ≤ pista < 159 090. Se toman 80: para i = 0…79, el candidato aún n
 cercano a log 20 000 + (log 159 090 − log 20 000)·(i + 0,5)/80. Si hay menos de 80 candidatos, la
 tirada no decide. Se miden en orden aleatorio (`mt_srand(813)` y `shuffle`), para que una deriva de
 carga a lo largo de la tarde no se confunda con la pista. Script: `scripts/medir_sonda_813.php`.
-Salida a `sonda_pista_813` (fichero de texto en `docs/validacion/`, se crea al correr), con la orden
-exacta, la puerta de salud y el estado del repo.
+La salida del script se redirige entera a `sonda_pista_813` (fichero de texto en `docs/validacion/`, se
+crea al correr); el script imprime la orden exacta, el commit, la puerta de salud y un solo veredicto
+final. Duración: hasta ~4 h en el peor caso (80 × 190 s más controles y frontera); por eso la puerta se
+mira también al terminar.
 
 **Rejilla de la regla.** Los candidatos a U₂ son las pistas medidas: paso ln(159 090/20 000)/79 =
 2,6 % de pista.
@@ -386,6 +388,7 @@ con previsiones de 29 000 a 186 000 (texto de #517, sin fichero versionado).
 esperado al primer dato por franja con la fórmula de #526 AC 3.
 
 **Test guardián (#813 AC 6).** En `scripts/test_gaia_regimen.php`: la pista de M13 (21 641) va a la
-sonda, la de M6 (70 984) a la cadena, U₂ va a la sonda (el corte es `>` estricto, `gaia_pista_densa`)
-y U₂ + 1 crea la cadena sin ninguna sonda. La rejilla da 325 candidatos entre 20 000 y 159 090
+sonda, U₂ va a la sonda (el corte es `>` estricto, `gaia_pista_densa`)
+y U₂ + 1 crea la cadena sin ninguna sonda (ya en el test, secciones 1 y 1b). Al adoptar U₂ se añaden la
+pista de M6 (70 984) → cadena y `GAIA_PISTA_UMBRAL < 70 000` (regla 5). La rejilla da 325 candidatos entre 20 000 y 159 090
 (`php scripts/medir_sonda_813.php <dir_avance> --solo-conos`, 2026-12-20), así que la muestra de 80 cabe.

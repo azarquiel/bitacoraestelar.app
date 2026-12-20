@@ -6,6 +6,8 @@
    --solo-conos: lista la muestra y el control positivo y sale, sin red.
    Regla y cifras: ADR 0033, enmienda #813. Salida esperada en docs/validacion/sonda_pista_813.txt. */
 $avance = $argv[1] ?? exit("uso: medir_sonda_813.php <dir_avance> [--solo-conos]\n");
+printf("# orden: %s php %s\n# repo: %s", getenv('BITACORA_GAIA_CACHE') ? 'BITACORA_GAIA_CACHE=' . getenv('BITACORA_GAIA_CACHE') : '', implode(' ', $argv),
+    (string) shell_exec('git -C ' . escapeshellarg(__DIR__) . ' log -1 --format="%h %cI" 2>/dev/null'));
 $solo_conos = in_array('--solo-conos', $argv, true);
 $_SERVER['DOCUMENT_ROOT'] = '';
 putenv('BITACORA_ESA_INI');
@@ -31,7 +33,7 @@ function s813_sep(float $ra1, float $de1, float $ra2, float $de2): float {
 [$cra, $cde] = s813_gal_a_ecu(0, 0);
 if (abs($cra - 266.405) > 0.01 || abs($cde + 28.936) > 0.01) { exit("conversión galáctica rota: $cra $cde\n"); }
 
-/* Muestra: rejilla l × b, fuera de M6/M7/M13, 20 000 ≤ pista < umbral de hoy, 40 repartidos en log(pista). */
+/* Muestra: rejilla l × b, fuera de M6/M7/M13, 20 000 ≤ pista < umbral de hoy, 80 repartidos en log(pista). */
 $cand = [];
 foreach (range(0, 355, 5) as $l) {
     foreach ([-8, -4, -2, 0, 2, 4, 8] as $b) {
@@ -120,13 +122,14 @@ $positivo = static function () use ($medir, &$pos): void {
 $orden = array_keys($muestra);
 mt_srand(813);
 shuffle($orden);
-$perj = [];
+$perj = $serv = [];
 echo "# n(por pista)  l b  ra dec  pista  cono  perjudicable  s  servido  traza\n";
 foreach ($orden as $j => $k) {
     if ($j % 10 === 0) { $positivo(); }
     $c = $muestra[$k];
     [$s, $t, $rel, $tr] = $medir($c);
     $perj[$k] = $s;
+    $serv[$k] = $rel !== '-' && !str_starts_with($rel, 'truncado');
     printf("%2d  %3d %+2d  %s %s  %d  %s  %s  %.1f  %s  %s\n", $k + 1, $c['l'], $c['b'], $c['qra'], $c['qde'], $c['p'], $c['cono'], $s ? 'PERJ' : 'no', $t, $rel, $tr);
 }
 $positivo();
@@ -143,6 +146,7 @@ do {
         foreach ([1, 2] as $rep) {
             [$s, $t, $rel, $tr] = $medir($muestra[$k]);
             printf("F%d %2d  pista %d  %s  %.1f  %s  %s\n", $rep, $k + 1, $muestra[$k]['p'], $s ? 'PERJ' : 'no', $t, $rel, $tr);
+            $perj[$k] = $perj[$k] || $s;
             if ($s && $k > $kp) { $kp = $k; $sube = true; }
         }
     }
@@ -152,8 +156,9 @@ if (!s813_salud()) { exit("# puerta de salud cerrada al terminar: la tirada no v
 $pstar = $muestra[$kp]['p'];
 $u2 = (int) (ceil(max(24000, 1.1 * $pstar) / 1000) * 1000);
 $franja = count(array_filter($muestra, fn($c) => $c['p'] >= $u2));
-printf("# P* = %d (cono %d)  U2 = %d  conos en [U2, 159090): %d  → %s\n", $pstar, $kp + 1, $u2, $franja,
-    $franja >= 36 && $u2 < 70000 ? "B PASA: GAIA_PISTA_UMBRAL = $u2" : 'B SE RECHAZA (potencia < 36 o U2 >= 70 000): opción C');
 $alto = count(array_filter($muestra, fn($c, $k) => $c['p'] > 100000 && $perj[$k], ARRAY_FILTER_USE_BOTH));
-$bajo = count(array_filter($muestra, fn($c, $k) => $c['p'] < 30000 && !$perj[$k], ARRAY_FILTER_USE_BOTH));
-printf("# signo: perjudicables > 100 000: %d; no perjudicables < 30 000: %d%s\n", $alto, $bajo, $alto && $bajo ? '  → SIN SEPARACIÓN: B se rechaza' : '');
+$bajo = count(array_filter($muestra, fn($c, $k) => $c['p'] < 30000 && !$serv[$k], ARRAY_FILTER_USE_BOTH));
+printf("# P* = %d (cono %d)  U2 = %d  conos en [U2, 159090): %d  perjudicables > 100 000: %d  no servidos < 30 000: %d\n", $pstar, $kp + 1, $u2, $franja, $alto, $bajo);
+// Un solo veredicto, tras todas las cláusulas.
+echo $alto && $bajo ? "# VEREDICTO: B SE RECHAZA (sin separación): opción C\n"
+    : ($franja >= 36 && $u2 < 70000 ? "# VEREDICTO: B PASA: GAIA_PISTA_UMBRAL = $u2\n" : "# VEREDICTO: B SE RECHAZA (potencia < 36 o U2 >= 70 000): opción C\n");
