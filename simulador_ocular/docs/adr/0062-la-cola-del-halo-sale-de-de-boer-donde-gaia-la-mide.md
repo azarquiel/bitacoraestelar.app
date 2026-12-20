@@ -219,7 +219,34 @@ Salida en `simulador_ocular/docs/validacion/limepy_puerta_596.txt`, de
   rh/rt para todas las filas», que sí mide el solucionador, sin otra cifra nueva. Sin esa decisión,
   #596 AC2 queda no cumplido y AC4 sin cambio (k = 1,310 sobre el total).
 
+### Veredicto tras la enmienda de la puerta (2026-12-14)
 
+El dueño enmendó la puerta antes de medir M_nuevo (commit `d177fb4`: «Puerta del solucionador
+enmendada por el dueño antes de medir»). El commit no guarda el texto de la enmienda; la única
+propuesta escrita es la de arriba, y con ella el solucionador pasa: JS frente a `limepy` oficial,
+máx 0,018 % en rh/rt (listón ≤ 0,1 %). r_s = `rtie` = 6,12′ < 4 r_h: el ancla es
+independiente en el anillo. Salidas: `simulador_ocular/docs/validacion/atribucion_limepy_596.txt` y
+`halo_e3_limepy_596.txt`, frente a `atribucion_596.txt` y `halo_e3_596.txt`.
+
+- **k = 702,3/641,9 = 1,094 < 1,220 → salida 2: el ancla no sostiene el perfil.** M_nuevo = 702,3
+  frente a N = 841: |N − M_nuevo| = 138,7 > 58,0. AC4 no se cumple y AC2 tampoco. No hay arreglo;
+  producción no cambia y el ADR 0035 sigue vigente.
+- **Signo.** k > 1, como predecía «perfil», pero con un 9 % donde hacían falta entre 22 y 40 %. El
+  signo no separa lo demás (caso malo 2): el prior de VB21 predice k ≈ 1 y una completitud de Gaia
+  que dependa del radio predice k > 1 sin cifra. El exceso sigue sin atribuir (#596 cerrado como no
+  atribuible).
+- **Por rango en 4-8 r_h (informativo, no vota).** cat/mod pasa de 1,014 / 1,633 / 1,960 / 1,297 /
+  1,197 a 0,927 / 1,493 / 1,792 / 1,185 / 1,094. El bulto de 16-17 sigue ahí (punto 5).
+- **Anillos interiores (informativo).** En ≤2 y ≤4 r_h ningún cat/mod se mueve más de 0,008, por
+  debajo de 1σ en todas las filas (la menor σ es 0,026). El punto 2 de AC2 se habría cumplido.
+- **E3.2b con LIMEPY (informativo; la salida 2 va antes).** Falla en 4 de los 13 del seed, donde hoy
+  pasan los 13: M4 −0,67 y M12 −0,57 en 4-8 r_h, M10 −0,31 en 4-8 y M13 −0,52 en 8-∞ (listón: ningún
+  tramo ≤ −0,3 mag). Aunque k hubiera caído en la ventana, el punto 3 de AC2 habría llevado a la
+  salida 4: la cola LIMEPY de B1 y Trager no concuerdan en el halo de esos cúmulos.
+- **Lo que no se probó.** Los perfiles por radio de de Boer (B1 solo trae parámetros) y su ajuste
+  SPES. #553, que proponía de Boer como fuente del halo, se cierra con este resultado.
+
+## Alternativas descartadas
 
 - **Un factor por cúmulo ajustado al catálogo.** Sería sintonía: se descarta (ADR 0005).
 - **King o Wilson de de Boer.** El propio artículo dice que no reproducen la extensión.
