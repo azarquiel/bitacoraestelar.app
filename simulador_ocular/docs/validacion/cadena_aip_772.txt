@@ -1,0 +1,117 @@
+Cadena densa con AIP DR4 delante, nueva medida (#772; criterio 5 de #726), 2026-12-20
+=====================================================================================
+
+Orden exacta: `caffeinate -i -s env -u BITACORA_ESA_INI HOME=<dir sin esa_gaia.ini>
+BITACORA_GAIA_CACHE=<temporal> php scripts/medir_cadena_703.php aip 3 > tsv 2> err`, desde el
+commit c84a521 (main). Sin cuenta de ESA a propósito: el relevo de AIP iría directo a GAVO DR3 y
+no se toca la cuenta de producción. mag 19,5, desde=15. Cadena de producción: AIP (QUEUE=5m,
+CSV, plazo de paso 200 s, descarga con curl a 120 s, corte de 6 h), luego GAVO. Corrida de
+17:43:26 a 17:48:33 CET; con caffeinate desde el principio.
+
+## Comprobación previa (criterio 1 de #772)
+
+Antes de medir, a mano con curl: un job async de AIP con el histograma de G por magnitud entera
+del núcleo de M13 (QUEUE=5m, CSV; job b618621e-ee27-4dae-8023-34d3aec131ee) estaba en COMPLETED
+a los 7 s de lanzarlo (16:41:17 UTC) y su `/results/result` dio http 200, 79 B, 9 filas, en 4,8 s.
+Consulta: `SELECT FLOOR(phot_g_mean_mag) AS g, COUNT(*) AS n FROM gaiadr4.gaia_source WHERE
+1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',250.422,36.461,0.06)) AND phot_g_mean_mag<19.5 GROUP BY
+FLOOR(phot_g_mean_mag)`. AIP entrega: se mide.
+
+## Resultado (segundos de punta a punta, del lanzamiento al JSON final)
+
+proveedor  campo       rep  segundos  release  filas  fondo n   Σn espacial  pasos UWS
+aip        M13 núcleo  1    19,8      dr4      21300  -         -            8 (aip)
+aip        M13 núcleo  2    19,1      dr4      21300  -         -            8 (aip)
+aip        M13 núcleo  3    19,5      dr4      21300  -         -            8 (aip)
+aip        M7          1    53,4      dr4      39475  1674222   1674222      22 (aip)
+aip        M7          2    43,5      dr4      39475  1674222   1674222      18 (aip)
+aip        M7          3    48,9      dr4      39475  1674222   1674222      20 (aip)
+aip        M6          1    20,2      dr4      60527  -         -            8 (aip)
+aip        M6          2    41,2      dr4      60527  -         -            8 (aip)
+aip        M6          3    40,6      dr4      60527  -         -            8 (aip)
+
+Medianas: núcleo de M13 19,5 s; M7 48,9 s; M6 40,6 s. Las 9 acaban en DR4 y ninguna pasa por
+GAVO (la columna de pasos solo tiene `aip`).
+
+## Las descargas de AIP
+
+21 descargas de `/results/result`, todas http 200 con cuerpo. Tiempo: 4,7-5,5 s salvo las de
+M6 rep 2 y 3 (13,6-17,3 s). Histogramas de 452 líneas (24 211-25 178 B); M7 espacial 225 líneas
+(~13,6 kB); datos: núcleo de M13 21 301 líneas (1,25 MB), M7 39 476 (2,42 MB), M6 60 528
+(3,68 MB). Las líneas de datos son filas + cabecera, igual que las filas del JSON final: ningún
+CSV llegó cortado (#773 no se ve en esta corrida, pero no se descarta).
+
+## Corte de 6 h (criterio 4 de #772)
+
+`aip.corte` saltó 0 veces. La marca solo se crea en el relevo, cuando un paso de AIP caduca sin
+resultado (gaia_proxy.php, `@touch(GAIA_CACHE_DIR . '/' . $prov . '.corte')`), y no hubo ningún
+relevo: ninguna traza incluye a GAVO (columna de pasos de la tabla y de los datos crudos). El
+script borra la marca tras cada repetición, así que el directorio de caché no sirve de prueba.
+
+## Lectura
+
+- El listón del criterio 3 de #772 (= criterio 5 de #726: «M6 y M7 acaban en DR4 con una
+  mediana por debajo de 600 s») se cumple el 2026-12-20: 6 de 6 en DR4, medianas 40,6 s (M6) y 48,9 s (M7), un 7-8 %
+  del plazo.
+- M7 da 39 475 filas, la cifra exacta de DR4 de #710. El espacial cuadra: Σn de las celdas =
+  fondo n (1 674 222).
+- Referencia de otro día, no comparable a pie de igualdad: GAVO solo dio núcleo de M13 12,2 s,
+  M6 291 s y M7 822 s (cadena_dr4_703.txt).
+- El suelo de ~60 s por descarga del 2026-12-11 (cadena_aip_726.txt) ha desaparecido: las
+  descargas bajan en ~5 s. La entrega de AIP varía de un día a otro (bien el 2026-12-08/09 en
+  #710, mal el 11 y el 12, bien hoy); esta medida es de un solo día y no dice cuánto falla AIP.
+  Para los días malos está el corte de 6 h y el relevo a GAVO (#726).
+
+## Datos crudos
+
+Salida de la sonda (curl, 2026-12-20 16:41 UTC):
+
+    phase: COMPLETED a las 16:41:24 UTC (lanzado 16:41:17)
+    http 200 4.758791s 79B
+    g,n
+    13,129
+    19,5155
+    14,333
+    15,687
+    17,4341
+    11,18
+    12,73
+    16,1234
+    18,9880
+
+stdout de la corrida (tsv):
+
+    # proveedor	campo	rep	segundos	release	filas	fondo	espacial	pasos(uws)
+    aip	M13 núcleo	1	19.8	dr4	21300	-	-	8 (aip)
+    aip	M13 núcleo	2	19.1	dr4	21300	-	-	8 (aip)
+    aip	M13 núcleo	3	19.5	dr4	21300	-	-	8 (aip)
+    aip	M7	1	53.4	dr4	39475	1674222	1674222	22 (aip)
+    aip	M7	2	43.5	dr4	39475	1674222	1674222	18 (aip)
+    aip	M7	3	48.9	dr4	39475	1674222	1674222	20 (aip)
+    aip	M6	1	20.2	dr4	60527	-	-	8 (aip)
+    aip	M6	2	41.2	dr4	60527	-	-	8 (aip)
+    aip	M6	3	40.6	dr4	60527	-	-	8 (aip)
+
+stderr de la corrida (una línea por descarga):
+
+    # descarga aip http 200 4.7 s 24211 B 452 líneas
+    # descarga aip http 200 5.4 s 1252630 B 21301 líneas
+    # descarga aip http 200 4.7 s 24211 B 452 líneas
+    # descarga aip http 200 5.0 s 1252630 B 21301 líneas
+    # descarga aip http 200 4.8 s 24211 B 452 líneas
+    # descarga aip http 200 5.0 s 1252630 B 21301 líneas
+    # descarga aip http 200 4.7 s 25178 B 452 líneas
+    # descarga aip http 200 4.8 s 13576 B 225 líneas
+    # descarga aip http 200 5.2 s 2418976 B 39476 líneas
+    # descarga aip http 200 4.7 s 25178 B 452 líneas
+    # descarga aip http 200 4.7 s 13583 B 225 líneas
+    # descarga aip http 200 5.1 s 2418976 B 39476 líneas
+    # descarga aip http 200 4.7 s 25178 B 452 líneas
+    # descarga aip http 200 5.0 s 13572 B 225 líneas
+    # descarga aip http 200 5.4 s 2418976 B 39476 líneas
+    # descarga aip http 200 4.8 s 24441 B 452 líneas
+    # descarga aip http 200 5.5 s 3675348 B 60528 líneas
+    # descarga aip http 200 13.6 s 24441 B 452 líneas
+    # descarga aip http 200 17.3 s 3675348 B 60528 líneas
+    # descarga aip http 200 13.7 s 24441 B 452 líneas
+    # descarga aip http 200 14.3 s 3675348 B 60528 líneas
