@@ -1,0 +1,39 @@
+L551-2 con FWHM_ref = √(FWHM_fís² + 0.4621 px²); banda [0,85; 1,15]
+
+| celda | rama media 16 | mediana 16 | media 10 | δ = 0 | caso malo de fase | árbitro | main | ¿pasa? |
+|---|---|---|---|---|---|---|---|---|
+| 70/6 752× | 1.1179 | 1.1132 | 1.1228 | 1.1414 | 1.1387 | 1.1093 | 1.1059 | sí |
+| 70/6 827× | 1.1037 | 1.0995 | 1.1081 | 1.1243 | 1.1243 | 1.0969 | 1.0919 | sí |
+| 70/6 909× | 1.0914 | 1.0874 | 1.0955 | 1.1111 | 1.1118 | 1.0860 | 1.0869 | sí |
+| 70/6 1000× | 1.0801 | 1.0764 | 1.0836 | 1.0972 | 1.1002 | 1.0757 | 1.0708 | sí |
+| 70/10 684× | 1.1408 | 1.1406 | 1.1430 | 1.1445 | 1.1621 | 1.1329 | 1.1630 | sí |
+| 70/10 827× | 1.0950 | 1.0951 | 1.0959 | 1.1012 | 1.1155 | 1.0894 | 1.1302 | sí |
+| 70/10 909× | 1.0746 | 1.0735 | 1.0759 | 1.0824 | 1.0947 | 1.0705 | 1.1000 | sí |
+| 70/10 1000× | 1.0567 | 1.0554 | 1.0577 | 1.0535 | 1.0764 | 1.0527 | 1.0886 | sí |
+| 200/10 910× | 1.1292 | 1.1241 | 1.1341 | 1.1582 | 1.1502 | 1.1228 | 1.1094 | sí |
+| 200/10 1000× | 1.1133 | 1.1091 | 1.1178 | 1.1337 | 1.1341 | 1.1082 | 1.0989 | sí |
+
+1. L551-2 (media 16, 10 celdas): verde
+2. Robustez (mediana 16, media 10): mismo veredicto
+3. Cifra predicha (1,1407 y 1,1292 ± 0,002): dentro
+4. Caso malo de fase: 2 de 10 rechazadas (predicho: 1 segura, la segunda indeterminada, 1,150 ± 0,001)
+
+7. Física del término: FWHM_área² − FWHM_centro² (media 16) predicha 0,433 px² (0,9375 · c²), banda [0,303; 0,563]; nula ≈ 0 ± 0,03
+
+| celda | FWHM área | FWHM centro | diferencia de cuadrados | ¿en [0,303; 0,563]? |
+|---|---|---|---|---|
+| 70/6 752× | 6.4856 | 6.4006 | 1.0953 | NO (caja, magnitud no gaussiana) |
+| 70/6 827× | 7.0338 | 6.9441 | 1.2541 | NO (caja, magnitud no gaussiana) |
+| 70/6 909× | 7.6377 | 7.5477 | 1.3668 | NO (caja, magnitud no gaussiana) |
+| 70/6 1000× | 8.3080 | 8.2202 | 1.4514 | NO (caja, magnitud no gaussiana) |
+| 70/10 684× | 6.0288 | 6.1206 | -1.1158 | NO (racionalización) |
+| 70/10 827× | 6.9784 | 7.1369 | -2.2372 | NO (racionalización) |
+| 70/10 909× | 7.5198 | 7.7261 | -3.1448 | NO (racionalización) |
+| 70/10 1000× | 8.1280 | 8.3565 | -3.7663 | NO (racionalización) |
+| 200/10 910× | 6.3439 | 6.2610 | 1.0449 | NO (caja, magnitud no gaussiana) |
+| 200/10 1000× | 6.8646 | 6.7852 | 1.0832 | NO (caja, magnitud no gaussiana) |
+
+7. Física del término: FUERA
+5. Caso malo δ = 0, 200/10 910× (predicho 1,158, rojo): 1.1582 — rojo
+
+Veredicto (condiciones 1-5 y 7; la 6 va con el commit del test): NO se acepta

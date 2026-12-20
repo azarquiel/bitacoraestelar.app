@@ -1674,7 +1674,7 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
        entre la rama y el lienzo (tope, tabla de 96 tramos, interpolar en
        flujo, escala a `flujoContinuo`) mueven el cociente ≤ 0,0002
        (`diagnostico_807.txt`), ≈ 0,012 px² en d; el ruido de medida añade
-       ≈ 0,03 px². Las 16 submuestras de cobertura del centro solo tocan el
+       ≈ 0,03 px² (estimación del revisor, sin medir). Las 16 submuestras de cobertura del centro solo tocan el
        borde del disco, lejos de media altura.
      - **La banda (±30 % de 0,433) es ad hoc,** sin derivar del perfil real.
        Su trabajo es separar d ≈ 0 (no hay caja) de d ≈ 0,43 (caja con la
@@ -1709,5 +1709,31 @@ Escrita después del diagnóstico de la enmienda #807 (2), y declarada
 - **Segunda revisión** (sobre 4aee66f): la cifra predicha pasa a 0,433 por
   las 4×4 muestras; la banda se declara ad hoc con su doble lectura; la nula,
   d ≈ 0 ± 0,03, con su origen. Cerrados en el commit siguiente.
-- **Resultado.** Pendiente. Se corre con `node scripts/spike_807_pixel.js` y se
-  versiona en `simulador_ocular/docs/validacion/pixel_807.txt`.
+- **Resultado (2026-12-20, `simulador_ocular/docs/validacion/pixel_807.txt`,
+  `node scripts/spike_807_pixel.js` sobre 3ddf3d5): no se acepta.** Falla la
+  condición 7. `test_551_reparto.js` no cambia y L551-2 sigue rojo en
+  `ESPERADOS` con #807.
+  - **Condiciones 1 a 5, cumplidas, con las cifras predichas:**
+    - L551-2 verde en las 10 celdas; la peor es 70/10 a 684×, con 1,1408
+      (predicha 1,1407).
+    - 200/10 a 910× da 1,1292 (predicha 1,1292).
+    - Robustez: mediana 16 en 1,1406 y media 10 en 1,1430; mismo veredicto.
+    - El caso malo de fase rechaza 2 de 10. La segunda, 200/10 a 910×, sale
+      1,1502, la indeterminada.
+    - En δ = 0, 200/10 a 910× da 1,1582: rojo, como se predijo (1,158).
+  - **Condición 7, no cumplida.** d no se parece a 0,433 en ninguna celda ni
+    tiene un signo fijo:
+    - g 6 y 200/10: de +1,04 a +1,45 px².
+    - 70/10: de −1,12 a −3,77 px², es decir, el centro sale más ancho que el
+      área.
+  - **Lectura.** La condición 7 no aisló la caja. La nula d ≈ 0 ± 0,03 se
+    apoyaba en `diagnostico_807.txt`, pero ese diagnóstico compara la rama con
+    el árbitro (área, en valor), no con el lienzo que muestrea el centro. Entre
+    la rama y ese lienzo hay diferencias de FWHM de ±0,1 a 0,2 px que no son la
+    caja, y cambian de signo con g. Así que el resultado no confirma el término
+    del píxel, pero tampoco lo refuta: el control estaba mal construido. Por
+    regla, la enmienda no se acepta tal como está escrita.
+  - **Siguiente:** aislar la caja con un control limpio, sin la rama de por
+    medio. Por ejemplo, el mismo `rasterizarEstrella` con una muestra por píxel
+    en el centro frente a 4×4, o pintar a 2880 px frente a 720. Necesita otro
+    prerregistro. Decide el dueño.
