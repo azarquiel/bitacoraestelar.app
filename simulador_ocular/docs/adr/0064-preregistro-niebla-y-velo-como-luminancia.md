@@ -1,5 +1,5 @@
 Fecha: 2026-12-20
-Estado: medido (cumple L0-L4, reproduce la predicción), pendiente del juicio del dueño en producción
+Estado: niebla medida (cumple L0-L4); enmienda del velo prerregistrada, pendiente de corrida
 Ticket #799 (deuda de #786, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (su deuda: niebla y velo pasan a luminancia; las placas siguen en contraste, #822)
 
@@ -102,8 +102,8 @@ Llegan a esa rama sin máscara y con F > 0:
   `thNiebla`, así que su umbral cae en `C_MAG` (bug H1 previo, ADR 0023) y lleva `realceMax`. Con
   este cambio esa niebla también pasa a luminancia. **No se mide aquí.**
 
-El velo cambia en producción sin veredicto propio (ver «Filas juzgadas»): comparte la rama y no
-se puede separar sin escribir la máscara.
+El velo comparte la rama y no se puede separar sin escribir la máscara. Sus filas juzgadas las
+añade la enmienda «Filas de velo juzgables».
 
 ### Predicción
 
@@ -159,7 +159,8 @@ ley, ×1,26 sobre el suelo de L0, y un DN de cuantización mueve su L2 en 0,24.
 
 El velo de M7 da 1,36 DN hoy a D/5: por debajo de 2 DN la razón la decide la cuantización de
 8 bits. Es informativo y no entra en el veredicto.
-La enmienda «Fila de velo juzgable» (abajo) añade M7 a M 40, que sí pasa de 2 DN hoy.
+La enmienda «Filas de velo juzgables» (abajo) cambia esto: a la consulta real (mag 20) el velo
+entra con tres filas.
 
 Mínimo de celdas juzgadas: las 3 filas para L0/L2 y las 2 de M11 para L1/L3. Si una corrida deja
 menos (una fila por debajo de 2 DN donde se predijo por encima), la fila cuenta como fallo.
@@ -225,8 +226,8 @@ hoy es parte de lo que el dueño acepta o no en producción.
 - **Forma separada de la amplitud:** L1 es razón (forma con la pupila); L2 y L3 son amplitud
   frente a hoy en la misma celda; L4 es la expresión. L1 sola mezcla banda, `s` y ley.
 - **Signo predicho:** por celda, y en el veredicto.
-- **Alcance:** SQM 21, T 0,9, AFOV 52°, D 200/400 mm, M11 y NGC 7789 para la niebla. El velo no se
-  juzga (un solo campo real, por debajo de 2 DN) y cambia igual en producción. El repintado de
+- **Alcance:** SQM 21, T 0,9, AFOV 52°, D 200/400 mm, M11 y NGC 7789 para la niebla. El velo, en la
+  enmienda «Filas de velo juzgables». El repintado de
   `ps1CapaGalaxias` no se mide. Placas fuera: test de no regresión y #822.
   **No medido:** `mlimNiebla` realimenta el cielo con la niebla (`cielo.veloSB` de 22,77 a 27,10
   mag/arcsec², del 0,4 % al 16,4 % de Fcielo; columnas veloSB y velo/Fcielo del diagnóstico), y la
@@ -276,38 +277,63 @@ candidata y rojo con hoy, `contraste` y `potencia` k 0,6-0,8. No bloqueantes cer
 viejo de «Predicción» e I4, `potencia_0.5.txt` y `potencia_0.9.txt` versionados, cómo se compara
 la reproducción. Anotado: L4 no cubre `realceMax` (repintado de PS1) ni estrellas.
 
-### Enmienda: fila de velo juzgable (20-12-2026, antes de correr la ley en ella)
+### Enmienda: filas de velo juzgables (20-12-2026, antes de correr la ley en ellas)
 
-Motivo: el velo cambia en producción y no tenía fila juzgada (criterio «parcial» de #799). Se busca
-un campo de velo que pase el mismo listón de juzgabilidad que la niebla, sin tocar ningún umbral.
+Motivo: el velo cambia en producción y no tenía fila juzgada (criterio «parcial» de #799). Se buscan
+campos de velo que pasen el mismo listón de juzgabilidad que la niebla, sin tocar ningún umbral.
 
-- **Búsqueda, con la consulta que haría producción** (`radioConsulta`, `magConsultaGaia(5·M, 0,9, M)`):
-  - M24 (274,233 −18,483) a M 80 (rad 0,468, mag 18,3) devolvió 78 155 filas, y a M 40 (rad 0,936, mag 16,8)
-    105 863. Las dos quedan bajo el techo de 175 000 filas de `gaia_proxy.php`, así que no hay `fondo`
-    ni velo en producción y M24 queda descartado.
-  - M7 a M 40, D 200 (rad 0,936, mag 16,8, la consulta a pupila 5 mm): truncada, 39 594 filas,
-    corte G 15,09, 248 celdas. Fijado en `scripts/fixtures/gaia/velo_m7_m40_799.json` con
-    `--desde m7_m40 <respuesta>`. Antes se bajó por error la de D 400 (mag 17,2), que da el mismo corte
-    con 3,06 DN hoy; se descartó por no ser la consulta de esta rejilla.
-- **Selección solo con la ley de hoy:** `--ley hoy` da en M7 M 40 G = 2,91 → 0,43 → 0,04 DN (pupila
-  5 → 2 → 1 mm). G_hoy(D/5) ≥ 2 DN, así que la fila es juzgable por la regla de «Filas juzgadas». La
-  ley candidata no se ha corrido en esta fila antes de escribir esto.
-- **Qué se juzga:** la misma regla y los mismos listones, sin cambios. La fila entra en L0, L1 (solo
-  la monotonía, porque G_hoy(D/2) = 0,43 < 2 DN), L2 y el signo. No entra en L3 ni en la razón de L1.
-  El arnés aplica ahora el filtro G_hoy(D/5) ≥ 2 a niebla y velo por igual, así que M7 M 80 sigue
-  fuera (1,36 DN).
-- **Signo predicho:** la ley baja G frente a hoy en las tres celdas con G_hoy > 0 (mismo argumento
-  que en la niebla: `dim` < 1 a cualquier pupila de salida por debajo de la del ojo).
-- **Potencia:** es una sola fila, a ×1,46 sobre el suelo de L0 con la ley de hoy. Es frágil: el
-  veredicto del velo descansa en una celda y la cuantización de 8 bits pesa.
-- **Alcance:**
-  - La pupila se cambia con la apertura (D 200/80/40 a M 40), con un solo fixture, el de la consulta
-    a D 200. Con D 80 y D 40, producción pediría una magnitud menor y otro corte, la misma
-    simplificación que la fila M 80.
-  - El velo va en G sobre un cielo en V (ver «Contexto»).
-- **Qué pasa si falla:** el veredicto del arnés sale «NO cumple», se registra aquí y #799 queda con el
-  velo «no cumplido». No se toca ningún número. Niebla y velo comparten el mismo `difuso` sin máscara,
-  así que separar sus leyes necesita una decisión aparte con su propio ticket.
+- **La consulta de producción es a mag 20, no `magConsultaGaia`.** `vistaGaia` pide
+  `profundidadConsulta(D, T, M, true)` (`bitacora-gaia-render.js:1436`), que pasa por
+  `ps1MagConsulta` (`bitacora-ps1.js:2442`): con la capa de galaxias PS1 encendida (por defecto) la
+  consulta baja a `PS1.mascaraProf` = 20. El `fondo` cubre la banda (corte, mag], así que el velo
+  crece con mag. La fila M 80 de arriba (mag 18,3) no medía el velo de producción.
+- **Búsqueda, en orden** (todas con `rad = radioConsulta(52°·60/M)`):
+  1. M24 (274,233 −18,483) a mag 18,3 / M 80 (78 155 filas) y mag 16,8 / M 40 (105 863): bajo el
+     techo de 175 000 filas, sin `fondo`. Descartadas por la mag equivocada.
+  2. M7 a M 40, mag 17,2 y luego mag 16,8: truncadas, corte G 15,09; 3,06 y 2,91 DN hoy a D/5.
+     Descartadas por la mag equivocada (primera revisión limpia, B1).
+  3. A mag 20, la consulta de producción: M7 M 80 (39 605 filas, corte 16,39, 71 celdas), M7 M 40
+     (39 594, corte 15,09, 248 celdas), M24 M 40 (39 774, corte 15,72, 218 celdas). Fijadas en
+     `scripts/fixtures/gaia/velo_{m7,m7_m40,m24_m40}_799.json` con `--desde <id> <respuesta>`.
+     No se han probado otros campos.
+- **Selección solo con la ley de hoy** (`--ley hoy` → `validacion/799/hoy.txt`), G a pupila 5 → 2 → 1 mm:
+
+| Capa | Objeto | Equipo | G hoy | D/2÷D/5 |
+|---|---|---|---|---|
+| velo | M7 | M 80 | 3,17 → 1,78 → 0,15 | 0,561 |
+| velo | M7 | M 40 | 4,36 → 2,37 → 0,23 | 0,543 |
+| velo | M24 | M 40 | 3,66 → 2,43 → 1,00 | 0,663 |
+
+  Las tres pasan G_hoy(D/5) ≥ 2 DN y entran en L0, L1 (monotonía), L2 y signo. M7 M 40 y M24 M 40
+  pasan también G_hoy(D/2) ≥ 2 DN y entran en la razón de L1 (0,05-0,40) y en L3 (≥ 0,18·hoy), los
+  mismos listones que M11, sin cambios. La ley candidata no se ha corrido en estas filas.
+- **Caso malo:** la ley de hoy suspende en dos (razón 0,543 y 0,663 > 0,40) y en el signo en las tres.
+  Las variantes `contraste`, `doble` y `potencia` no se corren en el velo (darían la cifra de la ley);
+  se estiman con las razones de la niebla: `contraste` ≈ 0,57·hoy y `doble` ≈ 0,36·hoy a D/5, así
+  que en el velo solo L2 (≥ 0,50) rechaza `doble`, y `contraste` no se separa de la ley aquí (sí en
+  L4).
+- **Valor esperado y potencia, antes de correr:** con las razones de la niebla (D/5÷hoy 0,60-0,69,
+  D/2÷hoy 0,22-0,24) y la de M7 M 80 con el fixture anterior (0,717 y 0,151):
+  - L0: G_ley(D/5) ≈ 1,90-2,27 (M7 M 80), 2,62-3,13 (M7 M 40), 2,20-2,62 (M24 M 40). **M7 M 80 puede
+    caer bajo 2 DN**: margen de −5 % a +14 %.
+  - L1 razón: ≈ 0,543·(0,15-0,24)/(0,60-0,72) ≈ 0,11-0,22 y 0,663·… ≈ 0,14-0,27; margen holgado.
+  - L3: D/2÷hoy ≈ 0,15-0,24 frente a 0,18: **puede fallar** en las dos filas de M 40.
+  - Es una estimación, no una corrida de la ley en estas filas.
+- **D/1:** las celdas a pupila 1 mm (0,15 y 0,23 DN hoy) son ruido de cuantización: el signo pasa con
+  0,00 pero no prueba nada. M24 (1,00 DN) tampoco.
+- **Alcance:** la pupila se cambia con la apertura (D 5M/2M/M) con un solo fixture por fila, el de la
+  consulta a mag 20, que no depende de D. Mide el velo con la capa PS1 encendida; con ella apagada
+  la consulta es `magConsultaGaia` y el velo, menor. El velo va en G sobre un cielo en V.
+- **Mínimo de celdas:** las tres filas de velo cuentan como las de niebla: si una queda bajo 2 DN con
+  la ley, falla L0.
+- **Qué pasa si falla, decidido ahora:** rige la regla general de «Listones»: si una fila de velo
+  falla un listón, el veredicto global sale «NO cumple» y **se revierte el cambio de producción entero**
+  (niebla incluida), porque las dos capas comparten la rama. Separar sus leyes sería una decisión
+  aparte, con ticket propio.
+- **Reproducción tras la enmienda:** la salida del arnés cambió de formato (el veredicto nombra la
+  capa) y suma filas. Procedimiento: `--ley ley` regenera `prediccion.txt`, `--ley prod` regenera
+  `resumen.txt`, y deben coincidir salvo la primera línea. Las filas de niebla tienen que mantener las
+  cifras de la versión anterior de `prediccion.txt`; solo cambian el formato y las filas de velo.
 
 ## Resultado
 

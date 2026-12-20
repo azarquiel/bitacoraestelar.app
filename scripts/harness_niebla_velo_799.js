@@ -10,8 +10,8 @@
      sus filas pineadas (scripts/fixtures/gaia/niebla_<id>.csv). magLimite →
      mlimNiebla (punto fijo, deja cielo.veloSB) → nieblaCampo → pintarFot con su
      θ de juicio. Rejilla de 0059: D 200/400 mm, M = D/5, D/2, D/1.
-   - Velo espacial (ADR 0029): M7 a M 80 y a M 40 (enmienda de #799), con el
-     `fondo` real que el proxy devuelve a cada consulta (truncada), pineado en
+   - Velo espacial (ADR 0029): M7 a M 80 y M 40, M24 a M 40 (enmienda de #799), con el
+     `fondo` real que el proxy devuelve a la consulta de producción (mag 20, truncada), en
      scripts/fixtures/gaia/velo_<id>_799.json. El velo solo existe en la consulta
      truncada, así que el campo se fija y la pupila se cambia con la apertura:
      D = 5·M, 2·M, 1·M.
@@ -75,9 +75,11 @@ var R_HOY = LEY === 'hoy' ? R : cargar('hoy');   // referencia de L2/L3
 
 var SIZE = 400, AFOV = 52, SQM = 21, T = 0.9, POJO = 7, G_TOPE = 20, N = 8, TOP = 40000;
 var FIX = path.join(__dirname, 'fixtures', 'gaia');
-// rad = radioConsulta(52°·60/M), mag = magConsultaGaia(5·M, 0,9, M) redondeada como la pide el cliente.
-var VELOS = [{ id: 'm7', nombre: 'M7', ra: 268.463, dec: -34.793, M: 80, rad: 0.468, mag: 18.3 },
-             { id: 'm7_m40', nombre: 'M7', ra: 268.463, dec: -34.793, M: 40, rad: 0.936, mag: 16.8 }];
+// rad = radioConsulta(52°·60/M); mag 20 = profundidadConsulta(..., paraCapa) con la capa PS1 encendida
+// (por defecto): ps1MagConsulta sube la consulta a PS1.mascaraProf.
+var VELOS = [{ id: 'm7', nombre: 'M7', ra: 268.463, dec: -34.793, M: 80, rad: 0.468, mag: 20 },
+             { id: 'm7_m40', nombre: 'M7', ra: 268.463, dec: -34.793, M: 40, rad: 0.936, mag: 20 },
+             { id: 'm24_m40', nombre: 'M24', ra: 274.233, dec: -18.483, M: 40, rad: 0.936, mag: 20 }];
 function ficheroVelo(v) { return path.join(FIX, 'velo_' + v.id + '_799.json'); }
 
 /* ── Fixture del velo: `fondo` real de una respuesta truncada del proxy ──
