@@ -103,13 +103,14 @@ Parche, cielo y anclaje:
 | [0045 · μ asumida en regiones HII](0045-preregistro-mu-asumida-en-regiones-hii.md) | prerregistro | enmienda 0031; enmendado por 0046 |
 | [0046 · El brillo de las HII sin fotometría se mide en PS1](0046-preregistro-brillo-medido-en-ps1-para-regiones-hii.md) | prerregistro (M1 saltado por el dueño, post hoc) | enmienda 0045; enmendado por 0047 |
 | [0047 · El brillo de las HII sin magnitud sale de su continuo de radio](0047-preregistro-brillo-de-radio-para-regiones-hii.md) | decisión del dueño (post hoc) | enmienda 0046 |
-| [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida · enmendado por 0058 | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. |
+| [0056 · Un Cl+N entra en PS1 solo si su magnitud no es luz de sus estrellas](0056-preregistro-la-magnitud-de-un-cl-n-no-es-luz-de-sus-estrellas.md) | prerregistro y medida · enmendado por 0058 y 0063 | #781: **C falla (3 de 8)**, `Cl+N` sigue cerrada (AC5); NGC 1931 da f_neta 0,09 con σ_f 0,66, no medible. |
 | [0058 · NGC 1931 se abre sin medir, como nebulosa aproximada](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) | prerregistro y medida · enmendado por 0059 | #798: decisión de producto de abrir NGC 1931 sin medir, con aviso. La regla de forma (3 enmiendas post-hoc) **rechaza PS1**: r_eq 0,49× IPHAS. Se aplica con IPHAS en 0059 |
 | [0060 · NGC 1931 se pinta con una textura IPHAS Hα](0060-ngc-1931-se-pinta-con-una-textura-iphas.md) | prerregistro y medida · enmienda post-hoc aceptada | #800: textura generada fuera de línea (astropy descomprime RICE; http solo al generar, con SHA-256). En el runtime r_eq 21,65″ (0,984 de IPHAS); barrido en rojo en 1,35× por la letra, filo del 0058 adoptado post-hoc |
 | [0061 · La capa de estrellas se rasteriza por área, no con el lienzo](0061-la-capa-de-estrellas-se-rasteriza-por-area.md) | medido · pendiente del dueño | #664: ΣF lineal 0,00 % con la fase subpíxel (main hasta 7,8 %); pantalla parcial (10 de 30 celdas > 2 %, congeladas en EXCEPCIONES_PANTALLA; sigue en #810); L551-2 verde con la banda [0,84; 1,16] de #807 (ADR 0043) |
+| [0063 · Brillo de la nebulosa de un Cl+N en PS1 con estrellas Gaia enmascaradas](0063-preregistro-brillo-de-la-nebulosa-de-un-cl-n-en-ps1.md) | prerregistro y medida | enmienda 0056; #785: **control positivo falla** (NGC 1952 Δ +0,92; IC 63 y NGC 6853 no medibles), negativo pasa (4 cúmulos); NGC 1931 m 11,26 σ_tot 0,50, fuera. `Cl+N` sigue cerrada (AC6). |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0061).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0064).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
