@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664)
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1504 > 1,15
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -1439,5 +1439,24 @@ decisión del dueño.
   53a3bb0: casos malos 1 y 2 sin potencia con la media, qué pasa si gana
   *sprite* y el carácter informativo del caso malo de fase; cerrados en el commit
   siguiente, sin cambiar la regla.
-- **Resultado.** Pendiente. Se corre con `node scripts/spike_807_fases.js` y se
-  versiona en `simulador_ocular/docs/validacion/fases_807.txt`.
+- **Resultado (2026-12-20, `simulador_ocular/docs/validacion/fases_807.txt`,
+  `node scripts/spike_807_fases.js`): la enmienda no se acepta.**
+  - **Cifra:** 70/10 a 684× da 1,1504 de media en la rama (mediana 1,150; media
+    de las 10 de #664 1,153). Sale de 1,15 por 0,0004. Como estaba escrito, no
+    se ajusta: L551-2 sigue rojo con #807 y el test sigue en δ = 0.
+  - **Las otras 9 celdas** pasan, incluida 200/10 a 910× (1,138). Robustez: el
+    veredicto es el mismo con media 16, mediana 16 y media 10.
+  - **Signo:** acertado en las dos celdas rojas (1,150 < 1,154 y 1,138 < 1,167).
+  - **Estimador frente a sprite:** gana *estimador*. La dispersión de la rama y la
+    del árbitro difieren ≤ 0,003 en las 10 celdas.
+  - **Controles:** el árbitro pasa en las 10 (peor, 1,142 en 70/10 a 684×).
+    `main` **no**: 1,173 en 70/10 a 684×. Con la fase promediada, L551-2 ya era
+    rojo en `main`; se cita en #809.
+  - **Caso malo de fase:** rechazado en las dos celdas rojas, pasa en las otras
+    8. Coincide con la predicción.
+  - **Casos malos 1 y 2:** r máx = 7,6 %, 0,832 × 1,076 = 0,895 ≥ 0,85. No tienen
+    potencia demostrada con la media, como se predijo.
+  - **Lectura:** lo que queda en 70/10 a 684× es la diferencia entre el
+    rasterizado (4×4 submuestras) y el árbitro (16×16): 1,150 frente a 1,142.
+    El siguiente paso es la opción de pintado con más submuestras, con su coste
+    y un prerregistro propio. Decisión del dueño.
