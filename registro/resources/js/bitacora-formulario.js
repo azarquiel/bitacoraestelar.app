@@ -1166,7 +1166,10 @@
      enseña: lo reintenta el render. */
   // El simulador (~840 KB) solo sirve a «Generar»: se inyecta al ir a usarlo.
   // async=false: bajan en paralelo y se ejecutan en el orden del HTML (ADR 0020).
-  var _simCarga=null;
+  // Todo o nada: BitacoraGaiaRender existe antes de que llegue PS1, así que la
+  // puerta es _simListo, y un fallo reinyecta el lote entero (gaia-render lee
+  // gaia-color al evaluarse; los ya bajados salen de la caché HTTP).
+  var _simCarga=null, _simListo=false;
   function cargarSimulador(){
     if(_simCarga) return _simCarga;
     var pend=document.querySelectorAll('script[data-sim-src]');
@@ -1174,12 +1177,14 @@
       return new Promise(function(fin){   // nunca rechaza: se espera a todos
         var s=document.createElement('script');
         s.src=t.getAttribute('data-sim-src'); s.async=false;
-        s.onload=function(){ t.removeAttribute('data-sim-src'); fin(true); };
+        s.onload=function(){ fin(true); };
         s.onerror=function(){ s.remove(); fin(false); };
         document.head.appendChild(s);
       });
-    })).then(function(r){ if(r.indexOf(false)>=0) throw new Error('simulador'); });
-    _simCarga.catch(function(){ _simCarga=null; });   // un fallo de red se reintenta
+    })).then(function(r){
+      if(r.indexOf(false)>=0){ _simCarga=null; throw new Error('simulador'); }
+      _simListo=true;
+    });
     return _simCarga;
   }
   function precalentarSim(e){
@@ -1497,10 +1502,10 @@
     if(st){ st.textContent=''; st.className='gen-status'; }
     var d=datosSimEntrada(el);
     if(d.error){ if(st){ st.textContent=d.error; st.className='gen-status err'; } return; }
-    if(!window.BitacoraGaiaRender){
+    if(!_simListo || !window.BitacoraGaiaRender){
       if(st) st.textContent='Cargando el simulador…';
       cargarSimulador().then(function(){
-        if(window.BitacoraGaiaRender) abrirModalGenerar(el);
+        if(_simListo && window.BitacoraGaiaRender) abrirModalGenerar(el);
         else if(st){ st.textContent='El módulo del simulador no está cargado.'; st.className='gen-status err'; }
       }, function(){
         if(st){ st.textContent='No se pudo cargar el simulador. Revisa la conexión y vuelve a pulsar.'; st.className='gen-status err'; }
