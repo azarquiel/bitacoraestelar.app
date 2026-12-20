@@ -35,6 +35,7 @@ var LENTOS = [
   'test_calibracion_k_veredicto.js',   // 403 s — calibra K dos veces (energía y Minkowski)
   'test_censo_crumey.js',              // 307 s — retro de #785: era el palo largo de --rapida (5 min 41 s)
   'test_umbral_textura.js',            // 251 s — eran 2122 antes de que el arnés recordase
+  'test_fase_rejilla_664.js',          // 230 s — fase subpíxel en las 30 celdas (#664, criterio 5)
   'test_halo_v7_e2.js',                // 240 s
   'test_grano_sbf.js',                 // 128 s
   'test_halo_v7_e5.js',                // 110 s — mide la matriz en vivo (#294)

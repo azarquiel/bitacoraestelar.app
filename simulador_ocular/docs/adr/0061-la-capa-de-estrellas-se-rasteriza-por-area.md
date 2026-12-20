@@ -66,10 +66,11 @@ Descartado: **reescalar cada estrella del lienzo a su ΣF continuo** (un factor 
 | g \ f_e | 55 | 40 | 32 | 25 | 17 | 12 | 9 | 6 | 4 | 2,5 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 6 | 0,26 | 0,53 | 0,46 | 0,38 | 0,37 | 0,70 | 0,76 | 0,43 | 0,24 | 0,06 |
-| 10 | 0,77 | 1,17 | 1,63 | 1,25 | 1,00 | **2,28** | **4,25** | **5,17** | 1,31 | **2,34** |
-| 12,5 | **3,41** | **2,66** | 0,78 | **2,87** | **2,75** | **3,02** | **3,59** | 0,93 | 1,93 | 1,06 |
+| 10 | 1,21 | 1,84 | 1,23 | 1,53 | 1,44 | **2,51** | **4,66** | **4,79** | 1,74 | 2,00 |
+| 12,5 | **4,55** | **2,66** | 1,56 | **2,87** | **2,75** | **3,02** | **2,40** | 0,80 | 1,45 | 1,48 |
 
-En negrita, las 11 celdas que pasan del 2 %. Con `main`, 20 de 30 celdas pasaban del 2 % en pantalla (máximo 16,3 %, g 12,5) y 29 de 30 en ΣF
+En negrita, las 9 celdas que pasan del 2 % (con la versión anterior a las mejoras de coste eran 11,
+máximo 5,17 %: la tabla de tramos más gruesa cambia qué celdas fallan, no cuántas ni cuánto). Con `main`, 20 de 30 celdas pasaban del 2 % en pantalla (máximo 16,3 %, g 12,5) y 29 de 30 en ΣF
 (máximo 15,3 %). **El criterio 2 queda parcial en pantalla.**
 
 Por qué no baja más: `pintarFot` codifica cada píxel con una curva no lineal. Con ΣF fijo, Σ de
@@ -109,7 +110,11 @@ f_e 55), por #551 y #666. Este ADR justifica el cambio:
 `node scripts/medir_coste_capa_estrellas.js --n 10`, en Node, `main` (`--raiz`) frente a la rama en la misma
 máquina, mediana: M45 200 mm 30× 399 → 379 ms; M45 406 mm 52× 441 → 259 ms; M13 406 mm 52× 229 → 182 ms
 (`simulador_ocular/docs/validacion/coste_chrome_664.txt`).
-Node favorece a la rama: quita justo el lienzo emulado. En Chrome no se ha medido.
+Node favorece a la rama: quita justo el lienzo emulado. En Chrome (`node scripts/medir_coste_chrome.js
+--n 30`, 4 rondas alternas con `main`, mediana): M45 30× +0,4 %, M45 52× +5,6 %, M13 −7,8 %. **Cumple
+el +10 %.** Para llegar hubo que quitar trabajo al rasterizado: tabla de 8 tramos por píxel de radio,
+búferes reusados, píxeles fuera del disco saltados, aureola fuera del núcleo con una muestra por
+píxel y el solape sumado sin callback. Con 24 tramos por píxel, M45 52× sube a +15 %.
 
 ## Efectos sobre otros listones
 
@@ -136,7 +141,15 @@ Node favorece a la rama: quita justo el lienzo emulado. En Chrome no se ha medid
 
 ## Guardián (criterio 5)
 
-`scripts/test_arnes_auditoria_estrellas.js`, batería rápida:
+`scripts/test_fase_rejilla_664.js` (LENTOS, ≈ 4 min): la rejilla entera del criterio 2.
+
+- ΣF lineal con la fase ≤ 2 % en las 30 celdas.
+- Σ de pantalla ≤ 2 % salvo 10 celdas EXCEPCIONES, congeladas con su cifra de la tabla del
+  criterio 2 (+0,1 puntos de tolerancia): no pueden empeorar.
+- Caso malo: el lienzo (`rasterArea: false`) en g 10 a f_e 40 pasa del 2 % en ΣF y en pantalla
+  (−6,83 % y −10,14 %).
+
+`scripts/test_arnes_auditoria_estrellas.js`, batería rápida (subconjunto):
 
 - ΣF lineal con la fase ≤ 2 % en g 10 a f_e 55, 12 y 2,5; g 6 y g 12,5 a f_e 55.
 - Caso malo: el lienzo (`rasterArea: false`) a f_e 55 tiene que pasar del 2 % (da −7,84 %).

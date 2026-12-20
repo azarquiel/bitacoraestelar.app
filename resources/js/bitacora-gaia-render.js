@@ -3592,31 +3592,34 @@
   /* Valor de capa (v, por canal, tope 255) del perfil que pinta pintarEstrella
      —aureola + disco sumados en 'lighter'— a ρ px del centro. `st` y `cen` son
      perfilSprite(e.blur) y centroEstrella(e.col, e.carbono). Escribe en v. */
+  var NUC = [0, -1], AUR = [0, -1];   // tramoStops escribe aquí: sin arrays nuevos por llamada (coste, #664)
   function valorEstrella(e, st, cen, rho, v) {
-    var nuc = null, aur = null, Ra = e.Ra || 0;
-    if (rho < e.Rtot) nuc = tramoStops(st, rho / e.Rtot);
-    if (Ra && rho < Ra) aur = tramoStops(STOPS_AUREOLA, rho / Ra);
+    var nuc = false, aur = false, Ra = e.Ra || 0;
+    if (rho < e.Rtot) nuc = tramoStops(st, rho / e.Rtot, NUC);
+    if (Ra && rho < Ra) aur = tramoStops(STOPS_AUREOLA, rho / Ra, AUR);
     for (var ch = 0; ch < 3; ch++) {
       var x = 0;
-      if (nuc) x += e.alfa * nuc[0] * (nuc[1] >= 0 ? cen[ch] + nuc[1] * (e.col[ch] - cen[ch]) : e.col[ch]);
-      if (aur) x += e.aAur * aur[0] * e.col[ch];
+      if (nuc) x += e.alfa * NUC[0] * (NUC[1] >= 0 ? cen[ch] + NUC[1] * (e.col[ch] - cen[ch]) : e.col[ch]);
+      if (aur) x += e.aAur * AUR[0] * e.col[ch];
       v[ch] = Math.min(CFG.topeCapa, x);
     }
   }
-  // [alpha del degradado en t ∈ [0,1], fracción dentro del primer tramo o −1] (el color va del centro al de la estrella en el primero).
-  function tramoStops(stops, t) {
+  // En out: [alpha del degradado en t ∈ [0,1], fracción dentro del primer tramo o −1] (el color va del centro al de la estrella en el primero).
+  function tramoStops(stops, t, out) {
+    out[0] = 0; out[1] = -1;
     for (var k = 1; k < stops.length; k++) if (t <= stops[k][0]) {
       var f = (t - stops[k - 1][0]) / (stops[k][0] - stops[k - 1][0]);
-      return [stops[k - 1][1] + f * (stops[k][1] - stops[k - 1][1]), k === 1 ? f : -1];
+      out[0] = stops[k - 1][1] + f * (stops[k][1] - stops[k - 1][1]); out[1] = k === 1 ? f : -1;
+      break;
     }
-    return [0, -1];
+    return true;
   }
   /* ΣF continuo de una estrella del plan, por canal, en unidades de
      flujoDeValor(v, 1, rango)·px²: ∫ F(v(ρ))·2πρ dρ. Gauss-Legendre de 4 puntos
      por tramo entre stops (el perfil es lineal en cada uno): error ~1e-6. */
   var GL4 = [[-0.8611363116, 0.3478548451], [-0.3399810436, 0.6521451549], [0.3399810436, 0.6521451549], [0.8611363116, 0.3478548451]];
-  function flujoContinuo(e, rango) {
-    var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), Ra = e.Ra || 0, v = [0, 0, 0];
+  function flujoContinuo(e, rango, st, cen) {
+    var Ra = e.Ra || 0, v = [0, 0, 0];
     var cortes = st.map(function (s) { return s[0] * e.Rtot; });
     if (Ra) STOPS_AUREOLA.forEach(function (s) { cortes.push(s[0] * Ra); });
     cortes.sort(function (a, b) { return a - b; });
@@ -3638,11 +3641,19 @@
      pantalla a medio píxel). Aquí cada píxel es la media del flujo en 4×4
      submuestras (CFG.subRaster por lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
      submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
-     ni de la rejilla. Llama a poner(q, v) por píxel y canal con v > 0. */
-  var NTAB = 96;
-  function rasterizarEstrella(e, rango, SIZE, poner) {
+     ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
+  var bufTab = new Float64Array(0), bufF = new Float64Array(0);   // reusados entre estrellas (coste, #664)
+  // Suma el flujo F al valor de capa out[q]: solo un píxel ya ocupado paga el pow (coste, #664).
+  function sumarFlujo(out, q, F, rango) {
+    var prev = out[q];
+    out[q] = valorDeFlujo(prev > 0 ? flujoDeValor(prev, 1, rango) + F : F, 1, rango);
+  }
+  function rasterizarEstrella(e, rango, SIZE, out) {
     var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
-    var R = Math.max(e.Rtot, e.Ra || 0), paso = R / NTAB, tab = new Float64Array((NTAB + 2) * 3);
+    // Tramos de la tabla: 8 por píxel de radio, entre 16 y 96. Con 24 por píxel (mín. 48), M45 a 52× cuesta +15 % en Chrome; la pantalla con la fase cambia de celda, no a peor (fase_664.txt) (coste, #664).
+    var R = Math.max(e.Rtot, e.Ra || 0), NTAB = Math.min(96, Math.max(16, Math.ceil(8 * R))), paso = R / NTAB;
+    if (bufTab.length < (NTAB + 2) * 3) bufTab = new Float64Array((NTAB + 2) * 3);
+    var tab = bufTab;
     for (var i = 0; i <= NTAB; i++) {
       valorEstrella(e, st, cen, i * paso, v);
       for (var ch = 0; ch < 3; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
@@ -3651,43 +3662,64 @@
     var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
     var w = x1 - x0, h = y1 - y0;
     if (w <= 0 || h <= 0) return;
-    var SUB = CFG.subRaster, F = new Float64Array(w * h * 3), S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB;
-    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
-      var p = (yy * w + xx) * 3;
-      for (var sy = 0; sy < SUB; sy++) {
-        var dy = y0 + yy + (sy + 0.5) / SUB - e.y;
-        for (var sx = 0; sx < SUB; sx++) {
-          var dx = x0 + xx + (sx + 0.5) / SUB - e.x, d2 = dx * dx + dy * dy;
-          if (d2 >= R2) continue;
-          var u = Math.sqrt(d2) / paso, k = u | 0, f = u - k, t = k * 3;
-          for (ch = 0; ch < 3; ch++) F[p + ch] += tab[t + ch] + f * (tab[t + 3 + ch] - tab[t + ch]);
+    if (bufF.length < w * h * 3) bufF = new Float64Array(w * h * 3);
+    var F = bufF.fill(0, 0, w * h * 3), SUB = CFG.subRaster, S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB, ip = 1 / paso, Rn2 = e.Rtot * e.Rtot;
+    var off = new Float64Array(SUB);
+    for (var s = 0; s < SUB; s++) off[s] = (s + 0.5) / SUB;
+    for (var yy = 0; yy < h; yy++) {
+      var py = y0 + yy - e.y, ny = Math.max(0, py, -py - 1);   // distancia de la fila al centro, por el lado cercano
+      for (var xx = 0; xx < w; xx++) {
+        var px = x0 + xx - e.x, nx = Math.max(0, px, -px - 1);
+        if (nx * nx + ny * ny >= R2) continue;   // píxel entero fuera del disco
+        var p = (yy * w + xx) * 3, a0 = 0, a1 = 0, a2 = 0;
+        var fx = Math.max(px * px, (px + 1) * (px + 1)), fy = Math.max(py * py, (py + 1) * (py + 1));
+        if (nx * nx + ny * ny >= Rn2 && fx + fy < R2) {
+          // Píxel entero en la aureola, fuera del disco: perfil suave, basta el centro (coste, #664).
+          var u0 = Math.sqrt((px + 0.5) * (px + 0.5) + (py + 0.5) * (py + 0.5)) * ip, k0 = u0 | 0, f0 = u0 - k0, t0 = k0 * 3;
+          F[p] = tab[t0] + f0 * (tab[t0 + 3] - tab[t0]);
+          F[p + 1] = tab[t0 + 1] + f0 * (tab[t0 + 4] - tab[t0 + 1]);
+          F[p + 2] = tab[t0 + 2] + f0 * (tab[t0 + 5] - tab[t0 + 2]);
+          S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
+          continue;
         }
+        for (var sy = 0; sy < SUB; sy++) {
+          var dy = py + off[sy], dy2 = dy * dy;
+          for (var sx = 0; sx < SUB; sx++) {
+            var dx = px + off[sx], d2 = dx * dx + dy2;
+            if (d2 >= R2) continue;
+            var u = Math.sqrt(d2) * ip, k = u | 0, f = u - k, t = k * 3;
+            a0 += tab[t] + f * (tab[t + 3] - tab[t]);
+            a1 += tab[t + 1] + f * (tab[t + 4] - tab[t + 1]);
+            a2 += tab[t + 2] + f * (tab[t + 5] - tab[t + 2]);
+          }
+        }
+        F[p] = a0 / n2; F[p + 1] = a1 / n2; F[p + 2] = a2 / n2;
+        S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
       }
-      for (ch = 0; ch < 3; ch++) { F[p + ch] /= n2; S[ch] += F[p + ch]; }
     }
     // Recortada por el borde del lienzo: sin escala (su ΣF continuo no cabe entero).
     var dentro = e.x - R >= 0 && e.y - R >= 0 && e.x + R <= SIZE && e.y + R <= SIZE;
-    var T = dentro ? flujoContinuo(e, rango) : S, esc = [0, 1, 2].map(function (c) { return S[c] > 0 ? T[c] / S[c] : 0; });
+    var T = dentro ? flujoContinuo(e, rango, st, cen) : S;
+    var e0 = S[0] > 0 ? T[0] / S[0] : 0, e1 = S[1] > 0 ? T[1] / S[1] : 0, e2 = S[2] > 0 ? T[2] / S[2] : 0;
     for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
       p = (yy * w + xx) * 3;
       var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
-      for (ch = 0; ch < 3; ch++) if (F[p + ch] > 0) poner(q + ch, valorDeFlujo(F[p + ch] * esc[ch], 1, rango));
+      if (F[p] > 0) sumarFlujo(out, q, F[p] * e0, rango);
+      if (F[p + 1] > 0) sumarFlujo(out, q + 1, F[p + 1] * e1, rango);
+      if (F[p + 2] > 0) sumarFlujo(out, q + 2, F[p + 2] * e2, rango);
     }
   }
 
   function capaEstrellas(estrellas, o, SIZE) {
+    // out guarda v; el solape se suma en flujo (sumarFlujo).
     var rango = FOT.SB_NEGRO - FOT.SB_BLANCO, out = new Float32Array(SIZE * SIZE * 3);
-    function acumular(q, v) {
-      var prev = out[q];
-      out[q] = prev > 0 ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango) : v;
-    }
     // Disco + aureola por área (#664). Al lienzo solo van el glow (sprite bitmap) y
     // las de espigas: shortcut: las de araña siguen con la fase del lienzo (#808); pintar aparte solo las espigas si se ve.
     var plan = planEstrellas(estrellas, o, SIZE), lienzo = [];
     for (var i = 0; i < plan.length; i++) {
       var e = plan[i];
       if (!CFG.rasterArea || e.aGlow != null || e.L) lienzo.push(e);
-      else rasterizarEstrella(e, rango, SIZE, acumular);
+      else rasterizarEstrella(e, rango, SIZE, out);
     }
     if (!lienzo.length) return out;
     var capas = capasSinSolape(lienzo, SIZE);
@@ -3722,7 +3754,9 @@
         var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
         for (var ch = 0; ch < 3; ch++) {
           var v = alta[p + ch];
-          if (v > 0) acumular(q + ch, v);
+          if (!(v > 0)) continue;
+          var prev = out[q + ch];
+          out[q + ch] = prev > 0 ? valorDeFlujo(flujoDeValor(prev, 1, rango) + flujoDeValor(v, 1, rango), 1, rango) : v;
         }
       }
     }

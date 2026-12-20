@@ -14,9 +14,44 @@
 
 | campo | estrellas en el plan | aureola > aureolaRadio | mediana (ms) | mín (ms) |
 | --- | --- | --- | --- | --- |
-| M45, 200 mm, 30× | 2288 | 0 | 378.7 | 373.5 |
-| M45, 406 mm, 52× | 2517 | 1 | 259.3 | 242.4 |
-| M13, 406 mm, 52× | 2598 | 0 | 182.1 | 148.5 |
+| M45, 200 mm, 30× | 2288 | 0 | 374.9 | 216.8 |
+| M45, 406 mm, 52× | 2517 | 1 | 229.8 | 219.2 |
+| M13, 406 mm, 52× | 2598 | 0 | 145.3 | 135.7 |
+
+## Criterio 6 en Chrome: node scripts/medir_coste_chrome.js --n 30 [--raiz .tmp/main], 4 rondas alternas
+Mediana de 30 ejecuciones por corrida; el resumen es la mediana de las 4 corridas.
+
+| campo | main (ms) | rama (ms) | rama/main |
+| --- | --- | --- | --- |
+| M45, 200 mm, 30× | 51.5 | 51.7 | +0,4 % |
+| M45, 406 mm, 52× | 54.5 | 57.6 | +5,6 % |
+| M13, 406 mm, 52× | 246.1 | 226.9 | −7,8 % |
+
+Corridas (árbol | campo | estrellas | mediana | mín):
+main | M45, 200 mm, 30× | 2288 | 51.1 | 46.7 |
+main | M45, 406 mm, 52× | 2517 | 56.3 | 49.0 |
+main | M13, 406 mm, 52× | 2598 | 243.2 | 225.3 |
+rama | M45, 200 mm, 30× | 2288 | 49.4 | 47.2 |
+rama | M45, 406 mm, 52× | 2517 | 56.9 | 54.0 |
+rama | M13, 406 mm, 52× | 2598 | 226.3 | 207.6 |
+main | M45, 200 mm, 30× | 2288 | 55.7 | 46.7 |
+main | M45, 406 mm, 52× | 2517 | 54.0 | 49.9 |
+main | M13, 406 mm, 52× | 2598 | 246.8 | 235.0 |
+rama | M45, 200 mm, 30× | 2288 | 52.4 | 48.5 |
+rama | M45, 406 mm, 52× | 2517 | 57.4 | 54.5 |
+rama | M13, 406 mm, 52× | 2598 | 225.1 | 214.2 |
+main | M45, 200 mm, 30× | 2288 | 51.2 | 46.3 |
+main | M45, 406 mm, 52× | 2517 | 54.9 | 50.3 |
+main | M13, 406 mm, 52× | 2598 | 250.6 | 234.7 |
+rama | M45, 200 mm, 30× | 2288 | 51.8 | 46.5 |
+rama | M45, 406 mm, 52× | 2517 | 60.5 | 54.2 |
+rama | M13, 406 mm, 52× | 2598 | 228.4 | 210.4 |
+main | M45, 200 mm, 30× | 2288 | 51.8 | 47.1 |
+main | M45, 406 mm, 52× | 2517 | 54.2 | 49.1 |
+main | M13, 406 mm, 52× | 2598 | 245.3 | 230.5 |
+rama | M45, 200 mm, 30× | 2288 | 51.6 | 48.3 |
+rama | M45, 406 mm, 52× | 2517 | 57.8 | 54.9 |
+rama | M13, 406 mm, 52× | 2598 | 227.6 | 208.4 |
 
 ## node scripts/comparar_lienzo_chrome.js --fe 55 --dy 0
 HeadlessChrome/159.0.0.0 frente a lib_lienzo_software.js; g 10, D 200 mm, f_e 55 mm, dy 0 px; ventana 20×20 px desde (350, 350)
