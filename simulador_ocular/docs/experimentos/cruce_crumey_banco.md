@@ -7,52 +7,68 @@ frente al área encerrada y toma como borde visible el punto donde esa curva
 cruza la curva umbral, que depende del área (Ec. 60 a ojo desnudo, Ec. 84 con
 telescopio). ¿Cuánto se separan los dos bordes?
 
-**Predicción del ticket, a falsar.** En una galaxia grande y difusa el umbral
-por radio es más estricto en el borde, y el halo se corta antes de donde se
-pinta hoy.
+**Predicción del ticket.** En una galaxia grande y difusa el umbral por radio
+es más estricto en el borde, y el halo se corta antes de donde se pinta hoy.
 
-**Resultado.** La predicción queda falsada. En las cinco galaxias y los dos
-aumentos, el cruce de Crumey cae **fuera** del borde que se pinta hoy, entre un
-40 % y un 194 % más lejos. Medido el 2026-12-21 sobre el commit `618d2f3`.
+**Resultado, con una reserva grande.** Medido el 2026-12-21 con
+`node scripts/harness_cruce_crumey.js --sin-ancla`.
+
+- El umbral de Crumey para el área del borde de hoy **es más estricto** que el
+  de producción en las diez filas: entre 0,30 y 0,49 mag.
+- Aplicado al píxel (brillo local contra el umbral de su área encerrada), el
+  borde cae **antes**: entre un 9 % y un 24 % más adentro. La predicción se
+  cumple en esta lectura.
+- Con el método de Crumey tal cual (brillo medio encerrado), el cruce cae
+  **después**: entre un 41 % y un 106 % más afuera, y en M104 todo el modelo
+  queda por encima del umbral.
+- **Reserva:** el ancla de M33 falla con el perfil del catálogo y el harness
+  aborta sin `--sin-ancla`. La tabla del banco no está validada contra el
+  paper.
 
 Ninguna línea de producción cambia: el harness importa el render y el modelo de
-Sérsic tal cual y solo los lee.
+Sérsic y solo los lee.
 
 ## Cómo se ejecuta
 
-`node scripts/harness_cruce_crumey.js`
+- `node scripts/harness_cruce_crumey.js`: anclas y M33. Hoy aborta con código 1.
+- `node scripts/harness_cruce_crumey.js --sin-ancla`: mide el banco igualmente.
+- `node scripts/harness_cruce_crumey.js --curva "NGC 5457" 60`: las dos curvas
+  de una galaxia, punto a punto, y su cruce.
 
 Sin red ni dependencias. Reutiliza las ecuaciones de `scripts/harness_crumey.js`
-(#339). Antes de medir aborta con código 1 si no reproduce:
+(#339). El brillo encerrado sale de integrar `ps1FlujoModelo` de producción.
 
-| Comprobación | Dónde | Reproducido | Tolerancia |
-|---|---|---:|---:|
-| Autotest completo de #339 | `harness_crumey.js` | pasa | la suya |
-| µlim = 22,43 en el radio 18,7′ (cielo 21,83, F = 1,378) | §3.1 | pasa | 0,01 |
-| Asíntota horizontal 24,59 | §3.1 | pasa | 0,01 |
-| Asíntota de Riccò 6,59 | §3.1 | pasa | 0,01 |
-| Tangencia de un disco uniforme de 600″ en su borde, a cielo 21 y 22 | por construcción | 600,1″ | 1″ |
+Anclas de la curva umbral, que pasan:
+
+| Comprobación | Dónde | Tolerancia |
+|---|---|---:|
+| Autotest completo de #339 | `harness_crumey.js` | la suya |
+| µlim = 22,43 en el radio 18,7′ (cielo 21,83, F = 1,378) | §3.1 | 0,01 |
+| Asíntota horizontal 24,59 | §3.1 | 0,01 |
+| Asíntota de Riccò 6,59 | §3.1 | 0,01 |
+
+Todas son a ojo desnudo. La rama con telescopio (`telescopio()`, Ec. 66 y 84)
+no tiene ancla propia: la nota de referencia da la Ec. 89 de Herschel, pero no
+el equipo ni el cielo con que se obtuvo.
 
 ## 1. M33 a ojo desnudo: el perfil del catálogo no reproduce el borde publicado
 
-Crumey define el tamaño visible de M33 como el punto de tangencia: el mayor F
-con el que la galaxia aún se ve y el radio donde su curva toca la curva umbral.
-
-| | Crumey | Perfil del catálogo | Tolerancia declarada | |
+| | Crumey | Perfil del catálogo | Tolerancia | |
 |---|---:|---:|---:|---|
-| F de tangencia | 1,378 | 1,128 | — | |
-| Radio visible (circular equivalente) | 18,7′ | 21,04′ | 2′ | NO PASA |
-| Brillo medio en el borde | 22,43 | 22,82 | 0,15 | NO PASA |
-| Magnitud visible | 5,93 | 6,07 | — | |
+| Cruce con F = 1,378 | 18,7′ | no hay cruce: no se ve | | |
+| F de tangencia | 1,378 | 1,134 | — | |
+| Radio de tangencia (circular equivalente) | 18,7′ | 20,93′ | 2′ | NO PASA |
+| Brillo medio en el borde | 22,43 | 22,80 | 0,15 | NO PASA |
+
+Con el F publicado el perfil del catálogo no llega a tocar la curva umbral. El
+harness mide entonces la tangencia: el mayor F con el que la galaxia aún se ve
+y el radio donde toca. Ese F (1,134) es un sustituto del publicado, no el
+mismo dato.
 
 La curva umbral es la del paper (tabla de arriba). Lo que difiere es el perfil:
 Crumey usa las isofotas medidas de M33 y aquí se usa el Sérsic del catálogo
-(`r_e` = 1116″, n = 1, V = 5,72). Ese perfil es más tendido que la galaxia real: Crumey encierra el 89 % de la luz
-(5,93 frente a 5,8) dentro de 18,7′, y el modelo solo el 72 % dentro de 21,0′.
-Como comprobación suelta, fuera del harness: con `r_e` = 900″ en vez de 1116″,
-el mismo código da 18,50′ y 22,48.
-
-Las tolerancias se fijaron antes de correr y no se han tocado.
+(`r_e` = 1116″, n = 1, V = 5,72; el modelo integra 5,74). La nota de referencia
+no trae esas isofotas, así que el ancla no se puede repetir con sus datos.
 
 ## 2. Barrido de cielo de 21 a 22
 
@@ -60,89 +76,83 @@ El paper da un radio de 18,5′ a 18,75′ y un brillo de borde de 22,41 a 22,44
 
 | µsky | F de tangencia | Radio | Brillo de borde |
 |---:|---:|---:|---:|
-| 21,00 | 0,766 | 20,02′ | 22,75 |
-| 21,25 | 0,860 | 20,31′ | 22,77 |
-| 21,50 | 0,966 | 20,63′ | 22,79 |
-| 21,75 | 1,086 | 20,93′ | 22,81 |
-| 22,00 | 1,222 | 21,26′ | 22,83 |
+| 21,00 | 0,771 | 19,90′ | 22,73 |
+| 21,25 | 0,865 | 20,22′ | 22,75 |
+| 21,50 | 0,972 | 20,54′ | 22,78 |
+| 21,75 | 1,092 | 20,86′ | 22,80 |
+| 22,00 | 1,229 | 21,15′ | 22,82 |
 
-Recorrido del radio: 1,24′ (un 6 %), frente a la tolerancia declarada de 0,5′.
-**NO PASA.** El radio es poco sensible al cielo, pero no tanto como en el paper.
+Recorrido del radio: 1,25′, frente a 0,25′ del paper y a la tolerancia de 0,5′.
+**NO PASA.** No se ha averiguado si la causa es el perfil liso o la
+implementación. La rutina de búsqueda sitúa la tangencia de un disco uniforme
+de 600″ en 600,1″, pero esa prueba no depende del cielo y no dice nada de la
+insensibilidad.
 
-Enmienda al procedimiento, con la tolerancia intacta: la primera corrida abortó
-aquí, antes de medir el banco. El disco uniforme sitúa la rutina de tangencia a
-0,1″, y el recorrido sigue en torno a 1′ con cualquier `r_e` probado (de 550″ a
-1116″), así que es una propiedad del perfil exponencial liso y no un fallo de
-las ecuaciones. El disco uniforme pasó a ser el test que aborta y el barrido se
-informa sin abortar. No se ha comprobado por qué el paper da un recorrido
-menor; sus isofotas son medidas, no un perfil analítico.
+## Sobre el orden de las decisiones
 
-## 3. Borde pintado hoy frente al cruce
+Las tolerancias (2′, 0,15 mag, 0,5′) se fijaron antes de la primera corrida y
+no se han tocado. Van en la misma rama que la medida, así que git no puede
+probar ese orden. Tras ver fallar el barrido se añadieron la prueba del disco
+uniforme y la opción `--sin-ancla`; ninguna de las dos convierte un NO PASA en
+PASA.
+
+## 3. Borde pintado hoy frente a Crumey (sin validar, ver secciones 1 y 2)
 
 Equipo: D = 300 mm, cielo 21,5, transmisión 0,8, pupila del ojo 7 mm, F = 2
-(φ = √2·F, monocular). Radios circulares equivalentes en minutos de arco; Δ es
-cruce menos hoy. Ordenado de la más difusa a la más brillante.
+(φ = √2·F, monocular). Radios circulares equivalentes en minutos de arco; Δ
+respecto a hoy. Ordenado de la más difusa a la más brillante.
 
-- **hoy:** radio donde el perfil local del modelo iguala el umbral constante de
-  producción. Es donde la opacidad empieza a subir desde cero; la opacidad
-  plena llega 2,5 mag más adentro.
-- **Crumey:** cruce exterior del brillo medio encerrado con la Ec. 84.
-- **H2c por área:** el mismo cruce, pero con la ley de producción evaluada con
-  el diámetro del área encerrada. Separa la regla del nivel de la ley.
+- **modelo:** radio donde el perfil de producción se corta (µ = 28,5).
+- **hoy:** radio donde el brillo local del modelo iguala el umbral constante de
+  producción (`sbUmbralContraste` con `ps1ThetaIntDeGal`). Es el modelo de
+  Sérsic liso, no la mezcla con la imagen de PS1.
+- **umbral / µlim:** el umbral de producción y el de Crumey para el área que
+  encierra ese borde. µlim menor es más estricto.
+- **local:** mayor radio donde el brillo local supera el umbral de Crumey de su
+  área encerrada.
+- **media:** mayor radio donde el brillo medio encerrado supera ese mismo
+  umbral. Es el método de Crumey.
 
-| Galaxia | b/a | µ medio en r_e | × | hoy | Crumey | Δ′ | Δ % | H2c por área | Δ′ | Δ % |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| NGC 5457 (M101) | 0,93 | 22,51 | 60 | 7,27 | 10,41 | +3,15 | +43 | 13,78 | +6,51 | +90 |
-| | | | 158 | 5,02 | 7,06 | +2,03 | +40 | 8,81 | +3,79 | +75 |
-| NGC 598 (M33) | 0,59 | 22,31 | 60 | 19,08 | 28,24 | +9,16 | +48 | 37,07 | +18,00 | +94 |
-| | | | 158 | 13,55 | 19,62 | +6,06 | +45 | 24,41 | +10,85 | +80 |
-| NGC 3031 (M81) | 0,53 | 20,84 | 60 | 7,61 | 15,66 | +8,05 | +106 | 19,58 | +11,98 | +157 |
-| | | | 158 | 6,11 | 11,99 | +5,88 | +96 | 13,95 | +7,83 | +128 |
-| NGC 5194 (M51) | 0,62 | 20,84 | 60 | 4,68 | 9,42 | +4,74 | +101 | 11,70 | +7,02 | +150 |
-| | | | 158 | 3,85 | 7,27 | +3,42 | +89 | 8,38 | +4,53 | +118 |
-| NGC 4594 (M104) | 0,41 | 19,51 | 60 | 3,19 | 9,37 | +6,18 | +194 | 11,60 | +8,41 | +264 |
-| | | | 158 | 2,73 | 7,31 | +4,58 | +168 | 8,37 | +5,64 | +207 |
+| Galaxia | b/a | × | modelo | hoy | umbral | µlim | local | Δ′ | Δ % | media | Δ′ | Δ % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| NGC 5457 (M101) | 0,93 | 60 | 23,32 | 7,27 | 23,69 | 23,20 | 5,53 | −1,74 | −24 | 10,43 | +3,16 | +44 |
+| | | 158 | | 5,02 | 23,00 | 22,66 | 3,84 | −1,19 | −24 | 7,10 | +2,08 | +41 |
+| NGC 598 (M33) | 0,59 | 60 | 56,06 | 19,08 | 23,76 | 23,27 | 15,18 | −3,90 | −20 | 28,27 | +9,19 | +48 |
+| | | 158 | | 13,55 | 23,05 | 22,71 | 10,94 | −2,61 | −19 | 19,71 | +6,16 | +45 |
+| NGC 3031 (M81) | 0,53 | 60 | 18,20 | 7,61 | 23,67 | 23,20 | 6,52 | −1,08 | −14 | 15,64 | +8,04 | +106 |
+| | | 158 | | 6,11 | 23,00 | 22,68 | 5,39 | −0,72 | −12 | 11,99 | +5,88 | +96 |
+| NGC 5194 (M51) | 0,62 | 60 | 11,00 | 4,68 | 23,59 | 23,13 | 4,04 | −0,64 | −14 | 9,41 | +4,73 | +101 |
+| | | 158 | | 3,85 | 22,95 | 22,63 | 3,43 | −0,42 | −11 | 7,27 | +3,42 | +89 |
+| NGC 4594 (M104) | 0,41 | 60 | 6,97 | 3,19 | 23,49 | 23,04 | 2,81 | −0,38 | −12 | todo el modelo | | |
+| | | 158 | | 2,73 | 22,89 | 22,59 | 2,48 | −0,24 | −9 | todo el modelo | | |
 
-M101, M81, M51 y M104 son las cuatro galaxias del banco golden
-(`GOLDEN` en `scripts/lib_banco_dso.js`); el resto del golden son nebulosas,
-fuera del alcance de la curva de Crumey para galaxias. M33 se añade como
-ancla, aunque no cabe en un parche de PS1 (allí es control `no-cabe`).
+M101, M51, M104 y M81 son las cuatro galaxias de `GOLDEN`
+(`scripts/lib_banco_dso.js`); el harness las lee de ahí. El resto del golden
+son nebulosas. M33 se añade como ancla, aunque en el banco es control
+`no-cabe`.
 
 ## Lectura
 
-- **El signo es el contrario al predicho.** El brillo medio encerrado es
-  siempre mayor que el brillo local del borde, así que la curva de Crumey sigue
-  por encima del umbral mucho después de que el píxel del borde haya caído por
-  debajo. Juzgar por radio con la regla de Crumey no recorta el halo: lo
-  alarga.
-- **La diferencia la pone la regla, no el nivel de la ley.** Con la ley de
-  producción y la regla de Crumey (columna «H2c por área») el borde cae aún más
-  lejos que con la ley de Crumey. H2c es algo más permisiva que Crumey con
-  F = 2, y eso ya se sabía.
-- **Crece con la concentración.** Las dos más difusas (M101 y M33) se alargan
-  un 40–48 %; M104, la más concentrada, casi se triplica. Un núcleo brillante
-  sube la media encerrada lejos de donde está.
-- **Más aumentos, menos borde, en las tres reglas.** El fondo en el ojo baja
-  con la pupila de salida y el umbral sube.
+- **El umbral por radio es más estricto en el borde**, como predecía el ticket:
+  0,30–0,49 mag en todas las filas.
+- **Que el halo se corte antes o después depende de qué se compara con ese
+  umbral.** El píxel del borde (brillo local) cae antes. La media encerrada,
+  que es lo que Crumey compara, es siempre más brillante que el píxel del borde
+  y cruza mucho después.
+- **Las dos lecturas no miden lo mismo.** «hoy» y «local» dicen dónde se pinta
+  un píxel. El cruce de Crumey dice hasta dónde se detecta la galaxia como un
+  todo, no cómo se desvanece.
+- **La difusa pierde más con la regla local** (M101 y M33, −19 a −24 %) y la
+  concentrada gana más con la media (M81 y M51 doblan; M104 se sale del
+  modelo).
+- **Más aumentos, menos borde, en las tres reglas.**
 
 ## Límites
 
-- Los radios de Crumey dependen del perfil del catálogo, que para M33 es más
-  tendido que el real (sección 1). Los radios absolutos heredan ese sesgo; el
-  signo de Δ no, porque las tres columnas usan el mismo perfil.
-- Las dos reglas no miden lo mismo. «hoy» es dónde se pinta un píxel; el cruce
-  de Crumey es hasta dónde se detecta la galaxia como un todo. Crumey da dónde
-  termina el halo, no cómo se desvanece.
-- El bulbo se integra en la elipse del disco aunque su razón de ejes sea otra
-  (comentario `shortcut:` en el harness). Pesa en M104 (B/T alto).
-- Un solo equipo y un solo cielo. Sin observaciones de campo: esto compara dos
+- Tabla sin validar: el ancla de M33 falla (secciones 1 y 2). Los radios
+  absolutos heredan el perfil del catálogo; el signo de cada Δ no, porque las
+  tres columnas usan el mismo perfil.
+- La rama con telescopio no tiene ancla que aborte.
+- «hoy» es el modelo liso, no el parche de PS1 con su mezcla.
+- Un solo equipo y un solo cielo. Sin observaciones de campo: esto compara
   reglas entre sí, no ninguna contra el ojo.
-
-## Qué hace falta para #347, #348 y #836
-
-- #348 y la regla C de #836 parten de que la regla por área recorta. Aquí
-  alarga, y en M104 casi triplica. Antes de implementarla hay que decidir qué
-  se compara con qué: brillo local frente a umbral del área encerrada, o media
-  encerrada como hace Crumey.
-- El perfil de M33 del catálogo merece ticket propio: no reproduce el borde
-  publicado con `r_e` = 1116″, y sí se acerca con 900″ (sección 1).
