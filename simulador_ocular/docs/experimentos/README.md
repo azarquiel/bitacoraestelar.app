@@ -17,5 +17,5 @@ Orden cronológico de ejecución:
 11. `prerregistro_corte_crumey.md` (2026-09-23) — prerregistro de #342, sin medida.
 12. `prerregistro_validacion_h2c.md` (2026-09-24) — prerregistro de #379, sin medida; corte de datos el 2026-10-15.
 13. `medida_corte_crumey.md` (2026-09-26) — su medida: L1–L5 PASAN, ADELANTE.
-14. `cruce_crumey_banco.md` (2026-12-21) — #346: el umbral de Crumey es más estricto en el borde de hoy (0,30–0,49 mag); el borde cae antes con brillo local (−9 a −24 %) y después con la media encerrada. M33 sobre isofotas medidas reproduce el paper (18,93′, 22,40); el barrido de cielo NO PASA (0,80′): tabla sin validar.
+14. `cruce_crumey_banco.md` (2026-12-21) — #346: el umbral de Crumey es más estricto en el borde de hoy (0,30–0,49 mag); el borde cae antes con brillo local (−9 a −24 %) y después con la media encerrada. M33 sobre isofotas medidas cae dentro de la tolerancia declarada (18,93′, 22,40; no es la precisión del paper); el barrido de cielo NO PASA (0,80′): tabla sin validar.
 15. `prerregistro_ancla_m33_isofotas.md` (2026-12-21) — #346: listones del ancla de M33 sobre las isofotas de de Vaucouleurs 1959 (`isofotas_m33_devaucouleurs1959.csv`) y del ancla de Herschel, declarados antes de medir.

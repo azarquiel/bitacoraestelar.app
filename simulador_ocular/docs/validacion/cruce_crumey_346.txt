@@ -1,4 +1,4 @@
-# node scripts/harness_cruce_crumey.js --sin-ancla · 2026-12-21 · prerregistro en 62df18f y el commit siguiente
+# node scripts/harness_cruce_crumey.js --sin-ancla · 2026-12-21 · prerregistro en 7e01647, 62df18f y 36ef3db
 # Sin --sin-ancla el arnés aborta con salida 1: L4 no pasa.
 autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
   rutina de tangencia sobre un disco uniforme de 600″: 600.1″ y 600.1″ a cielo 21 y 22
@@ -9,8 +9,9 @@ autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
         radios analítico / muestreado: 17.01/16.99  17.24/17.23  17.48/17.47  17.71/17.69  17.94/17.92
   L2  PASA  radio de tangencia 18.93′ (Crumey 18,7′; tolerancia 2′)
   L3  PASA  brillo medio en el borde 22.40 (Crumey 22,43; tolerancia 0,15)
-  L4  NO PASA  recorrido del radio con el cielo 21 → 22: 0.80′ (Crumey 18,5–18,75′; tolerancia 0,5′)
+  L4  NO PASA  recorrido del radio con el cielo 21 → 22: 0.80′ (Crumey 18,5–18,75′; tolerancia 0,5′, no juzgable entre 0,25′ y 0,75′)
         µsky / F tang. / radio ′ / SB borde: 21.00 0.979 18.23 22.35 · 21.25 1.097 18.49 22.37 · 21.50 1.230 18.69 22.38 · 21.75 1.380 18.88 22.40 · 22.00 1.550 19.04 22.41
+        F tang. / F de la recta de Crumey: 1.056  1.031  1.024  1.031  1.051  (sin listón, añadido tras medir)
   L5  PASA  Herschel 157×, asíntota µ∞ 23.180 (Crumey 23,18; tolerancia 0,01)
   L6  PASA  Herschel 157×, coeficiente de la Ec. 89 0.4680 (Crumey 0,468; tolerancia 0,002)
   sin listón:

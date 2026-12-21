@@ -222,4 +222,7 @@ Huecos cerrados en el commit siguiente, antes de correr nada:
   C1 juzga radio a radio; banda NO JUZGABLE de L4 (0,25′–0,75′); orden de
   intervalos de PCHIP; la regla del extremo vale para L3, L4 y C1; C1 no ve
   la dependencia con el cielo; interpolación del µ local. El arnés estaba
-  escrito y sin ejecutar cuando se cerraron.
+  escrito y sin ejecutar cuando se cerraron. Este tercer commit (`36ef3db`)
+  no pasó una tercera revisión antes de medir, aunque cambia la regla; la
+  banda de L4 se fijó conociendo ya el 0,81′ del tercero. Anotado después de
+  la medida.

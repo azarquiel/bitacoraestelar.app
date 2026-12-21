@@ -52,7 +52,10 @@ Anclas de la curva umbral, que pasan:
 
 Las anclas de M33 y de la rama con telescopio se declararon antes de medir en
 `prerregistro_ancla_m33_isofotas.md` (commits `7e01647`, `62df18f` y
-`36ef3db`, revisado dos veces por un subagente con contexto limpio). Salida de
+`36ef3db`). Un subagente con contexto limpio revisó los dos primeros; el
+tercero aplica sus precisiones de la segunda pasada y se midió **sin una
+tercera revisión**, aunque cambia la regla (C1 radio a radio, banda no
+juzgable de L4). Salida de
 la corrida: `simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
 
 ## 1. M33 a ojo desnudo sobre isofotas medidas
@@ -98,7 +101,8 @@ Sin listón:
 - **Cotejo con el tercero**, M33 sobre las isofotas con el equipo del banco:
   brillo local 16,38′ a 60× y 12,54′ a 158× (él: 16,4′ y 12,5′); media
   encerrada 22,95′ a 158× (él: 23,0′) y fuera de la tabla a 60×. Dos
-  implementaciones independientes coinciden a 0,05′.
+  implementaciones independientes coinciden a 0,05′. Eso valida el código,
+  no los datos: las dos leen la misma tabla sin cotejar.
 - La interpolación lineal da 19,14′, que es el nodo A = 1151 arcmin². No se
   juzga.
 
@@ -116,7 +120,9 @@ El paper da un radio de 18,5′ a 18,75′ y un brillo de borde de 22,41 a 22,44
 
 - **L4:** recorrido 0,80′ frente a la tolerancia de 0,5′. **NO PASA**, como
   predecía el prerregistro (0,7′ a 1,0′). Queda a 0,05′ de la banda no
-  juzgable (0,25′ a 0,75′) que fija la resolución del control.
+  juzgable (0,25′ a 0,75′) que fija la resolución del control. Esa banda se
+  declaró conociendo ya el 0,81′ del tercero. Para el criterio 5 da igual:
+  ni NO PASA ni NO JUZGABLE lo cumplen.
 - **El control C1 descarta el interpolador.** Un disco exponencial de escala
   6,06′ recorre 0,93′ calculado en forma analítica y 0,93′ muestreado en las
   mismas 17 áreas; el mayor desvío radio a radio es 0,02′.
@@ -127,6 +133,11 @@ El paper da un radio de 18,5′ a 18,75′ y un brillo de borde de 22,41 a 22,44
   vería. El tercero da una cuenta analítica (un perfil liso no baja de unos
   0,9′) y supone que la curva del paper está trazada a mano; es una
   conjetura, no un dato.
+- **Indicio, sin listón y añadido después de medir:** el paper da la recta
+  `F ≈ 0,5482·µsky − 10,585`. El F de tangencia medido dividido por esa recta
+  vale 1,056, 1,031, 1,024, 1,031 y 1,051 de cielo 21 a 22: la dependencia
+  con el cielo sigue la del paper a un 3 %, con un desplazamiento del 2–6 %.
+  Apunta al perfil y no a la implementación; no lo prueba.
 - **Decisión que queda para el dueño del ticket:** mantener el 0,25′ del
   criterio 5, relajarlo o retirarlo. Mientras, el harness aborta.
 

@@ -349,9 +349,12 @@ liston('L3', !extremo && Math.abs(sbT - 22.43) <= 0.15, 'brillo medio en el bord
 var bM = barrido(m33t);
 // El control resuelve 0,25′: entre 0,25′ y 0,75′ el listón de 0,5′ no se puede juzgar.
 liston('L4', bM.extremo ? false : !okC1 ? null : bM.recorrido < 0.25 ? true : bM.recorrido > 0.75 ? false : null, 'recorrido del radio con el cielo 21 → 22: ' + f(bM.recorrido) +
-  '′ (Crumey 18,5–18,75′; tolerancia 0,5′)' + (bM.extremo ? ' — máximo en un extremo' : ''));
+  '′ (Crumey 18,5–18,75′; tolerancia 0,5′, no juzgable entre 0,25′ y 0,75′)' + (bM.extremo ? ' — máximo en un extremo' : ''));
 console.log('        µsky / F tang. / radio ′ / SB borde: ' + CIELOS.map(function (mu, i) {
   var tt = bM.ts[i]; return f(mu) + ' ' + f(tt.F, 3) + ' ' + f(m33t.rEq(tt.r)) + ' ' + f(m33t.muEnc(tt.r)); }).join(' · '));
+// Sin listón, añadido después de medir: la recta del paper F ≈ 0,5482·µsky − 10,585.
+console.log('        F tang. / F de la recta de Crumey: ' + CIELOS.map(function (mu, i) {
+  return f(bM.ts[i].F / (0.5482 * mu - 10.585), 3); }).join('  ') + '  (sin listón, añadido tras medir)');
 
 var hs = telescopio(475, 157, 2.36, 5.08, 1 / 1.6);
 var muInf = muLimite(21.83, 1e12, hs), coef = Math.pow(10, 0.4 * Q * (muInf - muLimite(21.83, 1, hs))) - 1;
