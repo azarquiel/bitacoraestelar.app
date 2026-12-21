@@ -421,6 +421,39 @@ if (excesivas.length) {
      (fv ? '' : ' — y ' + viejo.nombre + ' desaparece del manifiesto'));
 }
 
+/* #369: tras una republicación conviven el sidecar viejo y el nuevo del mismo
+   objeto, con el mismo rango y en el mismo directorio. Quién manda tiene que
+   salir del CONTENIDO versionado: ni de la fecha del fichero, que la pone el
+   checkout, ni del orden alfabético del hash (68f9ca0). Se prueban las cuatro
+   combinaciones de fecha de fichero y orden de hash: el nuevo gana en todas. */
+console.log('\nDos versiones del mismo objeto: manda la nueva, sea cual sea el checkout:');
+function versionGanadora(viejo, nuevo, viejoMasReciente, hashViejoPrimero) {
+  var tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-369-'));
+  var vv = hashViejoPrimero ? 'aaaaaaaa' : 'ffffffff', vn = hashViejoPrimero ? 'ffffffff' : 'aaaaaaaa';
+  function escribe(v, extra, mtime) {
+    var f = path.join(tmp, 'Prueba_369.' + v + '.json');
+    fs.writeFileSync(f, JSON.stringify(Object.assign({ nombre: 'Prueba 369', version: v, ra: 10, dec: 40,
+      ancho: 180, alto: 180, escalaAs: 0.5, ladoArcmin: 1.5, auditoria: { fracAusencia: 0 } }, extra)));
+    fs.utimesSync(f, mtime, mtime);
+  }
+  escribe(vv, viejo, viejoMasReciente ? 2e9 : 1e9);
+  escribe(vn, nuevo, viejoMasReciente ? 1e9 : 2e9);
+  var t = G.textoManifiesto(tmp).texto;
+  fs.rmSync(tmp, { recursive: true, force: true });
+  var fila = (new Function('window', t + ';return window.BITACORA_DSO_TEXTURAS;'))({})
+    .filter(function (f) { return f[0] === 'Prueba 369'; })[0];
+  return fila && fila[2] === vn;
+}
+var casos369 = [[false, false], [false, true], [true, false], [true, true]];
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-09-13' } },
+                         { generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-09-20' } }, c[0], c[1]);
+}), 'mismo generador: manda la descargada después (la republicación de la fase 2)');
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 2', fuente: { descargado: '2026-09-20' } },
+                         { generador: 'gen_dso_texturas 10', fuente: { descargado: '2026-09-20' } }, c[0], c[1]);
+}), 'generador subido: manda el número mayor, comparado como número, aunque el FITS sea el mismo');
+
 console.log('\nEl informe sale de lo escrito:');
 var infAntes = fs.readFileSync(G.INFORME, 'utf8');
 var inf = G.textoInforme(G.DSO);

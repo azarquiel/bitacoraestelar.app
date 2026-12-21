@@ -250,11 +250,7 @@ function sidecars(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); })
     .map(function (n) {
-      var s = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
-      /* Cuándo se escribió, que es lo que desempata dos sidecars del mismo
-         objeto. No va al manifiesto: las filas se construyen campo a campo. */
-      s._mtime = fs.statSync(path.join(dir, n)).mtimeMs;
-      return s;
+      return JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
     });
 }
 
@@ -347,20 +343,37 @@ function rangoSidecar(s) {
   return s.motivo === 'ausencia-excesiva' ? 2 : 0;
 }
 
-/* ¿Manda `s` sobre `v`, siendo los dos sidecars del mismo objeto? */
+/* El número de `GENERADOR` con que se escribió el sidecar: subirlo es como se
+   republica el banco entero (ADR 0026). Como número, que «10» va después de «9». */
+function numGenerador(s) {
+  var m = /(\d+)\s*$/.exec(s.generador || '');
+  return m ? +m[1] : 0;
+}
+
+/* ¿Manda `s` sobre `v`, siendo los dos sidecars del mismo objeto?
+   Todo sale del CONTENIDO del sidecar, que es lo que versiona git (#369): la
+   fecha del fichero la pone el checkout, y dos checkouts del mismo commit
+   elegían versiones distintas. El último criterio, el hash, no dice cuál es la
+   nueva (68f9ca0); solo hace el orden total, para que no decida readdir. */
 function mandaSobre(s, v) {
   if (rangoSidecar(s) !== rangoSidecar(v)) return rangoSidecar(s) > rangoSidecar(v);
   if (s._prio !== v._prio) return s._prio > v._prio;
-  return s._mtime >= v._mtime;
+  if (numGenerador(s) !== numGenerador(v)) return numGenerador(s) > numGenerador(v);
+  /* shortcut: las filas (`escribirFila`) no llevan fecha y caen al hash; si una
+     fila se republica sin subir GENERADOR, escribirle la fecha como a la textura. */
+  var ds = (s.fuente || {}).descargado || '', dv = (v.fuente || {}).descargado || '';
+  if (ds !== dv) return ds > dv;
+  return String(s.version) > String(v.version);
 }
 
 function sidecarsUnicos(dir) {
   var porNombre = {};
   var deFixtures = sidecars(FIXTURES).map(function (s) { s._prio = 0; return s; });
   var deSalida = (dir === FIXTURES ? [] : sidecars(dir)).map(function (s) { s._prio = 1; return s; });
-  /* Tres criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
-     sobre una imagen), el directorio (salida sobre fixtures) y la FECHA. La
-     fecha no estaba y hacía falta: una republicación deja en disco el sidecar
+  /* Criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
+     sobre una imagen), el directorio (salida sobre fixtures), el generador y la
+     fecha de DESCARGA que va dentro del sidecar (`fuente.descargado`), nunca la
+     del fichero (#369). La fecha hacía falta: una republicación deja en disco el sidecar
      viejo y el nuevo del mismo objeto, los dos de rango 1, y el desempate era
      «el último que devuelva readdir», o sea el orden alfabético del hash de la
      versión. Con eso el manifiesto salía a medias —30 filas nuevas y 38 viejas
