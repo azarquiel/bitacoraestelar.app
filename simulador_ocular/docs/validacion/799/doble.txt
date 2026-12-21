@@ -1,0 +1,33 @@
+Arnés ADR 0064 (#799): G en DN sobre la misma escena sin la capa (SQM 21, T 0.9, AFOV 52°, 400 px) — ley: doble
+capa | objeto | D/M | G a pupila 5 → 2 → 1 mm | D/2÷D/5 | D/1÷D/5 | D/5÷hoy | D/2÷hoy
+niebla | M11 | D 200 | 5.00 → 0.00 → 0.00 | 0.000 | 0.000 | 0.359 | 0.000
+niebla | M11 | D 400 | 3.98 → 0.00 → 0.00 | 0.000 | 0.000 | 0.395 | 0.000
+niebla | NGC 7789 | D 200 | 1.16 → 0.00 → 0.00 | 0.000 | 0.000 | 0.276 | —
+niebla | NGC 7789 | D 400 | 0.00 → 0.00 → 0.00 | — | — | 0.000 | —
+velo | M7 | M 80 | 1.42 → 0.00 → 0.00 | 0.000 | 0.000 | 0.448 | 0.000
+velo | M7 | M 40 | 1.88 → 0.10 → 0.00 | 0.053 | 0.000 | 0.430 | 0.042
+velo | M24 | M 40 | 1.53 → 0.00 → 0.00 | 0.000 | 0.000 | 0.417 | 0.000
+
+veredicto | niebla | M11 | D 200 | L0 sí | L1 NO | L2 NO | L3 NO | signo sí
+veredicto | niebla | M11 | D 400 | L0 sí | L1 NO | L2 NO | L3 NO | signo sí
+veredicto | niebla | NGC 7789 | D 200 | L0 NO | L1 sí | L2 NO | signo sí
+veredicto | velo | M7 | M 80 | L0 NO | L1 sí | L2 NO | signo sí
+veredicto | velo | M7 | M 40 | L0 NO | L1 sí | L2 NO | L3 NO | signo sí
+veredicto | velo | M24 | M 40 | L0 NO | L1 NO | L2 NO | L3 NO | signo sí
+veredicto: NO cumple
+
+control nulo: max |ΔDN| entre dos pintadas de la escena sin capa = 0
+
+diagnóstico de la niebla (F/Fcielo y Cmin en la zona de juicio; banda = filas del fixture entero con G > mlim + colaGlowMag):
+niebla | M11 | D 200 | p 5 | mlim 13.72 | banda 24829 | F/Fcielo 0.486 | Cmin 0.200 | veloSB 25.61 | velo/Fcielo 0.014
+niebla | M11 | D 200 | p 2 | mlim 14.57 | banda 23329 | F/Fcielo 0.311 | Cmin 0.286 | veloSB 24.03 | velo/Fcielo 0.058
+niebla | M11 | D 200 | p 1 | mlim 15.02 | banda 22130 | F/Fcielo 0.215 | Cmin 0.388 | veloSB 22.77 | velo/Fcielo 0.164
+niebla | M11 | D 400 | p 5 | mlim 15.22 | banda 21496 | F/Fcielo 0.224 | Cmin 0.144 | veloSB 24.87 | velo/Fcielo 0.027
+niebla | M11 | D 400 | p 2 | mlim 16.06 | banda 17687 | F/Fcielo 0.123 | Cmin 0.230 | veloSB 23.45 | velo/Fcielo 0.095
+niebla | M11 | D 400 | p 1 | mlim 16.53 | banda 14356 | F/Fcielo 0.082 | Cmin 0.386 | veloSB 23.61 | velo/Fcielo 0.083
+niebla | NGC 7789 | D 200 | p 5 | mlim 13.73 | banda 4051 | F/Fcielo 0.100 | Cmin 0.189 | veloSB 27.10 | velo/Fcielo 0.004
+niebla | NGC 7789 | D 200 | p 2 | mlim 14.59 | banda 3492 | F/Fcielo 0.052 | Cmin 0.280 | veloSB 25.79 | velo/Fcielo 0.012
+niebla | NGC 7789 | D 200 | p 1 | mlim 15.02 | banda 3158 | F/Fcielo 0.036 | Cmin 0.404 | veloSB 24.74 | velo/Fcielo 0.031
+niebla | NGC 7789 | D 400 | p 5 | mlim 15.23 | banda 2996 | F/Fcielo 0.031 | Cmin 0.140 | veloSB 26.80 | velo/Fcielo 0.005
+niebla | NGC 7789 | D 400 | p 2 | mlim 16.10 | banda 2116 | F/Fcielo 0.014 | Cmin 0.235 | veloSB 25.79 | velo/Fcielo 0.012
+niebla | NGC 7789 | D 400 | p 1 | mlim 16.53 | banda 1632 | F/Fcielo 0.010 | Cmin 0.400 | veloSB 26.03 | velo/Fcielo 0.010
