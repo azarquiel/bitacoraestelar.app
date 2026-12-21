@@ -453,6 +453,14 @@ ok(casos369.every(function (c) {
   return versionGanadora({ generador: 'gen_dso_texturas 2', fuente: { descargado: '2026-09-20' } },
                          { generador: 'gen_dso_texturas 10', fuente: { descargado: '2026-09-20' } }, c[0], c[1]);
 }), 'generador subido: manda el número mayor, comparado como número, aunque el FITS sea el mismo');
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 3', escrito: '2026-12-21T09:00:00.000Z', fuente: { descargado: '2026-12-21' } },
+                         { generador: 'gen_dso_texturas 3', escrito: '2026-12-21T17:00:00.000Z', fuente: { descargado: '2026-12-21' } }, c[0], c[1]);
+}), 'republicada el mismo día y con el mismo generador: manda la escrita después');
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-12-21' } },
+                         { generador: 'gen_dso_texturas 3', escrito: '2026-12-21T17:00:00.000Z', fuente: { descargado: '2026-12-21' } }, c[0], c[1]);
+}), 'un sidecar anterior a #369, sin `escrito`, pierde ante el que lo lleva');
 
 console.log('\nEl informe sale de lo escrito:');
 var infAntes = fs.readFileSync(G.INFORME, 'utf8');
@@ -656,6 +664,9 @@ ok(!G.yaResuelto(tmpCP, PS1.ps1IdTextura('NGC 9999'), v0),
 G.escribirFila(tmpCP, 'NGC 9999', 'sin-cobertura', 0, 0, v0);
 var resSC = G.yaResuelto(tmpCP, PS1.ps1IdTextura('NGC 9999'), v0);
 ok(!!resSC && resSC.estado === 'fila', 'y con `sin-cobertura` está resuelto');
+ok(/^\d{4}-\d\d-\d\dT/.test(JSON.parse(fs.readFileSync(path.join(tmpCP,
+   PS1.ps1IdTextura('NGC 9999') + '.' + v0 + '.fila.json'), 'utf8')).escrito || ''),
+   'la fila lleva `escrito`, que desempata dos republicaciones del mismo día (#369)');
 fs.rmSync(tmpCP, { recursive: true, force: true });
 
 /* La misma puerta, del lado del campo vecino (#285): una textura buena cuyo
