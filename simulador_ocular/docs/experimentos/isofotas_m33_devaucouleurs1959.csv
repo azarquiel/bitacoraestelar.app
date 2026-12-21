@@ -1,0 +1,21 @@
+# M33, de Vaucouleurs 1959, ApJ 130, 728, Tabla 2 (banda B; B-V medio 0,55 de su Tabla 4).
+# Transcrito por un tercero desde el OCR del escaneo de ADS; NO cotejado con el escaneo.
+# Fila 23.3: el OCR dice m_r 7.755; corregido a 6.755 por monotonia.
+isofota_B_mag_arcsec2,area_arcmin2,m_r_B
+21.3,10.3,9.55
+21.55,29.3,8.69
+21.8,58,8.14
+22.05,83.3,7.87
+22.3,129,7.58
+22.55,196.4,7.31
+22.8,304.5,7.045
+23.05,398.8,6.89
+23.3,516.8,6.755
+23.55,679.5,6.63
+23.8,836,6.54
+24.05,969,6.485
+24.3,1151,6.425
+24.55,1296,6.39
+24.8,1463,6.36
+25.3,1766,6.32
+25.8,2016,6.3
