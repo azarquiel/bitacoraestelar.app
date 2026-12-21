@@ -453,6 +453,17 @@ console.log('\nLa versión vigente la decide el sidecar, no el disco (#532):');
   var fila = JSON.parse(fs.readFileSync(path.join(tmp, 'NGC_9991.bbbbbbbb.fila.json'), 'utf8'));
   ok(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(fila.escrito || ''), 'y lo que se escribe hoy lo lleva (' + fila.escrito + ')');
   fs.rmSync(tmp, { recursive: true, force: true });
+  /* Lo mismo sobre el banco de verdad: una copia con los mtime al revés da
+     el manifiesto commiteado, byte a byte. */
+  var copia = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-532-banco-'));
+  fs.readdirSync(G.DSO).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n, i) {
+    fs.copyFileSync(path.join(G.DSO, n), path.join(copia, n));
+    var t = new Date(Date.now() - i * 6e4);
+    fs.utimesSync(path.join(copia, n), t, t);
+  });
+  ok(G.textoManifiesto(copia).texto === G.textoManifiesto(G.DSO).texto,
+     'el banco publicado da el mismo manifiesto con los mtime en otro orden');
+  fs.rmSync(copia, { recursive: true, force: true });
   /* Dos versiones sin `escrito` en el mismo directorio no tienen orden que
      viaje con git: el desempate sería una adivinanza. Que no se commiteen. */
   [G.DSO, G.FIXTURES].forEach(function (dir) {
