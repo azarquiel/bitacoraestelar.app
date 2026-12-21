@@ -701,7 +701,8 @@ de rejilla de celdas: una rejilla pinta cuadrados de borde duro y fase arbitrari
 y ese escalón sí es estructura visible que el modelo no predice. Los pesos se
 normalizan a 1 por eje, así que el flujo se conserva exacto. Después `pintarFot`
 la juzga con la ley H2c: la niebla no lleva umbral propio y **se apaga sola**
-donde no da.
+donde no da. Se pinta como luminancia sumada al cielo, así que cae con la pupila de
+salida (ADR 0064, #799).
 
 La escala a la que se la juzga no es la misma a la que se la suaviza
 (ADR 0023): `θ_eff = max(θ_R/M, R50)`, donde `R50` es el radio que engloba la
@@ -726,7 +727,7 @@ era el cúmulo sino el campo galáctico, casi plano en radio. La medida buena es
 **Esto es una trampa deliberada y conviene saberlo antes de fiarse del render.**
 
 La cadena limpia deja la niebla en unos **+24 DN sobre el fondo** (de 255) en el
-caso nominal: M11 nuclear, 200 mm/61×, sqm 21,5. Es fotometría correcta y se
+caso nominal: M11 nuclear, 200 mm/61×, sqm 21,5 (medido antes de ADR 0064, que la baja). Es fotometría correcta y se
 percibe flojo. `FOT.NIEBLA_GANANCIA_ESTETICA` multiplica el flujo que la niebla
 deposita **antes** de que la cadena lo juzgue. Por defecto **1,5**. No hay ninguna
 medida detrás de ese número: es un mando de gusto, y contradice de frente el
@@ -785,8 +786,10 @@ no a un ajuste visual:
 - **Se pinta como luminancia (ADR 0057, #780)**: el glow del cúmulo (máscara 1) se suma
   a la luminancia del cielo con la misma codificación que el fondo, así que se apaga al
   bajar la pupila de salida igual que el cielo. Desde ADR 0059 (#786) también el difuso
-  PS1 (máscara 0); placas, niebla y exceso del velo siguen la ley de contraste (#799).
-  Test: `scripts/test_glow_luminancia_780.js`; arnés: `scripts/harness_ley_difusa_786.js`.
+  PS1 (máscara 0), y desde ADR 0064 (#799) la niebla y el exceso del velo; las placas
+  siguen la ley de contraste (#822). Tests: `scripts/test_glow_luminancia_780.js`,
+  `scripts/test_placa_ley_contraste_799.js`; arneses: `scripts/harness_ley_difusa_786.js`,
+  `scripts/harness_niebla_velo_799.js`.
 - Todo verificado sin navegador en `scripts/test_globulares.js` (forma del perfil,
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`

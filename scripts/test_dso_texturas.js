@@ -421,40 +421,49 @@ if (excesivas.length) {
      (fv ? '' : ' — y ' + viejo.nombre + ' desaparece del manifiesto'));
 }
 
-/* #532: entre dos versiones del mismo objeto manda la de `escrito` más
-   reciente, un dato del propio sidecar. El mtime no viaja con git (tras un
-   clon es la hora del checkout) y el hash de la versión no dice cuál es nueva
-   (68f9ca0): aquí la nueva pierde por los dos a propósito. */
-console.log('\nLa versión vigente la decide el sidecar, no el disco (#532):');
-(function () {
-  var tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-532-'));
-  var sc = function (v, escrito) {
-    var f = path.join(tmp, 'NGC_9990.' + v + '.json');
-    fs.writeFileSync(f, JSON.stringify({ nombre: 'NGC 9990', version: v, escrito: escrito, ra: 1, dec: 1,
-      ancho: 1024, alto: 1024, escalaAs: 0.5, ladoArcmin: 8, auditoria: { fracAusencia: 0 } }));
-    return f;
-  };
-  var vigente = function () {
-    return (new Function('window', G.textoManifiesto(tmp).texto + ';return window.BITACORA_DSO_TEXTURAS;'))({})
-      .filter(function (f) { return f[0] === 'NGC 9990'; })[0][2];
-  };
-  var vieja = sc('ffffffff', '2026-01-01T00:00:00.000Z'), nueva = sc('aaaaaaaa', '2026-02-01T00:00:00.000Z');
-  var ayer = new Date(Date.now() - 864e5), hoy = new Date();
-  fs.utimesSync(vieja, hoy, hoy); fs.utimesSync(nueva, ayer, ayer);
-  var t1 = G.textoManifiesto(tmp).texto, v1 = vigente();
-  fs.utimesSync(vieja, ayer, ayer); fs.utimesSync(nueva, hoy, hoy);
-  ok(v1 === 'aaaaaaaa' && vigente() === 'aaaaaaaa',
-     'tras una republicación manda la de `escrito` más reciente, toque quien toque los ficheros (' + v1 + ')');
-  ok(t1 === G.textoManifiesto(tmp).texto, 'y cambiar los mtime no cambia un byte del manifiesto');
-  /* Un sidecar anterior a #532 no trae `escrito`: es el viejo. */
-  fs.rmSync(vieja); sc('ffffffff', undefined);
-  ok(vigente() === 'aaaaaaaa', 'un sidecar sin `escrito` pierde contra uno que lo trae');
-  G.escribirFila(tmp, 'NGC 9991', 'sin-cobertura', 2, 2, 'bbbbbbbb');
-  var fila = JSON.parse(fs.readFileSync(path.join(tmp, 'NGC_9991.bbbbbbbb.fila.json'), 'utf8'));
-  ok(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(fila.escrito || ''), 'y lo que se escribe hoy lo lleva (' + fila.escrito + ')');
+/* #369: tras una republicación conviven el sidecar viejo y el nuevo del mismo
+   objeto, con el mismo rango y en el mismo directorio. Quién manda tiene que
+   salir del CONTENIDO versionado: ni de la fecha del fichero, que la pone el
+   checkout, ni del orden alfabético del hash (68f9ca0). Se prueban las cuatro
+   combinaciones de fecha de fichero y orden de hash: el nuevo gana en todas. */
+console.log('\nDos versiones del mismo objeto: manda la nueva, sea cual sea el checkout:');
+function versionGanadora(viejo, nuevo, viejoMasReciente, hashViejoPrimero) {
+  var tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-369-'));
+  var vv = hashViejoPrimero ? 'aaaaaaaa' : 'ffffffff', vn = hashViejoPrimero ? 'ffffffff' : 'aaaaaaaa';
+  function escribe(v, extra, mtime) {
+    var f = path.join(tmp, 'Prueba_369.' + v + '.json');
+    fs.writeFileSync(f, JSON.stringify(Object.assign({ nombre: 'Prueba 369', version: v, ra: 10, dec: 40,
+      ancho: 180, alto: 180, escalaAs: 0.5, ladoArcmin: 1.5, auditoria: { fracAusencia: 0 } }, extra)));
+    fs.utimesSync(f, mtime, mtime);
+  }
+  escribe(vv, viejo, viejoMasReciente ? 2e9 : 1e9);
+  escribe(vn, nuevo, viejoMasReciente ? 1e9 : 2e9);
+  var t = G.textoManifiesto(tmp).texto;
   fs.rmSync(tmp, { recursive: true, force: true });
-  /* Lo mismo sobre el banco de verdad: una copia con los mtime al revés da
-     el manifiesto commiteado, byte a byte. */
+  var fila = (new Function('window', t + ';return window.BITACORA_DSO_TEXTURAS;'))({})
+    .filter(function (f) { return f[0] === 'Prueba 369'; })[0];
+  return fila && fila[2] === vn;
+}
+var casos369 = [[false, false], [false, true], [true, false], [true, true]];
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-09-13' } },
+                         { generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-09-20' } }, c[0], c[1]);
+}), 'mismo generador: manda la descargada después (la republicación de la fase 2)');
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 2', fuente: { descargado: '2026-09-20' } },
+                         { generador: 'gen_dso_texturas 10', fuente: { descargado: '2026-09-20' } }, c[0], c[1]);
+}), 'generador subido: manda el número mayor, comparado como número, aunque el FITS sea el mismo');
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 3', escrito: '2026-12-21T09:00:00.000Z', fuente: { descargado: '2026-12-21' } },
+                         { generador: 'gen_dso_texturas 3', escrito: '2026-12-21T17:00:00.000Z', fuente: { descargado: '2026-12-21' } }, c[0], c[1]);
+}), 'republicada el mismo día y con el mismo generador: manda la escrita después');
+ok(casos369.every(function (c) {
+  return versionGanadora({ generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-12-21' } },
+                         { generador: 'gen_dso_texturas 3', escrito: '2026-12-21T17:00:00.000Z', fuente: { descargado: '2026-12-21' } }, c[0], c[1]);
+}), 'un sidecar anterior a #369, sin `escrito`, pierde ante el que lo lleva');
+/* #532: lo mismo sobre el banco de verdad. Una copia con los mtime en otro
+   orden da el manifiesto commiteado, byte a byte. */
+(function () {
   var copia = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-532-banco-'));
   fs.readdirSync(G.DSO).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n, i) {
     fs.copyFileSync(path.join(G.DSO, n), path.join(copia, n));
@@ -464,10 +473,11 @@ console.log('\nLa versión vigente la decide el sidecar, no el disco (#532):');
   ok(G.textoManifiesto(copia).texto === G.textoManifiesto(G.DSO).texto,
      'el banco publicado da el mismo manifiesto con los mtime en otro orden');
   fs.rmSync(copia, { recursive: true, force: true });
-  /* Una sola versión por objeto en lo que va a git. `escrito` dice cuál se
-     escribió después, no cuál es la vigente: si los parámetros vuelven a una
-     versión que sigue en disco, el generador no la reescribe y ganaría la
-     otra. Con una sola no hay desempate; quien republica borra la vieja. */
+  /* Una sola versión por objeto en lo que va a git. Las fechas del sidecar
+     dicen cuál se escribió después, no cuál es la vigente: si los parámetros
+     vuelven a una versión que sigue en disco, el generador no la reescribe y
+     ganaría la otra. Con una sola no hay desempate; quien republica borra la
+     vieja. */
   [G.DSO, G.FIXTURES].forEach(function (dir) {
     var veces = {}, repetidos = [];
     fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) {
@@ -683,6 +693,9 @@ ok(!G.yaResuelto(tmpCP, PS1.ps1IdTextura('NGC 9999'), v0),
 G.escribirFila(tmpCP, 'NGC 9999', 'sin-cobertura', 0, 0, v0);
 var resSC = G.yaResuelto(tmpCP, PS1.ps1IdTextura('NGC 9999'), v0);
 ok(!!resSC && resSC.estado === 'fila', 'y con `sin-cobertura` está resuelto');
+ok(/^\d{4}-\d\d-\d\dT/.test(JSON.parse(fs.readFileSync(path.join(tmpCP,
+   PS1.ps1IdTextura('NGC 9999') + '.' + v0 + '.fila.json'), 'utf8')).escrito || ''),
+   'la fila lleva `escrito`, que desempata dos republicaciones del mismo día (#369)');
 fs.rmSync(tmpCP, { recursive: true, force: true });
 
 /* La misma puerta, del lado del campo vecino (#285): una textura buena cuyo

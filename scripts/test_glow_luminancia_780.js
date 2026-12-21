@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-/* #780, #786 · El difuso con máscara se pinta como luminancia sumada a la del cielo
+/* #780, #786, #799 · El difuso calibrado se pinta como luminancia sumada a la del cielo
    (simulador_ocular/docs/adr/0057-el-glow-del-globular-se-pinta-como-luminancia.md,
-   simulador_ocular/docs/adr/0059-el-difuso-con-mascara-se-pinta-como-luminancia.md).
+   simulador_ocular/docs/adr/0059-el-difuso-con-mascara-se-pinta-como-luminancia.md,
+   simulador_ocular/docs/adr/0064-preregistro-niebla-y-velo-como-luminancia.md, L4).
 
    Píxel con difusoMask t ≥ 0 (1 pintarCumulo, 0 PS1), con F' = realzarPerceptual(F, …, t):
      DN = codigoSRGB((Fcielo + F')·dim·T / F_blanco),  F_blanco = 10^(−0,4·SB_CIELO_BLANCO)
-   Píxel sin máscara (−1): la ley de contraste de siempre.
+   Píxel sin máscara (−1, niebla y velo) con perceptual: la misma ley con
+     F' = realzarPerceptual(F·s, …, s), s = visibilidadDifusa (ADR 0064).
+   Sin perceptual (placas): la ley de contraste de siempre.
    Se mide la salida real de pintarFot sin estrellas (canal único) en tres pupilas,
    la de 1 mm con la guarda SB_SUELO_PINTADO activa.
 
@@ -64,11 +67,22 @@ var MARGEN = 1e-3;
     var ley0 = Math.max(c.nivelFondo, srgb((c.Fcielo + R.realzarPerceptual(F, c.Fcielo, c.rango, 0)) * c.dim * c.T / F_BLANCO));
     var s = R.visibilidadDifusa(F, c.Fcielo * c.Cmin, true);
     var d1 = F * s; if (d1 > 0) d1 = R.realzarPerceptual(d1, c.Fcielo, c.rango, s);
-    var contraste1 = c.nivelFondo + R.valorDeFlujo(d1, c.FcieloPintado, c.rango);
+    var leyS = d1 > 0 ? Math.max(c.nivelFondo, srgb((c.Fcielo + d1) * c.dim * c.T / F_BLANCO)) : c.nivelFondo;
     var et = 'pupila ' + p + ' mm, F = ' + x + '·Fcielo';
     ok(Math.abs(px(0) - ley) < MARGEN, et + ': máscara 1 sigue la ley (' + px(0).toFixed(3) + ' frente a ' + ley.toFixed(3) + ')');
     ok(Math.abs(px(1) - ley0) < MARGEN, et + ': máscara 0 (PS1) sigue la ley tras su gamma (' + px(1).toFixed(3) + ' frente a ' + ley0.toFixed(3) + ')');
-    ok(Math.abs(px(2) - Math.min(255, contraste1)) < MARGEN, et + ': sin máscara sin cambio (' + px(2).toFixed(3) + ')');
+    ok(Math.abs(px(2) - leyS) < MARGEN, et + ': sin máscara sigue la ley con su s (' + px(2).toFixed(3) + ' frente a ' + leyS.toFixed(3) + ')');
+
+    // Sin perceptual (placas, ADR 0064): contraste de siempre, sin s ni realce perceptual.
+    var co = { pupilaSalida: p, pupilaOjo: 7, sqm: SQM, transmision: 0.9, aumentos: M };
+    var cc = R.ctxFotometrico(co);
+    var s0 = R.visibilidadDifusa(F, cc.Fcielo * cc.Cmin, false);
+    var contraste0 = cc.nivelFondo + R.valorDeFlujo(F * s0, cc.FcieloPintado, cc.rango);
+    var im0 = null;
+    R.pintarFot(Fobj, { canvas: { width: SIZE, height: SIZE },
+      createImageData: function (w, h) { return { data: new Float64Array(w * h * 4) }; },
+      putImageData: function (d) { im0 = d; } }, co);
+    ok(Math.abs(im0.data[0] - Math.min(255, contraste0)) < MARGEN, et + ': sin perceptual, contraste sin cambio (' + im0.data[0].toFixed(3) + ')');
   });
 });
 
