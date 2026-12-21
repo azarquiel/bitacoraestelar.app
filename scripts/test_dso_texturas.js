@@ -461,6 +461,35 @@ ok(casos369.every(function (c) {
   return versionGanadora({ generador: 'gen_dso_texturas 3', fuente: { descargado: '2026-12-21' } },
                          { generador: 'gen_dso_texturas 3', escrito: '2026-12-21T17:00:00.000Z', fuente: { descargado: '2026-12-21' } }, c[0], c[1]);
 }), 'un sidecar anterior a #369, sin `escrito`, pierde ante el que lo lleva');
+/* #532: lo mismo sobre el banco de verdad. Una copia con los mtime en otro
+   orden da el manifiesto commiteado, byte a byte. */
+(function () {
+  var copia = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-532-banco-'));
+  fs.readdirSync(G.DSO).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n, i) {
+    fs.copyFileSync(path.join(G.DSO, n), path.join(copia, n));
+    var t = new Date(Date.now() - i * 6e4);
+    fs.utimesSync(path.join(copia, n), t, t);
+  });
+  ok(G.textoManifiesto(copia).texto === G.textoManifiesto(G.DSO).texto,
+     'el banco publicado da el mismo manifiesto con los mtime en otro orden');
+  fs.rmSync(copia, { recursive: true, force: true });
+  /* Una sola versión por objeto en lo que va a git. Las fechas del sidecar
+     dicen cuál se escribió después, no cuál es la vigente: si los parámetros
+     vuelven a una versión que sigue en disco, el generador no la reescribe y
+     ganaría la otra. Con una sola no hay desempate; quien republica borra la
+     vieja. */
+  [G.DSO, G.FIXTURES].forEach(function (dir) {
+    var veces = {}, repetidos = [];
+    fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) {
+      var s = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+      var objeto = s.nombre + (s.modelo === 'fila' ? ' (fila)' : '');
+      veces[objeto] = (veces[objeto] || 0) + 1;
+      if (veces[objeto] === 2) repetidos.push(objeto);
+    });
+    ok(!repetidos.length, path.basename(path.dirname(dir)) + '/dso tiene una sola versión de cada objeto' +
+       (repetidos.length ? ' — sobran de: ' + repetidos.join(', ') : ''));
+  });
+})();
 
 console.log('\nEl informe sale de lo escrito:');
 var infAntes = fs.readFileSync(G.INFORME, 'utf8');
