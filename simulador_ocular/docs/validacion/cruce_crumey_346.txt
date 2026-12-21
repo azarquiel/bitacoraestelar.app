@@ -1,0 +1,44 @@
+# node scripts/harness_cruce_crumey.js --sin-ancla · 2026-12-21 · prerregistro en 62df18f y el commit siguiente
+# Sin --sin-ancla el arnés aborta con salida 1: L4 no pasa.
+autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
+  rutina de tangencia sobre un disco uniforme de 600″: 600.1″ y 600.1″ a cielo 21 y 22
+
+1 · Anclas · M33 sobre las isofotas de de Vaucouleurs 1959 (17 filas, transcripción no cotejada), ojo desnudo
+  L1  PASA  coherencia de m(r): peor desvío 0.005 mag en la isofota 22.3 (tolerancia 0,05)
+  C1  PASA  exponencial h = 6,06′: recorrido analítico 0.93′, muestreado en las 17 áreas 0.93′; diferencia 0.00′, mayor desvío radio a radio 0.02′ (tolerancia 0,25′ en ambos)
+        radios analítico / muestreado: 17.01/16.99  17.24/17.23  17.48/17.47  17.71/17.69  17.94/17.92
+  L2  PASA  radio de tangencia 18.93′ (Crumey 18,7′; tolerancia 2′)
+  L3  PASA  brillo medio en el borde 22.40 (Crumey 22,43; tolerancia 0,15)
+  L4  NO PASA  recorrido del radio con el cielo 21 → 22: 0.80′ (Crumey 18,5–18,75′; tolerancia 0,5′)
+        µsky / F tang. / radio ′ / SB borde: 21.00 0.979 18.23 22.35 · 21.25 1.097 18.49 22.37 · 21.50 1.230 18.69 22.38 · 21.75 1.380 18.88 22.40 · 22.00 1.550 19.04 22.41
+  L5  PASA  Herschel 157×, asíntota µ∞ 23.180 (Crumey 23,18; tolerancia 0,01)
+  L6  PASA  Herschel 157×, coeficiente de la Ec. 89 0.4680 (Crumey 0,468; tolerancia 0,002)
+  sin listón:
+    F de tangencia       1.432  (Crumey 1,378)
+    cruce con F = 1,378  23.16′, µ̄ 22.74
+    V dentro del borde   5.88  (Crumey 5,93)
+    interpolación lineal 19.14′, F 1.432 (cae en un nodo; no se juzga)
+    Sérsic del catálogo  20.93′, borde 22.80, F 1.134; recorrido 1.25′
+    µ̄ catálogo − isofotas: 0.29 mag a 15′, 0.27 mag a 18′, 0.24 mag a 21′
+    M33 sobre las isofotas con el equipo del banco (D 300, cielo 21.5, φ = √2·2):
+       60×  local 16.38′   media fuera de tabla (> 25.3′)
+      158×  local 12.54′   media 22.95′
+      (el tercero: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)
+
+--sin-ancla: la tabla que sigue NO está validada contra el paper.
+
+2 · Borde pintado hoy frente a Crumey · D = 300 mm, cielo 21.5, T = 0.8, F = 2 (φ = √2·F)
+  radios circulares equivalentes en ′; Δ respecto a hoy; «todo» = todo el modelo supera el umbral
+  galaxia     b/a  µ medio    ×  modelo    hoy  umbral  µlim   local     Δ′    Δ%    media     Δ′    Δ%
+  NGC 5457   0.93   22.50   60   23.32   7.27   23.69  23.20    5.53  -1.74  -24%   10.43  +3.16  +44%
+  NGC 5457   0.93   22.50  158   23.32   5.02   23.00  22.66    3.84  -1.19  -24%    7.10  +2.08  +41%
+  NGC 598    0.59   22.31   60   56.06  19.08   23.76  23.27   15.18  -3.90  -20%   28.27  +9.19  +48%
+  NGC 598    0.59   22.31  158   56.06  13.55   23.05  22.71   10.94  -2.61  -19%   19.71  +6.16  +45%
+  NGC 3031   0.53   20.84   60   18.20   7.61   23.67  23.20    6.52  -1.08  -14%   15.64  +8.04 +106%
+  NGC 3031   0.53   20.84  158   18.20   6.11   23.00  22.68    5.39  -0.72  -12%   11.99  +5.88  +96%
+  NGC 5194   0.62   20.84   60   11.00   4.68   23.59  23.13    4.04  -0.64  -14%    9.41  +4.73 +101%
+  NGC 5194   0.62   20.84  158   11.00   3.85   22.95  22.63    3.43  -0.42  -11%    7.27  +3.42  +89%
+  NGC 4594   0.41   19.53   60    6.97   3.19   23.49  23.04    2.81  -0.38  -12%     todo             
+  NGC 4594   0.41   19.53  158    6.97   2.73   22.89  22.59    2.48  -0.24   -9%     todo             
+  µ medio = brillo medio dentro de r_e. umbral = el de producción; µlim = el de Crumey para el área del borde de hoy.
+  µlim < umbral: Crumey es más estricto en ese borde.
