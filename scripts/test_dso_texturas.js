@@ -464,17 +464,20 @@ console.log('\nLa versión vigente la decide el sidecar, no el disco (#532):');
   ok(G.textoManifiesto(copia).texto === G.textoManifiesto(G.DSO).texto,
      'el banco publicado da el mismo manifiesto con los mtime en otro orden');
   fs.rmSync(copia, { recursive: true, force: true });
-  /* Dos versiones sin `escrito` en el mismo directorio no tienen orden que
-     viaje con git: el desempate sería una adivinanza. Que no se commiteen. */
+  /* Una sola versión por objeto en lo que va a git. `escrito` dice cuál se
+     escribió después, no cuál es la vigente: si los parámetros vuelven a una
+     versión que sigue en disco, el generador no la reescribe y ganaría la
+     otra. Con una sola no hay desempate; quien republica borra la vieja. */
   [G.DSO, G.FIXTURES].forEach(function (dir) {
-    var sin = {}, dudosos = [];
+    var veces = {}, repetidos = [];
     fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) {
       var s = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
-      var k = s.nombre + (s.modelo === 'fila' ? ' (fila)' : '');
-      if (!s.escrito && (sin[k] = (sin[k] || 0) + 1) === 2) dudosos.push(k);
+      var objeto = s.nombre + (s.modelo === 'fila' ? ' (fila)' : '');
+      veces[objeto] = (veces[objeto] || 0) + 1;
+      if (veces[objeto] === 2) repetidos.push(objeto);
     });
-    ok(!dudosos.length, path.basename(path.dirname(dir)) + '/dso no tiene dos versiones sin fechar del mismo objeto' +
-       (dudosos.length ? ' — ' + dudosos.join(', ') : ''));
+    ok(!repetidos.length, path.basename(path.dirname(dir)) + '/dso tiene una sola versión de cada objeto' +
+       (repetidos.length ? ' — sobran de: ' + repetidos.join(', ') : ''));
   });
 })();
 
