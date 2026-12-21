@@ -681,13 +681,15 @@
       if (perceptual && difuso > 0) {
         difuso = realzarPerceptual(difuso, c.Fcielo, c.rango, marcado ? t : s, o.realceMax);
       }
-      /* Difuso con máscara (PS1 0, glow del globular 1): luminancia sumada a la
-         del cielo con la codificación del fondo (ADR 0009), así cae con la pupila
-         de salida como en la retina. Se devuelve a flujo equivalente para que la
-         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057 (#780), ADR 0059 (#786).
-         shortcut: placas, niebla y exceso del velo (sin máscara) siguen la ley de
-         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#799). */
-      if (marcado && difuso > 0) {
+      /* Difuso con máscara (PS1 0, glow del globular 1) y, con flujo calibrado
+         (perceptual), también el sin máscara (niebla y exceso del velo, con su s):
+         luminancia sumada a la del cielo con la codificación del fondo (ADR 0009),
+         así cae con la pupila de salida como en la retina. Se devuelve a flujo
+         equivalente para que la suma con las estrellas siga la cadena de ADR 0043
+         (P4). ADR 0057 (#780), ADR 0059 (#786), ADR 0064 (#799).
+         shortcut: las placas (sin perceptual) siguen la ley de contraste (dos leyes,
+         ADR 0007); unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
+      if ((marcado || perceptual) && difuso > 0) {
         var dn = codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO));
         difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
       }
