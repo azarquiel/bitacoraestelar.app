@@ -39,58 +39,107 @@ arnés. No se ajusta ninguno a esas cifras.
 
 ## Cómo se mide
 
-- Brillo medio encerrado en V: `µ̄ = m(r) − 0,55 + 2,5·log10(3600·A)`.
-- Interpolación: cúbica monótona (PCHIP) de µ̄ frente a log10 A. La lineal no
-  se juzga: su tangencia cae siempre en un nodo de la tabla (19,14′ es el nodo
-  A = 1151 arcmin²). Se imprime como dato informativo.
+- Brillo medio encerrado en V: `µ̄ = m(r) − 0,55 + 2,5·log10(3600·A)`, con A
+  en arcmin².
 - La tabla se envuelve en un objeto con la misma interfaz que `perfil()`, de
   modo que `tangencia` y `cruceCrumey` son las mismas rutinas que miden el
-  banco. Fuera del rango de áreas de la tabla el perfil no existe.
+  banco. El envoltorio recibe filas (A, µ̄, µ local) y no sabe de dónde
+  vienen: el control C1 pasa por él igual que M33.
+- Fuera del rango de áreas de la tabla (de 10,3 a 2016 arcmin², radios de
+  1,8′ a 25,3′) el perfil vale NaN y no cuenta: ni lanza ni cruza.
 - Radio = circular equivalente, `√(A/π)`.
+- Interpolación: PCHIP de µ̄ frente a log10 A. Variante de Fritsch–Carlson:
+  en cada nodo interior la derivada es la media armónica ponderada de las dos
+  secantes vecinas, `(w1+w2)/(w1/d1 + w2/d2)` con `w1 = 2h2+h1`,
+  `w2 = h2+2h1`, y cero si las secantes cambian de signo. En los dos extremos,
+  la secante del intervalo. La lineal no se juzga: su tangencia cae siempre en
+  un nodo (19,14′ es el nodo A = 1151 arcmin²). Se imprime como dato.
+- Si el máximo de F cae en el primer o el último punto de la tabla, no hay
+  tangencia: L2 se registra como NO PASA.
+- El arnés evalúa e imprime **todos** los listones y solo después aborta.
+- La salida de la corrida se guarda en
+  `simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
 
 ## Listones
 
-Todos abortan el arnés si no pasan (salvo con `--sin-ancla`).
+Cualquiera que no pase hace abortar el arnés (salvo con `--sin-ancla`).
 
 | # | Qué | Referencia | Tolerancia |
 |---|---|---:|---:|
-| L1 | Coherencia interna de la tabla: m(r) de cada fila reconstruida desde la anterior | la propia fila | 0,05 mag |
+| L1 | Coherencia interna de la columna `m_r_B` | la fila anterior | 0,05 mag |
+| C1 | Control del interpolador: barrido de un exponencial muestreado en las 17 áreas frente al mismo exponencial sin muestrear | su propio barrido analítico | 0,25′ |
 | L2 | Radio de tangencia de M33, cielo 21,83 | 18,7′ | 2′ |
 | L3 | Brillo medio en el borde | 22,43 | 0,15 mag |
 | L4 | Recorrido del radio al barrer el cielo 21→22 | 18,5–18,75′ | ≤ 0,5′ |
 | L5 | Herschel, asíntota µ∞ a 157× | 23,18 | 0,01 mag |
 | L6 | Herschel, coeficiente de la Ec. 89 | 0,468 | 0,002 |
 
-- **L1.** Reconstrucción: al flujo de la fila anterior se le suma el del
-  anillo, área del anillo por el brillo medio de sus dos isofotas (media de
-  las magnitudes). La primera fila no se juzga. 16 filas juzgadas.
+- **L1.** Para cada fila i ≥ 2, con flujos en unidades de `10^(−0,4·m)`:
+  `flujo_i = 10^(−0,4·m_{i−1}) + (A_i − A_{i−1})·3600·10^(−0,4·(µ_i + µ_{i−1})/2)`,
+  donde `m_{i−1}` es el valor **tabulado** de la fila anterior (no el
+  reconstruido en cadena) y µ son las isofotas en B. Se juzga
+  `|−2,5·log10(flujo_i) − m_i|`. 16 filas, incluidas las dos últimas, de paso
+  0,5 mag.
+- **C1.** Disco exponencial circular con h = 6,06′ (la escala equivalente de
+  M33 que da el tercero) y brillo central 21,0 en V. Se calcula su recorrido
+  de tangencia dos veces: con µ̄ analítico y con µ̄ muestreado en las 17 áreas
+  del CSV y pasado por el envoltorio. Se juzga la diferencia de recorridos. Si
+  C1 no pasa, el interpolador no resuelve el barrido con esta rejilla y L4 se
+  registra como **NO JUZGABLE**, no como pasa ni como falla.
 - **L2 y L3.** Son los del arnés actual, sin tocar. Además se imprime, sin
   listón, F de tangencia (Crumey 1,378) y el cruce con F = 1,378.
-- **L4.** El del arnés actual, sin tocar.
-- **L5 y L6.** `telescopio(475, 157, 2,36, 5,08, 1/1,6)` con cielo 21,83
-  (Crumey §3.3, parámetros recibidos del tercero). µ∞ es `muLimite` con área
-  infinita. El coeficiente es `(R_a/(M²·C_a))^q` con el área en arcmin², y se
-  saca de `muLimite` en dos áreas, no de una fórmula aparte.
+- **L4.** El del arnés actual, sin tocar: tangencias a cielo 21, 21,25, 21,5,
+  21,75 y 22, máximo menos mínimo del radio.
+- **L5 y L6.** `telescopio(475, 157, 2,36, 5,08, 1/1,6)` con cielo 21,83. µ∞
+  es `muLimite` con área 1e12 arcmin². El coeficiente sale de `muLimite` en
+  A = 1 arcmin²: `10^(0,4·q·(µ∞ − µ(1))) − 1`, que es `(R_a/(M²·C_a))^q` con
+  el área en arcmin².
 
 ## Caso malo que cada listón rechaza
 
-- **L1.** Un dígito de OCR mal leído. La fila sin corregir (7,755) falla por
-  1,0 mag; un error de 0,1 en una magnitud falla por 0,1. Un error de 0,01 no
-  se detecta: queda fuera del alcance.
-- **L2 y L3.** El perfil del catálogo, que es el fallo conocido: 20,93′
-  (desvío 2,23′) y 22,80 (desvío 0,37). Los dos listones lo rechazan. Olvidar
-  el paso de B a V desplaza µ̄ 0,55 mag: L3 lo rechaza.
+- **L1.** Un dígito de OCR mal leído en `m_r_B`. La fila sin corregir (7,755)
+  falla por 1,0 mag; un error de 0,1 falla por 0,1. **No cubre las columnas de
+  área ni de isofota:** en las filas exteriores el anillo entero aporta
+  0,02–0,06 mag, así que un dígito mal leído en el área pasa. El área fija el
+  radio, y queda sin cotejar: es el límite principal de esta ancla.
+- **C1.** Un interpolador que se engancha a los nodos. Con la lineal el
+  recorrido es 0 o un salto de nodo (unos 1,6′ entre A = 969 y 1151), frente a
+  unos 0,9′ analíticos: diferencia de 0,7′ o más, rechazada.
+- **L2.** Usar el semieje mayor en vez del radio equivalente: 18,9′/√0,589 ≈
+  24,6′, rechazado. **L2 no distingue nodos vecinos:** una tangencia en el
+  nodo siguiente (A = 1296, 20,3′) pasaría. El perfil del catálogo (20,93′)
+  ya no se juzga aquí; se rechaza por solo 0,23′.
+- **L3.** Olvidar el paso de B a V desplaza µ̄ 0,55 mag. Rechazado. El perfil
+  del catálogo daba 22,80 (desvío 0,37).
 - **L4.** El recorrido de 1,25′ del catálogo. Lo rechaza.
 - **L5.** Omitir el √2 monocular mueve µ∞ 0,38 mag; usar F = 2 en vez de
-  2,36, 0,18 mag. Los dos se rechazan.
-- **L6.** Omitir M² cambia el coeficiente por un factor 157^1,2 ≈ 430.
-  Rechazado. L6 no depende de φ; L5 sí. Por eso van los dos.
+  2,36, 0,18 mag; T = 1 en vez de 1/1,6, 0,14 mag. Los tres se rechazan.
+- **L6.** Omitir M² cambia el coeficiente por un factor 157^1,2 ≈ 430; T = 1
+  lo deja en 0,43. Rechazados. L6 no depende de φ; L5 sí. Por eso van los dos.
+
+## Origen de las cifras
+
+- 18,7′, 22,43, 18,5–18,75′, 23,18 y 0,468: nota
+  `simulador_ocular/docs/referencias/crumey-2014-halo-dso.md` (§2.2–2.4 y
+  Ec. 89).
+- Parámetros de Herschel (D = 475 mm, p = 5,08 mm, F_t = 1,6, B = 2e-4 cd/m²,
+  F = 2,36): Crumey §3.3 **según el tercero**. No están en la nota del repo ni
+  se han leído aquí en el paper. Son cinco parámetros contra dos cifras
+  publicadas: que L5 y L6 pasen los hace verosímiles, no los prueba.
+- h = 6,06′ de C1: cifra del tercero. Solo fija dónde cae la tangencia del
+  control; C1 compara el control consigo mismo.
+- Tabla de isofotas: transcripción del tercero, no cotejada.
 
 ## Predicción, con signo
 
 - **L1:** pasa. **L2 y L3:** pasan (se esperan cerca de 18,9′ y 22,40).
+- **C1:** pasa.
 - **L4: NO pasa.** Se espera un recorrido de 0,7′ a 1,0′. Es la predicción de
   la cuenta analítica, y si se cumple el arnés seguirá abortando.
+  L4 **no separa** «perfil» de «implementación»: las dos lecturas predicen que
+  no pasa. Lo que separa es C1 junto a L2 y L3. Si L4 pasara con C1 en verde,
+  las isofotas medidas reproducirían la insensibilidad del paper y el fallo
+  anterior era solo del perfil del catálogo.
 - **L5 y L6:** pasan.
 - F de tangencia: entre 1,38 y 1,48. Con F = 1,378 habrá cruce.
 
@@ -117,7 +166,8 @@ tabla, o que el radio salga *mayor* que con el catálogo.
 
 - **Caso malo rechazado:** sección anterior, con la cifra de cada listón.
 - **Potencia en todo el rango libre:** no hay parámetro ajustado. La
-  interpolación es fija (PCHIP); la lineal se imprime y no se juzga.
+  interpolación es fija (PCHIP) y C1 comprueba que resuelve el barrido con la
+  rejilla real, de 1,6′ entre nodos en la zona de tangencia.
 - **Referencia no degenerada:** L1 juzga 16 filas contra la anterior, no
   contra sí mismas. L2–L6 comparan con cifras publicadas.
 - **Grados de libertad ajustados:** no aplica, no hay ajuste estadístico.
@@ -128,5 +178,23 @@ tabla, o que el radio salga *mayor* que con el catálogo.
   el tamaño visible con telescopio: no hay cifra publicada.
 - **Controles del mismo régimen:** L5–L6 anclan un umbral con telescopio a
   área infinita y la pendiente con el área; no anclan un cruce con telescopio.
-- **Control nulo medido:** el disco uniforme de 600″ que ya corre en el
-  autotest (tangencia en el borde con cielo 21 y 22).
+- **Controles del mismo régimen (L2–L4):** C1 pasa por el mismo envoltorio,
+  la misma rejilla de 17 áreas y el mismo barrido de cielo que M33.
+- **Control nulo medido:** C1, con su salida en
+  `simulador_ocular/docs/validacion/cruce_crumey_346.txt`. El disco uniforme
+  del autotest solo prueba la rutina de búsqueda: no pasa por la tabla ni
+  depende del cielo.
+
+## Revisión
+
+Revisado por un subagente con contexto limpio sobre el commit `7e01647`.
+Huecos cerrados en el commit siguiente, antes de correr nada:
+
+1. L4 medía el interpolador: añadido el control C1 y la salida NO JUZGABLE.
+2. Control nulo y del mismo régimen para L2–L4: C1.
+3. L2 sin caso malo de la ruta nueva: semieje mayor; declarado que no
+   distingue nodos vecinos.
+4. L1: fórmula escrita; áreas e isofotas fuera de su alcance, por escrito.
+5. Origen de las cifras de Herschel: declarado de segunda mano.
+6. Implementación: variante de PCHIP, fuera de rango, máximo en el borde,
+   orden de evaluación y áreas de L6.
