@@ -421,6 +421,52 @@ if (excesivas.length) {
      (fv ? '' : ' — y ' + viejo.nombre + ' desaparece del manifiesto'));
 }
 
+/* #532: entre dos versiones del mismo objeto manda la de `escrito` más
+   reciente, un dato del propio sidecar. El mtime no viaja con git (tras un
+   clon es la hora del checkout) y el hash de la versión no dice cuál es nueva
+   (68f9ca0): aquí la nueva pierde por los dos a propósito. */
+console.log('\nLa versión vigente la decide el sidecar, no el disco (#532):');
+(function () {
+  var tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-532-'));
+  var sc = function (v, escrito) {
+    var f = path.join(tmp, 'NGC_9990.' + v + '.json');
+    fs.writeFileSync(f, JSON.stringify({ nombre: 'NGC 9990', version: v, escrito: escrito, ra: 1, dec: 1,
+      ancho: 1024, alto: 1024, escalaAs: 0.5, ladoArcmin: 8, auditoria: { fracAusencia: 0 } }));
+    return f;
+  };
+  var vigente = function () {
+    return (new Function('window', G.textoManifiesto(tmp).texto + ';return window.BITACORA_DSO_TEXTURAS;'))({})
+      .filter(function (f) { return f[0] === 'NGC 9990'; })[0][2];
+  };
+  var vieja = sc('ffffffff', '2026-01-01T00:00:00.000Z'), nueva = sc('aaaaaaaa', '2026-02-01T00:00:00.000Z');
+  var ayer = new Date(Date.now() - 864e5), hoy = new Date();
+  fs.utimesSync(vieja, hoy, hoy); fs.utimesSync(nueva, ayer, ayer);
+  var t1 = G.textoManifiesto(tmp).texto, v1 = vigente();
+  fs.utimesSync(vieja, ayer, ayer); fs.utimesSync(nueva, hoy, hoy);
+  ok(v1 === 'aaaaaaaa' && vigente() === 'aaaaaaaa',
+     'tras una republicación manda la de `escrito` más reciente, toque quien toque los ficheros (' + v1 + ')');
+  ok(t1 === G.textoManifiesto(tmp).texto, 'y cambiar los mtime no cambia un byte del manifiesto');
+  /* Un sidecar anterior a #532 no trae `escrito`: es el viejo. */
+  fs.rmSync(vieja); sc('ffffffff', undefined);
+  ok(vigente() === 'aaaaaaaa', 'un sidecar sin `escrito` pierde contra uno que lo trae');
+  G.escribirFila(tmp, 'NGC 9991', 'sin-cobertura', 2, 2, 'bbbbbbbb');
+  var fila = JSON.parse(fs.readFileSync(path.join(tmp, 'NGC_9991.bbbbbbbb.fila.json'), 'utf8'));
+  ok(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(fila.escrito || ''), 'y lo que se escribe hoy lo lleva (' + fila.escrito + ')');
+  fs.rmSync(tmp, { recursive: true, force: true });
+  /* Dos versiones sin `escrito` en el mismo directorio no tienen orden que
+     viaje con git: el desempate sería una adivinanza. Que no se commiteen. */
+  [G.DSO, G.FIXTURES].forEach(function (dir) {
+    var sin = {}, dudosos = [];
+    fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) {
+      var s = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+      var k = s.nombre + (s.modelo === 'fila' ? ' (fila)' : '');
+      if (!s.escrito && (sin[k] = (sin[k] || 0) + 1) === 2) dudosos.push(k);
+    });
+    ok(!dudosos.length, path.basename(path.dirname(dir)) + '/dso no tiene dos versiones sin fechar del mismo objeto' +
+       (dudosos.length ? ' — ' + dudosos.join(', ') : ''));
+  });
+})();
+
 console.log('\nEl informe sale de lo escrito:');
 var infAntes = fs.readFileSync(G.INFORME, 'utf8');
 var inf = G.textoInforme(G.DSO);

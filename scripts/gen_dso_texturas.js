@@ -250,11 +250,7 @@ function sidecars(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); })
     .map(function (n) {
-      var s = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
-      /* Cuándo se escribió, que es lo que desempata dos sidecars del mismo
-         objeto. No va al manifiesto: las filas se construyen campo a campo. */
-      s._mtime = fs.statSync(path.join(dir, n)).mtimeMs;
-      return s;
+      return JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
     });
 }
 
@@ -273,7 +269,8 @@ function sidecars(dir) {
 function escribirFila(dir, nombre, motivo, ra, dec, v, auditoria) {
   fs.mkdirSync(dir, { recursive: true });
   var s = { nombre: nombre, modelo: 'fila', motivo: motivo,
-            version: v, generador: GENERADOR, ra: ra, dec: dec };
+            version: v, generador: GENERADOR, escrito: new Date().toISOString(),
+            ra: ra, dec: dec };
   /* `ausencia-excesiva` es el único motivo que se mide sobre píxeles: su
      auditoría va al sidecar para que el veredicto se pueda revisar sin volver a
      bajar el parche. Los demás motivos no la tienen y no la escriben. */
@@ -351,7 +348,10 @@ function rangoSidecar(s) {
 function mandaSobre(s, v) {
   if (rangoSidecar(s) !== rangoSidecar(v)) return rangoSidecar(s) > rangoSidecar(v);
   if (s._prio !== v._prio) return s._prio > v._prio;
-  return s._mtime >= v._mtime;
+  /* Sin `escrito` (sidecar anterior a #532), el más viejo. El último escalón
+     solo hace el orden total: que no decida el orden de readdir. */
+  if ((s.escrito || '') !== (v.escrito || '')) return (s.escrito || '') > (v.escrito || '');
+  return String(s.version) > String(v.version);
 }
 
 function sidecarsUnicos(dir) {
@@ -359,12 +359,13 @@ function sidecarsUnicos(dir) {
   var deFixtures = sidecars(FIXTURES).map(function (s) { s._prio = 0; return s; });
   var deSalida = (dir === FIXTURES ? [] : sidecars(dir)).map(function (s) { s._prio = 1; return s; });
   /* Tres criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
-     sobre una imagen), el directorio (salida sobre fixtures) y la FECHA. La
-     fecha no estaba y hacía falta: una republicación deja en disco el sidecar
-     viejo y el nuevo del mismo objeto, los dos de rango 1, y el desempate era
-     «el último que devuelva readdir», o sea el orden alfabético del hash de la
-     versión. Con eso el manifiesto salía a medias —30 filas nuevas y 38 viejas
-     en la tirada de la fase 2— declarando versiones cuyo PNG ya nadie publica. */
+     sobre una imagen), el directorio (salida sobre fixtures) y la FECHA: una
+     republicación deja en disco el sidecar viejo y el nuevo del mismo objeto,
+     los dos de rango 1. Sin fecha decidía el orden alfabético del hash y el
+     manifiesto salía a medias —30 filas nuevas y 38 viejas en la tirada de la
+     fase 2—, declarando versiones cuyo PNG ya nadie publica. La fecha es
+     `escrito`, del propio sidecar, y no el mtime del fichero: tras un clon el
+     mtime es la hora del checkout y el ganador dependía de la máquina (#532). */
   deFixtures.concat(deSalida)
     .forEach(function (s) {
       var v = porNombre[s.nombre];
@@ -860,6 +861,10 @@ function publicar(f, gal, p, vecinoHecho, marco, id, dir) {
       var bytesPng = fs.statSync(base + '.png').size;
       var sidecar = {
         nombre: gal.nombre, version: v, generador: GENERADOR,
+        /* Cuándo se escribió: desempata dos versiones del mismo objeto (#532).
+           Va dentro porque el mtime no viaja con git. No entra en el hash de
+           versión ni en el manifiesto. */
+        escrito: new Date().toISOString(),
         ra: gal.ra, dec: gal.dec,
         fuente: p.fuente || { sondeo: SONDEO, banda: PS1.cfg.banda, descargado: new Date().toISOString().slice(0, 10) },
         /* Solo si no es el de siempre, para no tocar los sidecars ya publicados. */
