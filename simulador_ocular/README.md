@@ -1142,7 +1142,12 @@ node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
 ```
 
 Las texturas del banco golden van en `scripts/fixtures/dso/` (en git) porque son
-la entrada de los tests; el resto queda en `simulador_ocular/dso/`, ignorado.
+la entrada de los tests; el resto queda en `simulador_ocular/dso/`, donde git
+solo ignora los PNG. El generador no borra la versión anterior de un objeto
+(ni con `--solo` ni con `--banco`): antes de commitear, en cada uno de los dos
+directorios se borra a mano el `.json` viejo —y su PNG en las fixtures—, o
+`test_dso_texturas.js` sale rojo (#532). En el servidor es al revés: las viejas
+se quedan hasta verificar en producción (paso 2 del despliegue).
 Tests: `node scripts/test_fuente_parche.js`, `node scripts/test_dso_texturas.js`
 y `node scripts/test_png16.js`. El listón L1.2 del ADR 0024 —con el manifiesto
 completo y `proxyRespaldo` apagado, el campo de M51 y el de NGC 7008 no emiten
@@ -1311,7 +1316,7 @@ uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
    delante. El manifiesto de esa misma tirada (`dso-texturas-datos.js`) va donde
    el resto del JS, por el paso 1 y con su `?v=N`: es lo único que hay que
    sincronizar con esta carpeta. La URL de una textura es inmutable (el hash va
-   en el nombre), así que subir una nueva no invalida nada; borrar las viejas es
+   en el nombre), así que subir una nueva no invalida nada; borrar del servidor las viejas es
    opcional y solo se hace cuando ningún manifiesto desplegado las nombra.
 
    **Desde que `dso/` se sirve con `Cache-Control: immutable` (#264), corregir
