@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bitácora Registro
  * Description: Almacena observaciones astronómicas en una tabla propia (SQL estándar, portable). Expone un endpoint REST protegido por sesión de WordPress.
- * Version:     1.41.3
+ * Version:     1.42.0
  * Author:      Israel Pérez de Tudela Vázquez
  * License:     GPL-2.0-or-later
  *
@@ -761,8 +761,12 @@ register_activation_hook( __FILE__, 'bitacora_crear_tabla' );
  * columnas que falten SIN tocar los datos existentes.
  */
 function bitacora_comprobar_version() {
+    // Aquí y no suelto en el fichero: los tests cargan el plugin sin add_filter().
+    add_filter( 'query', 'bitacora_datos_publico_vigilar' );
     if ( get_option( 'bitacora_db_version' ) !== BITACORA_VERSION ) {
         bitacora_crear_tabla();
+        // Versión nueva: el formato de datos-publico.js puede haber cambiado (#825).
+        add_action( 'shutdown', 'bitacora_datos_publico_invalidar' );
     }
 }
 add_action( 'plugins_loaded', 'bitacora_comprobar_version' );
@@ -1955,6 +1959,17 @@ function bitacora_registrar_rutas() {
             'permission_callback' => '__return_true',
         )
     );
+    // La parte por usuario de datos.js, sola (#825): la pública la sirve
+    // mapa/datos-publico.php desde un fichero, sin arrancar WordPress.
+    register_rest_route(
+        'bitacora/v1',
+        '/sesion.js',
+        array(
+            'methods'             => 'GET',
+            'callback'            => 'bitacora_sesion_js_ruta',
+            'permission_callback' => '__return_true',
+        )
+    );
 
     // ── EQUIPO (telescopios, oculares y auxiliares) ──
     // Catálogo GLOBAL (semilla) del que el observador copia para su "flota".
@@ -2941,8 +2956,12 @@ function bitacora_orden_de_la_ruta( $a, $b ) {
     return $a['id'] - $b['id'];
 }
 
-/** Emite el JavaScript de datos del visor (OBSERVADORES, OBJECTS, OBSERVACIONES, VIAJES). */
-function bitacora_datos_js( WP_REST_Request $peticion ) {
+/**
+ * La parte PÚBLICA de los datos del visor (OBSERVADORES, OBJECTS, OBSERVACIONES,
+ * VIAJES), como JavaScript. Nada de aquí depende de quién la pide: por eso se
+ * puede guardar en un fichero (bitacora_datos_publico_regenerar).
+ */
+function bitacora_datos_publico_js() {
     global $wpdb;
     $t_ob  = bitacora_nombre_tabla();
     $t_ent = bitacora_nombre_tabla_entradas();
@@ -3186,6 +3205,122 @@ function bitacora_datos_js( WP_REST_Request $peticion ) {
         }
     }
 
+    return "/* Generado por Bitácora Registro desde la base de datos. No editar a mano. */\n"
+        . 'var OBSERVADORES = ' . wp_json_encode( (object) $observadores ) . ";\n"
+        . 'var OBJECTS = ' . wp_json_encode( $objetos ) . ";\n"
+        . 'var OBSERVACIONES = ' . wp_json_encode( (object) $observaciones ) . ";\n"
+        . 'var VIAJES = ' . wp_json_encode( (object) $viajes ) . ";\n";
+}
+
+/* ---------------------------------------------------------------------------
+ * CACHÉ DE LA PARTE PÚBLICA (#825)
+ *
+ * Arrancar WordPress cuesta ~1 s (y hasta 16 s en un mal momento del servidor)
+ * antes de la primera consulta, así que cachear dentro del REST no bastaba. La
+ * parte pública se guarda en un fichero de uploads y la sirve
+ * mapa/datos-publico.php, que no carga WordPress. El fichero se rehace al
+ * terminar cualquier petición que haya escrito en una tabla del plugin: se
+ * vigila la consulta (filtro 'query', por donde pasan insert/update/delete de
+ * $wpdb), no cada manejador, para que una escritura nueva no pueda olvidarse.
+ * Lo que NO pasa por $wpdb (phpMyAdmin) no lo rehace: se rehace pidiendo
+ * /wp-json/bitacora/v1/datos.js, que siempre lee la base y reescribe el fichero.
+ * ------------------------------------------------------------------------- */
+
+/** Dónde vive el fichero: junto a datos-publico.php, que lo busca en su carpeta. */
+function bitacora_datos_publico_ruta() {
+    $d = wp_upload_dir();
+    return $d['basedir'] . '/bitacora/datos-publico.js';
+}
+
+/** ¿Es $sql una escritura en una tabla del plugin? Pura: scripts/test_datos_publico.php. */
+function bitacora_es_escritura_de_bitacora( $sql, $prefijo ) {
+    return 1 === preg_match( '/^\s*(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE|ALTER)\b/i', (string) $sql )
+        && false !== strpos( (string) $sql, $prefijo . 'bitacora_' );
+}
+
+/** Filtro 'query': a la primera escritura, apunta rehacer el fichero al cierre (ya con el COMMIT hecho). */
+function bitacora_datos_publico_vigilar( $sql ) {
+    global $wpdb;
+    static $apuntado = false;
+    if ( ! $apuntado && bitacora_es_escritura_de_bitacora( $sql, $wpdb->prefix ) ) {
+        $apuntado = true;
+        add_action( 'shutdown', 'bitacora_datos_publico_invalidar' );
+    }
+    return $sql;
+}
+
+/**
+ * Cierre de una petición que escribió: el fichero deja de valer YA y se rehace.
+ *
+ * Se borra antes de leer la base: si la regeneración muere a medias (fatal,
+ * memoria, tiempo) no queda un fichero viejo, que no caduca nunca; sin fichero,
+ * datos-publico.php cae a datos.js, lento pero al día. La marca avisa a una
+ * regeneración ya en curso de que lo que leyó es anterior a esta escritura.
+ */
+function bitacora_datos_publico_invalidar() {
+    $ruta = bitacora_datos_publico_ruta();
+    wp_mkdir_p( dirname( $ruta ) );
+    @file_put_contents( $ruta . '.marca', uniqid( '', true ) );
+    @unlink( $ruta );
+    bitacora_datos_publico_regenerar( 10 );
+}
+
+/**
+ * Lee la base, escribe el fichero si puede y devuelve el JavaScript.
+ *
+ * El bloqueo evita varias regeneraciones a la vez. $espera: 10 s quien acaba de
+ * escribir; 0 quien solo lee (datos.js), que sin bloqueo emite y no toca nada.
+ * Si la marca cambió mientras se leía, hubo otra escritura: no se publica.
+ */
+function bitacora_datos_publico_regenerar( $espera = 0 ) {
+    global $wpdb;
+    $ruta = bitacora_datos_publico_ruta();
+    if ( '1' !== (string) $wpdb->get_var( "SELECT GET_LOCK('bitacora_datos_publico', " . (int) $espera . ')' ) ) {
+        return bitacora_datos_publico_js();
+    }
+    $tmp = $ruta . '.' . uniqid( '', true ) . '.tmp';
+    try {
+        $marca = @file_get_contents( $ruta . '.marca' );
+        $js    = bitacora_datos_publico_js();
+        // Fichero temporal y rename: nadie recibe medio script de 1,2 MB.
+        if ( wp_mkdir_p( dirname( $ruta ) ) && false !== @file_put_contents( $tmp, $js )
+            && @file_get_contents( $ruta . '.marca' ) === $marca ) {
+            @rename( $tmp, $ruta );
+        }
+    } finally {
+        @unlink( $tmp );
+        $wpdb->get_var( "SELECT RELEASE_LOCK('bitacora_datos_publico')" );
+    }
+    return $js;
+}
+
+/**
+ * La parte POR USUARIO: OBSERVADOR_ACTIVO y SESION_INICIADA.
+ *
+ * OBSERVADOR_ACTIVO: quién está mirando el mapa, para que arranque con SUS
+ * observaciones. El mapa se sirve como fichero estático (/mapa.html), así que
+ * no pasa por wp_head y no tiene la inyección de BITACORA_WP: un endpoint que
+ * carga con la cookie de sesión es el único sitio donde el mapa puede
+ * enterarse. Sale siempre con nocache_headers() (private, no-store), así que
+ * no hay caché que sirva la clave de uno a otro.
+ *
+ * La cookie se valida a mano porque un <script src> no puede mandar el nonce
+ * del REST y, sin él, WordPress atiende la petición como anónima aunque la
+ * sesión viaje: get_current_user_id() devuelve 0 aquí. Es lectura pura, y la
+ * clave que se emite ya viaja en OBSERVADORES, que es público.
+ */
+function bitacora_sesion_js() {
+    $uid = get_current_user_id();
+    if ( ! $uid ) {
+        $uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
+    }
+    // SESION_INICIADA va aparte de la clave: un usuario logado sin ficha de observador tiene clave ''.
+    return 'var OBSERVADOR_ACTIVO = ' . wp_json_encode( bitacora_observador_clave_de_usuario( $uid ) ) . ";\n"
+        . 'var SESION_INICIADA = ' . ( $uid ? 'true' : 'false' ) . ";\n";
+}
+
+/** Emite $js como JavaScript sin caché y termina. */
+function bitacora_emitir_js( $js ) {
     while ( ob_get_level() > 0 ) {
         ob_end_clean();
     }
@@ -3194,31 +3329,22 @@ function bitacora_datos_js( WP_REST_Request $peticion ) {
         header( 'Content-Type: application/javascript; charset=utf-8' );
         header( 'X-Content-Type-Options: nosniff' );
     }
-    echo "/* Generado por Bitácora Registro desde la base de datos. No editar a mano. */\n";
-    echo 'var OBSERVADORES = ' . wp_json_encode( (object) $observadores ) . ";\n";
-    echo 'var OBJECTS = ' . wp_json_encode( $objetos ) . ";\n";
-    echo 'var OBSERVACIONES = ' . wp_json_encode( (object) $observaciones ) . ";\n";
-    echo 'var VIAJES = ' . wp_json_encode( (object) $viajes ) . ";\n";
-
-    // OBSERVADOR_ACTIVO: quién está mirando el mapa, para que arranque con SUS
-    // observaciones. El mapa se sirve como fichero estático (/mapa.html), así que
-    // no pasa por wp_head y no tiene la inyección de BITACORA_WP: este endpoint,
-    // que ya carga con la cookie de sesión, es el único sitio donde el mapa puede
-    // enterarse. La respuesta ya sale con nocache_headers() (private, no-store),
-    // así que no hay caché que sirva la clave de uno a otro.
-    //
-    // La cookie se valida a mano porque un <script src> no puede mandar el nonce
-    // del REST y, sin él, WordPress atiende la petición como anónima aunque la
-    // sesión viaje: get_current_user_id() devuelve 0 aquí. Es lectura pura, y la
-    // clave que se emite ya viaja en OBSERVADORES, que es público.
-    $uid = get_current_user_id();
-    if ( ! $uid ) {
-        $uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
-    }
-    echo 'var OBSERVADOR_ACTIVO = ' . wp_json_encode( bitacora_observador_clave_de_usuario( $uid ) ) . ";\n";
-    // Aparte de la clave: un usuario logado sin ficha de observador tiene clave ''.
-    echo 'var SESION_INICIADA = ' . ( $uid ? 'true' : 'false' ) . ";\n";
+    echo $js;
     exit;
+}
+
+/**
+ * GET /datos.js: todo junto, leído de la base y sin caché, como siempre. Lo
+ * usan el mapa.html anterior a #825 que quede en la caché de algún navegador y
+ * datos-publico.php cuando no encuentra el fichero; de paso lo reescribe.
+ */
+function bitacora_datos_js( WP_REST_Request $peticion ) {
+    bitacora_emitir_js( bitacora_datos_publico_regenerar() . bitacora_sesion_js() );
+}
+
+/** GET /sesion.js: solo la parte por usuario. */
+function bitacora_sesion_js_ruta( WP_REST_Request $peticion ) {
+    bitacora_emitir_js( bitacora_sesion_js() );
 }
 
 /* ===========================================================================

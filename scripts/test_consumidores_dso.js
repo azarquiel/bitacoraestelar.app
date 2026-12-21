@@ -29,7 +29,9 @@ var PAGINAS = ['simulador_ocular/ocular-wordpress.html',
 PAGINAS.forEach(function (p) {
   var html = fs.readFileSync(path.join(RAIZ, p), 'utf8');
   function pos(f) {
-    var m = html.match(new RegExp('<script src="/wp-content/uploads/bitacora/' + f.replace(/\./g, '\\.') + '\\?v=[0-9_]+" defer>'));
+    // El registro los lleva inertes (data-sim-src) y el formulario los inyecta
+    // en el orden del HTML: la regla del orden es la misma.
+    var m = html.match(new RegExp('<script (?:type="text/plain" data-sim-)?src="/wp-content/uploads/bitacora/' + f.replace(/\./g, '\\.') + '\\?v=[0-9_]+"( defer)?>'));
     return m ? m.index : -1;
   }
   var ps1 = pos('bitacora-ps1.js'), png = pos('bitacora-png16.js'), man = pos('dso-texturas-datos.js');
@@ -38,6 +40,44 @@ PAGINAS.forEach(function (p) {
   ok(png >= 0 && png < ps1, 'bitacora-png16.js va antes que bitacora-ps1.js');
   ok(man >= 0 && man < ps1, 'dso-texturas-datos.js va antes que bitacora-ps1.js');
 });
+
+/* Carga perezosa del simulador en el registro: ninguno de sus ficheros baja al
+   abrir la página, gaia-color sigue antes que gaia-render (lo lee al evaluarse)
+   y el formulario los inyecta conservando el orden. */
+(function () {
+  var html = fs.readFileSync(path.join(RAIZ, PAGINAS[1]), 'utf8');
+  var js = fs.readFileSync(path.join(RAIZ, 'registro/resources/js/bitacora-formulario.js'), 'utf8');
+  var arranque = (html.match(/<script src="[^"]+" defer>/g) || []).join(' ');
+  console.log('registro, simulador perezoso:');
+  ok(!/gaia-render|gaia-color|bitacora-ps1|png16|cumulos|galaxias|nebulosas|globulares|brillantes|texturas/.test(arranque),
+     'ningún fichero del simulador se carga al arrancar');
+  ok((html.match(/data-sim-src=/g) || []).length === 11, 'las 11 etiquetas del simulador van inertes');
+  ok(html.indexOf('bitacora-gaia-color.js') < html.indexOf('bitacora-gaia-render.js'), 'gaia-color va antes que gaia-render');
+  ok(/script\[data-sim-src\]/.test(js) && /s\.async\s*=\s*false/.test(js), 'el formulario los inyecta en orden (async=false)');
+  ok(/if\(!_simListo \|\| !window\.BitacoraGaiaRender\)/.test(js), 'el modal espera al lote entero, no solo a gaia-render');
+
+  /* El cargador, con un DOM de mentira: falla el primero (gaia-color), el lote
+     no se da por listo y el reintento reinyecta los tres, en orden. */
+  var a = js.indexOf('  var _simCarga=null'), b = js.indexOf('  function precalentarSim(e){');
+  var falla = { a: true }, creados = [];
+  var doc = {
+    querySelectorAll: function () { return ['a', 'b', 'c'].map(function (n) { return { getAttribute: function () { return n; } }; }); },
+    createElement: function () { return { remove: function () {} }; },
+    head: { appendChild: function (s) { creados.push(s.src + ':' + s.async); setTimeout(function () { falla[s.src] ? s.onerror() : s.onload(); }, 0); } }
+  };
+  var sim = new Function('document', js.slice(a, b) + '; return { cargar: cargarSimulador, listo: function(){ return _simListo; } };')(doc);
+  var p1 = sim.cargar();
+  ok(p1 === sim.cargar(), 'dos llamadas seguidas comparten la carga');
+  p1.then(function () { ok(false, 'un fichero caído rechaza la carga'); }, function () {
+    ok(creados.join() === 'a:false,b:false,c:false' && !sim.listo(), 'un fichero caído: rechaza y el lote no queda listo');
+    falla = {}; creados = [];
+    return sim.cargar().then(function () {
+      ok(creados.join() === 'a:false,b:false,c:false' && sim.listo(), 'el reintento reinyecta el lote entero y queda listo');
+      creados = [];
+      return sim.cargar().then(function () { ok(creados.length === 0, 'ya listo, no vuelve a inyectar'); });
+    });
+  }).catch(function (e) { ok(false, 'cargador: ' + e); });   // acaba antes que php -S: el recuento final lo vigila
+})();
 
 /* Servidor de desarrollo: un php -S efímero sobre una copia de la fixture en
    simulador_ocular/dso/ (ignorado en git), que se borra al acabar. */
@@ -142,7 +182,7 @@ puertoLibre().then(function (p) {
   ok(!fuga || fuga.estado !== 200 || !/sim-aux2-input/.test(String(fuga.cuerpo)), 'no sale de dso/ con ../');
   /* Guardián de cardinalidad (ADR 0005): si un then se salta por una excepción
      tragada, el recuento baja de 11 aunque `fallos` siga a 0. */
-  ok(comprobaciones >= 11, 'se ejecutaron todas las comprobaciones (' + comprobaciones + ' ≥ 11)');
+  ok(comprobaciones >= 20, 'se ejecutaron todas las comprobaciones (' + comprobaciones + ' ≥ 20)');
   console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\nTodo verde.');
   process.exitCode = fallos ? 1 : 0;
 }).catch(function (e) {

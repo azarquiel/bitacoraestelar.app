@@ -16,8 +16,8 @@ Lo específico de Claude va en `CLAUDE.md`.
 ## Arquitectura y estilo
 
 ### Backend (WordPress & PHP)
-- Ubicación: Todo el código personalizado vive en `resources/plugins/bitacora-registro`.
-- Base de Datos: Tablas personalizadas `{prefix}bitacora` y `{prefix}bitacora_objetos`. Usa `$wpdb`. Prefijo de tablas en producción: `dgrh_` (`dgrh_bitacora_observaciones`, `dgrh_bitacora_entradas`...). Base de datos: `mdgboybv_yfbj1`.
+- Ubicación: el plugin WordPress vive en `resources/plugins/bitacora-registro`; los proxys PHP del simulador, en `simulador_ocular/*.php`; `mapa/datos-publico.php` sirve los datos públicos del mapa sin WordPress y se sube a `/wp-content/uploads/bitacora/` (`mapa/docs/adr/0003-los-datos-publicos-son-un-fichero.md`).
+- Base de Datos: nombres de tabla vía `bitacora_nombre_tabla*()` y `bitacora_equipo_tabla()` en el plugin. Usa `$wpdb`. Prefijo de tablas en producción: `dgrh_` (`dgrh_bitacora_observaciones`, `dgrh_bitacora_entradas`...). Base de datos: `mdgboybv_yfbj1`.
 - API: Endpoints REST bajo el namespace `/wp-json/bitacora/v1/*`.
 - Producción: El dominio base es `bitacoraestelar.app`.
 - **Versión del plugin**: al modificar el plugin, sube el número en la cabecera `Version:` de `bitacora-registro.php`. Es el único sitio: la constante `BITACORA_VERSION` se lee de ahí (`get_file_data`) y es la que dispara la migración automática de esquema (`bitacora_comprobar_version()` en `plugins_loaded`). Sin subirla, las columnas/tablas nuevas no se crean en producción y las peticiones que las usan fallan con 500.

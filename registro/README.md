@@ -680,7 +680,8 @@ Todas las rutas cuelgan de `/wp-json/bitacora/v1/`.
 | `POST` | `/objetos` | Sí | Registra un objeto por identificador (lo resuelve en SIMBAD y calcula su posición) |
 | `GET` | `/resolver?q=M104` | No | Localiza un objeto en SIMBAD **sin guardarlo** (para el buscador del mapa) |
 | `GET` | `/observadores` | No | Lista los observadores |
-| `GET` | `/datos.js` | No | Emite `OBSERVADORES`/`OBJECTS`/`OBSERVACIONES`/`VIAJES` como JavaScript para el visor |
+| `GET` | `/datos.js` | No | Emite `OBSERVADORES`/`OBJECTS`/`OBSERVACIONES`/`VIAJES` y la sesión como JavaScript, y rehace `datos-publico.js` (respaldo del visor) |
+| `GET` | `/sesion.js` | No | Emite `OBSERVADOR_ACTIVO` y `SESION_INICIADA` de quien pide, sin caché |
 | `GET` | `/equipo/catalogo` | Sí | Catálogo global de telescopios/oculares/auxiliares/filtros |
 | `GET` | `/equipo` | Sí | Equipo personal del usuario más el compartido con él (#495): cada pieza ajena lleva `de`, el nombre visible del propietario (nunca su login ni su correo). Orden: propias, luego compartidas por propietario y por nombre |
 | `GET` | `/equipo/compartir` | Sí | Las dos listas, `{comparto, conmigo}`, con nombres de usuario: a quién comparto mi flota y quién la comparte conmigo (#494) |
@@ -690,7 +691,8 @@ Todas las rutas cuelgan de `/wp-json/bitacora/v1/`.
 | `PUT`/`DELETE` | `/equipo/{tipo}/{id}` | Sí | Edita/borra una pieza *(solo el dueño)* |
 
 Las rutas de lectura pública (`/objetos` GET, `/resolver`, `/observadores`,
-`/datos.js`) sirven datos que ya son públicos en el mapa. Las de escritura y las
+`/datos.js`) sirven datos que ya son públicos en el mapa; `/sesion.js` solo dice
+quién pide. Las de escritura y las
 de observaciones exigen sesión.
 
 ---
@@ -768,6 +770,12 @@ Y, para el botón *Generar con el simulador*, los del simulador de ocular:
 `bitacora-gaia-render.js`, `bitacora-gaia-color.js` y sus catálogos
 (`galaxias-datos.js`, `globulares-datos.js`, `nebulosas-datos.js`,
 `estrellas-carbono-datos.js`).
+
+En `registrar-observacion-wordpress.html` esos ficheros van inertes
+(`<script type="text/plain" data-sim-src="…">`): no bajan al abrir la página.
+`bitacora-formulario.js` (`cargarSimulador`) los inyecta, en el orden del HTML,
+al pasar el ratón o el foco por *Generar con el simulador*. Un fichero nuevo
+del simulador se añade ahí con `data-sim-src`, no con `defer`.
 
 > WordPress **no permite** subir `.js` desde la biblioteca de medios.
 
@@ -876,7 +884,8 @@ El esquema ya guarda la observación **completa**: la cabecera (qué, quién,
 cuándo, dónde y la posición del cielo), las **entradas por aumento** con sus
 textos y sus **imágenes**, la sección de **Exploración**, y el catálogo de
 **objetos del mapa** con su posición calculada automáticamente. El plugin
-alimenta el visor directamente por `/wp-json/bitacora/v1/datos.js`.
+alimenta el visor con el fichero `datos-publico.js`, que rehace en cada escritura
+(`mapa/docs/adr/0003-los-datos-publicos-son-un-fichero.md`).
 
 Pendiente menor: el atlas del Grupo Local usa los objetos extragalácticos de la
 base de datos, pero conserva un pequeño catálogo de respaldo en `grupo-local.js`
