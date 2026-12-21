@@ -250,11 +250,7 @@ function sidecars(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); })
     .map(function (n) {
-      var s = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
-      /* Cuándo se escribió, que es lo que desempata dos sidecars del mismo
-         objeto. No va al manifiesto: las filas se construyen campo a campo. */
-      s._mtime = fs.statSync(path.join(dir, n)).mtimeMs;
-      return s;
+      return JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
     });
 }
 
@@ -273,7 +269,7 @@ function sidecars(dir) {
 function escribirFila(dir, nombre, motivo, ra, dec, v, auditoria) {
   fs.mkdirSync(dir, { recursive: true });
   var s = { nombre: nombre, modelo: 'fila', motivo: motivo,
-            version: v, generador: GENERADOR, ra: ra, dec: dec };
+            version: v, generador: GENERADOR, escrito: new Date().toISOString(), ra: ra, dec: dec };
   /* `ausencia-excesiva` es el único motivo que se mide sobre píxeles: su
      auditoría va al sidecar para que el veredicto se pueda revisar sin volver a
      bajar el parche. Los demás motivos no la tienen y no la escriben. */
@@ -347,20 +343,41 @@ function rangoSidecar(s) {
   return s.motivo === 'ausencia-excesiva' ? 2 : 0;
 }
 
-/* ¿Manda `s` sobre `v`, siendo los dos sidecars del mismo objeto? */
+/* El número de `GENERADOR` con que se escribió el sidecar: subirlo es como se
+   republica el banco entero (ADR 0026). Como número, que «10» va después de «9». */
+function numGenerador(s) {
+  var m = /(\d+)\s*$/.exec(s.generador || '');
+  return m ? +m[1] : 0;
+}
+
+/* ¿Manda `s` sobre `v`, siendo los dos sidecars del mismo objeto?
+   Todo sale del CONTENIDO del sidecar, que es lo que versiona git (#369): la
+   fecha del fichero la pone el checkout, y dos checkouts del mismo commit
+   elegían versiones distintas. El último criterio, el hash, no dice cuál es la
+   nueva (68f9ca0); solo hace el orden total, para que no decida readdir. */
 function mandaSobre(s, v) {
   if (rangoSidecar(s) !== rangoSidecar(v)) return rangoSidecar(s) > rangoSidecar(v);
   if (s._prio !== v._prio) return s._prio > v._prio;
-  return s._mtime >= v._mtime;
+  if (numGenerador(s) !== numGenerador(v)) return numGenerador(s) > numGenerador(v);
+  /* `escrito` (textura y fila) desempata dos republicaciones del mismo día; un
+     sidecar anterior a #369 no lo lleva y pierde ante uno que sí, que es más
+     nuevo. Entre dos de antes, el día de descarga: así salía el manifiesto de la
+     fase 2 (68 de 68 pares). */
+  var es = s.escrito || '', ev = v.escrito || '';
+  if (es !== ev) return es > ev;
+  var ds = (s.fuente || {}).descargado || '', dv = (v.fuente || {}).descargado || '';
+  if (ds !== dv) return ds > dv;
+  return String(s.version) > String(v.version);
 }
 
 function sidecarsUnicos(dir) {
   var porNombre = {};
   var deFixtures = sidecars(FIXTURES).map(function (s) { s._prio = 0; return s; });
   var deSalida = (dir === FIXTURES ? [] : sidecars(dir)).map(function (s) { s._prio = 1; return s; });
-  /* Tres criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
-     sobre una imagen), el directorio (salida sobre fixtures) y la FECHA. La
-     fecha no estaba y hacía falta: una republicación deja en disco el sidecar
+  /* Criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
+     sobre una imagen), el directorio (salida sobre fixtures), el generador y las
+     fechas que van DENTRO del sidecar (`escrito`, `fuente.descargado`), nunca
+     la del fichero (#369). Una fecha hacía falta: una republicación deja en disco el sidecar
      viejo y el nuevo del mismo objeto, los dos de rango 1, y el desempate era
      «el último que devuelva readdir», o sea el orden alfabético del hash de la
      versión. Con eso el manifiesto salía a medias —30 filas nuevas y 38 viejas
@@ -860,6 +877,9 @@ function publicar(f, gal, p, vecinoHecho, marco, id, dir) {
       var bytesPng = fs.statSync(base + '.png').size;
       var sidecar = {
         nombre: gal.nombre, version: v, generador: GENERADOR,
+        /* Cuándo se escribió, al milisegundo, para que `mandaSobre` sepa cuál de
+           dos versiones es la nueva sin mirar la fecha del fichero (#369). */
+        escrito: new Date().toISOString(),
         ra: gal.ra, dec: gal.dec,
         fuente: p.fuente || { sondeo: SONDEO, banda: PS1.cfg.banda, descargado: new Date().toISOString().slice(0, 10) },
         /* Solo si no es el de siempre, para no tocar los sidecars ya publicados. */
