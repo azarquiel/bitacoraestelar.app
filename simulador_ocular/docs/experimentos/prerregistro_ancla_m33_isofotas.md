@@ -51,11 +51,16 @@ arnés. No se ajusta ninguno a esas cifras.
 - Interpolación: PCHIP de µ̄ frente a log10 A. Variante de Fritsch–Carlson:
   en cada nodo interior la derivada es la media armónica ponderada de las dos
   secantes vecinas, `(w1+w2)/(w1/d1 + w2/d2)` con `w1 = 2h2+h1`,
-  `w2 = h2+2h1`, y cero si las secantes cambian de signo. En los dos extremos,
+  `w2 = h2+2h1`, y cero si las secantes cambian de signo. El subíndice 1 es
+  el intervalo de la izquierda del nodo (hacia áreas menores) y el 2 el de la
+  derecha; h es el ancho en log10 A y d la secante. En los dos extremos,
   la secante del intervalo. La lineal no se juzga: su tangencia cae siempre en
   un nodo (19,14′ es el nodo A = 1151 arcmin²). Se imprime como dato.
+- El µ local de la tabla (sin listón) se interpola igual, PCHIP en log10 A.
 - Si el máximo de F cae en el primer o el último punto de la tabla, no hay
-  tangencia: L2 se registra como NO PASA.
+  tangencia. Vale para toda tangencia que se juzgue: en la de cielo 21,83, L2
+  y L3 se registran como NO PASA; en cualquiera de las cinco del barrido de
+  M33, L4 NO PASA; en cualquiera de las del control, C1 NO PASA.
 - El arnés evalúa e imprime **todos** los listones y solo después aborta.
 - La salida de la corrida se guarda en
   `simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
@@ -67,7 +72,7 @@ Cualquiera que no pase hace abortar el arnés (salvo con `--sin-ancla`).
 | # | Qué | Referencia | Tolerancia |
 |---|---|---:|---:|
 | L1 | Coherencia interna de la columna `m_r_B` | la fila anterior | 0,05 mag |
-| C1 | Control del interpolador: barrido de un exponencial muestreado en las 17 áreas frente al mismo exponencial sin muestrear | su propio barrido analítico | 0,25′ |
+| C1 | Control del interpolador: barrido de un exponencial muestreado en las 17 áreas frente al mismo exponencial sin muestrear | su propio barrido analítico | 0,25′, radio a radio y en recorrido |
 | L2 | Radio de tangencia de M33, cielo 21,83 | 18,7′ | 2′ |
 | L3 | Brillo medio en el borde | 22,43 | 0,15 mag |
 | L4 | Recorrido del radio al barrer el cielo 21→22 | 18,5–18,75′ | ≤ 0,5′ |
@@ -83,13 +88,20 @@ Cualquiera que no pase hace abortar el arnés (salvo con `--sin-ancla`).
 - **C1.** Disco exponencial circular con h = 6,06′ (la escala equivalente de
   M33 que da el tercero) y brillo central 21,0 en V. Se calcula su recorrido
   de tangencia dos veces: con µ̄ analítico y con µ̄ muestreado en las 17 áreas
-  del CSV y pasado por el envoltorio. Se juzga la diferencia de recorridos. Si
+  del CSV y pasado por el envoltorio. El brazo analítico se busca en el mismo rango de radios que la tabla
+  (1,8′ a 25,3′). Se juzgan dos cosas, las dos con 0,25′: el mayor
+  `|r muestreado − r analítico|` de los cinco cielos, y la diferencia de
+  recorridos. La primera es la que rechaza un interpolador enganchado a un
+  nodo o desplazado. Si
   C1 no pasa, el interpolador no resuelve el barrido con esta rejilla y L4 se
   registra como **NO JUZGABLE**, no como pasa ni como falla.
 - **L2 y L3.** Son los del arnés actual, sin tocar. Además se imprime, sin
   listón, F de tangencia (Crumey 1,378) y el cruce con F = 1,378.
 - **L4.** El del arnés actual, sin tocar: tangencias a cielo 21, 21,25, 21,5,
-  21,75 y 22, máximo menos mínimo del radio.
+  21,75 y 22, máximo menos mínimo del radio. El control solo resuelve 0,25′,
+  media barra de este listón: un recorrido de M33 entre 0,25′ y 0,75′ se
+  registra como **NO JUZGABLE**. PASA por debajo de 0,25′; NO PASA por encima
+  de 0,75′.
 - **L5 y L6.** `telescopio(475, 157, 2,36, 5,08, 1/1,6)` con cielo 21,83. µ∞
   es `muLimite` con área 1e12 arcmin². El coeficiente sale de `muLimite` en
   A = 1 arcmin²: `10^(0,4·q·(µ∞ − µ(1))) − 1`, que es `(R_a/(M²·C_a))^q` con
@@ -105,6 +117,14 @@ Cualquiera que no pase hace abortar el arnés (salvo con `--sin-ancla`).
 - **C1.** Un interpolador que se engancha a los nodos. Con la lineal el
   recorrido es 0 o un salto de nodo (unos 1,6′ entre A = 969 y 1151), frente a
   unos 0,9′ analíticos: diferencia de 0,7′ o más, rechazada.
+  La cifra de 1,6′ supone que la tangencia del control cae en ese intervalo;
+  no se ha calculado dónde cae. Por eso C1 juzga también radio a radio: un
+  salto a un nodo vecino desplaza al menos un radio más de 0,25′ aunque el
+  recorrido se parezca.
+  **C1 no ve un error en cómo la curva umbral depende del cielo:** sus dos
+  brazos usan la misma curva. Esa dependencia solo la anclan los tres puntos
+  del autotest (cielo 21,83) y L5–L6. El criterio 5 del ticket, el barrido
+  como test de implementación, sigue sin quedar cubierto.
 - **L2.** Usar el semieje mayor en vez del radio equivalente: 18,9′/√0,589 ≈
   24,6′, rechazado. **L2 no distingue nodos vecinos:** una tangencia en el
   nodo siguiente (A = 1296, 20,3′) pasaría. El perfil del catálogo (20,93′)
@@ -198,3 +218,8 @@ Huecos cerrados en el commit siguiente, antes de correr nada:
 5. Origen de las cifras de Herschel: declarado de segunda mano.
 6. Implementación: variante de PCHIP, fuera de rango, máximo en el borde,
    orden de evaluación y áreas de L6.
+- Segunda pasada sobre `62df18f`: seis precisiones cerradas en este commit.
+  C1 juzga radio a radio; banda NO JUZGABLE de L4 (0,25′–0,75′); orden de
+  intervalos de PCHIP; la regla del extremo vale para L3, L4 y C1; C1 no ve
+  la dependencia con el cielo; interpolación del µ local. El arnés estaba
+  escrito y sin ejecutar cuando se cerraron.
