@@ -2528,8 +2528,10 @@ su flujo sobre `∫Σ·S1`:
 
 En 14,07-16,07 de ≤2 el criterio explica −0,0032 de −0,0683: no es la
 causa. En 17,07-19,07 de ≤2 quita −0,0344, más que el residuo de esos dos
-rangos (−0,0204): ahí el déficit es del criterio, con `c` no anclada al
-criterio fuera de la Tabla A.1 (hecho ya conocido, no predicción). «G→V de
+rangos (−0,0204). Es un reparto, sin veredicto: no resta lo que `c` ya
+espera perder, así que solo dice que el criterio basta para explicar ese
+déficit, con `c` no anclada al criterio fuera de la Tabla A.1 (hecho ya
+conocido, no predicción). «G→V de
 las filas sin color» no aplica: el criterio no cuenta esas filas.
 
 **Regla 3 (rama horizontal).** Pico = 0,3888 del modelo de 14,07-16,07.
@@ -2558,14 +2560,30 @@ LF. Quitarlo y renormalizar sube el resto un 13 % en todos los anillos:
 acerca ≤2 y ≤4, y empeora ≤0,25 y ≤8, que ya van por exceso (1,092 y
 1,112). El arreglo, con ancla publicada de la morfología de la HB de M13,
 va a un ticket del generador de la LF (`scripts/gen_lf_globulares.py`); no
-es una hija de atribución.
+es una hija de atribución. Ese ticket no está abierto: abrirlo o no es
+decisión del dueño de #615, y hasta entonces el rojo de ≤2 no tiene otro
+dueño que el límite declarado.
+
+**Origen de las cifras del prerregistro (revisión de código).** Las φ de
+los bins de V = 14,19 a 15,19 (3,30e-5 … 6,73e-5), el 0,088 del bin 12 y
+el 0,3888 del pico salen de la LF versionada, desde la raíz del repo:
+
+```
+node -e "global.window={};require('./resources/js/lf-globulares-datos.js');require('./simulador_ocular/resources/js/globulares-datos.js');require('./resources/js/bitacora-cumulos.js');var p=window.BitacoraCumulos.lfInterpolada(-1.53).phi,s=0,i;for(i=10;i<=17;i++)s+=p[i];var b=j=>Math.exp(Math.log(p[11])+(j-11)/3*Math.log(p[14]/p[11]));console.log(p.slice(10,15).map(x=>x.toExponential(2)).join(' '),((p[12]-b(12))/s).toFixed(3),((p[12]-b(12)+p[13]-b(13))/s).toFixed(4))"
+```
+
+El 0,14 del sesgo del bulto es 0,088 / 0,611 (el bin 12 sobre el modelo
+sin pico). V_HB = 14,90 de Harris 2010 no está versionado: es contexto y
+ninguna regla lo usa.
 
 **Atribución del residuo (AC1).**
 
-- ≤2 (−0,0857): −0,0683 en 14,07-16,07 es forma de la LF (rama horizontal
-  mal puesta), no muestreo ni criterio; −0,0204 en 17,07-19,07 es del
-  criterio de recuento; +0,0123 en 16,07-17,07 es exceso, parte HB azul;
-  −0,0093 de gigantes es compatible con muestreo, sin potencia.
+- ≤2 (−0,0857): −0,0683 en 14,07-16,07 no es muestreo ni criterio; la
+  regla 3 lo da por forma de la LF (rama horizontal mal puesta), pasando
+  justo. −0,0204 en 17,07-19,07 no es muestreo; el criterio de recuento
+  basta para explicarlo (reparto, sin veredicto). +0,0123 en 16,07-17,07
+  es exceso, parte HB azul. −0,0093 de gigantes es compatible con
+  muestreo, sin potencia.
 - ≤4 (−0,1058): −0,1022 son gigantes, **marginal**: sin atribuir. La regla
   no rechaza una pérdida real menor que ~40 % en un anillo.
 
@@ -3512,10 +3530,12 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
 ## Límites declarados
 
 - **Déficit de flujo de M13 en 1-4 r_h (#615).** La conservación de ≤2
-  (0,914) y la total (0,944) siguen sin pasar. En ≤2 la causa mayor es la
-  rama horizontal, que la LF de PARSEC pone en un pico en V ≈ 14,7-14,9 y
-  M13 tiene azul y repartida hasta V ≈ 17 (`fusion_blending_615.txt`); no
-  se corrige aquí porque la LF es un fichero generado común a todos los
+  (0,914) y la total (0,944) siguen sin pasar. En ≤2 el mayor término
+  (14,07-16,07) no es muestreo, y la regla prerregistrada lo da por la
+  rama horizontal: la LF de PARSEC la pone en un pico en V ≈ 14,7-14,9 y
+  en el fixture hay azules hasta V ≈ 17 (`fusion_blending_615.txt`). El
+  veredicto pasa justo (36 azules contra un mínimo de 33) y ≤4 no lo
+  confirma. No se corrige aquí porque la LF es un fichero generado común a todos los
   globulares. En ≤4 el déficit son gigantes (F o/m 0,614, p2 0,045,
   marginal): la regla no distingue muestreo de pérdida real por debajo de
   ~40 % en un anillo. El exceso de rojas de 16,07-17,07 (8-13 %) queda sin
