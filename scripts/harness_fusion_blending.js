@@ -553,15 +553,18 @@ if (process.argv.indexOf('--atribucion') > 0) {
   console.log('               ' + ETQ.map(function (s) { return s.padStart(12); }).join(''));
   console.log('sin color / N ' + sinColor.map(function (p) { return (p[1] + '/' + p[0]).padStart(12); }).join(''));
   console.log('\n── Atribución (#590): observado / modelo por anillo y rango (banda V, solo miembros)');
+  var A615 = [];   // por anillo, lo que el bloque de #615 lee después
   for (var ka = 0; ka < NA; ka++) {
     var r0 = ANILLOS[ka], r1 = Math.min(ANILLOS[ka + 1], pob.rtAs), NT = 400, h = (r1 - r0) / NT;
     var mN = new Float64Array(NR), mF = new Float64Array(NR), mF2 = new Float64Array(NR), mNt = new Float64Array(NR);
     var mS = new Float64Array(NR), S1mod = 0, S2v = 0, S2tot = 0;
+    var muF = new Float64Array(NB), muN = new Float64Array(NB);
     for (var it2 = 0; it2 <= NT; it2++) {
       var rr = r0 + it2 * h, sg = pob.sigma(rr) * (it2 === 0 || it2 === NT ? 0.5 : 1) * 2 * Math.PI * rr * h;
       for (kb = 0; kb < NB; kb++) {
         var cc = pob.completitud(mAp[kb], rr), velo = mAp[kb] > MCUT, ex = velo ? cc : 1;
         mN[rBin[kb]] += sg * num[kb] * cc;                       // lo que debe traer el catálogo
+        muF[kb] += sg * num[kb] * ex; muN[kb] += sg * num[kb] * cc;   // medias de Poisson por bin (#615)
         if (!velo) mS[rBin[kb]] += sg * num[kb] * (1 - cc);      // lo que deben traer las sintéticas
         mF[rBin[kb]] += sg * num[kb] * fB[kb] * ex;
         mNt[rBin[kb]] += sg * num[kb];
@@ -591,7 +594,126 @@ if (process.argv.indexOf('--atribucion') > 0) {
                   ((oF[q2] - mF[q2]) / S1mod).toFixed(4).padStart(9) +
                   (arriba ? '—' : ((oF2[q2] - mF2[q2]) / S2v).toFixed(4)).padStart(9));
     }
+    A615[ka] = { muF: muF, muN: muN, oF: oF, oN: oN, mNt: mNt, S1mod: S1mod };
   }
+
+  /* ── #615: el déficit de 1-4 r_h, por rango de V ───────────────────────────
+     Prerregistro: ADR 0039, «El déficit de flujo en 1-4 r_h». Las reglas y sus
+     umbrales están fijados allí antes de medir; aquí no se elige nada. Las
+     líneas van sangradas: los lectores de la atribución buscan las suyas al
+     principio de línea (test_criterio_recuento.js, spike_636_*). */
+  var alea = function (semilla) {   // mulberry32, el de bitacora-cumulos.js (no lo exporta)
+    var s = semilla >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  var pois = function (rnd, mu) {
+    if (mu < 30) { var L = Math.exp(-mu), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; }
+    var z = Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+    return Math.max(0, Math.round(mu + Math.sqrt(mu) * z));
+  };
+  /* Regla 1. mus: medias por bin; pesos: flujo por estrella del bin (1 para
+     cuentas); obs: lo observado. Semilla 615 reiniciada en cada llamada. */
+  var muestreo = function (mus, pesos, obs) {
+    var rnd = alea(615), T = 4000, sims = new Float64Array(T), mod = 0, menor = 0;
+    for (var k = 0; k < mus.length; k++) mod += mus[k] * pesos[k];
+    for (var t = 0; t < T; t++) {
+      var s = 0;
+      for (k = 0; k < mus.length; k++) s += pois(rnd, mus[k]) * pesos[k];
+      sims[t] = s; if (s <= obs) menor++;
+    }
+    sims.sort();
+    var p = menor / T, p2 = 2 * Math.min(p, 1 - p);
+    var semi = Math.max(mod - sims[Math.floor(0.025 * T)], sims[Math.ceil(0.975 * T) - 1] - mod) / mod;
+    return { p2: p2, semi: semi, om: obs / mod,
+             v: p2 < 0.04 ? 'no es muestreo' : p2 <= 0.06 ? 'marginal'
+              : semi < 0.091 ? 'muestreo, con potencia' : 'compatible con muestreo, sin potencia' };
+  };
+  var binsDe = function (q) { var l = []; for (var k = 0; k < NB; k++) if (rBin[k] === q) l.push(k); return l; };
+  var JUZGADOS = [3, 4];   // ≤2 y ≤4
+  console.log('\n── #615, regla 1: ¿muestreo? 4000 realizaciones de Poisson del modelo por celda (semilla 615)');
+  console.log('  anillo rango V        F o/m   p2 flujo  ±95 %   p2 cuentas  veredicto');
+  JUZGADOS.forEach(function (ka) {
+    for (var q = 0; q <= 4; q++) {
+      var bs = binsDe(q), d = A615[ka];
+      var f = muestreo(bs.map(function (k) { return d.muF[k]; }), bs.map(function (k) { return fB[k]; }), d.oF[q]);
+      var n = muestreo(bs.map(function (k) { return d.muN[k]; }), bs.map(function () { return 1; }), d.oN[q]);
+      console.log('  ' + ETQ[ka].padEnd(7) + ETQR[q].padEnd(13) + f.om.toFixed(3).padStart(7) + f.p2.toFixed(4).padStart(10) +
+                  (100 * f.semi).toFixed(1).padStart(7) + n.p2.toFixed(4).padStart(12) + '   ' + f.v);
+    }
+  });
+  var gMu = [], gF = [], gObs = 0;
+  A615.forEach(function (d) { binsDe(0).forEach(function (k) { gMu.push(d.muF[k]); gF.push(fB[k]); }); gObs += d.oF[0]; });
+  var gig = muestreo(gMu, gF, gObs);
+  console.log('  gigantes (V < ' + BORDES[1].toFixed(2) + ') de los seis anillos juntas, informativa: F o/m ' + gig.om.toFixed(3) +
+              '  p2 ' + gig.p2.toFixed(4) + '  ±95 % ' + (100 * gig.semi).toFixed(1) + '  ' + gig.v);
+  console.log('  → ' + (gig.v === 'no es muestreo' ? 'al cúmulo entero le faltan gigantes frente al modelo'
+    : 'el déficit de gigantes de ≤4 es compatible con reparto entre anillos, sin potencia para afirmarlo'));
+
+  /* Regla 2: lo que el criterio de #621 quita, en cuentas y en flujo. */
+  if (CRITERIO) {
+    var quit = [];
+    gaia.forEach(function (g) {
+      if (R.esCampo(g) || cuentaComoCatalogo(g)) return;
+      var n0 = est.length; mete(g, magCatalogo(g));
+      if (est.length > n0) quit.push(est.pop());   // mete() da la posición; la fila no se queda en est
+    });
+    console.log('\n── #615, regla 2: filas de miembros que el criterio de #621 quita (reparto, sin veredicto)');
+    console.log('  anillo rango V        N quitadas  ΔS1_crit');
+    JUZGADOS.forEach(function (ka) {
+      var qN = new Float64Array(NR), qF = new Float64Array(NR);
+      quit.forEach(function (s) { if (anillo(s.r) === ka) { qN[rango(s.m)]++; qF[rango(s.m)] += s.F; } });
+      for (var q = 0; q <= 4; q++)
+        console.log('  ' + ETQ[ka].padEnd(7) + ETQR[q].padEnd(13) + String(qN[q]).padStart(11) + (-qF[q] / A615[ka].S1mod).toFixed(4).padStart(10));
+    });
+  }
+
+  /* Regla 3: la rama horizontal. Pico = bins 3.º y 4.º del rango 14,07-16,07
+     (V 14,69 y 14,94) sobre una recta en log φ entre el 2.º y el 5.º. */
+  var b14 = binsDe(1), lg = function (k) { return Math.log(num[b14[k]]); };
+  var base = function (j) { return Math.exp(lg(1) + j * (lg(4) - lg(1)) / 3); };
+  var exceso = num[b14[2]] + num[b14[3]] - base(1) - base(2);
+  var PICO = exceso / b14.reduce(function (a, k) { return a + num[k]; }, 0);
+  /* Regla 4: flujo del pico sobre el del modelo entero. Es del modelo solo (Σ se cancela): igual en todos los anillos. */
+  var S1lf = 0; for (var kl = 0; kl < NB; kl++) S1lf += num[kl] * fB[kl];
+  var PICO_F = ((num[b14[2]] - base(1)) * fB[b14[2]] + (num[b14[3]] - base(2)) * fB[b14[3]]) / S1lf;
+  /* o: rojas y azules de 14-16 y 16-17 y sus modelos. pico = 0 es el caso malo «no hay HB que quitar». */
+  var hb = function (o, pico) {
+    var sinPico = (1 - pico) * o.m14, A = o.r16 / o.m16, rho = o.r14 / sinPico / A, sr = Math.sqrt(1 / sinPico + 1 / o.m16);
+    return { A: A, rho: rho, sr: sr, a: Math.abs(rho - 1) <= 2 * sr,
+             b: o.a14 <= A * pico * o.m14 - 2 * Math.sqrt(pico * o.m14), c: o.a16 >= 2 * Math.sqrt(o.m16) };
+  };
+  var txt = function (h) {
+    return 'A ' + h.A.toFixed(3) + '  ρ ' + h.rho.toFixed(3) + ' ± ' + h.sr.toFixed(3) + '  (a) ' + (h.a ? 'sí' : 'no') +
+           '  (b) ' + (h.b ? 'sí' : 'no') + '  (c) ' + (h.c ? 'sí' : 'no');
+  };
+  console.log('\n── #615, regla 3: rama horizontal (azul: BP−RP < 0,5). Pico = ' + PICO.toFixed(4) + ' del modelo de 14,07-16,07');
+  var H = {};
+  JUZGADOS.forEach(function (ka) {
+    var o = { r14: 0, a14: 0, r16: 0, a16: 0, m14: A615[ka].mNt[1], m16: A615[ka].mNt[2] };
+    for (var i = 0; i < nCat; i++) {
+      var s = est[i], q = rango(s.m);
+      if (anillo(s.r) !== ka || (q !== 1 && q !== 2)) continue;
+      o[(s.fila[3] < 0.5 ? 'a' : 'r') + (q === 1 ? '14' : '16')]++;   // sin color cuenta como azul: con el criterio no hay ninguna
+    }
+    H[ka] = hb(o, PICO);
+    console.log('  ' + ETQ[ka].padEnd(5) + ' 14-16: ' + o.r14 + ' rojas, ' + o.a14 + ' azules (HB_mod ' + (PICO * o.m14).toFixed(1) +
+                ', máx. (b) ' + (H[ka].A * PICO * o.m14 - 2 * Math.sqrt(PICO * o.m14)).toFixed(1) + ')   16-17: ' + o.r16 + ' rojas, ' + o.a16 +
+                ' azules (mín. (c) ' + (2 * Math.sqrt(o.m16)).toFixed(1) + ')   ' + txt(H[ka]));
+    if (ka === 3) {
+      var todas = { r14: o.r14 + o.a14, a14: 0, r16: o.r16 + o.a16, a16: 0, m14: o.m14, m16: o.m16 };
+      console.log('  caso malo «RGB sin azules» (≤2, todas las filas como rojas): ' + txt(hb(todas, PICO)));
+      console.log('  caso malo «no hay HB que quitar» (≤2, modelo con pico): ' + txt(hb(todas, 0)));
+    }
+  });
+  console.log('  regla 4: flujo del pico del modelo / ∫Σ·S1 = ' + PICO_F.toFixed(4) + ' (igual en todos los anillos; sin arreglo en este intento)');
+  var h2 = H[3];   // ≤4 no juzga: informativa (prerregistro, tercera revisión)
+  console.log('  veredicto (solo ≤2): ' + (h2.a && h2.b && h2.c ? 'la HB explica la forma de 14-17 en ≤2' : 'forma de la LF sin atribuir') +
+    (!h2.a && h2.rho - 1 > 2 * h2.sr && h2.rho - 1 - 2 * h2.sr < 0.14 ? ' (ρ dentro del sesgo del bulto)' : ''));
 }
 
 /* ── Micro-casos de las preguntas 1-3 (sin catálogo, sin cuentas) ────────────

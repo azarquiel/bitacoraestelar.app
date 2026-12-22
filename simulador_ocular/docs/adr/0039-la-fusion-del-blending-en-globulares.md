@@ -2485,6 +2485,102 @@ bins del pico, los rangos, la semilla, la banda 0,04-0,06 ni el 2σ, ni añadir 
 de forma. Ninguna cifra de estrellas dibujadas entra como argumento
 (ADR 0004).
 
+### Resultado (#615)
+
+Corrida única tras cerrar el prerregistro (`ac4510c`):
+`node scripts/harness_fusion_blending.js --atribucion`, salida en
+`simulador_ocular/docs/validacion/fusion_blending_615.txt`. Repetida, da la
+misma salida (semilla fija). Guardián: `scripts/test_atribucion_615.js`.
+
+**Regla 1 (muestreo).** `±95 %` es el mayor semiancho del intervalo, en %
+del flujo del modelo del rango.
+
+| anillo | rango V | F o/m | p2 flujo | ±95 % | p2 cuentas | veredicto | ΔS1 |
+|---|---|---|---|---|---|---|---|
+| ≤2 | < 14,07 | 0,965 | 0,866 | 30,3 | 0,419 | compatible con muestreo, sin potencia | −0,0093 |
+| ≤2 | 14,07-16,07 | 0,743 | 0,000 | 11,4 | 0,0035 | no es muestreo | −0,0683 |
+| ≤2 | 16,07-17,07 | 1,261 | 0,000 | 12,4 | 0,000 | no es muestreo | +0,0123 |
+| ≤2 | 17,07-18,07 | 0,840 | 0,000 | 5,8 | 0,000 | no es muestreo | −0,0120 |
+| ≤2 | 18,07-19,07 | 0,835 | 0,000 | 5,2 | 0,000 | no es muestreo | −0,0084 |
+| ≤4 | < 14,07 | 0,614 | 0,045 | 41,3 | 0,018 | **marginal** | −0,1022 |
+| ≤4 | 14,07-16,07 | 0,975 | 0,775 | 15,4 | 0,100 | compatible con muestreo, sin potencia | −0,0066 |
+| ≤4 | 16,07-17,07 | 1,252 | 0,0035 | 17,2 | 0,002 | no es muestreo | +0,0118 |
+| ≤4 | 17,07-18,07 | 0,950 | 0,2125 | 8,0 | 0,096 | muestreo, con potencia | −0,0037 |
+| ≤4 | 18,07-19,07 | 0,933 | 0,024 | 5,8 | 0,004 | no es muestreo | −0,0051 |
+
+Las diez celdas salen como se declaró; la abierta, gigantes de ≤4, cae en
+la banda marginal (p2 = 0,045): no cuenta ni como muestreo ni como causa.
+Celda conjunta de gigantes (informativa): F o/m 0,924, p2 0,309, ± 14,8 %:
+«el déficit de gigantes de ≤4 es compatible con reparto entre anillos, sin
+potencia para afirmarlo». Caso malo (`--corte-g 99`, ≤4, 18,07-19,07): «no
+es muestreo», lo fija el test.
+
+**Regla 2 (criterio).** Filas de miembros que el criterio de #621 quita y
+su flujo sobre `∫Σ·S1`:
+
+| rango V | ≤2 N | ≤2 ΔS1_crit | ≤4 N | ≤4 ΔS1_crit |
+|---|---|---|---|---|
+| < 14,07 | 0 | 0,0000 | 0 | 0,0000 |
+| 14,07-16,07 | 7 | −0,0032 | 3 | −0,0024 |
+| 16,07-17,07 | 24 | −0,0035 | 3 | −0,0009 |
+| 17,07-18,07 | 225 | −0,0131 | 24 | −0,0025 |
+| 18,07-19,07 | 620 | −0,0213 | 44 | −0,0030 |
+
+En 14,07-16,07 de ≤2 el criterio explica −0,0032 de −0,0683: no es la
+causa. En 17,07-19,07 de ≤2 quita −0,0344, más que el residuo de esos dos
+rangos (−0,0204): ahí el déficit es del criterio, con `c` no anclada al
+criterio fuera de la Tabla A.1 (hecho ya conocido, no predicción). «G→V de
+las filas sin color» no aplica: el criterio no cuenta esas filas.
+
+**Regla 3 (rama horizontal).** Pico = 0,3888 del modelo de 14,07-16,07.
+
+| anillo | rojas / azules 14-16 | rojas / azules 16-17 | A | ρ | (a) | (b) | (c) |
+|---|---|---|---|---|---|---|---|
+| ≤2 (juzga) | 214 / 85 (máx. 132,0) | 307 / 36 (mín. 33,0) | 1,128 | 0,875 ± 0,091 | sí | sí | sí |
+| ≤4 (informativa) | 146 / 62 (máx. 61,0) | 154 / 26 (mín. 23,9) | 1,077 | 1,191 ± 0,126 | sí | no | sí |
+
+Veredicto: **la HB explica la forma de 14-17 en ≤2**. Casos malos en la
+misma corrida: «RGB sin azules» ρ 1,095, lo rechaza (c); «no hay HB que
+quitar» ρ 0,669 ± 0,081, lo rechaza (a).
+
+Lo que el veredicto no dice, y se declara:
+
+- Pasa justo: (c) con 36 azules contra un mínimo de 33, y ρ a −1,4σ.
+- En ≤4 se declaró previsible que (a) fallara por arriba y no falla (ρ
+  1,191, +1,5σ); (b) falla por una estrella (62 contra 61,0). ≤4 ni
+  confirma ni contradice.
+- Quitadas las azules, las rojas de 16,07-17,07 siguen un 12,8 % (≤2) y un
+  7,7 % (≤4) por encima del modelo. La HB no explica ese exceso.
+
+**Regla 4 (arreglo, AC2): ninguno en este intento.** El pico lleva 0,1148
+del flujo del modelo (`∫Σ·S1`), igual en todos los anillos porque es de la
+LF. Quitarlo y renormalizar sube el resto un 13 % en todos los anillos:
+acerca ≤2 y ≤4, y empeora ≤0,25 y ≤8, que ya van por exceso (1,092 y
+1,112). El arreglo, con ancla publicada de la morfología de la HB de M13,
+va a un ticket del generador de la LF (`scripts/gen_lf_globulares.py`); no
+es una hija de atribución.
+
+**Atribución del residuo (AC1).**
+
+- ≤2 (−0,0857): −0,0683 en 14,07-16,07 es forma de la LF (rama horizontal
+  mal puesta), no muestreo ni criterio; −0,0204 en 17,07-19,07 es del
+  criterio de recuento; +0,0123 en 16,07-17,07 es exceso, parte HB azul;
+  −0,0093 de gigantes es compatible con muestreo, sin potencia.
+- ≤4 (−0,1058): −0,1022 son gigantes, **marginal**: sin atribuir. La regla
+  no rechaza una pérdida real menor que ~40 % en un anillo.
+
+**Conservación y R2v tras el intento (AC3), sin arreglo y sin cambio.**
+
+| | ≤0,25 | ≤0,5 | ≤1 | ≤2 | ≤4 | ≤8 | total |
+|---|---|---|---|---|---|---|---|
+| conservación | 1,092 | 0,951 | 0,926 | 0,914 | 0,894 | 1,112 | 0,944 |
+| 2σ | 0,155 | 0,108 | 0,082 | 0,084 | 0,115 | 0,213 | 0,044 |
+| | sin pot. | sin pot. | pasa | **no pasa** | sin pot. | sin pot. | **no pasa** |
+
+R2v: ≤2 0,943 ± 0,009 (no pasa), ≤4 0,973 ± 0,015 (pasa). Listones de §0
+bis, ter y quater sin mover. El veredicto del ADR sigue en «no se puede
+todavía».
+
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
 Sustituye **solo** el listón de la conservación contra el modelo de §0 bis.
@@ -3415,6 +3511,15 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
 
 ## Límites declarados
 
+- **Déficit de flujo de M13 en 1-4 r_h (#615).** La conservación de ≤2
+  (0,914) y la total (0,944) siguen sin pasar. En ≤2 la causa mayor es la
+  rama horizontal, que la LF de PARSEC pone en un pico en V ≈ 14,7-14,9 y
+  M13 tiene azul y repartida hasta V ≈ 17 (`fusion_blending_615.txt`); no
+  se corrige aquí porque la LF es un fichero generado común a todos los
+  globulares. En ≤4 el déficit son gigantes (F o/m 0,614, p2 0,045,
+  marginal): la regla no distingue muestreo de pérdida real por debajo de
+  ~40 % en un anillo. El exceso de rojas de 16,07-17,07 (8-13 %) queda sin
+  atribuir. Por la regla de parada, no se abre otra hija de atribución.
 - **Núcleo de M13, r < 0,5 r_h (#657).** El veredicto vale para r ≥ 0,5 r_h.
   En 0-0,25 y 0,25-0,5 r_h, `num` cuadra con HST (R 0,90-1,10,
   `nucleo_657.txt`), con la completitud de HST medida con las estrellas
