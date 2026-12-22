@@ -348,9 +348,12 @@ console.log('        radios analítico / muestreado: ' + CIELOS.map(function (mu
   return f(expA.rEq(bA.ts[i].r)) + '/' + f(expT.rEq(bT.ts[i].r)); }).join('  '));
 
 var t = tangencia(m33t, 21.83), rT = m33t.rEq(t.r), sbT = m33t.muEnc(t.r), extremo = enExtremo(m33t, t);
-liston('L2', !extremo && Math.abs(rT - 18.7) <= 2, 'radio de tangencia ' + f(rT) + '′ (Crumey 18,7′; tolerancia 2′)' +
+var vT = sbT - 2.5 * Math.log10(3600 * m33t.areaArcmin2(t.r));
+liston('L2', !extremo && Math.abs(rT - 18.7) <= 0.5, 'radio de tangencia ' + f(rT) + '′ (Crumey 18,7′; tolerancia 0,5′)' +
   (extremo ? ' — máximo en un extremo de la tabla' : ''));
-liston('L3', !extremo && Math.abs(sbT - 22.43) <= 0.15, 'brillo medio en el borde ' + f(sbT) + ' (Crumey 22,43; tolerancia 0,15)');
+liston('L3', !extremo && Math.abs(sbT - 22.43) <= 0.05, 'brillo medio en el borde ' + f(sbT) + ' (Crumey 22,43; tolerancia 0,05)');
+liston('L8', !extremo && Math.abs(t.F - 1.378) <= 0.02, 'F de tangencia ' + f(t.F, 3) + ' (Crumey 1,378; tolerancia 0,02)');
+liston('L9', !extremo && Math.abs(vT - 5.93) <= 0.05, 'V dentro del borde ' + f(vT, 3) + ' (Crumey 5,93; tolerancia 0,05; derivado de L2 y L3)');
 
 var bM = barrido(m33t);
 var rectaF = function (mu) { return 0.5482 * mu - 10.585; };
@@ -372,9 +375,7 @@ liston('L6', Math.abs(coef - 0.468) <= 0.002, 'Herschel 157×, coeficiente de la
 // Sin listón.
 var rF = cruceCrumey(m33t, 21.83, ojoDesnudo(1.378)), tl = tangencia(m33lin, 21.83);
 console.log('  sin listón:');
-console.log('    F de tangencia       ' + f(t.F, 3) + '  (Crumey 1,378)');
 console.log('    cruce con F = 1,378  ' + (rF > 0 ? f(m33t.rEq(rF)) + '′, µ̄ ' + f(m33t.muEnc(rF)) : 'no hay cruce'));
-console.log('    V dentro del borde   ' + f(sbT - 2.5 * Math.log10(3600 * m33t.areaArcmin2(t.r))) + '  (Crumey 5,93)');
 console.log('    recorrido del radio con el cielo 21 → 22: ' + f(bM.recorrido) + '′ (Crumey 18,5–18,75′; criterio retirado, no se juzga)');
 console.log('      radio ′ / SB borde: ' + CIELOS.map(function (mu, i) {
   var tt = bM.ts[i]; return f(m33t.rEq(tt.r)) + ' ' + f(m33t.muEnc(tt.r)); }).join(' · '));
@@ -435,3 +436,159 @@ BANCO.map(function (n) { return perfil(galDe(n)); })
   });
 console.log('  µ medio = brillo medio dentro de r_e. umbral = el de producción; µlim = el de Crumey para el área del borde de hoy.');
 console.log('  µlim < umbral: Crumey es más estricto en ese borde.');
+
+// ── 3. Borde del parche PS1 pintado (criterio 3 de #346) ────────────────────
+// Regla: prerregistro_ancla_m33_isofotas.md, segunda enmienda. Camino de
+// producción (ps1LeerTextura → montar → ps1PintarParche), como
+// scripts/test_golden_difusas.js. `--controles` corre solo los dos controles.
+require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
+require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js'));
+var P = require('./lib_parche_produccion.js')(R);
+var FIXT = path.join(__dirname, 'fixtures', 'dso'), GAIA = path.join(__dirname, 'fixtures', 'gaia');
+var BASE = 'https://textura-local/dso/';
+PS1.texturasUrl = BASE;
+global.fetch = function (url) {
+  var ruta = path.join(FIXT, String(url).slice(BASE.length));
+  if (!fs.existsSync(ruta)) return Promise.resolve({ ok: false, status: 404 });
+  var b = fs.readFileSync(ruta);
+  return Promise.resolve({
+    ok: true, status: 200,
+    arrayBuffer: function () { return Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); },
+    json: function () { return Promise.resolve(JSON.parse(b.toString('utf8'))); }
+  });
+};
+function texturaDe(gal) {
+  var fila = PS1.ps1FilaTextura(gal.nombre), notas = {};
+  if (!fila || fila[1] !== 'imagen') return Promise.reject(new Error('sin textura de ' + gal.nombre));
+  var base = BASE + PS1.ps1IdTextura(gal.nombre) + '.' + fila[2];
+  return PS1.ps1LeerTextura(base + '.png', base + '.json', notas).then(function (F) {
+    if (!F) throw new Error('textura ilegible (' + (notas.motivo || '?') + '): ' + gal.nombre);
+    return F;
+  });
+}
+function leerGaia(fich) {
+  return fs.readFileSync(path.join(GAIA, fich), 'utf8').trim().split('\n').slice(1)
+    .map(function (l) { var t = l.split(','); return [parseFloat(t[0]), parseFloat(t[1]), parseFloat(t[2])]; });
+}
+var PINTADAS = [['NGC 5457', 'gaia_ngc5457.csv'], ['NGC 3031', 'gaia_ngc3031.csv'],
+                ['NGC 5194', 'gaia_ngc5194.csv'], ['NGC 4594', 'gaia_ngc4594.csv']];
+var LIENZO = 1024, ANILLO = 2, MARGEN = 4;
+
+['haloExtrapolado', 'confianzaLocalNaN', 'opacidadInternaEscena'].forEach(function (b) {
+  if (PS1.cfg[b]) { console.error('ABORTA: PS1.cfg.' + b + ' encendida; la regla declarada no la cubre'); process.exit(1); }
+});
+
+/* Anillos elípticos de 2 px (q y PA del catálogo). `pintado(i, norte, este)`
+   con norte y este en px del lienzo; `dentro(norte, este)` = cae en el parche.
+   Devuelve bordes en px de semieje mayor. */
+function anillos(q, paGrados, pintado, dentro) {
+  var c = LIENZO / 2, pa = paGrados * Math.PI / 180, cs = Math.cos(pa), sn = Math.sin(pa);
+  var n = Math.floor(c / ANILLO), tot = new Float64Array(n), pin = new Float64Array(n), fuera = new Uint8Array(n);
+  for (var y = 0; y < LIENZO; y++) for (var x = 0; x < LIENZO; x++) {
+    var norte = -(y - c), este = -(x - c);
+    var eje = norte * cs + este * sn, tra = -norte * sn + este * cs;
+    var k = Math.floor(Math.sqrt(eje * eje + (tra / q) * (tra / q)) / ANILLO);
+    if (k >= n) continue;
+    tot[k]++;
+    if (pintado(y * LIENZO + x, norte, este)) pin[k]++;
+    if (dentro && !dentro(norte, este)) fuera[k] = 1;
+  }
+  function borde(fr) { for (var k = n - 1; k >= 0; k--) if (tot[k] && pin[k] / tot[k] >= fr) return (k + 1) * ANILLO; return 0; }
+  var hueco = 0; while (hueco < n && tot[hueco] && pin[hueco] / tot[hueco] >= 0.5) hueco++;
+  var s = 0; while (s < n && !fuera[s]) s++;
+  return { b50: borde(0.5), b25: borde(0.25), b75: borde(0.75), hueco: hueco * ANILLO, s: s * ANILLO };
+}
+
+function filaPintada(nombre, csv, F, M) {
+  var gal = P.galDeFila(CAT.filter(function (g) { return g[0] === nombre; })[0]);
+  var p = perfil(galDe(nombre)), cielo = cieloDe(M);
+  var mlim = R.magLimite({ apertura: EQ.D, aumentos: M, sqm: EQ.sqm, pupilaOjo: EQ.p });
+  var parche = P.montar(F, gal, leerGaia(csv), CAT, mlim);
+  if (Math.abs(parche.thetaIntArcmin - p.thetaInt) > 1e-9) {
+    console.error('ABORTA: θ del parche ' + parche.thetaIntArcmin + ' ≠ θ del perfil ' + p.thetaInt + ' (' + nombre + ')');
+    process.exit(1);
+  }
+  var umbral = umbralProduccion(cielo, p.thetaInt), rHoy = bordeHoy(p, cielo);
+  var lado = Math.max(2.6 * rHoy / 60, 1.1 * parche.ladoArcmin), pxAs = LIENZO / (lado * 60);
+  var a = parche.afin;
+  function dentro(norte, este) {       // norte, este en px del lienzo → píxel del parche
+    var e = este / pxAs, nn = norte / pxAs, x = a.cx + a.xe * e + a.xn * nn, y = a.cy + a.ye * e + a.yn * nn;
+    return x >= 0 && x <= parche.ancho - 1 && y >= 0 && y <= parche.alto - 1;
+  }
+  function modelo(i, norte, este) {
+    var fl = PS1.ps1FlujoModelo(parche.comps, gal.pa, norte / pxAs, este / pxAs);
+    return fl > 0 && -2.5 * Math.log10(fl) < umbral;
+  }
+  function pintar(pc) {
+    var difuso = new Float32Array(LIENZO * LIENZO);
+    PS1.ps1PintarParche(difuso, pc, { ra0: gal.ra, dec0: gal.dec, arcmin: lado, size: LIENZO, cielo: cieloDe(M), apertura: EQ.D });
+    return anillos(gal.ba, gal.pa, function (i) { return difuso[i] > 0; }, dentro);
+  }
+  function copia(datos, mordida) {
+    var c = Object.assign({}, parche, { datos: datos, halo: Object.assign({}, parche.halo, { mordida: mordida }) });
+    delete c.psfDatos; delete c.psfD; delete c.repuesto; delete c.repD;
+    return c;
+  }
+  return {
+    nombre: nombre, M: M, p: p, q: gal.ba, pxAs: pxAs, lado: lado, umbral: umbral, rHoy: rHoy,
+    mordida: !!(parche.halo && parche.halo.mordida),
+    refLibre: anillos(gal.ba, gal.pa, modelo, dentro),
+    refParche: anillos(gal.ba, gal.pa, function (i, n, e) { return dentro(n, e) && modelo(i, n, e); }, dentro),
+    medidor: function () { return pintar(copia(new Float32Array(parche.ancho * parche.alto).fill(NaN), true)); },
+    regimen: function () { return pintar(copia(PS1.ps1PerfilEnParche(parche.comps, gal.pa, parche.ancho, parche.alto, a), false)); },
+    imagen: function () { return pintar(copia(parche.datos, parche.halo && parche.halo.mordida)); }
+  };
+}
+
+Promise.all(PINTADAS.map(function (o) {
+  return texturaDe(P.galDeFila(CAT.filter(function (g) { return g[0] === o[0]; })[0]));
+})).then(function (Fs) {
+  var filas3 = [];
+  PINTADAS.forEach(function (o, i) { EQ.aumentos.forEach(function (M) { filas3.push(filaPintada(o[0], o[1], Fs[i], M)); }); });
+  function am(r, px) { return f(r.p.rEq(px / r.pxAs)); }      // px de semieje → ′ circular equivalente
+
+  console.log('');
+  console.log('3 · Borde del parche PS1 pintado · lienzo ' + LIENZO + ' px, anillos de ' + ANILLO + ' px, fracción 0,5');
+  console.log('3a · Controles (no ven la imagen). Radios en px de semieje mayor.');
+  console.log('  galaxia       ×  px/″   s(parche)  ref.libre  Δ hoy%  medidor  banda   ref.parche  régimen  banda');
+  var okC = true;
+  filas3.forEach(function (r) {
+    var m = r.medidor(), g = r.regimen();
+    var bM = MARGEN + 0.01 * r.refLibre.b50, bG = MARGEN + 0.03 * r.refParche.b50;
+    var okM = Math.abs(m.b50 - r.refLibre.b50) <= bM, okG = Math.abs(g.b50 - r.refParche.b50) <= bG;
+    okC = okC && okM && okG;
+    console.log('  ' + r.nombre.padEnd(10) + String(r.M).padStart(5) + f(r.pxAs, 3).padStart(7) + String(r.refLibre.s).padStart(10) +
+      String(r.refLibre.b50).padStart(11) + f(100 * (r.refLibre.b50 / r.pxAs - r.rHoy) / r.rHoy, 1).padStart(8) +
+      String(m.b50).padStart(9) + ('±' + f(bM, 1)).padStart(7) + (okM ? ' PASA' : ' FALLA') +
+      String(r.refParche.b50).padStart(8) + String(g.b50).padStart(9) + ('±' + f(bG, 1)).padStart(7) + (okG ? ' PASA' : ' FALLA') +
+      (r.refParche.b50 >= r.refParche.s - MARGEN ? '  (referencia recortada)' : ''));
+  });
+  if (!okC) { console.error('ABORTA: falla un control del medidor; no se pinta ninguna imagen'); process.exit(1); }
+  if (ARGS.indexOf('--controles') >= 0) return;
+
+  console.log('3b · Imagen pintada frente a Crumey. Radios circulares equivalentes en ′.');
+  console.log('  galaxia       ×  umbral  Sérsic  pintado   a 0,25   a 0,75  1.er hueco  parche  estado                 local    Δ′    Δ%   media    Δ′    Δ%');
+  filas3.forEach(function (r) {
+    var im = r.imagen(), eq = telescopio(EQ.D, r.M, EQ.F, EQ.p, EQ.T), lim = LIENZO / 2 - MARGEN;
+    var bordes = [im.b50, im.b25, im.b75], estado;
+    if (bordes.some(function (b) { return b >= lim; })) estado = 'NO JUZGABLE (lienzo)';
+    else if (!im.b50) estado = 'no se pinta';
+    else if (bordes.some(function (b) { return b >= im.s - MARGEN; })) estado = 'RECORTADA POR EL PARCHE';
+    else if (Math.abs(im.hueco - im.b50) > MARGEN) estado = 'borde no conexo';
+    else if (Math.abs(im.b25 - im.b50) >= 0.2 * im.b50 || Math.abs(im.b75 - im.b50) >= 0.2 * im.b50) estado = 'borde mal definido';
+    else estado = 'borde de umbral';
+    var pint = r.p.rEq(im.b50 / r.pxAs), cota = estado === 'RECORTADA POR EL PARCHE' ? '≥' : ' ';
+    function dif(rc) {
+      if (!(rc > 0)) return '  no se ve' + ''.padStart(9);
+      if (rc >= r.p.rModelo) return '    todo' + ''.padStart(11);
+      var d = r.p.rEq(rc) - pint, sg = d >= 0 ? '+' : '';
+      return f(r.p.rEq(rc)).padStart(8) + (sg + f(d)).padStart(7) + (sg + f(100 * d / pint, 0)).padStart(5) + '%';
+    }
+    console.log('  ' + r.nombre.padEnd(10) + String(r.M).padStart(5) + f(r.umbral).padStart(8) + f(r.p.rEq(r.rHoy)).padStart(8) +
+      (cota + f(pint)).padStart(9) + am(r, im.b25).padStart(9) + am(r, im.b75).padStart(9) + am(r, im.hueco).padStart(12) +
+      am(r, im.s).padStart(8) + '  ' + estado.padEnd(23) +
+      (im.b50 ? dif(cruceLocal(r.p, EQ.sqm, eq)) + dif(cruceCrumey(r.p, EQ.sqm, eq)) : '') + (r.mordida ? '  [mordida]' : ''));
+  });
+  console.log('  Sérsic = borde del perfil liso del catálogo (referencia; producción no lo pinta). parche = mayor elipse de catálogo que cabe en el parche.');
+  console.log('  Δ = cruce de Crumey (sobre el perfil del catálogo) menos borde pintado. «≥» = cota: el borde lo pone el canto del parche.');
+}).catch(function (e) { console.error('ABORTA: ' + e.message); process.exit(1); });

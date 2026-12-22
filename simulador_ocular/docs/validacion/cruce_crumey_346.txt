@@ -43,3 +43,16 @@ autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
   NGC 4594   0.41   19.53  158    6.97   2.73   22.89  22.59    2.48  -0.24   -9%     todo             
   µ medio = brillo medio dentro de r_e. umbral = el de producción; µlim = el de Crumey para el área del borde de hoy.
   µlim < umbral: Crumey es más estricto en ese borde.
+
+── Controles del borde pintado, corridos antes de pintar ninguna imagen (node scripts/harness_cruce_crumey.js --controles) ──
+3 · Borde del parche PS1 pintado · lienzo 1024 px, anillos de 2 px, fracción 0,5
+3a · Controles (no ven la imagen). Radios en px de semieje mayor.
+  galaxia       ×  px/″   s(parche)  ref.libre  Δ hoy%  medidor  banda   ref.parche  régimen  banda
+  NGC 5457     60  0.776       464        350    -0.0      350   ±7.5 PASA     350      350  ±14.5 PASA
+  NGC 5457    158  0.776       464        242    -0.0      242   ±6.4 PASA     242      242  ±11.3 PASA
+  NGC 3031     60  0.625       390        396     0.5      396   ±8.0 PASA     396      396  ±15.9 PASA  (referencia recortada)
+  NGC 3031    158  0.776       484        396     0.8      396   ±8.0 PASA     396      396  ±15.9 PASA
+  NGC 5194     60  0.860       476        308     0.1      308   ±7.1 PASA     308      308  ±13.2 PASA
+  NGC 5194    158  0.860       476        254     0.4      254   ±6.5 PASA     254      254  ±11.6 PASA
+  NGC 4594     60  1.171       464        358     1.9      358   ±7.6 PASA     358      360  ±14.7 PASA
+  NGC 4594    158  1.171       464        306     2.0      306   ±7.1 PASA     306      308  ±13.2 PASA
