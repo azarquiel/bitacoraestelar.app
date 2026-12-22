@@ -525,12 +525,16 @@ simetría: no ve el signo del este en M101 ni en M104, ni el PA en M101. No
 habla del régimen de la imagen.
 
 **Control del mismo régimen (aborta).** Copia nueva del parche con
-`datos = ps1PerfilEnParche(comps, pa, ancho, alto, afin)` en las unidades de
-`datos` del parche, y halo apagado: el perfil liso pasa por el camino de
+`datos = ps1PerfilEnParche(comps, pa, ancho, alto, afin)`, sin conversión
+(`Ie` y `parche.datos` son los dos flujo por arcsec², `bitacora-ps1.js:867`
+y `:1228`; con el halo apagado no entran `peso` ni `escalaMezcla`), y halo
+apagado: el perfil liso pasa por el camino de
 imagen de producción (PSF, soporte local, recorte al parche). Borde esperado:
 la referencia analítica recortada al cuadrado del parche, dentro de
-**4 px + 3 %** (el 3 % cubre la PSF y la caja de 25″ del soporte local). Si
-la referencia cae fuera del parche, lo esperado es RECORTADA POR EL PARCHE.
+**4 px + 3 %** (el 3 % cubre la PSF y la caja de 25″ del soporte local). La
+referencia se calcula siempre con la máscara del cuadrado del parche
+aplicada, y el control pasa por la tolerancia sobre el borde; el estado
+RECORTADA del control se imprime, no decide.
 
 **Orden.** Los dos controles se corren primero, solos, para las ocho filas,
 y su salida va a `simulador_ocular/docs/validacion/cruce_crumey_346.txt`
@@ -547,7 +551,11 @@ umbral de las dos columnas es el mismo número.
 cabe entera en el cuadrado del parche. Si el borde (a 0,5, 0,25 o 0,75) cae
 a menos de 4 px de s, o más allá, la fila es RECORTADA POR EL PARCHE: el
 borde lo pone el canto del parche, no el umbral. Es lo que el render pinta y
-se da la cifra, pero no es un borde de umbral.
+se da la cifra, pero no es un borde de umbral. En una fila recortada el
+borde es una cota inferior: se imprime «≥» y la diferencia con Crumey va con
+ese signo; no entra en ninguna media ni resumen. Si las dos filas de una
+misma galaxia salen recortadas, esa galaxia no tiene borde de umbral y el
+criterio queda en parcial.
 
 **Fuera del lienzo.** Borde a menos de 4 px del límite del lienzo: NO
 JUZGABLE.
@@ -605,7 +613,7 @@ no sobre el umbral). Este último umbral de «la mitad» es elección mía.
   arriba). Control del medidor: rechaza este invertido en M81 (−17 %) y M51
   (−7 %), y PA + 90° en M81, M51 y M104 (−18 a −39 %); cifras del revisor,
   simulación analítica. No rechaza un error de escala del 3 % con la banda
-  anterior; con 4 px + 1 % sí salvo en M104.
+  anterior; con 4 px + 1 % sí.
 - **Potencia / grados de libertad:** ningún parámetro ajustado. `mlim`
   declarado.
 - **Referencia no degenerada:** la referencia analítica usa `ps1FlujoModelo`
@@ -639,3 +647,15 @@ Decisión mía que el revisor no propuso: una fila recortada no deja sola el
 criterio en parcial (él proponía que sí); lo deja más de la mitad. Motivo:
 el criterio pide el borde que pinta el render, y el canto del parche lo es.
 Va a segunda pasada.
+
+**Segunda pasada (sobre `3d336d3`), antes de medir.** Los nueve huecos,
+cerrados; veredicto «se puede medir». Cuatro retoques no bloqueantes,
+aplicados en este commit antes de correr ningún control: una fila recortada
+es cota inferior («≥») y una galaxia con sus dos filas recortadas deja el
+criterio en parcial; el control del mismo régimen no convierte unidades; su
+referencia lleva siempre la máscara del parche y la etiqueta RECORTADA no
+decide (M81 a 60× queda a unos 2 px del recorte); la banda de 4 px + 1 %
+rechaza el error de escala del 3 % también en M104. Aviso del revisor que no
+cambio: 4 px + 3 % en el control del mismo régimen deja pasar un error de
+flujo de 0,13 a 0,16 mag. No comprobado por él: la afín real de las
+texturas, `PS1.seeingAs`, si `mordida` sale `true` al montar.
