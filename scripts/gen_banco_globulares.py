@@ -57,9 +57,8 @@ Uso:
   python3 scripts/gen_banco_globulares.py --servidor                    # tras subir los .bin
 Opciones: --salida DIR (simulador_ocular/banco_globular) · --trabajo DIR (.scratch/banco_globular)
 
-Publicar, solo si --validar sale limpio: primero r<REGLA>v<VERSION>_<RELEASE>/*.bin por FTP a
-wp-content/uploads/bitacora/banco_globular/, luego .htaccess, y el manifiesto el ÚLTIMO, cuando
---servidor salga limpio: el código HTTP no basta, un .bin que falta puede contestar 200 con HTML.
+Publicar, solo si --validar sale limpio y en el orden de simulador_ocular/README.md, «Banco del
+globular»: primero el JS, luego los .bin y, cuando --servidor salga limpio, el manifiesto.
 """
 import argparse
 import datetime
@@ -75,7 +74,7 @@ import zipfile
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gen_avance_gaia as av  # noqa: E402  (_http, en_paralelo, escribir_atomico, celdas, HEALPix)
+import gen_avance_gaia as av  # noqa: E402  (tap_async, en_paralelo, escribir_atomico, celdas, HEALPix)
 
 # La fuente es la del Avance: DR4, la release del proxy (#683, #843).
 TABLA, CATALOGO, RELEASE = av.TABLA, av.CATALOGO, av.RELEASE
@@ -112,6 +111,7 @@ NIVEL_ENTERO = 3
 NIVEL_TROZO = 6
 MAX_FILAS_TROZO = 2_000_000    # MAXREC: tocarlo = partir la celda
 LOTE_CRUCE = 5000              # source_id por consulta: en ESA, 2545 tardan 32 s y 10 000, 76 s
+MAX_SIN_PAREJA = 10            # por lote: más es un CSV cortado (medido: 2 como mucho, #843)
 MARGEN_CELDAS = 0.05           # °: celdas_del_cono muestrea; sobran celdas, no faltan
 
 
@@ -266,6 +266,10 @@ def traducir_campo(trabajo, g, sids, cruce):
             filas = cruce('SELECT dr3_source_id, source_id, probable_match FROM gaiadr4.dr3_neighbourhood'
                           ' WHERE dr3_source_id IN (%s)' % ','.join(map(str, s[k:k + LOTE_CRUCE])), MAX_FILAS_TROZO)[1:]
             lote = np.array([(int(a), int(b)) for a, b, probable in filas if probable == 'true'], dtype=np.int64).reshape(-1, 2)
+            # ESA no dice cuántas filas da (AIP sí, #773) y el COUNT no ve la marca de campo.
+            faltan = len(set(s[k:k + LOTE_CRUCE]) - set(lote[:, 0].tolist()))
+            if faltan > MAX_SIN_PAREJA:
+                raise RuntimeError('%s: el cruce del campo deja %d sin pareja en un lote: ¿CSV cortado?' % (g['id'], faltan))
             if len(lote):                       # uno vacío no se guarda: se vuelve a pedir
                 guardar_npy(ruta, lote)
         pares += lote.tolist()
@@ -357,6 +361,16 @@ def manifiesto(entradas):
     }
 
 
+def leer_manifiesto(salida):
+    """El de carpeta(): con otro (el DR3 ya publicado, p. ej.) --validar y
+    --servidor aprobarían lo que no se va a subir."""
+    with open(os.path.join(salida, 'manifiesto.json'), encoding='utf-8') as f:
+        man = json.load(f)
+    if man.get('ruta') != carpeta() + '/{archivo}':
+        raise ValueError('manifiesto.json apunta a %s, no a %s/' % (man.get('ruta'), carpeta()))
+    return man
+
+
 # ───────────────────────── --validar (criterio 6) ─────────────────────────
 
 def oraculo(proveedor='aip'):
@@ -441,7 +455,7 @@ def validar_uno(g, salida, cuentas, sin_medir=None):
 def pedir_publicado(url):
     """(4 primeros bytes, tamaño entero) de un fichero publicado."""
     req = urllib.request.Request(url, headers={'Range': 'bytes=0-3', 'User-Agent': 'bitacoraestelar-gen-banco/1'})
-    with urllib.request.urlopen(req, timeout=60, context=av._SSL) as r:
+    with av._abrir(urllib.request.urlopen, req, timeout=60, context=av._SSL) as r:
         return r.read(4), int((r.headers.get('Content-Range') or '/0').rsplit('/', 1)[1])
 
 
@@ -474,7 +488,7 @@ def main():
     a = ap.parse_args()
 
     if a.servidor:
-        man = json.load(open(os.path.join(a.salida, 'manifiesto.json'), encoding='utf-8'))
+        man = leer_manifiesto(a.salida)
         fallos = fallos_servidor(man, a.servidor)
         print('✗ %d fallo(s), NO subas el manifiesto:\n  ' % len(fallos) + '\n  '.join(fallos) if fallos
               else '✓ los %d .bin de %s están enteros: ya puedes subir el manifiesto' % (len(man['globulares']), man['ruta']))
@@ -487,9 +501,11 @@ def main():
         fallos, sin_medir = [], []
         for i in ids:
             fallos += validar_uno(harris[i], a.salida, cuentas, sin_medir)
-        man = os.path.join(a.salida, 'manifiesto.json')
-        if not a.solo and not os.path.exists(man):
-            fallos.append('falta manifiesto.json')
+        if not a.solo:
+            try:
+                leer_manifiesto(a.salida)
+            except (OSError, ValueError) as e:
+                fallos.append(str(e))
         if sin_medir:
             # No es un fallo (criterio 6 decidido en #583), pero se dice en voz alta.
             print('\n⚠ %d sin densidad medible (VB21 < 3 r_h o sin r_h): %s' % (len(sin_medir), ', '.join(sin_medir)))

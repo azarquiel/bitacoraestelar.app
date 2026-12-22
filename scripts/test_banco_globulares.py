@@ -10,7 +10,8 @@ Fija:
     histograma suma las filas (el cliente pide por Range con él);
   · la release es la del proxy, y va en el manifiesto y en la ruta (#843);
   · el campo de VB21 (source_id de DR3) se traduce a DR4 con probable_match, y
-    las que se quedan sin pareja se cuentan (#843);
+    las que se quedan sin pareja se cuentan; muchas en un lote son un CSV
+    cortado, y falla (#843);
   · la descarga por celdas de source_id: una celda que toca MAXREC o cuyo job
     falla se parte en sus 4 hijas, sin duplicados ni huecos;
   · el total tiene que ser el COUNT del oráculo, o no se escribe nada;
@@ -19,8 +20,10 @@ Fija:
     densidad de campo plana; el caso malo (campo sin exigir astrometría
     limpia, ~47× en M13) no pasa;
   · --servidor (#843): un .bin que falta o está a medias se ve antes de subir
-    el manifiesto, aunque el servidor conteste 200.
+    el manifiesto, aunque el servidor conteste 200; ni él ni --validar
+    aceptan el manifiesto de otra release.
 Ejecutar:  python3 scripts/test_banco_globulares.py"""
+import json
 import os
 import re
 import shutil
@@ -196,7 +199,15 @@ try:
         ok('cruce' in str(ex) and not os.path.exists(B.ruta_banco(os.path.join(d, 'out4'), G['id'])),
            'VB21 trae campo y el cruce no → falla y no escribe: el COUNT no lo vería (%s)' % ex)
     ok(generar('out4', 'trabajo4', cuentas, tap_falso()) == e, 'y el cruce vacío no se guarda: al relanzar se vuelve a pedir')
-    print('Cruce cortado:')
+    print('CSV del cruce cortado:')
+    try:
+        generar('out6', 'trabajo6', cuentas, tap_falso(), cruce=lambda adql, maxrec: cruce_falso(adql, maxrec)[:60])
+        ok(False, 'faltan 20 de las 50 parejas de un lote y tendría que fallar')
+    except RuntimeError as ex:
+        ok('cruce' in str(ex) and not os.path.exists(B.ruta_banco(os.path.join(d, 'out6'), G['id'])),
+           'a un lote le faltan parejas → falla y no escribe: ESA no da nrows (%s)' % ex)
+    ok(generar('out6', 'trabajo6', cuentas, tap_falso()) == e, 'y el lote cortado no se guarda: al relanzar se vuelve a pedir')
+    print('Lote abortado:')
     del CRUCES[:]
 
     def cruce_cortado(adql, maxrec):
@@ -235,6 +246,15 @@ try:
         c4 = B.oraculo(prov)
         ok(len(c4) == 143 and min(c4.values()) > 0, '%s: COUNT de los 143, suma %d' % (prov, sum(c4.values())))
 
+    print('Manifiesto de otra release:')
+    ruta_man = os.path.join(d, 'manifiesto.json')
+    for man, vale in ((mf, True), (dict(mf, ruta='r1v2/{archivo}'), False)):
+        with open(ruta_man, 'w', encoding='utf-8') as f:
+            json.dump(man, f)
+        try:
+            ok(B.leer_manifiesto(d) == mf and vale, '--validar y --servidor leen el manifiesto de esta release')
+        except ValueError as ex:
+            ok(not vale, 'el de DR3 en la misma carpeta → falla: aprobaría lo que ya hay publicado (%s)' % ex)
     print('--servidor (#843):')
     entero = open(B.ruta_banco(os.path.join(d, 'out'), G['id']), 'rb').read()
     pedidas = []

@@ -34,14 +34,14 @@ Cambiar solo el nombre de la tabla no bastaba:
    así que una caché no puede mezclar releases. La carpeta DR3 (`r1v2/`) se queda en el servidor
    hasta verificar producción: volver atrás es subir el manifiesto anterior.
 3. **Completitud.** Las filas de cada cúmulo igualan el `COUNT(*)` DR4 del servidor del que se
-   bajan (`docs/validacion/banco_globular_843_dr4.tsv`), o el generador falla y no escribe. AIP
-   deja pasar estrellas unas 10⁻⁸ grados por fuera del cono y ESA no
-   (`docs/notas/proveedores-gaia-dr4.md` §2.1). Por eso el oráculo lleva una columna por servidor y
-   las celdas de uno no se mezclan con las del otro.
+   bajan (`docs/validacion/banco_globular_843_dr4.tsv`), o el generador falla y no escribe. El
+   oráculo lleva una columna por servidor: en el borde del cono, AIP cuenta a veces alguna estrella
+   que ESA deja fuera. Las celdas de un servidor no se mezclan con las del otro.
 4. **Cruce del campo.** Los `source_id` de VB21 se traducen con `gaiadr4.dr3_neighbourhood`, solo
-   con la pareja probable (`probable_match = 'true'`). El generador dice cuántas se quedan sin
-   pareja en cada cúmulo y falla si VB21 trae campo y el cruce no da ninguna: el `COUNT(*)` no ve
-   la marca y dejaría pasar un banco sin campo.
+   con la pareja probable (`probable_match = 'true'`). El `COUNT(*)` no ve la marca y dejaría pasar
+   un banco sin campo. Por eso el generador dice cuántas se quedan sin pareja en cada cúmulo y falla
+   si en un lote del cruce faltan más de 10 (`MAX_SIN_PAREJA`): sería un CSV cortado, y ESA no dice
+   cuántas filas tenía que traer.
 5. **Cliente.** El manifiesto lleva `release`. El cliente marca con ella las filas del banco; sin
    esa clave son DR3. Cada fila conserva la suya, también si la franja exterior llega en otra.
 6. **Presupuesto.** El dueño lo amplía de 1,25 a **1,75 GB**. El banco ocupa 1,400 GB: 107 713 774
@@ -53,8 +53,8 @@ Cambiar solo el nombre de la tabla no bastaba:
   con `MAXREC` a partir de 199 999 (`0014-adquisicion-gaia-por-regimen-de-densidad.md`); GAVO no
   tiene DR4 (`docs/notas/proveedores-gaia-dr4.md`). AIP sirve el espejo completo; ESA queda de
   recambio (`--proveedor esa`).
-- **Hacer el cruce en AIP.** Falla ya con listas de 500 `source_id`; ESA admite 10 000 en una
-  consulta (`docs/notas/proveedores-gaia-dr4.md` §2.1).
+- **Hacer el cruce en AIP.** No admite las listas largas de `source_id` y ESA sí
+  (`docs/notas/proveedores-gaia-dr4.md` §2.1).
 - **Escribir la release en cada `.bin`.** Obliga a un formato 3 y a tocar el lector, para un dato
   que es el mismo en los 143. El cliente ya lee el manifiesto antes que cualquier `.bin`.
 
@@ -66,6 +66,17 @@ flujo del modelo en M13 (tope 1,155) y 1,146 en M5 (tope 1,102).
 
 Medido desde los `.bin` del banco nuevo salen las mismas dos cifras
 (`docs/validacion/nucleo_843.txt`). El banco no añade error a ese límite.
+
+### 47 Tuc y ω Cen
+
+`0050-desvio-del-nucleo-fuera-de-muestra.md` los dejó anotados con DR4: el primero traía muchas más
+filas que en DR3 y el segundo no cuadraba con su recuento.
+
+- **Filas.** Las de los dos igualan ahora su `COUNT(*)`, en AIP y en ESA. El cono de 47 Tuc de aquel
+  ADR no cortaba en G y llegaba a 22,5 (`docs/validacion/dr4_722/ngc0104_dr4.csv`).
+- **Núcleo.** El anillo interior conserva 1,202 veces el flujo del modelo en 47 Tuc y 1,196 en
+  ω Cen; con DR3 eran 0,940 y 0,787 (`docs/validacion/nucleo_843.txt`). El exceso es del tamaño del
+  de M13, pero ningún ADR les ha puesto tope.
 
 ## Consecuencias
 

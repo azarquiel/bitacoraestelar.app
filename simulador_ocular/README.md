@@ -1251,7 +1251,9 @@ Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
 Gaia DR4 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
 de `globulares-datos.js` (107,7 M de filas, 1,40 GB), con la marca de estrella
-de campo de Vasiliev & Baumgardt 2021 (ADR 0041 y 0065, #583 y #843;
+de campo de Vasiliev & Baumgardt 2021 (#583 y #843;
+`docs/adr/0041-banco-del-globular.md`,
+`docs/adr/0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`,
 `docs/notas/pertenencia-vb21.md`). Si el cono del ocular cae dentro del círculo
 de un banco, el cliente no pide nada a Gaia; si se sale, pide al proxy solo la
 franja de fuera (`excl=ra,dec,r`). Sin manifiesto o sin fichero, el camino de
@@ -1297,7 +1299,8 @@ python3 scripts/gen_banco_globulares.py --servidor                             #
 se bajó (`docs/validacion/banco_globular_843_dr4.tsv`), histograma = filas,
 radio de VB21 escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con
 margen de Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es
-2-4 r_h). Test sin red: `python3 scripts/test_banco_globulares.py`.
+2-4 r_h). `--validar` y `--servidor` fallan si `manifiesto.json` apunta a otra
+carpeta: sería el de la release anterior. Test sin red: `python3 scripts/test_banco_globulares.py`.
 
 **Publicar, en este orden y solo con `--validar` limpio:**
 
@@ -1305,8 +1308,8 @@ margen de Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es
    cliente viejo leería las filas de DR4 como si fueran de DR3. El proxy también
    tiene que estar subido: uno viejo ignora `excl` y devolvería el cono entero
    (filas repetidas).
-2. Guardar una copia del `manifiesto.json` que haya en producción: es la vuelta
-   atrás.
+2. Guardar, fuera de `banco_globular/`, una copia del `manifiesto.json` que haya
+   en producción: es la vuelta atrás.
 3. `r1v2_dr4/` entero y `.htaccess`.
 4. `--servidor`: firma `BGLO` y tamaño de los 143 en producción. Un fichero que
    falta puede contestar 200 con una página HTML.

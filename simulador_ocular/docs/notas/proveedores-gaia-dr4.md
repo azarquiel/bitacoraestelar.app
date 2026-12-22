@@ -102,9 +102,10 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   como antes.
 - **Cruce DR3 → DR4 y borde del cono (#843, 2026-12-22 y 23)**: `gaiadr4.dr3_neighbourhood` con
   una lista `dr3_source_id IN (…)` da en AIP HTTP 500 con 500 `source_id` y 504 con 2 545. En ESA,
-  por su asíncrono anónimo, 2 545 tardan 32 s y 10 000 tardan 76 s. En un cono, AIP deja pasar
-  estrellas hasta unas 10⁻⁸ grados por fuera del radio y ESA no: el mismo `COUNT(*)` puede dar una
-  más en AIP (`../validacion/banco_globular_843_dr4.tsv`, una columna por servidor).
+  por su asíncrono anónimo, 2 545 tardan 32 s y 10 000 tardan 76 s, de reloj y con la cola. En un
+  cono, AIP deja pasar estrellas hasta unas 10⁻⁸ grados por fuera del radio y ESA no: el mismo
+  `COUNT(*)` puede dar una más en AIP (`../validacion/banco_globular_843_dr4.tsv`, una columna por
+  servidor).
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 
