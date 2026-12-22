@@ -1,6 +1,6 @@
-# M33, de Vaucouleurs 1959, ApJ 130, 728, Tabla 2 (banda B; B-V medio 0,55 de su Tabla 4).
-# Transcrito por un tercero desde el OCR del escaneo de ADS; NO cotejado con el escaneo.
-# Fila 23.3: el OCR dice m_r 7.755; corregido a 6.755 por monotonia.
+# M33, de Vaucouleurs 1959, ApJ 130, 728, Tabla 2 (banda B). B-V por region de su Tabla 4: 0,59 (B < 22,4), 0,57 (22,4-23,4), 0,50 (> 23,4); media 0,55.
+# Transcrito por un tercero desde el OCR del escaneo de ADS. 16 filas cotejadas con el escaneo por un subagente (crumey-2014-barrido-cielo-m33.md, seccion 3); cotejo no repetido.
+# Fila 23.3: el original impreso dice m_r 7.755 (errata del original, no del OCR); corregido a 6.755 (k = 0,640).
 isofota_B_mag_arcsec2,area_arcmin2,m_r_B
 21.3,10.3,9.55
 21.55,29.3,8.69

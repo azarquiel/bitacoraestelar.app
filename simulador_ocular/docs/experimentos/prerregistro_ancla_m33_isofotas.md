@@ -226,3 +226,121 @@ Huecos cerrados en el commit siguiente, antes de correr nada:
   no pasó una tercera revisión antes de medir, aunque cambia la regla; la
   banda de L4 se fijó conociendo ya el 0,81′ del tercero. Anotado después de
   la medida.
+
+---
+
+# Enmienda del 2026-12-22 — color por región, criterio 5 retirado, listón L7
+
+Este commit lleva solo la declaración, la nota de investigación que la motiva
+y correcciones de texto. La medida va en un commit posterior, y esta vez la
+revisión se pasa **antes** de correr.
+
+## Qué cambia y por qué
+
+- **Fuente.** `simulador_ocular/docs/referencias/crumey-2014-barrido-cielo-m33.md`
+  (investigación de un subagente contra el TeX de arXiv:1405.4209, su Fig. 12
+  y el escaneo de de Vaucouleurs 1959).
+- **Color por región.** El paso de B a V deja de ser 0,55 fijo. Pasa a ser el
+  ⟨B−V⟩ de la Tabla 4 de de Vaucouleurs según la isofota B de la fila:
+  0,59 si B < 22,4; 0,57 si 22,4 ≤ B ≤ 23,4; 0,50 si B > 23,4. Se aplica a
+  `m(r)` (brillo medio encerrado) y a la isofota (µ local). Con las 17 filas:
+  5 filas con 0,59, 4 con 0,57 y 8 con 0,50.
+  **Es una regla deducida, no declarada por Crumey:** sale de comparar los 16
+  marcadores de su Fig. 12 con la Tabla 2 (residuos ≤ 0,016 mag) y de que su
+  texto dice «isophote 25.3» y «total magnitude 5.8», que son 25,80 − 0,50 y
+  6,30 − 0,50. Aplicar el color de un anillo a una magnitud encerrada no es
+  físicamente limpio; se adopta porque es lo que hizo la fuente que se ancla.
+- **Criterio 5 retirado** por el dueño del ticket el 2026-12-22. L4 deja de
+  ser listón: el recorrido se imprime como dato, sin veredicto y sin abortar.
+  Motivo (nota, §4): 0,01 mag en una fila lo lleva de 0,79′ a 0,2′ o a 2,5′.
+- **Listón nuevo L7**, que sustituye a L4 como comprobación de la dependencia
+  con el cielo.
+- **La fila 23,30 se queda.** Crumey no la dibuja, pero el valor corregido
+  (6,755) está verificado (k = 0,640, nota §3). La tangencia sin esa fila se
+  imprime como dato, sin listón.
+- **Los 16 puntos leídos de la Fig. 12 no entran en el arnés.** Su calibración
+  de ejes se apoya en la curva umbral del propio arnés: como ancla serían una
+  referencia degenerada.
+- L1, C1, L2, L3, L5 y L6 no cambian, ni sus tolerancias.
+
+## Lo ya visto antes de declarar
+
+No es ciega:
+
+- El subagente ya corrió este caso con el arnés como biblioteca: color por
+  región sin la fila 23,30, PCHIP: F 1,368, radio 18,93′, borde 22,45, V 5,93,
+  recorrido 0,81′, radios 18,24 / 18,49 / 18,68 / 18,88 / 19,03′.
+- Con 0,55 fijo el arnés midió F de tangencia 0,979 / 1,097 / 1,230 / 1,380 /
+  1,550 a cielo 21 / 21,25 / 21,5 / 21,75 / 22
+  (`simulador_ocular/docs/validacion/cruce_crumey_346.txt`).
+- La zona de tangencia cae entera en la región de 0,50. El cambio es allí un
+  desplazamiento constante de 0,05 mag: F se divide por 10^0,02 = 1,047 y el
+  radio no se mueve.
+
+## Listón L7
+
+| # | Qué | Referencia | Tolerancia |
+|---|---|---:|---:|
+| L7 | F de tangencia de M33 en los cinco cielos del barrido | `0,5482·µsky − 10,585` (Crumey, «maximum error 0.02») | 0,04 en el peor de los cinco |
+
+- Se juzga `max |F_tang(µsky) − (0,5482·µsky − 10,585)|` sobre los cielos 21,
+  21,25, 21,5, 21,75 y 22. Si alguna tangencia cae en un extremo de la tabla,
+  NO PASA.
+- **La tolerancia se fija conociendo el resultado esperado.** Estimación por
+  aritmética (los F medidos con 0,55, divididos por 1,047): 0,935 / 1,048 /
+  1,175 / 1,318 / 1,480 frente a la recta 0,927 / 1,064 / 1,201 / 1,338 /
+  1,475. Desvíos +0,008 / −0,016 / −0,026 / −0,020 / +0,005; peor 0,026.
+  0,04 son el error que el paper da a su recta (0,02) más otro tanto.
+- **Caso malo que rechaza.** El color fijo de 0,55, que ya está medido:
+  desvíos 0,052 / 0,033 / 0,029 / 0,042 / 0,075; peor 0,075, rechazado. Vale
+  igual para cualquier error de amplitud del umbral de 5 % o más (olvidar el
+  color de la zona, 0,05 mag).
+- **Qué no ve.** F absorbe la amplitud, así que L7 es un listón de amplitud y
+  de pendiente a la vez, no de forma. Con el residuo esperado (hasta 0,026),
+  un error en la pendiente `dF/dµsky` solo se rechaza con seguridad si pasa
+  de una cuarta parte (0,13 de 0,548 por magnitud). Errores menores pasan.
+  No se ha calculado ningún caso malo concreto de la dependencia con el cielo
+  (un término omitido de la curva umbral); queda dicho como límite.
+- **Alcance.** Ojo desnudo, cielo 21 a 22, M33. Nada sobre telescopio.
+
+## Predicción, con signo
+
+- **L1, C1, L5, L6:** sin cambio (no dependen del color).
+- **L2:** pasa, 18,9′ (no se mueve). **L3:** pasa, cerca de 22,45 (sube 0,05).
+- **L7:** pasa, peor desvío entre 0,02 y 0,03.
+- F de tangencia a 21,83: entre 1,36 y 1,38 (Crumey 1,378). V dentro del
+  borde: 5,93 (antes 5,88).
+- Recorrido (sin listón): 0,8′, igual que antes.
+- Tangencia sin la fila 23,30: igual a la de 17 filas a 0,05′ o menos.
+- `µ̄ catálogo − isofotas`: baja unas 0,05 mag (de 0,29 / 0,27 / 0,24 a
+  cerca de 0,24 / 0,22 / 0,19).
+- M33 del banco sobre la tabla: los radios de brillo local dejan de coincidir
+  con los del tercero (que usó 0,55). Esperado.
+- **El arnés deja de abortar** sin `--sin-ancla` (código de salida 0).
+
+Falsaría la regla de color: que L3 no pase, o que L7 no pase con desvíos del
+mismo signo en los cinco cielos (amplitud aún descentrada).
+
+## Qué no decide
+
+- **Precisión del paper (criterio 2).** El radio sigue a 0,23′ de 18,7′. El
+  color acerca F, la magnitud y el límite estelar; no el radio. Criterio 2
+  seguirá «parcial».
+- **Por qué Crumey da 18,7′ y un recorrido de 0,25′.** No explicado (nota §4).
+- **Columnas de área e isofota:** la nota las da por cotejadas con el escaneo
+  en 16 filas; ese cotejo lo hizo un subagente leyendo imágenes y no se ha
+  repetido.
+
+## Puntos de `CODING_STANDARDS.md` § Prerregistros (solo lo que cambia)
+
+- **Caso malo rechazado:** L7, color fijo 0,55 (0,075 frente a 0,04).
+- **Potencia:** sin parámetro ajustado. La regla de color tiene tres valores
+  tomados de la Tabla 4, no ajustados aquí.
+- **Referencia no degenerada:** la recta es una cifra publicada. Los puntos
+  de la Fig. 12 se excluyen por degenerados.
+- **Forma frente a amplitud:** L7 mezcla las dos, dicho arriba. L2 sigue
+  midiendo forma y L3 nivel.
+- **Signo predicho:** sección anterior.
+- **Alcance:** dicho en L7.
+- **Controles del mismo régimen y control nulo:** C1, sin cambio. C1 no cubre
+  L7 (no depende del color ni compara con la recta).
