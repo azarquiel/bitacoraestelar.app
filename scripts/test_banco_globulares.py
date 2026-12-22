@@ -1,21 +1,28 @@
 # -*- coding: utf-8 -*-
 """Test del generador del banco del globular (scripts/gen_banco_globulares.py,
-#583, ADR 0041). Sin red: los jobs TAP y el zip de VB21 son de mentira.
+#583, ADR 0041; Gaia DR4 desde #843, ADR 0065). Sin red: los jobs TAP y el zip
+de VB21 son de mentira.
 
 Fija:
   · la marca de campo es la regla de la nota (y la de gen_m13_pertenencia.py);
     una fuente sin fila en VB21 es miembro;
   · el fichero va ordenado por G, con la marca en el bit alto, y su
     histograma suma las filas (el cliente pide por Range con él);
-  · la descarga por celdas de source_id: una celda que toca MAXREC o que
-    GAVO corta por tiempo se parte en sus 4 hijas, sin duplicados ni huecos;
+  · la release es la del proxy, y va en el manifiesto y en la ruta (#843);
+  · el campo de VB21 (source_id de DR3) se traduce a DR4 con probable_match, y
+    las que se quedan sin pareja se cuentan (#843);
+  · la descarga por celdas de source_id: una celda que toca MAXREC o cuyo job
+    falla se parte en sus 4 hijas, sin duplicados ni huecos;
   · el total tiene que ser el COUNT del oráculo, o no se escribe nada;
   · reanudar no repite celdas ya bajadas;
   · --validar (criterio 6): filas = COUNT del oráculo, radio de VB21 escrito,
     densidad de campo plana; el caso malo (campo sin exigir astrometría
-    limpia, ~47× en M13) no pasa.
+    limpia, ~47× en M13) no pasa;
+  · --servidor (#843): un .bin que falta o está a medias se ve antes de subir
+    el manifiesto, aunque el servidor conteste 200.
 Ejecutar:  python3 scripts/test_banco_globulares.py"""
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -55,12 +62,20 @@ dec = G['dec'] + r * np.sin(th)
 sid = B.av.ang2pix_nest(12, ra, dec).astype(np.int64) * B.av.P235 + np.arange(N)
 gm = np.round(10 + 9.9 * rng.random(N), 4)
 bprp = np.where(rng.random(N) < 0.1, np.nan, np.round(rng.random(N) * 2, 3))
-# astrometric_params_solved (#623): 3 = 2p, 31 = 5p, 95 = 6p; un tercio de 2p.
+# astrometric_params (#623): 3 = 2p, 31 = 5p, 95 = 6p; un tercio de 2p.
 sol = rng.choice([3, 31, 95], N)
 # VB21 solo cubre 0,9°; de campo: una de cada 10 de las que cubre.
 cubre = r < 0.9
 campo_vb = np.zeros(N, bool)
 campo_vb[np.flatnonzero(cubre)[::10]] = True
+# VB21 da el source_id de DR3 y la descarga trae el de DR4 (#843): 5 de campo
+# cambian de número (7 de 2545 en M13) y 3 no tienen pareja probable.
+de_campo = np.flatnonzero(campo_vb)
+sid3 = sid.copy()
+sid3[de_campo[:5]] += 2 ** 34
+SIN_PAREJA = set(sid3[de_campo[5:8]].tolist())
+campo_dr4 = campo_vb.copy()
+campo_dr4[de_campo[5:8]] = False
 
 
 def zip_vb21(d):
@@ -70,7 +85,7 @@ def zip_vb21(d):
         x = (ra[k] - G['ra']) * np.cos(np.radians(G['dec']))
         y = dec[k] - G['dec']
         lineas.append('%d %f %f %f %f 0 0 0 0 0 0 0 %f 0 0 %d %f'
-                      % (sid[k], ra[k], dec[k], x, y, gm[k], 2, 0.1 if campo_vb[k] else 0.9))
+                      % (sid3[k], ra[k], dec[k], x, y, gm[k], 2, 0.1 if campo_vb[k] else 0.9))
     with zipfile.ZipFile(ruta, 'w') as z:
         z.writestr('catalogues/NGC_9999.txt', '\n'.join(lineas) + '\n')
     return ruta
@@ -81,21 +96,42 @@ CONSULTAS = []
 
 
 def tap_falso(plazo_nivel=None, perder=0):
-    """GAVO síncrono de mentira: filtra por el rango de source_id y respeta
-    MAXREC. `plazo_nivel`: corta por tiempo las celdas de ese nivel.
+    """AIP de mentira: filtra por el rango de source_id y respeta MAXREC; los
+    vacíos llegan como NULL. `plazo_nivel`: el job de ese nivel falla.
     `perder`: se come filas (para el control del COUNT)."""
     def tap(adql, maxrec):
         lo, hi = [int(x) for x in adql.split('BETWEEN ')[1].split(' AND ')[:2]]
         nivel = 12 - int(round(np.log((hi - lo + 1) / B.av.P235) / np.log(4)))
         LLAMADAS.append(nivel)
         if nivel == plazo_nivel:
-            raise B.Plazo('Query timed out')
+            raise B.av.JobFallido('job ERROR: statement timeout')
         sel = np.flatnonzero((sid >= lo) & (sid <= hi))[perder:][:maxrec]
         CONSULTAS.append(adql)
-        return [['source_id', 'ra', 'dec', 'g', 'bprp', 'astrometric_params_solved']] + [
-            [str(sid[k]), str(float(ra[k])), str(float(dec[k])), str(float(gm[k])), '' if np.isnan(bprp[k]) else str(float(bprp[k])),
+        return [['source_id', 'ra', 'dec', 'g', 'bprp', 'sol']] + [
+            [str(sid[k]), str(float(ra[k])), str(float(dec[k])), str(float(gm[k])), 'NULL' if np.isnan(bprp[k]) else str(float(bprp[k])),
              str(sol[k])] for k in sel]
     return tap
+
+
+CRUCES = []
+
+
+def cruce_falso(adql, maxrec):
+    """dr3_neighbourhood de mentira: da todas las vecinas y solo la pareja lleva
+    probable_match (en M13, 2617 filas para 2545 estrellas)."""
+    ids = [int(x) for x in adql.split('IN (')[1].split(')')[0].split(',')]
+    CRUCES.append(ids)
+    filas = [['dr3_source_id', 'source_id', 'probable_match']]
+    for s in ids:
+        k = int(np.flatnonzero(sid3 == s)[0])
+        filas.append([str(s), str(sid[(k + 1) % N]), 'false'])
+        if s not in SIN_PAREJA:
+            filas.append([str(s), str(sid[k]), 'true'])
+    return filas
+
+
+def generar(salida, trabajo, cuentas, tap, cruce=cruce_falso):
+    return B.generar_uno(G, zp, os.path.join(d, salida), os.path.join(d, trabajo), cuentas, tap, cruce)
 
 
 d = tempfile.mkdtemp(prefix='banco_test_')
@@ -104,27 +140,38 @@ try:
     print('Fichero:')
     cuentas = {G['id']: N}
     B.MAX_FILAS_TROZO = 120          # fuerza a partir celdas en un cielo de 2000
-    e = B.generar_uno(G, zp, os.path.join(d, 'out'), os.path.join(d, 'trabajo'), cuentas, tap=tap_falso(plazo_nivel=6))
+    B.LOTE_CRUCE = 50                # y el cruce del campo, en varias consultas
+    # Celdas DR3 de una descarga vieja, vacías: si se reutilizaran, faltarían filas.
+    vieja = os.path.join(d, 'trabajo', 'NGC_9999')
+    os.makedirs(vieja)
+    for ip in B.av.celdas_del_cono(G['ra'], G['dec'], B.R_MAX + B.MARGEN_CELDAS, 6):
+        np.save(os.path.join(vieja, 'v2_t06_%d.npy' % ip), np.empty(0, dtype=B.DTYPE_LOTE))
+    e = generar('out', 'trabajo', cuentas, tap_falso(plazo_nivel=6))
     b = B.leer_banco(open(B.ruta_banco(os.path.join(d, 'out'), G['id']), 'rb').read())
-    ok(b['n'] == N and e['filas'] == N, 'todas las filas (%d)' % b['n'])
+    ok(b['n'] == N and e['filas'] == N, 'todas las filas (%d), sin usar las celdas DR3 ya bajadas (#843)' % b['n'])
     ok(int(b['hist'].sum()) == N, 'el histograma suma las filas')
     gq = b['filas']['g'] & 0x7FFF
     ok(bool(np.all(np.diff(gq.astype(int)) >= 0)), 'ordenado por G')
     marca = (b['filas']['g'] & B.BIT_CAMPO) != 0
-    ok(int(marca.sum()) == int(campo_vb.sum()) == b['campo'], 'marca de campo en las de VB21 (%d)' % marca.sum())
+    ok(int(marca.sum()) == int(campo_dr4.sum()) == b['campo'], 'marca de campo en las de VB21 con pareja en DR4 (%d)' % marca.sum())
     # Cada fila marcada es una de campo de VB21, por posición.
-    pos = {(np.float32(ra[k]), np.float32(dec[k])) for k in np.flatnonzero(campo_vb)}
-    ok(all((x['ra'], x['dec']) in pos for x in b['filas'][marca]), 'y son exactamente esas (cruce por source_id)')
+    pos = {(np.float32(ra[k]), np.float32(dec[k])) for k in np.flatnonzero(campo_dr4)}
+    ok(all((x['ra'], x['dec']) in pos for x in b['filas'][marca]),
+       'y son exactamente esas: también las que cambian de source_id, y ninguna vecina sin probable_match')
+    ok(e['sin_pareja'] == 3, 'informa de las de campo sin pareja (%s)' % e['sin_pareja'])
+    ok(len(CRUCES) > 1 and max(map(len, CRUCES)) <= 50 and sorted(sum(CRUCES, [])) == sorted(sid3[campo_vb].tolist()),
+       'el cruce va por lotes y pregunta una vez por cada estrella (%d lotes)' % len(CRUCES))
     ok(0.85 < b['radio_vb21'] <= 0.9, 'radio de VB21 en la cabecera (%.3f°)' % b['radio_vb21'])
     sinb = b['filas']['bprp'] == -32768
     ok(int(sinb.sum()) == int(np.isnan(bprp).sum()), 'BP−RP nulo con centinela')
     ok(abs(b['rmax'] - B.R_MAX) < 1e-6 and b['regla'] == B.REGLA, 'R_MAX y regla en la cabecera')
-    ok(CONSULTAS and all('astrometric_params_solved' in q for q in CONSULTAS), 'la consulta pide la marca de astrometría (#623)')
+    ok(CONSULTAS and all('astrometric_params AS' in q for q in CONSULTAS),
+       'la consulta pide la marca de astrometría (#623) con el nombre de DR4: el de DR3 da error 400 (#691)')
     # #623: formato 2, fila de 13 B con la marca 5/6p en el último byte.
     ok(B.VERSION_FORMATO == 2 and B.DTYPE_FILA.itemsize == 13, 'formato 2: fila de 13 B')
     por_pos = {(np.float32(ra[k]), np.float32(dec[k])): sol[k] > 3 for k in range(N)}
     ok(all(bool(x['astro']) == por_pos[(x['ra'], x['dec'])] for x in b['filas']),
-       'marca 5/6p en las filas con astrometric_params_solved > 3 (%d de %d)' % (int(b['filas']['astro'].sum()), N))
+       'marca 5/6p en las filas con astrometric_params > 3 (%d de %d)' % (int(b['filas']['astro'].sum()), N))
     ok(int(b['filas']['astro'].sum()) == int((sol > 3).sum()), 'ni una 2p marcada como 5/6p')
 
     print('Celdas:')
@@ -133,17 +180,75 @@ try:
     f = np.frombuffer(open(B.ruta_banco(os.path.join(d, 'out'), G['id']), 'rb').read(),
                       dtype=B.DTYPE_FILA, offset=B.TAM_CABECERA)
     ok(len({(x['ra'], x['dec']) for x in f}) == N, 'sin duplicados ni huecos al partir')
-    del LLAMADAS[:]
-    B.generar_uno(G, zp, os.path.join(d, 'out'), os.path.join(d, 'trabajo'), cuentas, tap=tap_falso())
-    ok(LLAMADAS == [], 'reanudar no vuelve a preguntar por celdas ya bajadas')
+    del LLAMADAS[:], CRUCES[:]
+    e2 = generar('out', 'trabajo', cuentas, tap_falso())
+    ok(LLAMADAS == [] and CRUCES == [] and e2 == e, 'reanudar no repite celdas ni cruce, y sale lo mismo')
+    # Una consulta cuesta ~15 s fijos en AIP: un cúmulo que cabe en una no se parte.
+    B.MAX_FILAS_TROZO = N + 1
+    generar('out3', 'trabajo3', cuentas, tap_falso())
+    ok(set(LLAMADAS) == {3}, 'si el COUNT cabe en una consulta, empieza por celdas de nivel 3 (%s)' % LLAMADAS)
+    B.MAX_FILAS_TROZO = 120
+    print('Cruce vacío:')
+    try:
+        generar('out4', 'trabajo4', cuentas, tap_falso(), cruce=lambda adql, maxrec: [['dr3_source_id', 'source_id', 'probable_match']])
+        ok(False, 'VB21 trae campo y el cruce no: tendría que fallar')
+    except RuntimeError as ex:
+        ok('cruce' in str(ex) and not os.path.exists(B.ruta_banco(os.path.join(d, 'out4'), G['id'])),
+           'VB21 trae campo y el cruce no → falla y no escribe: el COUNT no lo vería (%s)' % ex)
+    ok(generar('out4', 'trabajo4', cuentas, tap_falso()) == e, 'y el cruce vacío no se guarda: al relanzar se vuelve a pedir')
+    print('Cruce cortado:')
+    del CRUCES[:]
+
+    def cruce_cortado(adql, maxrec):
+        if len(CRUCES) == 2:
+            raise B.av.JobFallido('job ABORTED')
+        return cruce_falso(adql, maxrec)
+    try:
+        generar('out5', 'trabajo5', cuentas, tap_falso(), cruce=cruce_cortado)
+        ok(False, 'el tercer lote aborta y tendría que fallar')
+    except B.av.JobFallido:
+        hechos = sum(CRUCES, [])
+        del CRUCES[:]
+        e5 = generar('out5', 'trabajo5', cuentas, tap_falso())
+        ok(len(hechos) == 100 and sorted(hechos + sum(CRUCES, [])) == sorted(sid3[campo_vb].tolist()) and e5 == e,
+           'ESA aborta un lote → al relanzar solo se piden los que faltan (%d hechos, %d nuevos)' % (len(hechos), len(sum(CRUCES, []))))
     print('COUNT:')
     shutil.rmtree(os.path.join(d, 'trabajo'))
     try:
-        B.generar_uno(G, zp, os.path.join(d, 'out2'), os.path.join(d, 'trabajo'), cuentas, tap=tap_falso(perder=1))
+        generar('out2', 'trabajo', cuentas, tap_falso(perder=1))
         ok(False, 'faltan filas y tendría que fallar')
     except RuntimeError as ex:
         ok('COUNT' in str(ex) and not os.path.exists(B.ruta_banco(os.path.join(d, 'out2'), G['id'])),
            'menos filas que el COUNT → falla en voz alta y no escribe')
+
+    print('Release (#843):')
+    PROXY = open(os.path.join(B.RAIZ, 'simulador_ocular', 'gaia_proxy.php'), encoding='utf-8').read()
+    rel_proxy = re.search(r"const GAIA_RELEASE = '(dr\d)'", PROXY).group(1)
+    mf = B.manifiesto([e])
+    ok(mf['release'] == B.RELEASE == rel_proxy, 'el manifiesto dice su release (%s), la de GAIA_RELEASE del proxy (%s)' % (mf['release'], rel_proxy))
+    tablas = set(re.findall(r"'tabla' => '([^']+)',\s*'release' => '%s'" % rel_proxy, PROXY))
+    ok(B.TABLA in tablas and all(' FROM %s ' % B.TABLA in q for q in CONSULTAS), 'y las filas salen de la tabla del proxy para esa release (%s)' % B.TABLA)
+    ok(mf['ruta'] == 'r1v2_%s/{archivo}' % B.RELEASE and mf['catalogo'] == 'Gaia DR4', 'carpeta propia: los .bin de DR3 son inmutables un año (%s)' % mf['ruta'])
+    ok(B.ruta_banco('/x', G['id']) == '/x/' + mf['ruta'].replace('{archivo}', e['archivo']), 'el generador escribe donde dice el manifiesto')
+    print('Oráculo (#843):')
+    for prov in sorted(B.PROVEEDORES):
+        c4 = B.oraculo(prov)
+        ok(len(c4) == 143 and min(c4.values()) > 0, '%s: COUNT de los 143, suma %d' % (prov, sum(c4.values())))
+
+    print('--servidor (#843):')
+    entero = open(B.ruta_banco(os.path.join(d, 'out'), G['id']), 'rb').read()
+    pedidas = []
+
+    def servidor(cuerpo):
+        def pedir(url):
+            pedidas.append(url)
+            return cuerpo[:4], len(cuerpo)
+        return pedir
+    ok(B.fallos_servidor(mf, 'https://x/b/', servidor(entero)) == [] and pedidas == ['https://x/b/r1v2_dr4/NGC_9999.bin'],
+       'fichero entero → sin fallos (%s)' % pedidas)
+    ok(len(B.fallos_servidor(mf, 'https://x/b/', servidor(b'<!DOCTYPE html>' + b' ' * 5000))) == 1, 'falta y contesta 200 con HTML → fallo')
+    ok(len(B.fallos_servidor(mf, 'https://x/b/', servidor(entero[:-13]))) == 1, 'subida a medias (una fila menos) → fallo')
+    ok(len(B.fallos_servidor(mf, 'https://x/b/', servidor(b''))) == 1, 'fichero vacío → fallo')
 
     print('--validar:')
     out = os.path.join(d, 'out')

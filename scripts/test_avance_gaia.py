@@ -21,6 +21,8 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.parse
 
 import numpy as np
 
@@ -250,6 +252,54 @@ try:
     ok(False, 'pedir 3 jobs se rechaza')
 except ValueError:
     ok(True, 'pedir 3 jobs se rechaza')
+
+# ─── tap_async: servidor de recambio y CSV cortado (#843, #773) ───
+print('TAP asíncrono:')
+
+
+def uws_falso(cuerpos, nrows):
+    """Un UWS de mentira: cada job entrega el siguiente cuerpo y su XML dice
+    `nrows` (None: el servidor no lo dice, como ESA). Devuelve (pedidos, borrados)."""
+    pedidos, borrados = [], []
+
+    def crear(req, timeout=None):
+        pedidos.append((req.full_url, urllib.parse.parse_qs(req.data.decode())))
+        raise urllib.error.HTTPError(req.full_url, 303, 'See Other', {'Location': 'https://tap.invalid/async/1'}, None)
+
+    def http(url, datos=None, metodo=None, timeout=300):
+        if metodo == 'DELETE':
+            borrados.append(url)
+            raise urllib.error.HTTPError(url, 303, 'See Other', {}, None)     # así contesta AIP
+        if url.endswith('/phase'):
+            return b'COMPLETED'
+        if url.endswith('/results/result'):
+            return cuerpos.pop(0)
+        return b'' if nrows is None else b'<uws:parameter id="nrows">%d</uws:parameter>' % nrows
+    G._abrir_sin_redir, G._http = crear, http
+    return pedidos, borrados
+
+
+_red = (G._abrir_sin_redir, G._http, time.sleep)
+time.sleep = lambda s: None
+entero, cortado = b'a,b\n1,2\n3,4\n', b'a,b\n1,2\n'
+try:
+    pedidos, borrados = uws_falso([cortado, entero], 2)
+    ok(G.tap_async('Q', 9, tap='https://otro.invalid/tap', extra={'QUEUE': '5m'}) == [['a', 'b'], ['1', '2'], ['3', '4']],
+       'un CSV con menos filas que `nrows` se vuelve a pedir')
+    ok(len(pedidos) == 2 and pedidos[0][0] == 'https://otro.invalid/tap/async' and pedidos[0][1]['QUEUE'] == ['5m'],
+       'va al servidor pedido, con sus parámetros')
+    ok(len(borrados) == 2, 'cada job se borra, aunque el servidor conteste 303')
+    uws_falso([cortado] * (G.REINTENTOS + 1), 2)
+    try:
+        G.tap_async('Q', 9)
+        ok(False, 'si siempre llega cortado, falla')
+    except RuntimeError as e:
+        ok('cortado' in str(e), 'si siempre llega cortado, falla (%s)' % e)
+    pedidos, _ = uws_falso([cortado], None)
+    ok(len(G.tap_async('Q', 9)) == 2 and pedidos[0][0] == G.TAP + '/async', 'sin `nrows` (ESA) se acepta; por defecto va a ESA')
+finally:
+    G._abrir_sin_redir, G._http, time.sleep = _red
+ok(np.isnan(G._num('NULL')) and np.isnan(G._num('')) and G._num('1.5') == 1.5, 'NULL (AIP) y vacío son la misma falta de dato')
 
 # ─── Campos de control: geometría de lotes ───
 print('Celdas de un cono:')
