@@ -172,8 +172,8 @@ Lo sustituye L7: el F de tangencia frente a la recta que da el paper,
 - Las tolerancias de L2 y L3 fueron 2′ y 0,15 mag hasta la segunda enmienda,
   que las apretó a 0,5′ y 0,05 y añadió L8 y L9. Se fijaron conociendo el
   resultado (18,93′, 22,45, 1,368, 5,93): son regresión, no predicción. Las
-  cifras 0,02 / 0,05 / 0,05 son de quien escribió la enmienda, pendientes de
-  confirmar por el dueño del ticket. L4 (0,5′) no se relajó: se retiró con su
+  cifras 0,02 / 0,05 / 0,05 son de quien escribió la enmienda, confirmadas
+  por el dueño del ticket el 2026-12-22, después de medir. L4 (0,5′) no se relajó: se retiró con su
   criterio.
 
 ## 3. Borde del perfil de catálogo frente a Crumey (referencia: producción no pinta el perfil, ver § 4)
@@ -308,6 +308,6 @@ cabe en el parche. Δ = cruce de Crumey menos borde pintado.
   0,25 o el primer hueco difieren más de lo declarado como aceptable.
 - Los listones L2, L3, L8 y L9 (0,5′, 0,05, 0,02, 0,05) se fijaron conociendo
   el resultado; las tres últimas tolerancias son de quien escribió el arnés y
-  el dueño del ticket no las ha confirmado.
+  el dueño del ticket las confirmó el 2026-12-22, después de medir.
 - Un solo equipo y un solo cielo. Sin observaciones de campo: esto compara
   reglas entre sí, no ninguna contra el ojo.

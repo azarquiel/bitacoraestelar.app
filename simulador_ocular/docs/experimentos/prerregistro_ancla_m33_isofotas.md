@@ -410,7 +410,7 @@ la revisión se pasa antes de correr.
   0,02; SB de borde 22,43 a 0,05 mag; magnitud visible 5,93 a 0,05 mag; radio
   18,7′ a 0,5′; o el harness aborta. El dueño aprobó «F, borde y magnitud a
   la precisión del paper, y el radio dentro de 0,5′». **Las cifras 0,02 / 0,05
-  / 0,05 las concreté yo** y están pendientes de su confirmación.
+  / 0,05 las concreté yo** y el dueño las confirmó el 2026-12-22, después de la medida.
 - **Criterio 3.** La columna «hoy» de la tabla del banco sale del Sérsic liso
   del catálogo. El criterio pide «el borde que pinta hoy el render». Se añade
   la medida sobre el parche PS1 pintado por el camino de producción.
