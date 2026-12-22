@@ -344,3 +344,45 @@ mismo signo en los cinco cielos (amplitud aún descentrada).
 - **Alcance:** dicho en L7.
 - **Controles del mismo régimen y control nulo:** C1, sin cambio. C1 no cubre
   L7 (no depende del color ni compara con la recta).
+
+## Revisión de la enmienda (sobre `f157cd3`) y huecos cerrados
+
+Revisor con contexto limpio, antes de medir. Rehízo la aritmética con su
+propio umbral y su propio PCHIP, sin ejecutar el arnés. Confirmó la recta, los
+desvíos del caso malo, el reparto 5/4/8 y que ninguna fila cae en 22,4 ni en
+23,4. Corrigió el peor desvío esperado: 0,027, no 0,026. Seis huecos:
+
+1. **Bloqueante: lóbulo secundario en 13,1′.** El escalón 0,57 → 0,50 junto a
+   la fila 23,30 crea un segundo máximo de F: 0,928 frente a 0,935 a cielo 21
+   (según el revisor se invierten en cielo 20,68). Margen de 0,007 en F. Si el
+   color se aplicara después de interpolar, la tangencia saltaría a 13,57′ en
+   cielo 21 y 21,25 y L7 pasaría igual. Cierre, **cambia la regla**:
+   - El color se aplica **por fila, antes de interpolar** (así está escrito
+     el arnés: `filasM33`).
+   - L7 exige además que las cinco tangencias caigan con
+     **836 < A < 1296 arcmin²** (16,31′ < r < 20,31′). Si alguna no, NO PASA.
+     Esto devuelve el control del radio fuera de 21,83 que se perdía con L4.
+2. **Caso malo de la dependencia con el cielo, ahora calculado** (por el
+   revisor, no por mí): con `R_a` y `C_a` congelados al cielo 21,83 el peor
+   desvío es 0,290; congelando solo `R_a`, 0,248; solo `C_a`, 0,067. Los tres
+   rechazados por 0,04. Sustituye a «no se ha calculado ningún caso malo».
+3. **La amplitud no es independiente.** La regla de color se adoptó porque
+   lleva F a ≈ 1,378. Lo independiente en L7 es la pendiente: F(22)/F(21)
+   esperado 1,583 frente a 1,591 de la recta. No es circular (la recta no
+   entra en el cálculo), pero el acuerdo de nivel no prueba el color.
+4. **«Que L3 no pase» no falsa nada:** ya pasaba con 0,55. Ningún listón
+   juzga los valores 0,59 y 0,57 ni las fronteras; solo 0,50 pesa en la
+   tangencia. El revisor calcula que L7 acepta un color de zona entre 0,49 y
+   0,52 y rechaza 0,48 y 0,53. Falsaría la regla: L7 fuera de tolerancia.
+5. **Predicción que faltaba:** con F de tangencia ≈ 1,368 ya **no hay cruce
+   con F = 1,378** (antes: 23,16′).
+6. **L7 sin control propio.** El 0,04 es estimado. Ajuste propio del revisor a
+   sus cinco F: pendiente 0,5435, error máximo 0,022, coherente con el 0,02
+   del paper. Dato extra sin listón que el arnés imprimirá: el cielo en que
+   F de tangencia = 2 (Crumey: 22,63; el revisor espera F(22,63) = 1,988,
+   y 2,081 con 0,55). Queda fuera del rango 21–22 de la recta.
+
+Grados de libertad: no aplica (no se ajusta ningún parámetro).
+
+No comprobado por el revisor: el paper y el escaneo (se fía de la nota); la
+rejilla de búsqueda del arnés frente al margen de 0,007 en F del punto 1.
