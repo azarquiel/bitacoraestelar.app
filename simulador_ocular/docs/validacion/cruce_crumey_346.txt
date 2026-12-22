@@ -28,8 +28,8 @@ autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
       158×  local 12.69′   media 22.30′
       (el tercero, con B−V fijo 0,55: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)
 
-2 · Borde pintado hoy frente a Crumey · D = 300 mm, cielo 21.5, T = 0.8, F = 2 (φ = √2·F)
-  radios circulares equivalentes en ′; Δ respecto a hoy; «todo» = todo el modelo supera el umbral
+2 · Borde del perfil de catálogo frente a Crumey (referencia: producción no pinta el perfil, ver 3) · D = 300 mm, cielo 21.5, T = 0.8, F = 2 (φ = √2·F)
+  radios circulares equivalentes en ′; «hoy» = borde del perfil liso con el umbral de producción; Δ respecto a él; «todo» = todo el modelo supera el umbral
   galaxia     b/a  µ medio    ×  modelo    hoy  umbral  µlim   local     Δ′    Δ%    media     Δ′    Δ%
   NGC 5457   0.93   22.50   60   23.32   7.27   23.69  23.20    5.53  -1.74  -24%   10.43  +3.16  +44%
   NGC 5457   0.93   22.50  158   23.32   5.02   23.00  22.66    3.84  -1.19  -24%    7.10  +2.08  +41%

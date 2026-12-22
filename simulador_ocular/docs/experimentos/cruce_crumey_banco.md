@@ -27,10 +27,13 @@ es más estricto en el borde, y el halo se corta antes de donde se pinta hoy.
   isofotas medidas: sus radios absolutos dependen de ese perfil.
 
 - **Borde que pinta el render (sección 4):** medido sobre el parche de PS1
-  por el camino de producción, sale entre un 26 % y un 57 % más adentro que
-  el del Sérsic liso. Frente a ese borde pintado, los dos cruces de Crumey
-  caen **más afuera** (local +22 a +99 %). Seis de las ocho filas no dan un
-  borde limpio; por la regla declarada el criterio 3 queda en parcial.
+  por el camino de producción, con la fracción 0,5 sale entre un 26 % y un
+  57 % más adentro que el del Sérsic liso. El cruce de Crumey por media
+  encerrada (calculado sobre el Sérsic, no sobre la imagen) cae más afuera
+  que el borde pintado con las tres fracciones; el cruce local solo con
+  0,5 y 0,75: con 0,25 el borde pintado lo supera en tres filas. Seis de
+  las ocho filas no dan un borde limpio; por la regla declarada el criterio
+  3 queda en parcial.
 
 Ninguna línea de producción cambia: el harness importa el render y el modelo de
 Sérsic y solo los lee.
@@ -243,16 +246,23 @@ Sérsic con un sesgo de 0,0 a +2,0 % (bulbo de M104).
 Radios circulares equivalentes en ′. «parche» = mayor elipse de catálogo que
 cabe en el parche. Δ = cruce de Crumey menos borde pintado.
 
-- **El render pinta menos que el Sérsic:** −26 a −57 % (M104 a 158×, M81 a
-  60×). Ninguna fila sale recortada por el parche ni fuera del lienzo.
+- **Con la fracción 0,5 el render pinta menos que el Sérsic:** −26 a −57 %
+  (M104 a 158×, M81 a 60×). Con 0,25 no siempre: en M51 a 158× el borde
+  (3,99′) supera al del Sérsic (3,85′). Ninguna fila sale recortada por el
+  parche ni fuera del lienzo.
 - **El borde pintado no es nítido.** Dos filas dan «borde de umbral» (M81 y
   M104 a 158×). En cuatro, el borde a 0,25 queda a más del 20 % del de 0,5;
   en M101 hay un hueco antes del borde (brazos). Con la fracción 0,25 el
   borde se acerca al del Sérsic (M51: 4,38′ frente a 4,68′).
-- **Frente al borde pintado, Crumey cae más afuera en las ocho filas.** No
-  contradice la sección 3: allí las tres columnas usan el Sérsic; aquí el
-  borde pintado sale de la imagen y el cruce de Crumey sigue sobre el Sérsic.
-  La diferencia entre imagen y Sérsic (−26 a −57 %) es mayor que la que hay
+- **Frente al borde pintado, el signo depende de la fracción.** El cruce por
+  media encerrada cae más afuera con las tres fracciones, en las ocho filas.
+  El cruce local, con 0,5 y 0,75 sí; con 0,25 el borde pintado lo supera en
+  M101 a 158× (4,65′ frente a 3,84′) y en M51 a 60× (4,38′ frente a 4,04′)
+  y a 158× (3,99′ frente a 3,43′), las tres filas sin borde nítido. En las
+  filas no nítidas el Δ % de la tabla vale solo para 0,5. No contradice la
+  sección 3: allí las tres columnas usan el Sérsic; aquí el borde pintado
+  sale de la imagen y el cruce de Crumey sigue sobre el Sérsic. Con 0,5, la
+  diferencia entre imagen y Sérsic (−26 a −57 %) es mayor que la que hay
   entre las dos leyes de umbral sobre un mismo perfil (−9 a −24 %).
 - **Por qué la imagen se queda corta no está medido.** Candidata conocida:
   PS1 resta fondo a 150–200″ (#701). No se ha separado de la estructura real

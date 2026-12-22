@@ -12,7 +12,7 @@
 
    Por galaxia y aumento, radios circulares equivalentes (r·√(b/a)), que es
    como da Crumey el de M33:
-     hoy      µ local del modelo = umbral constante de producción
+     hoy      µ local del modelo = umbral constante de producción (perfil liso; el render pinta la imagen, sección 3)
               (sbUmbralContraste con ps1ThetaIntDeGal).
      µlim     umbral de Crumey para el área que encierra ese borde: la
               comparación directa con la predicción del ticket («el umbral por
@@ -411,9 +411,9 @@ if (veredictos.some(function (v) { return v !== true; })) {
 var esGalaxia = {};
 CAT.forEach(function (g) { esGalaxia[g[0]] = true; });
 var BANCO = require('./lib_banco_dso.js')(R).GOLDEN.filter(function (n) { return esGalaxia[n]; }).concat('NGC 598');
-console.log('2 · Borde pintado hoy frente a Crumey · D = ' + EQ.D + ' mm, cielo ' + EQ.sqm +
+console.log('2 · Borde del perfil de catálogo frente a Crumey (referencia: producción no pinta el perfil, ver 3) · D = ' + EQ.D + ' mm, cielo ' + EQ.sqm +
   ', T = ' + EQ.T + ', F = ' + EQ.F + ' (φ = √2·F)');
-console.log('  radios circulares equivalentes en ′; Δ respecto a hoy; «todo» = todo el modelo supera el umbral');
+console.log('  radios circulares equivalentes en ′; «hoy» = borde del perfil liso con el umbral de producción; Δ respecto a él; «todo» = todo el modelo supera el umbral');
 console.log('  galaxia     b/a  µ medio    ×  modelo    hoy  umbral  µlim   local     Δ′    Δ%    media     Δ′    Δ%');
 function celda(p, r, hoy) {
   if (!(r > 0)) return '   no se ve' + ''.padStart(11);
