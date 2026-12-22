@@ -173,7 +173,8 @@ function autotest() {
 module.exports = {
   crumeyM0: crumeyM0, crumeyMuInf: crumeyMuInf, crumeySup: crumeySup, crumeyPen: crumeyPen,
   crumeyM0Telescopio: crumeyM0Telescopio, crumeyD0: crumeyD0, luminanciaDeMu: luminanciaDeMu, B_NULO: B_NULO,
-  curvaPorPupila: curvaPorPupila, tramos: tramos, autotest: autotest
+  curvaPorPupila: curvaPorPupila, tramos: tramos, autotest: autotest,
+  R1: R1, R2: R2, K1: K1, K2: K2
 };
 if (require.main !== module) return;
 

@@ -1,0 +1,69 @@
+# node scripts/harness_cruce_crumey.js · 2026-12-22 · código de salida 0 · prerregistro en 7e01647, 62df18f, 36ef3db, f157cd3, 1d13ce2, 761ef4c, 3d336d3 y 86a5f70; controles del borde pintado guardados antes de pintar en ed0e0e0
+autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
+  rutina de tangencia sobre un disco uniforme de 600″: 600.1″ y 600.1″ a cielo 21 y 22
+
+1 · Anclas · M33 sobre las isofotas de de Vaucouleurs 1959 (17 filas, B−V por región), ojo desnudo
+  L1  PASA  coherencia de m(r): peor desvío 0.005 mag en la isofota 22.3 (tolerancia 0,05)
+  C1  PASA  exponencial h = 6,06′: recorrido analítico 0.93′, muestreado en las 17 áreas 0.93′; diferencia 0.00′, mayor desvío radio a radio 0.02′ (tolerancia 0,25′ en ambos)
+        radios analítico / muestreado: 17.01/16.99  17.24/17.23  17.48/17.47  17.71/17.69  17.94/17.92
+  L2  PASA  radio de tangencia 18.93′ (Crumey 18,7′; tolerancia 0,5′)
+  L3  PASA  brillo medio en el borde 22.45 (Crumey 22,43; tolerancia 0,05)
+  L8  PASA  F de tangencia 1.368 (Crumey 1,378; tolerancia 0,02)
+  L9  PASA  V dentro del borde 5.932 (Crumey 5,93; tolerancia 0,05; derivado de L2 y L3)
+  L7  PASA  F de tangencia frente a la recta de Crumey en cinco cielos: peor desvío 0.027 (tolerancia 0,04)
+        µsky / F tang. / F recta / desvío: 21.00 0.935 0.927 +0.008 · 21.25 1.048 1.064 -0.017 · 21.50 1.175 1.201 -0.027 · 21.75 1.318 1.338 -0.020 · 22.00 1.480 1.475 +0.005
+  L5  PASA  Herschel 157×, asíntota µ∞ 23.180 (Crumey 23,18; tolerancia 0,01)
+  L6  PASA  Herschel 157×, coeficiente de la Ec. 89 0.4680 (Crumey 0,468; tolerancia 0,002)
+  sin listón:
+    cruce con F = 1,378  no hay cruce
+    recorrido del radio con el cielo 21 → 22: 0.80′ (Crumey 18,5–18,75′; criterio retirado, no se juzga)
+      radio ′ / SB borde: 18.23 22.40 · 18.49 22.42 · 18.69 22.43 · 18.88 22.45 · 19.04 22.46
+    sin la fila 23,30    18.93′, borde 22.45, F 1.368 (Crumey no la dibuja)
+    cielo con F tang. = 2 22.64  (Crumey 22,63; fuera del rango de la recta)
+    interpolación lineal 19.14′, F 1.368 (cae en un nodo; no se juzga)
+    Sérsic del catálogo  20.93′, borde 22.80, F 1.134; recorrido 1.25′
+    µ̄ catálogo − isofotas: 0.24 mag a 15′, 0.22 mag a 18′, 0.19 mag a 21′
+    M33 sobre las isofotas con el equipo del banco (D 300, cielo 21.5, φ = √2·2):
+       60×  local 16.08′   media fuera de tabla (> 25.3′)
+      158×  local 12.69′   media 22.30′
+      (el tercero, con B−V fijo 0,55: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)
+
+2 · Borde del perfil de catálogo frente a Crumey (referencia: producción no pinta el perfil, ver 3) · D = 300 mm, cielo 21.5, T = 0.8, F = 2 (φ = √2·F)
+  radios circulares equivalentes en ′; «hoy» = borde del perfil liso con el umbral de producción; Δ respecto a él; «todo» = todo el modelo supera el umbral
+  galaxia     b/a  µ medio    ×  modelo    hoy  umbral  µlim   local     Δ′    Δ%    media     Δ′    Δ%
+  NGC 5457   0.93   22.50   60   23.32   7.27   23.69  23.20    5.53  -1.74  -24%   10.43  +3.16  +44%
+  NGC 5457   0.93   22.50  158   23.32   5.02   23.00  22.66    3.84  -1.19  -24%    7.10  +2.08  +41%
+  NGC 598    0.59   22.31   60   56.06  19.08   23.76  23.27   15.18  -3.90  -20%   28.27  +9.19  +48%
+  NGC 598    0.59   22.31  158   56.06  13.55   23.05  22.71   10.94  -2.61  -19%   19.71  +6.16  +45%
+  NGC 3031   0.53   20.84   60   18.20   7.61   23.67  23.20    6.52  -1.08  -14%   15.64  +8.04 +106%
+  NGC 3031   0.53   20.84  158   18.20   6.11   23.00  22.68    5.39  -0.72  -12%   11.99  +5.88  +96%
+  NGC 5194   0.62   20.84   60   11.00   4.68   23.59  23.13    4.04  -0.64  -14%    9.41  +4.73 +101%
+  NGC 5194   0.62   20.84  158   11.00   3.85   22.95  22.63    3.43  -0.42  -11%    7.27  +3.42  +89%
+  NGC 4594   0.41   19.53   60    6.97   3.19   23.49  23.04    2.81  -0.38  -12%     todo             
+  NGC 4594   0.41   19.53  158    6.97   2.73   22.89  22.59    2.48  -0.24   -9%     todo             
+  µ medio = brillo medio dentro de r_e. umbral = el de producción; µlim = el de Crumey para el área del borde de hoy.
+  µlim < umbral: Crumey es más estricto en ese borde.
+
+3 · Borde del parche PS1 pintado · lienzo 1024 px, anillos de 2 px, fracción 0,5
+3a · Controles (no ven la imagen). Radios en px de semieje mayor.
+  galaxia       ×  px/″   s(parche)  ref.libre  Δ hoy%  medidor  banda   ref.parche  régimen  banda
+  NGC 5457     60  0.776       464        350    -0.0      350   ±7.5 PASA     350      350  ±14.5 PASA
+  NGC 5457    158  0.776       464        242    -0.0      242   ±6.4 PASA     242      242  ±11.3 PASA
+  NGC 3031     60  0.625       390        396     0.5      396   ±8.0 PASA     396      396  ±15.9 PASA  (referencia recortada)
+  NGC 3031    158  0.776       484        396     0.8      396   ±8.0 PASA     396      396  ±15.9 PASA
+  NGC 5194     60  0.860       476        308     0.1      308   ±7.1 PASA     308      308  ±13.2 PASA
+  NGC 5194    158  0.860       476        254     0.4      254   ±6.5 PASA     254      254  ±11.6 PASA
+  NGC 4594     60  1.171       464        358     1.9      358   ±7.6 PASA     358      360  ±14.7 PASA
+  NGC 4594    158  1.171       464        306     2.0      306   ±7.1 PASA     306      308  ±13.2 PASA
+3b · Imagen pintada frente a Crumey. Radios circulares equivalentes en ′.
+  galaxia       ×  umbral  Sérsic  pintado   a 0,25   a 0,75  1.er hueco  parche  estado                 local    Δ′    Δ%   media    Δ′    Δ%
+  NGC 5457     60   23.69    7.27     4.03     5.19     2.45        3.49    9.63  borde no conexo            5.53  +1.50  +37%   10.43  +6.41 +159%
+  NGC 5457    158   23.00    5.02     3.11     4.65     1.45        1.74    9.63  borde no conexo            3.84  +0.72  +23%    7.10  +3.99 +128%
+  NGC 3031     60   23.67    7.61     3.28     4.79     2.97        3.28    7.53  borde mal definido         6.52  +3.24  +99%   15.64 +12.36 +376%
+  NGC 3031    158   23.00    6.11     2.86     3.42     2.58        2.86    7.53  borde de umbral            5.39  +2.53  +88%   11.99  +9.13 +319%
+  NGC 5194     60   23.59    4.68     2.80     4.38     2.28        2.80    7.24  borde mal definido         4.04  +1.24  +44%    9.41  +6.61 +236%
+  NGC 5194    158   22.95    3.85     2.71     3.99     2.19        2.71    7.24  borde mal definido         3.43  +0.72  +27%    7.27  +4.56 +168%
+  NGC 4594     60   23.49    3.19     2.12     2.67     2.03        2.12    4.21  borde mal definido         2.81  +0.68  +32%    todo           
+  NGC 4594    158   22.89    2.73     2.03     2.42     1.89        2.03    4.21  borde de umbral            2.48  +0.45  +22%    todo           
+  Sérsic = borde del perfil liso del catálogo (referencia; producción no lo pinta). parche = mayor elipse de catálogo que cabe en el parche.
+  Δ = cruce de Crumey (sobre el perfil del catálogo) menos borde pintado. «≥» = cota: el borde lo pone el canto del parche.
