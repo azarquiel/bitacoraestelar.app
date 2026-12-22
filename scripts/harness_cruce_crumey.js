@@ -40,7 +40,7 @@
    adelante y mide el banco igualmente: esa tabla no está validada contra el
    paper, y usa el Sérsic de producción, no las isofotas.
 
-   Uso: node scripts/harness_cruce_crumey.js [--sin-ancla]
+   Uso: node scripts/harness_cruce_crumey.js [--sin-ancla] [--controles]
         node scripts/harness_cruce_crumey.js --curva "NGC 5457" [aumentos]  */
 'use strict';
 var fs = require('fs'), path = require('path');
@@ -440,7 +440,7 @@ console.log('  µlim < umbral: Crumey es más estricto en ese borde.');
 // ── 3. Borde del parche PS1 pintado (criterio 3 de #346) ────────────────────
 // Regla: prerregistro_ancla_m33_isofotas.md, segunda enmienda. Camino de
 // producción (ps1LeerTextura → montar → ps1PintarParche), como
-// scripts/test_golden_difusas.js. `--controles` corre solo los dos controles.
+// scripts/test_golden_difusas.js. `--controles` se para tras los dos controles, sin pintar imagen.
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js'));
 var P = require('./lib_parche_produccion.js')(R);

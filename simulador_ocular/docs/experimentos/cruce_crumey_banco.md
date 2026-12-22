@@ -42,10 +42,12 @@ Sérsic y solo los lee.
 
 ## Cómo se ejecuta
 
-- `node scripts/harness_cruce_crumey.js`: anclas, M33 y banco. Sale con
-  código 0; abortaría con 1 si un listón no pasara.
+- `node scripts/harness_cruce_crumey.js`: anclas, M33, banco y borde del parche
+  de PS1 pintado (sección 4). Sale con código 0; abortaría con 1 si un listón no pasara.
 - `node scripts/harness_cruce_crumey.js --sin-ancla`: mide el banco aunque un
   listón no pase.
+- `node scripts/harness_cruce_crumey.js --controles`: igual, pero se para
+  tras los dos controles del medidor y no pinta ninguna imagen.
 - `node scripts/harness_cruce_crumey.js --curva "NGC 5457" 60`: las dos curvas
   de una galaxia, punto a punto, y su cruce.
 
