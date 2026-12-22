@@ -405,10 +405,24 @@ _abrir_sin_redir = urllib.request.build_opener(
     _SinRedireccion, urllib.request.HTTPSHandler(context=_SSL)).open
 
 
+def _abrir(abrir, req, **k):
+    """Abre repitiendo la conexión que el proxy local del sandbox rechaza con
+    EPERM (en torno al 1 %, al azar, medido el 2026-12-23): no ha salido nada, y
+    sin repetirla aquí se perdía el job entero."""
+    for _ in range(3):
+        try:
+            return abrir(req, **k)
+        except urllib.error.URLError as e:
+            if not isinstance(e.reason, PermissionError):
+                raise
+            time.sleep(1)
+    return abrir(req, **k)
+
+
 def _http(url, datos=None, metodo=None, timeout=300):
     req = urllib.request.Request(url, data=datos, method=metodo,
                                  headers={'User-Agent': 'bitacoraestelar-gen-avance/1'})
-    with urllib.request.urlopen(req, timeout=timeout, context=_SSL) as r:
+    with _abrir(urllib.request.urlopen, req, timeout=timeout, context=_SSL) as r:
         return r.read()
 
 
@@ -428,7 +442,7 @@ def tap_async(adql, maxrec, tap=None, extra=None):
                 'RESPONSEFORMAT': 'csv', 'MAXREC': str(maxrec),
                 'EXECUTIONDURATION': str(PLAZO_JOB_S), **(extra or {})}).encode()
             try:
-                _abrir_sin_redir(urllib.request.Request((tap or TAP) + '/async', data=datos), timeout=120)
+                _abrir(_abrir_sin_redir, urllib.request.Request((tap or TAP) + '/async', data=datos), timeout=120)
                 raise RuntimeError('UWS: el POST no devolvió 303')
             except urllib.error.HTTPError as e:
                 if e.code not in (301, 302, 303):

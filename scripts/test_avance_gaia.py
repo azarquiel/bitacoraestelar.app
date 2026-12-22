@@ -12,6 +12,7 @@ Lo que fija, por criterio de aceptación:
   AC 6  el .htaccess de avance/ sirve los .bin inmutables y octet-stream, y
         el manifiesto no.
 Ejecutar:  python3 scripts/test_avance_gaia.py"""
+import io
 import json
 import os
 import random
@@ -255,6 +256,35 @@ except ValueError:
 
 # ─── tap_async: servidor de recambio y CSV cortado (#843, #773) ───
 print('TAP asíncrono:')
+
+
+def red_a_tropiezos(*fallos):
+    """Un urlopen que falla con cada uno de `fallos` y después contesta."""
+    fallos = list(fallos)
+
+    def abrir(req, **k):
+        if fallos:
+            raise urllib.error.URLError(fallos.pop(0))
+        return io.BytesIO(b'cuerpo')
+    return abrir
+
+
+_red = (urllib.request.urlopen, time.sleep)
+time.sleep = lambda s: None
+try:
+    urllib.request.urlopen = red_a_tropiezos(PermissionError(1, 'EPERM'), PermissionError(1, 'EPERM'))
+    try:
+        ok(G._http('https://tap.invalid') == b'cuerpo', 'una conexión rechazada con EPERM se repite ahí: el job no se pierde')
+    except urllib.error.URLError as e:
+        ok(False, 'una conexión rechazada con EPERM se repite ahí: el job no se pierde (%s)' % e)
+    urllib.request.urlopen = red_a_tropiezos(TimeoutError('plazo'))
+    try:
+        G._http('https://tap.invalid')
+        ok(False, 'un plazo agotado no se repite ahí: lo decide el llamador')
+    except urllib.error.URLError:
+        ok(True, 'un plazo agotado no se repite ahí: lo decide el llamador')
+finally:
+    urllib.request.urlopen, time.sleep = _red
 
 
 def uws_falso(cuerpos, nrows):
