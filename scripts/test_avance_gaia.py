@@ -24,6 +24,8 @@ import threading
 import time
 import urllib.error
 import urllib.parse
+import urllib.request
+from email.message import Message
 
 import numpy as np
 
@@ -291,15 +293,17 @@ def uws_falso(cuerpos, nrows):
     """Un UWS de mentira: cada job entrega el siguiente cuerpo y su XML dice
     `nrows` (None: el servidor no lo dice, como ESA). Devuelve (pedidos, borrados)."""
     pedidos, borrados = [], []
+    al_job = Message()
+    al_job['Location'] = 'https://tap.invalid/async/1'
 
     def crear(req, timeout=None):
         pedidos.append((req.full_url, urllib.parse.parse_qs(req.data.decode())))
-        raise urllib.error.HTTPError(req.full_url, 303, 'See Other', {'Location': 'https://tap.invalid/async/1'}, None)
+        raise urllib.error.HTTPError(req.full_url, 303, 'See Other', al_job, None)
 
     def http(url, datos=None, metodo=None, timeout=300):
         if metodo == 'DELETE':
             borrados.append(url)
-            raise urllib.error.HTTPError(url, 303, 'See Other', {}, None)     # así contesta AIP
+            raise urllib.error.HTTPError(url, 303, 'See Other', al_job, None)     # así contesta AIP
         if url.endswith('/phase'):
             return b'COMPLETED'
         if url.endswith('/results/result'):

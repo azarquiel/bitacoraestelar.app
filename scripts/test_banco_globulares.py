@@ -223,7 +223,7 @@ try:
 
     print('Release (#843):')
     PROXY = open(os.path.join(B.RAIZ, 'simulador_ocular', 'gaia_proxy.php'), encoding='utf-8').read()
-    rel_proxy = re.search(r"const GAIA_RELEASE = '(dr\d)'", PROXY).group(1)
+    rel_proxy = re.findall(r"const GAIA_RELEASE = '(dr\d)'", PROXY)[0]
     mf = B.manifiesto([e])
     ok(mf['release'] == B.RELEASE == rel_proxy, 'el manifiesto dice su release (%s), la de GAIA_RELEASE del proxy (%s)' % (mf['release'], rel_proxy))
     tablas = set(re.findall(r"'tabla' => '([^']+)',\s*'release' => '%s'" % rel_proxy, PROXY))
