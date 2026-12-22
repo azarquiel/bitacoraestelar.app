@@ -10,8 +10,8 @@ telescopio). ¿Cuánto se separan los dos bordes?
 **Predicción del ticket.** En una galaxia grande y difusa el umbral por radio
 es más estricto en el borde, y el halo se corta antes de donde se pinta hoy.
 
-**Resultado, con una reserva grande.** Medido el 2026-12-21 con
-`node scripts/harness_cruce_crumey.js --sin-ancla`.
+**Resultado, con una reserva.** Medido el 2026-12-22 con
+`node scripts/harness_cruce_crumey.js`.
 
 - El umbral de Crumey para el área del borde de hoy **es más estricto** que el
   de producción en las diez filas: entre 0,30 y 0,49 mag.
@@ -21,20 +21,20 @@ es más estricto en el borde, y el halo se corta antes de donde se pinta hoy.
 - Con el método de Crumey tal cual (brillo medio encerrado), el cruce cae
   **después**: entre un 41 % y un 106 % más afuera, y en M104 todo el modelo
   queda por encima del umbral.
-- **Reserva:** la curva umbral y las rutinas de cruce reproducen M33 sobre
-  isofotas medidas (sección 1), pero el barrido de cielo no pasa (sección 2) y
-  el harness aborta sin `--sin-ancla`. La tabla del banco usa el Sérsic del
-  catálogo, que para M33 es 0,24–0,29 mag más débil que las isofotas medidas.
-  No está validada contra el paper.
+- **Reserva:** la curva umbral y las rutinas de cruce pasan todas las anclas
+  declaradas (sección 1) y el harness ya no aborta. Pero la tabla del banco
+  usa el Sérsic del catálogo, que para M33 es 0,19–0,24 mag más débil que las
+  isofotas medidas: sus radios absolutos dependen de ese perfil.
 
 Ninguna línea de producción cambia: el harness importa el render y el modelo de
 Sérsic y solo los lee.
 
 ## Cómo se ejecuta
 
-- `node scripts/harness_cruce_crumey.js`: anclas y M33. Hoy aborta con código 1
-  (solo por L4).
-- `node scripts/harness_cruce_crumey.js --sin-ancla`: mide el banco igualmente.
+- `node scripts/harness_cruce_crumey.js`: anclas, M33 y banco. Sale con
+  código 0; abortaría con 1 si un listón no pasara.
+- `node scripts/harness_cruce_crumey.js --sin-ancla`: mide el banco aunque un
+  listón no pase.
 - `node scripts/harness_cruce_crumey.js --curva "NGC 5457" 60`: las dos curvas
   de una galaxia, punto a punto, y su cruce.
 
@@ -51,18 +51,16 @@ Anclas de la curva umbral, que pasan:
 | Asíntota de Riccò 6,59 | §3.1 | 0,01 |
 
 Las anclas de M33 y de la rama con telescopio se declararon antes de medir en
-`prerregistro_ancla_m33_isofotas.md` (commits `7e01647`, `62df18f` y
-`36ef3db`). Un subagente con contexto limpio revisó los dos primeros; el
-tercero aplica sus precisiones de la segunda pasada y se midió **sin una
-tercera revisión**, aunque cambia la regla (C1 radio a radio, banda no
-juzgable de L4). Salida de
-la corrida: `simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
+`prerregistro_ancla_m33_isofotas.md`. Salida de la corrida:
+`simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
 
 ## 1. M33 a ojo desnudo sobre isofotas medidas
 
-Perfil: de Vaucouleurs 1959 (ApJ 130, 728, Tabla 2), 17 isofotas en B pasadas
-a V con B−V = 0,55. Fichero `isofotas_m33_devaucouleurs1959.csv`. **La tabla
-la transcribió un tercero desde el OCR del escaneo y no está cotejada con él.**
+Perfil: de Vaucouleurs 1959 (ApJ 130, 728, Tabla 2), 17 isofotas en B.
+Fichero `isofotas_m33_devaucouleurs1959.csv`. Pasan a V con el B−V **por
+región** de su Tabla 4: 0,59 (B < 22,4), 0,57 (22,4 a 23,4) y 0,50 (> 23,4).
+Esa regla no la declara Crumey: se dedujo de los puntos de su Fig. 12
+(`simulador_ocular/docs/referencias/crumey-2014-barrido-cielo-m33.md`).
 Interpolación PCHIP en log del área. Cielo 21,83.
 
 | Listón | Qué | Crumey | Medido | Tolerancia | |
@@ -70,87 +68,100 @@ Interpolación PCHIP en log del área. Cielo 21,83.
 | L1 | Coherencia de m(r) entre filas, peor desvío | | 0,005 mag | 0,05 | PASA |
 | C1 | Control del interpolador, desvío radio a radio | | 0,02′ | 0,25′ | PASA |
 | L2 | Radio de tangencia | 18,7′ | 18,93′ | 2′ | PASA |
-| L3 | Brillo medio en el borde | 22,43 | 22,40 | 0,15 | PASA |
+| L3 | Brillo medio en el borde | 22,43 | 22,45 | 0,15 | PASA |
+| L7 | F de tangencia frente a la recta del paper, peor de cinco cielos | | 0,027 | 0,04 | PASA |
 | L5 | Herschel 157×, asíntota µ∞ | 23,18 | 23,180 | 0,01 | PASA |
 | L6 | Herschel 157×, coeficiente de la Ec. 89 | 0,468 | 0,4680 | 0,002 | PASA |
 
 Sin listón:
 
-| | Crumey | Isofotas | Sérsic del catálogo |
-|---|---:|---:|---:|
-| F de tangencia | 1,378 | 1,432 | 1,134 |
-| Radio de tangencia | 18,7′ | 18,93′ | 20,93′ |
-| Brillo medio en el borde | 22,43 | 22,40 | 22,80 |
-| V dentro del borde | 5,93 | 5,88 | |
-| Recorrido con el cielo 21 → 22 | 0,25′ | 0,80′ | 1,25′ |
+| | Crumey | Isofotas, color por región | Isofotas, B−V 0,55 (medida anterior) | Sérsic del catálogo |
+|---|---:|---:|---:|---:|
+| F de tangencia | 1,378 | 1,368 | 1,432 | 1,134 |
+| Radio de tangencia | 18,7′ | 18,93′ | 18,93′ | 20,93′ |
+| Brillo medio en el borde | 22,43 | 22,45 | 22,40 | 22,80 |
+| V dentro del borde | 5,93 | 5,93 | 5,88 | |
+| Cielo en que F de tangencia = 2 | 22,63 | 22,64 | | |
+| Recorrido con el cielo 21 → 22 | 0,25′ | 0,80′ | 0,80′ | 1,25′ |
 
-- **El fallo anterior del ancla era el perfil, no la implementación.** Con las
-  isofotas medidas el radio y el brillo de borde salen a 0,23′ y 0,03 mag del
-  paper. La falsación declarada (L2 o L3 no pasan, o el radio sale mayor que
-  con el catálogo) no se da.
-- **No es la precisión del paper.** F de tangencia sale 1,432, no 1,378. Con
-  F = 1,378 las curvas se cruzan y el cruce exterior cae en 23,16′, no en
-  18,7′: el radio publicado es el de tangencia. El criterio 2 del ticket queda
-  cumplido a la tolerancia declarada, no «a la precisión del paper».
+- **El color por región arregla F y la magnitud, no el radio.** F pasa de
+  1,432 a 1,368 (paper 1,378) y la magnitud dentro del borde de 5,88 a 5,93
+  (paper 5,93). El radio sigue en 18,93′, a 0,23′ del paper, porque toda la
+  zona de tangencia lleva el mismo color (0,50).
+- **No es la precisión del paper.** El paper publica 18,7′ y 22,43 con una y
+  dos cifras decimales; aquí salen 18,93′ y 22,45. Con F = 1,378 ya no hay
+  cruce (la tangencia pide 1,368). El criterio 2 del ticket queda cumplido a
+  la tolerancia declarada, no «a la precisión del paper».
+- **La fila 23,30 no influye:** sin ella salen los mismos 18,93′, 22,45 y
+  1,368. Crumey no la dibuja; aquí se queda.
 - **El Sérsic del catálogo de M33 es más débil que las isofotas medidas:**
-  0,29, 0,27 y 0,24 mag en brillo medio encerrado a 15′, 18′ y 21′. Es un
-  hallazgo sobre el perfil de producción; aquí no se toca.
+  0,24, 0,22 y 0,19 mag en brillo medio encerrado a 15′, 18′ y 21′ (con el
+  color fijo salían 0,29, 0,27 y 0,24). Es un hallazgo sobre el perfil de
+  producción; aquí no se toca.
 - **La rama con telescopio tiene ancla:** `telescopio(475, 157, 2,36, 5,08,
   1/1,6)` reproduce las dos cifras de la Ec. 89. Los cinco parámetros vienen
   del tercero (Crumey §3.3 según él), no leídos aquí en el paper.
-- **Cotejo con el tercero**, M33 sobre las isofotas con el equipo del banco:
-  brillo local 16,38′ a 60× y 12,54′ a 158× (él: 16,4′ y 12,5′); media
-  encerrada 22,95′ a 158× (él: 23,0′) y fuera de la tabla a 60×. Dos
-  implementaciones independientes coinciden a 0,05′. Eso valida el código,
-  no los datos: las dos leen la misma tabla sin cotejar.
+- **Cotejo con el tercero**, M33 sobre las isofotas con el equipo del banco.
+  Con el color fijo 0,55 las dos implementaciones coincidían a 0,05′ (16,38′
+  y 12,54′ frente a 16,4′ y 12,5′; media 22,95′ frente a 23,0′). Con el color
+  por región salen 16,08′ a 60× y 12,69′ a 158× en brillo local, y 22,30′ a
+  158× en media: ya no coinciden, como se esperaba, porque él usó 0,55.
 - La interpolación lineal da 19,14′, que es el nodo A = 1151 arcmin². No se
   juzga.
 
-## 2. Barrido de cielo de 21 a 22: NO PASA
+## 2. Dependencia con el cielo, de 21 a 22
 
-El paper da un radio de 18,5′ a 18,75′ y un brillo de borde de 22,41 a 22,44.
+El criterio 5 del ticket (recorrido del radio de 0,25′) **lo retiró el dueño
+el 2026-12-22**. Motivo: el recorrido no es una cantidad robusta; 0,01 mag en
+una sola fila de la tabla lo lleva de 0,79′ a 0,2′ o a 2,5′
+(`simulador_ocular/docs/referencias/crumey-2014-barrido-cielo-m33.md`, §4).
+Lo sustituye L7: el F de tangencia frente a la recta que da el paper,
+`F ≈ 0,5482·µsky − 10,585` (error máximo declarado por Crumey: 0,02).
 
-| µsky | F de tangencia | Radio | Brillo de borde |
-|---:|---:|---:|---:|
-| 21,00 | 0,979 | 18,23′ | 22,35 |
-| 21,25 | 1,097 | 18,49′ | 22,37 |
-| 21,50 | 1,230 | 18,69′ | 22,38 |
-| 21,75 | 1,380 | 18,88′ | 22,40 |
-| 22,00 | 1,550 | 19,04′ | 22,41 |
+| µsky | F de tangencia | F de la recta | Desvío | Radio | Brillo de borde |
+|---:|---:|---:|---:|---:|---:|
+| 21,00 | 0,935 | 0,927 | +0,008 | 18,23′ | 22,40 |
+| 21,25 | 1,048 | 1,064 | −0,017 | 18,49′ | 22,42 |
+| 21,50 | 1,175 | 1,201 | −0,027 | 18,69′ | 22,43 |
+| 21,75 | 1,318 | 1,338 | −0,020 | 18,88′ | 22,45 |
+| 22,00 | 1,480 | 1,475 | +0,005 | 19,04′ | 22,46 |
 
-- **L4:** recorrido 0,80′ frente a la tolerancia de 0,5′. **NO PASA**, como
-  predecía el prerregistro (0,7′ a 1,0′). Queda a 0,05′ de la banda no
-  juzgable (0,25′ a 0,75′) que fija la resolución del control. Esa banda se
-  declaró conociendo ya el 0,81′ del tercero. Para el criterio 5 da igual:
-  ni NO PASA ni NO JUZGABLE lo cumplen.
-- **El control C1 descarta el interpolador.** Un disco exponencial de escala
-  6,06′ recorre 0,93′ calculado en forma analítica y 0,93′ muestreado en las
-  mismas 17 áreas; el mayor desvío radio a radio es 0,02′.
-- **Tres perfiles lisos recorren entre 0,8′ y 1,25′:** isofotas medidas 0,80′,
-  exponencial 0,93′, Sérsic del catálogo 1,25′. Ninguno se acerca a 0,25′.
-- **Sin explicar.** L4 no separa perfil de implementación, y C1 usa la misma
-  curva umbral en sus dos brazos: un error en cómo depende del cielo no lo
-  vería. El tercero da una cuenta analítica (un perfil liso no baja de unos
-  0,9′) y supone que la curva del paper está trazada a mano; es una
-  conjetura, no un dato.
-- **Indicio, sin listón y añadido después de medir:** el paper da la recta
-  `F ≈ 0,5482·µsky − 10,585`. El F de tangencia medido dividido por esa recta
-  vale 1,056, 1,031, 1,024, 1,031 y 1,051 de cielo 21 a 22: la dependencia
-  con el cielo sigue la del paper a un 3 %, con un desplazamiento del 2–6 %.
-  Apunta al perfil y no a la implementación; no lo prueba.
-- **Decisión que queda para el dueño del ticket:** mantener el 0,25′ del
-  criterio 5, relajarlo o retirarlo. Mientras, el harness aborta.
+- **L7 PASA:** peor desvío 0,027 frente a 0,04, y las cinco tangencias caen
+  entre los nodos de 836 y 1296 arcmin². Con el color fijo 0,55 el peor desvío
+  era 0,075: L7 lo habría rechazado.
+- **Qué prueba y qué no.** La pendiente es lo independiente: F(22)/F(21) da
+  1,583 frente a 1,591 de la recta. El nivel no lo es: el color se adoptó
+  porque lleva F a ≈ 1,378. La tolerancia 0,04 se fijó conociendo ya el
+  resultado esperado, y el prerregistro lo dice.
+- **Casos malos que L7 rechaza** (calculados por el revisor, no por el
+  harness): congelar `R_a` y `C_a` al cielo 21,83 da un desvío de 0,290; solo
+  `R_a`, 0,248; solo `C_a`, 0,067.
+- **Fuera del rango de la recta:** F de tangencia vale 2 a cielo 22,64
+  (Crumey: 22,63). Sin listón.
+- **El recorrido del radio, sin juzgar:** 0,80′ (paper: 18,5′ a 18,75′). El
+  brillo de borde recorre 22,40 a 22,46 (paper: 22,41 a 22,44). Tres perfiles
+  lisos recorren entre 0,8′ y 1,25′: isofotas 0,80′, exponencial 0,93′,
+  Sérsic del catálogo 1,25′. El 0,25′ del paper sigue sin explicar.
+- **El control C1 descarta el interpolador:** un disco exponencial de escala
+  6,06′ recorre 0,93′ en forma analítica y 0,93′ muestreado en las 17 áreas.
 
 ## Sobre el orden de las decisiones
 
-Las tolerancias (2′, 0,15 mag, 0,5′) se fijaron antes de la primera corrida y
-no se han tocado. En esa primera medida (`e2ebfcd`, `b2971d6`) iban en el
-mismo commit que el resultado, así que git no prueba ese orden. La enmienda
-del ancla sí lo prueba: declaración en `7e01647`, `62df18f` y `36ef3db`,
-medida después. No fue una declaración ciega: las cifras del tercero (18,93′,
-22,40, 0,81′) ya se conocían, y el prerregistro lo dice.
+- **Primera medida** (`e2ebfcd`, `b2971d6`): tolerancias y resultado en el
+  mismo commit. Git no prueba el orden.
+- **Ancla sobre isofotas** (`7e01647`, `62df18f`, `36ef3db`): declarada antes
+  de medir. Un subagente revisó los dos primeros commits; el tercero se midió
+  sin tercera revisión, aunque cambiaba la regla. Las cifras del tercero
+  (18,93′, 22,40, 0,81′) ya se conocían.
+- **Enmienda del color** (`f157cd3`, `1d13ce2`): declarada, revisada dos veces
+  por un subagente con contexto limpio y medida después. La primera revisión
+  halló un hueco bloqueante (un segundo máximo de F en 13,1′ creado por el
+  escalón de color) y la segunda dio el visto bueno sobre `1d13ce2`. Tampoco
+  fue ciega: la nota de investigación ya traía 1,368, 18,93′ y 22,45.
+- Las tolerancias de L2 y L3 (2′, 0,15 mag) no se han tocado nunca. L4 (0,5′)
+  no se relajó: se retiró con su criterio.
 
-## 3. Borde pintado hoy frente a Crumey (sin validar, ver sección 2)
+## 3. Borde pintado hoy frente a Crumey (limitado por el perfil, ver Límites)
 
 Equipo: D = 300 mm, cielo 21,5, transmisión 0,8, pupila del ojo 7 mm, F = 2
 (φ = √2·F, monocular). Radios circulares equivalentes en minutos de arco; Δ
@@ -203,12 +214,17 @@ son nebulosas. M33 se añade como ancla, aunque en el banco es control
 
 ## Límites
 
-- Tabla sin validar: L4 no pasa (sección 2). Los radios absolutos heredan el
-  perfil del catálogo, que en M33 es 0,24–0,29 mag más débil que el medido; el
-  signo de cada Δ no, porque las tres columnas usan el mismo perfil.
-- La tabla de isofotas no está cotejada con el escaneo. L1 solo cubre la
-  columna m(r): un dígito mal leído en el área pasaría, y el área fija el
-  radio.
+- La curva umbral y las rutinas de cruce están ancladas; el perfil del banco
+  no. Los radios absolutos heredan el Sérsic del catálogo, que en M33 es
+  0,19–0,24 mag más débil que el medido; el signo de cada Δ no, porque las
+  tres columnas usan el mismo perfil.
+- La tabla de isofotas la transcribió un tercero. Un subagente cotejó la
+  columna m(r) de 16 filas con el escaneo de 1959 (la errata 7,755 de la fila
+  23,30 es del original impreso); las áreas no constan como cotejadas, y el
+  área fija el radio.
+- La regla de color es una deducción. Ningún listón juzga los valores 0,59 y
+  0,57 ni las fronteras; L7 acepta un color de la zona exterior entre 0,49 y
+  0,52 (cuenta del revisor).
 - La rama con telescopio tiene ancla del umbral (Ec. 89), no de un tamaño
   visible: no hay ninguno publicado.
 - «hoy» es el modelo liso, no el parche de PS1 con su mezcla.

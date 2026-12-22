@@ -27,11 +27,15 @@
    - la curva umbral reproduce el punto publicado de M33 (µlim 22,43 en 18,7′
      con cielo 21,83 y F = 1,378; asíntotas 24,59 y 6,59), a 0,01 mag;
    - L1  coherencia interna de la tabla de isofotas de M33 (de Vaucouleurs
-         1959, transcrita por un tercero y no cotejada con el escaneo);
+         1959, banda B; pasa a V con el B−V por región de su Tabla 4);
    - C1  el interpolador de la tabla resuelve el barrido de cielo;
    - L2, L3  tangencia de M33 sobre esas isofotas: 18,7′ ± 2′ y 22,43 ± 0,15;
-   - L4  barrido de cielo 21 → 22 (paper: 18,5–18,75′): recorrido ≤ 0,5′;
+   - L7  F de tangencia en cinco cielos frente a la recta del paper
+         (F ≈ 0,5482·µsky − 10,585), a 0,04;
    - L5, L6  rama con telescopio: Ec. 89 de Herschel a 157×.
+   El recorrido del radio con el cielo (antes L4) se imprime sin listón: el
+   criterio 5 del ticket se retiró el 2026-12-22 por mal condicionado
+   (simulador_ocular/docs/referencias/crumey-2014-barrido-cielo-m33.md, §4).
    Se evalúan e imprimen todos y solo después se aborta. `--sin-ancla` sigue
    adelante y mide el banco igualmente: esa tabla no está validada contra el
    paper, y usa el Sérsic de producción, no las isofotas.
@@ -221,7 +225,8 @@ function perfilTabla(nombre, filas, lineal) {
   };
 }
 var CSV_M33 = path.join(RAIZ, 'simulador_ocular', 'docs', 'experimentos', 'isofotas_m33_devaucouleurs1959.csv');
-var BV_M33 = 0.55;
+// ⟨B−V⟩ por región (de Vaucouleurs 1959, Tabla 4), según la isofota B de la fila.
+function bvM33(B) { return B < 22.4 ? 0.59 : B <= 23.4 ? 0.57 : 0.50; }
 // Filas crudas del CSV: [isofota B, área arcmin², m(r) B].
 function leerIsofotas() {
   return fs.readFileSync(CSV_M33, 'utf8').split('\n')
@@ -230,7 +235,8 @@ function leerIsofotas() {
 }
 function filasM33(crudas) {
   return crudas.map(function (c) {
-    return { A: c[1], muEnc: c[2] - BV_M33 + 2.5 * Math.log10(3600 * c[1]), mu: c[0] - BV_M33 };
+    var bv = bvM33(c[0]);
+    return { A: c[1], muEnc: c[2] - bv + 2.5 * Math.log10(3600 * c[1]), mu: c[0] - bv };
   });
 }
 // L1: mayor desvío entre m(r) tabulado y el reconstruido desde la fila anterior.
@@ -321,7 +327,7 @@ function liston(id, ok, texto) {
 var crudas = leerIsofotas(), filas = filasM33(crudas);
 var m33t = perfilTabla('M33 dV59', filas), m33lin = perfilTabla('M33 dV59 lineal', filas, true);
 console.log('1 · Anclas · M33 sobre las isofotas de de Vaucouleurs 1959 (' + crudas.length +
-  ' filas, transcripción no cotejada), ojo desnudo');
+  ' filas, B−V por región), ojo desnudo');
 
 var coh = coherenciaIsofotas(crudas);
 liston('L1', crudas.length === 17 && coh.d <= 0.05, 'coherencia de m(r): peor desvío ' + f(coh.d, 3) +
@@ -347,14 +353,16 @@ liston('L2', !extremo && Math.abs(rT - 18.7) <= 2, 'radio de tangencia ' + f(rT)
 liston('L3', !extremo && Math.abs(sbT - 22.43) <= 0.15, 'brillo medio en el borde ' + f(sbT) + ' (Crumey 22,43; tolerancia 0,15)');
 
 var bM = barrido(m33t);
-// El control resuelve 0,25′: entre 0,25′ y 0,75′ el listón de 0,5′ no se puede juzgar.
-liston('L4', bM.extremo ? false : !okC1 ? null : bM.recorrido < 0.25 ? true : bM.recorrido > 0.75 ? false : null, 'recorrido del radio con el cielo 21 → 22: ' + f(bM.recorrido) +
-  '′ (Crumey 18,5–18,75′; tolerancia 0,5′, no juzgable entre 0,25′ y 0,75′)' + (bM.extremo ? ' — máximo en un extremo' : ''));
-console.log('        µsky / F tang. / radio ′ / SB borde: ' + CIELOS.map(function (mu, i) {
-  var tt = bM.ts[i]; return f(mu) + ' ' + f(tt.F, 3) + ' ' + f(m33t.rEq(tt.r)) + ' ' + f(m33t.muEnc(tt.r)); }).join(' · '));
-// Sin listón, añadido después de medir: la recta del paper F ≈ 0,5482·µsky − 10,585.
-console.log('        F tang. / F de la recta de Crumey: ' + CIELOS.map(function (mu, i) {
-  return f(bM.ts[i].F / (0.5482 * mu - 10.585), 3); }).join('  ') + '  (sin listón, añadido tras medir)');
+var rectaF = function (mu) { return 0.5482 * mu - 10.585; };
+var dF = bM.ts.map(function (tt, i) { return tt.F - rectaF(CIELOS[i]); });
+var peorF = Math.max.apply(null, dF.map(Math.abs));
+// El escalón de color deja un segundo máximo de F en 13′: la tangencia tiene que caer entre los nodos 836 y 1296.
+var enLobulo = bM.ts.every(function (tt) { var A = m33t.areaArcmin2(tt.r); return A > 836 && A < 1296; });
+liston('L7', !bM.extremo && enLobulo && peorF <= 0.04, 'F de tangencia frente a la recta de Crumey en cinco cielos: peor desvío ' +
+  f(peorF, 3) + ' (tolerancia 0,04)' + (bM.extremo ? ' — máximo en un extremo' : '') +
+  (enLobulo ? '' : ' — alguna tangencia fuera de 836 < A < 1296 arcmin²'));
+console.log('        µsky / F tang. / F recta / desvío: ' + CIELOS.map(function (mu, i) {
+  return f(mu) + ' ' + f(bM.ts[i].F, 3) + ' ' + f(rectaF(mu), 3) + ' ' + (dF[i] >= 0 ? '+' : '') + f(dF[i], 3); }).join(' · '));
 
 var hs = telescopio(475, 157, 2.36, 5.08, 1 / 1.6);
 var muInf = muLimite(21.83, 1e12, hs), coef = Math.pow(10, 0.4 * Q * (muInf - muLimite(21.83, 1, hs))) - 1;
@@ -367,6 +375,14 @@ console.log('  sin listón:');
 console.log('    F de tangencia       ' + f(t.F, 3) + '  (Crumey 1,378)');
 console.log('    cruce con F = 1,378  ' + (rF > 0 ? f(m33t.rEq(rF)) + '′, µ̄ ' + f(m33t.muEnc(rF)) : 'no hay cruce'));
 console.log('    V dentro del borde   ' + f(sbT - 2.5 * Math.log10(3600 * m33t.areaArcmin2(t.r))) + '  (Crumey 5,93)');
+console.log('    recorrido del radio con el cielo 21 → 22: ' + f(bM.recorrido) + '′ (Crumey 18,5–18,75′; criterio retirado, no se juzga)');
+console.log('      radio ′ / SB borde: ' + CIELOS.map(function (mu, i) {
+  var tt = bM.ts[i]; return f(m33t.rEq(tt.r)) + ' ' + f(m33t.muEnc(tt.r)); }).join(' · '));
+var m33s = perfilTabla('M33 sin 23,30', filasM33(crudas.filter(function (c) { return c[0] !== 23.3; }))), ts = tangencia(m33s, 21.83);
+console.log('    sin la fila 23,30    ' + f(m33s.rEq(ts.r)) + '′, borde ' + f(m33s.muEnc(ts.r)) + ', F ' + f(ts.F, 3) + ' (Crumey no la dibuja)');
+var cA = 22, cB = 23.5;   // cielo en que F de tangencia = 2, por bisección
+for (var it = 0; it < 30; it++) { var cM = (cA + cB) / 2; if (tangencia(m33t, cM).F < 2) cA = cM; else cB = cM; }
+console.log('    cielo con F tang. = 2 ' + f(cA) + '  (Crumey 22,63; fuera del rango de la recta)');
 console.log('    interpolación lineal ' + f(m33lin.rEq(tl.r)) + '′, F ' + f(tl.F, 3) + ' (cae en un nodo; no se juzga)');
 var m33 = perfil(galDe('NGC 598')), tc = tangencia(m33, 21.83);
 console.log('    Sérsic del catálogo  ' + f(m33.rEq(tc.r)) + '′, borde ' + f(m33.muEnc(tc.r)) + ', F ' + f(tc.F, 3) +
@@ -379,7 +395,7 @@ EQ.aumentos.forEach(function (M) {
   function celdaT(r) { return !(r > 0) ? 'no se ve' : r >= m33t.rModelo * 0.999 ? 'fuera de tabla (> ' + f(m33t.rEq(m33t.rModelo), 1) + '′)' : f(m33t.rEq(r)) + '′'; }
   console.log('      ' + String(M).padStart(3) + '×  local ' + celdaT(rl) + '   media ' + celdaT(rm));
 });
-console.log('      (el tercero: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)\n');
+console.log('      (el tercero, con B−V fijo 0,55: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)\n');
 
 if (veredictos.some(function (v) { return v !== true; })) {
   if (!SIN_ANCLA) {

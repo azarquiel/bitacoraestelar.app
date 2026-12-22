@@ -386,3 +386,13 @@ Grados de libertad: no aplica (no se ajusta ningún parámetro).
 
 No comprobado por el revisor: el paper y el escaneo (se fía de la nota); la
 rejilla de búsqueda del arnés frente al margen de 0,007 en F del punto 1.
+
+**Segunda pasada (sobre `1d13ce2`), antes de medir.** Los seis huecos,
+cerrados. La cláusula 836 < A < 1296 está implementada como se declara. La
+rejilla de `tangencia` (paso de 0,017′ en 18,2′) no puede saltar de lóbulo: la
+pérdida de F por muestreo es ≤ 1e-7 frente al margen de 0,0071. Ningún hueco
+nuevo bloqueante. Menor, sin corregir: el texto original de la enmienda
+conserva «0,026» y «no se ha calculado»; lo corrige esta sección.
+
+**Medida:** 2026-12-22, después de esa segunda pasada. Resultado en
+`cruce_crumey_banco.md`.

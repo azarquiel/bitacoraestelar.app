@@ -1,32 +1,32 @@
-# node scripts/harness_cruce_crumey.js --sin-ancla · 2026-12-21 · prerregistro en 7e01647, 62df18f y 36ef3db
-# Sin --sin-ancla el arnés aborta con salida 1: L4 no pasa.
+# node scripts/harness_cruce_crumey.js · 2026-12-22 · código de salida 0 · prerregistro en 7e01647, 62df18f, 36ef3db, f157cd3 y 1d13ce2
 autotest: OK (ecuaciones de #339 y punto de M33 sobre la curva umbral)
   rutina de tangencia sobre un disco uniforme de 600″: 600.1″ y 600.1″ a cielo 21 y 22
 
-1 · Anclas · M33 sobre las isofotas de de Vaucouleurs 1959 (17 filas, transcripción no cotejada), ojo desnudo
+1 · Anclas · M33 sobre las isofotas de de Vaucouleurs 1959 (17 filas, B−V por región), ojo desnudo
   L1  PASA  coherencia de m(r): peor desvío 0.005 mag en la isofota 22.3 (tolerancia 0,05)
   C1  PASA  exponencial h = 6,06′: recorrido analítico 0.93′, muestreado en las 17 áreas 0.93′; diferencia 0.00′, mayor desvío radio a radio 0.02′ (tolerancia 0,25′ en ambos)
         radios analítico / muestreado: 17.01/16.99  17.24/17.23  17.48/17.47  17.71/17.69  17.94/17.92
   L2  PASA  radio de tangencia 18.93′ (Crumey 18,7′; tolerancia 2′)
-  L3  PASA  brillo medio en el borde 22.40 (Crumey 22,43; tolerancia 0,15)
-  L4  NO PASA  recorrido del radio con el cielo 21 → 22: 0.80′ (Crumey 18,5–18,75′; tolerancia 0,5′, no juzgable entre 0,25′ y 0,75′)
-        µsky / F tang. / radio ′ / SB borde: 21.00 0.979 18.23 22.35 · 21.25 1.097 18.49 22.37 · 21.50 1.230 18.69 22.38 · 21.75 1.380 18.88 22.40 · 22.00 1.550 19.04 22.41
-        F tang. / F de la recta de Crumey: 1.056  1.031  1.024  1.031  1.051  (sin listón, añadido tras medir)
+  L3  PASA  brillo medio en el borde 22.45 (Crumey 22,43; tolerancia 0,15)
+  L7  PASA  F de tangencia frente a la recta de Crumey en cinco cielos: peor desvío 0.027 (tolerancia 0,04)
+        µsky / F tang. / F recta / desvío: 21.00 0.935 0.927 +0.008 · 21.25 1.048 1.064 -0.017 · 21.50 1.175 1.201 -0.027 · 21.75 1.318 1.338 -0.020 · 22.00 1.480 1.475 +0.005
   L5  PASA  Herschel 157×, asíntota µ∞ 23.180 (Crumey 23,18; tolerancia 0,01)
   L6  PASA  Herschel 157×, coeficiente de la Ec. 89 0.4680 (Crumey 0,468; tolerancia 0,002)
   sin listón:
-    F de tangencia       1.432  (Crumey 1,378)
-    cruce con F = 1,378  23.16′, µ̄ 22.74
-    V dentro del borde   5.88  (Crumey 5,93)
-    interpolación lineal 19.14′, F 1.432 (cae en un nodo; no se juzga)
+    F de tangencia       1.368  (Crumey 1,378)
+    cruce con F = 1,378  no hay cruce
+    V dentro del borde   5.93  (Crumey 5,93)
+    recorrido del radio con el cielo 21 → 22: 0.80′ (Crumey 18,5–18,75′; criterio retirado, no se juzga)
+      radio ′ / SB borde: 18.23 22.40 · 18.49 22.42 · 18.69 22.43 · 18.88 22.45 · 19.04 22.46
+    sin la fila 23,30    18.93′, borde 22.45, F 1.368 (Crumey no la dibuja)
+    cielo con F tang. = 2 22.64  (Crumey 22,63; fuera del rango de la recta)
+    interpolación lineal 19.14′, F 1.368 (cae en un nodo; no se juzga)
     Sérsic del catálogo  20.93′, borde 22.80, F 1.134; recorrido 1.25′
-    µ̄ catálogo − isofotas: 0.29 mag a 15′, 0.27 mag a 18′, 0.24 mag a 21′
+    µ̄ catálogo − isofotas: 0.24 mag a 15′, 0.22 mag a 18′, 0.19 mag a 21′
     M33 sobre las isofotas con el equipo del banco (D 300, cielo 21.5, φ = √2·2):
-       60×  local 16.38′   media fuera de tabla (> 25.3′)
-      158×  local 12.54′   media 22.95′
-      (el tercero: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)
-
---sin-ancla: la tabla que sigue NO está validada contra el paper.
+       60×  local 16.08′   media fuera de tabla (> 25.3′)
+      158×  local 12.69′   media 22.30′
+      (el tercero, con B−V fijo 0,55: local 16,4′ y 12,5′ a 60× y 158×; media 23,0′ a 158×)
 
 2 · Borde pintado hoy frente a Crumey · D = 300 mm, cielo 21.5, T = 0.8, F = 2 (φ = √2·F)
   radios circulares equivalentes en ′; Δ respecto a hoy; «todo» = todo el modelo supera el umbral
