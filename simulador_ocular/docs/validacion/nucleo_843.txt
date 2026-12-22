@@ -1,0 +1,14 @@
+# #843 · conservación del flujo con las filas DR4 del banco (harness_fusion_blending.js).
+# Límite del anillo ≤ 0,25: el del ADR 0054, a tres decimales, fijado antes de medir.
+
+NGC 6205 · 27353 filas a 0.0618° · sin opciones
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             1.218    1.044    1.014    1.030    0.389    0.272    0.918
+2σ                 0.155    0.108    0.082    0.084    0.115    0.213    0.044
+≤ 0,25: 1.218, límite 1.218: cumple
+
+NGC 5904 · 20215 filas a 0.0600° · --corte-g 99 --rmax-rh 2.03 --k 75 --q-ref 0.885
+                   ≤0,25     ≤0,5       ≤1       ≤2       ≤4       ≤8    total
+medida             1.146    1.080    0.927    0.870        —        —    0.975
+2σ                 0.102    0.092    0.075    0.072        —        —    0.041
+≤ 0,25: 1.146, límite 1.146: cumple

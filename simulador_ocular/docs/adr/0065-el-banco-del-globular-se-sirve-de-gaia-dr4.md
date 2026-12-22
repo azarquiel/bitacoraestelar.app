@@ -1,0 +1,76 @@
+Fecha: 2026-12-23
+Estado: aceptado
+
+Ticket #843 (hijo de #598). Toca producción: `resources/js/bitacora-gaia-render.js` y los datos
+de `banco_globular/` (carpeta `r1v2_dr4/` y `manifiesto.json`).
+
+Enmienda a: `0041-banco-del-globular.md` (release, cruce del campo y presupuesto de disco). El
+radio (1,08°), el corte (G ≤ 20), el formato y la elección de (C) no cambian.
+
+# 0065 · El banco del globular se sirve de Gaia DR4
+
+## Contexto
+
+El banco del globular salía de Gaia DR3 en los 143 globulares. #683 llevó a DR4 el proxy y el
+Avance, y dejó el banco en DR3 a propósito.
+
+DR4 separa más estrellas en los núcleos densos. En M13, entre G 17 y 18, la completitud frente a
+HST pasa de 0,427 a 0,734 (417 estrellas; tabla de
+`0044-dr4-frente-a-dr3-en-campos-densos.md`).
+
+Cambiar solo el nombre de la tabla no bastaba:
+
+- La marca de estrella de campo sale de VB21, que da `source_id` de DR3. DR4 cambia algunos: sin
+  traducirlos, esas estrellas de campo pasarían por miembros del cúmulo sin ningún aviso.
+- El cliente trataba toda fila del banco como DR3 al pasar de G a V.
+- DR4 trae más filas y el presupuesto del ADR 0041 era de 1,25 GB.
+
+## Decisión
+
+1. **Release.** Los 143 salen de `gaiadr4.gaia_source`. La release del generador es la del proxy
+   (`GAIA_RELEASE` en `simulador_ocular/gaia_proxy.php`) y `scripts/test_banco_globulares.py`
+   falla si se separan.
+2. **Carpeta nueva.** Los ficheros van en `r1v2_dr4/`. Un `.bin` publicado no se reescribe nunca,
+   así que una caché no puede mezclar releases. La carpeta DR3 (`r1v2/`) se queda en el servidor
+   hasta verificar producción: volver atrás es subir el manifiesto anterior.
+3. **Completitud.** Las filas de cada cúmulo igualan el `COUNT(*)` DR4 del servidor del que se
+   bajan (`docs/validacion/banco_globular_843_dr4.tsv`), o el generador falla y no escribe. AIP
+   deja pasar estrellas unas 10⁻⁸ grados por fuera del cono y ESA no
+   (`docs/notas/proveedores-gaia-dr4.md` §2.1). Por eso el oráculo lleva una columna por servidor y
+   las celdas de uno no se mezclan con las del otro.
+4. **Cruce del campo.** Los `source_id` de VB21 se traducen con `gaiadr4.dr3_neighbourhood`, solo
+   con la pareja probable (`probable_match = 'true'`). El generador dice cuántas se quedan sin
+   pareja en cada cúmulo y falla si VB21 trae campo y el cruce no da ninguna: el `COUNT(*)` no ve
+   la marca y dejaría pasar un banco sin campo.
+5. **Cliente.** El manifiesto lleva `release`. El cliente marca con ella las filas del banco; sin
+   esa clave son DR3. Cada fila conserva la suya, también si la franja exterior llega en otra.
+6. **Presupuesto.** El dueño lo amplía de 1,25 a **1,75 GB**. El banco ocupa 1,400 GB: 107 713 774
+   filas, ×1,072 sobre DR3 (columna `aip` del oráculo, a 13 B por fila y 212 B de cabecera).
+
+### Descartado
+
+- **Bajar las filas de ESA, ARI o GAVO.** ESA aborta el job anónimo a los 60 s y ARI no contesta
+  con `MAXREC` a partir de 199 999 (`0014-adquisicion-gaia-por-regimen-de-densidad.md`); GAVO no
+  tiene DR4 (`docs/notas/proveedores-gaia-dr4.md`). AIP sirve el espejo completo; ESA queda de
+  recambio (`--proveedor esa`).
+- **Hacer el cruce en AIP.** Falla ya con listas de 500 `source_id`; ESA admite 10 000 en una
+  consulta (`docs/notas/proveedores-gaia-dr4.md` §2.1).
+- **Escribir la release en cada `.bin`.** Obliga a un formato 3 y a tocar el lector, para un dato
+  que es el mismo en los 143. El cliente ya lee el manifiesto antes que cualquier `.bin`.
+
+## Límite que se hereda
+
+No se recalibra `k`: vale 75 en las dos releases y su exceso en el núcleo con DR4 está declarado y
+aceptado por el dueño (`0054-completitud-c-con-m10.md`). El anillo interior conserva 1,218 veces el
+flujo del modelo en M13 (tope 1,155) y 1,146 en M5 (tope 1,102).
+
+Medido desde los `.bin` del banco nuevo salen las mismas dos cifras
+(`docs/validacion/nucleo_843.txt`). El banco no añade error a ese límite.
+
+## Consecuencias
+
+- **Orden de publicación.** Primero el JS, después los `.bin` y el manifiesto el último. Un cliente
+  viejo ignora la clave `release` y pasaría las filas DR4 a V con los coeficientes de DR3: hasta
+  0,07 mag en el extremo azul (`0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md`).
+- **Antes de subir el manifiesto**, `python3 scripts/gen_banco_globulares.py --servidor` mira la
+  firma y el tamaño de los 143 `.bin` ya subidos. El código HTTP no basta.

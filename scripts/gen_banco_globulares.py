@@ -59,7 +59,7 @@ Opciones: --salida DIR (simulador_ocular/banco_globular) · --trabajo DIR (.scra
 
 Publicar, solo si --validar sale limpio: primero r<REGLA>v<VERSION>_<RELEASE>/*.bin por FTP a
 wp-content/uploads/bitacora/banco_globular/, luego .htaccess, y el manifiesto el ÚLTIMO, cuando
---servidor salga limpio: un .bin que falta contesta 200 con el HTML del 404.
+--servidor salga limpio: el código HTTP no basta, un .bin que falta puede contestar 200 con HTML.
 """
 import argparse
 import datetime
@@ -447,7 +447,7 @@ def pedir_publicado(url):
 
 def fallos_servidor(man, base, pedir=pedir_publicado):
     """Los .bin del manifiesto que no están enteros en el servidor. El código
-    HTTP no vale: uno que falta contesta 200 con el HTML del 404."""
+    HTTP no basta: uno que falta puede contestar 200 con HTML."""
     fallos = []
     for e in man['globulares']:
         try:

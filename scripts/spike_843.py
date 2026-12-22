@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""#843 (ADR 0065) · medidas del banco del globular en Gaia DR4.
+
+  python3 scripts/spike_843.py oraculo   # COUNT(*) de los 143 en AIP y en ESA; reescribe
+                                         # banco_globular_843_dr4.tsv (en torno a una hora, reanudable)
+  python3 scripts/spike_843.py nucleo    # núcleo de M13 y M5 desde el .bin, por la salida estándar
+  python3 scripts/spike_843.py campo MANIFIESTO_DR3 clusters.zip   # filas y campo, DR3 frente a DR4
+
+`nucleo` y `campo` leen el banco ya generado (gen_banco_globulares.py) y sus celdas.
+"""
+import csv
+import datetime
+import glob
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_banco_globulares as B  # noqa: E402
+
+av = B.av
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# (globular, radio en grados y opciones con que se midió el límite, límite del ADR 0054)
+NUCLEO = (('NGC 6205', 0.0618, 1.218, []),
+          ('NGC 5904', 0.0600, 1.146, ['--corte-g', '99', '--rmax-rh', '2.03', '--k', '75', '--q-ref', '0.885']))
+
+
+def contar(prov, pob, peso):
+    """COUNT(*) por globular en `prov`, por lotes: cada job cuesta ~15 s fijos."""
+    ruta = os.path.join(B.TRABAJO, 'cuentas_%s.json' % prov)
+    c = json.load(open(ruta)) if os.path.exists(ruta) else {}
+    lotes, suma = [[]], 0
+    for g in pob:                      # como mucho 8 globulares o 2 M de filas por job
+        if g['id'] in c:
+            continue
+        if lotes[-1] and (len(lotes[-1]) == 8 or suma + peso[g['id']] > 2_000_000):
+            lotes.append([])
+            suma = 0
+        lotes[-1].append(g)
+        suma += peso[g['id']]
+
+    def lote(gs):
+        if not gs:
+            return
+        q = ' UNION ALL '.join("SELECT '%s' AS id, COUNT(*) AS n FROM %s WHERE phot_g_mean_mag<=%r AND %s"
+                               % (g['id'], B.TABLA, B.G_MAX, B.cono(g)) for g in gs)
+        try:
+            filas = B.PROVEEDORES[prov](q, 1000)[1:]
+        except av.JobFallido:
+            if len(gs) == 1:
+                raise
+            lote(gs[::2])
+            lote(gs[1::2])
+            return
+        c.update({i.strip(): int(n) for i, n in filas})
+        av.escribir_atomico(ruta, json.dumps(dict(c)).encode())
+        print('  %s %d/%d' % (prov, len(c), len(pob)), file=sys.stderr, flush=True)
+    fallos = [r for _, r in av.en_paralelo(lote, lotes) if isinstance(r, Exception)]
+    if fallos or len(c) != len(pob):
+        sys.exit('%s: %d de %d, relanzar (es reanudable): %s' % (prov, len(c), len(pob), fallos[:1]))
+    return c
+
+
+def oraculo():
+    dr3 = {f[0]: int(f[3]) for f in csv.reader(open(B.spike.SALIDA_C, encoding='utf-8'), delimiter='\t')
+           if f[0][0] != '#' and f[0] != 'id'}
+    pob = sorted((g for g in B.leer_harris() if g['id'] in dr3), key=lambda g: dr3[g['id']])
+    aip, esa = contar('aip', pob, dr3), contar('esa', pob, dr3)
+    av.escribir_atomico(B.ORACULO, (
+        '# #843 · COUNT(*) de %s por globular, G ≤ 20 a %.2f° (R_MAX), en AIP y en ESA (%s).\n'
+        '# El banco se compara con la columna del servidor del que se baja. El de DR3: banco_globular_601_c.tsv.\n'
+        'id\taip\tesa\n' % (B.TABLA, B.R_MAX, datetime.date.today())
+        + ''.join('%s\t%d\t%d\n' % (i, aip[i], esa[i]) for i in sorted(dr3))).encode())
+    print('AIP %d · ESA %d · distintos %s' % (sum(aip.values()), sum(esa.values()),
+                                              {i: esa[i] - aip[i] for i in sorted(aip) if esa[i] != aip[i]}))
+
+
+def csv_del_banco(ident, radio, ruta):
+    """Las filas del .bin hasta `radio`, en el CSV que lee el arnés (campo incluido)."""
+    g = next(x for x in B.leer_harris() if x['id'] == ident)
+    f = B.leer_banco(open(B.ruta_banco(B.SALIDA, ident), 'rb').read())['filas']
+    f = f[av.distancia_angular(g['ra'], g['dec'], f['ra'].astype(float), f['dec'].astype(float)) <= radio]
+    with open(ruta, 'w', encoding='utf-8') as s:
+        s.write('ra,dec,g,bp_rp,p56\n')
+        for x in f:
+            bprp = '' if x['bprp'] == av.CENTINELA_BPRP else '%.3f' % (x['bprp'] / 1000.0)
+            s.write('%.7f,%.7f,%.3f,%s,%d\n' % (x['ra'], x['dec'], (x['g'] & 0x7FFF) / 1000.0, bprp, x['astro']))
+    return len(f)
+
+
+def nucleo():
+    print('# #843 · conservación del flujo con las filas DR4 del banco (harness_fusion_blending.js).')
+    print('# Límite del anillo ≤ 0,25: el del ADR 0054, a tres decimales, fijado antes de medir.')
+    mal = 0
+    with tempfile.TemporaryDirectory() as d:
+        for ident, radio, limite, opciones in NUCLEO:
+            ruta = os.path.join(d, ident.replace(' ', '_') + '.csv')
+            n = csv_del_banco(ident, radio, ruta)
+            orden = ['--cumulo', ident, '--gaia', ruta, '--release', 'dr4'] + opciones
+            t = subprocess.run(['node', os.path.join(RAIZ, 'scripts', 'harness_fusion_blending.js')] + orden,
+                               capture_output=True, text=True, check=False).stdout.split('\n')
+            k = next(i for i, l in enumerate(t) if l.startswith('medida'))
+            q = float(t[k].split()[1])
+            mal += q > limite
+            print('\n%s · %d filas a %.4f° · %s\n%s\n%s\n%s\n≤ 0,25: %.3f, límite %.3f: %s'
+                  % (ident, n, radio, ' '.join(opciones) or 'sin opciones', t[k - 1], t[k], t[k + 1], q, limite,
+                     'NO CUMPLE' if q > limite else 'cumple'))
+    sys.exit(1 if mal else 0)
+
+
+def campo(manifiesto_dr3, zip_path):
+    dr3, dr4 = ({e['id']: e for e in json.load(open(r, encoding='utf-8'))['globulares']}
+                for r in (manifiesto_dr3, os.path.join(B.SALIDA, 'manifiesto.json')))
+    filas, esa = [], B.oraculo('esa')
+    for g in B.poblacion(zip_path):
+        sids, _ = B.leer_vb21(zip_path, g['vb21'])
+        celdas = os.path.join(B.dir_trabajo(os.path.join(B.TRABAJO, 'aip'), g), '')
+        p = np.concatenate([np.load(r) for r in glob.glob(celdas + 'campo_%d_*.npy' % B.LOTE_CRUCE)])
+        fuera = sum(int((av.distancia_angular(g['ra'], g['dec'], c['ra'], c['dec']) > B.R_MAX).sum())
+                    for c in map(np.load, glob.glob(celdas + 'v%d_t*.npy' % B.VERSION_FORMATO)))
+        unicos = len(np.unique(p[:, 0]))
+        a, b = dr3[g['id']], dr4[g['id']]
+        filas.append((g['id'], a['filas'], b['filas'], a['campo'], b['campo'], len(sids), unicos,
+                      len(p) - unicos, int((p[:, 0] != p[:, 1]).sum()), len(sids) - unicos, fuera))
+    t = [sum(f[k] for f in filas) for k in range(1, 11)]
+    by = [sum(e['bytes'] for e in d.values()) for d in (dr3, dr4)]
+    print('# #843 · banco del globular, DR3 publicado (r1v2/) frente a DR4 (%s/): filas y estrellas de campo (%s).'
+          % (B.carpeta(), datetime.date.today()))
+    print('# %d globulares · DR3 %d filas, %.3f GB · DR4 %d filas, %.3f GB (×%.4f)'
+          % (len(filas), t[0], by[0] / 1e9, t[1], by[1] / 1e9, t[1] / t[0]))
+    print('# vb21 = estrellas de campo de VB21 (sin corte en G); de ellas: con pareja probable en DR4, con dos,'
+          ' las que cambian de source_id y sin pareja.')
+    print('# fuera = filas de AIP a más de %.2f° del centro: la tolerancia de su servidor en el borde.'
+          ' DR4 − fuera = COUNT(*) de ESA en %d de %d.' % (B.R_MAX, sum(f[2] - f[10] == esa[f[0]] for f in filas), len(filas)))
+    print('id\tfilas_dr3\tfilas_dr4\tcampo_dr3\tcampo_dr4\tvb21\tcon_pareja\tcon_dos\tcambian\tsin_pareja\tfuera')
+    for f in sorted(filas) + [('TOTAL',) + tuple(t)]:
+        print('\t'.join(map(str, f)))
+
+
+if __name__ == '__main__':
+    {'oraculo': oraculo, 'nucleo': nucleo, 'campo': campo}[sys.argv[1]](*sys.argv[2:])
