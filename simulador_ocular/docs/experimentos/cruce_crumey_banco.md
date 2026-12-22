@@ -32,8 +32,10 @@ es más estricto en el borde, y el halo se corta antes de donde se pinta hoy.
   encerrada (calculado sobre el Sérsic, no sobre la imagen) cae más afuera
   que el borde pintado con las tres fracciones; el cruce local solo con
   0,5 y 0,75: con 0,25 el borde pintado lo supera en tres filas. Seis de
-  las ocho filas no dan un borde limpio; por la regla declarada el criterio
-  3 queda en parcial.
+  las ocho filas no dan un borde limpio: el borde se da como intervalo entre
+  las fracciones 0,25 y 0,75. Con el criterio 3 reescrito por el dueño el
+  2026-12-22 (después de la medida) queda cumplido; con la regla declarada
+  antes de medir era parcial.
 
 Ninguna línea de producción cambia: el harness importa el render y el modelo de
 Sérsic y solo los lee.
@@ -267,8 +269,12 @@ cabe en el parche. Δ = cruce de Crumey menos borde pintado.
 - **Por qué la imagen se queda corta no está medido.** Candidata conocida:
   PS1 resta fondo a 150–200″ (#701). No se ha separado de la estructura real
   (brazos), ni del recorte de estrellas.
-- **Estado del criterio 3:** parcial por la regla declarada (dos filas no
-  conexas y cuatro mal definidas).
+- **Estado del criterio 3:** cumplido con el texto reescrito por el dueño
+  del ticket el 2026-12-22, que pide el borde como intervalo 0,25–0,75 y
+  la lista de filas no nítidas. El listón se cambió después de ver la
+  medida: con la regla declarada antes era parcial (dos filas no conexas y
+  cuatro mal definidas), y la medida no es más nítida por ello. Por qué la
+  imagen se apaga antes que el perfil pasa a #840.
 
 ## Lectura
 

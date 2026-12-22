@@ -659,3 +659,28 @@ rechaza el error de escala del 3 % también en M104. Aviso del revisor que no
 cambio: 4 px + 3 % en el control del mismo régimen deja pasar un error de
 flujo de 0,13 a 0,16 mag. No comprobado por él: la afín real de las
 texturas, `PS1.seeingAs`, si `mordida` sale `true` al montar.
+
+## Tercera enmienda (2026-12-22): el criterio 3 pasa a intervalo, después de medir
+
+No es un prerregistro: la medida ya está hecha (`ed0e0e0`, `a5f652b`) y no
+se vuelve a correr nada. Se anota para que el cambio de listón conste.
+
+- **Qué cambia.** El dueño del ticket reescribe el criterio 3 de #346: el
+  borde pintado se da como intervalo entre las fracciones 0,25 y 0,75, con
+  la de 0,5 como valor central, y el informe dice qué filas no son nítidas
+  (no conexas o mal definidas). Una fila no nítida deja de poner el
+  criterio en parcial.
+- **Qué no cambia.** Los controles, el camino de producción, las
+  fracciones, el corte del 20 % que etiqueta una fila como mal definida, y
+  las cifras. NO JUZGABLE y «más de la mitad recortadas» siguen dejando el
+  criterio en parcial; no se dio ninguno de los dos casos.
+- **Conociendo el resultado.** Con la regla de «Cuándo el criterio 3 cuenta
+  como cumplido» el resultado fue parcial: dos filas nítidas (M81 158×,
+  M104 158×), dos no conexas (M101) y cuatro mal definidas. El listón nuevo
+  se eligió sabiéndolo; el cumplido vale como «la cifra pedida está dada
+  con su incertidumbre», no como «el borde es nítido».
+- **Motivo.** La falta de nitidez es un resultado, no un defecto del
+  medidor: los dos controles pasan sobre perfiles lisos. Mismo caso que el
+  criterio 5: la cantidad pedida (un radio único) no es robusta.
+- **Sin revisor.** No hay medida nueva que proteger; la decisión es del
+  dueño. Por qué la imagen se apaga antes que el perfil: #840.
