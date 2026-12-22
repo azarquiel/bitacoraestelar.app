@@ -2273,6 +2273,18 @@ frases fijadas (B4). Menores cerrados: enteros, resultado esperado por
 celda, semilla y generador, banda marginal, intervalo asimétrico, flujo
 frente a cuentas, σ del caso malo.
 
+Tercera revisión, sobre `d3350d0`: un hueco bloqueante (N1). La (a) de ≤4,
+con la estadística de la regla y lo ya visto, daba ρ = 1,452 sin azules y
+casi excluía el veredicto «HB»; se cierra dejando ≤4 fuera del veredicto
+de la regla 3, con el cierre que dio el revisor. Reprodujo el resto de las
+cifras. Menores anotados: (c) es un 33 fijo y el 2√HB_mod de (b) no lleva
+el error de A (con A = 1,26 el margen real del caso «HB azul en su sitio»
+es ≈ 1,5σ); la falsa alarma conjunta con el umbral 0,04 es 33,5 %, no
+40 %; la celda conjunta de gigantes saldrá previsiblemente «compatible»
+(F o/m ≈ 0,924, −0,9σ) y su frase de «no es muestreo» supone déficit; el
+17,07-18,07 de ≤4 saldrá previsiblemente «muestreo, con potencia» (2/√N =
+7,9 %, −1,3σ); los semianchos se miden desde el flujo del modelo.
+
 ### Prerregistro (AC1, escrito ANTES de medir)
 
 Todo se mide con `node scripts/harness_fusion_blending.js --atribucion`
@@ -2333,7 +2345,7 @@ F o/m de las diez celdas, así que casi todas son previsibles:
 | < 14,07 | 0,965 | compatible, sin potencia | 0,614 | **abierta** |
 | 14,07-16,07 | 0,743 | no es muestreo | 0,975 | compatible, sin potencia |
 | 16,07-17,07 | 1,261 | no es muestreo | 1,252 | no es muestreo |
-| 17,07-18,07 | 0,840 | no es muestreo | 0,950 | abierta |
+| 17,07-18,07 | 0,840 | no es muestreo | 0,950 | muestreo, con potencia |
 | 18,07-19,07 | 0,835 | no es muestreo | 0,933 | marginal o no es muestreo |
 
 Lo único de verdad abierto es la celda de gigantes de ≤4, que domina su
@@ -2406,16 +2418,25 @@ predice, en **≤2**:
 - (c) azules de 16,07-17,07 ≥ 2√mod = 33 (hay una población azul donde el
   modelo no pone ninguna, mayor que una fluctuación de 2σ del rango).
 
-En **≤4** solo se mira (a), y solo para contradecir: (b) y (c) no se
-aplican. Declarado: con los `N cat` vistos (208 y 180) el 14,07-16,07 de
-≤4 no tiene déficit, y una regla que exigiera lo mismo en los dos anillos
-dejaría el veredicto casi fijado antes de medir.
+**≤4 queda fuera del veredicto**: se imprimen sus A, ρ y condiciones solo
+como dato, igual que la celda conjunta de gigantes. Declarado: con los
+`N cat` vistos (208 y 180) y sin azules, el ρ de la regla en ≤4 es
+(208/113,8)/(180/143) = 1,452, a +3,6σ (2σ = 0,252) y 0,20 por encima del
+límite, más que el sesgo del bulto. Para pasar (a) haría falta azules de
+14,07-16,07 ≥ 29 + azules de 16,07-17,07, lo contrario de lo que (b) y (c)
+piden en ≤2. Una regla que cruzara los dos anillos dejaría el veredicto
+casi fijado en «sin atribuir» antes de mirar colores; por eso ≤4 no juzga.
+Lo previsible es que ≤4 falle (a) por arriba, y se escribirá como límite:
+la hipótesis se contrasta solo en ≤2.
 
-| resultado | veredicto |
+| resultado en ≤2 | veredicto |
 |---|---|
-| (a), (b) y (c) en ≤2, y (a) en ≤4 | la HB explica la forma de 14-17 |
-| (a), (b) y (c) en ≤2, y (a) falla en ≤4 | la HB explica ≤2; ≤4 la contradice: forma sin atribuir |
+| (a), (b) y (c) | la HB explica la forma de 14-17 en ≤2 |
 | cualquier otro | forma de la LF sin atribuir |
+
+Con lo visto, la región de paso en ≤2 no es un filo: azules de 16,07-17,07
+entre 33 y 120 y, para cada valor, decenas de azules de 14,07-16,07
+admitidas (8-97 con 33; 43-114 con 71). Sin azules, (c) la rechaza.
 
 *Signo por rango.* La hipótesis no toca gigantes ni débiles: no predice
 nada de V < 14,07 ni de V > 17,07. En 14,07-16,07 predice déficit frente a
@@ -2436,12 +2457,13 @@ límite declarado lo dice.
 - «La HB está donde el modelo la pone, y es azul»: azules de 14,07-16,07
   ≈ 137,9·A, por encima de 137,9·A − 23,5. Lo rechaza **(b)**.
 - «No hay HB que quitar» (modelo con pico, todas las filas): ρ = 0,669 con
-  σ = 0,081, −4,1σ en ≤2; en ≤4, 0,887 con σ = 0,111, −1,0σ, **no**
-  rechazado. Por eso (a) confirma solo en ≤2 (ve errores de forma > 18 %).
+  σ = 0,081, −4,1σ en ≤2. Es otra estadística (con pico), no el ρ de la
+  regla; en ≤4 da 0,887 con σ = 0,111, −1,0σ, **no** rechazado: otra razón
+  para que ≤4 no juzgue.
 
 `scripts/test_atribucion_615.js` fija el primero y el tercero. Falsa
-alarma: con la hipótesis cierta, alguna de las dos (a) cae fuera el ≈ 9 %
-de las veces. Cuentas de cientos: aquí el 2σ es gaussiano y no lleva
+alarma: con la hipótesis cierta, la (a) de ≤2 cae fuera el ≈ 5 % de las
+veces. Cuentas de cientos: aquí el 2σ es gaussiano y no lleva
 control medido.
 
 **Regla 4: el arreglo (AC2).** En este intento **no se implementa ningún
