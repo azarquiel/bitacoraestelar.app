@@ -451,13 +451,38 @@ Alcance: L8 y L9 comparten con L7 que la regla de color se adoptó porque
 lleva F y la magnitud a las cifras del paper. No prueban el color. Prueban
 que el código reproduce el paper dada esa regla.
 
+Precisiones tras la revisión (no cambian ningún listón):
+
+- **L3:** el apriete de 0,15 a 0,05 no rechaza ningún caso malo nuevo de los
+  citados. Es regresión.
+- **L9:** no es independiente. `V = µ̄ − 2,5·log10(3600·A)` sale de las
+  cantidades de L2 y L3. Solo añade la comprobación de esa fórmula.
+- La comparación es `<=` sobre el valor sin redondear.
+- Origen de 20,31′ y 24,6′: `√(1296/π)` y `18,93′/√(b/a)`.
+- Si el dueño cambia 0,02 / 0,05 / 0,05, va en una enmienda nueva antes de
+  tocar el arnés.
+
 ## Borde del parche pintado (criterio 3)
+
+**Hecho de producción que fija todo lo demás.** Producción no rellena con el
+perfil del catálogo: `PS1.haloExtrapolado = false`
+(`resources/js/bitacora-ps1.js:191`), y `ps1HaloActivo` da falso para las
+cuatro galaxias. Lo que se pinta es **solo la imagen, dentro del cuadrado del
+parche**. «Hoy-Sérsic» se conserva como columna de referencia, no como lo que
+pinta el render.
 
 **Camino.** El de producción, como `scripts/test_golden_difusas.js`:
 `ps1LeerTextura` sobre un `fetch` que sirve `scripts/fixtures/dso/`,
-`scripts/lib_parche_produccion.js` `montar` con las estrellas de
-`scripts/fixtures/gaia/`, y `ps1PintarParche`. Ninguna ley reimplementada
+`scripts/lib_parche_produccion.js` `montar(F, gal, estrellas, CAT, mlim)` con
+las estrellas de `scripts/fixtures/gaia/` y
+`mlim = R.magLimite({ apertura: 300, aumentos: M, sqm: 21.5, pupilaOjo: 7 })`
+(como `ps1CapaGalaxias`), y `ps1PintarParche`. Ninguna ley reimplementada
 (`simulador_ocular/docs/adr/0008-el-arnes-no-reimplementa-la-ley-que-mide.md`).
+
+**Llamada.** `o = { ra0: gal.ra, dec0: gal.dec, arcmin: lado, size: 1024,
+cielo: cieloDe(M), apertura: 300 }`, con `cielo.veloSB` sin definir. Banderas
+de `PS1.cfg` por defecto; el arnés aborta si `haloExtrapolado`,
+`confianzaLocalNaN` u `opacidadInternaEscena` están encendidas.
 
 **Objetos.** Las cuatro galaxias con textura versionada: NGC 5457, NGC 3031,
 NGC 5194, NGC 4594. NGC 598 (M33) **sale de esta tabla**: producción no le
@@ -465,88 +490,152 @@ pinta capa PS1 (`ps1CabeEnParche`), así que no tiene borde pintado. Su fila
 sobre Sérsic se conserva como dato, etiquetada.
 
 **Equipo.** El del banco: D 300 mm, cielo 21,5, T 0,8, pupila 7, a 60× y
-158×. El objeto `cielo` es el mismo de la tabla (`cieloDe(M)`).
+158×. Ocho filas.
 
-**Lienzo.** 1024 px. Lado = 2,6 × el semieje mayor del borde Sérsic de hoy
-(`bordeHoy`), y como mínimo el lado del parche.
+**Lienzo.** 1024 px. Lado = el mayor de 2,6 × el semieje mayor de `bordeHoy`
+y 1,1 × el lado del parche.
 
 **Píxel pintado:** `difuso > 0` tras `ps1PintarParche`.
 
-**Borde.** Anillos elípticos centrados en la galaxia, con el b/a y el PA del
-catálogo, de 2 px de ancho en semieje mayor, hasta el semieje que cabe en el
-lienzo. Fracción pintada de cada anillo. **Borde pintado = límite exterior
+**Geometría de los anillos.** Centro (cx, cy) = (512, 512). Para el píxel
+(x, y): norte = −(y − cy), este = −(x − cx); eje = norte·cos PA + este·sin PA;
+tra = −norte·sin PA + este·cos PA; semieje = √(eje² + (tra/q)²), con q y PA
+del catálogo. Es la convención de `ps1RadioEje`. Anillos de 2 px de ancho en
+semieje.
+
+**Borde.** Fracción pintada de cada anillo. **Borde pintado = límite exterior
 del anillo más externo con fracción ≥ 0,5.** Se imprime en radio circular
-equivalente (′), como el resto de la tabla.
+equivalente (′), como el resto de la tabla. También el mismo borde a
+fracción 0,25 y 0,75, y el primer anillo, saliendo del centro, con
+fracción < 0,5.
 
-**Sensibilidad, sin listón:** el mismo borde con fracción 0,25 y 0,75, y el
-primer anillo, saliendo del centro, con fracción < 0,5 (huecos interiores).
+**Referencia analítica de los controles.** Sobre el mismo lienzo, píxel
+pintado = `ps1FlujoModelo(comps, pa, norte, este)` más brillante que el
+umbral de producción de la fila; mismos anillos, misma fracción. No pasa por
+`ps1PintarParche`. La diferencia de esa referencia con `bordeHoy` se imprime
+(esperada: M104 ≈ +2 %, M81 ≈ +0,5 %, por el bulbo con q = max(q; 0,6)).
 
-**Control del mismo régimen (aborta).** El mismo parche con `datos` todo NaN
-pinta solo el perfil del catálogo por el mismo código. Su borde tiene que
-coincidir con `bordeHoy` (Sérsic, semieje mayor) dentro de **dos anillos
-(4 px) más un 3 %**. Si no, el medidor de anillos o la geometría (PA, escala,
-signo del este) están mal y el arnés aborta. Si el halo extrapolado está
-inactivo para esa galaxia (`ps1HaloActivo`), el control pinta vacío: se
-imprime «sin halo» y la fila no tiene control.
+**Control del medidor (aborta).** Es un instrumento, no producción: copia
+nueva del parche (sin `psfDatos`, `psfD`, `repuesto`, `repD`), `datos` todo
+NaN y `halo` con `mordida: true`, único camino que hoy activa el perfil
+(`ps1HaloActivo`, como `scripts/test_bilineal_parche.js`). Su borde tiene
+que coincidir con la referencia analítica dentro de **4 px + 1 %**. Valida la
+geometría del medidor (escala, PA, signo del este). Puntos ciegos, por
+simetría: no ve el signo del este en M101 ni en M104, ni el PA en M101. No
+habla del régimen de la imagen.
+
+**Control del mismo régimen (aborta).** Copia nueva del parche con
+`datos = ps1PerfilEnParche(comps, pa, ancho, alto, afin)` en las unidades de
+`datos` del parche, y halo apagado: el perfil liso pasa por el camino de
+imagen de producción (PSF, soporte local, recorte al parche). Borde esperado:
+la referencia analítica recortada al cuadrado del parche, dentro de
+**4 px + 3 %** (el 3 % cubre la PSF y la caja de 25″ del soporte local). Si
+la referencia cae fuera del parche, lo esperado es RECORTADA POR EL PARCHE.
+
+**Orden.** Los dos controles se corren primero, solos, para las ocho filas,
+y su salida va a `simulador_ocular/docs/validacion/cruce_crumey_346.txt`
+antes de pintar ninguna imagen. Los controles no ven la imagen. Si un
+control falla, no se pinta ninguna imagen: se arregla el montaje (no la
+tolerancia) y se dice.
 
 **Mismo umbral (aborta).** `parche.thetaIntArcmin` tiene que ser igual al
-`thetaInt` del perfil de la tabla (1e-9). Con el mismo `cielo`, el umbral
-de las dos columnas es entonces el mismo número.
+`thetaInt` del perfil de la tabla (1e-9). `ps1PintarParche` solo lee de
+`o.cielo` lo que usa `ctxFotometrico`, así que con el mismo `cielo` el
+umbral de las dos columnas es el mismo número.
 
-**Imagen o relleno.** Por fila: si el borde pintado difiere del borde del
-control más que la tolerancia del control, lo fija la imagen. Si no, lo fija
-el perfil del catálogo y «hoy» sigue siendo el Sérsic: se dice en la fila.
-También se imprime si el borde cae dentro del parche (semieje mayor < medio
-lado del parche).
+**Recortada por el parche.** Sea s el mayor semieje cuya elipse de catálogo
+cabe entera en el cuadrado del parche. Si el borde (a 0,5, 0,25 o 0,75) cae
+a menos de 4 px de s, o más allá, la fila es RECORTADA POR EL PARCHE: el
+borde lo pone el canto del parche, no el umbral. Es lo que el render pinta y
+se da la cifra, pero no es un borde de umbral.
 
-**Fuera del lienzo.** Si el borde cae a menos de 4 px del límite del
-lienzo, la fila es NO JUZGABLE.
+**Fuera del lienzo.** Borde a menos de 4 px del límite del lienzo: NO
+JUZGABLE.
 
 **Qué columnas se comparan.** El cruce de Crumey (local y media encerrada)
 sigue saliendo del perfil del catálogo: el fondo que PS1 resta a 150–200″
-impide tomar brillo absoluto de la imagen (#701). Solo cambia la columna
-«hoy». La tabla nueva da hoy-pintado, hoy-Sérsic y las dos diferencias con
-Crumey, en ′ y en %.
+impide tomar brillo absoluto de la imagen (#701). La tabla nueva da
+hoy-pintado, hoy-Sérsic y las diferencias con Crumey, en ′ y en %.
 
 ## Predicción, con signo
 
-- El borde pintado no es menor que el del control en ninguna fila salvo por
-  la tolerancia: la decisión de opacidad usa `max(soporte local, píxel)` y la
-  imagen solo añade luz donde midió.
-- En M81 y M104 (lisas) el borde pintado queda a menos del 15 % del Sérsic.
-  En M51 queda más lejos (la compañera NGC 5195 cae dentro de los anillos).
-  En M101 no predigo magnitud.
-- Con fracción 0,25 y 0,75 el borde se mueve menos del 20 %. Si se mueve más,
-  el borde pintado no es una cantidad bien definida para esa galaxia y se
-  dice en la fila.
+- No predigo el signo de pintado − Sérsic: PS1 resta fondo a 150–200″ (#701)
+  y la imagen puede quedarse corta.
+- M81 a 60× sale RECORTADA POR EL PARCHE (medio lado del parche = 0,95 ×
+  semieje de `bordeHoy`, cifra del revisor).
+- En M51 el borde a 0,25 queda más lejos que en las otras, en proporción (la
+  compañera NGC 5195 cae dentro de los anillos).
+- Con fracción 0,25 y 0,75 el borde se mueve menos del 20 % en M81 y M104.
 
-Falsaría el montaje: que el control no coincida con `bordeHoy`. Falsaría la
-predicción primera: una fila con borde pintado menor que el control.
+Falsaría el montaje: que cualquiera de los dos controles no pase. Una
+predicción fallada no cambia el estado del criterio: se anota.
 
 ## Cuándo el criterio 3 cuenta como cumplido
 
-Cuatro filas (por dos aumentos) medidas sobre píxeles pintados, con control
-que pasa, dentro del lienzo, y con el borde a 0,25 y 0,75 a menos del 20 %.
-Una fila NO JUZGABLE, sin control o con borde mal definido deja el criterio
-en parcial. Que el borde lo fije el relleno no lo deja en parcial: ese
-relleno es lo que el render pinta, y la fila lo dice.
+El criterio pide «el radio del borde que pinta hoy el render y el radio del
+cruce de Crumey, la diferencia en arcmin y en porcentaje». Cuenta como
+cumplido si las ocho filas tienen, cada una:
+
+- los dos controles pasados y el mismo umbral;
+- dentro del lienzo;
+- un estado declarado: **borde de umbral** (fracción 0,5 mayor que 0, no
+  recortada, |borde(0,25) − borde(0,5)| y |borde(0,75) − borde(0,5)| menores
+  que el 20 % de borde(0,5) en semieje, y sin hueco: el primer anillo con
+  fracción < 0,5 coincide con el borde dentro de 4 px), **recortada por el
+  parche**, o **no se pinta** (ningún anillo ≥ 0,5);
+- la diferencia con Crumey en ′ y en %, cuando hay borde.
+
+Dejan el criterio en **parcial**: una fila NO JUZGABLE; una fila con borde
+no conexo (hay hueco: se dan los dos radios) o mal definido (se mueve más
+del 20 %); o que **más de la mitad de las filas** salgan recortadas por el
+parche (la comparación con Crumey sería entonces sobre el canto del parche,
+no sobre el umbral). Este último umbral de «la mitad» es elección mía.
 
 ## Qué no decide
 
 - No valida la tabla del banco contra observaciones.
 - No dice qué cantidad de Crumey (local o media) corresponde al borde.
-- La fracción 0,5 y el ancho de 2 px son elecciones mías, sin fuente.
+- La fracción 0,5, el ancho de 2 px y «la mitad de las filas» son elecciones
+  mías, sin fuente.
+- No mide el brillo absoluto de la imagen (#701).
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros (solo lo que cambia)
 
-- **Caso malo rechazado:** tabla de L2, L3, L8, L9; control de perfil puro.
-- **Potencia / grados de libertad:** ningún parámetro ajustado.
-- **Referencia no degenerada:** L8 y L9 contra cifras publicadas, con el
-  alcance dicho. El control se compara con `bordeHoy`, que usa el mismo
-  `ps1FlujoModelo` pero otro camino (raíz en una dimensión frente a píxeles y
-  anillos): comprueba el medidor, no el perfil.
+- **Caso malo rechazado:** L2 y L8 tienen caso propio; L3 y L9 no (dicho
+  arriba). Control del medidor: rechaza este invertido en M81 (−17 %) y M51
+  (−7 %), y PA + 90° en M81, M51 y M104 (−18 a −39 %); cifras del revisor,
+  simulación analítica. No rechaza un error de escala del 3 % con la banda
+  anterior; con 4 px + 1 % sí salvo en M104.
+- **Potencia / grados de libertad:** ningún parámetro ajustado. `mlim`
+  declarado.
+- **Referencia no degenerada:** la referencia analítica usa `ps1FlujoModelo`
+  pero no el pintor: comprueba el pintor y el medidor, no el perfil.
 - **Forma frente a amplitud:** L2 forma, L3 y L9 nivel, L8 mezcla.
 - **Signo predicho:** sección anterior.
-- **Controles del mismo régimen:** perfil puro por el mismo pintor, por fila.
-- **Control nulo medido:** el del control anterior; su salida irá en
-  `simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
+- **Controles del mismo régimen:** perfil liso por el camino de imagen, con
+  recorte al parche.
+- **Control nulo medido:** los dos controles, corridos antes de la imagen y
+  guardados en `simulador_ocular/docs/validacion/cruce_crumey_346.txt`.
+
+## Revisión de la segunda enmienda (sobre `761ef4c`) y huecos cerrados
+
+Revisor con contexto limpio, sin ejecutar el arnés. Veredicto: no apta para
+medir. Huecos, todos cerrados en este commit:
+
+1. Halo apagado en producción: el control con NaN pintaba vacío y «relleno»
+   no existía. Control rehecho con `mordida`; sección «Imagen o relleno»
+   retirada; predicción primera retirada.
+2. Caché de PSF en el objeto parche: copias nuevas.
+3. Borde en el canto del parche contaba como cumplido: estado RECORTADA.
+4. «Cumplido» ambiguo: reescrito, con hueco, sin anillo y predicción fallada.
+5. `mlim`, `o` y banderas sin declarar: declarados.
+6. Tolerancia floja: 4 px + 1 % contra referencia analítica; puntos ciegos
+   dichos.
+7. Control nulo estimado: se corre antes y se guarda.
+8. Convención de PA y este: escrita.
+9. L3 y L9 sin caso malo propio: dicho.
+
+Decisión mía que el revisor no propuso: una fila recortada no deja sola el
+criterio en parcial (él proponía que sí); lo deja más de la mitad. Motivo:
+el criterio pide el borde que pinta el render, y el canto del parche lo es.
+Va a segunda pasada.
