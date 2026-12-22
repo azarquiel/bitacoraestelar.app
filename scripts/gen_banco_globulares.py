@@ -99,7 +99,7 @@ NTRAMOS, PASO_MIL = av.NTRAMOS, av.PASO_MIL
 TAM_CABECERA = CABECERA.size + 4 * NTRAMOS          # 212
 BIT_CAMPO = 0x8000
 # Fila del Avance + 1 B: 1 si la astrometría es de 5 o 6 parámetros
-# (astrometric_params_solved > 3), 0 si es de 2 (#623, ADR 0039).
+# (astrometric_params > 3), 0 si es de 2 (#623, ADR 0039).
 DTYPE_FILA = np.dtype(av.DTYPE_FILA.descr + [('astro', 'u1')])
 # Columna del oráculo → servidor. En AIP el plazo lo pone la cola (QUEUE).
 PROVEEDORES = {
