@@ -2237,110 +2237,166 @@ declarado y no se abre otra hija de atribución.
   (`Ntot = Ftotal / Σφ·f`, `resources/js/bitacora-cumulos.js:276`).
 - `atribucion_590.txt` (sin corte de la consulta): es el caso malo de abajo.
 
-No se ha mirado: el σ de Poisson **del flujo** por rango, el color de
-ninguna fila por rango, cuántas filas quita el criterio por rango, ni la
-corrida con `--criterio 0` de hoy.
+- Cuántas filas quita el criterio por rango, restando el `N cat` de
+  `atribucion_590.txt` (sin criterio) y el de hoy, que comparten modelo
+  hasta V = 17,07. En ≤2: 306 − 299 = 7, 367 − 343 = 24, 1184 − 959 = 225.
+  En ≤4: 3, 3 y 24. En 14,07-16,07 de ≤2 son 7 filas de un déficit de 55,6
+  (354,6 − 299): sin criterio queda 0,863 ± 0,053, −2,6σ. El criterio **no**
+  explica 14-17. En 17,07-18,07 de ≤2 quita unas 225 donde el modelo espera
+  perder 58,4.
+- La LF del modelo interpolada a [Fe/H] = −1,53, sin catálogo: φ de los
+  bins de V = 14,19 a 15,19 es 3,30e-5 / 7,57e-5 / 1,62e-4 / 3,75e-4 /
+  6,73e-5. El pico ocupa dos bins (V = 14,69 y 14,94). Módulo aparente
+  14,32 (`dm` de `resources/js/bitacora-cumulos.js:263`).
+
+No se ha mirado: el flujo de ninguna realización de Poisson por rango, el
+color de ninguna fila por rango, el flujo de las filas que quita el
+criterio, ni la corrida con `--criterio 0` de hoy.
+
+**Revisión del prerregistro.** Un revisor con contexto limpio leyó el
+commit `09da38a` y marcó 14 huecos. Cerrados en esta versión: restas del
+criterio declaradas como vistas y regla 2 pasada a reparto (1); caso malo
+rehecho con el rango y su σ (2); límite de la regla para las gigantes
+declarado, con celda conjunta (3, 4); forma juzgada con amplitud libre (5);
+regla 1 por rango (6); mínimos con tolerancia en los signos (7); pico,
+línea base y renormalización definidos (8); tabla de veredicto (9); caso
+malo y potencia de la regla 3 (10); deriva 9,1 % de §0 ter (11); control
+nulo medido y falsa alarma conjunta (12); origen de las cifras (13);
+destino del arreglo (14).
 
 ### Prerregistro (AC1, escrito ANTES de medir)
 
 Todo se mide con `node scripts/harness_fusion_blending.js --atribucion`
 (bloque nuevo «#615»); la salida se guardará en `docs/validacion/` como la
-corrida de fusión de #615 (aún no existe). Alcance: anillos
-≤2 y ≤4, rangos V ≤ 19,07. Los demás anillos se imprimen pero no se juzgan
-(núcleo: #657; ≤8: #596). No se mueve ningún listón de §0 bis, §0 ter ni
-§0 quater, y no se toca el campo (ADR 0003).
+corrida de fusión de #615 (aún no existe). Alcance: anillos ≤2 y ≤4, rangos
+V ≤ 19,07, catálogo con el criterio de #621 (el del arnés por defecto). Los
+demás anillos se imprimen pero no se juzgan (núcleo: #657; ≤8: #596). No se
+mueve ningún listón de §0 bis, §0 ter ni §0 quater, y no se toca el campo
+(ADR 0003).
 
-**Grupos.** Gigantes: V < 14,07. LF: 14,07-17,07 (`c` = 1 en el modelo, sin
-sintéticas en ≤2 y ≤4). Débiles: 17,07-19,07.
+**Qué queda por decidir y qué no.** Lo ya visto decide dos cosas, que este
+prerregistro no vuelve a «predecir»: el criterio no explica 14-17 y `c` no
+está anclada al criterio en las débiles de ≤2 (regla 2, reparto). Quedan
+abiertas dos preguntas: si el flujo de cada rango es compatible con muestreo
+(regla 1) y si el fallo de forma de 14-17 es la rama horizontal (regla 3).
 
-**Regla 1: muestreo.** Para cada grupo y anillo, `z = ΔS1_g / σ_g`, con
-`σ_g = √(∫Σ·num·f²·e) / ∫Σ·S1`, la suma sobre los bins del grupo y `e` el
-mismo factor que el arnés pone al flujo del modelo (1 hasta el borde, `c`
-por encima). Es el σ de Poisson del flujo que el modelo espera en el grupo.
+**Regla 1: muestreo, por rango de V (control nulo medido).** Se juzga por
+rango, no por grupo: un grupo «14-17» sumaría signos opuestos. Para cada
+anillo juzgado y cada uno de los cinco rangos, 4000 realizaciones del
+modelo con semilla fija: en cada bin del rango, `n ~ Poisson(∫Σ·num·e)` y
+flujo `n·f`, con `e` el factor que el arnés ya pone al flujo del modelo (1
+hasta el borde, `c` por encima). `p` = fracción de realizaciones con flujo
+≤ el observado; `p2 = 2·min(p, 1 − p)`. Se usa la distribución medida y no
+un 2σ gaussiano porque el flujo de las gigantes lo dominan pocas estrellas.
 
-- `|z| > 2`: **no es muestreo**.
-- `|z| ≤ 2` y `2σ_g < 0,1·F_g/∫Σ·S1` (F_g el flujo del modelo en el grupo):
-  **muestreo, con potencia** (una deriva del 10 % del grupo se habría visto).
-- `|z| ≤ 2` sin esa potencia: **compatible con muestreo, sin potencia**. Se
-  declara así; no cuenta como causa descartada.
+- `p2 < 0,05`: **no es muestreo**.
+- `p2 ≥ 0,05` y el intervalo central del 95 % de las realizaciones mide
+  menos de ± 9,1 % del flujo del modelo en el rango (la deriva de potencia
+  de §0 ter): **muestreo, con potencia**.
+- `p2 ≥ 0,05` sin esa potencia: **compatible con muestreo, sin potencia**.
+  No cuenta como causa descartada.
 
-El 2σ es el de §0 ter y el 10 % su deriva de potencia. No se eligen aquí.
-**Post-hoc declarado:** el z de cuentas ya se ha visto (tabla de arriba); el
-de flujo no. El de las gigantes puede salir distinto del de cuentas porque
-el flujo lo dominan las pocas estrellas de la punta.
+Una celda aparte, que tampoco mueve listones: las gigantes (V < 14,07) de
+los seis anillos juntas, con la misma regla. Si el cúmulo entero trae el
+flujo de gigantes que el modelo espera, el déficit de ≤4 es reparto entre
+anillos.
 
-*Caso malo.* El truncado de la consulta (#590, punto 1) es un déficit real,
-no muestreo. Con `--corte-g 99` el grupo de las débiles de ≤4 aporta
-ΔS1 ≈ −0,14 (`atribucion_590.txt`: −0,0013 − 0,0563 − 0,0845 en
-17,07-20,07; el arnés de hoy lleva además el criterio de #621). Su σ_g no
-puede pasar del σ del anillo entero, 0,058, así que |z| ≥ 2,4: la regla
-tiene que decir «no es muestreo». Lo fija `scripts/test_atribucion_615.js`.
+*Resultado esperado, declarado.* Para las gigantes «con potencia» es
+inalcanzable: en ≤4 el flujo del modelo en el rango es ≈ 0,265 de ∫Σ·S1 y
+el σ del anillo entero es 0,058, así que el intervalo es del orden de
+± 40 %, no ± 9,1 %. Lo visto es −38,6 % en flujo (F o/m 0,614): la celda
+puede salir «compatible, sin potencia» o «no es muestreo» por poco. La
+regla **no rechaza** una pérdida real de gigantes menor que ~40 % en un
+anillo: ese es su límite y se declara como tal en el resultado, salga lo
+que salga. Para el AC1 significa que «es muestreo de gigantes» solo se
+podrá afirmar como «compatible, sin potencia» salvo en la celda conjunta.
 
-**Regla 2: criterio de recuento frente a LF.** En los rangos con `c` = 1 el
-modelo espera que el catálogo traiga todas las estrellas. Una fila de
-miembro que el criterio de #621 deja fuera (sin 5/6p o sin BP−RP) es flujo
-que nadie repone. Por anillo y rango se imprime N y flujo de las filas de
-miembros que el criterio quita, con su V de `magVGaia` (G si no hay color).
-`ΔS1_crit = −F_quitadas / ∫Σ·S1`; el resto, `ΔS1 − ΔS1_crit`, es de la LF
-(o de `c` en las débiles).
+*Falsa alarma conjunta.* Diez celdas juzgadas al 5 %: con todo en muestreo,
+la probabilidad de que alguna salga «no es muestreo» es ≈ 40 %. Por eso las
+celdas se leen una a una y ninguna abre un arreglo por sí sola.
 
-- Signo: `ΔS1_crit ≤ 0` siempre. Si el criterio explica el déficit de
-  14,07-16,07 en ≤2, el resto de ese rango queda con |z| ≤ 2 (regla 1 con el
-  σ de ese rango). Si es la LF, el resto sigue con z < −2.
-- En las débiles de ≤2 (17,07-18,07, `c` medio 0,952): el modelo ya espera
-  perder `1 − c`. Término de criterio = lo quitado menos lo que el modelo
-  esperaba perder, `∫Σ·num·(1 − c)`, en cuentas. Si las filas quitadas
-  superan lo esperado en más de 2σ de Poisson, se declara «`c` no anclada al
-  criterio fuera de la Tabla A.1» (lectura del dueño en el ticket).
+*Caso malo (mismo régimen que las débiles).* El truncado de la consulta
+(#590, punto 1) es un déficit real. Con `--corte-g 99`, el rango
+18,07-19,07 de ≤4 aporta ΔS1 = −0,0563 (`atribucion_590.txt`; el arnés de
+hoy lleva además el criterio, que lo hace más negativo) contra un σ del
+rango de unos 0,005: la regla tiene que decir «no es muestreo». Lo fijará
+`scripts/test_atribucion_615.js`, que se escribe con el bloque. *Caso malo
+de las gigantes:* no lo hay que la regla rechace por debajo del ~40 %; es
+el límite declarado arriba.
 
-**Regla 3: la rama horizontal (comprobación con signo predicho).**
-Hipótesis: la LF de PARSEC pone la HB de M13 en un pico rojo en V ≈ 14,8
-(Harris 2010 da V_HB = 14,90, leído hoy de `mwgc.dat`), y la HB real de M13
-es azul y baja en V hasta más allá de 17. Esto último es la hipótesis, sin
-cita comprobada: la contrasta el propio fixture con el signo de abajo, y un
-arreglo necesitaría su ancla publicada (regla 4). Predice, en
-cada anillo juzgado:
+**Regla 2: criterio de recuento frente a LF (reparto, ya visto).** Por
+anillo y rango se imprime N y flujo de las filas de miembros que el
+criterio de #621 quita (V de `magVGaia`; G si no hay color), y
+`ΔS1_crit = −F_quitadas / ∫Σ·S1`. No hay veredicto nuevo: lo visto ya dice
+que en 14,07-16,07 de ≤2 el criterio quita 7 filas de un déficit de 55,6, y
+en 17,07-18,07 de ≤2 unas 225 contra 58,4 que el modelo espera perder
+(`∫Σ·num·(1 − c)`). El bloque deja el reparto en flujo, que no se ha visto,
+y la frase «`c` no anclada al criterio fuera de la Tabla A.1» se escribe en
+el resultado como hecho ya conocido, no como predicción acertada.
 
-| | 14,07-16,07 | 16,07-17,07 | 17,07-18,07 |
-|---|---|---|---|
-| filas azules (BP−RP < 0,5) del catálogo | menos que la HB del modelo | > 0 | > 0 |
-| HB del modelo (pico) | todas aquí | 0 | 0 |
-| cat/mod **sin HB** (filas rojas contra modelo sin pico) | 1 ± 2σ | 1 ± 2σ | no se juzga (mezcla con `c`) |
+**Regla 3: la rama horizontal (forma con amplitud libre, signo predicho).**
+Hipótesis: la LF de PARSEC pone la HB de M13 en un pico en V ≈ 14,7-14,9
+(Harris 2010 da V_HB = 14,90; leído hoy de
+`physics.mcmaster.ca/~harris/mwgc.dat`, no versionado en el repo), y la HB
+real de M13 es azul y baja en V hasta más allá de 16. Esto último es la
+hipótesis, sin cita comprobada: la contrasta el fixture.
 
-- «HB del modelo»: lo que el pico de la LF interpolada excede de la recta
-  en log φ entre sus dos vecinos sin pico, integrado en el anillo.
-  shortcut: el pico lleva también el bulto de la RGB, que PARSEC pone cerca;
-  no se separa.
-- Corte de color 0,5: fijado antes de mirar colores. La RGB de 14-17 tiene
-  BP−RP ≳ 0,9 y la HB azul ≲ 0,3; a V < 17,07 no hay secuencia principal
-  (el codo de M13 está en V ≈ 18,5). En 17,07-18,07 las azules pueden llevar
-  rezagadas azules y subgigantes: por eso ahí no se juzga.
-- Veredicto: **la HB explica 14-17** si las dos celdas «sin HB» de ≤2 quedan
-  en 1 ± 2σ (σ de cuentas del modelo sin pico) **y** las de ≤4 también. Con
-  una sola fuera, «forma de la LF sin atribuir».
-- Signo contrario que la descarta: filas azules de 14,07-16,07 ≥ HB del
-  modelo, o ninguna fila azul en 16,07-17,07.
-- El ≤4 tiene en 14,07-16,07 el signo contrario a ≤2 (1,117 frente a 0,843)
-  con el mismo bulto en 16-17. La HB sola predice el mismo signo en los dos
-  anillos; si «sin HB» no los iguala, la regla da «sin atribuir».
+Definiciones, fijadas con el modelo y sin mirar colores:
 
-**Regla 4: el arreglo (AC2), un solo candidato.** Solo si la regla 3 da «la
-HB explica 14-17». El candidato es la morfología de la HB en la LF. En este
-intento **no se implementa**: la LF es un fichero generado que sirve a todos
-los globulares, y corregir solo M13 dejaría dos leyes. Lo que este intento
-sí deja es el tamaño del arreglo, con su aritmética antes de buscar ancla
-(como #596): `ΔS1_HB` por anillo, es decir, cuánto residuo de ≤2 y ≤4 es de
-la HB. Como `num` se normaliza al flujo total, quitar flujo de la HB sube el
-resto de la LF por el mismo factor en todos los anillos: se anota el signo
-que eso deja en ≤0,25 y ≤8 (que ya van por exceso: los empeora) y en las
-débiles de ≤2 (las empeora: más modelo contra el mismo catálogo).
+- **Pico:** bins 12 y 13 de la LF interpolada (V = 14,69 y 14,94).
+  **Línea base:** recta en log φ entre los bins 11 y 14. El exceso del pico
+  es 0,389 del modelo de 14,07-16,07. shortcut: lleva también el bulto de
+  la RGB, que PARSEC pone cerca; no se separa.
+- **HB_mod** = 0,389 · `∫Σ·num` de 14,07-16,07: 137,9 en ≤2 y 72,4 en ≤4.
+  **Modelo sin pico** = 0,611 · el de 14,07-16,07: 216,7 y 113,8. Sin
+  renormalizar a Harris: la regla usa un cociente y el factor se cancela.
+- **Azul:** BP−RP < 0,5. Corte fijado antes de mirar colores, como
+  hipótesis: la RGB de 14-17 es más roja y a V < 17,07 no hay secuencia
+  principal. Puede colar rezagadas azules; por eso (c) lleva un mínimo.
+- **ρ** = (rojas de 14,07-16,07 / modelo sin pico) / (rojas de 16,07-17,07
+  / modelo de 16,07-17,07). Deja libre la amplitud del anillo.
+  σ_ρ = √(1/mod₁ + 1/mod₂): 0,091 en ≤2 y 0,126 en ≤4.
 
-Si la regla 3 no da HB, o la regla 1 deja las gigantes en «muestreo» y el
-resto sin causa con ancla, el «no» se anota en «Límites declarados».
+La hipótesis predice, en ≤2 y en ≤4:
+
+- (a) `|ρ − 1| ≤ 2σ_ρ`;
+- (b) azules de 14,07-16,07 < HB_mod − 2√HB_mod: menos de 114 en ≤2 y de
+  55 en ≤4 (la HB no está donde el modelo la pone);
+- (c) azules de 16,07-17,07 ≥ exceso visto − 2√mod: al menos 38 en ≤2
+  (343 − 272,2 − 33) y 13 en ≤4 (180 − 143 − 24) (la HB está donde sobra).
+
+| resultado | veredicto |
+|---|---|
+| (a), (b) y (c) en los dos anillos | la HB explica la forma de 14-17 |
+| cualquier otro, incluido ρ fuera por arriba | forma de la LF sin atribuir |
+
+*Caso malo y potencia.* El modelo tal como está (pico puesto, sin quitar
+azules) da en ≤2 ρ = 0,843/1,260 = 0,669 con σ = 0,081: −4,1σ, rechazado.
+En ≤4 da 0,887 con σ = 0,111: −1,0σ, **no** rechazado. Así que (a) solo
+tiene potencia en ≤2 (ve errores de forma > 18 %); en ≤4 (> 25 %) sirve
+para contradecir, no para confirmar. `scripts/test_atribucion_615.js` fija
+el −4,1σ de ≤2. Falsa alarma: con la hipótesis cierta, alguna de las dos
+(a) cae fuera el ≈ 10 % de las veces. Cuentas de cientos: aquí el 2σ es
+gaussiano y no lleva control medido.
+
+**Regla 4: el arreglo (AC2).** En este intento **no se implementa ningún
+arreglo**, salga lo que salga: la LF es un fichero generado que sirve a
+todos los globulares y corregir solo M13 dejaría dos leyes.
+
+- Si la regla 3 da «HB»: se anota `ΔS1_HB` por anillo y el signo que deja
+  renormalizar (`num` se normaliza al flujo total: quitar flujo del pico
+  sube el resto en todos los anillos, lo que empeora ≤0,25 y ≤8, que ya
+  van por exceso, y las débiles de ≤2). El arreglo, con ancla publicada de
+  la morfología de la HB, va a un ticket del generador de la LF
+  (`scripts/gen_lf_globulares.py`), que no es una hija de atribución.
+- Si da «sin atribuir»: el «no» va a «Límites declarados» y no se abre
+  nada (regla de parada, punto 3).
+- En los dos casos la conservación de ≤2 sigue sin pasar y así se anota.
 
 **Lo que no se hará después de medir:** cambiar el corte de color, los
-grupos, el 2σ, ni añadir una segunda hipótesis de forma. Ninguna cifra de
-estrellas dibujadas entra como argumento (ADR 0004).
+bins del pico, los rangos, el 5 % ni el 2σ, ni añadir una segunda hipótesis
+de forma. Ninguna cifra de estrellas dibujadas entra como argumento
+(ADR 0004).
 
 ## 0 ter. Tercer prerregistro: listón de conservación (#597, 2026-11-20, escrito ANTES de medir con las correcciones)
 
