@@ -26,6 +26,12 @@ es más estricto en el borde, y el halo se corta antes de donde se pinta hoy.
   usa el Sérsic del catálogo, que para M33 es 0,19–0,24 mag más débil que las
   isofotas medidas: sus radios absolutos dependen de ese perfil.
 
+- **Borde que pinta el render (sección 4):** medido sobre el parche de PS1
+  por el camino de producción, sale entre un 26 % y un 57 % más adentro que
+  el del Sérsic liso. Frente a ese borde pintado, los dos cruces de Crumey
+  caen **más afuera** (local +22 a +99 %). Seis de las ocho filas no dan un
+  borde limpio; por la regla declarada el criterio 3 queda en parcial.
+
 Ninguna línea de producción cambia: el harness importa el render y el modelo de
 Sérsic y solo los lee.
 
@@ -67,8 +73,10 @@ Interpolación PCHIP en log del área. Cielo 21,83.
 |---|---|---:|---:|---:|---|
 | L1 | Coherencia de m(r) entre filas, peor desvío | | 0,005 mag | 0,05 | PASA |
 | C1 | Control del interpolador, desvío radio a radio | | 0,02′ | 0,25′ | PASA |
-| L2 | Radio de tangencia | 18,7′ | 18,93′ | 2′ | PASA |
-| L3 | Brillo medio en el borde | 22,43 | 22,45 | 0,15 | PASA |
+| L2 | Radio de tangencia | 18,7′ | 18,93′ | 0,5′ | PASA |
+| L3 | Brillo medio en el borde | 22,43 | 22,45 | 0,05 | PASA |
+| L8 | F de tangencia | 1,378 | 1,368 | 0,02 | PASA |
+| L9 | V dentro del borde (derivado de L2 y L3) | 5,93 | 5,932 | 0,05 | PASA |
 | L7 | F de tangencia frente a la recta del paper, peor de cinco cielos | | 0,027 | 0,04 | PASA |
 | L5 | Herschel 157×, asíntota µ∞ | 23,18 | 23,180 | 0,01 | PASA |
 | L6 | Herschel 157×, coeficiente de la Ec. 89 | 0,468 | 0,4680 | 0,002 | PASA |
@@ -158,10 +166,14 @@ Lo sustituye L7: el F de tangencia frente a la recta que da el paper,
   halló un hueco bloqueante (un segundo máximo de F en 13,1′ creado por el
   escalón de color) y la segunda dio el visto bueno sobre `1d13ce2`. Tampoco
   fue ciega: la nota de investigación ya traía 1,368, 18,93′ y 22,45.
-- Las tolerancias de L2 y L3 (2′, 0,15 mag) no se han tocado nunca. L4 (0,5′)
-  no se relajó: se retiró con su criterio.
+- Las tolerancias de L2 y L3 fueron 2′ y 0,15 mag hasta la segunda enmienda,
+  que las apretó a 0,5′ y 0,05 y añadió L8 y L9. Se fijaron conociendo el
+  resultado (18,93′, 22,45, 1,368, 5,93): son regresión, no predicción. Las
+  cifras 0,02 / 0,05 / 0,05 son de quien escribió la enmienda, pendientes de
+  confirmar por el dueño del ticket. L4 (0,5′) no se relajó: se retiró con su
+  criterio.
 
-## 3. Borde pintado hoy frente a Crumey (limitado por el perfil, ver Límites)
+## 3. Borde del perfil de catálogo frente a Crumey (referencia: producción no pinta el perfil, ver § 4)
 
 Equipo: D = 300 mm, cielo 21,5, transmisión 0,8, pupila del ojo 7 mm, F = 2
 (φ = √2·F, monocular). Radios circulares equivalentes en minutos de arco; Δ
@@ -196,6 +208,58 @@ M101, M51, M104 y M81 son las cuatro galaxias de `GOLDEN`
 son nebulosas. M33 se añade como ancla, aunque en el banco es control
 `no-cabe`.
 
+## 4. Borde del parche de PS1 pintado frente a Crumey
+
+Regla declarada antes de medir: `prerregistro_ancla_m33_isofotas.md`, segunda
+enmienda, revisada dos veces por un revisor con contexto limpio (`761ef4c`,
+`3d336d3`, `86a5f70`). Los dos controles se corrieron y se guardaron antes de
+pintar ninguna imagen (`ed0e0e0`).
+
+Camino: `ps1LeerTextura` sobre las texturas de `scripts/fixtures/dso/`,
+`montar` de `scripts/lib_parche_produccion.js` con la `mlim` del equipo y
+`ps1PintarParche`, en un lienzo de 1024 px. Píxel pintado: `difuso > 0`.
+Borde: límite exterior del anillo elíptico (2 px, b/a y PA del catálogo) más
+externo con al menos la mitad de sus píxeles pintados. El umbral es el mismo
+número que en la sección 3 (el arnés aborta si `thetaIntArcmin` difiere).
+M33 no entra: producción no le pinta capa de PS1.
+
+**Controles (pasan los ocho).** Perfil liso por la rama del halo (medidor) y
+perfil liso escrito en `datos` por el camino de imagen (mismo régimen): borde
+igual a la referencia analítica al píxel en M101, M81 y M51, y a 2 px en
+M104 (bandas de 6 a 16 px). El medidor de anillos devuelve el borde del
+Sérsic con un sesgo de 0,0 a +2,0 % (bulbo de M104).
+
+| Galaxia | × | umbral | Sérsic | pintado | a 0,25 | a 0,75 | 1.er hueco | parche | estado | local | Δ % | media | Δ % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| NGC 5457 (M101) | 60 | 23,69 | 7,27 | 4,03 | 5,19 | 2,45 | 3,49 | 9,63 | no conexo | 5,53 | +37 | 10,43 | +159 |
+| | 158 | 23,00 | 5,02 | 3,11 | 4,65 | 1,45 | 1,74 | 9,63 | no conexo | 3,84 | +23 | 7,10 | +128 |
+| NGC 3031 (M81) | 60 | 23,67 | 7,61 | 3,28 | 4,79 | 2,97 | 3,28 | 7,53 | mal definido | 6,52 | +99 | 15,64 | +376 |
+| | 158 | 23,00 | 6,11 | 2,86 | 3,42 | 2,58 | 2,86 | 7,53 | de umbral | 5,39 | +88 | 11,99 | +319 |
+| NGC 5194 (M51) | 60 | 23,59 | 4,68 | 2,80 | 4,38 | 2,28 | 2,80 | 7,24 | mal definido | 4,04 | +44 | 9,41 | +236 |
+| | 158 | 22,95 | 3,85 | 2,71 | 3,99 | 2,19 | 2,71 | 7,24 | mal definido | 3,43 | +27 | 7,27 | +168 |
+| NGC 4594 (M104) | 60 | 23,49 | 3,19 | 2,12 | 2,67 | 2,03 | 2,12 | 4,21 | mal definido | 2,81 | +32 | todo | |
+| | 158 | 22,89 | 2,73 | 2,03 | 2,42 | 1,89 | 2,03 | 4,21 | de umbral | 2,48 | +22 | todo | |
+
+Radios circulares equivalentes en ′. «parche» = mayor elipse de catálogo que
+cabe en el parche. Δ = cruce de Crumey menos borde pintado.
+
+- **El render pinta menos que el Sérsic:** −26 a −57 % (M104 a 158×, M81 a
+  60×). Ninguna fila sale recortada por el parche ni fuera del lienzo.
+- **El borde pintado no es nítido.** Dos filas dan «borde de umbral» (M81 y
+  M104 a 158×). En cuatro, el borde a 0,25 queda a más del 20 % del de 0,5;
+  en M101 hay un hueco antes del borde (brazos). Con la fracción 0,25 el
+  borde se acerca al del Sérsic (M51: 4,38′ frente a 4,68′).
+- **Frente al borde pintado, Crumey cae más afuera en las ocho filas.** No
+  contradice la sección 3: allí las tres columnas usan el Sérsic; aquí el
+  borde pintado sale de la imagen y el cruce de Crumey sigue sobre el Sérsic.
+  La diferencia entre imagen y Sérsic (−26 a −57 %) es mayor que la que hay
+  entre las dos leyes de umbral sobre un mismo perfil (−9 a −24 %).
+- **Por qué la imagen se queda corta no está medido.** Candidata conocida:
+  PS1 resta fondo a 150–200″ (#701). No se ha separado de la estructura real
+  (brazos), ni del recorte de estrellas.
+- **Estado del criterio 3:** parcial por la regla declarada (dos filas no
+  conexas y cuatro mal definidas).
+
 ## Lectura
 
 - **El umbral por radio es más estricto en el borde**, como predecía el ticket:
@@ -227,6 +291,13 @@ son nebulosas. M33 se añade como ancla, aunque en el banco es control
   0,52 (cuenta del revisor).
 - La rama con telescopio tiene ancla del umbral (Ec. 89), no de un tamaño
   visible: no hay ninguno publicado.
-- «hoy» es el modelo liso, no el parche de PS1 con su mezcla.
+- «hoy» de la sección 3 es el modelo liso. El parche pintado va en la
+  sección 4, y su cruce de Crumey sigue calculado sobre el Sérsic, no sobre
+  la imagen: PS1 no vale para brillo absoluto de extensos (#701).
+- El borde pintado depende de la fracción elegida (0,5): en seis filas el de
+  0,25 o el primer hueco difieren más de lo declarado como aceptable.
+- Los listones L2, L3, L8 y L9 (0,5′, 0,05, 0,02, 0,05) se fijaron conociendo
+  el resultado; las tres últimas tolerancias son de quien escribió el arnés y
+  el dueño del ticket no las ha confirmado.
 - Un solo equipo y un solo cielo. Sin observaciones de campo: esto compara
   reglas entre sí, no ninguna contra el ojo.
