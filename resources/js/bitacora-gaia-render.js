@@ -1827,38 +1827,6 @@
     filas.fondo = fondo;
     return filas;
   }
-  /* Color ESTIMADO de las filas de DR4 sin BP−RP (ADR 0066): la mediana de las
-     que sí lo traen a ≤ 132″ del centro del globular y a ±0,25 mag de su G; si no
-     hay ninguna, el de la más cercana en G. Sale del banco y no de la vista: una
-     estrella no cambia de color al mover el ocular. `filas` y `datos` vienen por
-     G, así que la ventana solo avanza; `mag` corta lo que la caché traiga de más. */
-  var COLOR_RADIO = 132 / 3600, COLOR_DG = 250;   // °, milésimas de mag
-  function estimarColor(filas, datos, g, mag) {
-    var v = datos.v, gs = [], cs = [], ventana = [], desde = 0, hasta = 0;
-    for (var k = 0, off = datos.off; k < datos.n; k++, off += datos.fila) {
-      var gm = v.getUint16(off + 8, true) & 0x7FFF, bprp = v.getInt16(off + 10, true);
-      if (gm >= mag * 1000) break;                    // ordenado por G
-      if (bprp === AVANCE_SIN_BPRP
-        || separacion(g.ra, g.dec, v.getFloat32(off, true), v.getFloat32(off + 4, true)) > COLOR_RADIO) continue;
-      gs.push(gm); cs.push(bprp);
-    }
-    if (!gs.length) return;
-    function puesto(c) {                              // `ventana` va ordenada por color
-      var a = 0, b = ventana.length;
-      while (a < b) { var m = (a + b) >> 1; if (ventana[m] < c) a = m + 1; else b = m; }
-      return a;
-    }
-    filas.forEach(function (f) {
-      if (f[3] != null) return;
-      var gm = Math.round(f[2] * 1000), n;
-      for (; hasta < gs.length && gs[hasta] <= gm + COLOR_DG; hasta++) ventana.splice(puesto(cs[hasta]), 0, cs[hasta]);
-      for (; desde < hasta && gs[desde] < gm - COLOR_DG; desde++) ventana.splice(puesto(cs[desde]), 1);
-      if ((n = ventana.length)) { f[3] = (ventana[(n - 1) >> 1] + ventana[n >> 1]) / 2000; return; }
-      // Ventana vacía: `hasta` parte las más brillantes de las más débiles, y la más cercana es una de esas dos.
-      var debil = hasta < gs.length && (!hasta || gs[hasta] - gm < gm - gs[hasta - 1]);
-      f[3] = cs[debil ? hasta : hasta - 1] / 1000;
-    });
-  }
   /* Une el fondo del banco y el de la franja: los momentos se suman (misma
      área, el cono) y las celdas del velo se suman por celda. */
   function unirFondos(a, b) {
@@ -1982,7 +1950,7 @@
         if (nueva.ctrl.signal.aborted) throw cancelada();
         var dentro = bancoEnCono(datos, cono, b.excl, magQ);
         marcarRelease(dentro, dentro, man.release);
-        if (dr4) estimarColor(dentro, datos, b.g, magQ + 0.5);
+        if (dr4) dentro.banco = { datos: datos, mag: magQ + 0.5 };   // la caché puede traer más
         if (b.dentro) return dentro;
         nueva.avance = dentro;
         nueva.alAvance.forEach(function (f) { f(dentro); });
@@ -1996,6 +1964,7 @@
             return f[2] != null && p[0] * e[0] + p[1] * e[1] + p[2] * e[2] < cosE;
           }));
           arr.release = dentro.release;
+          arr.banco = dentro.banco;
           arr.fondo = unirFondos(dentro.fondo, jj.fondo || null);
           return arr;
         });
@@ -3368,6 +3337,44 @@
     return filas.filter(function (f, i) { return !sobra[i]; });
   }
 
+  /* Color ESTIMADO de las filas de DR4 sin BP−RP (ADR 0066): la mediana de las que
+     sí lo traen a ≤ 132″ del centro del cúmulo DIBUJADO y a ±0,25 mag de su G; si no
+     hay ninguna, el de la más cercana en G. Sale del banco y no de la vista: una
+     estrella no cambia de color al mover el ocular. Si el banco falló, sale de las
+     filas recibidas. Las estimadas son COPIAS: `catalogo` es de la caché, y otra
+     vista lo pinta con otro cúmulo o sin ninguno. */
+  var COLOR_RADIO = 132 / 3600, COLOR_DG = 250;   // °, milésimas de mag
+  function estimarColor(filas, catalogo, cumulo) {
+    var b = catalogo.banco, disco = { ra: cumulo.ra, dec: cumulo.dec, rad: COLOR_RADIO };
+    var ref = (b ? bancoEnCono(b.datos, disco, [disco.ra, disco.dec, disco.rad], b.mag) : catalogo).filter(function (f) {
+      return f[3] != null && separacion(disco.ra, disco.dec, f[0], f[1]) <= disco.rad;
+    }).sort(function (x, y) { return x[2] - y[2]; });
+    if (!ref.length) return filas;
+    var color = {}, ventana = [], desde = 0, hasta = 0;
+    function mili(f) { return Math.round(f[2] * 1000); }
+    function falta(f) { return f[3] == null && f.release === 'dr4'; }
+    function puesto(c) {                              // `ventana` va ordenada por color
+      var a = 0, z = ventana.length;
+      while (a < z) { var m = (a + z) >> 1; if (ventana[m] < c) a = m + 1; else z = m; }
+      return a;
+    }
+    filas.filter(falta).map(mili).sort(function (x, y) { return x - y; }).forEach(function (g) {
+      for (; hasta < ref.length && mili(ref[hasta]) <= g + COLOR_DG; hasta++) ventana.splice(puesto(ref[hasta][3]), 0, ref[hasta][3]);
+      for (; desde < hasta && mili(ref[desde]) < g - COLOR_DG; desde++) ventana.splice(puesto(ref[desde][3]), 1);
+      var n = ventana.length;
+      // Ventana vacía: `hasta` parte las más brillantes de las más débiles, y la más cercana es una de esas dos.
+      var debil = hasta < ref.length && (!hasta || mili(ref[hasta]) - g < g - mili(ref[hasta - 1]));
+      color[g] = n ? (ventana[(n - 1) >> 1] + ventana[n >> 1]) / 2 : ref[debil ? hasta : hasta - 1][3];
+    });
+    return filas.map(function (f) {
+      if (!falta(f)) return f;
+      var c = f.slice();
+      c[3] = color[mili(f)];
+      c.release = f.release;
+      return c;
+    });
+  }
+
   /* Las estrellas del cúmulo que este equipo dibuja. Se juzga por estrella y CON
      SU RADIO: la misma m=16 puede resolverse a 8′ del centro y fundirse a 0,5′.
 
@@ -3392,7 +3399,7 @@
     var catalogo = o.estrellas || [];
     // Catálogo de DR4 (lo dice la LISTA, marcarRelease): todas sus filas y ninguna inventada (ADR 0066).
     var todas = catalogo.release === 'dr4';
-    if (todas) catalogo = sinRepetidas(catalogo, cumulo);
+    if (todas) catalogo = estimarColor(sinRepetidas(catalogo, cumulo), catalogo, cumulo);
     var nCatalogo = catalogo.length;
     // La c de las sintéticas es la de la release del catálogo (#737, ADR 0053); sin marca, DR3
     // (banco viejo): así llega la tabla M10 de DR3 (ADR 0054).

@@ -25,7 +25,11 @@ var MUNDO = null;
 global.fetch = function (url, init) { return servidor(url, init || {}); };
 
 require('../resources/js/bitacora-gaia-render.js');
-var R = global.window.BitacoraGaiaRender;
+require('../resources/js/lf-globulares-datos.js');
+require('../simulador_ocular/resources/js/globulares-datos.js');
+require('../resources/js/bitacora-cumulos.js');
+var R = global.window.BitacoraGaiaRender, C = global.window.BitacoraCumulos;
+var M13 = C.fichaDeFila(global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === 'NGC 6205'; })[0]);
 
 var fallos = 0;
 function ok(cond, etiqueta) {
@@ -120,7 +124,7 @@ function servidor(url, init) {
   url.split('?')[1].split('&').forEach(function (kv) { var p = kv.split('='); q[p[0]] = decodeURIComponent(p[1]); });
   var cono = R.conoProxy(+q.ra, +q.dec, +q.rad), mag = Math.ceil(+q.mag / 0.5 - 1e-9) * 0.5;
   var ex = (q.excl && !M.proxyViejo) ? q.excl.split(',').map(Number) : null;
-  var data = CIELO.filter(function (s) {
+  var data = M.banco.filter(function (s) {
     return distancia(cono.ra, cono.dec, s[0], s[1]) <= cono.rad && s[2] <= mag &&
            (!ex || distancia(ex[0], ex[1], s[0], s[1]) > ex[2]);
   }).map(function (s) {
@@ -355,49 +359,76 @@ casos.push(function () {
   });
 });
 
-/* #842 (ADR 0066): la fila de DR4 sin BP−RP sale con la mediana de las que sí lo
-   traen a ≤ 132″ del centro y ±0,25 mag de su G; si no hay, con el de la más cercana. */
+/* #842 (ADR 0066): al pintar el cúmulo, la fila de DR4 sin BP−RP sale con la mediana de las
+   que sí lo traen a ≤ 132″ de su centro y ±0,25 mag de su G; si no hay, con el de la más
+   cercana. La lista de consultar() no se toca: la pintan vistas con otro cúmulo o sin él. */
 casos.push(function () {
   console.log('Color estimado de las filas de DR4 sin BP−RP (#842):');
   var DR4 = Object.assign({}, MANIFIESTO, { version: 2, release: 'dr4', ruta: 'r1v2_dr4/{archivo}' });
-  // CIELO más un núcleo de 400 a ≤ 130″. Sin color, una de cada tres y todas las de G 13-14,5 (ventana vacía).
-  var banco = CIELO.concat(CIELO.slice(0, 400).map(function (f, k) {
-    var r = 130 / 3600 * Math.sqrt(k / 400), g = Math.round((11 + 8.9 * ((k * 0.618034) % 1)) * 1000) / 1000;
-    return [Math.fround(G.ra + r * Math.cos(k) / Math.cos(G.dec * Math.PI / 180)), Math.fround(G.dec + r * Math.sin(k)), g, f[3], false, true];
-  })).map(function (f, k) { return k % 3 && !(f[2] > 13 && f[2] < 14.5) ? f : [f[0], f[1], f[2], null, f[4], f[5]]; });
+  // Dos globulares en un banco, como NGC 6522 y 6528: el del manifiesto y, a 0,27°, otro más rojo.
+  var aqui = Object.assign({}, M13, { ra: G.ra, dec: G.dec }), alLado = Object.assign({}, aqui, { dec: G.dec + 0.27 });
+  C.poblacionCacheada(aqui, 0).aCrowd = function () { return 2; };      // ninguna se funde
+  function pinta(lista, cumulo) {                                       // mlim −99: salen todas
+    return R.pintarCumulo(new Float32Array(16 * 16), cumulo, {
+      ra0: G.ra, dec0: G.dec, arcmin: 30, size: 16, apertura: 200, estrellas: lista, realization: 0, mlim: -99,
+      cielo: { pupilaSalida: 2, pupilaOjo: 7, sqm: 21.5, transmision: 0.9, aumentos: 100, perceptual: true }
+    }).estrellas;
+  }
+  // CIELO más 400 a ≤ 130″ de cada uno. Sin color, una de cada tres y todas las de G 13-14,5 (ventana vacía).
+  function nucleo(c, rojo) {
+    return CIELO.slice(0, 400).map(function (f, k) {
+      var r = 130 / 3600 * Math.sqrt(k / 400), g = Math.round((11 + 8.9 * ((k * 0.618034) % 1)) * 1000) / 1000;
+      return [Math.fround(c.ra + r * Math.cos(k) / Math.cos(c.dec * Math.PI / 180)), Math.fround(c.dec + r * Math.sin(k)), g, f[3] + rojo, false, true];
+    });
+  }
+  var banco = CIELO.concat(nucleo(aqui, 0), nucleo(alLado, 1)).map(function (f, k) {
+    return k % 3 && !(f[2] > 13 && f[2] < 14.5) ? f : [f[0], f[1], f[2], null, f[4], f[5]];
+  });
   function lugar(f) { return [f[0], f[1], Math.round(f[2] * 1000)].join('|'); }
-  var deBanco = {};
+  var deBanco = {}, vacias = 0;
   banco.forEach(function (f) { deBanco[lugar(f)] = f; });
-  function esperado(f, mag) {
+  function sinColor(lista) { return lista.filter(function (f) { return deBanco[lugar(f)][3] == null; }); }
+  function bancoHasta(mag) { return banco.filter(function (s) { return s[2] < mag; }); }
+  function esperado(f, cumulo, ref) {
     if (f[3] != null) return f[3];
     var g = function (s) { return Math.round(Math.abs(s[2] - f[2]) * 1000); };
-    var con = banco.filter(function (s) { return s[3] != null && s[2] < mag + 0.5 && distancia(G.ra, G.dec, s[0], s[1]) <= 132 / 3600; });
+    var con = ref.filter(function (s) { return s[3] != null && distancia(cumulo.ra, cumulo.dec, s[0], s[1]) <= 132 / 3600; });
     var c = con.filter(function (s) { return g(s) <= 250; }).map(function (s) { return s[3]; }).sort(function (a, b) { return a - b; });
     if (c.length) return (c[(c.length - 1) >> 1] + c[c.length >> 1]) / 2;
     vacias++;
     return con.sort(function (a, b) { return g(a) - g(b) || a[2] - b[2]; })[0][3];
   }
-  var vacias = 0;
-  function mal(lista, mag) {
-    return lista.filter(function (f) { return Math.abs(f[3] - esperado(deBanco[lugar(f)], mag)) > 1e-9; }).length;
+  // Filas pintadas con otro color que el de fuerza bruta, o que han perdido su release.
+  function mal(pintadas, cumulo, ref) {
+    return pintadas.filter(function (f) {
+      return f.release !== 'dr4' || !(Math.abs(f[3] - esperado(deBanco[lugar(f)], cumulo, ref)) <= 1e-9);
+    }).length;
   }
-  function sinColor(lista) { return lista.filter(function (f) { return deBanco[lugar(f)][3] == null; }); }
   nuevoMundo({ manifiesto: DR4, banco: banco });
   return R.consultar(G.ra, G.dec, 30, 16.5).then(function (lista) {
-    var sin = sinColor(lista);
-    ok(sin.length > 100 && sin.some(function (f) { return f[2] > 16.3; }) && mal(lista, 16.5) === 0 && vacias > 0,
+    var sin = sinColor(lista), p = pinta(lista, aqui);
+    ok(sin.length > 100 && sin.some(function (f) { return f[2] > 16.3; }) && p.length === lista.length && mal(p, aqui, bancoHasta(17)) === 0 && vacias > 0,
        'mediana y vecina más cercana, como a fuerza bruta (' + sin.length + ' sin color, ' + vacias + ' con la ventana vacía)');
+    ok(mal(pinta(lista, alLado), alLado, bancoHasta(17)) === 0, 'la referencia es la del cúmulo dibujado, aunque el banco sea del vecino');
+    ok(sin.every(function (f) { return f[3] === null; }), 'la lista compartida no se toca: una vista sin cúmulo la pinta como antes');
     return R.consultar(G.ra, G.dec, 30, 19.9);
   }).then(function (lista) {
-    ok(mal(lista, 20) === 0, 'también hasta G 20 (' + sinColor(lista).length + ' sin color)');
+    ok(mal(pinta(lista, aqui), aqui, bancoHasta(20.5)) === 0, 'también hasta G 20 (' + sinColor(lista).length + ' sin color)');
     for (var k in R.cacheGaia) delete R.cacheGaia[k];      // la vista de antes, con el banco ya bajado entero
     return R.consultar(G.ra, G.dec, 30, 14);
   }).then(function (lista) {
-    ok(sinColor(lista).length > 0 && mal(lista, 14) === 0, 'el color no depende de lo que se haya navegado antes');
-    nuevoMundo({ manifiesto: Object.assign({}, DR4, { release: undefined }), banco: banco });
+    ok(sinColor(lista).length > 0 && mal(pinta(lista, aqui), aqui, bancoHasta(14.5)) === 0, 'el color no depende de lo que se haya navegado antes');
+    nuevoMundo({ manifiesto: DR4, banco: banco, proxyRelease: 'dr3' });
+    return R.consultar(G.ra, G.dec + 0.5, 90, 16.5);
+  }).then(function (lista) {
+    var p = pinta(lista, aqui), franja = sinColor(p).filter(function (f) { return f.release !== 'dr4'; });
+    ok(mal(p.filter(function (f) { return f.release === 'dr4'; }), aqui, bancoHasta(17)) === 0, 'con franja, la referencia sigue siendo el banco');
+    ok(franja.length > 0 && franja.every(function (f) { return f[3] === null; }), 'y las filas de una franja de DR3 siguen sin color (' + franja.length + ')');
+    nuevoMundo({ manifiesto: DR4, banco: banco, binStatus: 404, proxyRelease: 'dr4' });
     return R.consultar(G.ra, G.dec, 30, 16.5);
   }).then(function (lista) {
-    ok(sinColor(lista).length > 100 && sinColor(lista).every(function (f) { return f[3] === null; }), 'en DR3 siguen sin color');
+    ok(alProxy().length === 1 && sinColor(lista).length > 100 && mal(pinta(lista, aqui), aqui, lista) === 0,
+       'banco caído y proxy de DR4: la referencia son las filas recibidas (' + sinColor(lista).length + ' sin color)');
   });
 });
 
