@@ -64,7 +64,7 @@ function leerGaia(c, fichero) {
 }
 function leerHst(c) {
   var lineas = fs.readFileSync(c.hst, 'utf8').split('\n'), cab = lineas[0].trim().split(/\s+/);
-  var iV = cab.indexOf('Vvega'), iI = cab.indexOf('Ivega'), iRA = cab.indexOf('RA'), iDE = cab.indexOf('Dec');
+  var iV = cab.indexOf('Vvega'), iI = cab.indexOf('Ivega'), iRA = cab.indexOf('RA'), iDE = cab.indexOf('Dec'), iVg = cab.indexOf('Vground');
   if (iV < 0 || iI < 0 || iRA < 0 || iDE < 0) throw new Error('cabecera inesperada: ' + cab.join(' '));
   var out = [];
   lineas.slice(1).forEach(function (l) {
@@ -72,6 +72,7 @@ function leerHst(c) {
     if (v.length < cab.length) return;
     var p = plano(c, +v[iRA], +v[iDE]);
     p.v = +v[iV]; p.i = +v[iI];
+    p.vg = +v[iVg] > 0 && +v[iVg] < 30 ? +v[iVg] : p.v;   // V de tierra (la banda de la LF); p.v es F606W (#842)
     if (p.v > 0 && p.v < 30 && p.i > 0 && p.i < 30) out.push(p);
   });
   return out;
