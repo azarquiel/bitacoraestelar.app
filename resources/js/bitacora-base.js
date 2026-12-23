@@ -672,14 +672,15 @@ window.BitacoraBase = (function () {
   /* Respuesta del resolvedor Sesame del CDS, en texto plano:
        %C.0 HII
        %J 83.82010000 -5.38760000 = 05 35 16.8    -05 23 15
-     La línea %J trae los grados decimales y %C.0 el tipo de objeto. Sin
+     La línea %J trae los grados decimales y %C.0 el tipo de objeto (NED lo da
+     en «%C G», sin el .0). Sin
      resultado no hay línea %J, solo una que empieza por «#!». */
   function leerSesame(txt) {
     var j = String(txt || '').match(/^%J\s+(-?[\d.]+)\s+([-+]?[\d.]+)/m);
     if (!j) return null;
     var ra = parseFloat(j[1]), dec = parseFloat(j[2]);
     if (!isFinite(ra) || !isFinite(dec)) return null;
-    var t = String(txt).match(/^%C\.0\s+(\S+)/m);
+    var t = String(txt).match(/^%C(?:\.0)?\s+(\S+)/m);
     return { ra: ra, dec: dec, otype: t ? t[1] : '' };
   }
 
@@ -720,7 +721,7 @@ window.BitacoraBase = (function () {
                                         consulta, el resultado se descarta)
        espera                           ms de espera tras la última tecla (700)
        timeout                          ms antes de abortar una consulta que
-                                        Sesame no contesta (10000), por espejo
+                                        Sesame no contesta (6000), por espejo
 
      Solo cuenta la respuesta del último nombre escrito: cada tecla aborta la
      consulta que siga en camino, y si su respuesta llega igual se descarta. */
@@ -730,20 +731,25 @@ window.BitacoraBase = (function () {
      respuesta válida y NO pasa al siguiente. Los tres sirven CORS abierto.
      El SIMBAD de Harvard va antes que el Sesame del CfA: el 2026-11-24 el CDS
      redirigía al CfA y el CfA no contestaba, así que pedirle otra vez era
-     esperar otro timeout. */
+     esperar otro timeout.
+     «SN»: Sesame pregunta a SIMBAD y, si no lo da, a NED. Solo con «S», un SIMBAD
+     caído contesta «nada encontrado» para todo (2026-12-23). VizieR («V») queda
+     fuera: sus posiciones se desvían ~40″ (NGC 6826).
+     «~»: sin la caché de Sesame, que guarda los «nada» de una avería. Un «nada»
+     se repite así una vez antes de darlo por bueno. */
   var SIMBAD_HARVARD = 'https://simbad.harvard.edu/simbad/sim-id?output.format=ASCII' +
     '&obj.coo2=off&obj.coo3=off&obj.coo4=off&obj.bibsel=off&obj.messel=off&obj.notesel=off' +
     '&obj.sizesel=off&obj.mtsel=off&obj.fluxsel=off&obj.pmsel=off&obj.plxsel=off&obj.rvsel=off&obj.spsel=off&Ident=';
   var ESPEJOS_NOMBRE = [
-    { url: 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/S?', leer: leerSesame },
+    { url: 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SN?', sinCache: 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/~SN?', leer: leerSesame },
     { url: SIMBAD_HARVARD, leer: leerSimbad },
-    { url: 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oI/S?', leer: leerSesame }
+    { url: 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oI/SN?', sinCache: 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oI/~SN?', leer: leerSesame }
   ];
 
   function resolutorNombre(opts) {
     opts = opts || {};
     var espera = (opts.espera != null) ? opts.espera : 700;
-    var timeout = (opts.timeout != null) ? opts.timeout : 10000;
+    var timeout = (opts.timeout != null) ? opts.timeout : 6000;
     var puedeEscribir = opts.puedeEscribir || function () { return true; };
     var onEstado = opts.onEstado || function () {};
     var onResuelto = opts.onResuelto || function () {};
@@ -760,18 +766,22 @@ window.BitacoraBase = (function () {
         return true;
       }
       // Pide a un espejo; cada uno con su propio timeout y su propio abort.
-      function pedir(i) {
+      function pedir(i, sinCache) {
         var ctrl = new AbortController();
         enVuelo = ctrl;
         corte = setTimeout(function () { ctrl.abort(); }, timeout);
         // La consulta viaja canonicalizada (aliasAbell); q sigue siendo lo escrito.
         var espejo = ESPEJOS_NOMBRE[i];
-        return fetch(espejo.url + encodeURIComponent(aliasAbell(q) || q), { signal: ctrl.signal })
+        return fetch((sinCache ? espejo.sinCache : espejo.url) + encodeURIComponent(aliasAbell(q) || q), { signal: ctrl.signal })
           .then(function (r) {
             if (!r.ok) throw new Error('Sesame HTTP ' + r.status);
             return r.text();
           })
-          .then(function (t) { clearTimeout(corte); return espejo.leer(t); }, function (e) {
+          .then(function (t) {
+            clearTimeout(corte);
+            var d = espejo.leer(t);
+            return (!d && espejo.sinCache && !sinCache && mio === turno) ? pedir(i, true) : d;
+          }, function (e) {
             clearTimeout(corte);
             // Si ya no somos el último nombre, no se gasta otro espejo.
             if (mio !== turno || i + 1 >= ESPEJOS_NOMBRE.length) throw e;

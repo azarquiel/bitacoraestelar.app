@@ -78,6 +78,7 @@ Promise.resolve()
     ok(consultas.length === 0, 'no se consulta mientras se teclea');
     return tras(ESPERA * 3, function () {
       ok(consultas.length === 1, 'una consulta tras la espera (' + consultas.length + ')');
+      ok(/\/-oI\/SN\?/.test(consultas[0]), 'Sesame pregunta también a NED, por si SIMBAD está caído');
       ok(/M42/.test(consultas[0]), 'se consulta el texto completo, no un prefijo');
       ok(v.resueltos.length === 1, 'un resultado');
       ok(Math.abs(v.resueltos[0].ra - 83.8201) < 1e-6 && Math.abs(v.resueltos[0].dec + 5.3876) < 1e-6,
@@ -154,7 +155,7 @@ Promise.resolve()
     v.resolutor.programar('Objeto Inexistente 42');
     return tras(ESPERA * 3, function () {
       ok(v.estados[0] === 'buscando:Objeto Inexistente 42', 'primero avisa de que busca');
-      ok(v.estados[1] === 'nada:Objeto Inexistente 42', 'y luego de que no está en SIMBAD');
+      ok(v.estados[1] === 'nada:Objeto Inexistente 42', 'y luego de que no se ha encontrado');
       ok(v.resueltos.length === 0, 'sin resultado no se escribe nada');
     });
   })
@@ -251,7 +252,8 @@ Promise.resolve()
     });
   })
   .then(function () {
-    // «Nada encontrado» del primer espejo es definitivo: no se pregunta al segundo.
+    // «Nada encontrado» se repite una vez sin la caché de Sesame y es definitivo:
+    // no se pregunta al segundo espejo.
     var v = nuevo();
     consultas = [];
     global.fetch = function (url) {
@@ -260,8 +262,18 @@ Promise.resolve()
     };
     v.resolutor.programar('zzqx99');
     return tras(ESPERA * 3, function () {
-      ok(consultas.length === 1, '«nada» no prueba el segundo espejo');
+      ok(consultas.length === 2 && /cds\.unistra\.fr.*\/~SN\?/.test(consultas[1]), '«nada» se repite sin caché y no prueba el segundo espejo');
       ok(v.estados[v.estados.length - 1] === 'nada:zzqx99', 'y avisa de «nada»');
+    });
+  })
+
+  .then(function () {
+    // Un «nada» que Sesame guardó durante una avería: sin caché sí contesta.
+    var v = nuevo();
+    global.fetch = function (url) { return responde(/~SN/.test(url) ? M42 : SIN_RESULTADO); };
+    v.resolutor.programar('M42');
+    return tras(ESPERA * 3, function () {
+      ok(v.resueltos.length === 1 && v.estados.length === 1, 'un «nada» de la caché no se da por bueno');
     });
   })
 
