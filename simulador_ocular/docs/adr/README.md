@@ -75,6 +75,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0053 · La completitud `c` sabe con qué release se dibuja el campo](0053-completitud-c-por-release.md) | prerregistro y medida | #737: `c` elige k por release (cableado adoptado). El k_DR4 ajustado con M13 y NGC 6752 (56) **no se adopta**: M5 sigue contando dos veces el núcleo (1,112 frente a 1,102) y bajar k quita luz por igual en todos los anillos. k_DR4 = 75; DR3 byte a byte igual |
 | [0054 · La completitud `c` con M10 (Cantat-Gaudin et al. 2023)](0054-completitud-c-con-m10.md) | prerregistro y medida | #735: `c = min(1, f_rel·min(c_campo, S(G\|M10)))` por anillo y release. **No se adopta**: la principal suspende 1, 3, 4a, 5 y 7; la variante de 1,5′, 1-4b. Caso malo suspende (6 cumplido). Límite declarado; k = 75, producción igual |
 | [0065 · El banco del globular se sirve de Gaia DR4](0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md) | decisión | enmienda 0041 y 0042; #843: release del proxy (DR4), campo de VB21 traducido con `dr3_neighbourhood` y presupuesto de 1,75 GB. El exceso del núcleo de M13 y M5 es el límite declarado de 0054 |
+| [0066 · Un globular servido de DR4 dibuja todas sus filas con G y no inventa ninguna](0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md) | prerregistro | #842: luz de las filas DR4 entre la de HST, G 12-18, en NGC 6388, NGC 6441 y M54. Pasa si los nueve cocientes caen en 0,8-1,2. Sin medir; 47 Tuc, ya visto, no pasaría (1,209). |
 | [0055 · Arnés A/B del halo de globulares](0055-arnes-ab-del-halo-de-globulares.md) | prerregistro y medida | #779: ¿el halo sobra por extensión, amplitud o codificación? Barrido 5 cúmulos × 3 aperturas × 3 aumentos; juzga M13 y M5 a 200 y 400 mm. **Error de forma**: el glow del núcleo no cae con el aumento (sube, 4/4 parejas). La extensión no sobra (2r_p ≤ 0,70 D_cat). Ciego degenerado (3/4 pares A = B), se rehace en #780 |
 | [0057 · El glow del globular se pinta como luminancia](0057-el-glow-del-globular-se-pinta-como-luminancia.md) | prerregistro y medida | #780: el glow del cúmulo se codifica como luminancia sumada al cielo (ADR 0009), así cae con la pupila de salida. Solo globulares (PS1, placas y niebla siguen la ley de contraste). **Forma arreglada 4/4**: razón D/1:D/5 del glow solo 0,14-0,18; radios y q̄ iguales a 779 |
 | [0059 · El difuso con máscara se pinta como luminancia](0059-el-difuso-con-mascara-se-pinta-como-luminancia.md) | prerregistro y medida · enmendado por 0064 | #786: la ley de luminancia de 0057 pasa a todo difuso con máscara (PS1 galaxias y nebulosas, máscara 0). Placas, niebla y velo espacial siguen la de contraste (deuda #799; niebla y velo pasan en 0064) |
@@ -113,6 +114,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0066).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0067).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
