@@ -324,7 +324,7 @@ function veredicto(filas) {
   return malos.length ? 'NO PASA: ' + malos.map(function (x) { return x.id + ' ' + x.anillo.join('-') + '″ ' + x.t.toFixed(3); }).join('; ') : 'PASA: los ' + filas.length + ' cocientes en ' + BANDA.join('-');
 }
 
-if (require.main !== module) { module.exports = { sinRepetidas: sinRepetidas, veredicto: veredicto }; return; }
+if (require.main !== module) { module.exports = { sinRepetidas, veredicto, campo, gaia, hst, leer, medir, inventada, gMenosV, L, suma, VISTOS, RESERVADOS, ANILLOS, BANDA, SEP, REL }; return; }
 if (process.argv.indexOf('--separacion') > 0) separacion();
 else if (process.argv.indexOf('--relacion') > 0) relacion();
 else if (process.argv.indexOf('--previo') > 0) previo();
