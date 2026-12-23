@@ -1296,7 +1296,7 @@
     return { depositado: depositado, exceso: excesoTotal, thetaArcmin: cellDeg * 60 };
   }
 
-  /* ── Consulta a Gaia DR3 vía proxy (cache por coord+radio+profundidad) ── */
+  /* ── Consulta a Gaia vía proxy (cache por coord+radio+profundidad) ── */
   var cacheGaia = {};
   // Un campo denso trae hasta GAIA_MAX_ROWS (40 000) filas del proxy; sin tope,
   // una sesión larga recorriendo campos acumula cientos de MB.
@@ -1605,7 +1605,7 @@
     return ent.promise;
   }
   /* Marca cada fila de DR4 con su release (#684): magVGaia elige con ella la
-     G − V. Las de DR3 (banco, proxy viejo) van sin marca. Devuelve `x`. */
+     G − V. Las de DR3 (GAVO, banco o proxy viejos) van sin marca. Devuelve `x`. */
   function marcarRelease(x, filas, release) {
     if ((release || (x && x.release)) === 'dr4' && filas) filas.forEach(function (f) { f.release = 'dr4'; });
     return x;
@@ -1657,15 +1657,16 @@
   }
 
   /* ── Banco del globular (ADR 0041, #583) ────────────────────────────────────
-     Gaia DR3 con G ≤ 20 hasta R_MAX = 1,08° de cada globular, con la marca de
+     Gaia con G ≤ 20 hasta R_MAX = 1,08° de cada globular, con la marca de
      estrella de campo de VB21, un fichero por globular (formato en la cabecera
-     de scripts/gen_banco_globulares.py). Si el cono toca el círculo de un
+     de scripts/gen_banco_globulares.py). Su release la dice el manifiesto
+     (`release`, ADR 0065); sin ella, DR3. Si el cono toca el círculo de un
      banco, lo de dentro sale del fichero y al proxy solo se le pide la franja
      de fuera (`excl`); si el cono cabe dentro, no se pide nada a Gaia. Sin
      manifiesto, sin fichero o con uno ilegible, el camino de siempre.
      El fichero va ordenado por G: se pide por Range solo hasta la magnitud de
-     la vista. La ruta lleva la versión de la regla de pertenencia (r1/…), así
-     que cada .bin es inmutable y lo invalida el manifiesto (criterio 7). */
+     la vista. La ruta lleva regla, formato y release (r1v2_dr4/…), así que
+     cada .bin es inmutable y lo invalida el manifiesto (criterio 7). */
   var BANCO_URL      = '/wp-content/uploads/bitacora/banco_globular/';
   var BANCO_CABECERA = 212;
   var BANCO_MARGEN   = 0.01;          // °: el círculo excluido queda dentro del banco pese a cuantizar su centro
@@ -1939,6 +1940,7 @@
       return filasBanco(man, b.g, Math.ceil(magQ * 2 - 1e-9)).then(function (datos) {
         if (nueva.ctrl.signal.aborted) throw cancelada();
         var dentro = bancoEnCono(datos, cono, b.excl, magQ);
+        marcarRelease(dentro, dentro, man.release);
         if (b.dentro) return dentro;
         nueva.avance = dentro;
         nueva.alAvance.forEach(function (f) { f(dentro); });

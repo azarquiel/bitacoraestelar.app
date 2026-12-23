@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Genera el banco del globular (#583, ADR 0041): todas las estrellas de Gaia
-DR3 con G ≤ 20 hasta R_MAX = 1,08° del centro de cada uno de los 143
+"""Genera el banco del globular (#583, ADR 0041; en DR4 desde #843, ADR 0065):
+todas las estrellas de Gaia DR4 con G ≤ 20 hasta R_MAX = 1,08° del centro de cada uno de los 143
 globulares de globulares-datos.js, con la marca de estrella de campo de
 Vasiliev & Baumgardt 2021 (simulador_ocular/docs/notas/pertenencia-vb21.md).
 
@@ -8,16 +8,18 @@ Glosario (simulador_ocular/CONTEXT.md): banco del globular, estrella de campo.
 
 Descarga reanudable (si se corta, se relanza igual y sigue):
 
-  1. CELDAS: el cono se parte en celdas HEALPix de nivel NIVEL_TROZO por
-     rango de source_id (indexado en GAVO: cada consulta recorre solo su
-     celda). Cada celda va en una consulta SÍNCRONA con MAXREC; si lo toca o
-     GAVO la corta por tiempo, se parte en sus 4 hijas. Nada de cola
-     asíncrona: el 2026-11-22 estaba a ~9 h por job.
-  2. COMPLETITUD: la suma tiene que ser el COUNT exacto del oráculo de #601
-     (banco_globular_601_c.tsv), o el globular falla y no se escribe.
-  3. FICHERO (local): cruce con VB21 por source_id, marca de campo, filas
-     ordenadas por G y cabecera con el histograma (el cliente pide por Range
-     solo hasta su magnitud).
+  1. CELDAS: el cono se parte en celdas HEALPix por rango de source_id
+     (indexado). Cada celda es un job en AIP o en ESA: lo dice, por globular,
+     la columna `proveedor` del oráculo de #843 (banco_globular_843_dr4.tsv).
+     Si toca MAXREC o el job falla, se parte en sus hijas que tocan el cono.
+  2. COMPLETITUD: la suma tiene que ser el COUNT(*) de ese mismo servidor en
+     el oráculo, o el globular falla y no se escribe. ESA y AIP difieren en
+     una estrella del borde en algún cúmulo.
+  3. CAMPO: VB21 da source_id de DR3; se traducen a DR4 con
+     gaiadr4.dr3_neighbourhood (probable_match), en ESA: AIP no admite listas
+     largas. Las que se quedan sin pareja se cuentan en la salida.
+  4. FICHERO (local): marca de campo, filas ordenadas por G y cabecera con el
+     histograma (el cliente pide por Range solo hasta su magnitud).
 
 Marca de campo (regla REGLA, la de la nota):
     campo ⇔ memberprob < 0,5 y (qflag & 2 o G_VB21 < 13)
@@ -28,8 +30,8 @@ menor que r_t en 102 de los 143. Más allá de ese radio no hay memberprob y la
 estrella cuenta como miembro, como antes. Por eso la cabecera lleva el radio
 de VB21 y --validar exige que esté escrito (> 0), no que sea ≥ r_t.
 
-Formato (little-endian), banco_globular/r<REGLA>v<VERSION>/<id con _>.bin
-(el formato 1 iba en r<REGLA>/):
+Formato (little-endian), banco_globular/r<REGLA>v<VERSION>_<RELEASE>/<id con _>.bin
+(DR3 iba en r1v2/, y su formato 1 en r1/):
   cabecera (212 B):
     firma   4s  b'BGLO'
     versión u16 VERSION_FORMATO
@@ -46,48 +48,45 @@ Formato (little-endian), banco_globular/r<REGLA>v<VERSION>/<id con _>.bin
   filas (13 B; las 12 primeras, las del Avance):
     ra f32 · dec f32 · G u16 = floor(G·1000) | 0x8000 si es de campo ·
     BP−RP i16 = round(BP−RP·1000), −32768 si es nulo ·
-    astro u8 = 1 si astrometric_params_solved > 3 (5/6p), 0 si es 2p (#623).
+    astro u8 = 1 si astrometric_params > 3 (5/6p), 0 si es 2p (#623).
     El formato 1 no lleva el último byte (filas de 12 B).
 
 Uso:
   python3 scripts/gen_banco_globulares.py --zip clusters.zip            # los 143
   python3 scripts/gen_banco_globulares.py --zip clusters.zip --solo 'NGC 6205,NGC 6656'
   python3 scripts/gen_banco_globulares.py --validar [--solo …]          # antes del FTP
+  python3 scripts/gen_banco_globulares.py --servidor                    # tras subir los .bin
 Opciones: --salida DIR (simulador_ocular/banco_globular) · --trabajo DIR (.scratch/banco_globular)
 
-Publicar: primero r<REGLA>v<VERSION>/*.bin por FTP a wp-content/uploads/bitacora/banco_globular/,
-luego .htaccess y el manifiesto el ÚLTIMO, y solo si --validar sale limpio.
+Publicar, solo si --validar sale limpio y en el orden de simulador_ocular/README.md, «Banco del
+globular»: primero el JS, luego los .bin y, cuando --servidor salga limpio, el manifiesto.
 """
 import argparse
-import csv
 import datetime
-import io
+import functools
+import glob
 import json
 import math
 import os
 import struct
 import sys
-import time
-import urllib.error
-import urllib.parse
+import urllib.request
 import zipfile
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gen_avance_gaia as av  # noqa: E402  (_http, en_paralelo, escribir_atomico, celdas, HEALPix)
+import gen_avance_gaia as av  # noqa: E402  (tap_async, en_paralelo, escribir_atomico, celdas, HEALPix)
 
-# El banco sigue en Gaia DR3 de GAVO (ADR 0041); el Avance pasó a DR4 (#683)
-# y ya no le presta su fuente.
-TAP = 'https://dc.zah.uni-heidelberg.de/tap'
-TABLA = 'gaia.dr3lite'
-CATALOGO = 'Gaia DR3'
+# La fuente es la del Avance: DR4, la release del proxy (#683, #843).
+TABLA, CATALOGO, RELEASE = av.TABLA, av.CATALOGO, av.RELEASE
 import spike_601_banco_globular as spike  # noqa: E402  (población Harris ∩ VB21)
 
 RAIZ = av.RAIZ
 SALIDA = os.path.join(RAIZ, 'simulador_ocular', 'banco_globular')
 TRABAJO = os.path.join(RAIZ, '.scratch', 'banco_globular')
-ORACULO = spike.SALIDA_C
+ORACULO = os.path.join(os.path.dirname(spike.SALIDA_C), 'banco_globular_843_dr4.tsv')
+PUBLICADO = 'https://bitacoraestelar.app/wp-content/uploads/bitacora/banco_globular/'
 
 R_MAX = 1.08                 # ° (ADR 0041): radioConsulta(90′) cuantizado
 G_MAX = 20.0
@@ -101,14 +100,24 @@ NTRAMOS, PASO_MIL = av.NTRAMOS, av.PASO_MIL
 TAM_CABECERA = CABECERA.size + 4 * NTRAMOS          # 212
 BIT_CAMPO = 0x8000
 # Fila del Avance + 1 B: 1 si la astrometría es de 5 o 6 parámetros
-# (astrometric_params_solved > 3), 0 si es de 2 (#623, ADR 0039).
+# (astrometric_params > 3), 0 si es de 2 (#623, ADR 0039).
 DTYPE_FILA = np.dtype(av.DTYPE_FILA.descr + [('astro', 'u1')])
-# Descarga en síncrono por celdas de source_id (medido 2026-11-22 en GAVO: una
-# celda de nivel 6 con 124 k filas, 6 s; la cola asíncrona estaba a ~9 h).
-NIVEL_TROZO = 6
-MAX_FILAS_TROZO = 200_000      # MAXREC: tocarlo = partir la celda
+# Columna del oráculo → servidor. En AIP el plazo lo pone la cola (QUEUE).
+PROVEEDORES = {
+    'aip': functools.partial(av.tap_async, tap='https://gaia.aip.de/tap', extra={'QUEUE': '5m'}),
+    'esa': av.tap_async,
+}
+MAX_FILAS_TROZO = 2_000_000    # MAXREC: tocarlo = partir la celda
+# Celda HEALPix con la que se empieza: el primer nivel cuyo tope pasa del COUNT.
+# AIP (2026-12-22): 1,2 M de filas, 10 s de consulta; cada job cuesta además
+# ~15 s fijos, así que un cúmulo que cabe en uno no se parte. ESA (2026-12-23):
+# corta el job a los 60 s y tarda por las estrellas de la celda, no del cono;
+# estos topes son ~1,3 M de filas por celda (medido: 43 s).
+NIVELES = {'aip': ((3, MAX_FILAS_TROZO), (6, math.inf)),
+           'esa': ((4, 350_000), (5, 1_400_000), (6, math.inf))}
+LOTE_CRUCE = 5000              # source_id por consulta: en ESA, 2545 tardan 32 s y 10 000, 76 s
+MAX_SIN_PAREJA = 10            # por lote: más es un CSV cortado (medido: 2 como mucho, #843)
 MARGEN_CELDAS = 0.05           # °: celdas_del_cono muestrea; sobran celdas, no faltan
-PLAZO_SYNC_S = 90
 
 
 def nombre_fichero(ident):
@@ -120,9 +129,9 @@ def ruta_banco(salida, ident):
 
 
 def carpeta():
-    """r<REGLA> en el formato 1; desde el 2, otra carpeta: cada .bin publicado
-    es inmutable y un fichero viejo en una caché no se mezcla con el nuevo."""
-    return 'r%d' % REGLA if VERSION_FORMATO == 1 else 'r%dv%d' % (REGLA, VERSION_FORMATO)
+    """Otra regla, otro formato u otra release = otra carpeta: cada .bin
+    publicado es inmutable y uno viejo en una caché no se mezcla con el nuevo."""
+    return 'r%dv%d_%s' % (REGLA, VERSION_FORMATO, RELEASE)
 
 
 # ───────────────────────── Población ─────────────────────────
@@ -161,7 +170,7 @@ def es_campo(p, qflag, g):
 
 
 def leer_vb21(zip_path, nombre):
-    """source_id de campo y radio del catálogo (°) de un fichero de VB21."""
+    """source_id (de DR3) de campo y radio del catálogo (°) de un fichero de VB21."""
     sid, x, y, g, q, p = [], [], [], [], [], []
     with zipfile.ZipFile(zip_path) as z:
         for l in z.open('catalogues/%s.txt' % nombre):
@@ -186,45 +195,28 @@ def adql_trozo(g, nivel, ipix):
     consulta recorre solo su celda, no el cono entero) dentro del cono."""
     lo, hi = av.rango_source_id(nivel, ipix)
     return ('SELECT source_id, ra, dec, phot_g_mean_mag AS g, phot_bp_mean_mag-phot_rp_mean_mag AS bprp,'
-            ' astrometric_params_solved AS sol FROM %s WHERE source_id BETWEEN %d AND %d AND phot_g_mean_mag<=%r AND %s'
+            ' astrometric_params AS sol FROM %s WHERE source_id BETWEEN %d AND %d AND phot_g_mean_mag<=%r AND %s'
             % (TABLA, lo, hi, G_MAX, cono(g)))
 
 
-class Plazo(RuntimeError):
-    """GAVO cortó la consulta síncrona (~20 s): el trozo es demasiado grande."""
-
-
-def tap_sync(adql, maxrec):
-    """Una consulta síncrona en GAVO → filas CSV (con cabecera). Plazo si GAVO
-    corta por tiempo; reintenta lo que es red."""
-    datos = urllib.parse.urlencode({'REQUEST': 'doQuery', 'LANG': 'ADQL', 'FORMAT': 'csv',
-                                    'MAXREC': str(maxrec), 'QUERY': adql}).encode()
-    error = RuntimeError('tap_sync sin intentos')
-    for intento in range(av.REINTENTOS + 1):
-        try:
-            return list(csv.reader(io.StringIO(av._http(TAP + '/sync', datos, timeout=PLAZO_SYNC_S).decode())))
-        except urllib.error.HTTPError as e:
-            cuerpo = e.read().decode('utf-8', 'replace')
-            if e.code >= 500 and 'timed out' in cuerpo.lower():
-                raise Plazo(cuerpo[:120])
-            error = e
-        except (urllib.error.URLError, OSError) as e:   # incluye el timeout del socket
-            error = e
-        if intento < av.REINTENTOS:
-            time.sleep(10 * 2 ** intento)
-    raise error
-
-
 def dir_trabajo(trabajo, g):
-    return os.path.join(trabajo, g['id'].replace(' ', '_'))
+    """Con la release en la ruta: las celdas de DR3 iban en trabajo/<id>/."""
+    return os.path.join(trabajo, RELEASE, g['id'].replace(' ', '_'))
+
+
+def guardar_npy(ruta, a):
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    tmp = ruta + '.tmp%d.npy' % os.getpid()
+    np.save(tmp, a)
+    os.replace(tmp, ruta)
 
 
 DTYPE_LOTE = np.dtype([('sid', '<i8'), ('ra', '<f8'), ('dec', '<f8'), ('g', '<f8'), ('bprp', '<f8'), ('sol', '<i2')])
 
 
-def bajar_trozo(trabajo, g, nivel, ipix, tap=tap_sync):
+def bajar_trozo(trabajo, g, nivel, ipix, tap):
     """Filas de una celda, o None si hay que partirla: tocó MAXREC (un recorte
-    se ve: filas == MAXREC) o GAVO cortó por tiempo. Reanudable: cada celda
+    se ve: filas == MAXREC) o el job falló (plazo). Reanudable: cada celda
     terminada queda en su .npy."""
     # Con la versión en el nombre: un .npy del formato 1 no trae `sol`.
     ruta = os.path.join(dir_trabajo(trabajo, g), 'v%d_t%02d_%d.npy' % (VERSION_FORMATO, nivel, ipix))
@@ -235,38 +227,66 @@ def bajar_trozo(trabajo, g, nivel, ipix, tap=tap_sync):
         return None
     try:
         filas = tap(adql_trozo(g, nivel, ipix), MAX_FILAS_TROZO)[1:]
-    except Plazo:
+    except av.JobFallido:
         filas = None
     if filas is None or len(filas) >= MAX_FILAS_TROZO:
         av.escribir_atomico(partida, b'')
         return None
     a = np.empty(len(filas), dtype=DTYPE_LOTE)
     for k, (sid, ra, dec, gm, bprp, sol) in enumerate(filas):
-        # Sin marca (no pasa en dr3lite) = 0: nunca cuenta como 5/6p sin serlo.
+        # Sin marca = 0: nunca cuenta como 5/6p sin serlo.
         a[k] = (int(sid), float(ra), float(dec), float(gm), av._num(bprp), int(sol or 0))
-    os.makedirs(os.path.dirname(ruta), exist_ok=True)
-    tmp = ruta + '.tmp%d.npy' % os.getpid()
-    np.save(tmp, a)
-    os.replace(tmp, ruta)
+    guardar_npy(ruta, a)
     return a
 
 
-def bajar_cono(trabajo, g, tap=tap_sync):
-    """Todas las filas del cono, celda a celda. Empieza en NIVEL_TROZO; una
-    celda que no cabe se parte en sus 4 hijas. Las celdas son rangos
-    disjuntos de source_id: la unión es exacta, sin duplicados."""
-    pendientes = [(NIVEL_TROZO, ip) for ip in av.celdas_del_cono(g['ra'], g['dec'], R_MAX + MARGEN_CELDAS, NIVEL_TROZO)]
+def bajar_cono(trabajo, g, n, tap, niveles):
+    """Todas las filas del cono (`n` según el oráculo), celda a celda; una
+    celda que no cabe se parte en sus hijas que tocan el cono. Las celdas son
+    rangos disjuntos de source_id: la unión es exacta, sin duplicados."""
+    nivel = next(nv for nv, tope in niveles if n < tope)
+    pendientes = [(nivel, ip) for ip in av.celdas_del_cono(g['ra'], g['dec'], R_MAX + MARGEN_CELDAS, nivel)]
     partes = []
     while pendientes:
         nivel, ip = pendientes.pop()
         a = bajar_trozo(trabajo, g, nivel, ip, tap)
         if a is not None:
             partes.append(a)
-        elif nivel >= 12:
-            raise RuntimeError('%s: la celda %d de nivel 12 no cabe en una consulta' % (g['id'], ip))
+        elif nivel >= 9:
+            # Una celda de nivel 9 cabe siempre: falla el servidor. Sin borrar las
+            # marcas, relanzar repetiría este error sin volver a pedir nada.
+            for r in glob.glob(os.path.join(dir_trabajo(trabajo, g), 'v%d_t*.partida' % VERSION_FORMATO)):
+                os.remove(r)
+            raise RuntimeError('%s: la celda %d de nivel %d no baja; ¿servidor caído?' % (g['id'], ip, nivel))
         else:
-            pendientes += [(nivel + 1, int(h)) for h in av.celdas_hijas(nivel, ip, nivel + 1)]
+            del_cono = av.celdas_del_cono(g['ra'], g['dec'], R_MAX + MARGEN_CELDAS, nivel + 1)
+            pendientes += [(nivel + 1, int(h)) for h in av.celdas_hijas(nivel, ip, nivel + 1) if h in del_cono]
     return np.concatenate(partes) if partes else np.empty(0, dtype=DTYPE_LOTE)
+
+
+def traducir_campo(trabajo, g, sids, cruce):
+    """source_id de DR3 → (los de DR4 de su pareja probable, cuántos no tienen).
+    Reanudable por lotes, como las celdas: ESA aborta alguno."""
+    s, pares = sorted(sids), []
+    for k in range(0, len(s), LOTE_CRUCE):
+        ruta = os.path.join(dir_trabajo(trabajo, g), 'campo_%d_%d.npy' % (LOTE_CRUCE, k))
+        if os.path.exists(ruta):
+            lote = np.load(ruta)
+        else:
+            filas = cruce('SELECT dr3_source_id, source_id, probable_match FROM gaiadr4.dr3_neighbourhood'
+                          ' WHERE dr3_source_id IN (%s)' % ','.join(map(str, s[k:k + LOTE_CRUCE])), MAX_FILAS_TROZO)[1:]
+            lote = np.array([(int(a), int(b)) for a, b, probable in filas if probable == 'true'], dtype=np.int64).reshape(-1, 2)
+            # ESA no dice cuántas filas da (AIP sí, #773) y el COUNT no ve la marca de campo.
+            faltan = len(set(s[k:k + LOTE_CRUCE]) - set(lote[:, 0].tolist()))
+            if faltan > MAX_SIN_PAREJA:
+                raise RuntimeError('%s: el cruce del campo deja %d sin pareja en un lote: ¿CSV cortado?' % (g['id'], faltan))
+            if len(lote):                       # uno vacío no se guarda: se vuelve a pedir
+                guardar_npy(ruta, lote)
+        pares += lote.tolist()
+    # El COUNT no ve la marca: un cruce vacío publicaría un banco sin campo.
+    if sids and not pares:
+        raise RuntimeError('%s: %d estrellas de campo y el cruce no da ninguna' % (g['id'], len(sids)))
+    return {b for _, b in pares}, len(sids - {a for a, _ in pares})
 
 
 # ───────────────────────── Formato ─────────────────────────
@@ -319,17 +339,21 @@ def leer_banco(datos):
 
 # ───────────────────────── Generación ─────────────────────────
 
-def generar_uno(g, zip_path, salida, trabajo, cuentas, tap=tap_sync):
-    lote = bajar_cono(trabajo, g, tap)
-    # Completitud: el COUNT exacto de GAVO (#601). Un fallo aquí no escribe nada.
+def generar_uno(g, zip_path, salida, trabajo, cuentas, tap, niveles, cruce=av.tap_async):
+    lote = bajar_cono(trabajo, g, cuentas[g['id']], tap, niveles)
+    # Completitud: el COUNT exacto del mismo servidor (#843). Un fallo aquí no escribe nada.
     if len(lote) != cuentas[g['id']]:
+        # ESA no da `nrows`: una celda cortada solo se nota aquí. Se borran para que relanzar las pida.
+        for f in glob.glob(os.path.join(dir_trabajo(trabajo, g), 'v%d_t*' % VERSION_FORMATO)):
+            os.remove(f)
         raise RuntimeError('%s: %d filas, COUNT de Gaia %d' % (g['id'], len(lote), cuentas[g['id']]))
     campo, radio = leer_vb21(zip_path, g['vb21'])
+    campo, sin_pareja = traducir_campo(trabajo, g, campo, cruce)
     datos = bytes_banco(g, codificar(lote, campo), radio)
     av.escribir_atomico(ruta_banco(salida, g['id']), datos)
     b = leer_banco(datos)
     return {'id': g['id'], 'ra': g['ra'], 'dec': g['dec'], 'archivo': nombre_fichero(g['id']),
-            'filas': b['n'], 'campo': b['campo'], 'radio_vb21': round(radio, 4), 'bytes': len(datos)}
+            'filas': b['n'], 'campo': b['campo'], 'sin_pareja': sin_pareja, 'radio_vb21': round(radio, 4), 'bytes': len(datos)}
 
 
 def manifiesto(entradas):
@@ -339,7 +363,8 @@ def manifiesto(entradas):
         'regla': REGLA,
         'regla_texto': 'VB21 2021: campo si memberprob < 0,5 y (qflag & 2 o G < 13)',
         'catalogo': CATALOGO,
-        'tabla': TABLA + ' (GAVO)',
+        'release': RELEASE,
+        'tabla': TABLA,
         'rmax': R_MAX,
         'gmax': G_MAX,
         'ruta': carpeta() + '/{archivo}',
@@ -349,16 +374,23 @@ def manifiesto(entradas):
     }
 
 
+def leer_manifiesto(salida):
+    """El de carpeta(): con otro (el DR3 ya publicado, p. ej.) --validar y
+    --servidor aprobarían lo que no se va a subir."""
+    with open(os.path.join(salida, 'manifiesto.json'), encoding='utf-8') as f:
+        man = json.load(f)
+    if man.get('ruta') != carpeta() + '/{archivo}':
+        raise ValueError('manifiesto.json apunta a %s, no a %s/' % (man.get('ruta'), carpeta()))
+    return man
+
+
 # ───────────────────────── --validar (criterio 6) ─────────────────────────
 
-def oraculo():
-    out = {}
-    for l in open(ORACULO, encoding='utf-8'):
-        if l.startswith('#') or l.startswith('id\t'):
-            continue
-        c = l.rstrip('\n').split('\t')
-        out[c[0]] = int(c[3])
-    return out
+def oraculo(proveedor=None):
+    """id → servidor del que se baja, e id → COUNT(*) en él (o en `proveedor`, para todos)."""
+    filas = [l.rstrip('\n').split('\t') for l in open(ORACULO, encoding='utf-8') if not l.startswith('#')]
+    filas = [dict(zip(filas[0], f)) for f in filas[1:]]
+    return {f['id']: f['proveedor'] for f in filas}, {f['id']: int(f[proveedor or f['proveedor']]) for f in filas}
 
 
 def densidad_plana(b, rh_arcmin):
@@ -431,6 +463,30 @@ def validar_uno(g, salida, cuentas, sin_medir=None):
     return fallos
 
 
+# ───────────────────────── --servidor (#843) ─────────────────────────
+
+def pedir_publicado(url):
+    """(4 primeros bytes, tamaño entero) de un fichero publicado."""
+    req = urllib.request.Request(url, headers={'Range': 'bytes=0-3', 'User-Agent': 'bitacoraestelar-gen-banco/1'})
+    with av._abrir(urllib.request.urlopen, req, timeout=60, context=av._SSL) as r:
+        return r.read(4), int((r.headers.get('Content-Range') or '/0').rsplit('/', 1)[1])
+
+
+def fallos_servidor(man, base, pedir=pedir_publicado):
+    """Los .bin del manifiesto que no están enteros en el servidor. El código
+    HTTP no basta: una subida cortada también contesta 200."""
+    fallos = []
+    for e in man['globulares']:
+        try:
+            firma, tam = pedir(base + man['ruta'].replace('{archivo}', e['archivo']))
+        except OSError as ex:
+            fallos.append('%s: %s' % (e['id'], ex))
+            continue
+        if firma != FIRMA or tam != e['bytes']:
+            fallos.append('%s: firma %r, %d B de %d' % (e['id'], firma, tam, e['bytes']))
+    return fallos
+
+
 # ───────────────────────── Principal ─────────────────────────
 
 def main():
@@ -438,20 +494,30 @@ def main():
     ap.add_argument('--zip', help='clusters.zip de Zenodo 4891252 (VB21)')
     ap.add_argument('--solo', help='ids separados por comas')
     ap.add_argument('--validar', action='store_true')
+    ap.add_argument('--servidor', metavar='URL', nargs='?', const=PUBLICADO, help='comprueba los .bin ya subidos')
     ap.add_argument('--salida', default=SALIDA)
     ap.add_argument('--trabajo', default=TRABAJO)
     a = ap.parse_args()
 
+    if a.servidor:
+        man = leer_manifiesto(a.salida)
+        fallos = fallos_servidor(man, a.servidor)
+        print('✗ %d fallo(s), NO subas el manifiesto:\n  ' % len(fallos) + '\n  '.join(fallos) if fallos
+              else '✓ los %d .bin de %s están enteros: ya puedes subir el manifiesto' % (len(man['globulares']), man['ruta']))
+        sys.exit(1 if fallos else 0)
+
     if a.validar:
-        cuentas = oraculo()
+        _, cuentas = oraculo()
         harris = {g['id']: g for g in leer_harris()}
         ids = a.solo.split(',') if a.solo else sorted(cuentas)
         fallos, sin_medir = [], []
         for i in ids:
             fallos += validar_uno(harris[i], a.salida, cuentas, sin_medir)
-        man = os.path.join(a.salida, 'manifiesto.json')
-        if not a.solo and not os.path.exists(man):
-            fallos.append('falta manifiesto.json')
+        if not a.solo:
+            try:
+                leer_manifiesto(a.salida)
+            except (OSError, ValueError) as e:
+                fallos.append(str(e))
         if sin_medir:
             # No es un fallo (criterio 6 decidido en #583), pero se dice en voz alta.
             print('\n⚠ %d sin densidad medible (VB21 < 3 r_h o sin r_h): %s' % (len(sin_medir), ', '.join(sin_medir)))
@@ -466,14 +532,17 @@ def main():
         pobl = [g for g in pobl if g['id'] in quiero]
         assert len(pobl) == len(quiero), 'ids desconocidos'
     entradas = []
-    cuentas = oraculo()
+    proveedor, cuentas = oraculo()
     hechos = []                    # en_paralelo devuelve todo al final: se informa al terminar cada uno
 
     def uno(g):
+        prov = proveedor[g['id']]
         try:
-            r = generar_uno(g, a.zip, a.salida, a.trabajo, cuentas)
+            # Las celdas de un proveedor no se mezclan con las de otro: el borde del cono no es idéntico.
+            r = generar_uno(g, a.zip, a.salida, os.path.join(a.trabajo, prov), cuentas, PROVEEDORES[prov], NIVELES[prov])
             hechos.append(g)
-            print('  ✓ %3d/%d %-10s %8d filas %6d campo' % (len(hechos), len(pobl), g['id'], r['filas'], r['campo']), flush=True)
+            print('  ✓ %3d/%d %-10s %8d filas %6d campo, %d sin pareja en DR4'
+                  % (len(hechos), len(pobl), g['id'], r['filas'], r['campo'], r['sin_pareja']), flush=True)
             return r
         except Exception as e:     # noqa: BLE001 — se informa y se sigue con los demás
             print('  ✗ %-10s %s' % (g['id'], e), flush=True)
