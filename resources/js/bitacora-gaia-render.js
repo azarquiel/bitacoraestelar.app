@@ -1605,9 +1605,14 @@
     return ent.promise;
   }
   /* Marca cada fila de DR4 con su release (#684): magVGaia elige con ella la
-     G − V. Las de DR3 (GAVO, banco o proxy viejos) van sin marca. Devuelve `x`. */
+     G − V. Las de DR3 (GAVO, banco o proxy viejos) van sin marca. La lista la
+     lleva también: es la release del catálogo aunque la vista salga vacía
+     (ADR 0066); quien rehace la lista la copia. Devuelve `x`. */
   function marcarRelease(x, filas, release) {
-    if ((release || (x && x.release)) === 'dr4' && filas) filas.forEach(function (f) { f.release = 'dr4'; });
+    if ((release || (x && x.release)) === 'dr4' && filas) {
+      filas.forEach(function (f) { f.release = 'dr4'; });
+      filas.release = 'dr4';
+    }
     return x;
   }
   /* Filas del Avance dentro del cono del proxy, con la forma de las del proxy:
@@ -1636,6 +1641,7 @@
   function unirConjunto(brillantes, jj) {
     var debiles = (jj.data || []).filter(function (f) { return f[2] != null && f[2] >= AVANCE_FRONTERA; });
     var arr = brillantes.concat(debiles);
+    arr.release = brillantes.release;
     arr.fondo = jj.fondo || null;
     return arr;
   }
@@ -1821,6 +1827,38 @@
     filas.fondo = fondo;
     return filas;
   }
+  /* Color ESTIMADO de las filas de DR4 sin BP−RP (ADR 0066): la mediana de las
+     que sí lo traen a ≤ 132″ del centro del globular y a ±0,25 mag de su G; si no
+     hay ninguna, el de la más cercana en G. Sale del banco y no de la vista: una
+     estrella no cambia de color al mover el ocular. `filas` y `datos` vienen por
+     G, así que la ventana solo avanza; `mag` corta lo que la caché traiga de más. */
+  var COLOR_RADIO = 132 / 3600, COLOR_DG = 250;   // °, milésimas de mag
+  function estimarColor(filas, datos, g, mag) {
+    var v = datos.v, gs = [], cs = [], ventana = [], desde = 0, hasta = 0;
+    for (var k = 0, off = datos.off; k < datos.n; k++, off += datos.fila) {
+      var gm = v.getUint16(off + 8, true) & 0x7FFF, bprp = v.getInt16(off + 10, true);
+      if (gm >= mag * 1000) break;                    // ordenado por G
+      if (bprp === AVANCE_SIN_BPRP
+        || separacion(g.ra, g.dec, v.getFloat32(off, true), v.getFloat32(off + 4, true)) > COLOR_RADIO) continue;
+      gs.push(gm); cs.push(bprp);
+    }
+    if (!gs.length) return;
+    function puesto(c) {                              // `ventana` va ordenada por color
+      var a = 0, b = ventana.length;
+      while (a < b) { var m = (a + b) >> 1; if (ventana[m] < c) a = m + 1; else b = m; }
+      return a;
+    }
+    filas.forEach(function (f) {
+      if (f[3] != null) return;
+      var gm = Math.round(f[2] * 1000), n;
+      for (; hasta < gs.length && gs[hasta] <= gm + COLOR_DG; hasta++) ventana.splice(puesto(cs[hasta]), 0, cs[hasta]);
+      for (; desde < hasta && gs[desde] < gm - COLOR_DG; desde++) ventana.splice(puesto(cs[desde]), 1);
+      if ((n = ventana.length)) { f[3] = (ventana[(n - 1) >> 1] + ventana[n >> 1]) / 2000; return; }
+      // Ventana vacía: `hasta` parte las más brillantes de las más débiles, y la más cercana es una de esas dos.
+      var debil = hasta < gs.length && (!hasta || gs[hasta] - gm < gm - gs[hasta - 1]);
+      f[3] = cs[debil ? hasta : hasta - 1] / 1000;
+    });
+  }
   /* Une el fondo del banco y el de la franja: los momentos se suman (misma
      área, el cono) y las celdas del velo se suman por celda. */
   function unirFondos(a, b) {
@@ -1885,6 +1923,7 @@
     function sinAvance() {
       return fetchGaia(sRa, sDec, sRad, sMag, nueva.ctrl, alPendiente).then(function (jj) {
         var arr = (jj.data || []).filter(function (f) { return f[2] != null; });
+        arr.release = jj.release;
         // Campo denso: el proxy manda los momentos de la banda truncada
         // (ADR 0014). Cuelgan del array para que viajen con las estrellas
         // sin cambiar la firma de nadie.
@@ -1937,10 +1976,13 @@
     function conBanco(man) {
       var b = man && bancoDelCono(man, cono);
       if (!b) return caminoDeSiempre();
-      return filasBanco(man, b.g, Math.ceil(magQ * 2 - 1e-9)).then(function (datos) {
+      var tramos = Math.ceil(magQ * 2 - 1e-9), dr4 = man.release === 'dr4';
+      // DR4 pide un tramo más (0,5 mag): el color estimado de la fila más débil mira hasta magQ + 0,25.
+      return filasBanco(man, b.g, dr4 ? Math.min(tramos + 1, 42) : tramos).then(function (datos) {
         if (nueva.ctrl.signal.aborted) throw cancelada();
         var dentro = bancoEnCono(datos, cono, b.excl, magQ);
         marcarRelease(dentro, dentro, man.release);
+        if (dr4) estimarColor(dentro, datos, b.g, magQ + 0.5);
         if (b.dentro) return dentro;
         nueva.avance = dentro;
         nueva.alAvance.forEach(function (f) { f(dentro); });
@@ -1953,6 +1995,7 @@
             var p = vectorDe(f[0], f[1]);
             return f[2] != null && p[0] * e[0] + p[1] * e[1] + p[2] * e[2] < cosE;
           }));
+          arr.release = dentro.release;
           arr.fondo = unirFondos(dentro.fondo, jj.fondo || null);
           return arr;
         });
@@ -3067,7 +3110,8 @@
   /* Pinta el campo no resuelto del cúmulo sobre `difuso` (flujo por arcsec², las
      mismas unidades que la capa de galaxias) y devuelve la lista de estrellas a
      dibujar: las de Gaia que ESTE equipo resuelve, con la banda de transición
-     atenuada vía m_eff, más las sintéticas que Gaia no trae.
+     atenuada vía m_eff, más las sintéticas que Gaia no trae (con DR4,
+     ninguna: ADR 0066).
 
        o = { ra0, dec0, arcmin, size, cielo, apertura, estrellas, realization }
 
@@ -3304,6 +3348,26 @@
     return typeof fila[5] === 'boolean' ? fila[5] && fila[3] != null : null;
   }
 
+  /* De dos filas de DR4 a ≤ 0,20″ queda la más brillante (a igual G, la primera):
+     en el núcleo trae estrellas dos veces (ADR 0066). Una quitada sigue quitando y
+     las de campo cuentan, lo mismo que sinRepetidas() de
+     scripts/spike_842_todas_las_filas.js. Barrido por declinación, con el coseno
+     del CÚMULO: el resultado no depende de adónde apunte la vista. */
+  var REPETIDA_AS = 0.2;
+  function sinRepetidas(filas, cumulo) {
+    var cos0 = Math.cos(cumulo.dec * Math.PI / 180), sobra = [];
+    var p = filas.map(function (f, i) {
+      return { i: i, g: f[2], x: (((f[0] - cumulo.ra + 540) % 360) - 180) * cos0 * 3600, y: (f[1] - cumulo.dec) * 3600 };
+    }).sort(function (a, b) { return a.y - b.y; });
+    p.forEach(function (a, k) {
+      for (var j = k + 1, b; (b = p[j]) && b.y - a.y <= REPETIDA_AS; j++) {
+        if (Math.abs(b.x - a.x) > REPETIDA_AS || Math.hypot(b.x - a.x, b.y - a.y) > REPETIDA_AS) continue;
+        sobra[(a.g - b.g || a.i - b.i) > 0 ? a.i : b.i] = true;
+      }
+    });
+    return filas.filter(function (f, i) { return !sobra[i]; });
+  }
+
   /* Las estrellas del cúmulo que este equipo dibuja. Se juzga por estrella y CON
      SU RADIO: la misma m=16 puede resolverse a 8′ del centro y fundirse a 0,5′.
 
@@ -3325,11 +3389,15 @@
      aumentos dentro, MEDIDO a 61/120/173/250×: 0 parpadeos de 1971—. */
   function estrellasCumulo(pob, cumulo, tabla, o, C, radioImagenAs) {
     var cos0 = Math.cos(o.dec0 * Math.PI / 180);
-    var nCatalogo = (o.estrellas || []).length;
+    var catalogo = o.estrellas || [];
+    // Catálogo de DR4 (lo dice la LISTA, marcarRelease): todas sus filas y ninguna inventada (ADR 0066).
+    var todas = catalogo.release === 'dr4';
+    if (todas) catalogo = sinRepetidas(catalogo, cumulo);
+    var nCatalogo = catalogo.length;
     // La c de las sintéticas es la de la release del catálogo (#737, ADR 0053); sin marca, DR3
     // (banco viejo): así llega la tabla M10 de DR3 (ADR 0054).
-    var dr4 = (o.estrellas || []).some(function (f) { return f.release === 'dr4'; });
-    var lista = (o.estrellas || []).concat(pob.sinteticas({
+    var dr4 = catalogo.some(function (f) { return f.release === 'dr4'; });
+    var lista = todas ? catalogo : catalogo.concat(pob.sinteticas({
       ra: cumulo.ra, dec: cumulo.dec, realization: o.realization, release: dr4 ? 'dr4' : 'dr3'
     }));
     var fuera = [];
@@ -3351,8 +3419,9 @@
       if (i < nCatalogo && esCampo(e)) { fuera.push(sale); continue; }
       /* Fila miembro que `c` no cuenta (2p o sin BP−RP, #623): su luz ya la
          ponen las sintéticas y el velo por (1 − c); dibujarla como catálogo
-         la contaba dos veces. Sin marca, se desconoce: sigue el camino. */
-      if (i < nCatalogo && cuentaEnC(e) === false) continue;
+         la contaba dos veces. Sin marca, se desconoce: sigue el camino. Con
+         `todas` no hay sintéticas que la pongan: se dibuja (ADR 0066). */
+      if (!todas && i < nCatalogo && cuentaEnC(e) === false) continue;
       /* La cola del glow (m > mlim) de una fila de CATÁLOGO pasa como fuera de
          r_t (#570): Gaia no separa miembros de campo, y cortarla dibujaba un
          disco oscuro del tamaño de r_t. Los miembros de esa cola ya están en
@@ -3883,8 +3952,8 @@
       var estrellasDibujo = estrellas;
       /* Cúmulo globular: lo que el equipo NO resuelve se pinta como campo
          estadístico (media + grano de la función de luminosidad) y lo que sí,
-         como estrellas — las de Gaia más las sintéticas que el catálogo no
-         trae en el núcleo aglomerado. */
+         como estrellas — las de Gaia más, si el catálogo no es DR4 (ADR 0066),
+         las sintéticas que no trae en el núcleo aglomerado. */
       var cum = o.cumulo
         ? pintarCumulo(difuso, o.cumulo, {
             ra0: o.ra, dec0: o.dec, arcmin: o.arcmin, size: SIZE,

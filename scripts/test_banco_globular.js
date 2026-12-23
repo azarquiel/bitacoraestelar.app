@@ -306,7 +306,8 @@ casos.push(function () {
 /* #843: cada fila lleva la release de su origen. La del banco la dice el
    manifiesto (sin ella, DR3); la de la franja, la respuesta del proxy. Con ella
    magVGaia elige la G − V, y pintarCumulo la completitud de las sintéticas
-   (test_completitud_release.js). */
+   (test_completitud_release.js). La LISTA lleva la del banco, aunque la franja sea
+   de otra o la vista salga vacía: decide si el cúmulo se inventa estrellas (#842). */
 casos.push(function () {
   console.log('Release del banco (#843):');
   var DR4 = Object.assign({}, MANIFIESTO, { version: 2, release: 'dr4', ruta: 'r1v2_dr4/{archivo}' });
@@ -316,10 +317,12 @@ casos.push(function () {
   function reparto(man, proxy) {
     var visto = { dentro: {}, fuera: {} }, provisional = null;
     nuevoMundo({ manifiesto: man, proxyRelease: proxy });
-    return R.consultar(G.ra, G.dec + 0.5, 90, 17, { alAvance: function (l) { provisional = l.map(function (f) { return f.release || 'dr3'; }); } })
+    return R.consultar(G.ra, G.dec + 0.5, 90, 17, { alAvance: function (l) {
+      provisional = l.map(function (f) { return f.release || 'dr3'; }).concat(l.release || 'dr3');
+    } })
       .then(function (lista) {
         lista.forEach(function (f) { visto[distancia(G.ra, G.dec, f[0], f[1]) <= 1.07 ? 'dentro' : 'fuera'][f.release || 'dr3'] = 1; });
-        return { dentro: Object.keys(visto.dentro).join(), fuera: Object.keys(visto.fuera).join(), provisional: provisional };
+        return { dentro: Object.keys(visto.dentro).join(), fuera: Object.keys(visto.fuera).join(), provisional: provisional, lista: lista.release || 'dr3' };
       });
   }
   nuevoMundo({ manifiesto: DR4 });
@@ -328,21 +331,73 @@ casos.push(function () {
        "manifiesto con release 'dr4': todas las filas del banco son DR4 (" + lista.length + ')');
     ok(lista.filter(conColor).some(function (f) { return !vDr3(f); }), 'y su V sale con la G − V de DR4');
     ok(mismas(lista, verdad(G.ra, G.dec, R.radioConsulta(30), 16.2)), 'las filas son las mismas');
+    ok(lista.release === 'dr4', 'y la lista también');
+    nuevoMundo({ manifiesto: DR4 });
+    return R.consultar(G.ra, G.dec, 30, 5);
+  }).then(function (lista) {
+    ok(lista.length === 0 && lista.release === 'dr4', 'una vista del banco sin filas también es de DR4');
     nuevoMundo({ manifiesto: Object.assign({}, DR4, { release: undefined }) });
     return R.consultar(G.ra, G.dec, 30, 16.2);
   }).then(function (lista) {
-    ok(lista.length > 0 && lista.every(function (f) { return f.release === undefined; }), 'manifiesto sin release: DR3, sin marca');
+    ok(lista.length > 0 && lista.release === undefined && lista.every(function (f) { return f.release === undefined; }), 'manifiesto sin release: DR3, sin marca');
     ok(lista.filter(conColor).every(vDr3), 'y su V sale con la G − V de DR3');
     return reparto(DR4, 'dr3');
   }).then(function (r) {
     ok(r.dentro === 'dr4' && r.fuera === 'dr3', 'banco DR4 y franja del respaldo DR3: cada fila conserva la suya (' + r.dentro + ' / ' + r.fuera + ')');
-    ok(r.provisional && r.provisional.length > 0 && r.provisional.every(function (x) { return x === 'dr4'; }), 'la vista provisional ya sale marcada');
+    ok(r.lista === 'dr4', 'y la lista lleva la del banco');
+    ok(r.provisional && r.provisional.length > 1 && r.provisional.every(function (x) { return x === 'dr4'; }), 'la vista provisional ya sale marcada, filas y lista');
     return reparto(DR4, 'dr4');
   }).then(function (r) {
-    ok(r.dentro === 'dr4' && r.fuera === 'dr4', 'banco y franja DR4: todo DR4 (' + r.dentro + ' / ' + r.fuera + ')');
+    ok(r.dentro === 'dr4' && r.fuera === 'dr4' && r.lista === 'dr4', 'banco y franja DR4: todo DR4 (' + r.dentro + ' / ' + r.fuera + ')');
     return reparto(MANIFIESTO, 'dr4');
   }).then(function (r) {
-    ok(r.dentro === 'dr3' && r.fuera === 'dr4', 'banco viejo y franja DR4: el banco sigue siendo DR3 (' + r.dentro + ' / ' + r.fuera + ')');
+    ok(r.dentro === 'dr3' && r.fuera === 'dr4' && r.lista === 'dr3', 'banco viejo y franja DR4: el banco sigue siendo DR3, y la lista (' + r.dentro + ' / ' + r.fuera + ')');
+  });
+});
+
+/* #842 (ADR 0066): la fila de DR4 sin BP−RP sale con la mediana de las que sí lo
+   traen a ≤ 132″ del centro y ±0,25 mag de su G; si no hay, con el de la más cercana. */
+casos.push(function () {
+  console.log('Color estimado de las filas de DR4 sin BP−RP (#842):');
+  var DR4 = Object.assign({}, MANIFIESTO, { version: 2, release: 'dr4', ruta: 'r1v2_dr4/{archivo}' });
+  // CIELO más un núcleo de 400 a ≤ 130″. Sin color, una de cada tres y todas las de G 13-14,5 (ventana vacía).
+  var banco = CIELO.concat(CIELO.slice(0, 400).map(function (f, k) {
+    var r = 130 / 3600 * Math.sqrt(k / 400), g = Math.round((11 + 8.9 * ((k * 0.618034) % 1)) * 1000) / 1000;
+    return [Math.fround(G.ra + r * Math.cos(k) / Math.cos(G.dec * Math.PI / 180)), Math.fround(G.dec + r * Math.sin(k)), g, f[3], false, true];
+  })).map(function (f, k) { return k % 3 && !(f[2] > 13 && f[2] < 14.5) ? f : [f[0], f[1], f[2], null, f[4], f[5]]; });
+  function lugar(f) { return [f[0], f[1], Math.round(f[2] * 1000)].join('|'); }
+  var deBanco = {};
+  banco.forEach(function (f) { deBanco[lugar(f)] = f; });
+  function esperado(f, mag) {
+    if (f[3] != null) return f[3];
+    var g = function (s) { return Math.round(Math.abs(s[2] - f[2]) * 1000); };
+    var con = banco.filter(function (s) { return s[3] != null && s[2] < mag + 0.5 && distancia(G.ra, G.dec, s[0], s[1]) <= 132 / 3600; });
+    var c = con.filter(function (s) { return g(s) <= 250; }).map(function (s) { return s[3]; }).sort(function (a, b) { return a - b; });
+    if (c.length) return (c[(c.length - 1) >> 1] + c[c.length >> 1]) / 2;
+    vacias++;
+    return con.sort(function (a, b) { return g(a) - g(b) || a[2] - b[2]; })[0][3];
+  }
+  var vacias = 0;
+  function mal(lista, mag) {
+    return lista.filter(function (f) { return Math.abs(f[3] - esperado(deBanco[lugar(f)], mag)) > 1e-9; }).length;
+  }
+  function sinColor(lista) { return lista.filter(function (f) { return deBanco[lugar(f)][3] == null; }); }
+  nuevoMundo({ manifiesto: DR4, banco: banco });
+  return R.consultar(G.ra, G.dec, 30, 16.5).then(function (lista) {
+    var sin = sinColor(lista);
+    ok(sin.length > 100 && sin.some(function (f) { return f[2] > 16.3; }) && mal(lista, 16.5) === 0 && vacias > 0,
+       'mediana y vecina más cercana, como a fuerza bruta (' + sin.length + ' sin color, ' + vacias + ' con la ventana vacía)');
+    return R.consultar(G.ra, G.dec, 30, 19.9);
+  }).then(function (lista) {
+    ok(mal(lista, 20) === 0, 'también hasta G 20 (' + sinColor(lista).length + ' sin color)');
+    for (var k in R.cacheGaia) delete R.cacheGaia[k];      // la vista de antes, con el banco ya bajado entero
+    return R.consultar(G.ra, G.dec, 30, 14);
+  }).then(function (lista) {
+    ok(sinColor(lista).length > 0 && mal(lista, 14) === 0, 'el color no depende de lo que se haya navegado antes');
+    nuevoMundo({ manifiesto: Object.assign({}, DR4, { release: undefined }), banco: banco });
+    return R.consultar(G.ra, G.dec, 30, 16.5);
+  }).then(function (lista) {
+    ok(sinColor(lista).length > 100 && sinColor(lista).every(function (f) { return f[3] === null; }), 'en DR3 siguen sin color');
   });
 });
 

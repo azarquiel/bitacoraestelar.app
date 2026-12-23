@@ -574,6 +574,7 @@ casos.push(function () {
     ok(mismoConjunto(r.estrellas, dentro(M, M.brillantes.concat(M.debiles))), 'y la unión es el conjunto completo');
     ok(r.estrellas.length > 0 && r.estrellas.every(function (f) { return f.release === 'dr4'; }),
        'las filas de DR4, del Avance y del complemento, llevan su release (#684: magVGaia elige la G − V)');
+    ok(r.estrellas.release === 'dr4', 'y la lista también (#842: un cúmulo de DR4 no se inventa estrellas)');
     R.reiniciarAvance(DR4);
     M = otraRelease(nuevoMundo(40, 40, { release: 'dr3', retProxy: 30 }));
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 40, dec: 40, alAvance: function () {} }));
@@ -581,6 +582,7 @@ casos.push(function () {
     ok(proxyPedido(true).length === 1 && proxyPedido(false).length === 1, 'complemento en dr3 con Avance dr4: se vuelve a pedir sin desde');
     var proxy = dentro(M, M.brillantesProxy.concat(M.debiles));
     ok(mismoConjunto(r.estrellas, proxy), 'la vista es la de una sola release, sin filas del Avance (' + r.estrellas.length + ' de ' + proxy.length + ')');
+    ok(r.estrellas.release !== 'dr4', 'y la lista es la del proxy: DR3');
     // Avance publicado antes de #683 (sin `release`): era DR3.
     R.reiniciarAvance(MANIFIESTO);
     M = otraRelease(nuevoMundo(50, 40, { release: 'dr4', retProxy: 30 }));
@@ -588,6 +590,7 @@ casos.push(function () {
   }).then(function (r) {
     ok(proxyPedido(false).length === 1 && mismoConjunto(r.estrellas, dentro(M, M.brillantesProxy.concat(M.debiles))),
        'manifiesto sin release (el de DR3) con complemento dr4: tampoco se juntan');
+    ok(r.estrellas.release === 'dr4', 'y la lista es la del proxy: DR4');
     R.reiniciarAvance(MANIFIESTO);
     M = nuevoMundo(60, 40, { release: 'dr3', retProxy: 30 });
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
@@ -595,7 +598,7 @@ casos.push(function () {
     ok(proxyPedido(false).length === 0, 'manifiesto sin release con complemento dr3: sí se juntan');
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
   }).then(function (r) {
-    ok(r.estrellas.every(function (f) { return f.release !== 'dr4'; }), 'las filas de DR3 no llevan la marca de DR4');
+    ok(r.estrellas.release !== 'dr4' && r.estrellas.every(function (f) { return f.release !== 'dr4'; }), 'las filas de DR3 no llevan la marca de DR4, ni la lista');
   });
 });
 
