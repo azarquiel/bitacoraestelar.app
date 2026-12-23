@@ -1,5 +1,5 @@
 Fecha: 2026-12-23
-Estado: prerregistro, en revisión; nada medido en los tres cúmulos que juzgan
+Estado: prerregistro, revisado; a falta de dos decisiones del dueño, nada medido en los tres cúmulos que juzgan
 Ticket #842 (épica #590). Toca producción, solo si pasa: `resources/js/bitacora-gaia-render.js`.
 Si pasa, enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow). La marca inversa se pone con el veredicto.
 
@@ -122,23 +122,29 @@ NGC 6388 / NGC 6441 / M54:
 | Hipótesis | 0-30″ | 30-60″ | 60-132″ |
 |---|---|---|---|
 | Las filas traen la luz (la propuesta) | 1,10 / 1,08 / 1,08 | 1,03 / 1,02 / 1,00 | 0,97 / 0,97 / 0,94 |
-| Lo mismo, contando el corte en G 18 | 1,05-1,09 / 1,05-1,09 / 1,15-1,21 | sin simular | sin simular |
+| Lo mismo, si cada fila recoge la luz de sus vecinas (simulado) | 1,05-1,09 / 1,05-1,09 / 1,15-1,21 | sin simular | sin simular |
 | Faltan filas en el núcleo, como en DR3 | por debajo de 0,8 | casi 1 | casi 1 |
 | Sobra luz como en 47 Tuc | 1,19 / 1,18 / 1,17 | 1,07 / 1,06 / 1,04 | 0,99 / 0,99 / 0,96 |
 | El cero de la G de HST está mal | el mismo factor en los tres anillos | ídem | ídem |
 
 **Un exceso como el de 47 Tuc pasaría.** 47 Tuc queda 0,096, 0,044 y 0,018 por encima de la recta
-(`vistos.txt`). Con ese exceso los nueve cocientes caben en la banda: un PASA no lo descarta. Su causa
-está sin identificar. No son los bordes de G: en 0-30″ entra por el 18 un 3,9 % de la luz y por el 12
-un 1,7 %, y mover el 12 entre 11,6 y 12,4 deja t en 1,200-1,223 (`bordes.txt`). Tampoco basta con que
-cada fila recoja la luz de sus vecinas: eso daría 1,03-1,08 (`mezcla.txt`).
+(`vistos.txt`). Con ese exceso los nueve cocientes caben en la banda, según la recta: un PASA no lo
+descarta. Sumado a la M54 simulada daría 1,24-1,31, y no pasaría. Su causa está sin identificar. No
+son los bordes de G: en 0-30″ entra por el 18 un 3,9 % de la luz y por el 12 un 1,7 %, y mover el 12
+entre 11,6 y 12,4 deja t en 1,200-1,223 (`bordes.txt`). Tampoco basta con que cada fila recoja la luz
+de sus vecinas: con el radio que mejor describe a los 12 eso daría 1,03-1,08, y para llegar a 1,22
+hace falta uno que en los 12 se equivoca más del doble (`mezcla.txt`).
 
 **M54 y el corte en G 18.** En M54 el corte cae sobre un pico de estrellas: en 0-30″ el 17,7 % de la
 luz está entre G 17,5 y 18, y justo detrás, entre 18 y 18,5, hay otro 12,2 %. En los 12 vistos, como
 mucho 8,7 y 8,9 % (`bordes.txt`). Una fila que recoge luz de más cruza el corte y suma: en los 12
-entra así del 0,7 al 8,2 % y sale el 0,3 % como mucho. La recta solo mira la densidad y no lo ve. La
-segunda fila de la tabla sale de simularlo solo con HST; moviendo un paso el radio de la simulación,
-M54 va de 1,08 a 1,36 (`mezcla.txt`). Puede dar NO PASA siendo buena la propuesta.
+entra así del 0,7 al 8,2 % y sale el 0,3 % como mucho. La recta solo mira la densidad y no lo ve.
+
+La segunda fila de la tabla sale de simularlo solo con HST (`mezcla.txt`). Su rango es la diferencia
+entre variantes. Aparte, la simulación se equivoca en los 12 en 0,048-0,059, y moviendo un paso su
+radio M54 va de 1,08 a 1,36. Da una fila a cada estrella de HST: no simula las que faltan en DR4, que
+bajarían t. El corte es la causa probable del exceso de M54, no una causa probada. M54 puede dar
+NO PASA siendo buena la propuesta; cuánto, en «Lo ya visto».
 
 La hipótesis siguiente es volver a inventar por anillo (#846). Solo tiene sentido donde t < 1: si el
 núcleo sale por encima de 1, inventar allí lleva el signo contrario.
@@ -172,8 +178,8 @@ Estrellas que Gaia separa sin duda: fila sin otra a ≤ 2″ y pareja de HST a �
 - DR4 entre HST: de 0,911 (NGC 2808) a 1,020 (M2). 47 Tuc no tiene ninguna fila DR4 aislada, y el
   DR4 de los reservados no se abre.
 
-El peor caso, 0,911, se aparta menos de la mitad de lo que admite la banda. Lo causan tres estrellas:
-sin ellas NGC 2808 da 0,975 en DR3 y 0,964 en DR4 (`sesgos.txt`).
+El peor caso, 0,911, se aparta menos de la mitad de lo que admite la banda. Sin sus tres peores
+parejas de cada release, NGC 2808 da 0,975 en DR3 y 0,964 en DR4 (`sesgos.txt`).
 
 ### Sesgos con signo
 
@@ -200,11 +206,16 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
 - **También son posteriores a ver los 12:** los anillos, el corte en G 12, el mínimo de 100 estrellas,
   la regla de la separación y la de los huecos.
 - **Otras ventanas de G, exploradas en la revisión** con los 12 (`bordes.txt`): hasta 18, de 12 a 18,5
-  y hasta 18,5. En las tres entran los 36 anillos, y en una simulación sin versionar M54 se aleja del
-  límite. No votan. Elegir una después de verlo es mover el listón: sería otra regla, con otra
-  revisión, y es decisión del dueño.
-- **Cuánto pesa.** La regla rechaza 1 de los 12. Si NGC 6388 y NGC 6441 fueran como ellos, pasarían los
-  dos con probabilidad (11/12)² = 0,84. M54 no lo es, por el corte en G 18, y no tiene cuenta.
+  y hasta 18,5. En las tres entran los 36 anillos. No votan. Elegir una después de verlo es mover el
+  listón: sería otra regla, con otra revisión, y es decisión del dueño.
+- **No se sabe si otro corte arregla M54.** «Hasta 18» no lo cambia: M54 no tiene luz con G < 12
+  (`bordes.txt`). Entre 18 y 18,5 la simulación no sirve para comparar: en 0-30″ la t medida de los 12
+  baja 0,050 de mediana y la simulada cambia entre −0,003 y 0,011 (`mezcla.txt`).
+- **Cuánto pesa.** La regla rechaza 1 de los 12. Si NGC 6388 y NGC 6441 son como ellos, pasan los dos
+  con probabilidad (11/12)² = 0,84. M54 no lo es. A su t simulada se le suma el error de la simulación
+  en cada uno de los 12: queda en la banda con 4 a 10 de esos 12 errores, según la variante. **Aunque
+  la propuesta vaya tan bien como en los 12, la regla diría PASA entre el 28 y el 70 % de las veces**
+  (`mezcla.txt`). Son 12 errores: la cuenta es gruesa.
 - **De los tres reservados** hay publicado su DR4 con el filtro de hoy: completitud del núcleo
   (`dr4_722/medida.txt`, `dr4_737/guarda.txt`), fracción de filas que cuentan en `c` y M10
   (`dr4_735/tabla.txt`), y recuentos de filas (`campo_843.txt`). Ningún cociente entre la luz de DR4
@@ -216,7 +227,8 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
 
 - **Densidad:** los 12 cubren de 0,12 a 5,61 estrellas de HST por ″². Los reservados caen dentro
   salvo M54 en 60-132″ (0,05).
-- **Corte en G 18:** M54 queda fuera de lo visto, por su pico de estrellas (ver «Signo predicho»).
+- **Corte en G 18:** M54 queda fuera de lo visto. En 0-30″ tiene junto al corte el 17,7 % de la luz, y
+  los 12, el 8,7 % como mucho (`bordes.txt`).
 - **Enrojecimiento y metales:** NGC 6388 y NGC 6441 quedan fuera de lo visto: E(B−V) 0,37 y 0,47
   frente a 0,22 como mucho, y [Fe/H] −0,55 y −0,46 frente a −0,72
   (`simulador_ocular/resources/js/globulares-datos.js`). Afecta a la G de HST por el color. En V−I de
@@ -238,7 +250,7 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
 - **Cambia más de lo que se juzga.** La web cambia a cualquier distancia y con cualquier G; la medida
   solo mira r ≤ 132″ y G de 12 a 18.
 - **t es un saldo.** Una fila que falta y otra con luz mezclada se compensan. Con el t predicho en
-  0-30″ (1,08-1,10) puede faltar entre 0,28 y 0,30 sin que la regla lo vea; en M54, contando el corte,
+  0-30″ (1,08-1,10) puede faltar entre 0,28 y 0,30 sin que la regla lo vea; en M54, con la t simulada,
   hasta 0,41. También se compensan los brillos: en 0-30″ de NGC 2808 sale 0,92 en G 12-14, 1,42 en
   14-16 y 0,59 en 16-18, y en total 1,03; el tramo 14-16 pasa de 1 en los 12 (`sesgos.txt`). Y en los
   vistos la luz cuadra y el número menos: en 0-30″ hay de 0,68 (NGC 6752) a 1,32 (M3) filas por
@@ -279,9 +291,10 @@ al dueño:
 
 1. **La regla no ve un exceso como el de 47 Tuc.** Van sus nueve cifras en «Signo predicho», y que un
    PASA no lo descarta. Aceptar la banda sabiéndolo es decisión del dueño.
-2. **En M54 el corte en G 18 cae sobre un pico de estrellas** y la recta no lo ve. Van su predicción y
-   cómo se leerá un fallo. Correr con ese riesgo, o cambiar el corte con una regla nueva y otra
-   revisión, es decisión del dueño.
+2. **En M54 el corte en G 18 cae sobre un pico de estrellas** y la recta no lo ve. Van su predicción,
+   cómo se leerá un fallo y la cuenta del riesgo: entre el 30 y el 72 % de NO PASA aunque la propuesta
+   vaya tan bien como en los 12. Correr con ese riesgo, o cambiar la regla y pasar otra revisión, es
+   decisión del dueño.
 
 Lo demás eran correcciones de texto: la regla del guion contada tal cual (repetidas, huecos, cero,
 N < 100), qué se puede arreglar antes de la corrida, de dónde sale el corte en G 12, los sesgos con
@@ -291,10 +304,16 @@ La regla no se ha tocado: el guion solo gana exportaciones y sus ocho salidas, r
 idénticas. Las cifras nuevas salen de `node scripts/spike_842_revision.js` (`bordes.txt`,
 `mezcla.txt`, `sesgos.txt`), en `27be635`; las del revisor salían de guiones que no están en el repo.
 
-**Segunda pasada:** pendiente.
+**Segunda pasada** (2026-12-23), el mismo revisor sobre `211ec9e`: ningún hueco impide medir. La regla,
+los datos que entran y el candado de los tres son los mismos, y las once salidas, rehechas, idénticas.
+Pidió siete correcciones de texto, hechas aquí: la cuenta del riesgo de M54 y el error de su
+simulación; que no se sabe si otro corte lo arregla; que el corte es causa probable, no probada; las
+tres peores parejas de NGC 2808, que no son la causa; con qué radio da 1,03-1,08 la simulación de
+47 Tuc; que «caben en la banda» es según la recta; y lo que la simulación no hace. La cuenta del riesgo
+sale de `node scripts/spike_842_revision.js --mezcla`, en `8a700e9`. Si solo cambia esto, el revisor no
+ve necesaria otra pasada.
 
 ## Resultado
 
-Pendiente. No se corre hasta que la revisión no deje huecos, el dueño tome las dos decisiones (la
-banda sabiendo lo de 47 Tuc y el corte en G 18 sabiendo lo de M54) y el ADR 0065 (#843) esté en
-`main`.
+Pendiente. La revisión no deja huecos y el ADR 0065 (#843) ya está en `main`. No se corre hasta que el
+dueño tome las dos decisiones: la banda sabiendo lo de 47 Tuc, y el corte en G 18 sabiendo lo de M54.
