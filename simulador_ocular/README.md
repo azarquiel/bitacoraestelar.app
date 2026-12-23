@@ -1097,6 +1097,9 @@ anti-estampida y `ETag` que el DSS. Lo que hace de más:
   otro sitio, sin error y sin aviso.
 - **La clave no lleva ni ocular ni aumento** (`ra|dec|lado|salida|banda`): el
   parche no depende del equipo, así que se cachea para siempre.
+- **Respaldo a HiPS.** Si STScI no entrega el recorte, pide el mismo parche a
+  `hips2fits` (CDS), que sirve los mismos stacks de PS1. Un FITS todo NaN (fuera
+  de cobertura) se rechaza. El parche de HiPS también se cachea para siempre.
 
 > **Al subir `PS1.salida`, la caché queda fría y el disco pesa cuatro veces
 > más.** `salida` forma parte de la clave, así que 1024 no reaprovecha ni un
