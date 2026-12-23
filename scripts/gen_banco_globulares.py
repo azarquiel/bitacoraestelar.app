@@ -9,11 +9,12 @@ Glosario (simulador_ocular/CONTEXT.md): banco del globular, estrella de campo.
 Descarga reanudable (si se corta, se relanza igual y sigue):
 
   1. CELDAS: el cono se parte en celdas HEALPix por rango de source_id
-     (indexado). Cada celda es un job en AIP (--proveedor esa: el recambio).
+     (indexado). Cada celda es un job en AIP o en ESA: lo dice, por globular,
+     la columna `proveedor` del oráculo de #843 (banco_globular_843_dr4.tsv).
      Si toca MAXREC o el job falla, se parte en sus 4 hijas.
-  2. COMPLETITUD: la suma tiene que ser el COUNT(*) del mismo proveedor en el
-     oráculo de #843 (banco_globular_843_dr4.tsv), o el globular falla y no se
-     escribe. ESA y AIP difieren en una estrella del borde en algún cúmulo.
+  2. COMPLETITUD: la suma tiene que ser el COUNT(*) de ese mismo servidor en
+     el oráculo, o el globular falla y no se escribe. ESA y AIP difieren en
+     una estrella del borde en algún cúmulo.
   3. CAMPO: VB21 da source_id de DR3; se traducen a DR4 con
      gaiadr4.dr3_neighbourhood (probable_match), en ESA: AIP no admite listas
      largas. Las que se quedan sin pareja se cuentan en la salida.
@@ -63,6 +64,7 @@ globular»: primero el JS, luego los .bin y, cuando --servidor salga limpio, el 
 import argparse
 import datetime
 import functools
+import glob
 import json
 import math
 import os
@@ -105,11 +107,14 @@ PROVEEDORES = {
     'aip': functools.partial(av.tap_async, tap='https://gaia.aip.de/tap', extra={'QUEUE': '5m'}),
     'esa': av.tap_async,
 }
-# Medido en AIP el 2026-12-22: 1,2 M de filas, 10 s de consulta; cada job
-# cuesta además ~15 s fijos. Un cúmulo que cabe en uno no se parte.
-NIVEL_ENTERO = 3
-NIVEL_TROZO = 6
 MAX_FILAS_TROZO = 2_000_000    # MAXREC: tocarlo = partir la celda
+# Celda HEALPix con la que se empieza: el primer nivel cuyo tope pasa del COUNT.
+# AIP (2026-12-22): 1,2 M de filas, 10 s de consulta; cada job cuesta además
+# ~15 s fijos, así que un cúmulo que cabe en uno no se parte. ESA (2026-12-23):
+# corta el job a los 60 s y tarda por las estrellas de la celda, no del cono;
+# estos topes son ~1,3 M de filas por celda (medido: 43 s).
+NIVELES = {'aip': ((3, MAX_FILAS_TROZO), (6, math.inf)),
+           'esa': ((4, 350_000), (5, 1_400_000), (6, math.inf))}
 LOTE_CRUCE = 5000              # source_id por consulta: en ESA, 2545 tardan 32 s y 10 000, 76 s
 MAX_SIN_PAREJA = 10            # por lote: más es un CSV cortado (medido: 2 como mucho, #843)
 MARGEN_CELDAS = 0.05           # °: celdas_del_cono muestrea; sobran celdas, no faltan
@@ -235,11 +240,11 @@ def bajar_trozo(trabajo, g, nivel, ipix, tap):
     return a
 
 
-def bajar_cono(trabajo, g, n, tap):
+def bajar_cono(trabajo, g, n, tap, niveles):
     """Todas las filas del cono (`n` según el oráculo), celda a celda; una
     celda que no cabe se parte en sus 4 hijas. Las celdas son rangos
     disjuntos de source_id: la unión es exacta, sin duplicados."""
-    nivel = NIVEL_ENTERO if n < MAX_FILAS_TROZO else NIVEL_TROZO
+    nivel = next(nv for nv, tope in niveles if n < tope)
     pendientes = [(nivel, ip) for ip in av.celdas_del_cono(g['ra'], g['dec'], R_MAX + MARGEN_CELDAS, nivel)]
     partes = []
     while pendientes:
@@ -329,10 +334,13 @@ def leer_banco(datos):
 
 # ───────────────────────── Generación ─────────────────────────
 
-def generar_uno(g, zip_path, salida, trabajo, cuentas, tap, cruce=av.tap_async):
-    lote = bajar_cono(trabajo, g, cuentas[g['id']], tap)
+def generar_uno(g, zip_path, salida, trabajo, cuentas, tap, niveles, cruce=av.tap_async):
+    lote = bajar_cono(trabajo, g, cuentas[g['id']], tap, niveles)
     # Completitud: el COUNT exacto del mismo servidor (#843). Un fallo aquí no escribe nada.
     if len(lote) != cuentas[g['id']]:
+        # ESA no da `nrows`: una celda cortada solo se nota aquí. Se borran para que relanzar las pida.
+        for f in glob.glob(os.path.join(dir_trabajo(trabajo, g), 'v%d_t*' % VERSION_FORMATO)):
+            os.remove(f)
         raise RuntimeError('%s: %d filas, COUNT de Gaia %d' % (g['id'], len(lote), cuentas[g['id']]))
     campo, radio = leer_vb21(zip_path, g['vb21'])
     campo, sin_pareja = traducir_campo(trabajo, g, campo, cruce)
@@ -373,11 +381,11 @@ def leer_manifiesto(salida):
 
 # ───────────────────────── --validar (criterio 6) ─────────────────────────
 
-def oraculo(proveedor='aip'):
-    """id → COUNT(*) de ese servidor (columnas id, aip, esa)."""
+def oraculo(proveedor=None):
+    """id → servidor del que se baja, e id → COUNT(*) en él (o en `proveedor`, para todos)."""
     filas = [l.rstrip('\n').split('\t') for l in open(ORACULO, encoding='utf-8') if not l.startswith('#')]
-    k = filas[0].index(proveedor)
-    return {f[0]: int(f[k]) for f in filas[1:]}
+    filas = [dict(zip(filas[0], f)) for f in filas[1:]]
+    return {f['id']: f['proveedor'] for f in filas}, {f['id']: int(f[proveedor or f['proveedor']]) for f in filas}
 
 
 def densidad_plana(b, rh_arcmin):
@@ -482,7 +490,6 @@ def main():
     ap.add_argument('--solo', help='ids separados por comas')
     ap.add_argument('--validar', action='store_true')
     ap.add_argument('--servidor', metavar='URL', nargs='?', const=PUBLICADO, help='comprueba los .bin ya subidos')
-    ap.add_argument('--proveedor', choices=sorted(PROVEEDORES), default='aip')
     ap.add_argument('--salida', default=SALIDA)
     ap.add_argument('--trabajo', default=TRABAJO)
     a = ap.parse_args()
@@ -495,7 +502,7 @@ def main():
         sys.exit(1 if fallos else 0)
 
     if a.validar:
-        cuentas = oraculo(a.proveedor)
+        _, cuentas = oraculo()
         harris = {g['id']: g for g in leer_harris()}
         ids = a.solo.split(',') if a.solo else sorted(cuentas)
         fallos, sin_medir = [], []
@@ -520,14 +527,14 @@ def main():
         pobl = [g for g in pobl if g['id'] in quiero]
         assert len(pobl) == len(quiero), 'ids desconocidos'
     entradas = []
-    cuentas = oraculo(a.proveedor)
-    # Las celdas de un servidor no se mezclan con las de otro: el borde del cono no es idéntico.
-    trabajo = os.path.join(a.trabajo, a.proveedor)
+    proveedor, cuentas = oraculo()
     hechos = []                    # en_paralelo devuelve todo al final: se informa al terminar cada uno
 
     def uno(g):
+        prov = proveedor[g['id']]
         try:
-            r = generar_uno(g, a.zip, a.salida, trabajo, cuentas, PROVEEDORES[a.proveedor])
+            # Las celdas de un proveedor no se mezclan con las de otro: el borde del cono no es idéntico.
+            r = generar_uno(g, a.zip, a.salida, os.path.join(a.trabajo, prov), cuentas, PROVEEDORES[prov], NIVELES[prov])
             hechos.append(g)
             print('  ✓ %3d/%d %-10s %8d filas %6d campo, %d sin pareja en DR4'
                   % (len(hechos), len(pobl), g['id'], r['filas'], r['campo'], r['sin_pareja']), flush=True)

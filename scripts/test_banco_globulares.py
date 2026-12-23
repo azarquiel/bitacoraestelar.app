@@ -133,8 +133,8 @@ def cruce_falso(adql, maxrec):
     return filas
 
 
-def generar(salida, trabajo, cuentas, tap, cruce=cruce_falso):
-    return B.generar_uno(G, zp, os.path.join(d, salida), os.path.join(d, trabajo), cuentas, tap, cruce)
+def generar(salida, trabajo, cuentas, tap, cruce=cruce_falso, niveles=((6, np.inf),)):
+    return B.generar_uno(G, zp, os.path.join(d, salida), os.path.join(d, trabajo), cuentas, tap, niveles, cruce)
 
 
 d = tempfile.mkdtemp(prefix='banco_test_')
@@ -188,8 +188,13 @@ try:
     ok(LLAMADAS == [] and CRUCES == [] and e2 == e, 'reanudar no repite celdas ni cruce, y sale lo mismo')
     # Una consulta cuesta ~15 s fijos en AIP: un cúmulo que cabe en una no se parte.
     B.MAX_FILAS_TROZO = N + 1
-    generar('out3', 'trabajo3', cuentas, tap_falso())
+    generar('out3', 'trabajo3', cuentas, tap_falso(), niveles=B.NIVELES['aip'])
     ok(set(LLAMADAS) == {3}, 'si el COUNT cabe en una consulta, empieza por celdas de nivel 3 (%s)' % LLAMADAS)
+    # ESA corta el job a los 60 s: cuanto más denso el cúmulo, más pequeña la celda.
+    for n, nivel in ((N, 4), (1_000_000, 5), (5_000_000, 6)):
+        del LLAMADAS[:]
+        B.bajar_cono(os.path.join(d, 'esa%d' % n), G, n, tap_falso(), B.NIVELES['esa'])
+        ok(set(LLAMADAS) == {nivel}, 'en ESA, con %d filas empieza en nivel %d (%s)' % (n, nivel, sorted(set(LLAMADAS))))
     B.MAX_FILAS_TROZO = 120
     print('Cruce vacío:')
     try:
@@ -231,6 +236,7 @@ try:
     except RuntimeError as ex:
         ok('COUNT' in str(ex) and not os.path.exists(B.ruta_banco(os.path.join(d, 'out2'), G['id'])),
            'menos filas que el COUNT → falla en voz alta y no escribe')
+    ok(generar('out2', 'trabajo', cuentas, tap_falso())['filas'] == N, 'y sus celdas no se guardan: al relanzar se vuelven a pedir')
 
     print('Release (#843):')
     PROXY = open(os.path.join(B.RAIZ, 'simulador_ocular', 'gaia_proxy.php'), encoding='utf-8').read()
@@ -242,9 +248,13 @@ try:
     ok(mf['ruta'] == 'r1v2_%s/{archivo}' % B.RELEASE and mf['catalogo'] == 'Gaia DR4', 'carpeta propia: los .bin de DR3 son inmutables un año (%s)' % mf['ruta'])
     ok(B.ruta_banco('/x', G['id']) == '/x/' + mf['ruta'].replace('{archivo}', e['archivo']), 'el generador escribe donde dice el manifiesto')
     print('Oráculo (#843):')
+    proveedor, del_banco = B.oraculo()
     for prov in sorted(B.PROVEEDORES):
-        c4 = B.oraculo(prov)
+        c4 = B.oraculo(prov)[1]
         ok(len(c4) == 143 and min(c4.values()) > 0, '%s: COUNT de los 143, suma %d' % (prov, sum(c4.values())))
+        suyos = [i for i in proveedor if proveedor[i] == prov]
+        ok(all(del_banco[i] == c4[i] for i in suyos), 'los %d que se bajan de %s se comparan con su COUNT' % (len(suyos), prov))
+    ok(len(proveedor) == 143 and set(proveedor.values()) <= set(B.PROVEEDORES) == set(B.NIVELES), 'y cada cúmulo dice de qué servidor sale')
 
     print('Manifiesto de otra release:')
     ruta_man = os.path.join(d, 'manifiesto.json')

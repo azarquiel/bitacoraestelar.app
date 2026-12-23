@@ -34,9 +34,11 @@ Cambiar solo el nombre de la tabla no bastaba:
    así que una caché no puede mezclar releases. La carpeta DR3 (`r1v2/`) se queda en el servidor
    hasta verificar producción: volver atrás es subir el manifiesto anterior.
 3. **Completitud.** Las filas de cada cúmulo igualan el `COUNT(*)` DR4 del servidor del que se
-   bajan (`docs/validacion/banco_globular_843_dr4.tsv`), o el generador falla y no escribe. El
-   oráculo lleva una columna por servidor: en el borde del cono, AIP cuenta a veces alguna estrella
-   que ESA deja fuera. Las celdas de un servidor no se mezclan con las del otro.
+   bajan, o el generador falla y no escribe. 71 cúmulos se bajan de AIP y 72 de ESA: lo dice la
+   columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`, que lleva el recuento de los
+   dos. Sirven la misma tabla y solo difieren en 12 cúmulos, en una estrella cada uno: en el borde
+   del cono, AIP cuenta alguna que ESA deja fuera. Las celdas de un servidor no se mezclan con las
+   del otro.
 4. **Cruce del campo.** Los `source_id` de VB21 se traducen con `gaiadr4.dr3_neighbourhood`, solo
    con la pareja probable (`probable_match = 'true'`). El `COUNT(*)` no ve la marca y dejaría pasar
    un banco sin campo. Por eso el generador dice cuántas se quedan sin pareja en cada cúmulo y falla
@@ -49,10 +51,13 @@ Cambiar solo el nombre de la tabla no bastaba:
 
 ### Descartado
 
-- **Bajar las filas de ESA, ARI o GAVO.** ESA aborta el job anónimo a los 60 s y ARI no contesta
-  con `MAXREC` a partir de 199 999 (`0014-adquisicion-gaia-por-regimen-de-densidad.md`); GAVO no
-  tiene DR4 (`docs/notas/proveedores-gaia-dr4.md`). AIP sirve el espejo completo; ESA queda de
-  recambio (`--proveedor esa`).
+- **Un solo servidor para los 143.** El banco empezó en AIP, que sirve el espejo completo y admite
+  celdas más grandes. Dejó de contestar la noche de la descarga, con 72 cúmulos por bajar. Esos
+  salen de ESA, que corta el job anónimo a los 60 s: sus celdas son más pequeñas (`NIVELES` en
+  `scripts/gen_banco_globulares.py`; `docs/notas/proveedores-gaia-dr4.md` §2.1).
+- **Bajar las filas de ARI o GAVO.** ARI no contesta con `MAXREC` a partir de 199 999
+  (`0014-adquisicion-gaia-por-regimen-de-densidad.md`) y GAVO no tiene DR4
+  (`docs/notas/proveedores-gaia-dr4.md`).
 - **Hacer el cruce en AIP.** No admite las listas largas de `source_id` y ESA sí
   (`docs/notas/proveedores-gaia-dr4.md` §2.1).
 - **Escribir la release en cada `.bin`.** Obliga a un formato 3 y a tocar el lector, para un dato

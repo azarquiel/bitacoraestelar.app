@@ -106,6 +106,13 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   cono, AIP deja pasar estrellas hasta unas 10⁻⁸ grados por fuera del radio y ESA no: el mismo
   `COUNT(*)` puede dar una más en AIP (`../validacion/banco_globular_843_dr4.tsv`, una columna por
   servidor).
+- **AIP caído y relevo por ESA (#843, 2026-12-23)**: desde la 01:24, AIP contesta a toda consulta
+  TAP con HTTP 503 `no available server`, o corta la respuesta en 0 bytes, mientras
+  `/tap/availability` sigue diciendo que está disponible. ESA, por su asíncrono anónimo, sirve de
+  relevo con celdas pequeñas: una de nivel 6 en NGC 6540 (1 294 065 filas, 99,7 MB) son 10 s de
+  consulta y 43 s de reloj; una de 613 filas, 14 y 33 s. La de nivel 4 con el centro de NGC 6681
+  abortó a los 60 s. ARI no dio ninguna celda de nivel 7 con `MAXREC` = 175 000 (`The read operation
+  timed out`).
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 

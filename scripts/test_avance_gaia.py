@@ -331,6 +331,8 @@ try:
         ok('cortado' in str(e), 'si siempre llega cortado, falla (%s)' % e)
     pedidos, _ = uws_falso([cortado], None)
     ok(len(G.tap_async('Q', 9)) == 2 and pedidos[0][0] == G.TAP + '/async', 'sin `nrows` (ESA) se acepta; por defecto va a ESA')
+    uws_falso([b'', entero], None)
+    ok(len(G.tap_async('Q', 9)) == 3, 'un cuerpo vacío no es «0 filas», que trae cabecera: se vuelve a pedir')
 finally:
     G._abrir_sin_redir, G._http, time.sleep = _red
 ok(np.isnan(G._num('NULL')) and np.isnan(G._num('')) and G._num('1.5') == 1.5, 'NULL (AIP) y vacío son la misma falta de dato')

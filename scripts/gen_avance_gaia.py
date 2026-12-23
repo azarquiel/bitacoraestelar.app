@@ -482,6 +482,8 @@ def tap_async(adql, maxrec, tap=None, extra=None):
                 raise JobFallido('job %s: %s' % (fase, _http(job + '/error')[:300]))
             cuerpo = _http(job + '/results/result', timeout=1800).decode()
             filas = list(csv.reader(io.StringIO(cuerpo)))
+            if not filas:       # sin filas llega la cabecera; ESA ha dado 200 con 0 bytes
+                raise RuntimeError('CSV vacío, sin cabecera: %s' % adql[:80])
             # AIP puede cortar el CSV en un fin de línea (#773), pero su job dice
             # cuántas filas hay. ESA no lo dice.
             n = re.search(r'id="nrows"[^>]*>(\d+)<', _http(job, timeout=60).decode())

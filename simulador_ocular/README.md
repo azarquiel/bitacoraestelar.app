@@ -1282,8 +1282,10 @@ En `/wp-content/uploads/bitacora/banco_globular/`:
 
 Generar (reanudable; ≤ 2 consultas a la vez; trabajo en
 `.scratch/banco_globular/<proveedor>/dr4/`; necesita `clusters.zip` de Zenodo
-4891252). Las filas salen de la cola asíncrona de AIP por **celdas HEALPix de
-`source_id`**, partiendo la que no cabe; `--proveedor esa` es el recambio. VB21
+4891252). Las filas salen por **celdas HEALPix de `source_id`**, partiendo la
+que no cabe, de la cola asíncrona de AIP o de la de ESA: cuál, lo dice por
+cúmulo la columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`.
+Si un servidor cae, se cambia ahí y se relanza. VB21
 identifica las estrellas por el `source_id` de DR3: se pasan a DR4 con
 `gaiadr4.dr3_neighbourhood` (`probable_match`), siempre en ESA, porque AIP no
 admite listas largas.

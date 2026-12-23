@@ -92,12 +92,13 @@ def oraculo():
     dr3 = {f[0]: int(f[3]) for f in csv.reader(open(B.spike.SALIDA_C, encoding='utf-8'), delimiter='\t')
            if f[0][0] != '#' and f[0] != 'id'}
     pob = sorted((g for g in B.leer_harris() if g['id'] in dr3), key=lambda g: dr3[g['id']])
+    proveedor, _ = B.oraculo()
     aip, esa = contar('aip', pob, dr3), contar('esa', pob, dr3)
     av.escribir_atomico(B.ORACULO, (
         '# #843 · COUNT(*) de %s por globular, G ≤ 20 a %.2f° (R_MAX), en AIP y en ESA (%s).\n'
-        '# El banco se compara con la columna del servidor del que se baja. El de DR3: banco_globular_601_c.tsv.\n'
-        'id\taip\tesa\n' % (B.TABLA, B.R_MAX, datetime.date.today())
-        + ''.join('%s\t%d\t%d\n' % (i, aip[i], esa[i]) for i in sorted(dr3))).encode())
+        '# El banco se compara con la columna del servidor del que se baja (`proveedor`). El de DR3: banco_globular_601_c.tsv.\n'
+        'id\taip\tesa\tproveedor\n' % (B.TABLA, B.R_MAX, datetime.date.today())
+        + ''.join('%s\t%d\t%d\t%s\n' % (i, aip[i], esa[i], proveedor[i]) for i in sorted(dr3))).encode())
     print('AIP %d · ESA %d · distintos %s' % (sum(aip.values()), sum(esa.values()),
                                               {i: esa[i] - aip[i] for i in sorted(aip) if esa[i] != aip[i]}))
 
@@ -170,10 +171,10 @@ def repetidas(ra, dec, sep=0.05 / 3600):
 def campo(manifiesto_dr3, zip_path):
     dr3, dr4 = ({e['id']: e for e in json.load(open(r, encoding='utf-8'))['globulares']}
                 for r in (manifiesto_dr3, os.path.join(B.SALIDA, 'manifiesto.json')))
-    filas, esa, borde = [], B.oraculo('esa'), 0.0
+    filas, (proveedor, esa), borde = [], B.oraculo('esa'), 0.0
     for g in B.poblacion(zip_path):
         sids, _ = B.leer_vb21(zip_path, g['vb21'])
-        celdas = os.path.join(B.dir_trabajo(os.path.join(B.TRABAJO, 'aip'), g), '')
+        celdas = os.path.join(B.dir_trabajo(os.path.join(B.TRABAJO, proveedor[g['id']]), g), '')
         p = np.concatenate([np.load(r) for r in glob.glob(celdas + 'campo_%d_*.npy' % B.LOTE_CRUCE)])
         c = np.concatenate([np.load(r)[['ra', 'dec']] for r in glob.glob(celdas + 'v%d_t*.npy' % B.VERSION_FORMATO)])
         sale = av.distancia_angular(g['ra'], g['dec'], c['ra'], c['dec']) - B.R_MAX
@@ -190,7 +191,7 @@ def campo(manifiesto_dr3, zip_path):
           % (len(filas), t[0], by[0] / 1e9, t[1], by[1] / 1e9, t[1] / t[0]))
     print('# vb21 = estrellas de campo de VB21 (sin corte en G); de ellas: con pareja probable en DR4, con dos,'
           ' las que cambian de source_id y sin pareja.')
-    print('# fuera = filas de AIP a más de %.2f° del centro, como mucho por %.1e°: la tolerancia de su servidor en el borde.'
+    print('# fuera = filas a más de %.2f° del centro, como mucho por %.1e°: la tolerancia de AIP en el borde.'
           ' DR4 − fuera = COUNT(*) de ESA en %d de %d.' % (B.R_MAX, borde, sum(f[2] - f[10] == esa[f[0]] for f in filas), len(filas)))
     print('# repetidas = parejas de filas DR4 a menos de 0,05″.')
     print('id\tfilas_dr3\tfilas_dr4\tcampo_dr3\tcampo_dr4\tvb21\tcon_pareja\tcon_dos\tcambian\tsin_pareja\tfuera\trepetidas')
