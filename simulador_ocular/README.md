@@ -145,7 +145,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia por TAP (DR4 en ESA; DR3 en GAVO o CDS si ESA falla; ver ADR 0042 y sus enmiendas #692 y #681), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ARI o ESA; DR3 en GAVO o CDS si las dos fallan; ver ADR 0042 y sus enmiendas), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
@@ -1252,9 +1252,11 @@ Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
 ### Banco del globular (`banco_globular/`)
 
-Gaia DR3 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
-de `globulares-datos.js` (~100 M de filas, ~1,12 GiB), con la marca de estrella
-de campo de Vasiliev & Baumgardt 2021 (ADR 0041, #583;
+Gaia DR4 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
+de `globulares-datos.js` (107,7 M de filas, 1,40 GB), con la marca de estrella
+de campo de Vasiliev & Baumgardt 2021 (#583 y #843;
+`docs/adr/0041-banco-del-globular.md`,
+`docs/adr/0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`,
 `docs/notas/pertenencia-vb21.md`). Si el cono del ocular cae dentro del círculo
 de un banco, el cliente no pide nada a Gaia; si se sale, pide al proxy solo la
 franja de fuera (`excl=ra,dec,r`). Sin manifiesto o sin fichero, el camino de
@@ -1262,42 +1264,68 @@ siempre.
 
 En `/wp-content/uploads/bitacora/banco_globular/`:
 
-- `r1v2/<id>.bin` — un fichero por globular (`NGC_6205.bin`). Cabecera de 212 B
-  (firma `BGLO`, versión, regla, centro, R_MAX, radio de VB21, filas, filas de
-  campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B **ordenadas por
-  G**: las 12 del Avance, con la marca de campo en el bit alto de G, y 1 B de
-  astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por `Range` la cabecera
-  y luego solo las filas hasta su magnitud. `r1v2` = regla de pertenencia 1,
-  formato 2: otra regla (#596) u otro formato cambia de carpeta, y el
-  manifiesto la anuncia en `ruta`. El cliente sigue leyendo el formato 1
-  (`r1/`, 12 B): sus filas llegan sin marca y no se filtran.
-- `manifiesto.json` — versión, regla, R_MAX y la lista de globulares (id,
-  centro, fichero, filas). Lo pide el cliente al cargar.
+- `r1v2_dr4/<id>.bin` — un fichero por globular (`NGC_6205.bin`). Cabecera de
+  212 B (firma `BGLO`, versión, regla, centro, R_MAX, radio de VB21, filas,
+  filas de campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B
+  **ordenadas por G**: las 12 del Avance, con la marca de campo en el bit alto
+  de G, y 1 B de astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por
+  `Range` la cabecera y luego solo las filas hasta su magnitud. `r1v2_dr4` =
+  regla de pertenencia 1, formato 2, Gaia DR4: otra regla (#596), otro formato
+  u otra release cambia de carpeta, y el manifiesto la anuncia en `ruta`. El
+  cliente sigue leyendo la carpeta de DR3 (`r1v2/`) y el formato 1 (`r1/`,
+  12 B): las filas del formato 1 llegan sin marca de astrometría y no se
+  filtran.
+- `manifiesto.json` — versión, regla, release, tabla, R_MAX y la lista de
+  globulares (id, centro, fichero, filas, estrellas de campo y `sin_pareja`:
+  cuántas de VB21 no tienen pareja en DR4). Lo pide el cliente al cargar. Con
+  `release: "dr4"` marca cada fila del banco como DR4 (conversión a V y
+  estrellas sintéticas); sin esa clave, las toma por DR3.
 - `.htaccess` — como el del Avance: `.bin` inmutables un año, manifiesto
   `no-cache`.
 
-Generar (reanudable; ≤ 2 consultas a la vez en GAVO; trabajo en
-`.scratch/banco_globular/`; necesita `clusters.zip` de Zenodo 4891252). Va en
-**síncrono por celdas HEALPix de `source_id`**, partiendo la celda que no cabe:
-la cola asíncrona de GAVO llegó a ~9 h por job. Medido el 2026-11-22: M13 en
-16 s, M22 (1,64 M filas) en 3 min 41 s; los 143, unas 2 h (el 2026-11-24, con
-el formato 2, unas 5 h).
+Generar (reanudable; ≤ 2 consultas a la vez; trabajo en
+`.scratch/banco_globular/<proveedor>/dr4/`; necesita `clusters.zip` de Zenodo
+4891252). Las filas salen por **celdas HEALPix de `source_id`**, partiendo la
+que no cabe, de la cola asíncrona de AIP o de la de ESA: cuál, lo dice por
+cúmulo la columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`.
+Si un servidor cae, se cambia ahí y se relanza. La noche del 2026-12-22,
+71 cúmulos (22,6 M de filas) bajaron de AIP en 1 h 40 min y 72 (85,1 M) de ESA
+en 4 h 16 min.
+
+VB21 identifica las estrellas por el `source_id` de DR3: se pasan a DR4 con
+`gaiadr4.dr3_neighbourhood` (`probable_match`), siempre en ESA, porque AIP no
+admite listas largas.
 
 ```
 python3 scripts/gen_banco_globulares.py --zip clusters.zip --solo 'NGC 6205'   # uno, sin manifiesto
 python3 scripts/gen_banco_globulares.py --zip clusters.zip                     # los 143 + manifiesto
 python3 scripts/gen_banco_globulares.py --validar                              # criterio 6, antes del FTP
+python3 scripts/gen_banco_globulares.py --servidor                             # tras subir los .bin, antes del manifiesto
 ```
 
-`--validar` exige por globular: filas = COUNT de Gaia
-(`docs/validacion/banco_globular_601_c.tsv`), histograma = filas, radio de VB21
-escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con margen de
-Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es 2-4 r_h). Test sin red: `python3 scripts/test_banco_globulares.py`.
+`--validar` exige por globular: filas = COUNT de Gaia DR4 en el servidor del que
+se bajó (`docs/validacion/banco_globular_843_dr4.tsv`), histograma = filas,
+radio de VB21 escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con
+margen de Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es
+2-4 r_h). `--validar` y `--servidor` fallan si `manifiesto.json` apunta a otra
+carpeta: sería el de la release anterior. Test sin red: `python3 scripts/test_banco_globulares.py`.
 
-**Publicar: `r1v2/` entero, luego `.htaccess`, y el manifiesto el ÚLTIMO, solo
-con `--validar` limpio.** Pasar de formato es regenerar los 143 desde cero: los
-`.npy` del formato 1 no traen la columna de astrometría. El proxy tiene que estar subido antes que el manifiesto:
-uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
+**Publicar, en este orden y solo con `--validar` limpio:**
+
+1. `resources/js/bitacora-gaia-render.js` y las dos páginas que lo cargan: un
+   cliente viejo leería las filas de DR4 como si fueran de DR3. El proxy también
+   tiene que estar subido: uno viejo ignora `excl` y devolvería el cono entero
+   (filas repetidas).
+2. Guardar, fuera de `banco_globular/`, una copia del `manifiesto.json` que haya
+   en producción: es la vuelta atrás.
+3. `r1v2_dr4/` entero y `.htaccess`.
+4. `--servidor`: firma `BGLO` y tamaño de los 143 en producción. El código HTTP
+   no basta: una subida cortada también contesta 200.
+5. `manifiesto.json`, el ÚLTIMO.
+
+La carpeta de DR3 (`r1v2/`) se queda en el servidor hasta verificar producción:
+para volver atrás basta subir el manifiesto guardado. Pasar de formato o de
+release es regenerar los 143 desde cero.
 
 ---
 

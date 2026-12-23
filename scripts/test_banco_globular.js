@@ -105,7 +105,7 @@ function servidor(url, init) {
   if (/banco_globular\/manifiesto\.json$/.test(url)) {
     return Promise.resolve(M.manifiesto ? respuesta(200, M.manifiesto) : respuesta(404, null));
   }
-  if (/banco_globular\/r1(v2)?\//.test(url)) {
+  if (/banco_globular\/r1(v2(_dr4)?)?\//.test(url)) {
     if (M.binStatus !== 200) return Promise.resolve(respuesta(M.binStatus, null));
     var bin = M.roto ? new ArrayBuffer(100) : bancoBin(G, M.banco.filter(function (s) {
       return distancia(G.ra, G.dec, s[0], s[1]) <= 1.08;
@@ -127,7 +127,7 @@ function servidor(url, init) {
     // Gaia no trae la marca de campo; la de astrometría, solo el proxy nuevo (#623).
     return M.proxyMarca ? s.slice(0, 4).concat([s[5] ? 95 : 3]) : s.slice(0, 4);
   });
-  return Promise.resolve(respuesta(200, { data: data, fondo: null }));
+  return Promise.resolve(respuesta(200, { data: data, fondo: null, release: M.proxyRelease }));
 }
 function nuevoMundo(extra) {
   MUNDO = mundo(extra); PETICIONES = [];
@@ -135,7 +135,7 @@ function nuevoMundo(extra) {
   R.reiniciarBanco();
 }
 function alProxy() { return PETICIONES.filter(function (p) { return p.url.indexOf('gaia_proxy.php') >= 0; }); }
-function alBanco() { return PETICIONES.filter(function (p) { return /banco_globular\/r1(v2)?\//.test(p.url); }); }
+function alBanco() { return PETICIONES.filter(function (p) { return /banco_globular\/r1(v2(_dr4)?)?\//.test(p.url); }); }
 function verdad(ra, dec, rad, mag) {
   var c = R.conoProxy(ra, dec, rad), m = Math.ceil(mag / 0.5 - 1e-9) * 0.5;
   return CIELO.filter(function (s) { return distancia(c.ra, c.dec, s[0], s[1]) <= c.rad && s[2] < m; });
@@ -300,6 +300,49 @@ casos.push(function () {
     return R.consultar(G.ra, G.dec, 30, 16.2);
   }).then(function (lista) {
     ok(lista.every(function (f) { return f.length === 4; }), 'proxy de caché vieja (4 columnas): sin marca');
+  });
+});
+
+/* #843: cada fila lleva la release de su origen. La del banco la dice el
+   manifiesto (sin ella, DR3); la de la franja, la respuesta del proxy. Con ella
+   magVGaia elige la G − V, y pintarCumulo la completitud de las sintéticas
+   (test_completitud_release.js). */
+casos.push(function () {
+  console.log('Release del banco (#843):');
+  var DR4 = Object.assign({}, MANIFIESTO, { version: 2, release: 'dr4', ruta: 'r1v2_dr4/{archivo}' });
+  var conColor = function (f) { return f[3] != null; };
+  var vDr3 = function (f) { return R.magVGaia(f) === f[2] - R.gMenosV(f[3]); };
+  // Releases de las filas de dentro y de fuera del círculo del banco, en una vista que se sale de él.
+  function reparto(man, proxy) {
+    var visto = { dentro: {}, fuera: {} }, provisional = null;
+    nuevoMundo({ manifiesto: man, proxyRelease: proxy });
+    return R.consultar(G.ra, G.dec + 0.5, 90, 17, { alAvance: function (l) { provisional = l.map(function (f) { return f.release || 'dr3'; }); } })
+      .then(function (lista) {
+        lista.forEach(function (f) { visto[distancia(G.ra, G.dec, f[0], f[1]) <= 1.07 ? 'dentro' : 'fuera'][f.release || 'dr3'] = 1; });
+        return { dentro: Object.keys(visto.dentro).join(), fuera: Object.keys(visto.fuera).join(), provisional: provisional };
+      });
+  }
+  nuevoMundo({ manifiesto: DR4 });
+  return R.consultar(G.ra, G.dec, 30, 16.2).then(function (lista) {
+    ok(alProxy().length === 0 && lista.length > 0 && lista.every(function (f) { return f.release === 'dr4'; }),
+       "manifiesto con release 'dr4': todas las filas del banco son DR4 (" + lista.length + ')');
+    ok(lista.filter(conColor).some(function (f) { return !vDr3(f); }), 'y su V sale con la G − V de DR4');
+    ok(mismas(lista, verdad(G.ra, G.dec, R.radioConsulta(30), 16.2)), 'las filas son las mismas');
+    nuevoMundo({ manifiesto: Object.assign({}, DR4, { release: undefined }) });
+    return R.consultar(G.ra, G.dec, 30, 16.2);
+  }).then(function (lista) {
+    ok(lista.length > 0 && lista.every(function (f) { return f.release === undefined; }), 'manifiesto sin release: DR3, sin marca');
+    ok(lista.filter(conColor).every(vDr3), 'y su V sale con la G − V de DR3');
+    return reparto(DR4, 'dr3');
+  }).then(function (r) {
+    ok(r.dentro === 'dr4' && r.fuera === 'dr3', 'banco DR4 y franja del respaldo DR3: cada fila conserva la suya (' + r.dentro + ' / ' + r.fuera + ')');
+    ok(r.provisional && r.provisional.length > 0 && r.provisional.every(function (x) { return x === 'dr4'; }), 'la vista provisional ya sale marcada');
+    return reparto(DR4, 'dr4');
+  }).then(function (r) {
+    ok(r.dentro === 'dr4' && r.fuera === 'dr4', 'banco y franja DR4: todo DR4 (' + r.dentro + ' / ' + r.fuera + ')');
+    return reparto(MANIFIESTO, 'dr4');
+  }).then(function (r) {
+    ok(r.dentro === 'dr3' && r.fuera === 'dr4', 'banco viejo y franja DR4: el banco sigue siendo DR3 (' + r.dentro + ' / ' + r.fuera + ')');
   });
 });
 
