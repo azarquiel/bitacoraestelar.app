@@ -1407,7 +1407,7 @@
       /* ══════════════════ MODO "CUALQUIER OBJETO" ══════════════════
          Pública, sin sesión (para ocultarla, window.BITACORA_OCULAR_LIBRE =
          false). El campo nombre sugiere primero contra el catálogo local
-         (cúmulos abiertos + galaxias + nebulosas, ver catalogoLibre); si no hay
+         (globulares + cúmulos abiertos + dobles + galaxias + nebulosas, ver catalogoLibre); si no hay
          coincidencia, cae a buscar por nombre en SIMBAD o admite RA/Dec a mano.
          Es la única forma de apuntar a una galaxia o a una nebulosa, que se
          pintan como capa por campo y no tienen pestaña propia en el selector.
@@ -1452,8 +1452,10 @@
          registro. Aquí solo quedan los textos y dónde se escribe el resultado.
          Buscar un nombre SÍ pisa lo que hubiera en las cajas de RA/Dec: es lo que
          se está pidiendo al escribirlo. */
+      var buscadorLibre = null;
       var resolutor = BitacoraBase.resolutorNombre({
         onResuelto: function (d) {
+          if (buscadorLibre) buscadorLibre.cerrar();   // la lista tapaba el resultado
           $('sim-libre-ra').value = BitacoraBase.formatRA(d.ra);
           $('sim-libre-dec').value = BitacoraBase.formatDec(d.dec);
           fijarObjetoLibre(d.q, d.otype);
@@ -1464,7 +1466,7 @@
           else { libreEstado('No se pudo consultar SIMBAD. Introduce RA/Dec a mano.'); }
         }
       });
-      // Catálogo combinado (cúmulos abiertos + dobles + galaxias + nebulosas) para sugerir
+      // Catálogo combinado (globulares + cúmulos abiertos + dobles + galaxias + nebulosas) para sugerir
       // en modo libre antes de tirar de SIMBAD. Los cúmulos ya vienen como
       // objetos completos (CATALOGO_CUMULOS); galaxias/nebulosas son filas
       // crudas [nombre, alt, RA°, Dec°, ...] en grados (ver galaxias-datos.js /
@@ -1483,7 +1485,8 @@
             };
           }).filter(function (o) { return o.id; });
         }
-        return CATALOGO_CUMULOS
+        return CATALOGO_GLOBULARES
+          .concat(CATALOGO_CUMULOS)
           .concat(CATALOGO_DOBLES)
           .concat(filas(window.BITACORA_GALAXIAS, 'galaxia'))
           .concat(filas(window.BITACORA_NEBULOSAS, 'nebulosa'));
@@ -1495,7 +1498,7 @@
           var el = $(id); if (el) el.addEventListener('change', function () { fijarObjetoLibre($('sim-libre-nombre').value.trim(), ''); });
         });
         if (nom && window.BitacoraBase && $('sim-libre-sugg')) {
-          BitacoraBase.montarBuscadorCatalogo({
+          buscadorLibre = BitacoraBase.montarBuscadorCatalogo({
             input: nom, suggest: $('sim-libre-sugg'),
             fuente: catalogoLibre,
             texto: function (o) { return o.nombre; },
@@ -1507,6 +1510,7 @@
             max: 12,
             sinResultados: 'Sin coincidencias en el catálogo local · sigue escribiendo para buscar en SIMBAD',
             onElegir: function (o) {
+              resolutor.programar('');   // la consulta pendiente pisaría lo elegido
               nom.value = o.nombre;
               $('sim-libre-ra').value = BitacoraBase.formatRA(sexToDeg(o.ra, true));
               $('sim-libre-dec').value = BitacoraBase.formatDec(sexToDeg(o.dec, false));
