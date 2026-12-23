@@ -145,7 +145,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia por TAP (DR4 en ESA; DR3 en GAVO o CDS si ESA falla; ver ADR 0042 y sus enmiendas #692 y #681), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ARI o ESA; DR3 en GAVO o CDS si las dos fallan; ver ADR 0042 y sus enmiendas), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
