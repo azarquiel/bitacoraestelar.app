@@ -474,7 +474,7 @@ def pedir_publicado(url):
 
 def fallos_servidor(man, base, pedir=pedir_publicado):
     """Los .bin del manifiesto que no están enteros en el servidor. El código
-    HTTP no basta: uno que falta puede contestar 200 con HTML."""
+    HTTP no basta: una subida cortada también contesta 200."""
     fallos = []
     for e in man['globulares']:
         try:

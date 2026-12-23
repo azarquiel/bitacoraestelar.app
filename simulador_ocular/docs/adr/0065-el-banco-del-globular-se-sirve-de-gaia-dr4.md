@@ -37,18 +37,23 @@ Cambiar solo el nombre de la tabla no bastaba:
    bajan, o el generador falla y no escribe. 71 cúmulos se bajan de AIP y 72 de ESA: lo dice la
    columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`, que lleva el recuento de los
    dos. Sirven la misma tabla y solo difieren en 12 cúmulos, en una estrella cada uno: en el borde
-   del cono, AIP cuenta alguna que ESA deja fuera. Las celdas de un servidor no se mezclan con las
-   del otro.
+   del cono, AIP cuenta alguna que ESA deja fuera. En los `.bin` son dos filas, a menos de 5·10⁻⁸°
+   del borde (`docs/validacion/campo_843.txt`, columna `fuera`). Las celdas de un servidor no se
+   mezclan con las del otro.
 4. **Cruce del campo.** Los `source_id` de VB21 se traducen con `gaiadr4.dr3_neighbourhood`, solo
    con la pareja probable (`probable_match = 'true'`). El `COUNT(*)` no ve la marca y dejaría pasar
    un banco sin campo. Por eso el generador dice cuántas se quedan sin pareja en cada cúmulo y falla
    si en un lote del cruce faltan más de 10 (`MAX_SIN_PAREJA`): sería un CSV cortado, y ESA no dice
-   cuántas filas tenía que traer.
+   cuántas filas tenía que traer. De las 594 109 de VB21, 1 754 cambian de `source_id` y 38 no
+   tienen pareja, 3 como mucho en un cúmulo. Sin traducir, 1 515 filas de campo pasarían por
+   miembros; 281 son de M12, que tiene 2 087 (`docs/validacion/campo_843.txt`).
 5. **Cliente.** El manifiesto lleva `release`. El cliente marca con ella las filas del banco; sin
    esa clave son DR3. Cada fila conserva la suya, también si la franja exterior llega en otra.
 6. **Presupuesto.** El dueño lo amplía de 1,25 a **1,75 GB**. El banco ocupa 1,400 GB: 107 713 764
    filas, ×1,072 sobre DR3 (`docs/validacion/banco_globular_843_dr4.tsv` y
-   `docs/validacion/banco_globular_601_c.tsv`).
+   `docs/validacion/banco_globular_601_c.tsv`). No crecen todos: por cúmulo va de ×0,979 (NGC 6325)
+   a ×1,866 (ω Cen), y 54 de los 143 tienen menos filas que en DR3
+   (`docs/validacion/campo_843.txt`).
 
 ### Descartado
 
@@ -80,6 +85,10 @@ filas que en DR3 y el segundo no cuadraba con su recuento.
 
 - **Filas.** Las de los dos igualan ahora su `COUNT(*)`, en AIP y en ESA. El cono de 47 Tuc de aquel
   ADR no cortaba en G y llegaba a 22,5 (`docs/validacion/dr4_722/ngc0104_dr4.csv`).
+- **Repetidas.** DR4 trae parejas de filas a menos de 0,05″, cada una con su `source_id`: 2 152 en
+  ω Cen y 661 en 47 Tuc. Pasa en 9 de los 143; donde más, en NGC 6522 y NGC 6528, que comparten
+  campo: 11 754 (`docs/validacion/campo_843.txt`). No se quitan, porque qué filas se dibujan queda
+  fuera de este ADR.
 - **Núcleo.** El anillo interior conserva 1,202 veces el flujo del modelo en 47 Tuc y 1,196 en
   ω Cen; con DR3 eran 0,940 y 0,787 (`docs/validacion/nucleo_843.txt`). El exceso es del tamaño del
   de M13, pero ningún ADR les ha puesto tope.

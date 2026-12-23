@@ -1285,8 +1285,11 @@ Generar (reanudable; ≤ 2 consultas a la vez; trabajo en
 4891252). Las filas salen por **celdas HEALPix de `source_id`**, partiendo la
 que no cabe, de la cola asíncrona de AIP o de la de ESA: cuál, lo dice por
 cúmulo la columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`.
-Si un servidor cae, se cambia ahí y se relanza. VB21
-identifica las estrellas por el `source_id` de DR3: se pasan a DR4 con
+Si un servidor cae, se cambia ahí y se relanza. La noche del 2026-12-22,
+71 cúmulos (22,6 M de filas) bajaron de AIP en 1 h 40 min y 72 (85,1 M) de ESA
+en 4 h 16 min.
+
+VB21 identifica las estrellas por el `source_id` de DR3: se pasan a DR4 con
 `gaiadr4.dr3_neighbourhood` (`probable_match`), siempre en ESA, porque AIP no
 admite listas largas.
 
@@ -1313,8 +1316,8 @@ carpeta: sería el de la release anterior. Test sin red: `python3 scripts/test_b
 2. Guardar, fuera de `banco_globular/`, una copia del `manifiesto.json` que haya
    en producción: es la vuelta atrás.
 3. `r1v2_dr4/` entero y `.htaccess`.
-4. `--servidor`: firma `BGLO` y tamaño de los 143 en producción. Un fichero que
-   falta puede contestar 200 con una página HTML.
+4. `--servidor`: firma `BGLO` y tamaño de los 143 en producción. El código HTTP
+   no basta: una subida cortada también contesta 200.
 5. `manifiesto.json`, el ÚLTIMO.
 
 La carpeta de DR3 (`r1v2/`) se queda en el servidor hasta verificar producción:
