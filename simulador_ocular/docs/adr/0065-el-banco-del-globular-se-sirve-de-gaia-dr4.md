@@ -4,14 +4,15 @@ Estado: aceptado
 Ticket #843 (hijo de #598). Toca producción: `resources/js/bitacora-gaia-render.js` y los datos
 de `banco_globular/` (carpeta `r1v2_dr4/` y `manifiesto.json`).
 
-Enmienda a: `0041-banco-del-globular.md` (release, cruce del campo y presupuesto de disco). El
-radio (1,08°), el corte (G ≤ 20), el formato y la elección de (C) no cambian.
+Enmienda a: `0041-banco-del-globular.md` (release, cruce del campo y presupuesto de disco) y
+`0042-ari-tercer-proveedor-de-la-sonda.md` (el banco ya no es DR3). Del 0041 no cambian el radio
+(1,08°), el corte (G ≤ 20), el formato ni la elección de (C).
 
 # 0065 · El banco del globular se sirve de Gaia DR4
 
 ## Contexto
 
-El banco del globular salía de Gaia DR3 en los 143 globulares. #683 llevó a DR4 el proxy y el
+El banco del globular salía de Gaia DR3 en los 143 globulares. #681 llevó a DR4 el proxy; #683, el
 Avance, y dejó el banco en DR3 a propósito.
 
 DR4 separa más estrellas en los núcleos densos. En M13, entre G 17 y 18, la completitud frente a
