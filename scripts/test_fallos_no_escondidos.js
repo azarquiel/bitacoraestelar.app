@@ -174,16 +174,26 @@ function montarSimulador() {
   global.fetch = function () { return Promise.reject(new TypeError('Failed to fetch')); };
   ['resources/js/bitacora-base.js', 'resources/js/bitacora-equipo.js',
    'resources/js/bitacora-gaia-render.js', 'resources/js/bitacora-ps1.js',
+   'resources/js/bitacora-cumulos.js',
    'simulador_ocular/resources/js/bitacora-peticion-vista.js'].forEach(cargar);
 
   // Dos estrellas de carbono: la primera es la elegida al arrancar.
+  global.BITACORA_GLOBULARES = [['NGC 6205', 'M 13', 250.42183, 36.45986, 0.62, 1.69, 1.53, 16.59]];
   global.BITACORA_CARBONO = [
     { id: 'C1', nombre: 'Primera', constelacion: '', ra: '04 45 42', dec: '+28 31 00', mag: 6, tipo: 'carbono' },
     { id: 'C2', nombre: 'Segunda', constelacion: '', ra: '12 45 07', dec: '+60 19 00', mag: 5, tipo: 'carbono' }
   ];
   // Los buscadores de catálogo se capturan para poder «elegir» a mano.
-  var buscadores = [];
-  BitacoraBase.montarBuscadorCatalogo = function (cfg) { buscadores.push(cfg); };
+  var buscadores = [], resolutor = null;
+  BitacoraBase.montarBuscadorCatalogo = function (cfg) {
+    buscadores.push(cfg);
+    return { buscar: function () {}, cerrar: function () { cfg.cerrado = true; } };
+  };
+  BitacoraBase.resolutorNombre = function (cfg) {
+    resolutor = cfg;
+    cfg.pedidos = [];
+    return { programar: function (q) { cfg.pedidos.push(q); } };
+  };
   BitacoraBase.montarCielo = function () {};
 
   // Las tres salidas a la red del simulador, controladas por el test.
@@ -211,6 +221,8 @@ function montarSimulador() {
       $: $, red: red, lecturas: lecturas, errores: errores,
       espiarErrores: function () { errores.length = 0; console.error = function () { errores.push([].slice.call(arguments)); }; },
       soltarErrores: function () { console.error = consolaError; },
+      libre: buscadores.filter(function (c) { return c.input === $('sim-libre-nombre'); })[0],
+      resolutor: resolutor,
       // El buscador del selector de objeto es el de `max: 40`.
       elegir: function (i) {
         var b = buscadores.filter(function (c) { return c.max === 40; })[0];
@@ -321,7 +333,20 @@ function casosSimulador() {
   });
 }
 
-casoPS1().then(casosSimulador).then(function () {
+function casosLibre() {
+  return montarSimulador().then(function (S) {
+    console.log('\n5. «Cualquier objeto» encuentra los globulares y no se queda esperando:');
+    var m13 = S.libre.fuente().filter(function (o) { return o.id === 'NGC 6205'; })[0];
+    ok(!!m13, 'M 13 está en el catálogo local');
+    S.libre.onElegir(m13);
+    ok(S.$('sim-libre-nombre').value.indexOf('M 13') === 0, 'elegirlo rellena el nombre');
+    ok(S.resolutor.pedidos.length === 1 && S.resolutor.pedidos[0] === '', 'y cancela la consulta pendiente a SIMBAD');
+    S.resolutor.onResuelto({ ra: 10, dec: 20, otype: 'G', q: 'X' });
+    ok(S.libre.cerrado === true, 'cuando SIMBAD responde, la lista se cierra');
+  });
+}
+
+casoPS1().then(casosSimulador).then(casosLibre).then(function () {
   console.log(fallos === 0 ? '\nTodo verde.' : '\n' + fallos + ' fallo(s).');
   process.exit(fallos === 0 ? 0 : 1);
 }).catch(function (e) {

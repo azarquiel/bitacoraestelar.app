@@ -38,7 +38,7 @@ Gaia DR3 **satura por arriba**: por encima de G≈3 el detector no mide y esas e
 
 ### Dónde se elige una doble
 
-No hay pestaña «Estrellas dobles». El catálogo vive dentro del buscador de **«Cualquier objeto»** (`catalogoLibre`), con las galaxias, las nebulosas y los cúmulos abiertos. La ficha (mag A/B, separación, insignias de catálogo, veredicto de desdoble) se dispara con `objetoSel.doble`, no con la pestaña, así que sobrevive al cambio.
+No hay pestaña «Estrellas dobles». El catálogo vive dentro del buscador de **«Cualquier objeto»** (`catalogoLibre`), con las galaxias, las nebulosas y los cúmulos abiertos y globulares. La ficha (mag A/B, separación, insignias de catálogo, veredicto de desdoble) se dispara con `objetoSel.doble`, no con la pestaña, así que sobrevive al cambio.
 
 **Derogado:** el render ya no recibe `sep` en las opciones de `capaEstrellas`, así que el recorte del suelo de visibilidad por `margenSuelo` **no actúa nunca en el simulador**: las dos componentes de una doble se dibujan con el mismo suelo que cualquier otra estrella del campo. Era lo que hacía que Achird A cayera de 10,08 px a 0,76 px a 133×, y esa era la diferencia de aspecto entre la pestaña de dobles y «Cualquier objeto». `radioEstrella` sigue aceptando `sep` (lo ejercitan `scripts/test_estrella_fisica.js` y `scripts/test_lienzo_invariante.js`); lo que no hay es quien se lo pase.
 
