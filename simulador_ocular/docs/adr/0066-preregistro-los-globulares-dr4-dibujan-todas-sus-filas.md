@@ -267,7 +267,8 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
 - **Color estimado** (`color.txt`): el error en V de una fila sin BP−RP es 0,05 mag de mediana, y
   0,30 en las azules de NGC 2808. Probado a ≤ 132″ y con G 12-18; «la más cercana en G» no se ha
   probado. No entra en t, que usa G. Si el banco falla y responde el proxy con DR4, la referencia sale
-  de las filas recibidas, y ese caso tampoco se ha medido aquí.
+  de las filas recibidas (añadido tras la corrida, ver «Revisión de la PR»). Ahí el color sí puede
+  cambiar algo al mover la vista, y ese caso tampoco se ha medido aquí.
 - **Cola del glow** (#570): las filas más débiles que el límite visual ya se cuentan dos veces. Con
   todas las filas la que más sube es M80 a 457 mm, del 17,09 al 21,91 % de la luz del halo; la más
   alta es M4, del 42,39 al 43,12 % (`cola_dr4.txt`, `cola_todas.txt`).
@@ -323,7 +324,9 @@ la regla ni el resultado cambian. El color estimado sí se desviaba en tres caso
 filas sin BP−RP salían blancas y con V = G; en la pareja NGC 6522 y NGC 6528 el color cambiaba al mover la
 vista, porque la referencia era la del banco elegido y no la del cúmulo; y también se estimaba en vistas
 sin globular, como M8. Ahora el color se pone al pintar el cúmulo, con la referencia centrada en él, y lo
-fija `scripts/test_banco_globular.js`. Lo demás son textos de este ADR y avisos en tres guiones.
+fija `scripts/test_banco_globular.js`. Con eso la regla 3 gana un añadido posterior a la corrida: sin
+banco, la referencia sale de las filas recibidas. No entra en t. Lo demás son textos de este ADR y
+avisos en tres guiones.
 
 ## Resultado
 
