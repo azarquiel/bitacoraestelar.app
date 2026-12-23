@@ -14,7 +14,7 @@
  *                 la misma proyección que la superposición de Gaia sobre las
  *                 otras vistas (misma posición de estrellas).
  *
- * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/. Incrementa ?v=N al actualizar.
+ * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 (function () {

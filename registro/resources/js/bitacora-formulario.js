@@ -7,9 +7,6 @@
  * Motivo: el editor de bloques escapa los caracteres "&" del código
  * (convierte && en &#038;&#038;), lo que rompe el JavaScript. Sirviéndolo
  * como archivo .js, el servidor lo entrega intacto.
- *
- * Al actualizar este archivo, incrementa el ?v=N en el fragmento HTML
- * para que los navegadores no usen la copia cacheada.
  * =========================================================================== */
 
 (function(){

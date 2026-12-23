@@ -53,7 +53,7 @@
  *   BitacoraGaiaRender.opticaTieneArana(optica) → bool
  *   BitacoraGaiaRender.config      → ajustes del render (mutable; = GAIA_CFG del simulador)
  *
- * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/. Incrementa ?v=N al actualizar.
+ * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 (function () {
   'use strict';

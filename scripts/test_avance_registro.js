@@ -65,15 +65,10 @@ ok(/BitacoraGaiaRender\.renderPlaca\(off, opciones\)/.test(pintar) && !/alAvance
        .match(/function renderPlaca\(canvas, o\) \{[\s\S]*?\n  \}\n/)[0]),
    'renderPlaca no conoce alAvance: la placa no tiene provisional');
 
-console.log('Estilo, versión y documentación (CA 8):');
+console.log('Estilo y documentación (CA 8):');
 ok(/\.sim-gen-spin\.provisional \{[^}]*background:transparent;[^}]*opacity:\.7/.test(CSS),
    '.sim-gen-spin.provisional: fondo transparente y texto más tenue');
 ok(!/\.sim-gen-spin\.provisional \{[^}]*align-items:flex-end/.test(CSS), 'y sigue centrado');
-// ?v=AAAAMMDD_HHMM como número; #519 dejó el render en 20261111_1200.
-var v = function (f) { var m = HTML.match(new RegExp(f + '\\?v=(\\d+)_(\\d+)')); return m ? +(m[1] + m[2]) : 0; };
-ok(v('bitacora-formulario\\.js') > 202611081200 && v('bitacora-formulario\\.css') > 202610031200 &&
-   v('bitacora-gaia-render\\.js') > 202611111200,
-   '?v= subido en el formulario (js y css) y en el render');
 ok(/#529[^\n]*render\(\)[^\n]*alAvance|#529[^\n]*alAvance[^\n]*render\(\)/.test(CTX.split('## Vista de Gaia')[1].split('\n## ')[0]),
    'CONTEXT.md (Vista de Gaia) recoge que render() acepta alAvance (#529)');
 

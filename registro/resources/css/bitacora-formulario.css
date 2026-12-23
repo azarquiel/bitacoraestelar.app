@@ -7,7 +7,7 @@
  * entradas por ocular y editor con formato.
  *
  * Todo encapsulado bajo #mw-obs-form. Subir por FTP a
- * /wp-content/uploads/bitacora/ e incrementar el ?v=N al actualizar.
+ * /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 #mw-obs-form form {margin-top:36px;}

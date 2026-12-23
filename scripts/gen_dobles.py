@@ -450,7 +450,7 @@ def escribir_js(filas):
  *   catalogos    en cuáles aparece: "AL|CDSA|RASC|WDS"
  *   aliases      todos los nombres (para búsqueda)
  *
- * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/. Incrementa ?v=N al actualizar.
+ * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 (function () {
   'use strict';

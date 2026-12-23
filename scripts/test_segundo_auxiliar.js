@@ -9,7 +9,7 @@
 
    Lo que se fija es el contrato entre tres archivos que nadie obliga a viajar
    juntos (el .js que pinta la entrada, la hoja de estilo y el fragmento de
-   WordPress con su ?v=), no el aspecto concreto.
+   WordPress), no el aspecto concreto.
 
    Sin dependencias:  node scripts/test_segundo_auxiliar.js */
 'use strict';

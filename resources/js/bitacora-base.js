@@ -7,7 +7,7 @@
  * ocular (bitacora-ocular.js).
  *
  * Se carga ANTES que las hojas de cada módulo. Subir por FTP a
- * /wp-content/uploads/bitacora/ e incrementar el ?v=N al actualizar.
+ * /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 window.BitacoraBase = (function () {

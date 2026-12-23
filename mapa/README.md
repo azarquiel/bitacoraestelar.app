@@ -196,6 +196,9 @@ seguirán usando la copia antigua.
 (de `?v=1` a `?v=2`, etc.). Si usas un plugin de caché, vacíala también. Un
 truco cómodo: usar la fecha, `?v=20260715`.
 
+Esto vale para `/bitacora-mapa/js/`, que se cachea 7 días. Los `.js` de
+`/wp-content/uploads/bitacora/` van sin `?v=` (`resources/.htaccess`, `no-cache`).
+
 ---
 
 ## Rendimiento de carga
