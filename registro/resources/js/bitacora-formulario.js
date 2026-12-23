@@ -271,12 +271,12 @@
       coordsAuto=true; coordsDe=d.q;   // marcadas como auto: se pueden sustituir si cambia el nombre
       BitacoraBase.precalentarObjeto(d.q);   // el servidor consulta los catálogos ahora, no al guardar (#468)
       resolveObject();   // re-resuelve ya con las coordenadas puestas
-      setStatus(objStatus,'ok','✓ Coordenadas de “'+d.q+'” traídas de SIMBAD (puedes ajustarlas).');
+      setStatus(objStatus,'ok','✓ Coordenadas de “'+d.q+'” encontradas (puedes ajustarlas).');
     },
     onEstado: function(estado, q){
-      if(estado==='buscando'){ setStatus(objStatus,'info','Buscando las coordenadas de “'+q+'” en SIMBAD…'); }
-      else if(estado==='nada'){ setStatus(objStatus,'info','“'+q+'” no está en SIMBAD. Introduce su RA y Dec a mano.'); }
-      // 'error': silencioso, se mantiene el modo manual.
+      if(estado==='buscando'){ setStatus(objStatus,'info','Buscando las coordenadas de “'+q+'”…'); }
+      else if(estado==='nada'){ setStatus(objStatus,'info','“'+q+'” no se ha encontrado. Introduce su RA y Dec a mano.'); }
+      else { setStatus(objStatus,'info','No se pudieron consultar las coordenadas de “'+q+'”. Introduce su RA y Dec a mano.'); }
     }
   });
 

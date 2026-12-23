@@ -27,7 +27,7 @@ require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.j
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'nebulosas-datos.js'));
 var R = global.window.BitacoraGaiaRender, PS1 = window.BitacoraPS1.cfg;
 var GAL = global.window.BITACORA_GALAXIAS, NEB = global.window.BITACORA_NEBULOSAS;
-var B = require('./lib_bajar_parche.js')(R);
+var B = require('./lib_bajar_parche.js')(R, { respaldoHips: true });
 var P = require('./lib_parche_produccion.js')(R);
 
 var fallos = 0;
