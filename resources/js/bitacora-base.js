@@ -37,6 +37,8 @@ window.BitacoraBase = (function () {
    *   buscarPor:  function(item) -> texto donde buscar (opcional; por defecto
    *               `texto`). La búsqueda ignora mayúsculas y espacios, y también
    *               casa si están todas las palabras de la consulta, en cualquier orden.
+   *               Van delante las que casan seguidas, y antes aún
+   *               las de número completo («M1» antes que «M13»).
    *   specs:      function(item) -> texto de specs (columna derecha, opcional)
    *   onElegir:   function(item)
    *   max:        nº máximo de resultados (por defecto 12)
@@ -67,11 +69,18 @@ window.BitacoraBase = (function () {
       // «Skywatcher Dobson 8" (200 mm)».
       var qs = sinEsp(q), campo = opts.buscarPor || opts.texto;
       var palabras = q.split(/\s+/).filter(Boolean);
-      var res = (opts.fuente() || []).filter(function (it) {
-        var c = campo(it).toLowerCase();
-        return !qs || sinEsp(c).indexOf(qs) !== -1 ||
-          palabras.every(function (p) { return c.indexOf(p) !== -1; });
-      }).slice(0, max);
+      // Orden: número completo («M 1»), coincidencia seguida («M 13») y palabras
+      // sueltas. Con «M 13», la «m» y el «13» sueltos casan con «NGC1342 · Cúmulo
+      // abierto» y llenaban el tope antes de llegar a M 13.
+      var acabaEnCifra = /\d$/.test(qs), grupos = [[], [], []];
+      (opts.fuente() || []).forEach(function (it) {
+        var c = campo(it).toLowerCase(), trozos = qs ? sinEsp(c).split(qs) : [];
+        if (!qs || trozos.length > 1) {
+          var cortado = acabaEnCifra && trozos.slice(1).every(function (t) { return /^\d/.test(t); });
+          grupos[cortado ? 1 : 0].push(it);
+        } else if (palabras.every(function (p) { return c.indexOf(p) !== -1; })) grupos[2].push(it);
+      });
+      var res = grupos[0].concat(grupos[1], grupos[2]).slice(0, max);
 
       if (!res.length) {
         sugg.innerHTML = '<button type="button" disabled style="opacity:.6;cursor:default">' + esc(sinRes) + '</button>';
