@@ -77,6 +77,14 @@ filas que en DR3 y el segundo no cuadraba con su recuento.
 - **Núcleo.** El anillo interior conserva 1,202 veces el flujo del modelo en 47 Tuc y 1,196 en
   ω Cen; con DR3 eran 0,940 y 0,787 (`docs/validacion/nucleo_843.txt`). El exceso es del tamaño del
   de M13, pero ningún ADR les ha puesto tope.
+- **Techo.** Si el cono de la vista trae más de 175 000 filas, el cliente dibuja las 40 000 más
+  brillantes y reparte la luz del resto como cielo uniforme (`0041-banco-del-globular.md`). 47 Tuc
+  no lo pasaba con DR3 y lo pasa con DR4 en las 11 vistas medidas: el cielo se aclara hasta 0,61 mag
+  y la magnitud límite baja hasta 0,17. ω Cen ya lo pasaba en 9 de las 11; con DR4 lo pasa en todas,
+  y son hasta 1,09 y 0,33. En ninguna se pierde una estrella visible: el corte queda más débil que
+  la magnitud límite (`docs/validacion/techo_843.txt`). El núcleo apenas se mueve: 1,202 y 1,189
+  (`docs/validacion/nucleo_843.txt`). Subir el techo es otra decisión, porque qué filas se dibujan
+  queda fuera de este ADR.
 
 ## Consecuencias
 

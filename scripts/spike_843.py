@@ -31,6 +31,8 @@ NUCLEO = (('NGC 6205', 0.0618, 1.218, []),
           ('NGC 5904', 0.0600, 1.146, ['--corte-g', '99', '--rmax-rh', '2.03', '--k', '75', '--q-ref', '0.885']))
 # Los dos que el ADR 0050 dejó anotados, sin límite: DR3 (conos de #722) frente a DR4, mismo radio.
 ANOTADOS = (('NGC 104', 'ngc0104_dr3.csv', '1.13'), ('NGC 5139', 'ngc5139_dr3.csv', '0.71'))
+# techoBanco y topBanco del cliente (bitacora-gaia-render.js), y el cono que pide a 173× con 68° de campo aparente.
+TECHO, TOP, VISTA = 175000, 40000, 68 / 173 * 0.72
 
 
 def contar_por_celdas(prov, g):
@@ -100,11 +102,16 @@ def oraculo():
                                               {i: esa[i] - aip[i] for i in sorted(aip) if esa[i] != aip[i]}))
 
 
-def csv_del_banco(ident, radio, ruta):
-    """Las filas del .bin hasta `radio`, en el CSV que lee el arnés (campo incluido)."""
+def csv_del_banco(ident, radio, ruta, vista=None):
+    """Las filas del .bin hasta `radio`, en el CSV que lee el arnés (campo incluido). Con `vista` (radio de su
+    cono), solo las que dibuja el cliente: si el cono pasa del techo, hasta la G de la 40 000.ª."""
     g = next(x for x in B.leer_harris() if x['id'] == ident)
     f = B.leer_banco(open(B.ruta_banco(B.SALIDA, ident), 'rb').read())['filas']
-    f = f[av.distancia_angular(g['ra'], g['dec'], f['ra'].astype(float), f['dec'].astype(float)) <= radio]
+    d = av.distancia_angular(g['ra'], g['dec'], f['ra'].astype(float), f['dec'].astype(float))
+    if vista and (d <= vista).sum() > TECHO:
+        tope = np.flatnonzero(d <= vista)[TOP - 1] + 1      # el .bin va ordenado por G
+        f, d = f[:tope], d[:tope]
+    f = f[d <= radio]
     with open(ruta, 'w', encoding='utf-8') as s:
         s.write('ra,dec,g,bp_rp,p56\n')
         for x in f:
@@ -138,10 +145,12 @@ def nucleo():
         print('\n# Sin límite: los dos globulares que anotó el ADR 0050. DR3, conos de #722 (dr4_722/).')
         for ident, cono, rmax in ANOTADOS:
             dr3 = os.path.join(os.path.dirname(B.ORACULO), 'dr4_722', cono)
-            for release, csv_filas in (('dr3', dr3), ('dr4', ruta)):
-                n = sum(1 for _ in open(dr3)) - 1 if release == 'dr3' else csv_del_banco(ident, 0.0600, ruta)
+            for nombre, vista in (('DR3', None), ('DR4', None), ('DR4 con el techo a 173×', VISTA)):
+                es3 = nombre == 'DR3'
+                n = sum(1 for _ in open(dr3)) - 1 if es3 else csv_del_banco(ident, 0.0600, ruta, vista)
                 print('\n%s · %s · %d filas a 0.0600° · --rmax-rh %s\n%s'
-                      % (ident, release.upper(), n, rmax, arnes(ident, csv_filas, release, ['--rmax-rh', rmax])[0]))
+                      % (ident, nombre, n, rmax,
+                         arnes(ident, dr3 if es3 else ruta, 'dr3' if es3 else 'dr4', ['--rmax-rh', rmax])[0]))
     sys.exit(1 if mal else 0)
 
 
