@@ -171,19 +171,22 @@ def repetidas(ra, dec, sep=0.05 / 3600):
 def campo(manifiesto_dr3, zip_path):
     dr3, dr4 = ({e['id']: e for e in json.load(open(r, encoding='utf-8'))['globulares']}
                 for r in (manifiesto_dr3, os.path.join(B.SALIDA, 'manifiesto.json')))
-    filas, (proveedor, esa), borde = [], B.oraculo('esa'), 0.0
+    filas, (proveedor, cuentas), (_, esa), borde = [], B.oraculo(), B.oraculo('esa'), 0.0
     for g in B.poblacion(zip_path):
         sids, _ = B.leer_vb21(zip_path, g['vb21'])
-        celdas = os.path.join(B.dir_trabajo(os.path.join(B.TRABAJO, proveedor[g['id']]), g), '')
-        p = np.concatenate([np.load(r) for r in glob.glob(celdas + 'campo_%d_*.npy' % B.LOTE_CRUCE)])
-        c = np.concatenate([np.load(r)[['ra', 'dec']] for r in glob.glob(celdas + 'v%d_t*.npy' % B.VERSION_FORMATO)])
+        prov = proveedor[g['id']]
+        trabajo = os.path.join(B.TRABAJO, prov)
+        p = np.concatenate([np.load(r) for r in glob.glob(os.path.join(B.dir_trabajo(trabajo, g), 'campo_%d_*.npy' % B.LOTE_CRUCE))])
+        # Las celdas que forman el .bin, ya en disco: sin `tap`, si falta una rompe.
+        c = B.bajar_cono(trabajo, g, cuentas[g['id']], None, B.NIVELES[prov])
         sale = av.distancia_angular(g['ra'], g['dec'], c['ra'], c['dec']) - B.R_MAX
         borde = max(borde, float(sale.max()))
         unicos = len(np.unique(p[:, 0]))
         a, b = dr3[g['id']], dr4[g['id']]
         filas.append((g['id'], a['filas'], b['filas'], a['campo'], b['campo'], len(sids), unicos,
-                      len(p) - unicos, int((p[:, 0] != p[:, 1]).sum()), len(sids) - unicos, int((sale > 0).sum()), repetidas(c['ra'], c['dec'])))
-    t = [sum(f[k] for f in filas) for k in range(1, 12)]
+                      len(p) - unicos, int((p[:, 0] != p[:, 1]).sum()), len(sids) - unicos, int((sale > 0).sum()), repetidas(c['ra'], c['dec']),
+                      int(np.isin(c['sid'], list(sids)).sum())))
+    t = [sum(f[k] for f in filas) for k in range(1, 13)]
     by = [sum(e['bytes'] for e in d.values()) for d in (dr3, dr4)]
     print('# #843 · banco del globular, DR3 publicado (r1v2/) frente a DR4 (%s/): filas y estrellas de campo (%s).'
           % (B.carpeta(), datetime.date.today()))
@@ -193,8 +196,8 @@ def campo(manifiesto_dr3, zip_path):
           ' las que cambian de source_id y sin pareja.')
     print('# fuera = filas a más de %.2f° del centro, como mucho por %.1e°: la tolerancia de AIP en el borde.'
           ' DR4 − fuera = COUNT(*) de ESA en %d de %d.' % (B.R_MAX, borde, sum(f[2] - f[10] == esa[f[0]] for f in filas), len(filas)))
-    print('# repetidas = parejas de filas DR4 a menos de 0,05″.')
-    print('id\tfilas_dr3\tfilas_dr4\tcampo_dr3\tcampo_dr4\tvb21\tcon_pareja\tcon_dos\tcambian\tsin_pareja\tfuera\trepetidas')
+    print('# repetidas = parejas de filas DR4 a menos de 0,05″. campo_sin_cruce = campo_dr4 si no se tradujeran los source_id.')
+    print('id\tfilas_dr3\tfilas_dr4\tcampo_dr3\tcampo_dr4\tvb21\tcon_pareja\tcon_dos\tcambian\tsin_pareja\tfuera\trepetidas\tcampo_sin_cruce')
     for f in sorted(filas) + [('TOTAL',) + tuple(t)]:
         print('\t'.join(map(str, f)))
 

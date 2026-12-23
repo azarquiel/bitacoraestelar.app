@@ -13,9 +13,11 @@ Fija:
     las que se quedan sin pareja se cuentan; muchas en un lote son un CSV
     cortado, y falla (#843);
   · la descarga por celdas de source_id: una celda que toca MAXREC o cuyo job
-    falla se parte en sus 4 hijas, sin duplicados ni huecos;
+    falla se parte en sus hijas que tocan el cono, sin duplicados ni huecos; si
+    falla todo, relanzar vuelve a pedir (#843);
   · el total tiene que ser el COUNT del oráculo, o no se escribe nada;
   · reanudar no repite celdas ya bajadas;
+  · cada cúmulo se pide a su servidor y se compara con su COUNT (#843);
   · --validar (criterio 6): filas = COUNT del oráculo, radio de VB21 escrito,
     densidad de campo plana; el caso malo (campo sin exigir astrometría
     limpia, ~47× en M13) no pasa;
@@ -98,13 +100,19 @@ LLAMADAS = []
 CONSULTAS = []
 
 
+def celda(adql):
+    """(nivel, ipix) de la celda que pide una consulta."""
+    lo, hi = [int(x) for x in adql.split('BETWEEN ')[1].split(' AND ')[:2]]
+    return 12 - int(round(np.log((hi - lo + 1) / B.av.P235) / np.log(4))), lo // (hi - lo + 1)
+
+
 def tap_falso(plazo_nivel=None, perder=0):
     """AIP de mentira: filtra por el rango de source_id y respeta MAXREC; los
     vacíos llegan como NULL. `plazo_nivel`: el job de ese nivel falla.
     `perder`: se come filas (para el control del COUNT)."""
     def tap(adql, maxrec):
         lo, hi = [int(x) for x in adql.split('BETWEEN ')[1].split(' AND ')[:2]]
-        nivel = 12 - int(round(np.log((hi - lo + 1) / B.av.P235) / np.log(4)))
+        nivel = celda(adql)[0]
         LLAMADAS.append(nivel)
         if nivel == plazo_nivel:
             raise B.av.JobFallido('job ERROR: statement timeout')
@@ -183,6 +191,9 @@ try:
     f = np.frombuffer(open(B.ruta_banco(os.path.join(d, 'out'), G['id']), 'rb').read(),
                       dtype=B.DTYPE_FILA, offset=B.TAM_CABECERA)
     ok(len({(x['ra'], x['dec']) for x in f}) == N, 'sin duplicados ni huecos al partir')
+    sobran = [c for c in map(celda, CONSULTAS)
+              if c[1] not in B.av.celdas_del_cono(G['ra'], G['dec'], B.R_MAX + B.MARGEN_CELDAS, c[0])]
+    ok(sobran == [], 'al partir solo se piden las hijas que tocan el cono: en ESA, una vacía cuesta como las demás (sobran %d)' % len(sobran))
     del LLAMADAS[:], CRUCES[:]
     e2 = generar('out', 'trabajo', cuentas, tap_falso())
     ok(LLAMADAS == [] and CRUCES == [] and e2 == e, 'reanudar no repite celdas ni cruce, y sale lo mismo')
@@ -196,6 +207,18 @@ try:
         B.bajar_cono(os.path.join(d, 'esa%d' % n), G, n, tap_falso(), B.NIVELES['esa'])
         ok(set(LLAMADAS) == {nivel}, 'en ESA, con %d filas empieza en nivel %d (%s)' % (n, nivel, sorted(set(LLAMADAS))))
     B.MAX_FILAS_TROZO = 120
+    print('Servidor caído:')
+
+    def tap_caido(adql, maxrec):
+        raise B.av.JobFallido('job ABORTED')
+    try:
+        generar('out7', 'trabajo7', cuentas, tap_caido)
+        ok(False, 'ningún job acaba y tendría que fallar')
+    except RuntimeError as ex:
+        try:
+            ok(generar('out7', 'trabajo7', cuentas, tap_falso()) == e, 'fallan todos los jobs → al relanzar se vuelve a pedir (%s)' % ex)
+        except RuntimeError as ex2:
+            ok(False, 'relanzar con el servidor ya sano sigue fallando (%s)' % ex2)
     print('Cruce vacío:')
     try:
         generar('out4', 'trabajo4', cuentas, tap_falso(), cruce=lambda adql, maxrec: [['dr3_source_id', 'source_id', 'probable_match']])
@@ -237,6 +260,11 @@ try:
         ok('COUNT' in str(ex) and not os.path.exists(B.ruta_banco(os.path.join(d, 'out2'), G['id'])),
            'menos filas que el COUNT → falla en voz alta y no escribe')
     ok(generar('out2', 'trabajo', cuentas, tap_falso())['filas'] == N, 'y sus celdas no se guardan: al relanzar se vuelven a pedir')
+    try:
+        generar('out8', 'trabajo8', {G['id']: N - 1}, tap_falso())
+        ok(False, 'sobran filas y tendría que fallar')
+    except RuntimeError as ex:
+        ok('COUNT' in str(ex), 'más filas que el COUNT → falla también')
 
     print('Release (#843):')
     PROXY = open(os.path.join(B.RAIZ, 'simulador_ocular', 'gaia_proxy.php'), encoding='utf-8').read()
@@ -255,6 +283,29 @@ try:
         suyos = [i for i in proveedor if proveedor[i] == prov]
         ok(all(del_banco[i] == c4[i] for i in suyos), 'los %d que se bajan de %s se comparan con su COUNT' % (len(suyos), prov))
     ok(len(proveedor) == 143 and set(proveedor.values()) <= set(B.PROVEEDORES) == set(B.NIVELES), 'y cada cúmulo dice de qué servidor sale')
+
+    print('main() reparte por servidor (#843):')
+    originales = B.poblacion, B.oraculo, B.generar_uno, B.validar_uno, sys.argv
+    pedidos, comparados = [], []
+
+    def uno_falso(g, zip_path, salida, trabajo, cuentas, tap, niveles):
+        pedidos.append((g['id'], os.path.basename(trabajo), tap, niveles, cuentas[g['id']]))
+        return dict(e, id=g['id'])
+    suyo = {'NGC 104': ('aip', 1), 'NGC 5139': ('esa', 2)}
+    B.poblacion = lambda zip_path: [dict(G, id=i) for i in suyo]
+    B.oraculo = lambda prov=None: ({i: p for i, (p, _) in suyo.items()}, {i: 0 if prov else n for i, (_, n) in suyo.items()})
+    B.generar_uno = uno_falso
+    B.validar_uno = lambda g, salida, cuentas, sin_medir: comparados.append((g['id'], cuentas[g['id']])) or []
+    for modo in (['--zip', 'z', '--trabajo', d], ['--validar']):
+        sys.argv = ['x', '--solo', ','.join(suyo)] + modo
+        try:
+            B.main()
+        except SystemExit as ex:
+            ok(not ex.code, 'main() %s acaba bien' % modo[0])
+    B.poblacion, B.oraculo, B.generar_uno, B.validar_uno, sys.argv = originales
+    ok(sorted(pedidos) == [(i, p, B.PROVEEDORES[p], B.NIVELES[p], n) for i, (p, n) in suyo.items()],
+       'cada cúmulo va a la carpeta, el TAP, los niveles y el COUNT de su servidor')
+    ok(comparados == [(i, n) for i, (_, n) in suyo.items()], 'y --validar usa ese mismo COUNT')
 
     print('Manifiesto de otra release:')
     ruta_man = os.path.join(d, 'manifiesto.json')

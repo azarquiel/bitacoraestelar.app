@@ -46,8 +46,9 @@ Cambiar solo el nombre de la tabla no bastaba:
    cuántas filas tenía que traer.
 5. **Cliente.** El manifiesto lleva `release`. El cliente marca con ella las filas del banco; sin
    esa clave son DR3. Cada fila conserva la suya, también si la franja exterior llega en otra.
-6. **Presupuesto.** El dueño lo amplía de 1,25 a **1,75 GB**. El banco ocupa 1,400 GB: 107 713 774
-   filas, ×1,072 sobre DR3 (columna `aip` del oráculo, a 13 B por fila y 212 B de cabecera).
+6. **Presupuesto.** El dueño lo amplía de 1,25 a **1,75 GB**. El banco ocupa 1,400 GB: 107 713 764
+   filas, ×1,072 sobre DR3 (`docs/validacion/banco_globular_843_dr4.tsv` y
+   `docs/validacion/banco_globular_601_c.tsv`).
 
 ### Descartado
 

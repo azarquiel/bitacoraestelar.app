@@ -11,7 +11,7 @@ Descarga reanudable (si se corta, se relanza igual y sigue):
   1. CELDAS: el cono se parte en celdas HEALPix por rango de source_id
      (indexado). Cada celda es un job en AIP o en ESA: lo dice, por globular,
      la columna `proveedor` del oráculo de #843 (banco_globular_843_dr4.tsv).
-     Si toca MAXREC o el job falla, se parte en sus 4 hijas.
+     Si toca MAXREC o el job falla, se parte en sus hijas que tocan el cono.
   2. COMPLETITUD: la suma tiene que ser el COUNT(*) de ese mismo servidor en
      el oráculo, o el globular falla y no se escribe. ESA y AIP difieren en
      una estrella del borde en algún cúmulo.
@@ -242,8 +242,8 @@ def bajar_trozo(trabajo, g, nivel, ipix, tap):
 
 def bajar_cono(trabajo, g, n, tap, niveles):
     """Todas las filas del cono (`n` según el oráculo), celda a celda; una
-    celda que no cabe se parte en sus 4 hijas. Las celdas son rangos
-    disjuntos de source_id: la unión es exacta, sin duplicados."""
+    celda que no cabe se parte en sus hijas que tocan el cono. Las celdas son
+    rangos disjuntos de source_id: la unión es exacta, sin duplicados."""
     nivel = next(nv for nv, tope in niveles if n < tope)
     pendientes = [(nivel, ip) for ip in av.celdas_del_cono(g['ra'], g['dec'], R_MAX + MARGEN_CELDAS, nivel)]
     partes = []
@@ -252,10 +252,15 @@ def bajar_cono(trabajo, g, n, tap, niveles):
         a = bajar_trozo(trabajo, g, nivel, ip, tap)
         if a is not None:
             partes.append(a)
-        elif nivel >= 12:
-            raise RuntimeError('%s: la celda %d de nivel 12 no cabe en una consulta' % (g['id'], ip))
+        elif nivel >= 9:
+            # Una celda de nivel 9 cabe siempre: falla el servidor. Sin borrar las
+            # marcas, relanzar repetiría este error sin volver a pedir nada.
+            for r in glob.glob(os.path.join(dir_trabajo(trabajo, g), 'v%d_t*.partida' % VERSION_FORMATO)):
+                os.remove(r)
+            raise RuntimeError('%s: la celda %d de nivel %d no baja; ¿servidor caído?' % (g['id'], ip, nivel))
         else:
-            pendientes += [(nivel + 1, int(h)) for h in av.celdas_hijas(nivel, ip, nivel + 1)]
+            del_cono = av.celdas_del_cono(g['ra'], g['dec'], R_MAX + MARGEN_CELDAS, nivel + 1)
+            pendientes += [(nivel + 1, int(h)) for h in av.celdas_hijas(nivel, ip, nivel + 1) if h in del_cono]
     return np.concatenate(partes) if partes else np.empty(0, dtype=DTYPE_LOTE)
 
 
