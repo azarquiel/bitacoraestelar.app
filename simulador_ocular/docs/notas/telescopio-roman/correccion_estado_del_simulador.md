@@ -34,8 +34,7 @@ Fuente: prerregistro
 ## Imágenes de PS1
 
 - PS1 no sirve recortes FITS estos días (#848, commit `bc6e1f6`, en `main`).
-- Hay un respaldo a HiPS en `ps1-proxy.php` (#849, commit `62e3850`), en la rama
-  `worktree-ps1-respaldo-hips`, sin fusionar en `main` cuando se escribió esta nota.
+- Hay un respaldo a HiPS en `ps1-proxy.php` (#849), en `main` desde la PR #850.
 
 ## Qué implica (inferencia)
 

@@ -1,5 +1,7 @@
 # Qué datos externos usa el simulador de ocular y dónde le faltan
 
+> Desfasado en parte: el banco de globulares ya sale de Gaia DR4 (#843). Prevalece [`correccion_estado_del_simulador.md`](correccion_estado_del_simulador.md).
+
 Notas hechas solo con el repositorio (commit 27f15fb, leído el 2026-12-23). Describen requisitos y huecos. No evalúan ningún telescopio nuevo.
 
 **Qué es el simulador.** Una página web que dibuja lo que vería una persona mirando por un telescopio y un ocular concretos: el campo, y el brillo y el color de las estrellas (`simulador_ocular/CLAUDE.md:7-8`). Imita un ojo adaptado a la oscuridad, no una cámara. Ofrece tres vistas del mismo campo: una foto en color de PanSTARRS, una placa fotográfica DSS y un dibujo propio hecho con el catálogo de Gaia (`simulador_ocular/README.md:48-56`). Casi todo lo que sigue trata del dibujo propio, que aquí se llama «el render».
