@@ -58,7 +58,7 @@ require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.j
 var R = global.window.BitacoraGaiaRender;
 var CAT = global.window.BITACORA_GALAXIAS;
 var FOT = R.fot, PS1 = window.BitacoraPS1.cfg;
-var B = require('./lib_bajar_parche.js')(R);
+var B = require('./lib_bajar_parche.js')(R, { respaldoHips: true });
 /* Los CSV de Gaia, versionados: estaban en `.scratch/quitar-general`, que
    tampoco lo guarda el repo, así que los casos E y F no podían correr en un
    clon nuevo ni aunque hubiera línea base. */

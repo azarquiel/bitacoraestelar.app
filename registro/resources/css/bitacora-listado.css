@@ -6,7 +6,7 @@
  * de filtros, tarjetas de observación y franjas de resultado.
  *
  * Encapsulado bajo #mw-obs-list. Subir por FTP a
- * /wp-content/uploads/bitacora/ e incrementar el ?v=N al actualizar.
+ * /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 /* El listado es algo más ancho y con menos hueco inferior que el formulario. */
