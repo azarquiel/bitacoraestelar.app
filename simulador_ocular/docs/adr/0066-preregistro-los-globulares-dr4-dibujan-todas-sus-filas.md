@@ -1,6 +1,6 @@
 Fecha: 2026-12-23
-Estado: prerregistro, revisado y con las decisiones del dueño tomadas; nada medido en los tres cúmulos que juzgan
-Ticket #842 (épica #590). Toca producción, solo si pasa: `resources/js/bitacora-gaia-render.js`.
+Estado: medido (PASA: los nueve cocientes entre 0,8 y 1,2), pendiente del juicio del dueño en producción
+Ticket #842 (épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 Si pasa, enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow). La marca inversa se pone con el veredicto.
 
 # 0066 · Prerregistro: un globular servido de DR4 dibuja todas sus filas con G y no inventa ninguna
@@ -321,4 +321,23 @@ ve necesaria otra pasada.
 2. Deja la regla intacta para M54: su anillo 0-30″ vota y el corte sigue en G 18, sabiendo que un NO
    PASA que venga solo de ahí no dirá si falla la propuesta o el corte.
 
-La corrida va después de este commit.
+**Corrida única** (2026-12-23), sobre `bcb6ce2`, con la regla del SHA revisado. Salida en
+`simulador_ocular/docs/validacion/dr4_842/reservados.txt`. **PASA**: los nueve cocientes están entre
+0,8 y 1,2. Entre paréntesis, lo que predecía la recta de los 12 vistos, con ±0,04:
+
+| Cúmulo | 0-30″ | 30-60″ | 60-132″ |
+|---|---|---|---|
+| NGC 6388 | 1,029 ± 0,049 (1,10) | 1,012 ± 0,013 (1,03) | 0,973 ± 0,011 (0,97) |
+| NGC 6441 | 0,894 ± 0,067 (1,08) | 0,991 ± 0,017 (1,02) | 0,972 ± 0,013 (0,97) |
+| M54 | 1,179 ± 0,038 (1,08) | 1,004 ± 0,018 (1,00) | 0,981 ± 0,012 (0,94) |
+
+- **Los dos casos malos quedan rechazados en 0-30″**, NGC 6388 / NGC 6441 / M54: todas las filas más
+  las inventadas dan 1,65 / 1,46 / 1,77; DR3 sin inventar, 0,55 / 0,47 / 0,69.
+- **En NGC 6441 0-30″ falla la predicción, también en el signo**: se esperaba luz de más y sale de
+  menos. Con su σ no se distingue de 1.
+- **M54 0-30″ pasa por quitar las repetidas**: sin quitarlas da 1,21 y no pasaría. Sale por encima de la
+  recta y dentro de lo simulado con el corte en G 18 (1,15-1,21), pero también es lo que daría un exceso
+  como el de 47 Tuc (1,17). La corrida no distingue las dos causas.
+- **El PASA no dice que la web mejore.** Lo de hoy, filtro más inventadas, también cabe entero en la
+  banda (0,93-1,17). Dice que las filas de DR4 traen la luz sin inventar nada.
+- **El número cuadra menos que la luz**: 0,64 / 0,66 / 0,79 filas por estrella de HST en 0-30″.
