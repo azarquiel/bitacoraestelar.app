@@ -485,10 +485,15 @@ def tap_async(adql, maxrec, tap=None, extra=None):
             if not filas:       # sin filas llega la cabecera; ESA ha dado 200 con 0 bytes
                 raise RuntimeError('CSV vacío, sin cabecera: %s' % adql[:80])
             # AIP puede cortar el CSV en un fin de línea (#773), pero su job dice
-            # cuántas filas hay. ESA no lo dice.
+            # cuántas filas hay. ESA no lo dice, pero acaba siempre en fin de línea.
             n = re.search(r'id="nrows"[^>]*>(\d+)<', _http(job, timeout=60).decode())
             if n and len(filas) - 1 != int(n.group(1)):
                 raise RuntimeError('CSV cortado: %d filas de %s' % (len(filas) - 1, n.group(1)))
+            # shortcut: a AIP no se le mira el fin de línea (caído el 2026-12-23, sin
+            # medir): un corte en el último dato de su última fila pasa. Medirlo
+            # cuando conteste y quitar el `not n`.
+            if not n and not cuerpo.endswith('\n'):
+                raise RuntimeError('CSV cortado a media fila: %s' % adql[:80])
             return filas
         except Exception as e:  # noqa: BLE001
             # Un job que el servidor da por fallido (plazo, error de la
