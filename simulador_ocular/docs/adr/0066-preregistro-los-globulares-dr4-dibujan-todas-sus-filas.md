@@ -1,5 +1,5 @@
 Fecha: 2026-12-23
-Estado: prerregistro, revisado; a falta de dos decisiones del dueño, nada medido en los tres cúmulos que juzgan
+Estado: prerregistro, revisado y con las decisiones del dueño tomadas; nada medido en los tres cúmulos que juzgan
 Ticket #842 (épica #590). Toca producción, solo si pasa: `resources/js/bitacora-gaia-render.js`.
 Si pasa, enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow). La marca inversa se pone con el veredicto.
 
@@ -315,5 +315,10 @@ ve necesaria otra pasada.
 
 ## Resultado
 
-Pendiente. La revisión no deja huecos y el ADR 0065 (#843) ya está en `main`. No se corre hasta que el
-dueño tome las dos decisiones: la banda sabiendo lo de 47 Tuc, y el corte en G 18 sabiendo lo de M54.
+**Decisiones del dueño** (2026-12-23), con la regla ya revisada y antes de abrir el DR4 de los tres:
+
+1. Mantiene la banda 0,8-1,2 sabiendo que 47 Tuc da 1,209 en 0-30″.
+2. Deja la regla intacta para M54: su anillo 0-30″ vota y el corte sigue en G 18, sabiendo que un NO
+   PASA que venga solo de ahí no dirá si falla la propuesta o el corte.
+
+La corrida va después de este commit.
