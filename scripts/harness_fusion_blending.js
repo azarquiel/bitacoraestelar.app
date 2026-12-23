@@ -19,7 +19,12 @@
    shortcut: con --gaia no hay pertenencia de VB21 y entra todo (--todas); añadirla
    si un cono llega lejos del núcleo, donde el campo deja de ser despreciable. --k cambia el k de la
    completitud (las sintéticas y el velo). --rmax-rh deja fuera del veredicto
-   de la conservación los anillos que el cono no cubre enteros. */
+   de la conservación los anillos que el cono no cubre enteros.
+
+   Con --release dr4 mide la regla ANTERIOR al #842: filtra y suma él mismo las inventadas. Hoy, con
+   banco DR4, la web dibuja toda fila con G, no inventa y quita repetidas
+   (simulador_ocular/docs/adr/0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md).
+   No se adapta: sus salidas publicadas se rehacen con esta regla. */
 'use strict';
 
 global.window = {};

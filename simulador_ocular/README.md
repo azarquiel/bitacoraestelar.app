@@ -1269,7 +1269,8 @@ En `/wp-content/uploads/bitacora/banco_globular/`:
   filas de campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B
   **ordenadas por G**: las 12 del Avance, con la marca de campo en el bit alto
   de G, y 1 B de astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por
-  `Range` la cabecera y luego solo las filas hasta su magnitud. `r1v2_dr4` =
+  `Range` la cabecera y luego solo las filas hasta su magnitud (con DR4,
+  0,5 mag más, para el color estimado de las que no traen BP−RP). `r1v2_dr4` =
   regla de pertenencia 1, formato 2, Gaia DR4: otra regla (#596), otro formato
   u otra release cambia de carpeta, y el manifiesto la anuncia en `ruta`. El
   cliente sigue leyendo la carpeta de DR3 (`r1v2/`) y el formato 1 (`r1/`,
@@ -1278,8 +1279,11 @@ En `/wp-content/uploads/bitacora/banco_globular/`:
 - `manifiesto.json` — versión, regla, release, tabla, R_MAX y la lista de
   globulares (id, centro, fichero, filas, estrellas de campo y `sin_pareja`:
   cuántas de VB21 no tienen pareja en DR4). Lo pide el cliente al cargar. Con
-  `release: "dr4"` marca cada fila del banco como DR4 (conversión a V y
-  estrellas sintéticas); sin esa clave, las toma por DR3.
+  `release: "dr4"` toma el banco por DR4: conversión a V de DR4, todas las
+  filas con G y ninguna estrella inventada
+  (`docs/adr/0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md`).
+  Sin esa clave lo toma por DR3: solo las filas 5/6p con color, más las
+  inventadas que falten.
 - `.htaccess` — como el del Avance: `.bin` inmutables un año, manifiesto
   `no-cache`.
 

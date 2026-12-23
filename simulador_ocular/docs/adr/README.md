@@ -44,7 +44,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0016 · La rotura del núcleo se mide con Φ](0016-phi-metrica-de-veredicto-de-la-rotura-del-nucleo.md) · [apoyo](0016-rotura-nucleo/) | decisión | |
 | [0017 · La ausencia manda cuando la máscara pisa un borde real](0017-la-ausencia-manda-cuando-la-mascara-pisa-un-borde-real.md) | decisión | |
 | [0035 · La forma radial de los globulares sale del perfil de Trager 1995](0035-perfil-medido-de-trager-para-el-halo-de-los-globulares.md) | decisión | |
-| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040 y 0050 (congelación de `c` levantada para DR4) · #596: el exceso de 4-8 r_h de M13 no es campo (F 5,2 frente a E 130,9) |
+| [0039 · La fusión del blending en globulares](0039-la-fusion-del-blending-en-globulares.md) | decisión | **propuesto**: «no se puede todavía»; gana la imagen sumada, enmendaría 0012 (A) · enmendado por 0040, 0050 (congelación de `c` levantada para DR4) y 0066 (con DR4, todas las filas con G y ninguna sintética) · #596: el exceso de 4-8 r_h de M13 no es campo (F 5,2 frente a E 130,9) |
 | [0040 · Un solo umbral para ver una o dos estrellas](0040-un-solo-umbral-para-ver-una-o-dos-estrellas.md) | decisión | enmienda 0039; Rayleigh también para las dobles |
 
 ## Niebla y velo de los cúmulos abiertos
@@ -64,7 +64,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0018 · Las estrellas que Gaia DR3 no trae son un catálogo aparte](0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md) | decisión | |
 | [0030 · Dos ejes ortogonales para Gaia](0030-dos-ejes-gaia-preregistro-de-listones.md) · [informes](0030-dos-ejes-gaia/) | prerregistro | cerrado: NO PASA |
 | [0033 · Avance de Gaia y complemento débil](0033-avance-de-gaia-y-complemento-debil.md) | decisión | enmienda #683: el Avance sigue la release del proxy (DR4); enmienda #704: umbral de la pista medido con DR4, se queda en 159 090; enmienda #747: cota por source_id sin muestreo (todas las celdas n6, radio + 0,954°) |
-| [0041 · Banco del globular: qué pasa fuera de r_t](0041-banco-del-globular.md) | prerregistro y decisión | la regla de #601 da (A); el dueño amplía a 1,25 GB y elige (C); formato 2: fila de 13 B con marca 5/6p (#623) · enmendado por 0065 (DR4, 1,75 GB) |
+| [0041 · Banco del globular: qué pasa fuera de r_t](0041-banco-del-globular.md) | prerregistro y decisión | la regla de #601 da (A); el dueño amplía a 1,25 GB y elige (C); formato 2: fila de 13 B con marca 5/6p (#623) · enmendado por 0065 (DR4, 1,75 GB) y 0066 (con DR4, la cola del glow no se filtra) |
 | [0042 · ARI, tercer proveedor de la sonda (ESA desde #692, DR4 y primero desde #681, ARI vuelve delante desde #697)](0042-ari-tercer-proveedor-de-la-sonda.md) | decisión | enmienda 0014; enmendado por 0065 (el banco pasa a DR4) |
 | [0044 · Gaia DR4 frente a DR3 en campos densos: ¿migrar?](0044-dr4-frente-a-dr3-en-campos-densos.md) | prerregistro y decisión | #680: la regla da «no migrar» (~10 % de espurias en el núcleo, casi todas mezclas); **el dueño decide migrar** (+3,6× dobles, +0,31 de completitud) |
 | [0048 · Recalibrar con DR4: k, G → V y el catálogo aparte](0048-recalibrar-con-dr4-k-g-v-y-catalogo-aparte.md) | prerregistro y medida | #684: k sigue en 75 (sin potencia); G → V de DR4 en sus filas; el catálogo aparte no duplica DR4; el núcleo de M13 con DR4 supera la conservación (1,218 frente a 1,155) |
@@ -75,6 +75,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0053 · La completitud `c` sabe con qué release se dibuja el campo](0053-completitud-c-por-release.md) | prerregistro y medida | #737: `c` elige k por release (cableado adoptado). El k_DR4 ajustado con M13 y NGC 6752 (56) **no se adopta**: M5 sigue contando dos veces el núcleo (1,112 frente a 1,102) y bajar k quita luz por igual en todos los anillos. k_DR4 = 75; DR3 byte a byte igual |
 | [0054 · La completitud `c` con M10 (Cantat-Gaudin et al. 2023)](0054-completitud-c-con-m10.md) | prerregistro y medida | #735: `c = min(1, f_rel·min(c_campo, S(G\|M10)))` por anillo y release. **No se adopta**: la principal suspende 1, 3, 4a, 5 y 7; la variante de 1,5′, 1-4b. Caso malo suspende (6 cumplido). Límite declarado; k = 75, producción igual |
 | [0065 · El banco del globular se sirve de Gaia DR4](0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md) | decisión | enmienda 0041 y 0042; #843: release del proxy (DR4), campo de VB21 traducido con `dr3_neighbourhood` y presupuesto de 1,75 GB. El exceso del núcleo de M13 y M5 es el límite declarado de 0054 |
+| [0066 · Un globular servido de DR4 dibuja todas sus filas con G y no inventa ninguna](0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md) | prerregistro y medida | enmienda 0039 y 0041; #842: luz de las filas DR4 entre la de HST, G 12-18, en NGC 6388, NGC 6441 y M54. PASA: los nueve cocientes, entre 0,894 y 1,179. 47 Tuc, ya visto, no pasaría (1,209). |
 | [0055 · Arnés A/B del halo de globulares](0055-arnes-ab-del-halo-de-globulares.md) | prerregistro y medida | #779: ¿el halo sobra por extensión, amplitud o codificación? Barrido 5 cúmulos × 3 aperturas × 3 aumentos; juzga M13 y M5 a 200 y 400 mm. **Error de forma**: el glow del núcleo no cae con el aumento (sube, 4/4 parejas). La extensión no sobra (2r_p ≤ 0,70 D_cat). Ciego degenerado (3/4 pares A = B), se rehace en #780 |
 | [0057 · El glow del globular se pinta como luminancia](0057-el-glow-del-globular-se-pinta-como-luminancia.md) | prerregistro y medida | #780: el glow del cúmulo se codifica como luminancia sumada al cielo (ADR 0009), así cae con la pupila de salida. Solo globulares (PS1, placas y niebla siguen la ley de contraste). **Forma arreglada 4/4**: razón D/1:D/5 del glow solo 0,14-0,18; radios y q̄ iguales a 779 |
 | [0059 · El difuso con máscara se pinta como luminancia](0059-el-difuso-con-mascara-se-pinta-como-luminancia.md) | prerregistro y medida · enmendado por 0064 | #786: la ley de luminancia de 0057 pasa a todo difuso con máscara (PS1 galaxias y nebulosas, máscara 0). Placas, niebla y velo espacial siguen la de contraste (deuda #799; niebla y velo pasan en 0064) |
@@ -113,6 +114,6 @@ Parche, cielo y anclaje:
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0066).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0067).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.

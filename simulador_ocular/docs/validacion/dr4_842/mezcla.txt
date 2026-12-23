@@ -1,0 +1,51 @@
+t en 0-30″ si cada fila recoge la luz de sus vecinas más débiles a ≤ R. Solo HST; el error es frente a la t medida de los 12 vistos
+Error de la recta de densidad (previo.txt) en esos doce anillos: 0.046; sin 47 Tuc, 0.039
+modo	peso	R ″	error, los 12	error, sin 47 Tuc	47 Tuc	ngc6388	ngc6441	ngc6715
+absorbe	caja	0.15	0.084	0.065	1.012	1.003	1.003	1.023
+absorbe	caja	0.2	0.069	0.048	1.029	1.023	1.021	1.082
+absorbe	caja	0.25	0.057	0.034	1.045	1.054	1.047	1.147
+absorbe	caja	0.3	0.054	0.034	1.058	1.087	1.075	1.205
+absorbe	caja	0.35	0.066	0.054	1.069	1.120	1.104	1.259
+absorbe	caja	0.4	0.085	0.079	1.072	1.149	1.132	1.301
+absorbe	gauss	0.1	0.088	0.068	1.003	1.003	1.003	1.017
+absorbe	gauss	0.125	0.081	0.060	1.010	1.012	1.009	1.047
+absorbe	gauss	0.15	0.073	0.050	1.018	1.025	1.020	1.084
+absorbe	gauss	0.175	0.065	0.039	1.026	1.040	1.035	1.127
+absorbe	gauss	0.2	0.059	0.031	1.033	1.061	1.049	1.166
+absorbe	gauss	0.225	0.059	0.033	1.039	1.081	1.064	1.204
+absorbe	gauss	0.25	0.064	0.045	1.044	1.099	1.076	1.236
+suma	caja	0.15	0.091	0.070	0.995	0.988	0.992	1.004
+suma	caja	0.2	0.068	0.047	1.033	1.025	1.022	1.089
+suma	caja	0.25	0.048	0.032	1.083	1.087	1.085	1.211
+suma	caja	0.3	0.061	0.061	1.144	1.169	1.173	1.360
+suma	caja	0.35	0.116	0.121	1.219	1.282	1.270	1.540
+suma	caja	0.4	0.190	0.196	1.300	1.436	1.398	1.765
+suma	gauss	0.1	0.092	0.071	0.994	0.994	0.997	1.012
+suma	gauss	0.125	0.079	0.059	1.017	1.015	1.017	1.059
+suma	gauss	0.15	0.063	0.044	1.047	1.046	1.048	1.123
+suma	gauss	0.175	0.048	0.032	1.083	1.088	1.088	1.206
+suma	gauss	0.2	0.048	0.043	1.124	1.144	1.138	1.307
+suma	gauss	0.225	0.073	0.075	1.172	1.209	1.200	1.423
+suma	gauss	0.25	0.112	0.117	1.225	1.288	1.270	1.550
+Con el mejor R de cada variante, con y sin 47 Tuc:
+  ngc6388 1.05-1.09
+  ngc6441 1.05-1.09
+  ngc6715 1.15-1.21
+
+Riesgo: a esa t se le suma el error (medida − simulada) de cada uno de los 12, y se cuenta cuántos de los 12 la dejan en la banda
+modo	peso	R ″	ngc6388	ngc6441	ngc6715	pasan los tres
+absorbe	caja	0.3	11	11	6	0.42
+absorbe	caja	0.25	11	11	10	0.70
+absorbe	gauss	0.225	11	11	6	0.42
+absorbe	gauss	0.2	11	11	8	0.56
+suma	caja	0.25	11	11	4	0.28
+suma	gauss	0.175	11	11	4	0.28
+
+¿Sirve la simulación para comparar cortes? Cambio de t en 0-30″ al llevar el corte de G 18 a 18.5, mediana de los 12 [mín, máx]
+medido: -0.050 [-0.083, -0.012]
+simulado, absorbe caja 0.3″: 0.001 [-0.029, 0.047]; M54 1.205 con G 18, 1.169 con 18.5
+simulado, absorbe caja 0.25″: 0.005 [-0.022, 0.041]; M54 1.147 con G 18, 1.126 con 18.5
+simulado, absorbe gauss 0.225″: -0.003 [-0.032, 0.048]; M54 1.204 con G 18, 1.154 con 18.5
+simulado, absorbe gauss 0.2″: 0.000 [-0.027, 0.046]; M54 1.166 con G 18, 1.129 con 18.5
+simulado, suma caja 0.25″: 0.011 [-0.020, 0.052]; M54 1.211 con G 18, 1.202 con 18.5
+simulado, suma gauss 0.175″: 0.010 [-0.020, 0.050]; M54 1.206 con G 18, 1.194 con 18.5
