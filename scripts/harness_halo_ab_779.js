@@ -12,7 +12,12 @@
 
  --corte-rp f (ADR 0057, #780): el corte del ciego va a f·r_p de la propia celda, no a 0,4·D_cat, y
  el par se descarta también si el anillo [corte, r_p] del glow solo no llega a 1 DN de media sobre
- el fondo. Tras el veredicto de 0055 sale el de 0057 (L1, L2, L3). */
+ el fondo. Tras el veredicto de 0055 sale el de 0057 (L1, L2, L3).
+
+ Mide la regla ANTERIOR al #842: marca con la release las filas y no la lista, así que filtra e
+ inventa como hacía la web. Hoy, con banco DR4, la web dibuja toda fila con G, no inventa y quita
+ repetidas (simulador_ocular/docs/adr/0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md).
+ No se adapta: sus salidas publicadas se rehacen con esta regla. */
 'use strict';
 
 global.window = {};

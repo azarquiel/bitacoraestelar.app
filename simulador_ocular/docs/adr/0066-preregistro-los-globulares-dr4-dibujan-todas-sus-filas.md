@@ -2,6 +2,7 @@ Fecha: 2026-12-23
 Estado: medido (PASA: los nueve cocientes entre 0,8 y 1,2), pendiente del juicio del dueño en producción
 Ticket #842 (épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow)
+Citados por número: `0049-forma-de-la-completitud-de-gaia-en-el-nucleo.md`, `0050-desvio-del-nucleo-fuera-de-muestra.md`, `0051-k-de-la-completitud-por-regimen.md`, `0053-completitud-c-por-release.md`, `0054-completitud-c-con-m10.md` y `0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`
 
 # 0066 · Prerregistro: un globular servido de DR4 dibuja todas sus filas con G y no inventa ninguna
 
@@ -200,8 +201,9 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
   reservados pasan, 47 Tuc se dibujará en ese anillo con un 21 % más de luz que HST entre G 12 y 18;
   hoy, con un 2 % más. Contando también las de G < 12, un 8 % más; hoy, un 5 % menos (`bordes.txt`).
 - **La banda es posterior a ver los 12.** El dueño la eligió con la tabla exploratoria del #842, en
-  la que ningún anillo salía de ella (0,99-1,17 en 0-30″). Después se corrigió la referencia (color
-  común, cero con parejas aisladas también en HST, huecos), mirando solo HST y DR3, y 47 Tuc subió.
+  la que ningún anillo salía de ella (esa tabla solo está en el ticket). Después se corrigió la
+  referencia (color común, cero con parejas aisladas también en HST, huecos), mirando solo HST y DR3, y
+  47 Tuc subió.
   La banda no se ha movido. Aceptarla con ese dato es decisión del dueño, y va antes de la corrida.
 - **También son posteriores a ver los 12:** los anillos, el corte en G 12, el mínimo de 100 estrellas,
   la regla de la separación y la de los huecos.
@@ -238,8 +240,9 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
 - **Dominio del ADR 0039, r ≥ 0,5 r_h:** el anillo 0-30″ entra más adentro (0,5 r_h son 15,6″, 17,1″ y
   24,6″). Ese límite es de `c`, que no interviene en t; solo en la columna de luz inventada, y ahí la
   usa como la web de hoy.
-- **Alcance y leyes.** Quedan dos: DR4 sin `c` y DR3 con `c`. Ningún ADR pide una sola para las dos
-  releases (el 0053 ya las separó), así que no abre deuda.
+- **Alcance y leyes.** Quedan dos: DR4 sin `c` y DR3 con `c`. El 0049 tenía un solo modelo de `c` para
+  las dos releases y el 0053 ya admite un `k` por release (hoy los dos valen 75). Ninguno exige una
+  sola ley, así que no abre deuda.
 
 ### Límites que se declaran
 
@@ -263,7 +266,8 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
   reservados fuera menor, t subiría.
 - **Color estimado** (`color.txt`): el error en V de una fila sin BP−RP es 0,05 mag de mediana, y
   0,30 en las azules de NGC 2808. Probado a ≤ 132″ y con G 12-18; «la más cercana en G» no se ha
-  probado. No entra en t, que usa G.
+  probado. No entra en t, que usa G. Si el banco falla y responde el proxy con DR4, la referencia sale
+  de las filas recibidas, y ese caso tampoco se ha medido aquí.
 - **Cola del glow** (#570): las filas más débiles que el límite visual ya se cuentan dos veces. Con
   todas las filas la que más sube es M80 a 457 mm, del 17,09 al 21,91 % de la luz del halo; la más
   alta es M4, del 42,39 al 43,12 % (`cola_dr4.txt`, `cola_todas.txt`).
@@ -313,6 +317,14 @@ tres peores parejas de NGC 2808, que no son la causa; con qué radio da 1,03-1,0
 sale de `node scripts/spike_842_revision.js --mezcla`, en `8a700e9`. Si solo cambia esto, el revisor no
 ve necesaria otra pasada.
 
+**Revisión de la PR** (2026-12-23), con la corrida ya hecha: dos revisores limpios, uno de normas sobre
+`6685b54` y otro contra el ticket sobre `200939f`. Ninguno encuentra fallo en qué filas se dibujan, y ni
+la regla ni el resultado cambian. El color estimado sí se desviaba en tres casos: con el banco caído, las
+filas sin BP−RP salían blancas y con V = G; en la pareja NGC 6522 y NGC 6528 el color cambiaba al mover la
+vista, porque la referencia era la del banco elegido y no la del cúmulo; y también se estimaba en vistas
+sin globular, como M8. Ahora el color se pone al pintar el cúmulo, con la referencia centrada en él, y lo
+fija `scripts/test_banco_globular.js`. Lo demás son textos de este ADR y avisos en tres guiones.
+
 ## Resultado
 
 **Decisiones del dueño** (2026-12-23), con la regla ya revisada y antes de abrir el DR4 de los tres:
@@ -341,3 +353,6 @@ ve necesaria otra pasada.
 - **El PASA no dice que la web mejore.** Lo de hoy, filtro más inventadas, también cabe entero en la
   banda (0,93-1,17). Dice que las filas de DR4 traen la luz sin inventar nada.
 - **El número cuadra menos que la luz**: 0,64 / 0,66 / 0,79 filas por estrella de HST en 0-30″.
+- **A una hipótesis le faltó el signo.** «Cada fila recoge la luz de sus vecinas» se quedó sin simular en
+  30-60″ y 60-132″, seis de las nueve celdas, y `CODING_STANDARDS.md` lo pide en todas. Con la corrida
+  hecha ya no se rellena: en esas seis, el resultado no dice nada de ella.

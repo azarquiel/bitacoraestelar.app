@@ -17,7 +17,13 @@
    Conos: dr4_722/ (0,06° = 216″); M13 y NGC 6752 no están ahí y salen de
    ~/datos-externos/dr4_735 (≥ 400″). El dr4_735 de NGC 6388 acaba en 125″ y
    dejaría corto el anillo 60-132″: por eso dr4_722 va primero.
-   HST/ACS GCS fuera del repo: ~/datos-externos/{hst722,hst617,hst680}/<id>.zpt. */
+   HST/ACS GCS fuera del repo: ~/datos-externos/{hst722,hst617,hst680}/<id>.zpt.
+
+   Tres copias a propósito, para contrastar con la web y no consigo misma
+   (simulador_ocular/docs/adr/0008-el-arnes-no-reimplementa-la-ley-que-mide.md):
+   `p.filtro` es cuentaEnC; `tramo`, los colores por tramo de
+   resources/js/bitacora-cumulos.js (la alternativa que compara --color); y
+   sinRepetidas, la del render, que scripts/test_regla_842.js compara fila a fila. */
 'use strict';
 var fs = require('fs'), path = require('path'), os = require('os');
 global.window = global.window || {};
@@ -59,7 +65,7 @@ function gaia(c, release) {
     throw new Error(c.id + ' está reservado: su DR4 solo se abre con --reservados');
   }
   var f = hay([path.join(V722, c.id + '_' + release + '.csv'), path.join(EXT, 'dr4_735', c.id + '_' + release + '.csv')]);
-  var pos = release === 'dr4' ? Math.fround : Number;   // la web lee ra y dec del banco en float32: hasta 0,1″ de redondeo
+  var pos = release === 'dr4' ? Math.fround : Number;   // la web lee ra y dec del banco en float32: hasta 0,055″ de redondeo
   return fs.readFileSync(f, 'utf8').trim().split('\n').slice(1).map(function (l) {
     var v = l.split(','), p = S.plano(c, pos(v[0]), pos(v[1]));
     p.g = +v[2]; p.r = Math.hypot(p.x, p.y);
