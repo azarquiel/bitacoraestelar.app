@@ -1461,9 +1461,9 @@
           fijarObjetoLibre(d.q, d.otype);
         },
         onEstado: function (estado, q) {
-          if (estado === 'buscando') { libreEstado('Buscando «' + q + '» en SIMBAD…'); }
-          else if (estado === 'nada') { libreEstado('«' + q + '» no está en SIMBAD. Introduce su RA y Dec a mano.'); }
-          else { libreEstado('No se pudo consultar SIMBAD. Introduce RA/Dec a mano.'); }
+          if (estado === 'buscando') { libreEstado('Buscando «' + q + '»…'); }
+          else if (estado === 'nada') { libreEstado('«' + q + '» no se ha encontrado. Introduce su RA y Dec a mano.'); }
+          else { libreEstado('No se pudieron consultar las coordenadas. Introduce RA/Dec a mano.'); }
         }
       });
       // Catálogo combinado (globulares + cúmulos abiertos + dobles + galaxias + nebulosas) para sugerir
