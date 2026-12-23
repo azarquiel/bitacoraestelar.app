@@ -1173,8 +1173,8 @@ renombra las texturas enteras porque `salida` entra en `version()`).
 En detalle, es copiar los dos ficheros de cada objeto a
 `/wp-content/uploads/bitacora/dso/` y subir el manifiesto regenerado con ellos:
 el nombre lleva el hash, así que no hay `?v=` que tocar y una textura vieja
-puede convivir con la nueva. El manifiesto sí es un `.js` normal y necesita su
-`?v=N` (paso 1 del despliegue). Los dos van juntos: un manifiesto que declara
+puede convivir con la nueva. El manifiesto es un `.js` normal, que se sirve con
+`no-cache` (paso 1 del despliegue). Los dos van juntos: un manifiesto que declara
 `imagen` sin su PNG delante deja el objeto sin parche —y con `proxyRespaldo`
 apagado, sin imagen ninguna—.
 
@@ -1237,7 +1237,7 @@ las mismas rutas no llega a quien ya las tiene en caché: una versión nueva del
 Avance tiene que cambiar de ruta (p. ej. `n6v2/`) y anunciarse en el manifiesto.
 Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
-1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan (`?v=`) y
+1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan y
    `gaia_proxy.php`. Con el manifiesto viejo (sin `release`, DR3) y el proxy en
    DR4, el cliente ya no junta releases y pide sin `desde`. Correcto, pero sin
    el ahorro del Avance.
@@ -1329,7 +1329,8 @@ release es regenerar los 143 desde cero.
 ## Despliegue
 
 1. **JS y CSS** → por FTP a `/wp-content/uploads/bitacora/`.
-   Al actualizar un archivo, **incrementa su `?v=N`** en el HTML para saltar la caché.
+   Van sin `?v=`: `resources/.htaccess`, en esa misma carpeta, los sirve con
+   `no-cache` y el navegador comprueba siempre si han cambiado.
    Un `.js` nuevo es un paso manual nuevo (ADR 0020): desde T7 las dos páginas piden
    `bitacora-png16.js` y `dso-texturas-datos.js`. Sin el manifiesto, todo va al
    proxy como antes; sin el códec, `bitacora-ps1.js` lanza al pedir una textura
@@ -1342,7 +1343,7 @@ release es regenerar los 143 desde cero.
    golden, versionadas porque son la entrada de los tests). El manifiesto los
    cuenta a los dos, así que subir solo uno deja filas `imagen` sin su PNG
    delante. El manifiesto de esa misma tirada (`dso-texturas-datos.js`) va donde
-   el resto del JS, por el paso 1 y con su `?v=N`: es lo único que hay que
+   el resto del JS, por el paso 1: es lo único que hay que
    sincronizar con esta carpeta. La URL de una textura es inmutable (el hash va
    en el nombre), así que subir una nueva no invalida nada; borrar del servidor las viejas es
    opcional y solo se hace cuando ningún manifiesto desplegado las nombra.
@@ -1352,9 +1353,8 @@ release es regenerar los 143 desde cero.
    de los píxeles (ADR 0026), así que sobrescribir el fichero conservando su
    nombre no llega al navegador que ya se guardó el anterior: lo tiene cacheado
    un año. La vía es subir `GENERADOR` en `scripts/gen_dso_texturas.js`, que
-   renombra el banco entero, y volver a publicar. Lo que sí sigue necesitando su
-   `?v=N` a mano es el manifiesto, que por eso vive fuera de `dso/` y no lleva
-   esa cabecera.
+   renombra el banco entero, y volver a publicar. El manifiesto vive
+   fuera de `dso/` para no llevar esa cabecera.
 3. **`dss-proxy.php`** y **`ps1-proxy.php`** → a esa misma carpeta, junto a
    `bitacora-cache-lru.php` (crean `cache-dss/` y `cache-ps1/` solos).
 4. **`ocular-wordpress.html`** → pégalo en un bloque "HTML personalizado" de la página.

@@ -4,8 +4,6 @@
  * Este archivo va SUBIDO POR FTP a /wp-content/uploads/bitacora/
  * y NO se pega en el editor de WordPress: el editor escapa los "&" del código
  * (convierte && en &#038;&#038;) y rompería el JavaScript.
- *
- * Al actualizarlo, incrementa el ?v=N en el fragmento HTML.
  * =========================================================================== */
 
 (function () {
