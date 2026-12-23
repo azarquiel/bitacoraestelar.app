@@ -63,15 +63,7 @@ var LENTOS = [
    - Cada entrada dice cuántas líneas FALLA da (`fallas`). Si el test da otras
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
-/* shortcut: con PS1 caído estos tests se cortan sin ninguna línea FALLA, así que un
-   corte por otra causa también pasa por conocido; quitar las entradas cuando PS1 vuelva (#848). */
-var SIN_PS1 = { fallas: 0, motivo: '#848 · PS1 no sirve recortes FITS (error 400); un verde en local puede ser de la caché: manda el CI' };
-var ESPERADOS = {
-  'test_nebulosa_planetaria.js': SIN_PS1,
-  'test_nebulosas_emision_reflexion.js': SIN_PS1,
-  'test_ps1_nan_ausencia.js': SIN_PS1,
-  'test_resto_supernova.js': SIN_PS1
-};
+var ESPERADOS = {};
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
 function contarFallas(salida) { return (salida.match(/^\s*FALLA\b/gm) || []).length; }
