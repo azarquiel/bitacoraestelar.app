@@ -78,7 +78,8 @@ function bordes() {
   });
 }
 
-// Cada fila recoge la luz de sus vecinas más débiles. 'absorbe': se la queda y la vecina pierde esa parte (la luz se conserva).
+// Cada fila recoge la luz de sus vecinas más débiles. 'absorbe': se la queda y la vecina pierde esa parte; con 'gauss' se pierde
+// el resto de la vecina que ya dio más de la mitad. Cada estrella de HST tiene su fila: no simula las que faltan en DR4.
 // 'suma': la vecina sigue siendo una fila entera, su luz cuenta dos veces y después actúa la regla de las repetidas.
 function simula(h, R, modo, peso) {
   var tope = peso === 'gauss' ? 3 * R : R, idx = F.indice(h, tope), queda = new Map(), filas = [];
@@ -101,8 +102,8 @@ function simula(h, R, modo, peso) {
 function mezcla() {
   var med = P.VISTOS.map(function (id) { return P.medir(P.campo(id), P.SEP, [NUCLEO])[0]; });
   var H = TODOS.map(function (id) { return hubble(id).h.filter(function (s) { return s.r <= 33 && s.g < 22; }); });
-  var recta = med.map(function (m) { return 1.049 + 0.086 * Math.log10(m.dens); }), fin = P.RESERVADOS.map(function () { return []; });
-  function t(filas, h) { return luz(tramo(filas, NUCLEO, 12, 18)) / luz(tramo(h, NUCLEO, 12, 18)); }
+  var recta = med.map(function (m) { return 1.049 + 0.086 * Math.log10(m.dens); }), fin = P.RESERVADOS.map(function () { return []; }), mejores = [];
+  function t(filas, h, g) { return luz(tramo(filas, NUCLEO, 12, g || 18)) / luz(tramo(h, NUCLEO, 12, g || 18)); }
   // desde = 1 deja fuera a 47 Tuc, el primero de la lista.
   function error(v, desde) { var s = 0; for (var k = desde; k < med.length; k++) s += Math.pow(v[k] - med[k].t, 2); return Math.sqrt(s / (med.length - desde)); }
   assert(Math.abs(t(simula(H[1], 1e-4, 'absorbe', 'caja'), H[1]) - 1) < 1e-3, 'sin vecinas la luz no cambia');
@@ -112,16 +113,35 @@ function mezcla() {
   fila(['modo', 'peso', 'R ″', 'error, los 12', 'error, sin 47 Tuc', '47 Tuc'].concat(P.RESERVADOS));
   [['absorbe', 'caja'], ['absorbe', 'gauss'], ['suma', 'caja'], ['suma', 'gauss']].forEach(function (q) {
     var x = (q[1] === 'caja' ? [0.15, 0.2, 0.25, 0.3, 0.35, 0.4] : [0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25]).map(function (r) {
-      var v = H.map(function (h) { return t(simula(h, r, q[0], q[1]), h); });
-      return { r: r, v: v, e: [error(v, 0), error(v, 1)] };
+      var f = H.map(function (h) { return simula(h, r, q[0], q[1]); }), v = f.map(function (l, k) { return t(l, H[k]); });
+      return { q: q, r: r, v: v, v185: f.map(function (l, k) { return t(l, H[k], 18.5); }), e: [error(v, 0), error(v, 1)] };
     });
     x.forEach(function (s) { fila(q.concat([s.r, s.e[0].toFixed(3), s.e[1].toFixed(3)], [s.v[0]].concat(s.v.slice(12)).map(function (y) { return y.toFixed(3); }))); });
     [0, 1].forEach(function (j) {
-      x.reduce(function (a, b) { return b.e[j] < a.e[j] ? b : a; }).v.slice(12).forEach(function (y, k) { fin[k].push(y); });
+      var m = x.reduce(function (a, b) { return b.e[j] < a.e[j] ? b : a; });
+      if (mejores.indexOf(m) < 0) mejores.push(m);
+      m.v.slice(12).forEach(function (y, k) { fin[k].push(y); });
     });
   });
   console.log('Con el mejor R de cada variante, con y sin 47 Tuc:');
   P.RESERVADOS.forEach(function (id, k) { console.log('  ' + id + ' ' + Math.min.apply(null, fin[k]).toFixed(2) + '-' + Math.max.apply(null, fin[k]).toFixed(2)); });
+
+  console.log('\nRiesgo: a esa t se le suma el error (medida − simulada) de cada uno de los 12, y se cuenta cuántos de los 12 la dejan en la banda');
+  fila(['modo', 'peso', 'R ″'].concat(P.RESERVADOS, 'pasan los tres'));
+  mejores.forEach(function (m) {
+    var n = m.v.slice(12).map(function (y) {
+      return med.filter(function (o, k) { var z = y + o.t - m.v[k]; return z >= P.BANDA[0] && z <= P.BANDA[1]; }).length;
+    });
+    fila(m.q.concat(m.r, n, (n[0] * n[1] * n[2] / 1728).toFixed(2)));
+  });
+
+  var D = P.VISTOS.map(function (id) { var d = visto(id); return t(d.filas, d.h, 18.5) - t(d.filas, d.h); });
+  console.log('\n¿Sirve la simulación para comparar cortes? Cambio de t en 0-30″ al llevar el corte de G 18 a 18.5, mediana de los 12 [mín, máx]');
+  function cambio(l) { return F.mediana(l).toFixed(3) + ' [' + Math.min.apply(null, l).toFixed(3) + ', ' + Math.max.apply(null, l).toFixed(3) + ']'; }
+  console.log('medido: ' + cambio(D));
+  mejores.forEach(function (m) {
+    console.log('simulado, ' + m.q.join(' ') + ' ' + m.r + '″: ' + cambio(D.map(function (y, k) { return m.v185[k] - m.v[k]; })) + '; M54 ' + m.v[14].toFixed(3) + ' con G 18, ' + m.v185[14].toFixed(3) + ' con 18.5');
+  });
 }
 
 function sesgos() {
