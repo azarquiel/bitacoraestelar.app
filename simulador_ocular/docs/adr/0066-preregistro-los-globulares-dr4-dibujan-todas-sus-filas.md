@@ -1,7 +1,7 @@
 Fecha: 2026-12-23
 Estado: medido (PASA: los nueve cocientes entre 0,8 y 1,2), pendiente del juicio del dueño en producción
 Ticket #842 (épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
-Si pasa, enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow). La marca inversa se pone con el veredicto.
+Enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow)
 
 # 0066 · Prerregistro: un globular servido de DR4 dibuja todas sus filas con G y no inventa ninguna
 

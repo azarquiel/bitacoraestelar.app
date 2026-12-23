@@ -1,5 +1,5 @@
 Fecha: 2026-11-21
-Estado: aceptada · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (`techoBanco` = 175 000) y [ADR 0065](0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md) (release DR4, cruce del campo y presupuesto de 1,75 GB)
+Estado: aceptada · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (`techoBanco` = 175 000) y [ADR 0065](0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md) (release DR4, cruce del campo y presupuesto de 1,75 GB) y [ADR 0066](0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md) (con DR4, la cola del glow no se filtra)
 
 # Banco del globular: qué pasa fuera de r_t
 
@@ -231,6 +231,8 @@ hasta G = 20 y el alto es la marca de campo.
 - **La cola del glow (#570) también se filtra.** Una fila miembro 2p o sin
   color con m > mlim dentro de r_t ya no sale como cola: su luz está en el
   velo por (1 − c), como la del resto de las filas que `c` no cuenta.
+  Con banco DR4 ya no se filtra: se dibuja toda fila con G, también la cola
+  (ADR 0066).
 - **CDS va sin marca.** En VizieR la columna se llama `Solved` por ASU
   (espejo CfA, 3/31/95), pero su nombre en el TAP no se pudo comprobar: el CDS
   apagó sus TAP por un incidente de ciberseguridad (aviso del 2026-11-09 en
