@@ -15,8 +15,7 @@
  * NOTA: el mapa cenital (mapa/mapa.html) es una superficie distinta (canvas a
  * pantalla completa) y no usa esta base.
  *
- * Subir por FTP a /wp-content/uploads/bitacora/ e incrementar el ?v=N al
- * actualizar para saltarse la caché del navegador.
+ * Subir por FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 /* Un elemento con `hidden` está escondido, y punto. El navegador lo esconde con

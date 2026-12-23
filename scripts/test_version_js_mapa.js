@@ -9,6 +9,9 @@
    tener un ?v= distinto del que mapa.html llevaba en la base. Subir el ?v= de un
    fichero que no ha cambiado no falla. Solo git local: sin red.
 
+   Los de /wp-content/uploads/bitacora/ son al revés: van SIN ?v= porque su
+   .htaccess los sirve con no-cache. También se comprueba aquí.
+
    Sin dependencias:  node scripts/test_version_js_mapa.js  */
 'use strict';
 
@@ -18,7 +21,7 @@ var HTML = 'mapa/mapa.html';
 
 /* URL pública -> fichero del repo. Lo dinámico (datos.js, de WordPress) no
    está en el repo y se salta. */
-var PREFIJOS = [['/bitacora-mapa/js/', 'mapa/js/'], ['/wp-content/uploads/bitacora/', 'resources/js/']];
+var PREFIJOS = [['/bitacora-mapa/js/', 'mapa/js/']];
 
 /* {fichero: v} de los <script src=...?v=> vivos (no los comentados). */
 function versiones(html) {
@@ -57,5 +60,17 @@ var actual = versiones(fs.readFileSync(path.join(RAIZ, HTML), 'utf8'));
 var antes = versiones(git('show', ref + ':' + HTML));
 var malos = sinVersionNueva(actual, antes, cambiados);
 ok(!malos.length, 'todo JS cambiado desde ' + ref.slice(0, 7) + ' lleva ?v= nuevo' + (malos.length ? ': ' + malos.join(', ') : ''));
+
+console.log('uploads/bitacora/: no-cache y sin ?v=');
+ok(/<FilesMatch "\\\.\(js\|css\)\$">\s+Header set Cache-Control "no-cache"/.test(fs.readFileSync(path.join(RAIZ, 'resources/.htaccess'), 'utf8')),
+  'resources/.htaccess sirve js y css con no-cache');
+var conV = [];
+['mapa', 'registro', 'simulador_ocular'].forEach(function (d) {
+  fs.readdirSync(path.join(RAIZ, d)).filter(function (f) { return /\.html$/.test(f); }).forEach(function (f) {
+    (fs.readFileSync(path.join(RAIZ, d, f), 'utf8').match(/uploads\/bitacora\/[\w.-]+\.(js|css)\?v=/g) || [])
+      .forEach(function (u) { conV.push(d + '/' + f + ': ' + u); });
+  });
+});
+ok(!conV.length, 'ninguna página les pone ?v=' + (conV.length ? ': ' + conV.join(', ') : ''));
 
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }

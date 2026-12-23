@@ -124,14 +124,5 @@ ok(/setAttribute\('aria-label', 'El objeto quedó fuera del campo/.test(JS_SIM) 
 ok(!/marca\.title\s*=/.test(JS_SIM) && !/marca\.title=/.test(JS_REG),
    'nada de title: con pointer-events:none no hay quien lo vea');
 
-console.log('10) Despliegue (CLAUDE.md: subir el ?v= de lo que cambia):');
-var HTML_REG = fs.readFileSync(path.join(RAIZ, 'registro/registrar-observacion-wordpress.html'), 'utf8');
-[[HTML_SIM, 'bitacora-ocular.js'], [HTML_SIM, 'bitacora-ocular.css'], [HTML_SIM, 'bitacora-gaia-render.js'],
- [HTML_REG, 'bitacora-formulario.js'], [HTML_REG, 'bitacora-formulario.css'], [HTML_REG, 'bitacora-gaia-render.js']
-].forEach(function (par) {
-  var m = par[0].match(new RegExp(par[1].replace('.', '\\.') + '\\?v=(\\d{8})'));
-  ok(!!m && m[1] >= '20260912', par[1] + ' con ?v= al día');
-});
-
 if (fallos) { console.log('\n' + fallos + ' fallo(s).'); process.exit(1); }
 console.log('\nTodo verde.');
