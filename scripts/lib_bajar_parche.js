@@ -18,18 +18,26 @@
 
    Uso:  var B = require('./lib_bajar_parche.js')(R);
          B.bajar(ra, dec, ladoArcmin, salida).then(fits => …)   // con WCS
-         B.bajar(ra, dec, ladoArcmin, salida, banda, false)     // sin ella, ver abajo */
+         B.bajar(ra, dec, ladoArcmin, salida, banda, false)     // sin ella, ver abajo
+
+   Respaldo a HiPS (#849), como el del proxy pero OPTATIVO:
+         var B = require('./lib_bajar_parche.js')(R, { respaldoHips: true });
+   Si PS1 no da ninguna imagen, `bajar` pide el mismo campo a hips2fits. Es para
+   los tests que miran cómo se pinta un objeto. `gen_dso_texturas.js` y los
+   harness no lo activan: lo que publican o miden sale de PS1 o no sale. */
 'use strict';
 
 var https = require('https');
 var fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 
 var BASE = 'https://ps1images.stsci.edu/cgi-bin/';
+var HIPS = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits';   // PS1_HIPS_BASE del proxy
 var ESCALA_NATIVA = 0.25;      // ″/px del stack; el `size` de fitscut va en estos
 var MAX_CELDAS = 4;            // ps1-proxy.php:48
 var DIR = process.env.PS1_HARNESS_DIR || path.join(os.tmpdir(), 'bitacora-ps1-harness');
 
-module.exports = function (R) {
+module.exports = function (R, opcionesLib) {
+  var respaldoHips = !!(opcionesLib && opcionesLib.respaldoHips);
   if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true });
 
   function bajar1(url) {
@@ -113,6 +121,21 @@ module.exports = function (R) {
     return base;
   }
 
+  /* ps1_url_hips del proxy. Fuera de cobertura responde 200 con todo NaN: eso no
+     es un parche. No se cachea, para que PS1 mande en cuanto vuelva. */
+  function bajarHips(ra, dec, lado, salida, banda, conWcs) {
+    return bajarReintentando(HIPS + '?hips=' + encodeURIComponent('CDS/P/PanSTARRS/DR1/' + banda) +
+      '&ra=' + ra + '&dec=' + dec + '&fov=' + lado / 60 + '&width=' + salida + '&height=' + salida +
+      '&projection=TAN&format=fits').then(function (b) {
+      var p = window.BitacoraPS1.parseFITS(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+      if (!p || !p.datos || !p.datos.some(isFinite)) throw new Error('HiPS no cubre ese campo');
+      var g = { ancho: p.ancho, alto: p.alto, escalaAs: p.escalaAs > 0 ? p.escalaAs : lado * 60 / p.ancho,
+                datos: p.datos, ladoArcmin: lado, salida: salida, origen: 'hips' };
+      if (conWcs) g.wcs = p.wcs || null;
+      return g;
+    });
+  }
+
   /* `conWcs`: devolver también la WCS del recorte. ES el defecto, porque el
      navegador la lee del FITS del proxy y sin ella `ps1AfinParche` monta el
      afín alineado al norte, sin el giro de la skycell: el camino de Node medía
@@ -183,6 +206,12 @@ module.exports = function (R) {
         if (g.celdasCosidas >= g.celdasPedidas) fs.writeFileSync(f, JSON.stringify(guardar));
         return g;
       });
+    }).catch(function (e) {
+      if (!respaldoHips) throw e;
+      return bajarHips(ra, dec, lado, salida, banda, conWcs).then(function (g) {
+        console.log('  aviso: parche de HiPS, no de PS1 (' + e.message + ')');
+        return g;
+      }, function (h) { throw new Error(e.message + '; HiPS: ' + h.message); });
     });
   }
 
