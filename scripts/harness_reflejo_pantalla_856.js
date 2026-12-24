@@ -221,18 +221,20 @@ function resumen(filas) {
 }
 
 /* L2: dentro de cada objeto, área enseñada visto > lateral > no_visto, y ninguna
-   fila vista o lateral a cero. */
+   fila vista o lateral a cero. Nombra lo que falla: el ADR 0067 no cuenta contra
+   la ley una pareja que la ley servida también rompe. */
 function orden(filas) {
-  var rango = { no_visto: 0, lateral: 1, visto: 2 }, pares = 0, bien = 0, ceros = 0;
+  var rango = { no_visto: 0, lateral: 1, visto: 2 }, pares = 0, mal = [], ceros = [];
+  function di(x) { return x.d + ' mm, SQM ' + f(x.sqm, 1) + ', ' + x.estado + ', ' + x.area + ' px'; }
   filas = filas.filter(function (x) { return !x.falta; });
   filas.forEach(function (a) {
-    if (rango[a.estado] > 0 && !a.area) ceros++;
+    if (rango[a.estado] > 0 && !a.area) ceros.push('- sin área: ' + a.obj + ' (' + di(a) + ')');
     filas.forEach(function (b) {
       if (a.obj !== b.obj || !(rango[a.estado] > rango[b.estado])) return;
-      pares++; if (a.area > b.area) bien++;
+      pares++; if (!(a.area > b.area)) mal.push('- fuera de orden: ' + a.obj + ' (' + di(a) + ') frente a (' + di(b) + ')');
     });
   });
-  return ['', 'L2: ' + bien + ' de ' + pares + ' parejas en orden; filas vistas o laterales sin área: ' + ceros + '.'];
+  return ['', 'L2: ' + (pares - mal.length) + ' de ' + pares + ' parejas en orden; filas vistas o laterales sin área: ' + ceros.length + '.'].concat(mal, ceros);
 }
 
 correr().then(function (filas) {
