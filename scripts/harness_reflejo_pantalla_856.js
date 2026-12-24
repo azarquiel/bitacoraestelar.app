@@ -31,17 +31,19 @@ var AFOV = 52, POJO = 7;
    el reflejo del visor sumado a los dos. 0,06 y 1 % (sRGB, «encoding viewing
    flare»): ADR 0067. */
 var REFLEJO_JUICIO = +arg('juicio', 0.01), C_PANTALLA = +arg('contraste', 0.06);
-/* Listones del ADR 0067: r mínima por objeto (L1), cuota máxima de píxeles
-   ≥ 250 (L3) y píxeles visibles que hacen falta para juzgar cada uno: con 500,
-   un píxel saturado pesa 0,2 %. El lienzo es el del simulador (PROC). */
-var R_MIN = 0.70, PX_MIN = 50, CUOTA_MAX = 2, PX_CUOTA = 500;
+/* Listones del ADR 0067: r mínima por objeto (L1), cobertura mínima por fila de
+   campo (L2), cuota máxima de píxeles ≥ 250 (L3), salto máximo en el borde del
+   parche (DN) y píxeles que hacen falta para juzgar: 50 en L1 y L2; 500 en L3,
+   donde un píxel saturado pesa 0,2 %. El lienzo es el del simulador (PROC). */
+var R_MIN = 0.70, COB_MIN = 0.50, PX_MIN = 50, CUOTA_MAX = 2, PX_CUOTA = 500, SALTO_MAX = 1;
 var SIZE = +arg('size', 720), SQM = +arg('sqm', 21), T = +arg('t', 0.9), D = +arg('d', 200);
 var GIT = arg('git', null), F_RENDER = arg('render', null), F_PS1 = arg('ps1', null);
 
 var CONJUNTOS = {
   derivacion: ['NGC 5194', 'NGC 3031', 'NGC 5457', 'NGC 4594', 'NGC1952', 'NGC2068', 'NGC6888', 'NGC7635'],
-  /* Reservados: sin medir hasta después del commit del prerregistro. */
-  reserva: ['NGC6720', 'NGC7008', 'NGC1931', 'Abell 12', 'NGC 891', 'NGC 7331', 'NGC 4565', 'NGC 253', 'NGC 4826', 'NGC 1068']
+  /* Reservados: sin medir hasta después del commit del prerregistro. NGC 1931 no
+     entra: su textura es de IPHAS (ADR 0060), no de PS1, y no está en el banco. */
+  reserva: ['NGC6720', 'NGC7008', 'Abell 12', 'NGC 891', 'NGC 7331', 'NGC 4565', 'NGC 253', 'NGC 4826', 'NGC 1068']
 };
 /* Filas de observaciones.csv con capa de imagen (M33 no cabe en su parche). */
 var CAMPO = { M101: 'NGC 5457', NGC891: 'NGC 891', NGC6946: 'NGC 6946' };
@@ -89,6 +91,10 @@ require(path.join(RAIZ, 'resources/js/bitacora-png16.js'));
   require(path.join(RAIZ, 'simulador_ocular/resources/js/' + x + '-datos.js'));
 });
 var R = window.BitacoraGaiaRender, PS1 = window.BitacoraPS1;
+/* ps1CapaGalaxias se traga la excepción de un parche para no tumbar el campo.
+   Cada parche que llega repinta una vez, así que contarlos la delata. */
+var repintes = 0, pintarFot = R.pintarFot;
+R.pintarFot = function () { var v = pintarFot.apply(this, arguments); repintes++; return v; };
 var porNombre = {};
 PS1.texturasUrl = BASE;
 require('./lib_banco_dso.js')(R).banco().objetos.forEach(function (o) { porNombre[o.nombre] = o.gal; });
@@ -103,13 +109,28 @@ function estrellasDe(n) {
   return fs.readFileSync(f, 'utf8').trim().split('\n').slice(1).map(function (l) { return l.split(',').slice(0, 3).map(Number); });
 }
 
+/* Píxeles bajo la máscara de una estrella de la lista, con el radio que usa el
+   render para quitarla (ps1RadioMascaraAs). L3 no los cuenta: en la derivación
+   satura la estrella que queda ahí, no el objeto (ADR 0067). */
+function bajoEstrella(est, gal, S, ppa) {
+  var m = new Uint8Array(S * S), c = S / 2 - 0.5, e = ppa / 60, cosd = Math.cos(gal.dec * Math.PI / 180);
+  (est || []).forEach(function (s) {
+    var r = PS1.ps1RadioMascaraAs(s[2]) * e;
+    var px = c - (s[0] - gal.ra) * cosd * 3600 * e, py = c - (s[1] - gal.dec) * 3600 * e;
+    for (var y = Math.max(0, Math.ceil(py - r)); y <= Math.min(S - 1, py + r); y++)
+      for (var x = Math.max(0, Math.ceil(px - r)); x <= Math.min(S - 1, px + r); x++)
+        if ((x - px) * (x - px) + (y - py) * (y - py) <= r * r) m[y * S + x] = 1;
+  });
+  return m;
+}
+
 function lin(dn) { var v = dn / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
 
 /* Una celda: el objeto entrando por la ruta de producción. `pedestal` es luz
    difusa uniforme (niebla, velo) en unidades del cielo, puesta antes. */
 function celda(nombre, d, k, sqm, t, pedestal) {
   var gal = porNombre[nombre], M = d / k, S = SIZE, arcmin = AFOV * 60 / M;
-  if (!gal) return Promise.resolve({ obj: nombre, d: d, k: k, falta: 'sin fila en el banco' });
+  if (!gal) return Promise.resolve({ obj: nombre, d: d, k: k, sqm: sqm, falta: 'sin fila en el banco' });
   actual = nombre;
   var est = estrellasDe(nombre);
   var cielo = { pupilaSalida: k, pupilaOjo: POJO, sqm: sqm, transmision: t, aumentos: M, perceptual: true };
@@ -124,6 +145,7 @@ function celda(nombre, d, k, sqm, t, pedestal) {
     return a;
   }
   var antes = dn(), base = Float32Array.from(difuso);
+  repintes = 0;
   return PS1.ps1CapaGalaxias(difuso, ctx, cielo, null, {
     ra0: gal.ra, dec0: gal.dec, arcmin: arcmin, size: S, estrellas: est || [], apertura: d, catalogo: null
   }).then(function (r) {
@@ -132,12 +154,14 @@ function celda(nombre, d, k, sqm, t, pedestal) {
     /* Área 0 es un resultado; no tener textura o parche, no. */
     var falta = sinTextura[nombre] ? 'sin textura: ' + sinTextura[nombre] : !pintado && r && r.aviso;
     var fila = { obj: nombre, d: d, k: k, M: M, sqm: sqm, t: t, gaia: !!est };
-    if (falta) { fila.falta = falta; return fila; }
+    if (!falta && !repintes) falta = 'la capa no repintó';
+    if (falta) { fila.falta = falta; fila.rota = !sinTextura[nombre]; return fila; }
     /* Fondo del lienzo ya repintado: con luz difusa debajo, la capa la repinta
        con su techo y deja de valer lo de `antes`. */
     var fondo = antes[0];
     for (i = 0; i < visto.length; i++) if (!visto[i]) { fondo = on[i]; break; }
     var L0 = lin(fondo), nV = 0, nP = 0, nF = 0, sat = 0, sD = 0, nD = 0, nuc = 0, ppa = S / arcmin;
+    var estrella = bajoEstrella(est, gal, S, ppa), nL = 0, satL = 0;
     for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
       var dx = x - S / 2 + 0.5, dy = y - S / 2 + 0.5, rr = Math.sqrt(dx * dx + dy * dy);
       if (rr > S / 2) continue;
@@ -145,6 +169,8 @@ function celda(nombre, d, k, sqm, t, pedestal) {
       var enPantalla = (lin(on[i]) - L0) / (L0 + REFLEJO_JUICIO) >= C_PANTALLA;
       if (visto[i]) { nV++; if (enPantalla) nP++; } else if (enPantalla) nF++;
       if (on[i] >= 250) sat++;
+      /* Los 0,3' centrales cuentan siempre: Gaia da los núcleos como fuentes. */
+      if (visto[i] && (!estrella[i] || rr < 0.3 * ppa)) { nL++; if (on[i] >= 250) satL++; }
       if (rr >= ppa && rr < 3 * ppa) { sD += on[i] - fondo; nD++; }
       if (rr < 0.3 * ppa && on[i] > nuc) nuc = on[i];
     }
@@ -156,6 +182,8 @@ function celda(nombre, d, k, sqm, t, pedestal) {
     fila.area = nP;                          // área enseñada, px
     fila.falsos = nF;                        // enseñados sin que H2c los dé
     fila.saturados = sat;
+    fila.libres = nL;                        // visibles fuera de las máscaras de estrella
+    fila.saturadosLibres = satL;
     fila.salto = salto(on, fondo, difuso, base);
     return fila;
   });
@@ -200,51 +228,63 @@ function correr() {
   return cad.then(function () { return salidas; });
 }
 
-/* L1: r = peor cobertura con la pupila cerrada sobre la de 5 mm, por objeto.
-   L3: peor cuota de píxeles ≥ 250 sobre el área visible, por objeto. */
+/* L1: r = peor cobertura con la pupila cerrada sobre la de 5 mm, por objeto. Con
+   menos de 50 px enseñados a 5 mm no hay referencia y no se juzga; si a 5 mm hay
+   área visible y la pantalla no enseña nada, r = 0: no cumple.
+   L3: peor cuota de píxeles ≥ 250 sobre el área visible, por objeto y fuera de
+   las máscaras de estrella (sin lista de Gaia no se juzga); la última columna es
+   la misma cuota con ellas. */
 function resumen(filas) {
-  var obj = {}, l = ['', '| Objeto | r | L1 (r ≥ ' + f(R_MIN, 2) + ') | ≥ 250, % | L3 (≤ ' + CUOTA_MAX + ' %) | falsos |', '|---|---|---|---|---|---|'];
+  var obj = {}, l = ['', '| Objeto | r | L1 (r ≥ ' + f(R_MIN, 2) + ') | ≥ 250, % | L3 (≤ ' + CUOTA_MAX + ' %) | falsos | con estrellas, % |', '|---|---|---|---|---|---|---|'];
   var L1 = [0, 0], L3 = [0, 0];
   function juzga(cuenta, x, ok) { if (x === null) return 'sin juzgar'; cuenta[1]++; if (ok) cuenta[0]++; return ok ? 'sí' : 'no'; }
   filas.forEach(function (x) { if (!x.falta && !x.pedestal) (obj[x.obj] = obj[x.obj] || {})[x.k] = x; });
   Object.keys(obj).forEach(function (o) {
     var c = obj[o], todas = Object.keys(c).map(function (k) { return c[k]; });
     var cerradas = [c[2], c[1]].filter(function (x) { return x && x.vistos >= PX_MIN; });
-    var r = c[5] && c[5].vistos >= PX_MIN && c[5].cobertura > 0 && cerradas.length ?
-      Math.min.apply(null, cerradas.map(function (x) { return x.cobertura; })) / c[5].cobertura : null;
-    var amplias = todas.filter(function (x) { return x.vistos >= PX_CUOTA; });
-    var cuota = amplias.length ? Math.max.apply(null, amplias.map(function (x) { return 100 * x.saturados / x.vistos; })) : null;
+    var r = !(c[5] && c[5].vistos >= PX_MIN && cerradas.length) ? null : !c[5].area ? 0 : c[5].area < PX_MIN ? null :
+      Math.min.apply(null, cerradas.map(function (x) { return x.cobertura; })) / c[5].cobertura;
+    function peor(sat, den) {
+      var v = todas.filter(function (x) { return x[den] >= PX_CUOTA; }).map(function (x) { return 100 * x[sat] / x[den]; });
+      return v.length ? Math.max.apply(null, v) : null;
+    }
+    var cuota = todas[0].gaia ? peor('saturadosLibres', 'libres') : null;
     l.push('| ' + [o, f(r, 2), juzga(L1, r, r >= R_MIN), f(cuota, 1), juzga(L3, cuota, cuota <= CUOTA_MAX),
-      todas.reduce(function (s, x) { return s + x.falsos; }, 0)].join(' | ') + ' |');
+      todas.reduce(function (s, x) { return s + x.falsos; }, 0), f(peor('saturados', 'vistos'), 1)].join(' | ') + ' |');
   });
   return l.concat('', 'L1: ' + L1.join(' de ') + ' objetos juzgados. L3: ' + L3.join(' de ') + ' objetos juzgados.');
 }
 
-/* L2: dentro de cada objeto, área enseñada visto > lateral > no_visto, y ninguna
-   fila vista o lateral a cero. Nombra lo que falla: el ADR 0067 no cuenta contra
-   la ley una pareja que la ley servida también rompe. */
-function orden(filas) {
-  var rango = { no_visto: 0, lateral: 1, visto: 2 }, pares = 0, mal = [], ceros = [];
-  function di(x) { return x.d + ' mm, SQM ' + f(x.sqm, 1) + ', ' + x.estado + ', ' + x.area + ' px'; }
-  filas = filas.filter(function (x) { return !x.falta; });
-  filas.forEach(function (a) {
-    if (rango[a.estado] > 0 && !a.area) ceros.push('- sin área: ' + a.obj + ' (' + di(a) + ')');
-    filas.forEach(function (b) {
-      if (a.obj !== b.obj || !(rango[a.estado] > rango[b.estado])) return;
-      pares++; if (!(a.area > b.area)) mal.push('- fuera de orden: ' + a.obj + ' (' + di(a) + ') frente a (' + di(b) + ')');
-    });
-  });
-  return ['', 'L2: ' + (pares - mal.length) + ' de ' + pares + ' parejas en orden; filas vistas o laterales sin área: ' + ceros.length + '.'].concat(mal, ceros);
+/* L2: en cada fila de campo vista o lateral, la pantalla enseña al menos la mitad
+   de lo que H2c da por visible. La fila no vista se imprime y no se juzga: qué
+   es visible lo dice H2c, no la ley de pintado. */
+function campo(filas) {
+  var pide = filas.filter(function (x) { return x.estado !== 'no_visto'; });
+  var j = pide.filter(function (x) { return !x.falta && x.vistos >= PX_MIN; });
+  var mal = j.filter(function (x) { return !(x.cobertura >= COB_MIN); });
+  function fila(x) { return x.obj + ', ' + x.d + ' mm, SQM ' + f(x.sqm, 1) + ', ' + x.estado; }
+  return ['', 'L2: ' + (j.length - mal.length) + ' de ' + j.length + ' filas vistas o laterales con cobertura ≥ ' + f(COB_MIN, 2) + '.']
+    .concat(mal.map(function (x) { return '- por debajo: ' + fila(x) + ', cobertura ' + f(x.cobertura, 2); }),
+      pide.filter(function (x) { return j.indexOf(x) < 0; }).map(function (x) { return '- sin juzgar: ' + fila(x) + ', ' + (x.falta || x.vistos + ' px visibles'); }));
+}
+
+/* Falsos y borde, en cada celda pintada, con luz difusa debajo y sin ella. */
+function borde(filas) {
+  var j = filas.filter(function (x) { return !x.falta; });
+  var bien = j.filter(function (x) { return x.falsos === 0 && Math.abs(x.salto) <= SALTO_MAX; });
+  return 'Falsos y borde: ' + bien.length + ' de ' + j.length + ' celdas sin falsos y con |salto| ≤ ' + SALTO_MAX + ' DN.';
 }
 
 correr().then(function (filas) {
-  var l = ['| Objeto | D | pupila | × | SQM | estado | fondo | disco | núcleo | visibles px | cobertura | área px | falsos | ≥ 250 | salto |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+  var l = ['| Objeto | D | pupila | × | SQM | estado | fondo | disco | núcleo | visibles px | cobertura | área px | falsos | ≥ 250 | salto | libres px | ≥ 250 libres |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   filas.forEach(function (x) {
-    if (x.falta) { l.push('| ' + [x.obj, x.d, f(x.k, 1), '', '', x.estado || '', x.falta].join(' | ') + ' |||||||||'); return; }
+    if (x.falta) { l.push('| ' + [x.obj, x.d, f(x.k, 1), '', '', x.estado || '', x.falta].join(' | ') + ' |||||||||||'); return; }
     l.push('| ' + [x.obj + (x.gaia ? '' : ' (sin Gaia)') + (x.pedestal ? ' +' + f(x.pedestal, 2) : ''), x.d, f(x.k, 1), f(x.M, 0), f(x.sqm, 2), x.estado || '',
-      f(x.fondo, 0), f(x.disco, 2), f(x.nucleo, 0), x.vistos, f(x.cobertura, 2), x.area, x.falsos, x.saturados, f(x.salto, 1)].join(' | ') + ' |');
+      f(x.fondo, 0), f(x.disco, 2), f(x.nucleo, 0), x.vistos, f(x.cobertura, 2), x.area, x.falsos, x.saturados, f(x.salto, 2), x.libres, x.saturadosLibres].join(' | ') + ' |');
   });
-  var txt = l.concat(arg('conjunto', '') === 'campo' ? orden(filas) : resumen(filas)).join('\n') + '\n';
+  var txt = l.concat(arg('conjunto', '') === 'campo' ? campo(filas) : resumen(filas), borde(filas)).join('\n') + '\n';
   if (arg('salida', null)) fs.writeFileSync(arg('salida'), txt); else process.stdout.write(txt);
+  var rotas = filas.filter(function (x) { return x.rota; });
+  if (rotas.length) { console.error(rotas.length + ' celdas sin pintar y sin motivo: la corrida no vale'); process.exitCode = 1; }
 }).catch(function (e) { console.error(e); process.exit(1); });
