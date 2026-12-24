@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* ADR 0068, listón de signo: sin luz difusa debajo, ninguna de las columnas pedidas baja de A a B.
+/* ADR 0068 y 0069, listón de signo: sin luz difusa debajo, ninguna de las columnas pedidas baja de A a B.
      node scripts/spike_856_signo.js <salida del arnés A> <salida del arnés B>
           [--col "disco,núcleo,cobertura,área px"] [--k 5,2,1] [--min 1]
    `--min` pide B ≥ min · A. Lee las cifras impresas, con dos decimales en disco y cobertura y ninguno en

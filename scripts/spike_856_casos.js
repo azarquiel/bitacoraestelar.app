@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Leyes que los ADR 0067 y 0068 (#856) comparan, montadas sobre el código que producción
+/* Leyes que los ADR 0067, 0068 y 0069 (#856) comparan, montadas sobre el código que producción
    servía al escribir el prerregistro y medidas con harness_reflejo_pantalla_856.js:
 
      f[:reflejo]  la ley del ADR: L = Lb + F/Fcielo·(Lb + reflejo), solo sobre el
@@ -14,9 +14,20 @@
                   los píxeles con luz del parche; en el resto de la escena solo aclara
      hoyplano     diagnóstico: la ley servida con el realce de `plano`, para separar lo que
                   pone cada cambio (ADR 0007)
+     hoysimple    lo mismo con el realce de `simple+`
      claro[:reflejo]  descartada: la expresión de `plano`, y el realce aclara también el parche
      ciego[:reflejo]  descartada: la expresión de `plano`, y el realce se calcula sobre el
                   lienzo sin la luz del parche y se suma después
+
+   Del ADR 0069: la expresión de `plano` con lo que no cabe en la pantalla comprimido. Con
+   u = luz/hueco, hueco lo que queda entre el fondo y el blanco, pintan hueco·curva(u):
+
+     simple  u/(1+u) (Reinhard et al. 2002, ec. 3)      expo  1 − e^−u
+     cuadr   u/√(1+u²)      p3  u/∛(1+u³)               tanh  tanh(u)
+     refl    u/(1+u), solo sobre el reflejo
+     cabe    Reinhard et al. 2002, ec. 4: comprime solo si el máximo del parche no cabe
+     <curva>+   el realce sigue aclarando el parche, por la misma curva; vale con simple,
+             expo y cuadr. `simple+` es la ley del ADR 0069
 
    Uso:  node scripts/spike_856_casos.js <caso> [opciones del arnés]
    La ley servida se mide sin este guion: arnés con `--git 10f50ba8`.
@@ -34,8 +45,17 @@ function cambia(t, a, b) {
   return p.join(b);
 }
 
-var pedido = String(process.argv[2]).split(':'), caso = pedido[0], REFLEJO = pedido[1] === undefined ? 0.01 : Number(pedido[1]);
-if (['f', 'suelo', 'mascara0', 'sinrealce', 'piso', 'plano', 'hoyplano', 'claro', 'ciego'].indexOf(caso) < 0 || !(REFLEJO >= 0)) { console.error('caso: f[:reflejo] | suelo | mascara0 | sinrealce[:reflejo] | piso[:reflejo] | plano[:reflejo] | hoyplano | claro[:reflejo] | ciego[:reflejo]'); process.exit(2); }
+/* hueco·curva(luz/hueco). La de `simple` va escrita como en producción. */
+var CURVAS = {
+  simple: 'luz * hueco / (hueco + luz)', expo: 'hueco * (1 - Math.exp(-luz / hueco))', tanh: 'hueco * Math.tanh(luz / hueco)',
+  cuadr: 'luz / Math.sqrt(1 + luz * luz / (hueco * hueco))', p3: 'luz / Math.cbrt(1 + Math.pow(luz / hueco, 3))',
+  refl: 'luz * hueco / (hueco + luz)', cabe: 'luz * (1 + luz * hueco / (tope * tope)) / (1 + luz / hueco)'
+};
+var pedido = String(process.argv[2]).split(':'), MAS = /\+$/.test(pedido[0]), caso = pedido[0].replace('+', ''), CURVA = CURVAS[caso], REFLEJO = pedido[1] === undefined ? 0.01 : Number(pedido[1]);
+if (['f', 'suelo', 'mascara0', 'sinrealce', 'piso', 'plano', 'hoyplano', 'hoysimple', 'claro', 'ciego'].concat(Object.keys(CURVAS)).indexOf(caso) < 0 || !(REFLEJO >= 0) || (MAS && ['simple', 'expo', 'cuadr'].indexOf(caso) < 0)) {
+  console.error('caso: f[:reflejo] | suelo | mascara0 | sinrealce[:reflejo] | piso[:reflejo] | plano[:reflejo] | hoyplano | hoysimple | claro[:reflejo] | ciego[:reflejo] | ' + Object.keys(CURVAS).join(' | ') + ' | simple+[:reflejo] | expo+ | cuadr+');
+  process.exit(2);
+}
 
 var r = deGit('resources/js/bitacora-gaia-render.js'), p = deGit('resources/js/bitacora-ps1.js');
 var BUCLE = '    for (var i = 0; i < n; i++) {\n      // El desvanecido por umbral';
@@ -43,7 +63,7 @@ var RAMA = '      if ((marcado || perceptual) && difuso > 0) {\n';
 var LEY = 'codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO))';
 r = cambia(r, BUCLE, '    var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO), Lb = c.FcieloPintado * c.dim * c.T / blanco;\n' + BUCLE);
 var GANANCIA = caso === 'suelo' ? 'Math.max(2 * Lb, Lb + ' + REFLEJO + ')' : '(Lb + ' + REFLEJO + ')';
-if (caso === 'hoyplano') { /* la ley no cambia */ } else if (caso !== 'mascara0') {
+if (caso === 'hoyplano' || caso === 'hoysimple') { /* la ley no cambia */ } else if (caso !== 'mascara0') {
   r = cambia(r, '    return cielo.difusoMask;\n  }\n', '    return cielo.difusoMask;\n  }\n  function difusoParcheDe(cielo, n) {\n' +
     '    if (!(cielo.difusoParche && cielo.difusoParche.length === n)) cielo.difusoParche = new Float32Array(n);\n    return cielo.difusoParche;\n  }\n');
   r = cambia(r, '    difusoMaskDe: difusoMaskDe,', '    difusoMaskDe: difusoMaskDe, difusoParcheDe: difusoParcheDe,');
@@ -51,7 +71,8 @@ if (caso === 'hoyplano') { /* la ley no cambia */ } else if (caso !== 'mascara0'
     'var Fp = o.difusoParche ? o.difusoParche[i] : 0, resto = Math.max(0, Fobj[i] - Fp);\n' +
     '      var s = marcado ? 1 : visibilidadDifusa(resto, c.Fcielo * c.Cmin, perceptual);\n      var difuso = resto * s;');
   r = cambia(r, RAMA, '      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) {\n');
-  r = cambia(r, LEY, caso === 'piso' || caso === 'claro' || caso === 'plano' || caso === 'ciego' ? 'codigoSRGB((c.Fcielo + difuso + Fp) * c.dim * c.T / blanco + ' + REFLEJO + ' * Fp / c.Fcielo)' :
+  r = cambia(r, LEY, caso === 'refl' ? 'codigoSRGB(base + Fp * c.dim * c.T / blanco + enHueco(' + REFLEJO + ' * Fp / c.Fcielo, 1 - base - Fp * c.dim * c.T / blanco))' :
+    CURVA ? 'codigoSRGB(base + enHueco(Fp * (c.dim * c.T / blanco + ' + REFLEJO + ' / c.Fcielo), 1 - base))' : caso === 'piso' || caso === 'claro' || caso === 'plano' || caso === 'ciego' ? 'codigoSRGB((c.Fcielo + difuso + Fp) * c.dim * c.T / blanco + ' + REFLEJO + ' * Fp / c.Fcielo)' :
     'codigoSRGB(Math.max(Lb, (c.Fcielo + difuso) * c.dim * c.T / blanco) + Fp / c.Fcielo * ' + GANANCIA + ')');
   p = cambia(p, 'var mascara = c ? R().difusoMaskDe(o.cielo, difuso.length) : null;', 'var aparte = c ? R().difusoParcheDe(o.cielo, difuso.length) : null;');
   p = cambia(p, 'if (mascara) mascara[y * SIZE + x] = 0;', 'if (aparte) aparte[y * SIZE + x] += f;');
@@ -91,7 +112,33 @@ if (caso === 'hoyplano') {
   r = cambia(r, 'adaptacionLocal(salida[0], SIZE)', 'adaptacionLocal(salida[0], SIZE, o.difusoMask)');
   r = cambia(r, 'adaptacionLocal(lum, SIZE)', 'adaptacionLocal(lum, SIZE, o.difusoMask)');
 }
-if (caso === 'plano') {
+if (caso === 'hoysimple') {
+  r = cambia(r, '  function realceDetalle(dif, ganancia) {', '  function enHueco(luz, hueco) { return hueco > 0 ? ' + CURVAS.simple + ' : 0; }\n  function realceDetalle(dif, ganancia) {');
+  r = cambia(r, 'function adaptacionLocal(v, SIZE) {', 'function adaptacionLocal(v, SIZE, mask) {');
+  r = cambia(r, 'out[j] = v[j] + realceDetalle(dif, dif >= 0 ? REALCE : REALCE * FOT.REALCE_OSCURO);',
+    'var rea = realceDetalle(dif, dif >= 0 ? REALCE : mask ? 0 : REALCE * FOT.REALCE_OSCURO);\n' +
+    '      out[j] = v[j] + (mask && mask[j] === 0 ? enHueco(rea, 255 - v[j]) : rea);');
+  r = cambia(r, 'adaptacionLocal(salida[0], SIZE)', 'adaptacionLocal(salida[0], SIZE, o.difusoMask)');
+  r = cambia(r, 'adaptacionLocal(lum, SIZE)', 'adaptacionLocal(lum, SIZE, o.difusoMask)');
+}
+if (CURVA) {
+  r = cambia(r, '  function realceDetalle(dif, ganancia) {', '  function enHueco(luz, hueco' + (caso === 'cabe' ? ', tope' : '') + ') { return hueco > 0 ? ' + CURVA + ' : 0; }\n  function realceDetalle(dif, ganancia) {');
+  r = cambia(r, '      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) {\n', '      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) {\n        var base = (c.Fcielo + difuso) * c.dim * c.T / blanco;\n');
+}
+if (caso === 'cabe') {
+  r = cambia(r, BUCLE, '    var tope = 0;\n    if (o.difusoParche) for (var q = 0; q < n; q++) if (o.difusoParche[q] > tope) tope = o.difusoParche[q];\n' +
+    '    tope = Math.max(1 - c.Fcielo * c.dim * c.T / blanco, tope * (c.dim * c.T / blanco + ' + REFLEJO + ' / c.Fcielo));\n' + BUCLE);
+  r = cambia(r, ', 1 - base))', ', 1 - base, tope))');
+}
+if (MAS) {
+  r = cambia(r, 'function adaptacionLocal(v, SIZE) {', 'function adaptacionLocal(v, SIZE, parche) {');
+  r = cambia(r, 'out[j] = v[j] + realceDetalle(dif, dif >= 0 ? REALCE : REALCE * FOT.REALCE_OSCURO);',
+    'var rea = realceDetalle(dif, dif >= 0 ? REALCE : parche ? 0 : REALCE * FOT.REALCE_OSCURO);\n' +
+    '      out[j] = v[j] + (parche && parche[j] > 0 ? enHueco(rea, 255 - v[j]) : rea);');
+  r = cambia(r, 'adaptacionLocal(salida[0], SIZE)', 'adaptacionLocal(salida[0], SIZE, o.difusoParche)');
+  r = cambia(r, 'adaptacionLocal(lum, SIZE)', 'adaptacionLocal(lum, SIZE, o.difusoParche)');
+}
+if (caso === 'plano' || (CURVA && !MAS)) {
   r = cambia(r, 'function adaptacionLocal(v, SIZE) {', 'function adaptacionLocal(v, SIZE, parche) {');
   r = cambia(r, 'dif >= 0 ? REALCE : REALCE * FOT.REALCE_OSCURO', 'parche ? (dif >= 0 && !(parche[j] > 0) ? REALCE : 0) : dif >= 0 ? REALCE : REALCE * FOT.REALCE_OSCURO');
   r = cambia(r, 'adaptacionLocal(salida[0], SIZE)', 'adaptacionLocal(salida[0], SIZE, o.difusoParche)');

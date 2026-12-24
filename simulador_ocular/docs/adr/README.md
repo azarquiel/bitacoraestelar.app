@@ -112,9 +112,10 @@ Parche, cielo y anclaje:
 | [0064 · Niebla y velo espacial se pintan como luminancia](0064-preregistro-niebla-y-velo-como-luminancia.md) | prerregistro y medida · pendiente del dueño | enmienda 0059; #799: la ley de luminancia de 0059 pasa al difuso sin máscara con flujo calibrado (niebla sub-mlim, exceso del velo). Cumple L0-L3 y L4 (píxel); niebla D/5 0,60-0,69 de hoy. Placas siguen en contraste (#822) |
 | [0067 · El parche de PS1 conserva en pantalla el contraste del ocular](0067-preregistro-parche-conserva-contraste-en-pantalla.md) | prerregistro y medida | #856, **no se adopta**: cumple L1, L2 y L3 en lo reservado, pero el realce de detalle deja una sombra junto a NGC 6720. Propuesta: a pupila pequeña el parche se pinta por debajo del reflejo de la pantalla (NGC 5457, 0,21 DN a 1 mm). La ley suma el reflejo de 0,01 de sRGB, solo al flujo del parche. Con cielo claro y pupila grande pinta menos que la servida. Deuda de las dos leyes: #857 |
 | [0068 · El parche de PS1 conserva el contraste y el realce no le hace sombra](0068-preregistro-parche-sin-sombra-del-realce.md) | prerregistro y medida | #856, **no se adopta**: cumple todo en los 14 objetos reservados menos el quemado de NGC 6543 (3,3 % a 200 mm y 7,1 % a 400; tope 2 %). Propuesta: suma el reflejo de 0,01 de sRGB al flujo del parche y, con parche en el campo, el realce de detalle no toca la luz de la imagen y en el resto solo aclara |
+| [0069 · El parche de PS1 conserva el contraste, y lo que no cabe en la pantalla se comprime](0069-preregistro-parche-comprimido-en-el-hueco.md) | prerregistro · reserva sin pintar | #856: la ley del 0068 con la luz del parche comprimida en el hueco que queda hasta el blanco (Reinhard et al. 2002, ec. 3), para no quemar los compactos; el realce de detalle vuelve a aclarar la imagen y no la oscurece. Reserva de 20 objetos nuevos. A 5 mm el núcleo se apaga |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0069).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0070).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
