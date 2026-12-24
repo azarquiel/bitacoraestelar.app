@@ -1,27 +1,38 @@
 #!/usr/bin/env node
-/* ADR 0068, listón de signo: sin luz difusa debajo, disco, núcleo y cobertura no bajan respecto a hoy.
-     node scripts/spike_856_signo.js <salida del arnés, hoy> <salida del arnés, ley>
-   Sale con 1 si alguna celda baja, si falta alguna o si no hay ninguna. Lee las cifras impresas, con dos
-   decimales en disco y cobertura y ninguno en el núcleo. */
+/* ADR 0068, listón de signo: sin luz difusa debajo, ninguna de las columnas pedidas baja de A a B.
+     node scripts/spike_856_signo.js <salida del arnés A> <salida del arnés B>
+          [--col "disco,núcleo,cobertura,área px"] [--k 5,2,1] [--min 1]
+   `--min` pide B ≥ min · A. Lee las cifras impresas, con dos decimales en disco y cobertura y ninguno en
+   las otras dos, y admite de margen 0,01 en el disco, 0,5 en el núcleo y 0,005 en la cobertura. Sale con
+   1 si algo baja, si falta una celda o si no hay ninguna. */
 'use strict';
 var fs = require('fs');
+function arg(n, d) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; }
+var MARGEN = { 'disco': 0.01, 'núcleo': 0.5, 'cobertura': 0.005, 'área px': 0 };
+var COL = arg('col', Object.keys(MARGEN).join(',')).split(','), K = arg('k', '5,2,1').split(',').map(Number), MIN = +arg('min', 1);
+function num(x) { return x === '—' ? null : Number(x.replace(',', '.')); }
 function lee(f) {
-  var d = {};
+  var d = {}, cab = null;
   fs.readFileSync(f, 'utf8').split('\n').forEach(function (l) {
     var c = l.split('|').map(function (x) { return x.trim(); });
-    if (c.length < 19 || c[1] === 'Objeto' || c[1].indexOf('---') === 0 || / \+\d/.test(c[1])) return;
-    d[[c[1], c[2], c[3], c[5]].join(', ')] = [c[8], c[9], c[11]].map(function (x) { return x === '—' ? null : Number(x.replace(',', '.')); });
+    if (c[1] === 'Objeto') { cab = c.indexOf('pupila') > 0 ? c : null; return; }
+    if (!cab || c.length !== cab.length || c[1].indexOf('---') === 0 || / \+\d/.test(c[1])) return;
+    if (K.indexOf(num(c[cab.indexOf('pupila')])) < 0) return;
+    d[[c[1], c[2], c[3], c[5]].join(', ')] = COL.map(function (n) { return num(c[cab.indexOf(n)]); });
   });
   return d;
 }
-var hoy = lee(process.argv[2]), ley = lee(process.argv[3]), k = Object.keys(hoy), mal = [];
+var a = lee(process.argv[2]), b = lee(process.argv[3]), k = Object.keys(a), mal = [], peor = Infinity;
 k.forEach(function (c) {
-  if (!ley[c]) { mal.push(c + ': falta en la ley'); return; }
-  ['disco', 'núcleo', 'cobertura'].forEach(function (n, i) {
-    var a = hoy[c][i], b = ley[c][i];
-    if (a !== null && !(b !== null && b >= a - [0.01, 0.5, 0.005][i] - 1e-9)) mal.push(c + ': ' + n + ' ' + a + ' a ' + b);
+  if (!b[c]) { mal.push(c + ': falta en B'); return; }
+  COL.forEach(function (n, i) {
+    var x = a[c][i], y = b[c][i];
+    if (x === null) return;
+    if (y !== null && x > 0) peor = Math.min(peor, y / x);
+    if (!(y !== null && y >= x * MIN - MARGEN[n] - 1e-9)) mal.push(c + ': ' + n + ' de ' + x + ' a ' + y);
   });
 });
-Object.keys(ley).forEach(function (c) { if (!hoy[c]) mal.push(c + ': falta en hoy'); });
-console.log('Signo: ' + k.length + ' celdas, ' + mal.length + ' fallos.' + mal.map(function (m) { return '\n- ' + m; }).join(''));
+Object.keys(b).forEach(function (c) { if (!a[c]) mal.push(c + ': falta en A'); });
+console.log('Signo (' + COL.join(', ') + '; pupila ' + K.join(', ') + '; B ≥ ' + MIN + ' · A): ' + k.length + ' celdas, ' + mal.length + ' fallos, peor B/A ' + peor.toFixed(2) + '.' +
+  mal.map(function (m) { return '\n- ' + m; }).join(''));
 process.exit(k.length && !mal.length ? 0 : 1);

@@ -5,7 +5,7 @@
      node scripts/harness_reflejo_pantalla_856.js [--conjunto derivacion|reserva|campo|todo]
           [--obj "NGC 5194,NGC6888"] [--k 5,2,1] [--d 200] [--sqm 21] [--t 0.9]
           [--size 720] [--pedestal x] [--render f] [--ps1 f] [--git SHA]
-          [--texturas dir] [--gaia dir] [--juicio 0.01] [--contraste 0.06] [--juez-dn 2]
+          [--texturas dir] [--gaia dir] [--juicio 0.01] [--contraste 0.06]
           [--salida f] [--estrellas]
 
    Entra por ps1CapaGalaxias, como el simulador: el techo del realce y la lista
@@ -16,8 +16,9 @@
    `difuso > 0` tras pintar el parche sobre un lienzo vacío, porque la rampa de
    opacidad vale 0 bajo el umbral (deltaMin = 0). Los DN salen de pintarFot.
 
-   `--estrellas` pinta además las de la lista de Gaia, como vistaGaia, e imprime cuánto
-   cambia el lienzo, fuera del parche, entre el primer pintado y el repintado que lo trae.
+   `--estrellas` pinta además las de la lista de Gaia, como vistaGaia, e imprime qué cambia
+   entre el primer pintado y el repintado que trae el parche: el lienzo fuera de él y el
+   pico de las estrellas que caen dentro.
 
    `--git SHA` mide el render y la capa PS1 de ese commit (ce2525fc = anterior
    a #786). `--render`/`--ps1` miden un fichero suelto: así se generan los casos
@@ -35,10 +36,9 @@ var AFOV = 52, POJO = 7;
    el reflejo del visor sumado a los dos. 0,06 y 1 % (sRGB, «encoding viewing
    flare»): ADR 0067. */
 var REFLEJO_JUICIO = +arg('juicio', 0.01), C_PANTALLA = +arg('contraste', 0.06);
-/* ADR 0068: el juez en DN sobre el fondo del lienzo, el mismo a cualquier pupila
-   (el L0 del ADR 0059 pide 2). Con el de contraste, 2 DN bastan a 5 mm y a 2 y
-   1 mm hacen falta 3. Sin él, el de contraste del 0067. */
-var JUEZ_DN = +arg('juez-dn', 0);
+/* ADR 0068, segundo juez de L1: un píxel está enseñado si pasa del fondo en 1, 2, 3 o
+   4 DN (el L0 del ADR 0059 pide 2). No comparte el reflejo de 0,01 con la ley. */
+var JUECES_DN = [1, 2, 3, 4];
 /* Listones del ADR 0067: r mínima por objeto (L1), cobertura mínima por fila de
    campo (L2), cuota máxima de píxeles ≥ 250 (L3), salto máximo en el borde del
    parche (DN) y píxeles que hacen falta para juzgar: 50 en L1 y L2; 500 en L3,
@@ -54,9 +54,10 @@ var CONJUNTOS = {
      entra: su textura es de IPHAS (ADR 0060), no de PS1, y no está en el banco. */
   reserva: ['NGC6720', 'NGC7008', 'Abell 12', 'NGC 891', 'NGC 7331', 'NGC 4565', 'NGC 253', 'NGC 4826', 'NGC 1068'],
   /* ADR 0068. NGC 5195 y NGC 3034 quedan fuera: en su campo entran NGC 5194 y
-     NGC 3031, ya medidos. */
+     NGC 3031, ya medidos. NGC 4406 también: a 17,0' de NGC 4374, a 5 mm entran las
+     dos y contarían dos veces. Su textura no se pone en --texturas, y así no se pinta. */
   reserva68: ['NGC7026', 'NGC6543', 'NGC 3310', 'NGC2023', 'NGC 404', 'NGC 4374', 'NGC6853', 'NGC 3377',
-    'NGC 4486', 'NGC 4125', 'NGC3587', 'NGC 4406', 'NGC 205', 'NGC7293', 'NGC1360']
+    'NGC 4486', 'NGC 4125', 'NGC3587', 'NGC 205', 'NGC7293', 'NGC1360']
 };
 /* Filas de observaciones.csv con capa de imagen (M33 no cabe en su parche). */
 var CAMPO = { M101: 'NGC 5457', NGC891: 'NGC 891', NGC6946: 'NGC 6946' };
@@ -181,14 +182,17 @@ function celda(nombre, d, k, sqm, t, pedestal) {
        con su techo y deja de valer lo de `antes`. */
     var fondo = antes[0];
     for (i = 0; i < visto.length; i++) if (!visto[i]) { fondo = on[i]; break; }
-    var L0 = lin(fondo), nV = 0, nP = 0, nF = 0, nS = 0, sM = 0, sat = 0, sD = 0, nD = 0, nuc = 0, ppa = S / arcmin;
+    var L0 = lin(fondo), nV = 0, nP = 0, nF = 0, nS = 0, sM = 0, sat = 0, sD = 0, nD = 0, nuc = 0, ppa = S / arcmin, nDn = JUECES_DN.map(function () { return 0; });
     var estrella = bajoEstrella(est, gal, S, ppa), nL = 0, satL = 0;
     for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
       var dx = x - S / 2 + 0.5, dy = y - S / 2 + 0.5, rr = Math.sqrt(dx * dx + dy * dy);
       if (rr > S / 2) continue;
       i = y * S + x;
-      var enPantalla = JUEZ_DN ? on[i] - fondo >= JUEZ_DN - 1e-6 : (lin(on[i]) - L0) / (L0 + REFLEJO_JUICIO) >= C_PANTALLA;
-      if (visto[i]) { nV++; sM += on[i] - fondo; if (enPantalla) nP++; } else if (enPantalla) nF++;
+      var enPantalla = (lin(on[i]) - L0) / (L0 + REFLEJO_JUICIO) >= C_PANTALLA;
+      if (visto[i]) {
+        nV++; sM += on[i] - fondo; if (enPantalla) nP++;
+        for (var q = 0; q < nDn.length; q++) if (on[i] - fondo >= JUECES_DN[q] - 1e-6) nDn[q]++;
+      } else if (enPantalla) nF++;
       if (on[i] < fondo - 0.5) nS++;
       if (on[i] >= 250) sat++;
       /* Los 0,3' centrales cuentan siempre: Gaia da los núcleos como fuentes. */
@@ -202,6 +206,7 @@ function celda(nombre, d, k, sqm, t, pedestal) {
     fila.vistos = nV;                        // píxeles que H2c da por visibles
     fila.cobertura = nV ? nP / nV : null;    // de ellos, los que la pantalla enseña
     fila.area = nP;                          // área enseñada, px
+    fila.areaDn = nDn;                       // la misma, con cada juez en DN
     fila.falsos = nF;                        // enseñados sin que H2c los dé
     fila.saturados = sat;
     fila.libres = nL;                        // visibles fuera de las máscaras de estrella
@@ -217,11 +222,24 @@ function celda(nombre, d, k, sqm, t, pedestal) {
         if (Math.abs(dif) >= 0.5) nC++;
         if (dif > mas) mas = dif; if (dif < menos) menos = dif;
       }
-      fila.repinta = 'fondo ' + f(R.nivelFondo(cielo), 0) + ', mínimo ' + f(minDn, 0) + ' DN; fuera del parche cambian ' + nC + ' px de ' + (S * S - pintado) + ', de ' + f(menos, 1) + ' a ' + f(mas, 1) + ' DN';
+      fila.repinta = 'fondo ' + f(R.nivelFondo(cielo), 0) + ', mínimo ' + f(minDn, 0) + ' DN; fuera del parche cambian ' + nC + ' px de ' + (S * S - pintado) + ', de ' + f(menos, 1) + ' a ' + f(mas, 1) + ' DN; ' + picos(est, gal, opE.mlim, antes, on, visto, S, ppa);
     }
     fila.medio = nV ? sM / nV : null;        // DN medios sobre el fondo, en lo visible
     return fila;
   });
+}
+
+/* Pico (máximo de 3 × 3 px) de las estrellas de la lista que caen en el parche y pasan
+   de mlim, antes y después de que llegue. */
+function picos(est, gal, mlim, antes, on, visto, S, ppa) {
+  var n = 0, a = 0, o = 0, baja = 0, c = S / 2 - 0.5, e = ppa / 60, cosd = Math.cos(gal.dec * Math.PI / 180);
+  est.forEach(function (s) {
+    var x = Math.round(c - (s[0] - gal.ra) * cosd * 3600 * e), y = Math.round(c - (s[1] - gal.dec) * 3600 * e), pa = 0, po = 0;
+    if (s[2] > mlim || x < 1 || y < 1 || x > S - 2 || y > S - 2 || !visto[y * S + x]) return;
+    for (var j = y - 1; j <= y + 1; j++) for (var i = x - 1; i <= x + 1; i++) { pa = Math.max(pa, antes[j * S + i]); po = Math.max(po, on[j * S + i]); }
+    n++; a += pa; o += po; if (po < pa - 2) baja++;
+  });
+  return n ? n + ' estrellas dentro, pico medio de ' + f(a / n, 1) + ' a ' + f(o / n, 1) + ' DN, bajan más de 2 DN ' + baja : 'ninguna estrella dentro';
 }
 
 /* DN sobre el fondo en el 5 % de píxeles pintados con menos luz del parche. Con
@@ -263,31 +281,41 @@ function correr() {
   return cad.then(function () { return salidas; });
 }
 
+/* r de L1 con un juez; `area(x)` da los píxeles que enseña en la celda x. */
+function rDe(c, area) {
+  var cerradas = [c[2], c[1]].filter(function (x) { return x && x.vistos >= PX_MIN; });
+  if (!(c[5] && c[5].vistos >= PX_MIN && cerradas.length)) return null;
+  if (!area(c[5])) return 0;
+  if (area(c[5]) < PX_MIN) return null;
+  return Math.min.apply(null, cerradas.map(function (x) { return area(x) / x.vistos; })) / (area(c[5]) / c[5].vistos);
+}
+
 /* L1: r = peor cobertura con la pupila cerrada sobre la de 5 mm, por objeto. Con
    menos de 50 px enseñados a 5 mm no hay referencia y no se juzga; si a 5 mm hay
-   área visible y la pantalla no enseña nada, r = 0: no cumple.
+   área visible y la pantalla no enseña nada, r = 0: no cumple. Va con el juez de
+   contraste y con los cuatro en DN.
    L3: peor cuota de píxeles ≥ 250 sobre el área visible, por objeto y fuera de
    las máscaras de estrella (sin lista de Gaia no se juzga); la última columna es
    la misma cuota con ellas. */
 function resumen(filas) {
-  var obj = {}, l = ['', '| Objeto | r | L1 (r ≥ ' + f(R_MIN, 2) + ') | ≥ 250, % | L3 (≤ ' + CUOTA_MAX + ' %) | falsos | con estrellas, % |', '|---|---|---|---|---|---|---|'];
-  var L1 = [0, 0], L3 = [0, 0];
+  var obj = {}, l = ['', '| Objeto | r | L1 (r ≥ ' + f(R_MIN, 2) + ') | r con ' + JUECES_DN.join(' / ') + ' DN | ≥ 250, % | L3 (≤ ' + CUOTA_MAX + ' %) | falsos | con estrellas, % |', '|---|---|---|---|---|---|---|---|'];
+  var L1 = [0, 0], L3 = [0, 0], LDN = JUECES_DN.map(function () { return [0, 0]; });
   function juzga(cuenta, x, ok) { if (x === null) return 'sin juzgar'; cuenta[1]++; if (ok) cuenta[0]++; return ok ? 'sí' : 'no'; }
   filas.forEach(function (x) { if (!x.falta && !x.pedestal) (obj[x.obj] = obj[x.obj] || {})[x.k] = x; });
   Object.keys(obj).forEach(function (o) {
     var c = obj[o], todas = Object.keys(c).map(function (k) { return c[k]; });
-    var cerradas = [c[2], c[1]].filter(function (x) { return x && x.vistos >= PX_MIN; });
-    var r = !(c[5] && c[5].vistos >= PX_MIN && cerradas.length) ? null : !c[5].area ? 0 : c[5].area < PX_MIN ? null :
-      Math.min.apply(null, cerradas.map(function (x) { return x.cobertura; })) / c[5].cobertura;
+    var r = rDe(c, function (x) { return x.area; });
+    var rDn = JUECES_DN.map(function (_, q) { var v = rDe(c, function (x) { return x.areaDn[q]; }); juzga(LDN[q], v, v >= R_MIN); return f(v, 2); });
     function peor(sat, den) {
       var v = todas.filter(function (x) { return x[den] >= PX_CUOTA; }).map(function (x) { return 100 * x[sat] / x[den]; });
       return v.length ? Math.max.apply(null, v) : null;
     }
     var cuota = todas[0].gaia ? peor('saturadosLibres', 'libres') : null;
-    l.push('| ' + [o, f(r, 2), juzga(L1, r, r >= R_MIN), f(cuota, 1), juzga(L3, cuota, cuota <= CUOTA_MAX),
+    l.push('| ' + [o, f(r, 2), juzga(L1, r, r >= R_MIN), rDn.join(' / '), f(cuota, 1), juzga(L3, cuota, cuota <= CUOTA_MAX),
       todas.reduce(function (s, x) { return s + x.falsos; }, 0), f(peor('saturados', 'vistos'), 1)].join(' | ') + ' |');
   });
-  return l.concat('', 'L1: ' + L1.join(' de ') + ' objetos juzgados. L3: ' + L3.join(' de ') + ' objetos juzgados.');
+  return l.concat('', 'L1: ' + L1.join(' de ') + ' objetos juzgados. L3: ' + L3.join(' de ') + ' objetos juzgados.',
+    'L1 con ' + JUECES_DN.join(', ') + ' DN: ' + LDN.map(function (x) { return x.join(' de '); }).join(', ') + ' objetos juzgados.');
 }
 
 /* L2: en cada fila de campo vista o lateral, la pantalla enseña al menos la mitad
@@ -311,20 +339,25 @@ function borde(filas) {
 }
 
 /* ADR 0068. Costura = salto con luz difusa debajo menos salto sin ella: un borde
-   que solo aparece al poner luz debajo lo pone la ley, no el objeto. Sombra: ningún
-   píxel más oscuro que el fondo del lienzo, con luz debajo o sin ella. */
+   que solo aparece al poner luz debajo lo pone la ley, no el objeto. Si H2c no da
+   ningún píxel por visible en las dos celdas no hay borde que medir: la pareja no se
+   juzga y se dice. Si solo falta en una, no cumple. Sombra: ningún píxel más oscuro
+   que el fondo del lienzo, con luz debajo o sin ella. */
 function costura(filas) {
-  var par = {}, peor = null, n = 0, bien = 0, j = filas.filter(function (x) { return !x.falta; });
+  var par = {}, peor = null, n = 0, bien = 0, vacias = 0, j = filas.filter(function (x) { return !x.falta; });
   j.forEach(function (x) { var k = [x.obj, x.d, x.k, x.sqm].join('|'); (par[k] = par[k] || {})[x.pedestal ? 'con' : 'sin'] = x; });
   Object.keys(par).forEach(function (k) {
     var p = par[k];
-    if (!p.con || !p.sin || p.con.salto == null || p.sin.salto == null) return;
+    if (!p.con || !p.sin) return;
+    if (p.con.salto == null && p.sin.salto == null) { vacias++; return; }
+    n++;
+    if (p.con.salto == null || p.sin.salto == null) return;
     var c = Math.abs(p.con.salto - p.sin.salto);
-    n++; if (c <= SALTO_MAX) bien++;
+    if (c <= SALTO_MAX) bien++;
     if (!peor || c > peor[0]) peor = [c, p.sin.obj, p.sin.k];
   });
   var limpias = j.filter(function (x) { return x.falsos === 0 && x.sombra === 0; });
-  return ['Costura: ' + bien + ' de ' + n + ' parejas ≤ ' + SALTO_MAX + ' DN' + (peor ? ' (peor ' + f(peor[0], 2) + ', ' + peor[1] + ' a ' + f(peor[2], 1) + ' mm)' : '') + '.',
+  return ['Costura: ' + bien + ' de ' + n + ' parejas ≤ ' + SALTO_MAX + ' DN' + (peor ? ' (peor ' + f(peor[0], 2) + ', ' + peor[1] + ' a ' + f(peor[2], 1) + ' mm)' : '') + (vacias ? '; ' + vacias + ' sin nada pintado, sin juzgar' : '') + '.',
     'Sombra y falsos: ' + limpias.length + ' de ' + j.length + ' celdas sin ninguno.']
     .concat(j.filter(function (x) { return limpias.indexOf(x) < 0; }).map(function (x) {
       return '- ' + x.obj + (x.pedestal ? ' +' + f(x.pedestal, 2) : '') + ', ' + x.d + ' mm, ' + f(x.k, 1) + ' mm de pupila: sombra ' + x.sombra + ' px, falsos ' + x.falsos;

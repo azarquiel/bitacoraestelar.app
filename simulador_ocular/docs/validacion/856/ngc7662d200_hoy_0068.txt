@@ -1,0 +1,15 @@
+| Objeto | D | pupila | × | SQM | estado | fondo | disco | núcleo | visibles px | cobertura | área px | falsos | ≥ 250 | salto | libres px | ≥ 250 libres | sombra px | medio |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| NGC7662 | 200 | 5,0 | 40 | 21,00 |  | 21 | 0,00 | 74 | 19 | 0,95 | 18 | 0 | 0 | 0,00 | 19 | 0 | 0 | 16,89 |
+| NGC7662 | 200 | 2,0 | 100 | 21,00 |  | 4 | 0,00 | 60 | 103 | 0,70 | 72 | 0 | 0 | 0,00 | 103 | 0 | 0 | 12,88 |
+| NGC7662 | 200 | 1,0 | 200 | 21,00 |  | 1 | 0,00 | 25 | 476 | 0,47 | 226 | 0 | 0 | 0,00 | 476 | 0 | 0 | 3,98 |
+
+| Objeto | r | L1 (r ≥ 0,70) | r con 1 / 2 / 3 / 4 DN | ≥ 250, % | L3 (≤ 2 %) | falsos | con estrellas, % |
+|---|---|---|---|---|---|---|---|
+| NGC7662 | — | sin juzgar | — / — / — / — | — | sin juzgar | 0 | — |
+
+L1: 0 de 0 objetos juzgados. L3: 0 de 0 objetos juzgados.
+L1 con 1, 2, 3, 4 DN: 0 de 0, 0 de 0, 0 de 0, 0 de 0 objetos juzgados.
+Falsos y borde: 3 de 3 celdas sin falsos y con |salto| ≤ 1 DN.
+Costura: 0 de 0 parejas ≤ 1 DN.
+Sombra y falsos: 3 de 3 celdas sin ninguno.

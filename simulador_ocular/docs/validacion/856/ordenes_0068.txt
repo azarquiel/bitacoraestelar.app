@@ -1,0 +1,127 @@
+Órdenes de las salidas del ADR 0068 (fichero, orden). A cada una se le añade --salida. DIR es la carpeta
+con las texturas de texturas_reserva.txt y texturas_reserva_0068.txt.
+
+deriv_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --pedestal 0.2
+d400_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --d 400 --pedestal 0.2
+res67_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva --texturas DIR --pedestal 0.2
+res67d400_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva --d 400 --texturas DIR --pedestal 0.2
+deriv_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto derivacion --pedestal 0.2
+d400_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto derivacion --d 400 --pedestal 0.2
+res67_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto reserva --texturas DIR --pedestal 0.2
+res67d400_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto reserva --d 400 --texturas DIR --pedestal 0.2
+deriv_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --pedestal 0.2
+d400_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --d 400 --pedestal 0.2
+res67_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva --texturas DIR --pedestal 0.2
+res67d400_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva --d 400 --texturas DIR --pedestal 0.2
+deriv_mascara0_0068.txt
+  node scripts/spike_856_casos.js mascara0 --conjunto derivacion --pedestal 0.2
+res67_ley0067_0068.txt
+  node scripts/spike_856_casos.js f --conjunto reserva --texturas DIR --pedestal 0.2
+d400_piso_0068.txt
+  node scripts/spike_856_casos.js piso --conjunto derivacion --d 400 --pedestal 0.2
+sqm22_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --sqm 22 --pedestal 0.2
+sqm19.5_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --sqm 19.5 --pedestal 0.2
+sqm18_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --sqm 18 --pedestal 0.2
+sqm22_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --sqm 22
+sqm19.5_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --sqm 19.5
+sqm18_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --sqm 18
+campo_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto campo --texturas DIR
+campo_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto campo --texturas DIR
+campo_claro_0068.txt
+  node scripts/spike_856_casos.js claro --conjunto campo --texturas DIR
+deriv_claro_0068.txt
+  node scripts/spike_856_casos.js claro --conjunto derivacion
+d400_claro_0068.txt
+  node scripts/spike_856_casos.js claro --conjunto derivacion --d 400
+res67_claro_0068.txt
+  node scripts/spike_856_casos.js claro --conjunto reserva --texturas DIR
+res67d400_claro_0068.txt
+  node scripts/spike_856_casos.js claro --conjunto reserva --d 400 --texturas DIR
+ngc7662d200_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj NGC7662 --d 200 --texturas DIR
+ngc7662d400_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj NGC7662 --d 400 --texturas DIR
+ngc7662d200_plano_0068.txt
+  node scripts/spike_856_casos.js plano --obj NGC7662 --d 200 --texturas DIR
+ngc7662d400_plano_0068.txt
+  node scripts/spike_856_casos.js plano --obj NGC7662 --d 400 --texturas DIR
+ngc7662d200_claro_0068.txt
+  node scripts/spike_856_casos.js claro --obj NGC7662 --d 200 --texturas DIR
+ngc7662d400_claro_0068.txt
+  node scripts/spike_856_casos.js claro --obj NGC7662 --d 400 --texturas DIR
+deriv_plano_reflejo_0_0068.txt
+  node scripts/spike_856_casos.js plano:0 --conjunto derivacion
+deriv_plano_reflejo_0.0025_0068.txt
+  node scripts/spike_856_casos.js plano:0.0025 --conjunto derivacion
+deriv_plano_reflejo_0.005_0068.txt
+  node scripts/spike_856_casos.js plano:0.005 --conjunto derivacion
+deriv_plano_reflejo_0.0075_0068.txt
+  node scripts/spike_856_casos.js plano:0.0075 --conjunto derivacion
+deriv_plano_reflejo_0.015_0068.txt
+  node scripts/spike_856_casos.js plano:0.015 --conjunto derivacion
+deriv_plano_reflejo_0.02_0068.txt
+  node scripts/spike_856_casos.js plano:0.02 --conjunto derivacion
+deriv_plano_reflejo_0.03_0068.txt
+  node scripts/spike_856_casos.js plano:0.03 --conjunto derivacion
+deriv_plano_reflejo_0.05_0068.txt
+  node scripts/spike_856_casos.js plano:0.05 --conjunto derivacion
+d400_plano_reflejo_0.03_0068.txt
+  node scripts/spike_856_casos.js plano:0.03 --conjunto derivacion --d 400
+d400_plano_reflejo_0.05_0068.txt
+  node scripts/spike_856_casos.js plano:0.05 --conjunto derivacion --d 400
+res67d400_plano_reflejo_0.015_0068.txt
+  node scripts/spike_856_casos.js plano:0.015 --conjunto reserva --d 400 --texturas DIR
+res67d400_plano_reflejo_0.02_0068.txt
+  node scripts/spike_856_casos.js plano:0.02 --conjunto reserva --d 400 --texturas DIR
+res67d400_plano_reflejo_0.03_0068.txt
+  node scripts/spike_856_casos.js plano:0.03 --conjunto reserva --d 400 --texturas DIR
+res67d400_plano_reflejo_0.05_0068.txt
+  node scripts/spike_856_casos.js plano:0.05 --conjunto reserva --d 400 --texturas DIR
+deriv_plano_juicio_0_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --juicio 0
+deriv_plano_juicio_0.0025_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --juicio 0.0025
+deriv_plano_juicio_0.005_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --juicio 0.005
+deriv_plano_juicio_0.05_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --juicio 0.05
+deriv_plano_contraste_0.03_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --contraste 0.03
+deriv_plano_contraste_0.12_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --contraste 0.12
+estrellas_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --estrellas --obj "NGC 5194,NGC 4594,NGC6888"
+estrellas_plano_0068.txt
+  node scripts/spike_856_casos.js plano --estrellas --obj "NGC 5194,NGC 4594,NGC6888"
+estrellas_ciego_0068.txt
+  node scripts/spike_856_casos.js ciego --estrellas --obj "NGC 5194,NGC 4594,NGC6888"
+estrellas_claro_0068.txt
+  node scripts/spike_856_casos.js claro --estrellas --obj "NGC 5194,NGC 4594,NGC6888"
+arranque_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --k 5.17 --t 0.7
+arranque_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto derivacion --k 5.17 --t 0.7
+arranque_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --k 5.17 --t 0.7
+arranque_claro_0068.txt
+  node scripts/spike_856_casos.js claro --conjunto derivacion --k 5.17 --t 0.7

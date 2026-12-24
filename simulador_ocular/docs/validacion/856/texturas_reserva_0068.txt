@@ -25,8 +25,6 @@ aa92b49d4c1afb9eb84370f4a343908913f9b34a6ee99fa2aa6966e75236ef05  https://bitaco
 f9ab517ae4fefa2a64565c3b7a48b13b23c9ab3b0af0443f45a92ade35f7cd11  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4125.f514c312.png
 971277bad50076c0ee7fdf8c05de499509e92dd57e56ccaaf4957b8d6287321e  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC3587.a23be138.json
 ad9f5d409b4f4c2e58078ba59ceeb2a18a2fcbff3680fffc36aeb82afd6313a8  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC3587.a23be138.png
-ac74bdeb16d5045c17be4c5d5b829f7fdb35da47ed5a959f3a184bcdb3545bd4  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4406.cf0d271c.json
-a0b3dea537cb786ce250dcf2dbd9fd856363add654d61afd5f11a5987b667bfc  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4406.cf0d271c.png
 6a5893b3f676b31ff1f574545839cb8d951ff82f3fe84578122d73637b247c1d  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_205.fc3511c7.json
 e0306e952ef98ec2fcee917212538eedb5e95bf8cbf6e1c9fb7d3189ae4961d4  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_205.fc3511c7.png
 c401667247c090c1639d8e5166be03c59197a8b9587734c9c513d7a834b48c3b  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7293.6db5f229.json
@@ -58,10 +56,20 @@ ngc4125
   SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 182.03, 65.17278, 0.0986375)) ORDER BY phot_g_mean_mag
 ngc3587
   SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 168.69879, 55.01903, 0.08055)) ORDER BY phot_g_mean_mag
-ngc4406
-  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 186.54917, 12.94694, 0.161825)) ORDER BY phot_g_mean_mag
 ngc205 (ya estaba en el repo; no se ha vuelto a bajar)
 ngc7293
   SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 337.41071, -20.83733, 0.25)) ORDER BY phot_g_mean_mag
 ngc1360
   SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 53.31104, -25.87172, 0.14445000000000002)) ORDER BY phot_g_mean_mag
+
+3. NGC 7662 no es de la reserva: es un control ya visto, del mismo tipo que NGC 7026 y NGC 6543. Su
+   textura y su lista salen de los mismos sitios.
+
+a73ea6cbc1a78921c75d9771382c55be544e048cf75f00e6810432f29a5ff5ae  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7662.c17f4d5e.json
+7965e2d4f8c315dc6acee2563b862b321f503d45f041017580af3e9a5a52269c  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7662.c17f4d5e.png
+
+ngc7662
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 351.47458, 42.53494, 0.01875)) ORDER BY phot_g_mean_mag
+
+En la carpeta de --texturas van solo los 14 objetos de la reserva. La de NGC 4406 no: entraría en el
+campo de NGC 4374, a 17,0', y la celda mediría dos galaxias.
