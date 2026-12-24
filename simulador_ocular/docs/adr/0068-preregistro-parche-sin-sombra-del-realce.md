@@ -1,13 +1,13 @@
 Fecha: 2026-12-24
-Estado: prerregistro revisado dos veces, reserva sin medir. Producción sin cambio
-Ticket #856. Tocará producción si se adopta: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
+Estado: medido: **no se adopta** (NGC 6543 quema más del 2 % en la reserva). Producción sin cambio
+Ticket #856. Tocaba producción si se adoptaba: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (cómo se pinta el parche de PS1) y sustituye la propuesta no adoptada de `0067-preregistro-parche-conserva-contraste-en-pantalla.md`
 
 # 0068 · Prerregistro: el parche de PS1 conserva el contraste y el realce no le hace sombra
 
 ## Lo que decide el dueño
 
-Mergear la PR acepta estos puntos. Si alguno no vale, producción no cambia.
+La ley no se adoptó (ver «Resultado»), así que no hay nada que aceptar. Queda lo que se habría pedido:
 
 - **A pupila de 5 mm la galaxia no se ve más brillante que hoy, y su núcleo se apaga hasta un 22 %.** En
   NGC 5194 el núcleo baja de 229 a 182 DN y el disco sube de 8,51 a 9,05. En el conjunto de derivación el
@@ -419,4 +419,46 @@ anteriores, con otra ley.
 
 ## Resultado
 
-Pendiente: la reserva no se ha medido.
+Medido el 2026-12-24 con el prerregistro cerrado en 07f63b5f. **No se adopta: falla L3 en NGC 6543.**
+Producción no cambia.
+
+| Listón | D 200 | D 400 | La ley de hoy, en ese orden |
+|---|---|---|---|
+| L1, contraste | 13 de 13, r 0,81-1,02 | 14 de 14, r 0,77-1,02 | 0 de 13 · 0 de 14 |
+| L1 con 1, 2, 3 y 4 DN | 13 de 13 con los cuatro | 14 de 14 con los cuatro | 4, 1, 0 y 0 de 13 · 4, 1, 0 y 0 de 14 |
+| **L3** | **12 de 13; NGC 6543, 3,3 %** | **12 de 13; NGC 6543, 7,1 %** | 13 de 13, máximo 1,6 % · 12 de 13; NGC 6543, 20,4 % |
+| Costura | 42 de 42, peor 1,00 DN | 42 de 42, peor 0,17 DN | 25 de 42, peor 4,24 · 28 de 42, peor 4,81 |
+| Sombra y falsos | 84 de 84 celdas sin ninguno | 84 de 84 | 79 de 84 · 77 de 84 |
+| Signo | sin fallos; núcleo a 5 mm, 0,78 | sin fallos; núcleo a 5 mm, 0,80 | — |
+
+Ficheros de `validacion/856/`: `reserva68_d200_plano_0068.txt` y `reserva68_d400_plano_0068.txt`, con esta
+ley; `reserva68_d200_hoy_0068.txt` y `reserva68_d400_hoy_0068.txt`, con la servida;
+`reserva68_d200_hoyplano_0068.txt` y `reserva68_d400_hoyplano_0068.txt`, el diagnóstico del signo.
+
+Píxeles de NGC 6543 a 250 DN o más, de los libres de estrellas:
+
+| | 5 mm | 2 mm | 1 mm |
+|---|---|---|---|
+| D 200, hoy | 19 de 58, sin juzgar | 1 de 359, 0,3 % | 0 de 1401 |
+| D 200, esta ley | 7 de 58, sin juzgar | **12 de 359, 3,3 %** | **32 de 1401, 2,3 %** |
+| D 200, esta ley sin reflejo | 0 de 58 | 0 de 359 | 0 de 1401 |
+| D 400, hoy | **69 de 338, 20,4 %** | 0 de 1985 | 0 de 7181 |
+| D 400, esta ley | **24 de 338, 7,1 %** | **47 de 1985, 2,4 %** | 134 de 7181, 1,9 % |
+| D 400, esta ley sin reflejo | 2 de 338, 0,6 % | 0 de 1985 | 0 de 7181 |
+
+- **Lo causa el término del reflejo**, no el realce, que esta ley quita (`compactos_sinreflejo_d200_0068.txt` y
+  `compactos_sinreflejo_d400_0068.txt`). Con 0,01, un píxel llega a 250 DN con x de 55, 86 y 93 a 5, 2 y 1 mm;
+  sin él, la misma fórmula pide 130, 820 y 3283. Un objeto con más contraste que ese no cabe en la pantalla.
+- **No es la estrella central.** A D 200 y 1 mm el centro del lienzo queda en 180 DN y lo quemado es la cáscara
+  de la nebulosa, entre 3″ y 13″ del centro.
+
+Frente a lo predicho:
+
+- L3 no se cumple. NGC 6543 era uno de los dos objetos señalados en riesgo, y los dos controles ya vistos, con
+  0,0 %, no lo avisaron.
+- En los dos compactos se esperaba un máximo por debajo de la tabla y un cociente con hoy entre 0,76 y 0,9 a
+  5 mm. Los dos llegan a 255 DN con las dos leyes.
+- L1, el signo y lo que suspende la ley de hoy salen como se escribió. NGC 7026 se queda sin juzgar en L1 a
+  D 200 y da r 0,93 a D 400.
+
+Comprimir lo que no cabe en la pantalla es cambiar la ley: pide prerregistro y reserva nuevos.

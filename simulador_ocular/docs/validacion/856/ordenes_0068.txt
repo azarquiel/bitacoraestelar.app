@@ -151,3 +151,7 @@ formula_reserva_0068.txt
   node scripts/spike_856_prediccion.js
 globulares_0068.txt
   node scripts/spike_856_globulares.js
+compactos_sinreflejo_d200_0068.txt
+  node scripts/spike_856_casos.js plano:0 --obj "NGC6543,NGC7026" --texturas DIR --d 200
+compactos_sinreflejo_d400_0068.txt
+  node scripts/spike_856_casos.js plano:0 --obj "NGC6543,NGC7026" --texturas DIR --d 400
