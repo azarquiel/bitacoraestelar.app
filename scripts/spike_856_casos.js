@@ -6,6 +6,8 @@
                   flujo del parche; reflejo 0,01 si no se da otro
      suelo        alternativa: la ganancia no baja de la que se servía, 2·Lb
      mascara0     caso malo: la misma ley aplicada a toda la huella del parche
+     sinrealce[:reflejo]  diagnóstico: la ley del ADR sin el realce de detalle
+                  de adaptacionLocal
 
    Uso:  node scripts/spike_856_casos.js <caso> [opciones del arnés]
    La ley servida se mide sin este guion: arnés con `--git 10f50ba8`.
@@ -24,7 +26,7 @@ function cambia(t, a, b) {
 }
 
 var pedido = String(process.argv[2]).split(':'), caso = pedido[0], REFLEJO = pedido[1] === undefined ? 0.01 : Number(pedido[1]);
-if (['f', 'suelo', 'mascara0'].indexOf(caso) < 0 || !(REFLEJO >= 0)) { console.error('caso: f | f:<reflejo> | suelo | mascara0'); process.exit(2); }
+if (['f', 'suelo', 'mascara0', 'sinrealce'].indexOf(caso) < 0 || !(REFLEJO >= 0)) { console.error('caso: f[:reflejo] | suelo | mascara0 | sinrealce[:reflejo]'); process.exit(2); }
 
 var r = deGit('resources/js/bitacora-gaia-render.js'), p = deGit('resources/js/bitacora-ps1.js');
 var BUCLE = '    for (var i = 0; i < n; i++) {\n      // El desvanecido por umbral';
@@ -47,6 +49,8 @@ if (caso !== 'mascara0') {
   r = cambia(r, '      if (perceptual && difuso > 0) {\n', '      if (perceptual && difuso > 0 && t !== 0) {\n');
   r = cambia(r, LEY, 't === 0 ? codigoSRGB(Lb + difuso / c.Fcielo * (Lb + ' + REFLEJO + ')) : ' + LEY);
 }
+
+if (caso === 'sinrealce') r = cambia(r, 'var REALCE = 0.5,', 'var REALCE = 0,');
 
 var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spike856-')), fr = path.join(dir, 'render.js'), fp = path.join(dir, 'ps1.js');
 fs.writeFileSync(fr, r); fs.writeFileSync(fp, p);

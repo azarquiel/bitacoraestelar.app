@@ -1,5 +1,5 @@
 Fecha: 2026-12-24
-Estado: prerregistro (reserva y filas de campo sin medir)
+Estado: medido: **no se adopta** (falla el borde en la reserva). Producción sin cambio
 Ticket #856. Toca producción: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (la ley con la que se pinta el parche de PS1, máscara 0; el glow del globular sigue igual)
 
@@ -414,4 +414,41 @@ del lienzo sería otra ley.
 
 ## Resultado
 
-Pendiente.
+Medido el 2026-12-24 con el prerregistro cerrado en 2f2f24f9. **No se adopta: falla el borde en la
+reserva.** Producción no cambia.
+
+| Listón | Reserva | D 400 | Campo | La ley de hoy, en ese orden |
+|---|---|---|---|---|
+| L1 | 8 de 8, r 0,77-1,01 | 8 de 8, r 0,83-1,08 | — | 1 de 8 · 0 de 8 |
+| L2 | — | — | 6 de 6, cobertura 0,52-0,63 | 0 de 6, 0,02-0,34 |
+| L3 | 8 de 8, máximo 0,3 % | 7 de 7, máximo 1,8 % | — | 8 de 8 · 7 de 7 |
+| Falsos | 0 | 0 | 0 | 0 · 92 · 0 |
+| **Borde** | **48 de 54 celdas** | 48 de 48 | 7 de 7 | 43 de 54 · 40 de 48 · 7 de 7 |
+
+Ficheros de `validacion/856/`: `reserva_prediccion.txt`, `d400_prediccion.txt` y `campo_prediccion.txt`,
+con esta ley; `reserva_hoy.txt`, `d400_hoy.txt` y `campo_hoy.txt`, con la servida.
+
+Fallan tres celdas, igual con luz difusa debajo que sin ella, y por dos motivos distintos:
+
+- **NGC 6720 a 2 mm, salto −4,00 DN: la ley deja una sombra.** El realce de detalle
+  (`adaptacionLocal`, `resources/js/bitacora-gaia-render.js`) resta brillo junto a lo que destaca mucho
+  de su entorno. Con esta ley la nebulosa destaca lo bastante y el cielo de alrededor baja de 4 DN a 0;
+  con la de hoy, no. Sin el realce la misma celda da 0,00 (`reserva_sinrealce.txt`). Es también la
+  causa de los −1 DN de NGC 5194 con ρ = 0,05 que «Falsos y borde» dejó sin aislar
+  (`reflejo_0.05_sinrealce.txt`).
+- **Abell 12 a 5 y 2 mm, saltos de 6,00 y 2,00 DN: el listón no mide ahí un borde.** El objeto tiene 9 y
+  69 píxeles visibles, y el 5 % con menos luz son 1 y 3. El salto es el brillo del propio objeto. La ley
+  de hoy da 5,00 a 5 mm y tampoco pasa, y sin el realce sigue en 6,00 y 2,00. Medida añadida después,
+  que no juzga: el salto con luz difusa debajo menos el salto sin ella, que sí es la costura, no pasa de
+  0,23 DN en la reserva con esta ley y llega a 4,00 con la de hoy.
+
+Frente a lo predicho:
+
+- En las cifras impresas, disco, núcleo y cobertura no bajan en ninguna de las 58 celdas sin pedestal, y
+  en todas sube el disco o el núcleo.
+- La cobertura de las seis filas de campo cae en la banda predicha.
+- La fila no vista (NGC 891, 200 mm, SQM 21,0) pasa de 176 a 3121 píxeles enseñados, de 6754 visibles.
+- Dos predicciones no se cumplen: la ley de hoy sí pasa L1 en un objeto de la reserva (NGC 6720, r
+  0,75), y el núcleo de NGC 1068 no satura (0,0 %).
+
+Corregir la sombra es cambiar la ley: pide prerregistro y reserva nuevos.
