@@ -9,7 +9,7 @@
 | NGC7662 | 0,93 | sí | 1,05 / 1,01 / 0,99 / 0,97 | 0,0 | sí | 0 | 0,0 |
 
 L1: 1 de 1 objetos juzgados. L3: 1 de 1 objetos juzgados.
+L3, sin juzgar: nada.
 L1 con 1, 2, 3, 4 DN: 1 de 1, 1 de 1, 1 de 1, 1 de 1 objetos juzgados.
-Falsos y borde: 3 de 3 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 0 de 0 parejas ≤ 1 DN.
 Sombra y falsos: 3 de 3 celdas sin ninguno.

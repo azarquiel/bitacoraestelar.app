@@ -41,7 +41,7 @@
 | NGC 1068 | 1,03 | sí | 1,04 / 1,06 / 1,08 / 1,10 | 1,8 | sí | 0 | 2,0 |
 
 L1: 9 de 9 objetos juzgados. L3: 8 de 9 objetos juzgados.
+L3, sin juzgar: Abell 12 a 5,0 mm (0 de 92 px).
 L1 con 1, 2, 3, 4 DN: 9 de 9, 9 de 9, 9 de 9, 9 de 9 objetos juzgados.
-Falsos y borde: 27 de 27 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 0 de 0 parejas ≤ 1 DN.
 Sombra y falsos: 27 de 27 celdas sin ninguno.

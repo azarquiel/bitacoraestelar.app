@@ -6,10 +6,10 @@
 
 | Objeto | r | L1 (r ≥ 0,70) | r con 1 / 2 / 3 / 4 DN | ≥ 250, % | L3 (≤ 2 %) | falsos | con estrellas, % |
 |---|---|---|---|---|---|---|---|
-| NGC7662 | — | sin juzgar | — / — / — / — | — | sin juzgar | 0 | — |
+| NGC7662 | — | sin juzgar | — / — / — / — | 0,0 | sí | 0 | 0,0 |
 
-L1: 0 de 0 objetos juzgados. L3: 0 de 0 objetos juzgados.
+L1: 0 de 0 objetos juzgados. L3: 1 de 1 objetos juzgados.
+L3, sin juzgar: NGC7662 a 5,0 mm (0 de 19 px).
 L1 con 1, 2, 3, 4 DN: 0 de 0, 0 de 0, 0 de 0, 0 de 0 objetos juzgados.
-Falsos y borde: 3 de 3 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 0 de 0 parejas ≤ 1 DN.
 Sombra y falsos: 3 de 3 celdas sin ninguno.

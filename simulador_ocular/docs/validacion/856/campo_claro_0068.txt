@@ -15,6 +15,5 @@ L2: 5 de 6 filas vistas o laterales con cobertura ≥ 0,50.
 - por debajo: NGC 891, 200 mm, SQM 21,4, lateral, cobertura 0,49
 - sin juzgar: NGC 6946, 450 mm, SQM 21,2, lateral, sin fila en el banco
 - sin juzgar: NGC 6946, 200 mm, SQM 21,6, lateral, sin fila en el banco
-Falsos y borde: 7 de 7 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 0 de 0 parejas ≤ 1 DN.
 Sombra y falsos: 7 de 7 celdas sin ninguno.

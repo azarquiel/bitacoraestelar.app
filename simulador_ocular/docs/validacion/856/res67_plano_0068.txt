@@ -58,8 +58,8 @@
 | Objeto | r | L1 (r ≥ 0,70) | r con 1 / 2 / 3 / 4 DN | ≥ 250, % | L3 (≤ 2 %) | falsos | con estrellas, % |
 |---|---|---|---|---|---|---|---|
 | NGC6720 | 0,97 | sí | 0,99 / 1,00 / 1,01 / 1,00 | 0,0 | sí | 0 | 0,0 |
-| NGC7008 | 0,99 | sí | 1,05 / 1,04 / 1,02 / 1,01 | 0,1 | sí | 0 | 0,1 |
-| Abell 12 | — | sin juzgar | — / — / — / — | — | sin juzgar | 0 | — |
+| NGC7008 | 0,99 | sí | 1,05 / 1,04 / 1,02 / 1,01 | 0,2 | sí | 0 | 0,1 |
+| Abell 12 | — | sin juzgar | — / — / — / — | 0,0 | sí | 0 | 0,0 |
 | NGC 891 | 0,75 | sí | 0,96 / 0,92 / 0,92 / 0,94 | 0,0 | sí | 0 | 0,1 |
 | NGC 7331 | 0,96 | sí | 1,12 / 1,08 / 1,05 / 1,02 | 0,0 | sí | 0 | 0,1 |
 | NGC 4565 | 0,91 | sí | 1,05 / 1,02 / 1,03 / 1,07 | 0,0 | sí | 0 | 0,0 |
@@ -67,8 +67,8 @@
 | NGC 4826 | 1,01 | sí | 1,05 / 1,08 / 1,10 / 1,11 | 0,0 | sí | 0 | 0,0 |
 | NGC 1068 | 1,02 | sí | 1,04 / 1,06 / 1,08 / 1,09 | 0,0 | sí | 0 | 0,4 |
 
-L1: 8 de 8 objetos juzgados. L3: 8 de 8 objetos juzgados.
+L1: 8 de 8 objetos juzgados. L3: 9 de 9 objetos juzgados.
+L3, sin juzgar: NGC7008 a 5,0 mm (0 de 73 px); Abell 12 a 2,0 mm (0 de 69 px); Abell 12 a 5,0 mm (0 de 9 px).
 L1 con 1, 2, 3, 4 DN: 8 de 8, 8 de 8, 8 de 8, 8 de 8 objetos juzgados.
-Falsos y borde: 50 de 54 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 27 de 27 parejas ≤ 1 DN (peor 0,23, NGC7008 a 2,0 mm).
 Sombra y falsos: 54 de 54 celdas sin ninguno.

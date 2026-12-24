@@ -21,9 +21,10 @@ function punto(x, k) {
   var Lb = lb(k), h = dn(Lb + 2 * x * Lb);
   return dn(Lb + x * (Lb + 0.01)) / Math.min(255, h + 0.5 * Math.max(0, h - dn(Lb) - 12));
 }
+/* Las dos leyes suman a Fcielo, no a FcieloPintado: su suelo solo sube el fondo, a 1 mm. */
 function lb(k) {
   var f = R.ctxFotometrico({ pupilaSalida: k, pupilaOjo: 7, sqm: 21, transmision: 0.9, aumentos: 200 / k, perceptual: true });
-  return f.FcieloPintado * f.dim * f.T / Math.pow(10, -0.4 * R.fot.SB_CIELO_BLANCO);
+  return f.Fcielo * f.dim * f.T / Math.pow(10, -0.4 * R.fot.SB_CIELO_BLANCO);
 }
 var txt = '| Objeto | x | 5 mm hoy sin realce / ley | 2 mm | 1 mm | px en r_e a 5 / 2 / 1 mm | punto |\n|---|---|---|---|---|---|---|\n' +
   ['NGC7026', 'NGC6543', 'NGC 3310', 'NGC2023', 'NGC 404', 'NGC 4374', 'NGC6853', 'NGC 3377', 'NGC 4486', 'NGC 4125',

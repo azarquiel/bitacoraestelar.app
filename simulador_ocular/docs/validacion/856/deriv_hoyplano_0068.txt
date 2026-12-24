@@ -57,12 +57,12 @@
 | NGC 4594 | 0,39 | no | 0,69 / 0,51 / 0,43 / 0,38 | 0,0 | sí | 0 | 0,1 |
 | NGC1952 | 0,39 | no | 0,72 / 0,52 / 0,42 / 0,35 | 0,0 | sí | 0 | 0,0 |
 | NGC2068 | 0,13 | no | 0,45 / 0,24 / 0,15 / 0,10 | 0,0 | sí | 0 | 0,0 |
-| NGC6888 | 0,19 | no | 0,41 / 0,26 / 0,22 / 0,20 | 0,5 | sí | 0 | 0,9 |
-| NGC7635 | 0,24 | no | 0,46 / 0,35 / 0,30 / 0,29 | — | sin juzgar | 0 | 0,0 |
+| NGC6888 | 0,19 | no | 0,41 / 0,26 / 0,22 / 0,20 | — | sin juzgar | 0 | 0,9 |
+| NGC7635 | 0,24 | no | 0,46 / 0,35 / 0,30 / 0,29 | — | sin juzgar | 0 | 0,4 |
 
-L1: 0 de 8 objetos juzgados. L3: 7 de 7 objetos juzgados.
+L1: 0 de 8 objetos juzgados. L3: 6 de 6 objetos juzgados.
+L3, sin juzgar: NGC6888 (estrella central); NGC7635 a 1,0 mm (0 de 3 px); NGC7635 a 2,0 mm (0 de 27 px); NGC7635 a 5,0 mm (0 de 11 px).
 L1 con 1, 2, 3, 4 DN: 1 de 8, 0 de 8, 0 de 8, 0 de 8 objetos juzgados.
-Falsos y borde: 40 de 48 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 16 de 24 parejas ≤ 1 DN (peor 4,00, NGC 5194 a 5,0 mm).
 Sombra y falsos: 44 de 48 celdas sin ninguno.
 - NGC 5194 +0,20, 200 mm, 5,0 mm de pupila: sombra 0 px, falsos 2

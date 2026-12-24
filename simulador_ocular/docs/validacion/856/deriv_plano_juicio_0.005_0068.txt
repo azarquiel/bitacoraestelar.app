@@ -33,11 +33,11 @@
 | NGC 4594 | 1,09 | sí | 1,06 / 1,09 / 1,10 / 1,11 | 0,1 | sí | 0 | 0,2 |
 | NGC1952 | 1,08 | sí | 1,07 / 1,08 / 1,09 / 1,10 | 0,0 | sí | 0 | 0,0 |
 | NGC2068 | 1,02 | sí | 1,03 / 1,02 / 0,99 / 0,98 | 0,0 | sí | 0 | 0,1 |
-| NGC6888 | 0,92 | sí | 0,93 / 0,92 / 0,91 / 0,92 | 0,8 | sí | 0 | 0,9 |
+| NGC6888 | 0,92 | sí | 0,93 / 0,92 / 0,91 / 0,92 | — | sin juzgar | 0 | 0,9 |
 | NGC7635 | 1,07 | sí | 0,97 / 1,07 / 1,04 / 1,09 | — | sin juzgar | 0 | 0,5 |
 
-L1: 8 de 8 objetos juzgados. L3: 7 de 7 objetos juzgados.
+L1: 8 de 8 objetos juzgados. L3: 6 de 6 objetos juzgados.
+L3, sin juzgar: NGC6888 (estrella central); NGC7635 a 1,0 mm (0 de 3 px); NGC7635 a 2,0 mm (0 de 27 px); NGC7635 a 5,0 mm (0 de 11 px).
 L1 con 1, 2, 3, 4 DN: 8 de 8, 8 de 8, 8 de 8, 8 de 8 objetos juzgados.
-Falsos y borde: 24 de 24 celdas sin falsos y con |salto| ≤ 1 DN.
 Costura: 0 de 0 parejas ≤ 1 DN.
 Sombra y falsos: 24 de 24 celdas sin ninguno.

@@ -1,5 +1,7 @@
 Órdenes de las salidas del ADR 0068 (fichero, orden). A cada una se le añade --salida. DIR es la carpeta
-con las texturas de texturas_reserva.txt y texturas_reserva_0068.txt.
+con las texturas de texturas_reserva.txt y texturas_reserva_0068.txt. Las seis reserva68_* llevan una carpeta
+con los 28 ficheros de la reserva, los de texturas_reserva_0068.txt menos NGC 7662, y se corren después del
+commit que cierra la revisión.
 
 deriv_hoy_0068.txt
   node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --pedestal 0.2
@@ -89,6 +91,14 @@ d400_plano_reflejo_0.03_0068.txt
   node scripts/spike_856_casos.js plano:0.03 --conjunto derivacion --d 400
 d400_plano_reflejo_0.05_0068.txt
   node scripts/spike_856_casos.js plano:0.05 --conjunto derivacion --d 400
+res67_plano_reflejo_0.015_0068.txt
+  node scripts/spike_856_casos.js plano:0.015 --conjunto reserva --texturas DIR
+res67_plano_reflejo_0.02_0068.txt
+  node scripts/spike_856_casos.js plano:0.02 --conjunto reserva --texturas DIR
+res67_plano_reflejo_0.03_0068.txt
+  node scripts/spike_856_casos.js plano:0.03 --conjunto reserva --texturas DIR
+res67_plano_reflejo_0.05_0068.txt
+  node scripts/spike_856_casos.js plano:0.05 --conjunto reserva --texturas DIR
 res67d400_plano_reflejo_0.015_0068.txt
   node scripts/spike_856_casos.js plano:0.015 --conjunto reserva --d 400 --texturas DIR
 res67d400_plano_reflejo_0.02_0068.txt
@@ -125,3 +135,19 @@ arranque_plano_0068.txt
   node scripts/spike_856_casos.js plano --conjunto derivacion --k 5.17 --t 0.7
 arranque_claro_0068.txt
   node scripts/spike_856_casos.js claro --conjunto derivacion --k 5.17 --t 0.7
+reserva68_d200_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva68 --texturas DIR --pedestal 0.2 --d 200
+reserva68_d200_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto reserva68 --texturas DIR --pedestal 0.2 --d 200
+reserva68_d200_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR --pedestal 0.2 --d 200
+reserva68_d400_hoy_0068.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva68 --texturas DIR --pedestal 0.2 --d 400
+reserva68_d400_hoyplano_0068.txt
+  node scripts/spike_856_casos.js hoyplano --conjunto reserva68 --texturas DIR --pedestal 0.2 --d 400
+reserva68_d400_plano_0068.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR --pedestal 0.2 --d 400
+formula_reserva_0068.txt
+  node scripts/spike_856_prediccion.js
+globulares_0068.txt
+  node scripts/spike_856_globulares.js

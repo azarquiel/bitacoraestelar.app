@@ -2,11 +2,11 @@
 /* Arnés de #856 / ADR 0067: cómo se ve en pantalla lo que H2c da por visible en
    un parche de galaxia o nebulosa.
 
-     node scripts/harness_reflejo_pantalla_856.js [--conjunto derivacion|reserva|campo|todo]
+     node scripts/harness_reflejo_pantalla_856.js [--conjunto derivacion|reserva|reserva68|campo|todo]
           [--obj "NGC 5194,NGC6888"] [--k 5,2,1] [--d 200] [--sqm 21] [--t 0.9]
           [--size 720] [--pedestal x] [--render f] [--ps1 f] [--git SHA]
           [--texturas dir] [--gaia dir] [--juicio 0.01] [--contraste 0.06]
-          [--salida f] [--estrellas]
+          [--salida f] [--estrellas] [--png dir]
 
    Entra por ps1CapaGalaxias, como el simulador: el techo del realce y la lista
    de Gaia que quita estrellas van dentro. El arnés del ADR 0059
@@ -19,6 +19,8 @@
    `--estrellas` pinta además las de la lista de Gaia, como vistaGaia, e imprime qué cambia
    entre el primer pintado y el repintado que trae el parche: el lienzo fuera de él y el
    pico de las estrellas que caen dentro.
+
+   `--png dir` guarda además el lienzo de cada celda sin luz debajo. No cambia ninguna cifra.
 
    `--git SHA` mide el render y la capa PS1 de ese commit (ce2525fc = anterior
    a #786). `--render`/`--ps1` miden un fichero suelto: así se generan los casos
@@ -39,14 +41,19 @@ var REFLEJO_JUICIO = +arg('juicio', 0.01), C_PANTALLA = +arg('contraste', 0.06);
 /* ADR 0068, segundo juez de L1: un píxel está enseñado si pasa del fondo en 1, 2, 3 o
    4 DN (el L0 del ADR 0059 pide 2). No comparte el reflejo de 0,01 con la ley. */
 var JUECES_DN = [1, 2, 3, 4];
-/* Listones del ADR 0067: r mínima por objeto (L1), cobertura mínima por fila de
-   campo (L2), cuota máxima de píxeles ≥ 250 (L3), salto máximo en el borde del
-   parche (DN) y píxeles que hacen falta para juzgar: 50 en L1 y L2; 500 en L3,
-   donde un píxel saturado pesa 0,2 %. El lienzo es el del simulador (PROC). */
-var R_MIN = 0.70, COB_MIN = 0.50, PX_MIN = 50, CUOTA_MAX = 2, PX_CUOTA = 500, SALTO_MAX = 1;
+/* Listones de los ADR 0067 y 0068: r mínima por objeto (L1), cobertura mínima por
+   fila de campo (L2), cuota máxima de píxeles ≥ 250 (L3), costura máxima (DN) y
+   píxeles que hacen falta para juzgar: 50 en L1 y L2, 100 en L3. El 0067 pedía 500
+   en L3, y así no miraba los objetos compactos a 5 mm, que es donde antes se quema.
+   El lienzo es el del simulador (PROC). */
+var R_MIN = 0.70, COB_MIN = 0.50, PX_MIN = 50, CUOTA_MAX = 2, PX_CUOTA = 100, SALTO_MAX = 1;
+/* Con una estrella de G 7 en el centro, L3 mediría la estrella: los 0,3' centrales
+   cuentan siempre (ADR 0068). */
+var SIN_L3 = ['NGC6888', 'NGC2023'];
 var SIZE = +arg('size', 720), SQM = +arg('sqm', 21), T = +arg('t', 0.9), D = +arg('d', 200);
 var ESTRELLAS = process.argv.indexOf('--estrellas') > 0;
-var GIT = arg('git', null), F_RENDER = arg('render', null), F_PS1 = arg('ps1', null);
+var GIT = arg('git', null), F_RENDER = arg('render', null), F_PS1 = arg('ps1', null), PNG = arg('png', null);
+if (PNG) fs.mkdirSync(PNG, { recursive: true });
 
 var CONJUNTOS = {
   derivacion: ['NGC 5194', 'NGC 3031', 'NGC 5457', 'NGC 4594', 'NGC1952', 'NGC2068', 'NGC6888', 'NGC7635'],
@@ -140,6 +147,12 @@ function bajoEstrella(est, gal, S, ppa) {
 
 function lin(dn) { var v = dn / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
 
+function aPng(ctx, S, ruta) {
+  var p = ctx.getImageData(0, 0, S, S).data, rgb = new Uint8Array(S * S * 3);
+  for (var i = 0; i < S * S; i++) for (var c = 0; c < 3; c++) rgb[3 * i + c] = Math.max(0, Math.min(255, Math.round(p[4 * i + c])));
+  require('./lib_png.js').escribir(ruta, rgb, S, S);
+}
+
 /* Una celda: el objeto entrando por la ruta de producción. `pedestal` es luz
    difusa uniforme (niebla, velo) en unidades del cielo, puesta antes. */
 function celda(nombre, d, k, sqm, t, pedestal) {
@@ -178,6 +191,7 @@ function celda(nombre, d, k, sqm, t, pedestal) {
     var fila = { obj: nombre, d: d, k: k, M: M, sqm: sqm, t: t, gaia: !!est };
     if (!falta && !repintes) falta = 'la capa no repintó';
     if (falta) { fila.falta = falta; fila.rota = !sinTextura[nombre]; return fila; }
+    if (PNG && !pedestal) aPng(ctx, S, path.join(PNG, nombre.replace(/ /g, '_') + '_D' + d + '_' + k + 'mm.png'));
     /* Fondo del lienzo ya repintado: con luz difusa debajo, la capa la repinta
        con su techo y deja de valer lo de `antes`. */
     var fondo = antes[0];
@@ -295,11 +309,11 @@ function rDe(c, area) {
    área visible y la pantalla no enseña nada, r = 0: no cumple. Va con el juez de
    contraste y con los cuatro en DN.
    L3: peor cuota de píxeles ≥ 250 sobre el área visible, por objeto y fuera de
-   las máscaras de estrella (sin lista de Gaia no se juzga); la última columna es
-   la misma cuota con ellas. */
+   las máscaras de estrella; la última columna es la misma cuota con ellas. Lo que
+   no juzga (sin lista de Gaia, SIN_L3 o menos de PX_CUOTA) lo imprime. */
 function resumen(filas) {
   var obj = {}, l = ['', '| Objeto | r | L1 (r ≥ ' + f(R_MIN, 2) + ') | r con ' + JUECES_DN.join(' / ') + ' DN | ≥ 250, % | L3 (≤ ' + CUOTA_MAX + ' %) | falsos | con estrellas, % |', '|---|---|---|---|---|---|---|---|'];
-  var L1 = [0, 0], L3 = [0, 0], LDN = JUECES_DN.map(function () { return [0, 0]; });
+  var L1 = [0, 0], L3 = [0, 0], LDN = JUECES_DN.map(function () { return [0, 0]; }), sinL3 = [];
   function juzga(cuenta, x, ok) { if (x === null) return 'sin juzgar'; cuenta[1]++; if (ok) cuenta[0]++; return ok ? 'sí' : 'no'; }
   filas.forEach(function (x) { if (!x.falta && !x.pedestal) (obj[x.obj] = obj[x.obj] || {})[x.k] = x; });
   Object.keys(obj).forEach(function (o) {
@@ -310,11 +324,15 @@ function resumen(filas) {
       var v = todas.filter(function (x) { return x[den] >= PX_CUOTA; }).map(function (x) { return 100 * x[sat] / x[den]; });
       return v.length ? Math.max.apply(null, v) : null;
     }
-    var cuota = todas[0].gaia ? peor('saturadosLibres', 'libres') : null;
+    var motivo = SIN_L3.indexOf(o) >= 0 ? 'estrella central' : todas[0].gaia ? '' : 'sin lista de Gaia';
+    var cuota = motivo ? null : peor('saturadosLibres', 'libres');
+    if (motivo) sinL3.push(o + ' (' + motivo + ')');
+    else todas.forEach(function (x) { if (x.libres < PX_CUOTA) sinL3.push(o + ' a ' + f(x.k, 1) + ' mm (' + x.saturadosLibres + ' de ' + x.libres + ' px)'); });
     l.push('| ' + [o, f(r, 2), juzga(L1, r, r >= R_MIN), rDn.join(' / '), f(cuota, 1), juzga(L3, cuota, cuota <= CUOTA_MAX),
       todas.reduce(function (s, x) { return s + x.falsos; }, 0), f(peor('saturados', 'vistos'), 1)].join(' | ') + ' |');
   });
   return l.concat('', 'L1: ' + L1.join(' de ') + ' objetos juzgados. L3: ' + L3.join(' de ') + ' objetos juzgados.',
+    'L3, sin juzgar: ' + (sinL3.join('; ') || 'nada') + '.',
     'L1 con ' + JUECES_DN.join(', ') + ' DN: ' + LDN.map(function (x) { return x.join(' de '); }).join(', ') + ' objetos juzgados.');
 }
 
@@ -329,13 +347,6 @@ function campo(filas) {
   return ['', 'L2: ' + (j.length - mal.length) + ' de ' + j.length + ' filas vistas o laterales con cobertura ≥ ' + f(COB_MIN, 2) + '.']
     .concat(mal.map(function (x) { return '- por debajo: ' + fila(x) + ', cobertura ' + f(x.cobertura, 2); }),
       pide.filter(function (x) { return j.indexOf(x) < 0; }).map(function (x) { return '- sin juzgar: ' + fila(x) + ', ' + (x.falta || x.vistos + ' px visibles'); }));
-}
-
-/* Falsos y borde, en cada celda pintada, con luz difusa debajo y sin ella. */
-function borde(filas) {
-  var j = filas.filter(function (x) { return !x.falta; });
-  var bien = j.filter(function (x) { return x.falsos === 0 && Math.abs(x.salto) <= SALTO_MAX; });
-  return 'Falsos y borde: ' + bien.length + ' de ' + j.length + ' celdas sin falsos y con |salto| ≤ ' + SALTO_MAX + ' DN.';
 }
 
 /* ADR 0068. Costura = salto con luz difusa debajo menos salto sin ella: un borde
@@ -372,7 +383,7 @@ correr().then(function (filas) {
     l.push('| ' + [x.obj + (x.gaia ? '' : ' (sin Gaia)') + (x.pedestal ? ' +' + f(x.pedestal, 2) : ''), x.d, f(x.k, 1), f(x.M, 0), f(x.sqm, 2), x.estado || '',
       f(x.fondo, 0), f(x.disco, 2), f(x.nucleo, 0), x.vistos, f(x.cobertura, 2), x.area, x.falsos, x.saturados, f(x.salto, 2), x.libres, x.saturadosLibres, x.sombra, f(x.medio, 2)].join(' | ') + ' |');
   });
-  var txt = l.concat(arg('conjunto', '') === 'campo' ? campo(filas) : resumen(filas), borde(filas), costura(filas)).join('\n') + '\n';
+  var txt = l.concat(arg('conjunto', '') === 'campo' ? campo(filas) : resumen(filas), costura(filas)).join('\n') + '\n';
   if (ESTRELLAS) txt = filas.map(function (x) { return '- ' + x.obj + ', ' + x.d + ' mm, ' + f(x.k, 1) + ' mm de pupila: ' + (x.falta || x.repinta || 'sin lista de estrellas'); }).join('\n') + '\n';
   if (arg('salida', null)) fs.writeFileSync(arg('salida'), txt); else process.stdout.write(txt);
   /* En la reserva del ADR 0068 no se admite ninguna celda sin pintar: con menos objetos, «n de n» no dice nada. */
