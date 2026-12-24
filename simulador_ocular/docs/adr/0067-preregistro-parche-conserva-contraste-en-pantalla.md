@@ -25,8 +25,10 @@ Además:
 - **las estrellas que el parche conserva en su imagen salen más blancas**, porque son parte de ella: a
   1 mm, los píxeles a 250 DN o más pasan de 33 a 888 en NGC 6888 y de 0 a 87 en NGC 5457;
 - **con la sala a oscuras y una pantalla de negro real no hay reflejo que compensar**, y esta ley
-  exagera el contraste (Lb + 0,01)/Lb veces: 2,4 a pupila 5 mm, 9,6 a 2 mm y 28 a 1 mm. La de hoy
-  lo exagera 2 veces siempre;
+  exagera el contraste (Lb + 0,01)/Lb veces: 2,4 a pupila 5 mm, 9,6 a 2 mm y 28 a 1 mm (36 contra
+  el fondo del lienzo, que a 1 mm es más oscuro que Lb). La de hoy lo exagera 2 veces siempre;
+- **con cielo muy oscuro y pupila de 1 mm el parche se despega del fondo como 1 DN**: a SQM 22 pasa en
+  los ocho objetos («Alcance»);
 - no vuelve a la ley anterior a #786: es la luminancia del 0059 más el reflejo de la pantalla.
 
 ## Contexto
@@ -82,7 +84,9 @@ Disco = DN medios sobre el fondo en el anillo de 1′ a 3′. En cada casilla: a
 
 - `Fp` es el flujo del parche después de su rampa de opacidad (`ps1Opacidad`, umbral H2c), que no
   cambia. `L_resto` es lo que da la ley de hoy (ADR 0064) para el resto del difuso del píxel —niebla,
-  velo—, y vale Lb si no hay nada.
+  velo—, y vale Lb si no hay nada. Lb lleva el suelo de siempre (`SB_SUELO_PINTADO`, 25,08) y el fondo
+  del lienzo no: con cielo oscuro y pupila cerrada el parche arranca algo por encima del fondo
+  («Alcance»).
 - Con ella (L − Lb)/(Lb + ρ) = Fp/Fcielo: el contraste en pantalla es el del ocular a cualquier pupila
   y con cualquier cielo. El parche deja de usar gamma y techo; el techo se queda para la niebla y el
   velo que se repintan con él.
@@ -179,7 +183,9 @@ cambia.
 
 ### Listones
 
-En la derivación, en la reserva y en el campo, sobre cifras sin redondear:
+Qué juzga cada uno, siempre sobre cifras sin redondear: L1 y L3, la derivación, la reserva y D 400, en
+las celdas sin pedestal; L2, solo el campo; falsos y borde, todas las celdas, con pedestal y sin él,
+incluida la fila no vista. Lo demás que imprime el arnés se informa y no se juzga:
 
 - **L1 (lo visible se sigue viendo):** r ≥ 0,70 en cada objeto. Se juzga con 50 píxeles visibles o
   más a 5 mm y en alguna de las otras dos pupilas, y con 50 enseñados a 5 mm, que son el divisor de
@@ -202,19 +208,26 @@ En la derivación, en la reserva y en el campo, sobre cifras sin redondear:
   mm y x = 0,3, 3 y 30, con margen de 10⁻³ DN: un píxel de parche solo y otro de parche sobre niebla
   siguen la ley; globular y difuso sin parche, con `perceptual` y sin él, no cambian. Se escribe
   antes de tocar producción y tiene que salir rojo.
-- **Falsos y borde:** 0 píxeles enseñados sin que H2c los dé, |salto| ≤ 1 DN y los mismos píxeles
-  visibles que con la ley de hoy, celda a celda. Salto = DN sobre el fondo en el 5 % de píxeles
+- **Falsos y borde:** 0 píxeles enseñados sin que H2c los dé, |salto| ≤ 1 DN. Que los píxeles
+  visibles sean los mismos que con la ley de hoy es un control, no un listón: se comparan los recuentos
+  a mano y no puede fallar si no se toca el flujo. Salto = DN sobre el fondo en el 5 % de píxeles
   pintados con menos luz del parche. Se juzga a SQM 21 en la derivación, la reserva y D 400, con luz
   difusa debajo (pedestal de 0,2 veces el cielo) y sin ella, y en las filas de campo. Sin pedestal
-  falsos y salto salen 0 casi por construcción: la que puede fallar es la corrida con pedestal. A otro
+  los falsos salen 0 casi por construcción. El salto no del todo: con ρ de 0,03 y 0,05 baja de −1 DN en
+  NGC 5194 (`reflejo_0.03.txt`, `reflejo_0.05.txt`), sin costura que lo explique; la causa no está
+  aislada. Con ρ = 0,01 no pasa en la derivación, pero podría en un objeto compacto y brillante de la
+  reserva (NGC 6720, NGC 1068). Si pasa, suspende igual. A otro
   SQM se informa y no se juzga: en NGC 1952 a SQM 19,5 y 5 mm el salto es 0,9 DN con esta ley y con la
   de hoy, por el redondeo a enteros.
 
 **Veredicto:** se adopta si se cumplen todos. Si falla uno, producción no cambia y el informe lo
-dice. No se buscan listones nuevos ni hay excepciones para fallos que la ley de hoy comparta. Si se
+dice. Un incumplimiento suspende aunque no se llegue al mínimo de juzgados: «sin decidir» es solo no
+llegar a ese mínimo sin ningún incumplimiento. En L3, incumplir es pasar del objeto o del 4 % admitidos. No se buscan listones nuevos ni hay excepciones para fallos que la ley de hoy comparta. Si se
 cumplen todos y el dueño dice que no, la PR no se mergea y producción tampoco cambia. Una celda que no
 se pinta sin motivo declarado (sin textura, sin fila en el banco) anula la corrida: el arnés acaba con
-error. Cuándo hay bastante para decidir, fijado ahora:
+error. En la reserva y en el campo, «sin textura» obliga a repetir la corrida, y los sha256 se comprueban
+antes. El arnés imprime L3 contra el 2 %; el objeto admitido y su 4 % se miran a mano, con «≥ 250
+libres» entre «libres px». Cuándo hay bastante para decidir, fijado ahora:
 
 - la reserva decide L1 y L3 con 6 objetos juzgados de 9, y la derivación a D 400 con 6 de 8; el
   campo decide L2 con 4 filas de 6;
@@ -259,7 +272,8 @@ las consultas de las listas de Gaia (`scripts/fixtures/gaia/`) están en `textur
 - **Caso malo rechazado:** los ocho de la tabla. L1 y L3 no separan esta ley ni de `antes` ni de
   `suelo`, y L2, que solo pide un mínimo de cobertura, tampoco; L4 sí.
 - **Potencia en todo el rango libre:** ρ no se ajusta, pero se barre de 0 a 0,05. Los listones dejan
-  pasar de 0,005 a 0,025: acotan ρ, no lo eligen. 0,0125, que suma el velo propio del monitor (0,2 de 80
+  pasar de 0,005 a 0,025: acotan ρ, no lo eligen. Con el objeto que L3 admite fuera de la derivación
+  pasaría también 0,03 (6 de 7, 2,2 %), pero ahí lo para el borde (22 de 24 celdas). 0,0125, que suma el velo propio del monitor (0,2 de 80
   cd/m² en la tabla de IS&T), pasa igual. Entre dos valores del barrido no hay sorpresas en L3: L
   crece con ρ en cada píxel, así que su cuota no puede bajar.
 
@@ -280,7 +294,7 @@ las consultas de las listas de Gaia (`scripts/fixtures/gaia/`) están en `textur
 | 0,05 | 0,86–1,10 | 8 de 8 | 3,6 % (NGC 4594) | 4 de 7 | 3,6 % |
 
 - **Referencia no degenerada:** r divide por la cobertura a 5 mm del mismo objeto; la menor es 0,43
-  (NGC 7635, 98 píxeles enseñados de 228 visibles). Los mínimos de objetos y filas están en «Veredicto».
+  (NGC 7635, 97 píxeles enseñados de 228 visibles). Los mínimos de objetos y filas están en «Veredicto».
 - **Grados de libertad:** ninguno ajustado. ρ sale de la norma.
 - **Forma separada de la amplitud:** L1 es una razón (forma con la pupila); L3 pone techo a la
   amplitud; L4 fija la expresión. Ningún listón juzga la amplitud a 5 mm: se declara arriba y la
@@ -292,12 +306,11 @@ las consultas de las listas de Gaia (`scripts/fixtures/gaia/`) están en `textur
   arnés.
 - **Control nulo medido:** la misma celda con luz difusa debajo (0,2 veces el cielo) y sin ella, en las
   24 celdas de la derivación. El parche es el mismo, así que nada debería cambiar. Con esta ley
-  (`pedestal_prediccion.txt`) la cobertura se mueve 0,03 como mucho, r 0,06, el disco 0,24 DN, y el
+  (`pedestal_prediccion.txt`) la cobertura se mueve 0,03 como mucho, r 0,04, el disco 0,24 DN, y el
   salto queda entre −0,10 y 0,27 DN sin falsos. Con la de hoy (`pedestal_hoy.txt`) la cobertura se
   mueve hasta 0,61, el disco hasta 2,26 DN, el salto es de 4,0 DN a 5 mm y hay 7 falsos.
 - **Sensibilidad al juez:** el veredicto de L1 no depende del reflejo ni del umbral con que se juzga
-  (ficheros `juicio_*` de `validacion/856/`). Tampoco de las estrellas: sin sus píxeles, la ley de
-  hoy cumple en 0 de 7 y esta en 7 de 7.
+  (ficheros `juicio_*` de `validacion/856/`).
 
 | Juez | r hoy | L1 hoy | r esta ley | L1 esta ley |
 |---|---|---|---|---|
@@ -331,6 +344,14 @@ L1 se juzga a SQM 21. Con cielo más claro (disco en DN, hoy / esta ley / `suelo
 
 A SQM 18 y 1 mm el disco se queda por debajo de 0,1 DN con las tres leyes, y NGC 1952 no cumpliría L1
 (r 0,38; hoy 0,06).
+
+Con cielo más oscuro, SQM 22 (`cielo_22_prediccion.txt`, `cielo_22_hoy.txt`; se informa y no se juzga),
+esta ley cumple L1 en 8 de 8, con r de 0,89 a 1,05, y la de hoy en 0 de 8. A 5 mm el disco sube de 1,6
+a 1,8 veces. A 1 mm aparece un escalón: el fondo del lienzo es 0,38 DN, que se redondea a 0, y el
+parche arranca en Lb, 1,22 DN por el suelo de 25,08. Sin luz difusa debajo el salto va de 0,92 a 1,60
+DN, y la cobertura, de 0,71 a 0,98, sale inflada por él; con ella el salto no pasa de 0,59. A 5 mm hay
+otro salto, de −1,21 DN en NGC 5194, sin causa aislada. No se corrige aquí: arrancar la ley en el fondo
+del lienzo sería otra ley.
 
 - **Fuera:** M31, M33 e IC 342 no caben en su parche y siguen sin capa de imagen. NGC 6946 no está en el
   banco del arnés: sus tres filas de campo no se miden.
@@ -381,7 +402,15 @@ A SQM 18 y 1 mm el disco se queda por debajo de 0,1 DN con las tres leyes, y NGC
     visibles con los de hoy («Falsos y borde»);
   - faltaba declarar que las estrellas de la imagen del parche cambian, que `suelo` suspende L1 con
     cielo claro y que NGC 6720 y la derivación a D 400 ya se midieron en #786.
-- **Segunda ronda:** pendiente. L2 y L3 cambian la regla, así que no se mide nada reservado antes.
+- **Segunda ronda, sobre ef0df736**, antes de medir nada reservado. Huecos y dónde se cierran:
+  - no se decía qué pasa si un listón falla con pocos juzgados: suspende («Veredicto»);
+  - no se decía qué celdas juzga cada listón («Listones»). Es lo que el arnés ya hacía;
+  - la orden de campo juzgaba la fila no vista, porque el CSV termina las líneas en CRLF: corregido en
+    `scripts/harness_reflejo_pantalla_856.js`;
+  - faltaba el escalón con cielo oscuro («Alcance»), el salto negativo junto a núcleos brillantes
+    («Falsos y borde») y que L3 con su objeto admitido deja pasar ρ = 0,03 («Puntos»);
+  - tres cifras corregidas y una sin fichero que la respaldara, quitada.
+  Los listones, sus umbrales y la ley no cambian.
 
 ## Resultado
 

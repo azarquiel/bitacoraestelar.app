@@ -210,7 +210,7 @@ function correr() {
     conj === 'todo' ? CONJUNTOS.derivacion.concat(CONJUNTOS.reserva) : CONJUNTOS[conj];
   function pon(p) { cad = cad.then(p).then(function (x) { salidas.push(x); }); }
   if (conj === 'campo') {
-    var csv = fs.readFileSync(path.join(RAIZ, 'simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv'), 'utf8').trim().split('\n');
+    var csv = fs.readFileSync(path.join(RAIZ, 'simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv'), 'utf8').trim().split(/\r?\n/);
     var cab = csv[0].split(';'), col = function (l, n) { return l[cab.indexOf(n)]; };
     csv.slice(1).forEach(function (l) {
       l = l.split(';');
