@@ -1,0 +1,15 @@
+# Arnés A/B del halo (#779, ADR 0055 con sus enmiendas 1 y 2)
+# node scripts/harness_halo_ab_779.js --celdas M13:200 --salida .tmp/variantes2/halo_m13_oscuro0.txt
+# arnés en f8f3a6aa
+# SQM 21, T 0.9, pupila 7 mm, AFOV 52°, lienzo 400 px, DR4, sintéticas realización 0, perceptual, H2C
+# r_p: mayor r con sHalo ≥ 0,5 · r_cola: sHalo > 0,01 · r_C: Crumey con H2c (θ = 2r) · r_norm: r_p con Im/q̄ · radios en arcmin
+# G = glow en r ≤ 0,25 r_h (DN_on − DN_off tras pintarFot) · razón = G/estrellas · q por anillo [0-0,25-0,5-1-2-4-8 r_h]: (ΣF_dib + ∫Im·sHalo)/∫Σ·S1_tot; qFís con sHalo = 1
+M13        D200   M40    r_p 4.43  r_cola 6.52  r_C 21.01  r_norm 4.02  2r_p/Dcat 0.54  2r_norm/Dcat 0.49  2r_C/Dcat 2.55  2r_p/r_h 5.24  2r_p/r_c 14.29
+    G 87.3  estrellas 82.3  razón 1.062  q̄(0-1 r_h) 1.37  ctl 2r_p/Dcat f=0,1 0.25 f=10 0.99  glow solo (sin estrellas) 171.8 sobre fondo 21.0
+    q    1.394 1.350 1.374 1.509 fuera fuera   qFís 1.394 1.350 1.374 1.520 fuera fuera   qEst 0.394 0.350 0.392 0.632 fuera fuera
+M13        D200   M100   r_p 3.86  r_cola 5.83  r_C 14.44  r_norm 3.61  2r_p/Dcat 0.47  2r_norm/Dcat 0.44  2r_C/Dcat 1.75  2r_p/r_h 4.56  2r_p/r_c 12.44
+    G 20.1  estrellas 53.9  razón 0.373  q̄(0-1 r_h) 1.24  ctl 2r_p/Dcat f=0,1 0.20 f=10 0.89  glow solo (sin estrellas) 61.9 sobre fondo 4.0
+    q    1.212 1.232 1.280 1.369 fuera fuera   qFís 1.212 1.232 1.280 1.407 fuera fuera   qEst 0.285 0.337 0.450 0.655 fuera fuera
+M13        D200   M200   r_p 3.32  r_cola 5.01  r_C 10.59  r_norm 3.12  2r_p/Dcat 0.40  2r_norm/Dcat 0.38  2r_C/Dcat 1.28  2r_p/r_h 3.93  2r_p/r_c 10.72
+    G 5.6  estrellas 41.6  razón 0.135  q̄(0-1 r_h) 1.22  ctl 2r_p/Dcat f=0,1 0.16 f=10 0.77  glow solo (sin estrellas) 27.2 sobre fondo 1.0
+    q    1.236 1.188 1.238 1.252 fuera fuera   qFís 1.236 1.188 1.238 1.337 fuera fuera   qEst 0.425 0.403 0.499 0.667 fuera fuera

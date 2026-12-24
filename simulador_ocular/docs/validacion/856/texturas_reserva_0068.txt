@@ -1,0 +1,67 @@
+Origen de los datos de la reserva del ADR 0068 (#856).
+
+1. Texturas que sirve producción, bajadas el 2026-12-24. No van al repo. Para repetir las corridas:
+   bájalas a una carpeta, comprueba el sha256 y pásala con --texturas.
+
+d554043aec936a0ddb3936ccf925c9a3a9c462c86e7ba899f4c8d63f55016156  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7026.283ec23a.json
+ef65beb1b2cc802bc40339daa1cf29af693a0afe508da3f2eb25c2b971e698f1  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7026.283ec23a.png
+64d559b270cc060ff62dcac56d5fa15f0acfd2c0e00ee9e75490435970030a8e  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC6543.cc8aff5e.json
+45ad1d9cc19b7d68d57d4030bf13b06b1a7e48b7f7e135980f6553ac4bc1d257  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC6543.cc8aff5e.png
+a43b495eaf7ac2bf7dcc6806ae7f56becd5bc27c5d24687df8430315247cf252  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_3310.bbbc31fc.json
+c7a5372a993f8b99d2761e78fe7be04cbe90c0354d93aa47d1e1e98475b4ce14  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_3310.bbbc31fc.png
+141b7710d14bf1058bdcca95dd332fc80e016ff6a462f58e9abd528facfe5cf4  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC2023.6d83c70d.json
+82273e2e65e33a21b0c05c613267be270648f3ff531fd76e8d64c5018e51e824  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC2023.6d83c70d.png
+83d291f8faf39c9c5e686bf01269da2e34e632fe4bc91c6ca98dfc4dfa127358  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_404.49d281df.json
+573ebd61f1e009bef8983729449d52e2850a6d0786df44b091b40ba84efee17d  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_404.49d281df.png
+ad4d8e27594afa1f16e10b4f2edc2ac07f84140dd0223cddd156ecf51c8ce1ac  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4374.1e608d75.json
+ebc1dce87abe37a92d75729b7540462d24d7d3ccb77d0237003e976754c8ed2e  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4374.1e608d75.png
+64d4ec3377084a8744e87d015de124436b24de992dc26434faca7ff61080b893  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC6853.0acadd4d.json
+099c0a41215c116654274615bb1231872598873b34de763361083bf99ea395af  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC6853.0acadd4d.png
+1f70ff48cf2660b9ae1ef16f46334f07a14d2dca66d5c02102a76afa4f13c75f  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_3377.7c383129.json
+9c5bcc865ae981f0b129f240050e463c8bff3d24b5b38bc3d0525872d8f26570  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_3377.7c383129.png
+aa92b49d4c1afb9eb84370f4a343908913f9b34a6ee99fa2aa6966e75236ef05  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4486.75c7f1f4.json
+490ee05f5b108e2c00c57eb393afd888f6eaf9731397c041e975ed859ca5376a  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4486.75c7f1f4.png
+63b58cbd5c700d031e7c827df0c78bc6afb07bf6f6352509d2f4b1524fb66178  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4125.f514c312.json
+f9ab517ae4fefa2a64565c3b7a48b13b23c9ab3b0af0443f45a92ade35f7cd11  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4125.f514c312.png
+971277bad50076c0ee7fdf8c05de499509e92dd57e56ccaaf4957b8d6287321e  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC3587.a23be138.json
+ad9f5d409b4f4c2e58078ba59ceeb2a18a2fcbff3680fffc36aeb82afd6313a8  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC3587.a23be138.png
+ac74bdeb16d5045c17be4c5d5b829f7fdb35da47ed5a959f3a184bcdb3545bd4  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4406.cf0d271c.json
+a0b3dea537cb786ce250dcf2dbd9fd856363add654d61afd5f11a5987b667bfc  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4406.cf0d271c.png
+6a5893b3f676b31ff1f574545839cb8d951ff82f3fe84578122d73637b247c1d  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_205.fc3511c7.json
+e0306e952ef98ec2fcee917212538eedb5e95bf8cbf6e1c9fb7d3189ae4961d4  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_205.fc3511c7.png
+c401667247c090c1639d8e5166be03c59197a8b9587734c9c513d7a834b48c3b  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7293.6db5f229.json
+c91c52cde95e39b27abe71a52ba499ffe9b19127e281b8021813efb9eb806f58  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC7293.6db5f229.png
+b857b03e15965fc3b0614bde70d1bab9d80846461e998434e26d05cb34845824  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC1360.0621a022.json
+4b90dd685eb8175d9a93c71540a345b57aa9da0247e4dbeaa1b79fa81bc157a0  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC1360.0621a022.png
+
+2. Listas de Gaia: scripts/fixtures/gaia/gaia_<objeto>.csv (ra, dec, g), del TAP de Gaia DR4 con estas
+   consultas, el mismo criterio que en texturas_reserva.txt.
+
+ngc7026
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 316.577, 47.85219, 0.01875)) ORDER BY phot_g_mean_mag
+ngc6543
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 269.63912, 66.63319, 0.020249999999999997)) ORDER BY phot_g_mean_mag
+ngc3310
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 159.69208, 53.50222, 0.019637500000000006)) ORDER BY phot_g_mean_mag
+ngc2023 (ya estaba en el repo; no se ha vuelto a bajar)
+ngc404
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 17.3625, 35.71778, 0.034999999999999996)) ORDER BY phot_g_mean_mag
+ngc4374
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 186.26542, 12.8875, 0.0682375)) ORDER BY phot_g_mean_mag
+ngc6853
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 299.90158, 22.72103, 0.15074999999999997)) ORDER BY phot_g_mean_mag
+ngc3377
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 161.92375, 13.98333, 0.05676249999999999)) ORDER BY phot_g_mean_mag
+ngc4486
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 187.70708, 12.39, 0.13305)) ORDER BY phot_g_mean_mag
+ngc4125
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 182.03, 65.17278, 0.0986375)) ORDER BY phot_g_mean_mag
+ngc3587
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 168.69879, 55.01903, 0.08055)) ORDER BY phot_g_mean_mag
+ngc4406
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 186.54917, 12.94694, 0.161825)) ORDER BY phot_g_mean_mag
+ngc205 (ya estaba en el repo; no se ha vuelto a bajar)
+ngc7293
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 337.41071, -20.83733, 0.25)) ORDER BY phot_g_mean_mag
+ngc1360
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 53.31104, -25.87172, 0.14445000000000002)) ORDER BY phot_g_mean_mag
