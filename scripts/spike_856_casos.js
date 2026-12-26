@@ -155,4 +155,4 @@ var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spike856-')), fr = path.join(di
 fs.writeFileSync(fr, r); fs.writeFileSync(fp, p);
 var res = cp.spawnSync(process.execPath, [path.join(__dirname, 'harness_reflejo_pantalla_856.js'), '--render', fr, '--ps1', fp].concat(process.argv.slice(3)), { stdio: 'inherit' });
 fs.rmSync(dir, { recursive: true });
-process.exit(res.status);
+process.exit(res.status === null ? 1 : res.status);   // null: lo mató una señal

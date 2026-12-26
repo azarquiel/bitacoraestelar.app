@@ -3,7 +3,7 @@ ya vistos: ninguna pinta la reserva. Carpetas de --texturas, con el origen de ca
 
   DIR67    texturas_reserva.txt
   DIR68    texturas_reserva_0068.txt
-  PROXY    parches por el respaldo HiPS de simulador_ocular/ps1-proxy.php
+  PROXY    texturas_vistos_hips_0069.txt
   CENTRAL  texturas_reserva_0069.txt, sección 3
 
 `simple+` es la ley del ADR 0069 (ficheros `_ley`), `hoysimple` la de hoy con su realce, y 10f50ba8 la de hoy.
@@ -47,9 +47,9 @@ res68_d400_ley_0069.txt
 deriv_d200_mascara0_0069.txt
   node scripts/spike_856_casos.js mascara0 --conjunto derivacion --d 200 --pedestal 0.2
 res68_d200_plano_0069.txt
-  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 200
+  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 200 --pedestal 0.2
 res68_d400_plano_0069.txt
-  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 400
+  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 400 --pedestal 0.2
 deriv_d200_ley_reflejo_0_0069.txt
   node scripts/spike_856_casos.js simple+:0 --conjunto derivacion --d 200
 deriv_d200_ley_reflejo_0.0025_0069.txt
@@ -216,3 +216,22 @@ seco_reserva_d200_0069.txt
   node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --d 200 --seco
 seco_reserva_d400_0069.txt
   node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --d 400 --seco
+seco_compactos_d200_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj "NGC7026,NGC6543,NGC7662,NGC6720,M 1-77,IC4593,NGC6891,NGC6629,NGC6751,IC3568" --d 200 --seco
+seco_compactos_d400_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj "NGC7026,NGC6543,NGC7662,NGC6720,M 1-77,IC4593,NGC6891,NGC6629,NGC6751,IC3568" --d 400 --seco
+
+Las de veredicto no pintan nada: juzgan las salidas de arriba. Se corren desde esta carpeta y su salida es la estándar.
+
+veredicto_d200_ley_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_ley_0069.txt,res67_d200_ley_0069.txt,res68_d200_ley_0069.txt,central69_d200_ley_0069.txt,ngc7662_d200_ley_0069.txt
+veredicto_d200_plano_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt res68_d200_plano_0069.txt,central69_d200_plano_0069.txt,ngc7662_d200_plano_0069.txt
+veredicto_d200_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt
+veredicto_d400_ley_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_ley_0069.txt,res67_d400_ley_0069.txt,res68_d400_ley_0069.txt,central69_d400_ley_0069.txt,ngc7662_d400_ley_0069.txt
+veredicto_d400_plano_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt res68_d400_plano_0069.txt,central69_d400_plano_0069.txt,ngc7662_d400_plano_0069.txt
+veredicto_d400_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt

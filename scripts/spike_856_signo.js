@@ -10,7 +10,7 @@ var fs = require('fs');
 function arg(n, d) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; }
 var MARGEN = { 'disco': 0.01, 'núcleo': 0.5, 'cobertura': 0.005, 'área px': 0 };
 var COL = arg('col', Object.keys(MARGEN).join(',')).split(','), K = arg('k', '5,2,1').split(',').map(Number), MIN = +arg('min', 1);
-function num(x) { return x === '—' ? null : Number(x.replace(',', '.')); }
+function num(x) { return x === '—' ? null : x === '' ? NaN : Number(x.replace(',', '.')); }   // vacía: celda sin pintar
 function lee(f) {
   var d = {}, cab = null;
   fs.readFileSync(f, 'utf8').split('\n').forEach(function (l) {
@@ -27,6 +27,7 @@ k.forEach(function (c) {
   if (!b[c]) { mal.push(c + ': falta en B'); return; }
   COL.forEach(function (n, i) {
     var x = a[c][i], y = b[c][i];
+    if (x !== x || y !== y) { mal.push(c + ': ' + n + ', sin pintar'); return; }
     if (x === null) return;
     if (y !== null && x > 0) peor = Math.min(peor, y / x);
     if (!(y !== null && y >= x * MIN - MARGEN[n] - 1e-9)) mal.push(c + ': ' + n + ' de ' + x + ' a ' + y);

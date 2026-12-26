@@ -204,7 +204,7 @@ function celda(nombre, d, k, sqm, t, pedestal) {
   if (!gal) return Promise.resolve({ obj: nombre, d: d, k: k, sqm: sqm, falta: 'sin fila en el banco' });
   actual = nombre;
   var est = estrellasDe(nombre);
-  if (SECO) return Promise.resolve({ obj: nombre, d: d, k: k, libres: seco(gal, est, S, arcmin), gaia: !!est, estrella: mandaLaEstrella(est, gal), borde: gal.ladoArcmin * Math.SQRT2 < arcmin });
+  if (SECO) return Promise.resolve({ obj: nombre, d: d, k: k, libres: seco(gal, est, S, arcmin), gaia: !!est, estrella: mandaLaEstrella(est, gal), borde: gal.ladoArcmin < arcmin });
   var cielo = { pupilaSalida: k, pupilaOjo: POJO, sqm: sqm, transmision: t, aumentos: M, perceptual: true };
   var Fc = R.ctxFotometrico(cielo).Fcielo;
   var difuso = new Float32Array(S * S);
@@ -354,17 +354,16 @@ function correr() {
 
 /* r de L1 con un juez; `area(x)` da los píxeles que enseña en la celda x, de los
    `den(x)` que se le piden. */
-function rDe(c, area, den) {
+function rDe(c, area, den, exige) {
   var cerradas = [c[2], c[1]].filter(function (x) { return x && den(x) >= PX_MIN; });
-  if (!(c[5] && den(c[5]) >= PX_MIN && cerradas.length)) return null;
-  if (!area(c[5])) return 0;
-  if (area(c[5]) < PX_MIN) return null;
+  if (!(c[5] && den(c[5]) >= PX_MIN)) return null;
+  if (!area(c[5]) || (exige && area(c[5]) < PX_MIN)) return 0;
+  if (!cerradas.length || area(c[5]) < PX_MIN) return null;
   return Math.min.apply(null, cerradas.map(function (x) { return area(x) / den(x); })) / (area(c[5]) / den(c[5]));
 }
 
 /* L1: r = peor cobertura con la pupila cerrada sobre la de 5 mm, por objeto. Con
-   menos de 50 px enseñados a 5 mm no hay referencia y no se juzga; si a 5 mm hay
-   área visible y la pantalla no enseña nada, r = 0: no cumple. Va con el juez de
+   50 px exigibles a 5 mm y menos de 50 enseñados, r = 0: no cumple. Va con el juez de
    contraste y con los cuatro en DN. Desde el ADR 0069 cuenta solo los píxeles cuyo
    contraste con el cielo llega al que pide el juez más un ESCALON: con menos, no los
    enseña ninguna pantalla o decide el redondeo a 8 bits, y la r mediría a H2c, a la
@@ -380,8 +379,8 @@ function resumen(filas) {
   filas.forEach(function (x) { if (!x.falta && !x.pedestal) (obj[x.obj] = obj[x.obj] || {})[x.k] = x; });
   Object.keys(obj).forEach(function (o) {
     var c = obj[o], todas = Object.keys(c).map(function (k) { return c[k]; });
-    var r = rDe(c, function (x) { return x.areaE; }, function (x) { return x.exigibles; });
-    var rDn = JUECES_DN.map(function (_, q) { var v = rDe(c, function (x) { return x.areaDnE[q]; }, function (x) { return x.exigiblesDn[q]; }); juzga(LDN[q], v, v >= R_MIN); return f(v, 2); });
+    var r = rDe(c, function (x) { return x.areaE; }, function (x) { return x.exigibles; }, true);
+    var rDn = JUECES_DN.map(function (_, q) { var v = rDe(c, function (x) { return x.areaDnE[q]; }, function (x) { return x.exigiblesDn[q]; }, true); juzga(LDN[q], v, v >= R_MIN - 1e-9); return f(v, 2); });
     function peor(sat, den) {
       var v = todas.filter(function (x) { return x[den] >= PX_CUOTA; }).map(function (x) { return 100 * x[sat] / x[den]; });
       return v.length ? Math.max.apply(null, v) : null;
@@ -389,7 +388,7 @@ function resumen(filas) {
     var cuota = todas[0].gaia ? peor('saturadosLibres', 'libres') : null;
     if (!todas[0].gaia) sinL3.push(o + ' (sin lista de Gaia)');
     else todas.forEach(function (x) { if (x.libres < PX_CUOTA) sinL3.push(o + ' a ' + f(x.k, 1) + ' mm (' + x.saturadosLibres + ' de ' + x.libres + ' px)'); });
-    l.push('| ' + [o, f(r, 2), juzga(L1, r, r >= R_MIN), rDn.join(' / '), f(rDe(c, function (x) { return x.area; }, function (x) { return x.vistos; }), 2), f(cuota, 1), juzga(L3, cuota, cuota <= CUOTA_MAX),
+    l.push('| ' + [o, f(r, 2), juzga(L1, r, r >= R_MIN - 1e-9), rDn.join(' / '), f(rDe(c, function (x) { return x.area; }, function (x) { return x.vistos; }), 2), f(cuota, 1), juzga(L3, cuota, cuota <= CUOTA_MAX),
       todas.reduce(function (s, x) { return s + x.falsos; }, 0), f(peor('saturados', 'vistos'), 1)].join(' | ') + ' |');
   });
   return l.concat('', 'L1: ' + L1.join(' de ') + ' objetos juzgados. L3: ' + L3.join(' de ') + ' objetos juzgados.',
@@ -447,7 +446,7 @@ correr().then(function (filas) {
     l.push('| ' + [x.obj + (x.gaia ? '' : ' (sin Gaia)') + (x.pedestal ? ' +' + f(x.pedestal, 2) : ''), x.d, f(x.k, 1), f(x.M, 0), f(x.sqm, 2), x.estado || '',
       f(x.fondo, 0), f(x.disco, 2), f(x.nucleo, 0), x.vistos, f(x.cobertura, 2), x.area, x.exigibles, f(x.exigibles ? x.areaE / x.exigibles : null, 2), x.falsos, x.saturados, f(x.salto, 2), x.libres, x.saturadosLibres, x.sombra, f(x.medio, 2)].join(' | ') + ' |');
   });
-  var txt = l.concat(arg('conjunto', '') === 'campo' ? campo(filas) : resumen(filas), costura(filas)).join('\n') + '\n';
+  var txt = SECO ? '' : l.concat(arg('conjunto', '') === 'campo' ? campo(filas) : resumen(filas), costura(filas)).join('\n') + '\n';
   if (SECO) txt = '| Objeto | D | pupila | libres px, como mucho | L3 puede juzgar | borde del parche en el campo | manda la estrella |\n|---|---|---|---|---|---|---|\n' + filas.map(function (x) {
     return '| ' + [x.obj, x.d, f(x.k, 1), x.falta || x.libres, x.gaia && x.libres >= PX_CUOTA ? 'sí' : 'no', x.borde ? 'sí' : 'no', x.estrella ? 'sí' : 'no'].join(' | ') + ' |';
   }).join('\n') + '\n';

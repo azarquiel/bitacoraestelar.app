@@ -10,8 +10,8 @@
 
    `--0069`: la reserva y la ley de ese ADR. Su realce también aclara el parche, así que las
    columnas van sin él en las dos leyes, y se suma a las dos en «punto», en la x que llega a
-   250 DN y en el mínimo. Ese mínimo recorre cualquier entorno: el desenfocado es una mezcla
-   de DN, y para el extremo basta mezclar dos contrastes. */
+   250 DN y en el mínimo. Ese mínimo vale para cualquier entorno (ver `minimo`). La última tabla
+   da la luz de la estrella más brillante a menos de 0,3' del centro entre la del objeto. */
 'use strict';
 var fs = require('fs'), path = require('path'), RAIZ = path.join(__dirname, '..');
 global.window = { location: { hostname: '' } };
@@ -78,15 +78,30 @@ function adr0069() {
   }
   function filas(l) { return l.map(fila).sort(function (a, b) { return b.x - a.x; }).map(function (x) { return x.l; }).join('\n') + '\n'; }
   function a250(k) { for (var x = 1, L = lb(k); leyR(ley(x, L), sRGB(L)) < 250; x *= 1.002); return x.toFixed(0); }
+  /* El entorno es una media de píxeles: su par (DN hoy, DN con la ley) cae en la envolvente convexa de
+     la curva que recorren las x. Lo peor es su borde de arriba, con más entorno para la ley que para
+     la de hoy. Se redondea hacia abajo, para no suspender a la propia fórmula. */
   function minimo(k) {
-    var L = lb(k), g = [0], m = Infinity, x;
-    for (x = 0.01; x < 20000; x *= 1.15) g.push(x);
-    var H = g.map(function (x) { return hoy(x, L); }), N = g.map(function (x) { return ley(x, L); });
-    for (var a = 0; a < g.length; a++) for (var b = a; b < g.length; b++) for (var p = 0; p <= 20; p++) {
-      var eH = (p * H[a] + (20 - p) * H[b]) / 20, eN = (p * N[a] + (20 - p) * N[b]) / 20;
-      for (var j = 1; j < g.length; j++) m = Math.min(m, leyR(N[j], eN) / hoyR(H[j], eH));
+    var L = lb(k), c = [[hoy(0, L), ley(0, L)]], h = [], m = Infinity, x, e, j = 1;
+    for (x = 0.001; x < 1e6; x *= 1.003) c.push([hoy(x, L), ley(x, L)]);
+    c.forEach(function (p) {
+      for (var a, b; h.length > 1 && (a = h[h.length - 2], b = h[h.length - 1], (b[0] - a[0]) * (p[1] - a[1]) >= (b[1] - a[1]) * (p[0] - a[0])); ) h.pop();
+      h.push(p);
+    });
+    for (e = c[0][0]; e < 255; e += 0.25) {
+      while (h[j][0] < e) j++;
+      var a = h[j - 1], b = h[j], eN = a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0]);
+      c.forEach(function (p) { m = Math.min(m, leyR(p[1], eN) / hoyR(p[0], e)); });
     }
-    return com(m, 3);
+    return com(Math.floor(m * 1000) / 1000, 3);
+  }
+  function estrella(o) {
+    var g = n[o], cosd = Math.cos(g.dec * Math.PI / 180), G = Infinity;
+    fs.readFileSync(path.join(__dirname, 'fixtures/gaia/gaia_' + o.replace(/ /g, '').toLowerCase() + '.csv'), 'utf8').trim().split('\n').slice(1).forEach(function (l) {
+      var s = l.split(',').map(Number);
+      if (Math.hypot((s[0] - g.ra) * cosd, s[1] - g.dec) * 60 < 0.3) G = Math.min(G, s[2]);
+    });
+    return '| ' + [o, com(g.magV, 2), G < Infinity ? com(G, 2) : '—', G < Infinity ? com(Math.pow(10, -0.4 * (G - g.magV)), 2) : '—'].join(' | ') + ' |\n';
   }
   var sal = '| Objeto | x | 5 mm hoy / ley, sin realce | 2 mm | 1 mm | px en r_e a 5 / 2 / 1 mm | punto |\n|---|---|---|---|---|---|---|\n' +
     filas(['NGC 5236', 'NGC 221', 'NGC 4736', 'NGC 2403', 'NGC 5055', 'NGC 6946', 'NGC 3521', 'NGC 247', 'NGC 185', 'IC 1613',
@@ -100,7 +115,9 @@ function adr0069() {
     '| contraste en pantalla entre el real, sala a oscuras, hoy / ley sin comprimir | |' + K.map(function (k) { return ' 2 / ' + com(1 + 0.01 / lb(k), 1) + ' |'; }).join('') + ' | |\n' +
     '| x desde la que la ley pinta menos que hoy, sin realce | |' + K.map(function (k) { return ' ' + cruce(lb(k)) + ' |'; }).join('') + ' | |\n' +
     '\n| SQM | pupila desde la que la ley pinta menos que hoy la luz débil, T 0,9 |\n|---|---|\n' +
-    [22, 21.5, 21, 20.5, 20, 19.5, 19, 18].map(function (s) { return '| ' + com(s, 1) + ' | ' + pupila(s) + ' |\n'; }).join('');
+    [22, 21.5, 21, 20.5, 20, 19.5, 19, 18].map(function (s) { return '| ' + com(s, 1) + ' | ' + pupila(s) + ' |\n'; }).join('') +
+    '\n| Objeto | V | G de la estrella central | su luz entre la del objeto |\n|---|---|---|---|\n' +
+    ['NGC6826', 'NGC2392', 'NGC1535', 'NGC7009', 'NGC6210', 'NGC3242', 'NGC0650', 'NGC1514', 'IC4591', 'NGC1491', 'NGC6888', 'NGC2023', 'NGC6543', 'NGC7026', 'NGC7662', 'NGC6720'].map(estrella).join('');
   if (i > 0) fs.writeFileSync(process.argv[i + 1], sal); else process.stdout.write(sal);
 
   function cruce(L) { for (var x = 0.01; x < 20000; x *= 1.002) if (ley(x, L) < hoy(x, L)) return com(x, 1); return 'nunca'; }

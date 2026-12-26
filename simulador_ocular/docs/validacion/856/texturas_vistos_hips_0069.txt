@@ -1,0 +1,77 @@
+Origen de los parches de los objetos ya vistos por el respaldo HiPS (#856, ADR 0069).
+
+Son los de las salidas `proxy_*_0069.txt`: la carpeta PROXY de ordenes_0069.txt. Pan-STARRS banda g, bajados el
+2026-12-24 de HiPS2FITS del CDS, el respaldo de simulador_ocular/ps1-proxy.php. No van al repo. Cada fichero se guarda
+como <clave>.fits, con clave = md5 de «ra|dec|lado|salida|banda» (la caché del proxy). Para repetir las corridas: baja la
+URL, comprueba el sha256 y guárdalo con su clave.
+
+NGC 3310  fd9987db0f5bdf33ebe5c2c4771e167b977bdbce7e4c0ccdbd7f5ca84a43d430  1ff7f42455c9514b5016ae8ebe7e2ed1.fits  146880 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=159.69208&dec=53.50222&fov=0.02617&width=189&height=189&projection=TAN&format=fits
+NGC 404  746687c62b2f316c6a2d31c90b9c49b8717c90c8e7dd6ac0b9d75156de913e75  aaf84d6512c5b7bc40beb1e78e58eea8.fits  455040 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=17.36250&dec=35.71778&fov=0.04667&width=336&height=336&projection=TAN&format=fits
+NGC 3377  abbcd71f260504bba46c9eadad46538997fd2ab812f3d62b74a90d10b132bcf0  708e993041a7ace80c17906cacdd87f6.fits  1192320 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=161.92375&dec=13.98333&fov=0.07567&width=545&height=545&projection=TAN&format=fits
+NGC 4125  261b08a8f7a7258ffc3110062331e9fe6bbed2b811efc8fdc003a898d2251d33  cafbce8a122fc776fd735e1d98f57370.fits  3591360 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=182.03000&dec=65.17278&fov=0.13150&width=947&height=947&projection=TAN&format=fits
+NGC 7331  cbd10b574d832b154c49352c43d9e8013069eed05fbf6252b37f42687d07b856  af94542488d53cb4874f93f357ce49bd.fits  8311680 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=339.27167&dec=34.41944&fov=0.20017&width=1441&height=1441&projection=TAN&format=fits
+NGC 205  38be245a5cd68f4be3dd16bd78b6eda53698734e5a149b740e292b47be1abd5f  7b1ccf03611c3f8d6a5b51c8c37bfe1a.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=10.09375&dec=41.68639&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 5194  58417cb0ea263b84faf8bb5679f1b5de56792b0bac6bd1b4ae20a3121143bae1  c2d6d952ddbce39313b9b6ba1425024f.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=202.47208&dec=47.19667&fov=0.30067&width=2048&height=2048&projection=TAN&format=fits
+NGC 5195  56b0e454dc5a3987bec243083e873a9bfb38844910b0c2ca9bf2dc9d553b953a  759392dfe55d297ce7247928cfe4cce6.fits  2482560 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=202.49458&dec=47.27250&fov=0.10917&width=787&height=787&projection=TAN&format=fits
+NGC 5457  8e4543cbb4e912594802e89b14a1e71e6fcb27e992316aa7ea1e45f9813e53fa  61a4e1f417272b00f3d9300e3da1704f.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=210.80208&dec=54.34861&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 4594  dcf70c40ecc10638fbe4767ea79bec03684b40b1cd3094557cc7648d372ea9f6  84160ee77ac59cb29a7004ea4a6352e3.fits  10117440 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=189.99750&dec=-11.62278&fov=0.22083&width=1590&height=1590&projection=TAN&format=fits
+NGC 3031  a31d352c7d3bf0a6578a665fec9a6ff83995b3d4a06694fbfbb8c5c9d2117997  a6dbb0b540b7e40921d252d162ea0884.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=148.88958&dec=69.06667&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 3034  93a8c623e1e47e5e8500c29e56d442cabc7fa01f3b531a0a70e99146fbf7f9d4  a969c8e75694c906fae123e5d5cca306.fits  10895040 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=148.97500&dec=69.68250&fov=0.22917&width=1650&height=1650&projection=TAN&format=fits
+NGC 4486  36cf9287d4751f1f0abf1ca22578344fc6a984e001e27329709d7dc2cd483729  ae6d2970e7bfc0bdabb2e2d731a14997.fits  6537600 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=187.70708&dec=12.39000&fov=0.17733&width=1278&height=1278&projection=TAN&format=fits
+NGC 1068  08189224b2730faf60fa36f8380eac231038c895a81919513581a6b86ab37fce  702bba701486c30b3fc274c3a8934109.fits  1653120 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=40.66750&dec=-0.01333&fov=0.08917&width=642&height=642&projection=TAN&format=fits
+NGC 4826  de72534356a89a7ef9d10507d8a849e0ecf750458cf56d2e9725e3206e9e057a  75421c977e042a1d26f823b27119284d.fits  9040320 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=194.18458&dec=21.68472&fov=0.20867&width=1503&height=1503&projection=TAN&format=fits
+NGC 4565  c87835304db22b8c04d12cdb7652bd20bd50f51cb8fb7f316de88cf5f6f96382  8c40877c7a1347d8f576f65a661c9d48.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=189.08583&dec=25.98472&fov=0.31033&width=2048&height=2048&projection=TAN&format=fits
+NGC 891  7bfa242863c354f9097c91c7b3833b3562bdb33b855fc0639f73993a4780293f  c011065a17cfb08df73d92bcd813c600.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=35.63792&dec=42.34667&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 4374  4de0a5de347cd9467b7f395278c06171acd87886a4ac59633bf2c5ee68e846af  71f8a9d4878998c955e0aa567f76538e.fits  1725120 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=186.26542&dec=12.88750&fov=0.09100&width=656&height=656&projection=TAN&format=fits
+NGC 4406  ccbe75044451a077a76e21f14665765a4c2af19e9bdb46d3a218c70fd6584154  e0e606f6732562cec3f1765650eef73d.fits  9665280 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=186.54917&dec=12.94694&fov=0.21583&width=1554&height=1554&projection=TAN&format=fits
+NGC 253  a6f585f3797229ac2a0c831171934854183bda6cef66a84e00d4a573d6708054  a14f26b4f185bd679a865ee24f895402.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=11.88792&dec=-25.28833&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC6720  543db401fcb0f3c2db1cf56fa1ad5202f6b7308e54a523ed5608e9340c23fd2f  1c03cd4d9463f7323ab7b00ff60d0b5f.fits  308160 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=283.39587&dec=33.02858&fov=0.03817&width=275&height=275&projection=TAN&format=fits
+NGC7008  274b5eb6a1f67432db45e0107c0532a3ccfd5c1433edd60e50ba0303d1fc3718  a82fcc1280e8a64dde53627edc2033ea.fits  385920 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=315.13667&dec=54.54319&fov=0.04283&width=309&height=309&projection=TAN&format=fits
+Abell 12  aef841e9bab1d6d9f785493a1b83e545ce8a613cbe0bfad3fab2949b838f472e  6784d40390ae0ce62027dda308886b2a.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=90.58354&dec=9.65391&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+NGC7026  68054bef1f2967e8d88244f858d4c0332f095edec33dc91711c3c870442f48d3  ad3f31b71f797340e88165284a51f3b6.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=316.57700&dec=47.85219&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+NGC6543  9402b4865818fa33b4aa083a6532a69a823655a9b03136c0d8ac3a521c12831d  29228d83f9b7bb9237754479d2365db1.fits  155520 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=269.63912&dec=66.63319&fov=0.02700&width=195&height=195&projection=TAN&format=fits
+NGC3587  77d23a36341f151d340a53b23abe64f6f61830ea1015d82a419766f1e9c1c13e  2aaf99f91d8831eaae84f4d0e4eb2a99.fits  2401920 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=168.69879&dec=55.01903&fov=0.10733&width=774&height=774&projection=TAN&format=fits
+NGC1360  69b8c538ba58a7fd3f6dd1f8be4633923e5c7c21599609968752b55e30c15925  8196ba26b3726248e1b7bb9d6af58711.fits  7698240 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=53.31104&dec=-25.87172&fov=0.19267&width=1387&height=1387&projection=TAN&format=fits
+NGC6853  4f6ec7ae828c2b58ea21667c8c1ca56acece27c84e0283426f0efedb0b04789a  9f57f13fa931529e21f6c82df2695e2d.fits  8392320 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=299.90158&dec=22.72103&fov=0.20100&width=1448&height=1448&projection=TAN&format=fits
+NGC7293  5902462261eba9cc9f4522ee4487193b452566aa1f37b509ec218c7116136487  6422dd3e1f0dc7b7dee3c9070c4a655a.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=337.41071&dec=-20.83733&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC6888  0bc98e31bfb4cf17217e81b797618cf17669831472cfc3258eb9e86e11f7370d  9e9caa4f0b0443b75d1beb93ef4783d4.fits  9342720 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=303.02729&dec=38.35494&fov=0.21217&width=1528&height=1528&projection=TAN&format=fits
+NGC7635  a5e4c3a9633b5dba9bf382e74cd2774c36fb4cf19070b43d195e20e649c66420  ccbaa4156d47de2e4668f7525555b8a0.fits  5613120 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=350.19000&dec=61.21236&fov=0.16433&width=1184&height=1184&projection=TAN&format=fits
+NGC2023  2b9a13578cbea56eb09573bba57ee88a2c6ddb63b25e03a848d6288807d9be9d  a7996c705cd7492531272f022dfbb4ae.fits  3744000 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=85.40996&dec=-2.25903&fov=0.13417&width=967&height=967&projection=TAN&format=fits
+IC0435  8345599c52b4148fc5bb84a41a7c75367234e37e0bcea8d5d4bf22488f236249  0e7f21322ad0421cda0e6cc8e6a27dfb.fits  567360 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=85.75238&dec=-2.31261&fov=0.05200&width=375&height=375&projection=TAN&format=fits
+NGC2068  c49e639c60fda6c9c58e86496b78f9fc6ec0d3b0709514d9145d4fb33f3b46f0  fb02998d197dc5d84604d44c1d641ac4.fits  950400 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=86.69092&dec=0.07931&fov=0.06750&width=486&height=486&projection=TAN&format=fits
+NGC1952  389579a6f48d4c8e9414619367d87751bbdd24fd444f31da0fe9b18d0b596955  435c906ac0bf0b6bfe03b0b85bb8164f.fits  5978880 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=83.63321&dec=22.01447&fov=0.16967&width=1222&height=1222&projection=TAN&format=fits
