@@ -43,3 +43,10 @@ NGC 3187 no llega al umbral con ninguna: -0,43 / -0,25 / -0,14 / -0,07 dex.
 == Virgo, primera tanda: NO VALE ==
 Control nulo 1,069 (tope 1,05). Cociente 1,087, sin valor por eso. Campo 17 -> 20.
 La máquina iba cargada (17 galaxias: 20-31 s, frente a 7,6-8,5 s antes).
+
+== Virgo, repetición única: CUMPLE ==
+Carga de la máquina al empezar 3,9 (se esperó a que bajara de 4). ms por ronda:
+  main     8173  7692  7592  7977  7401
+  rama     7811  7797  7812  7757  7840
+  main     7748  7500  7530  7533  7460
+Control nulo 0,979 (tope 0,95-1,05). Cociente 1,033 (listón 1,10). Campo 17 -> 20.
