@@ -1,6 +1,6 @@
 Fecha: 2026-12-24
-Estado: prerregistro; la reserva no se ha pintado. Producción sin cambio
-Ticket #856. Toca producción si se adopta: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
+Estado: medido (cumple todos los listones en los 20 objetos de la reserva), pendiente del juicio del dueño en producción
+Ticket #856. Toca producción: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (cómo se pinta el parche de PS1) y sustituye las propuestas no adoptadas de `0067-preregistro-parche-conserva-contraste-en-pantalla.md` y `0068-preregistro-parche-sin-sombra-del-realce.md`
 
 # 0069 · Prerregistro: el parche de PS1 conserva el contraste, y lo que no cabe en la pantalla se comprime
@@ -47,13 +47,15 @@ Si la ley cumple en la reserva, adoptarla es aceptar esto:
   con el que se define sRGB.
 - **Un objeto que no se vio también se enseña más.** NGC 891 a D 200 y SQM 21,0, anotada «no vista», pasa de 176
   a 3111 píxeles enseñados, de 6722 que H2c da por visibles. Que H2c la dé por visible no lo decide esta ley.
-- **Las estrellas que caen sobre la imagen salen más blancas al cerrar la pupila**, porque se les suma la imagen.
+- **Las estrellas que caen sobre la imagen salen más blancas al cerrar la pupila.** Las que el telescopio
+  alcanza dentro del objeto las pinta la propia imagen, y las demás la tienen debajo.
   En NGC 6888 el pico medio pasa de 160 a 197 DN a 2 mm y de 92 a 199 a 1 mm (`estrellas_ley_0069.txt`).
 - **Los huecos que deja quitar una estrella se notan más.** El simulador borra de la imagen las estrellas que el
   telescopio no alcanza y rellena su disco con un valor plano. En NGC 6720 a D 200, la de G 15,56 de
   `scripts/fixtures/gaia/gaia_ngc6720.csv` cae en el borde del anillo y deja un disco más oscuro que lo que lo rodea.
   Hoy está en los mismos píxeles: a 2 mm ya se ve, y a 1 mm pasa casi inadvertido porque el anillo sale muy apagado.
   Con esta ley se ve a 2 y a 1 mm. Ningún listón de los de abajo lo mide.
+  En cinco planetarias de la reserva pasa por dentro del objeto («Resultado»).
 - **Con una imagen en la vista, el realce de detalle deja de oscurecer en toda la vista**, no solo junto a la imagen.
   El ticket pide que globulares, niebla, velo y placas no cambien, y el código solo lo garantiza cuando no hay ninguna
   imagen en la vista. En M13, lo medido no pasa de 0,1 DN («Alcance»).
@@ -622,4 +624,56 @@ anteriores, con otra ley.
 
 ## Resultado
 
-Pendiente.
+Medido el 2026-12-27, una sola vez, con la revisión cerrada en dd78ae2b. **Cumple todos los listones a D 200 y a
+D 400.**
+
+| Listón | D 200 | D 400 | La ley de hoy, en ese orden |
+|---|---|---|---|
+| L1, contraste | 17 de 17 | 20 de 20 | 1 de 17 · 1 de 20 |
+| L1 con 1, 2 y 3 DN | 17 de 17 con los tres | 20 de 20 con los tres | 6, 3, 2 de 17 · 9, 2, 2 de 20 |
+| L1 con 4 DN | 16 de 16 | 20 de 20 | 2 de 16 · 1 de 20 |
+| L3, quemado | 20 de 20 | 20 de 20 | 19 de 20 · 16 de 20 |
+| L3, celdas sueltas | 1 de 229 px | 0 de 96 px | 36 de 229 · 25 de 96 |
+| Costura | 60 de 60, peor 0,52 DN | 60 de 60, peor 0,24 DN | 36 de 60 · 40 de 60 |
+| Sombra y falsos | 120 de 120 celdas sin ninguno | 120 de 120 | 108 de 120 · 99 de 120 |
+| Signo | sin fallos | sin fallos | — |
+
+Salidas: `reserva69_d200_ley_0069.txt`, `reserva69_d400_ley_0069.txt`, `reserva69_d200_hoy_0069.txt` y
+`reserva69_d400_hoy_0069.txt`. Veredictos: `veredicto_d200_reserva69_0069.txt`, `veredicto_d400_reserva69_0069.txt`,
+`veredicto_d200_reserva69_hoy_0069.txt` y `veredicto_d400_reserva69_hoy_0069.txt`. Las láminas `lamina_*_d200.png`
+enseñan los objetos con las dos leyes.
+
+A D 200, L1 no juzga NGC 6210, NGC 3242 ni NGC 6826: tienen menos de 50 píxeles exigibles a 5 mm.
+
+Esta ley entre la de hoy, medianas de las dos aperturas (calculadas de las cuatro salidas):
+
+| Pupila | disco | núcleo | cobertura | brillo medio |
+|---|---|---|---|---|
+| 5 mm | 1,14 | 0,95 | 1,03 | 1,03 |
+| 2 mm | 3,97 | 1,59 | 1,61 | 2,60 |
+| 1 mm | 12,14 | 3,26 | 2,96 | 7,10 |
+| 5 mm, con luz de 0,2 cielos debajo | 0,70 | 0,95 | 0,75 | 0,89 |
+| 2 mm, con esa luz | 2,40 | 1,61 | 1,28 | 2,24 |
+| 1 mm, con esa luz | 7,71 | 3,23 | 2,76 | 6,20 |
+
+- **Lo que baja, sin luz debajo:** a 5 mm, el núcleo en 30 de 40 celdas (la peor, NGC 5236 a D 200, 0,78) y el brillo
+  medio en 13 (la peor, NGC 6826 a D 200, 0,86). A 2 mm, el núcleo en 5, como mucho a 0,95. A 1 mm, nada.
+- **Lo que baja con luz debajo:** a 5 mm, la cobertura y el brillo medio en las 40 celdas y el disco en 27 de 28.
+  Las peores: cobertura 0,37 (IC 1613 a D 400) y brillo medio 0,59 (NGC 247 a D 200).
+- **IC 1613, NGC 247 y NGC 6946 siguen casi sin verse** también con esta ley.
+
+Frente a lo predicho:
+
+- r = 1,00 en todos los juzgados en L1, y disco, cobertura y área con el signo escrito.
+- **Falla «ningún píxel libre a 250 DN o más»:** los hay en 7 de 120 celdas, cinco de NGC 221 y dos de NGC 1535, con
+  5 píxeles como mucho. NGC 6826 y NGC 2392, los señalados en riesgo, no queman ninguno.
+- **El brillo medio a 5 mm** sale con otro sentido que la fórmula en NGC 221, NGC 650 y NGC 4736: la fórmula daba que
+  bajaba en los tres. NGC 650 y NGC 4736 suben, y NGC 221 da 0,97 a D 200 y 1,00 a D 400.
+
+Visto al mirar los lienzos, y no predicho: **manchas oscuras dentro de NGC 2392, NGC 7009, NGC 6210, NGC 3242 y
+NGC 6826**. Con la ley de hoy están en los mismos píxeles, pero apenas se ven a 1 mm. Las deja `ps1QuitarEstrellas`:
+borra las fuentes de Gaia que el telescopio no alcanza, y en esas nebulosas hay decenas de fuentes débiles, que
+probablemente son nudos de la nebulosa. No lo arregla este ADR: es deuda, #857. L3 se cumple también sin borrar ninguna.
+
+Después de pintar la reserva solo han cambiado de este ADR el estado, esta sección y dos puntos de «Lo que decide el
+dueño» (las estrellas y los huecos). La ley y los umbrales, no.
