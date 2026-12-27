@@ -1,7 +1,7 @@
 Fecha: 2026-11-16
 Estado: propuesto
 Enmienda a: 0012 (ver «Qué sustituye»)
-Enmendado por: 0040 (fija el umbral de resolución); 0050 (levanta para DR4 la congelación del punto 2 de «Alcance y regla de parada»)
+Enmendado por: 0040 (fija el umbral de resolución); 0050 (levanta para DR4 la congelación del punto 2 de «Alcance y regla de parada»); `0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md` (con DR4 se dibujan todas las filas con G y ninguna sintética)
 
 # La fusión del blending en globulares
 
