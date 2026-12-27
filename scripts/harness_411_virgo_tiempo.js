@@ -6,6 +6,13 @@
    (main, rama, main…) porque esta máquina da el mismo test en 251 s o en 444 s
    según cómo vaya la memoria: alternar reparte ese ruido entre los dos lados.
 
+   #854 (corte a 14 para las que tienen BT), fijado ANTES de medir: 1,10× en vez
+   de 1,25×, con 5 rondas alternadas (main, rama, main). La segunda tirada de main
+   es el control nulo: si la mediana de las segundas se aparta de la de las
+   primeras más de un 10 %, la máquina no distingue el listón, y se repite entera
+   una sola vez. Si el campo no gana ninguna galaxia, el resultado es vacío y se
+   dice. Caso malo: el doble de galaxias en el campo, que ronda 2×.
+
    Campo: el de L2.4 (`scripts/harness_l1_coste.html`), punto medio de
    NGC 4374 y NGC 4406, 120′. Quién cae dentro lo decide `ps1GalaxiasDelCampo`.
 
