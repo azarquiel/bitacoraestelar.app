@@ -11,7 +11,7 @@
      piso[:reflejo]   L = (Fcielo + F)·dim·T/blanco + reflejo·Fp/Fcielo, y el realce de
                   detalle no baja del cielo del lienzo (descartada en el ADR 0068)
      plano[:reflejo]  la ley del ADR 0068: la misma expresión, y el realce de detalle no toca
-                  los píxeles con luz del parche; en el resto de la escena solo aclara
+                  los píxeles con luz del parche; en el resto de la vista solo aclara
      hoyplano     diagnóstico: la ley servida con el realce de `plano`, para separar lo que
                   pone cada cambio (ADR 0007)
      hoysimple    lo mismo con el realce de `simple+`

@@ -4,7 +4,7 @@
    simulador_ocular/docs/adr/0059-el-difuso-con-mascara-se-pinta-como-luminancia.md,
    simulador_ocular/docs/adr/0064-preregistro-niebla-y-velo-como-luminancia.md, L4).
 
-   Píxel con difusoMask t ≥ 0 (1 pintarCumulo, 0 PS1), con F' = realzarPerceptual(F, …, t):
+   Píxel con difusoMask t ≥ 0 (1 pintarCumulo; 0, gamma completa, ya no lo escribe ninguna capa: ADR 0069), con F' = realzarPerceptual(F, …, t):
      DN = codigoSRGB((Fcielo + F')·dim·T / F_blanco),  F_blanco = 10^(−0,4·SB_CIELO_BLANCO)
    Píxel sin máscara (−1, niebla y velo) con perceptual: la misma ley con
      F' = realzarPerceptual(F·s, …, s), s = visibilidadDifusa (ADR 0064).
@@ -70,7 +70,7 @@ var MARGEN = 1e-3;
     var leyS = d1 > 0 ? Math.max(c.nivelFondo, srgb((c.Fcielo + d1) * c.dim * c.T / F_BLANCO)) : c.nivelFondo;
     var et = 'pupila ' + p + ' mm, F = ' + x + '·Fcielo';
     ok(Math.abs(px(0) - ley) < MARGEN, et + ': máscara 1 sigue la ley (' + px(0).toFixed(3) + ' frente a ' + ley.toFixed(3) + ')');
-    ok(Math.abs(px(1) - ley0) < MARGEN, et + ': máscara 0 (PS1) sigue la ley tras su gamma (' + px(1).toFixed(3) + ' frente a ' + ley0.toFixed(3) + ')');
+    ok(Math.abs(px(1) - ley0) < MARGEN, et + ': máscara 0 sigue la ley tras su gamma (' + px(1).toFixed(3) + ' frente a ' + ley0.toFixed(3) + ')');
     ok(Math.abs(px(2) - leyS) < MARGEN, et + ': sin máscara sigue la ley con su s (' + px(2).toFixed(3) + ' frente a ' + leyS.toFixed(3) + ')');
 
     // Sin perceptual (placas, ADR 0064): contraste de siempre, sin s ni realce perceptual.

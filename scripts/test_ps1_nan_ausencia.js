@@ -84,6 +84,8 @@ function oDe(gal) {
   return { ra0: gal.ra, dec0: gal.dec, arcmin: AFOV / CFG.M * 60, size: SIZE,
            cielo: cielo, apertura: CFG.D };
 }
+/* Contraste con gamma, la ley anterior al ADR 0059: con ella está hecha la línea base,
+   que compara cifras entre sí. No es lo que pinta hoy pintarFot (ADR 0069). */
 function nivelPantalla(difuso, c) {
   var out = new Float32Array(difuso.length);
   for (var i = 0; i < difuso.length; i++) {
@@ -138,7 +140,7 @@ function cadena(gal, F, csv) {
 }
 function pintar(parche, o) {
   var difuso = new Float32Array(SIZE * SIZE);
-  o.cielo.difusoMask = null;                     // máscara limpia por pintado
+  o.cielo.difusoParche = null;                   // luz del parche limpia por pintado
   window.BitacoraPS1.ps1PintarParche(difuso, parche, o);
   return difuso;
 }

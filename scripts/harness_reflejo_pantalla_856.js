@@ -86,7 +86,8 @@ var CAMPO = { M101: 'NGC 5457', NGC891: 'NGC 891', NGC6946: 'NGC 6946' };
 
 /* ---- fuentes a medir ---- */
 function deGit(sha, rel) {
-  var f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'h856-')), path.basename(rel));
+  var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'h856-')), f = path.join(dir, path.basename(rel));
+  process.on('exit', function () { fs.rmSync(dir, { recursive: true, force: true }); });
   fs.writeFileSync(f, require('child_process').execFileSync('git', ['-C', RAIZ, 'show', sha + ':' + rel], { maxBuffer: 1 << 26 }));
   return f;
 }
