@@ -659,7 +659,8 @@ Esta ley entre la de hoy, medianas de las dos aperturas (calculadas de las cuatr
 - **Lo que baja, sin luz debajo:** a 5 mm, el núcleo en 30 de 40 celdas (la peor, NGC 5236 a D 200, 0,78) y el brillo
   medio en 13 (la peor, NGC 6826 a D 200, 0,86). A 2 mm, el núcleo en 5, como mucho a 0,95. A 1 mm, nada.
 - **Lo que baja con luz debajo:** a 5 mm, la cobertura y el brillo medio en las 40 celdas y el disco en 27 de 28.
-  Las peores: cobertura 0,37 (IC 1613 a D 400) y brillo medio 0,59 (NGC 247 a D 200).
+  Las peores: cobertura 0,37 (IC 1613 a D 400), brillo medio 0,59 (NGC 247 a D 200) y disco 0,27 (IC 4591 a D 200,
+  de 0,51 a 0,14 DN). El disco de NGC 650, de 0,01 DN con la ley de hoy, no se ve con ninguna de las dos.
 - **IC 1613, NGC 247 y NGC 6946 siguen casi sin verse** también con esta ley.
 
 Frente a lo predicho:
