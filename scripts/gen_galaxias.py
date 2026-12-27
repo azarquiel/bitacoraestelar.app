@@ -3,15 +3,20 @@
 
 Fuente: G. de Vaucouleurs et al. (1991), «Third Reference Catalogue of Bright
 Galaxies», vía VizieR VII/155/rc3. El fichero de partida
-(mapa/datos/rc3_brillantes.tsv) es la consulta ya filtrada a BT < 13,5.
+(mapa/datos/rc3_brillantes.tsv) es la consulta ya filtrada a BT < 14.
 
 El RC3 deja sin BT a muchas galaxias brillantes —las Antennae (NGC 4038/4039),
 IC 5332, NGC 4696…—, y filtrar por BT las tiraba sin aviso: el render de Gaia
 no las pintaba. Para esas filas se usa mB, la magnitud fotográfica del mismo
 RC3 (mapa/datos/rc3_mb.tsv, la consulta filtrada a mB < 13,5).
 
-El corte (BT_MAX) va en B y coincide con el de los dos ficheros: 13,5, que en
-V es 12,6–12,95 según el tipo. Ver el comentario de BT_MAX.
+Hay dos cortes, los dos en B y cada uno igual al de su fichero: BT < 14
+(BT_MAX) si la galaxia tiene BT medida, y mB ≤ 13,5 (MB_MAX) si solo tiene la
+fotográfica, que es menos fiable. Ver el comentario de BT_MAX.
+
+El RC3 trae sin PA a algunas galaxias alargadas. Las de BT 13,5 a 14 lo toman de
+HyperLEDA (mapa/datos/pa_hyperleda.tsv); si tampoco está ahí, no entran, porque
+pintarlas a 0° sería inventar la orientación. Las más brillantes siguen a 0°.
 
 Compañeras demasiado débiles para el corte pero que se ven junto a su galaxia
 brillante con equipo real: entran sin tope de magnitud desde
@@ -63,12 +68,14 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_brillantes.tsv')
 SRC_MB = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_mb.tsv')
 SRC_INCLUIDAS = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_incluidas.tsv')
+SRC_PA = os.path.join(RAIZ, 'mapa', 'datos', 'pa_hyperleda.tsv')
 SRC_N = os.path.join(RAIZ, 'mapa', 'datos', 'sersic_s4g.tsv')
 OUT_CSV = os.path.join(RAIZ, 'mapa', 'datos', 'galaxias.csv')
 OUT_JS = os.path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js')
 
 FUENTE = ('de Vaucouleurs+ (1991) RC3, vía VizieR VII/155/rc3 · '
           'https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=VII/155')
+FUENTE_PA = 'Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv)'
 FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
             'J/ApJS/219/4 · descarga: -out=Name,_RA,_DE,n,Re,q')
 
@@ -77,12 +84,17 @@ FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
 CRUCE_ARCSEC = 20.0
 
 MU_ISOFOTA = 25.0        # mag/arcsec² en B: la isofota que define D25
-# Tope de magnitud, en B (BT, o mB si falta), porque es la banda del RC3 y la
-# de los dos TSV de partida, cortados ya en 13,5. Lo que cuenta en el ocular es
-# V: con el color de color_bv, 13,5 en B es V ≈ 12,6 (elípticas) a 12,95
-# (espirales tardías), lo que alcanza un 200 mm con cielo oscuro. Bajarlo a V
-# exige volver a bajar el RC3 hasta B ≈ 13,9 (#411).
-BT_MAX = 13.5
+# Topes de magnitud, en B porque es la banda del RC3 y la de los TSV de partida,
+# cortados ya ahí. Lo que cuenta en el ocular es V: con el color de color_bv, 14
+# en B es V ≈ 13,1 (elípticas) a 13,45 (espirales tardías). BT, la medida, llega a
+# 14 (#854). mB, la fotográfica, se queda en 13,5: en las galaxias del RC3 con las
+# dos y BT entre 13,5 y 14, mB − BT va de −0,33 a +0,51 (p10–p90), y subirla
+# metería 1314 filas con ese error. Se decide en #859.
+BT_MAX = 14.0
+MB_MAX = 13.5
+# Desde aquí, una alargada (b/a por debajo de Q_SIN_PA) sin PA no entra.
+BT_EXIGE_PA = 13.5
+Q_SIN_PA = 0.7
 
 # Color B−V típico por tipo morfológico, para pasar de la magnitud B del RC3 a
 # la banda visual. Aproximación deliberada: RC3 no trae V para todas.
@@ -121,6 +133,13 @@ def lee_sersic_medido():
             continue
         out.append((ra, dec, n))
     return out
+
+
+def lee_pa():
+    """{(nombre, alt): PA°} de HyperLEDA, para las que el RC3 trae sin PA."""
+    with open(SRC_PA, encoding='utf-8') as fh:
+        filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
+    return {(c[0], c[1]): float(c[2]) for c in filas}
 
 
 def sersic_medido(medidos, ra, dec):
@@ -293,8 +312,10 @@ def main():
                  for c in lee_tsv(SRC_INCLUIDAS) if len(c) >= 12]
 
     medidos = lee_sersic_medido()
-    filas, sin_datos, de_d25, con_n = [], 0, 0, 0
-    for c, tope in [(c, BT_MAX) for c in rc3 + con_mb] + [(c, math.inf) for c in incluidas]:
+    pa_leda = lee_pa()
+    filas, sin_pa, sin_datos, de_d25, con_n = [], [], 0, 0, 0
+    for c, tope in ([(c, BT_MAX) for c in rc3] + [(c, MB_MAX) for c in con_mb] +
+                    [(c, math.inf) for c in incluidas]):
         if len(c) < 11:
             continue
         if tope == math.inf and any(f['nombre'] == limpia_nombre(c[0]) for f in filas):
@@ -314,6 +335,12 @@ def main():
         log_r25 = numero(c[6]) or 0.0
         q = min(1.0, max(0.1, 10 ** (-log_r25)))    # b/a
         mag_v = bt - color_bv(t)
+        pa = numero(c[7])
+        if pa is None:
+            pa = pa_leda.get((limpia_nombre(c[0]), limpia_nombre(c[1])))
+        if pa is None and tope == BT_MAX and bt >= BT_EXIGE_PA and q < Q_SIN_PA:
+            sin_pa.append(limpia_nombre(c[0]) or limpia_nombre(c[1]))
+            continue
 
         log_ae = numero(c[9])
         if log_ae is not None:
@@ -346,7 +373,7 @@ def main():
             'dec_grados': round(dec, 5),
             're_arcsec': round(re_disco, 2),
             'razon_ejes': round(q, 3),
-            'pa_grados': int(numero(c[7]) or 0),
+            'pa_grados': int(pa or 0),
             'mag_v': round(mag_v, 2),
             'sersic_n': n,
             'frac_bulbo': round(frac_bulbo, 2),
@@ -365,6 +392,7 @@ def main():
         fh.write('/* Galaxias — GENERADO, no editar a mano.\n')
         fh.write('   Regenerar con: python3 scripts/gen_galaxias.py\n')
         fh.write('   Fuente: %s\n' % FUENTE)
+        fh.write('   PA que falta en el RC3: %s\n' % FUENTE_PA)
         fh.write('   n medido: %s\n' % FUENTE_N)
         fh.write('   Campos: [nombre, alt, RA°, Dec°, r_e("), b/a, PA°, mag V, n, B/T, polvo,\n')
         fh.write('            n medido]\n')
@@ -383,6 +411,7 @@ def main():
 
     print('galaxias: %d  (r_e resuelto desde D25 en %d; descartadas %d; n medido en %d)'
           % (len(filas), de_d25, sin_datos, con_n))
+    print('fuera por alargadas sin PA: %s' % ', '.join(sin_pa))
     print('->', OUT_CSV)
     print('->', OUT_JS)
 
