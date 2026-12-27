@@ -12,3 +12,34 @@ filas del campo repetidas a 0,02 grados.
   main  (17 galaxias): 7596  7844  8461   mediana 7844
   doble (32 galaxias): 13697 14443 15374  mediana 14443
   cociente 1,84
+
+Cómo se calcularon (el harness no los reproduce tal cual; revisor del prerregistro):
+  Visibilidad: mismo margen que el apartado c, con mag_v + 2,0 y las 9 parejas de
+  aumentos × D/80, sobre las filas de main con 12,2 <= mag_v <= 12,8 y Dec > -30.
+  Virgo: al catálogo de main se le añade copia (nombre «DUP n», RA + 0,02) de las 31
+  filas a menos de 1,6 grados del centro en RA y Dec, y se corre
+  `node scripts/harness_411_virgo_tiempo.js <catálogo doble>`, alternando con main.
+  Son 32 y no 34 porque, desplazadas, solo 15 de las 17 copias siguen en el campo.
+
+== Muestra nueva: 556 galaxias, 414 con Dec > -30 (medida tras 2c4c4ed) ==
+
+(c) sqm 21,5, mejor de 9 aumentos. `node scripts/harness_411_h2c_80mm.js <main> 200|300`
+            sobre el umbral     listón   resultado    caso malo (+1,5 mag)
+  200 mm    39 de 414   9,4 %    25 %    NO CUMPLE     0,2 %, suspende
+  300 mm   225 de 414  54,3 %    75 %    NO CUMPLE     1,0 %, suspende
+
+(a) 80 mm: 1 de 556 sobre el umbral, NGC 5845 (+0,01 dex, 160x, sqm 22).
+    5 galaxias sin modelo.
+
+Contexto POST-HOC, calculado después de ver lo anterior; no sustituye al listón.
+Misma vara, fracción sobre el umbral:
+            publicadas (1895)   publicadas V 12,2-12,95 (836)   nuevas (414)
+  200 mm         61,0 %                 34,8 %                      9,4 %
+  300 mm         87,3 %                 77,8 %                     54,3 %
+  400 mm         94,6 %                 90,1 %                     74,4 %
+  500 mm         97,3 %                 95,1 %                     85,3 %
+NGC 3187 no llega al umbral con ninguna: -0,43 / -0,25 / -0,14 / -0,07 dex.
+
+== Virgo, primera tanda: NO VALE ==
+Control nulo 1,069 (tope 1,05). Cociente 1,087, sin valor por eso. Campo 17 -> 20.
+La máquina iba cargada (17 galaxias: 20-31 s, frente a 7,6-8,5 s antes).
