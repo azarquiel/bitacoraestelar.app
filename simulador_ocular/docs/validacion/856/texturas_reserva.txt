@@ -1,0 +1,35 @@
+Origen de los datos de la reserva y del campo de #856 (ADR 0067).
+
+1. Texturas de las seis galaxias que no están en scripts/fixtures/. Son las que sirve producción,
+   bajadas el 2026-12-24. Pesan 32 MB y no van al repo. Para repetir las corridas: bájalas a una
+   carpeta, comprueba el sha256 y pásala con --texturas.
+
+a538ba9cec602bc0c1a705319b59e46c0594ee4514a9ab95b9b4d247184a77c5  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_1068.adb105b9.json
+6f16ec41da58240fbec4ef9a5c847c073ac4ec6b88b4352dd58c1a6bc3916a22  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_1068.adb105b9.png
+eac4ff039af83c98b26eeb10b45ad225cd04dcbeb651bd95a3d27b723e7fc69a  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_253.9bc05600.json
+5e9c024aa199de5e2e3a75aec0c7bc64013417ac5e52247dd0d4f2ba52aac4d3  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_253.9bc05600.png
+5b00fb72b39096e2f44009b1167f620ba7a82fde8c540c633ed60d59a64e2b08  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4565.a3763540.json
+37c6930316fb6b360a570ff6120b5164bb87ac4f0bee5e19c236c63fdc1619fb  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4565.a3763540.png
+601186cc8ea79f21b228b1edf44fd180fb0b6bb9342fa1e1392d155f35647a0d  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4826.60efbd1f.json
+4f91aaec686f7ec80204e67ed7ebc196a829ce60e7b1162ec0bb65b64bd1e05f  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_4826.60efbd1f.png
+bf35a890980e2a631f2d1b5e2e92819211748f5906067f46c4ce146891a56eb9  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_7331.234faea9.json
+90f15efa244cfe62aaf2b30c4bd45a2ba85a384885ee936247fd68f626b83aa0  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_7331.234faea9.png
+cbd73db07bf9a5206a15a46a366401100ae3f6ca7a42b8f88a91eab70a41dad5  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_891.4c835d52.json
+34f0c7f59e11c31a1e29afa871a1ea9f7d8e3c6df666d44d75e766a5cac1fd9e  https://bitacoraestelar.app/wp-content/uploads/bitacora/dso/NGC_891.4c835d52.png
+
+2. Listas de Gaia de esas galaxias: scripts/fixtures/gaia/gaia_<objeto>.csv (ra, dec, g), bajadas el
+   2026-12-24 del TAP de Gaia DR4 con estas consultas: la profundidad de la máscara de producción
+   (mascaraProf, G ≤ 20) y un cono de 0,75 veces el lado del parche, que cubre su diagonal.
+
+ngc891
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 35.63792, 42.34667, 0.25)) ORDER BY phot_g_mean_mag
+ngc7331
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 339.27167, 34.41944, 0.15007500000000001)) ORDER BY phot_g_mean_mag
+ngc4565
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 189.08583, 25.98472, 0.23273749999999993)) ORDER BY phot_g_mean_mag
+ngc253
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 11.88792, -25.28833, 0.25)) ORDER BY phot_g_mean_mag
+ngc4826
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 194.18458, 21.68472, 0.15652499999999997)) ORDER BY phot_g_mean_mag
+ngc1068
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 40.6675, -0.01333, 0.0668625)) ORDER BY phot_g_mean_mag

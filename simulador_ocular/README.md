@@ -132,7 +132,8 @@ cielo y el objeto se combinan según su **brillo superficial** real, con:
 
 - **Fusión HDR** de dos placas (DSS1 + DSS2) para recuperar los núcleos quemados.
 - **Atenuación por pupila de salida** (a más aumento, fondo más oscuro).
-- **Adaptación local del ojo**, siempre activa.
+- **Adaptación local del ojo**, siempre activa. Con imagen de PS1 en el campo solo aclara, y
+  sobre la imagen comprime lo que añade para no quemarla (ADR 0069, #856).
 
 Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 
@@ -785,11 +786,17 @@ no a un ajuste visual:
   cúmulo se vean nítidas sobre el resplandor en vez de difuminadas por él.
 - **Se pinta como luminancia (ADR 0057, #780)**: el glow del cúmulo (máscara 1) se suma
   a la luminancia del cielo con la misma codificación que el fondo, así que se apaga al
-  bajar la pupila de salida igual que el cielo. Desde ADR 0059 (#786) también el difuso
-  PS1 (máscara 0), y desde ADR 0064 (#799) la niebla y el exceso del velo; las placas
-  siguen la ley de contraste (#822). Tests: `scripts/test_glow_luminancia_780.js`,
-  `scripts/test_placa_ley_contraste_799.js`; arneses: `scripts/harness_ley_difusa_786.js`,
-  `scripts/harness_niebla_velo_799.js`.
+  bajar la pupila de salida igual que el cielo. Desde ADR 0064 (#799) también la niebla y el
+  exceso del velo; las placas siguen la ley de contraste (#822). Tests:
+  `scripts/test_glow_luminancia_780.js`, `scripts/test_placa_ley_contraste_799.js`; arneses:
+  `scripts/harness_ley_difusa_786.js`, `scripts/harness_niebla_velo_799.js`.
+- **La imagen de PS1 conserva su contraste (ADR 0069, #856)**: se suma como luminancia, igual
+  que el glow, más el 1 % de luz que refleja la pantalla (`FOT.REFLEJO_PANTALLA`, sRGB) por su
+  contraste con el cielo. Sin ese término, al cerrar la pupila de salida el objeto se perdía en
+  el negro de la pantalla. Lo que se suma se comprime en el hueco que queda hasta el blanco
+  (`enHueco`, Reinhard et al. 2002), para que un objeto compacto no se queme. No pasa por el
+  realce perceptual. Test: `scripts/test_parche_contraste_856.js`; arnés:
+  `scripts/harness_reflejo_pantalla_856.js`.
 - Todo verificado sin navegador en `scripts/test_globulares.js` (forma del perfil,
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`

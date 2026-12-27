@@ -234,6 +234,9 @@
        el techo de 27 de la Ec. 5 (A/B: SB_FONDO_NULO = null y
        SB_SUELO_PINTADO = 27). No toca Cmin ni H2c (ADR 0001). */
     SB_FONDO_NULO: 25.08,
+    /* Luz ambiente que refleja la pantalla, en fracción de su blanco: el «viewing
+       flare» del 1 % del sRGB (https://www.w3.org/Graphics/Color/sRGB.html). */
+    REFLEJO_PANTALLA: 0.01,
     // Ganancia del lado OSCURO en la adaptación local (relativa a REALCE, el lado
     // brillante). 1 = simétrico → las siluetas oscuras recortan contra el fondo.
     REALCE_OSCURO: 1.0,
@@ -456,13 +459,23 @@
     return ganancia * Math.sign(dif) * sobre * suave(sobre / UMBRAL_DETALLE);
   }
 
+  /* Compresión de lo que se suma en el hueco que queda libre: u/(1 + u) con u = luz/hueco,
+     la curva de Reinhard et al. 2002 (ec. 3). Con poca luz es la suma de siempre; con
+     mucha se acerca al blanco sin llegar (ADR 0069). */
+  function enHueco(luz, hueco) { return hueco > 0 ? luz * hueco / (hueco + luz) : 0; }
+
   // Adaptación local del ojo: realza el detalle respecto al entorno desenfocado.
-  function adaptacionLocal(v, SIZE) {
+  /* `parche` (cielo.difusoParche): con imagen de PS1 en la vista el realce solo
+     aclara, y en los píxeles con luz de la imagen lo que suma se comprime en lo que
+     queda hasta 255, para no quemar los objetos compactos (ADR 0069). Sin él, el de
+     siempre. */
+  function adaptacionLocal(v, SIZE, parche) {
     var borroso = desenfocar(v, Math.round(SIZE / 60), SIZE);
     var out = new Float32Array(v.length);
     for (var j = 0; j < v.length; j++) {
       var dif = v[j] - borroso[j];
-      out[j] = v[j] + realceDetalle(dif, dif >= 0 ? REALCE : REALCE * FOT.REALCE_OSCURO);
+      var gana = realceDetalle(dif, dif >= 0 ? REALCE : parche ? 0 : REALCE * FOT.REALCE_OSCURO);
+      out[j] = v[j] + (parche && parche[j] > 0 ? enHueco(gana, 255 - v[j]) : gana);
     }
     return out;
   }
@@ -594,9 +607,10 @@
        mask[i] >= 0  → ya evaluado; el valor ES la t de realzarPerceptual
 
      Un solo array para todas las capas difusas con desvanecido propio, y el
-     valor lleva información en vez de un simple sí/no: PS1 escribe 0 (gamma
-     completa, exactamente lo que hacía con el flag) y el cúmulo escribe 1
-     (lineal, #535) donde pinta luz. La convención vive aquí y no copiada a mano en cada harness. */
+     valor lleva información en vez de un simple sí/no: el cúmulo escribe 1
+     (lineal, #535) donde pinta luz. PS1 ya no marca aquí: su luz va aparte, en
+     `difusoParche` (ADR 0069). La convención vive aquí y no copiada a mano en
+     cada harness. */
   function difusoMarcado(mask, i) {
     return !!(mask && mask[i] >= 0);
   }
@@ -612,17 +626,24 @@
     return cielo.difusoMask;
   }
 
+  /* Luz del parche de PS1 (`cielo.difusoParche`, Float32Array, unidades de Fobj): la
+     parte de Fobj que viene de la imagen, con su rampa ya aplicada. Vive donde la
+     máscara y dura lo mismo. pintarFot la pinta con su contraste (ADR 0069). */
+  function difusoParcheDe(cielo, n) {
+    if (!(cielo.difusoParche && cielo.difusoParche.length === n)) cielo.difusoParche = new Float32Array(n);
+    return cielo.difusoParche;
+  }
+
   /* Realce perceptual de un flujo difuso: expande su nivel en pantalla con
      FOT.GAMMA_PERCEPTUAL y lo devuelve a flujo, para que la suma con la capa de
      estrellas siga siendo aditiva y los núcleos sigan comprimiendo. Devuelve el
      flujo tal cual si la gamma es 1. Ver FOT.GAMMA_PERCEPTUAL para el porqué.
 
-     `techo` (opcional, factor máximo) lo usan las capas que traen IMAGEN REAL.
-     El realce se calibró contra perfiles sintéticos, que apenas tienen luz por
-     debajo de μ23; una imagen de PanSTARRS la tiene en todas partes y ahí el
-     boost llega a ×13, con lo que el brazo externo sale casi tan brillante como
-     el disco interior. Sin `techo`, la cadena es la de siempre: las placas, los
-     globulares y el caso de NGC 891 no se mueven. */
+     `techo` (opcional, factor máximo) nació para la IMAGEN REAL de PanSTARRS, que
+     tiene luz a todos los brillos y a la que el boost inflaba hasta ×13. La imagen
+     ya no pasa por aquí (ADR 0069); el techo sigue puesto en la niebla y el velo
+     que se repintan bajo ella (PS1.realceMax). Sin `techo`, la cadena es la de
+     siempre: las placas, los globulares y el caso de NGC 891 no se mueven. */
   function realzarPerceptual(F, Fcielo, rango, s, techo) {
     if (FOT.GAMMA_PERCEPTUAL === 1 || !(F > 0)) return F;
     // s = visibilidadDifusa ya calculada en pintarFot (0 = justo en el umbral,
@@ -642,8 +663,8 @@
      juzgue con la ley H2c y no con la C_MAG heredada (ADR 0023). Sin ella,
      ctxFotometrico no ve tamaño y H2c no puede entrar: ese era el bug H1, y por
      eso el argumento es explícito y no un campo de `o` que se pueda quedar
-     rancio entre renders. Las capas que SÍ marcan difusoMask (cúmulo, PS1) no
-     pasan por aquí: traen su desvanecido hecho con su propia θ. */
+     rancio entre renders. El cúmulo (difusoMask) y el parche de PS1
+     (difusoParche) no pasan por aquí: traen su desvanecido hecho con su propia θ. */
   function pintarFot(Fobj, ctx, o, estrellas, thetaDifusaArcmin) {
     var SIZE = ctx.canvas.width, n = Fobj.length;
     var c = ctxFotometrico(o, thetaDifusaArcmin);
@@ -651,37 +672,35 @@
     var perceptual = !!o.perceptual && FOT.GAMMA_PERCEPTUAL !== 1;
     var salida = [new Float32Array(n), null, null];
     if (canales === 3) { salida[1] = new Float32Array(n); salida[2] = new Float32Array(n); }
+    var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO);
     for (var i = 0; i < n; i++) {
       // El desvanecido por umbral de contraste es para objetos EXTENSOS. A una
       // fuente puntual no se le aplica: su visibilidad la fija la magnitud
       // límite, que dibujar() ya ha aplicado.
       /* Píxel que ya trae su desvanecido hecho por un modelo difuso propio
-         (o.difusoMask, ver difusoMarcado). En la galaxia de PS1 ese desvanecido
-         es la rampa de ps1Opacidad, que mide contra ESTE MISMO umbral
-         (Fcielo·Cmin). Las dos funciones son la misma ley con otra forma —las
-         dos dependen solo de log10(F/Fumbral)—, así que pasarlo otra vez por
-         visibilidadDifusa es contar dos veces el mismo umbral, y entre las dos
-         lo dejaban en 0 DN sobre el cielo en cualquier pupila. Aquí manda el
-         modelo: sin s, y con el realce a la t que ese modelo haya escrito (0 en
-         PS1 = gamma completa; 1 en el cúmulo = lineal, #535). Si otra capa difusa cae en el mismo
-         píxel, su luz entra en este trato; son unos pocos píxeles y ninguno
-         decide nada. */
+         (o.difusoMask, ver difusoMarcado): sin s, y con el realce a la t que ese
+         modelo haya escrito (1 en el cúmulo = lineal, #535). Si otra capa difusa
+         cae en el mismo píxel, su luz entra en este trato; son unos pocos píxeles
+         y ninguno decide nada. */
       var t = o.difusoMask ? o.difusoMask[i] : -1;
       var marcado = (t >= 0);
-      var s = marcado ? 1 : visibilidadDifusa(Fobj[i], c.Fcielo * c.Cmin, perceptual);
-      var difuso = Fobj[i] * s;
+      /* Fp, la luz de la imagen de PS1, no pasa por s ni por el realce. Su
+         desvanecido es la rampa de ps1Opacidad, que mide contra ESTE MISMO umbral
+         (Fcielo·Cmin): pasarla otra vez por visibilidadDifusa es contar dos veces
+         el mismo umbral, y entre las dos la dejaban en 0 DN sobre el cielo en
+         cualquier pupila. El resto de Fobj sigue su ley de siempre. */
+      var Fp = o.difusoParche ? o.difusoParche[i] : 0, resto = Math.max(0, Fobj[i] - Fp);
+      var s = marcado ? 1 : visibilidadDifusa(resto, c.Fcielo * c.Cmin, perceptual);
+      var difuso = resto * s;
       /* Realce perceptual del difuso: se expande su nivel en pantalla y se
          devuelve a flujo, para que la suma con las estrellas siga siendo aditiva
          y los núcleos sigan comprimiendo en vez de recortarse. Solo cuando el
          motor declara que su flujo está calibrado (o.perceptual): las placas
          entran por aquí con su heurístico y no deben tocarse. */
-      /* El techo se queda puesto también en la galaxia —sigue habiendo imagen
-         bajo la misma máscara, y sin él el brazo externo se iguala con el
-         disco—; lo que cambia es la gamma, que la fija la t del modelo. */
       if (perceptual && difuso > 0) {
         difuso = realzarPerceptual(difuso, c.Fcielo, c.rango, marcado ? t : s, o.realceMax);
       }
-      /* Difuso con máscara (PS1 0, glow del globular 1) y, con flujo calibrado
+      /* Difuso con máscara (glow del globular, 1), imagen de PS1 y, con flujo calibrado
          (perceptual), también el sin máscara (niebla y exceso del velo, con su s):
          luminancia sumada a la del cielo con la codificación del fondo (ADR 0009),
          así cae con la pupila de salida como en la retina. Se devuelve a flujo
@@ -689,8 +708,13 @@
          (P4). ADR 0057 (#780), ADR 0059 (#786), ADR 0064 (#799).
          shortcut: las placas (sin perceptual) siguen la ley de contraste (dos leyes,
          ADR 0007); unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
-      if ((marcado || perceptual) && difuso > 0) {
-        var dn = codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO));
+      /* La pantalla refleja luz (REFLEJO_PANTALLA) y se come el contraste de lo que
+         va cerca del negro. La imagen de PS1 lo recupera: su contraste con el cielo,
+         Fp/Fcielo, se conserva sobre ese reflejo, comprimido en lo que queda hasta el
+         blanco para que un objeto compacto no se queme (ADR 0069, #856). */
+      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) {
+        var base = (c.Fcielo + difuso) * c.dim * c.T / blanco;
+        var dn = codigoSRGB(base + enHueco(Fp * (c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA / c.Fcielo), 1 - base));
         difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
       }
       for (var ch = 0; ch < canales; ch++) {
@@ -729,7 +753,7 @@
     }
     var im = ctx.createImageData(SIZE, SIZE), k, j;
     if (canales === 1) {
-      var final = adaptacionLocal(salida[0], SIZE);
+      var final = adaptacionLocal(salida[0], SIZE, o.difusoParche);
       for (k = 0, j = 0; j < n; k += 4, j++) {
         var g = Math.max(0, Math.min(255, final[j]));
         im.data[k] = im.data[k + 1] = im.data[k + 2] = g; im.data[k + 3] = 255;
@@ -740,7 +764,7 @@
          color de las estrellas, y con un solo desenfoque en vez de tres. */
       var lum = new Float32Array(n);
       for (j = 0; j < n; j++) lum[j] = (salida[0][j] + salida[1][j] + salida[2][j]) / 3;
-      var adaptada = adaptacionLocal(lum, SIZE);
+      var adaptada = adaptacionLocal(lum, SIZE, o.difusoParche);
       for (k = 0, j = 0; j < n; k += 4, j++) {
         var delta = adaptada[j] - lum[j];
         im.data[k] = Math.max(0, Math.min(255, salida[0][j] + delta));
@@ -3983,7 +4007,8 @@
         mlim = mlimNiebla(estrellas, opNiebla);
         opNiebla.mlim = mlim;
         nieblaCampo(difuso, estrellas, opNiebla);
-        /* La niebla es la única capa difusa sin máscara propia, así que su
+        /* La niebla es la única capa difusa sin máscara propia (la imagen de PS1
+           va aparte, en difusoParche, y no pasa por ese umbral), así que su
            escala tiene que viajar hasta pintarFot o su umbral cae en C_MAG
            (bug H1, ADR 0023). La escribe nieblaCampo en la misma pasada que
            deposita el flujo. Con cúmulo se queda en 0: el halo trae su
@@ -4224,7 +4249,7 @@
     realzarPerceptual: realzarPerceptual,
     visibilidadDifusa: visibilidadDifusa,
     difusoMarcado: difusoMarcado,
-    difusoMaskDe: difusoMaskDe,
+    difusoMaskDe: difusoMaskDe, difusoParcheDe: difusoParcheDe,
     ctxFotometrico: ctxFotometrico,
     thetaRiccoArcmin: thetaRiccoArcmin, thetaNieblaArcmin: thetaNieblaArcmin,
     textura: TEXTURA,

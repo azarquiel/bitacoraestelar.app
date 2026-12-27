@@ -1,0 +1,40 @@
+filas que la capa puede pintar: 2071; globulares: 143; con alguna a menos de 90′: 27
+| Globular | Objeto | Separación, ′ | Textura |
+|---|---|---|---|
+| NGC 6440 | NGC6445 | 21,7 | proxy |
+| NGC 6355 | M 2-12 | 21,8 | proxy |
+| NGC 6712 | IC1295 | 24,1 | proxy |
+| Terzan 9 | IC4673 | 27,3 | proxy |
+| NGC 6205 | NGC 6207 | 27,9 | proxy |
+| AM 4 |  | 28,9 | proxy |
+| NGC 6638 | NGC6644 | 31,4 | proxy |
+| Djorg 2 | M 2-23 | 36,2 | proxy |
+| Pal 4 | NGC 3687 | 36,3 | proxy |
+| Pal 13 | NGC 7479 | 37,6 | proxy |
+| Djorg 2 | IC4673 | 47,5 | proxy |
+| NGC 6540 | M 1-38 | 54,6 | proxy |
+| NGC 6540 | IC4673 | 54,7 | proxy |
+| NGC 6642 | IC4732 | 57,0 | proxy |
+| NGC 6553 | M 2-31 | 59,0 | proxy |
+| Terzan 12 | IC4684 | 59,9 | imagen |
+| Terzan 10 | IC4673 | 62,1 | proxy |
+| Eridanus |  | 63,0 | proxy |
+| NGC 6717 | M 1-62 | 65,1 | proxy |
+| NGC 6540 | M 2-23 | 70,9 | proxy |
+| NGC 6522 | M 2-21 | 72,5 | proxy |
+| NGC 6287 | IC4634 | 72,7 | proxy |
+| NGC 6779 | NGC6765 | 74,2 | proxy |
+| Djorg 2 | M 1-38 | 76,1 | proxy |
+| NGC 6540 | NGC6565 | 79,9 | proxy |
+| NGC 6656 | IC4732 | 83,0 | proxy |
+| Pal 1 | NGC 1184 | 84,2 | proxy |
+| NGC 4147 | NGC 4064 | 84,5 | proxy |
+| NGC 6528 | M 1-38 | 84,5 | proxy |
+| NGC 4590 |  | 85,6 | proxy |
+| NGC 6544 | M 2-31 | 85,9 | proxy |
+| NGC 6540 | M 2-30 | 86,1 | proxy |
+| NGC 6642 | NGC6629 | 86,9 | proxy |
+| NGC 288 |  | 87,0 | proxy |
+| NGC 6522 | M 1-38 | 88,0 | proxy |
+| NGC 6528 | M 2-21 | 88,8 | proxy |
+| Pal 13 | NGC 7515 | 88,9 | proxy |

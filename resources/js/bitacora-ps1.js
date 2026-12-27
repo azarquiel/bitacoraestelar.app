@@ -9,7 +9,7 @@
  * de llamada, no de carga. Este módulo lee window.BitacoraGaiaRender por R()
  * cuando lo necesita, y vistaGaia lee window.BitacoraPS1 con su guardián. El
  * muro medido son 8 símbolos: ctxFotometrico, sbUmbralContraste, valorDeFlujo,
- * flujoDeValor, radioImagenEstelar, difusoMaskDe, capaEstrellas y pintarFot.
+ * flujoDeValor, radioImagenEstelar, difusoParcheDe, capaEstrellas y pintarFot.
  *
  * Calibración en BitacoraPS1.cfg (antes BitacoraGaiaRender.ps1).
  * =========================================================================== */
@@ -94,7 +94,7 @@
     rellenoPlanoMaxAs: 40, // ″: hasta este radio la máscara se rellena con el fondo local; por encima se deja al cielo (ver ps1QuitarEstrellas)
     mordidaCobMin: 0.6,    // fracción de la elipse de una compacta tapada por discos anchos a partir de la cual la mordida manda (ver ps1CoberturaMordida)
     muEscena: 25,          // mag/arcsec²: isofota que delimita la escena difusa protegida (ver ps1EscenaEnParche)
-    realceMax: 2,          // techo del realce perceptual mientras haya parche de imagen (ver realzarPerceptual)
+    realceMax: 2,          // techo del realce perceptual de la niebla y el velo mientras haya parche; la imagen no pasa por él (ADR 0069)
     kRuido: 1.5,           // σ del borde por debajo de las cuales no hay galaxia (ver ps1AnclarACatalogo)
     /* σ por debajo del CIELO a partir de las cuales el píxel no es ruido sino
        sobresustracción del stack (el fondo restado por skycell se comió señal:
@@ -1574,20 +1574,21 @@
        alimenta la DECISIÓN de opacidad; el flujo que se pinta sigue siendo el de
        la mezcla, píxel a píxel. */
     var soporte = c ? ps1SoporteLocal(datos, parche.ancho, parche.alto, escParche) : null;
-    /* Máscara difusa: pintarFot ya no le aplica visibilidadDifusa —la rampa de
-       opacidad es su desvanecido y mide contra el MISMO umbral, así que pasar
-       por las dos es contarlo dos veces— y el realce va a gamma completa. No es
-       una ley distinta: es la marca de que la ley ya se aplicó. PS1 escribe 0,
-       que ES la t de realzarPerceptual (ver difusoMarcado).
-       Se marca TODO el parche de la galaxia, imagen incluida, y no solo el trozo
+    /* La luz del parche se apunta también aparte (difusoParcheDe): pintarFot no le
+       aplica visibilidadDifusa —la rampa de opacidad es su desvanecido y mide
+       contra el MISMO umbral, así que pasar por las dos es contarlo dos veces— ni
+       el realce perceptual, y la pinta conservando su contraste con el cielo,
+       comprimida en lo que queda hasta el blanco (ADR 0069).
+       Se apunta TODO el parche de la galaxia, imagen incluida, y no solo el trozo
        extrapolado. Partir el objeto en dos leyes por un radio dejaba un ESCALÓN
        en la costura: el anillo de dentro se quedaba a nivel de cielo y el halo de
        fuera saltaba a 10 DN, que en pantalla es un círculo negro rodeado de un
        halo claro (M101 a 146x). Un perfil que decrece hacia fuera tiene que
        pintarse con una sola ley, o la costura se ve.
        Vive en el objeto `cielo` porque es el mismo que luego recibe pintarFot, y
-       dura lo que el render: cada galaxia que llega marca sobre la misma. */
-    var mascara = c ? R().difusoMaskDe(o.cielo, difuso.length) : null;
+       dura lo que el render: cada galaxia que llega suma sobre el mismo, así que
+       cada render necesita su `cielo` nuevo (ps1CapaGalaxias crea uno). */
+    var luzParche = c ? R().difusoParcheDe(o.cielo, difuso.length) : null;
     var x0 = Math.max(0, Math.floor(cx - alcance)), x1 = Math.min(SIZE - 1, Math.ceil(cx + alcance));
     var y0 = Math.max(0, Math.floor(cy - alcance)), y1 = Math.min(SIZE - 1, Math.ceil(cy + alcance));
     for (var y = y0; y <= y1; y++) {
@@ -1677,7 +1678,7 @@
         }
         if (!(f > 0)) continue;
         difuso[y * SIZE + x] += f;
-        if (mascara) mascara[y * SIZE + x] = 0;
+        if (luzParche) luzParche[y * SIZE + x] += f;
       }
     }
     return difuso;
@@ -2538,10 +2539,9 @@
      cambiado de campo mientras el parche viajaba). */
   function ps1CapaGalaxias(difuso, ctx, cielo, capaEst, o) {
     if (!GALAXIAS_IMAGEN) return Promise.resolve({ aviso: '' });
-    /* Con imagen real hay luz a TODOS los brillos, y el realce perceptual
-       —calibrado contra perfiles sintéticos, que se acaban sobre μ23— la
-       inflaba hasta ×13: el brazo externo salía casi tan brillante como el
-       disco. De ahí el techo, que solo se aplica cuando hay parche. */
+    /* Copia de `cielo` para el repintado: lleva la luz del parche (difusoParcheDe),
+       que se acumula y no puede sobrevivir a este render, y el techo del realce
+       para la niebla y el velo que haya debajo. */
     var cieloParche = {};
     for (var k in cielo) if (Object.prototype.hasOwnProperty.call(cielo, k)) cieloParche[k] = cielo[k];
     cieloParche.realceMax = PS1.realceMax;
