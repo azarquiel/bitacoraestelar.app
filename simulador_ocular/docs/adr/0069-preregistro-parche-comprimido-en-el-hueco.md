@@ -676,5 +676,14 @@ NGC 6826**. Con la ley de hoy están en los mismos píxeles, pero apenas se ven 
 borra las fuentes de Gaia que el telescopio no alcanza, y en esas nebulosas hay decenas de fuentes débiles, que
 probablemente son nudos de la nebulosa. No lo arregla este ADR: es deuda, #857. L3 se cumple también sin borrar ninguna.
 
+**El límite con el que se borran estrellas no es el de un telescopio concreto.** El simulador borra del parche las
+estrellas que el telescopio no alcanza. Las tablas de este ADR usan el límite con transmisión 0,8, la que
+`ps1CapaGalaxias` toma si no le dan otra. La página le pasa la de la óptica: con un refractor (0,9) el límite sube hasta
+0,13 mag y con un Newton (0,7) baja hasta 0,14. Los 38 objetos ya vistos, repetidos con 0,9 (ficheros `limite09_…`),
+cumplen los mismos listones (`veredicto_d200_limite09_0069.txt`, `veredicto_d400_limite09_0069.txt`). De disco,
+núcleo, cobertura y brillo medio, solo en dos objetos cambia algo más de un 10 % y de 1 DN (0,05 en la cobertura), y los
+dos a D 200: el núcleo de NGC 1068 a 1 mm (de 52 a 66 DN hoy, de 173 a 195 con esta ley) y NGC 6751 a 5 mm, que conserva
+su estrella central (núcleo de 32 a 182 DN hoy, de 34 a 163 con esta ley). La reserva no se ha vuelto a pintar.
+
 Después de pintar la reserva solo han cambiado de este ADR el estado, esta sección y dos puntos de «Lo que decide el
 dueño» (las estrellas y los huecos). La ley y los umbrales, no.

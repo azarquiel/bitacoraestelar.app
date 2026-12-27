@@ -247,6 +247,14 @@ veredicto_d400_plano_0069.txt
 veredicto_d400_hoy_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt
 
+Los objetos ya vistos, con las estrellas borradas desde el límite de magnitud de un refractor (transmisión 0,9). La orden
+de cada `limite09_F` es la de `F`, de arriba, con `--limite-t 0.9`:
+
+veredicto_d200_limite09_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js limite09_deriv_d200_hoy_0069.txt,limite09_res67_d200_hoy_0069.txt,limite09_res68_d200_hoy_0069.txt,limite09_central69_d200_hoy_0069.txt,limite09_ngc7662_d200_hoy_0069.txt limite09_deriv_d200_ley_0069.txt,limite09_res67_d200_ley_0069.txt,limite09_res68_d200_ley_0069.txt,limite09_central69_d200_ley_0069.txt,limite09_ngc7662_d200_ley_0069.txt
+veredicto_d400_limite09_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js limite09_deriv_d400_hoy_0069.txt,limite09_res67_d400_hoy_0069.txt,limite09_res68_d400_hoy_0069.txt,limite09_central69_d400_hoy_0069.txt,limite09_ngc7662_d400_hoy_0069.txt limite09_deriv_d400_ley_0069.txt,limite09_res67_d400_ley_0069.txt,limite09_res68_d400_ley_0069.txt,limite09_central69_d400_ley_0069.txt,limite09_ngc7662_d400_ley_0069.txt
+
 La reserva, pintada una sola vez después de cerrar la revisión:
 
 reserva69_d200_hoy_0069.txt

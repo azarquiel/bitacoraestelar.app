@@ -6,7 +6,7 @@
           [--obj "NGC 5194,NGC6888"] [--k 5,2,1] [--d 200] [--sqm 21] [--t 0.9]
           [--size 720] [--pedestal x] [--render f] [--ps1 f] [--git SHA]
           [--texturas dir] [--gaia dir] [--juicio 0.01] [--contraste 0.06]
-          [--salida f] [--estrellas] [--png dir] [--sin-manifiesto] [--seco]
+          [--salida f] [--estrellas] [--limite-t 0.9] [--png dir] [--sin-manifiesto] [--seco]
 
    Entra por ps1CapaGalaxias, como el simulador: el techo del realce y la lista
    de Gaia que quita estrellas van dentro. El arnés del ADR 0059
@@ -19,6 +19,10 @@
    `--estrellas` pinta además las de la lista de Gaia, como vistaGaia, e imprime qué cambia
    entre el primer pintado y el repintado que trae el parche: el lienzo fuera de él y el
    pico de las estrellas que caen dentro.
+
+   `--limite-t T` borra estrellas desde el límite de magnitud con esa transmisión, como
+   vistaGaia. Sin ella ni `--estrellas`, ps1CapaGalaxias usa la suya por omisión (0,8): así
+   están las salidas guardadas de #856, menos las `limite09_*`.
 
    `--png dir` guarda además el lienzo de cada celda sin luz debajo. No cambia ninguna cifra.
 
@@ -58,7 +62,7 @@ var ESCALON = 0.03;
    objetos compactos a 5 mm, que es donde antes se quema. El lienzo es el del simulador
    (PROC). Salidas con las reglas del ADR 0068: este fichero en 07f63b5f. */
 var R_MIN = 0.70, COB_MIN = 0.50, PX_MIN = 50, CUOTA_MAX = 2, PX_CUOTA = 100, SALTO_MAX = 1;
-var SIZE = +arg('size', 720), SQM = +arg('sqm', 21), T = +arg('t', 0.9), D = +arg('d', 200);
+var SIZE = +arg('size', 720), SQM = +arg('sqm', 21), T = +arg('t', 0.9), D = +arg('d', 200), LIMITE_T = +arg('limite-t', 0);
 var ESTRELLAS = process.argv.indexOf('--estrellas') > 0, SECO = process.argv.indexOf('--seco') > 0;
 var GIT = arg('git', null), F_RENDER = arg('render', null), F_PS1 = arg('ps1', null), PNG = arg('png', null);
 if (PNG) fs.mkdirSync(PNG, { recursive: true });
@@ -213,9 +217,10 @@ function celda(nombre, d, k, sqm, t, pedestal) {
   var ctx = L.crearLienzo(S, S).getContext('2d');
   /* Con estrellas, los mismos datos que opEstrellas de vistaGaia; las listas no traen color. */
   var opE = null, capaEst = null;
+  function limite(tr) { return R.magLimite({ apertura: d, aumentos: M, transmision: tr, sqm: sqm, pupilaOjo: POJO }); }
   if (ESTRELLAS && est) {
     opE = { ra: gal.ra, dec: gal.dec, arcmin: arcmin, afov: AFOV, apertura: d, conGlow: true, carbono: false, carbonoMag: null, arana: false,
-      mlim: R.magLimite({ apertura: d, aumentos: M, transmision: t, sqm: sqm, pupilaOjo: POJO }) };
+      mlim: limite(t) };
     capaEst = R.capaEstrellas(est, opE, S);
   }
   R.pintarFot(difuso, ctx, cielo, capaEst, 0);
@@ -228,7 +233,7 @@ function celda(nombre, d, k, sqm, t, pedestal) {
   repintes = 0;
   return PS1.ps1CapaGalaxias(difuso, ctx, cielo, capaEst, {
     ra0: gal.ra, dec0: gal.dec, arcmin: arcmin, size: S, estrellas: est || [], apertura: d, catalogo: null,
-    estrellasDibujo: est, opEstrellas: opE, mlim: opE ? opE.mlim : undefined
+    estrellasDibujo: est, opEstrellas: opE, mlim: opE ? opE.mlim : LIMITE_T ? limite(LIMITE_T) : undefined
   }).then(function (r) {
     var on = dn(), visto = new Uint8Array(S * S), i, pintado = 0;
     /* Una millonésima del cielo de margen: con luz debajo, un píxel con menos se pierde en
