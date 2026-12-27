@@ -295,8 +295,9 @@ function pintarInstr(parche, o) {
   return res;
 }
 
-/* nivel de pantalla de un píxel de galaxia (réplica de pintarFot con
-   difusoMask: rampa ya aplicada, s=1, gamma completa, techo realceMax). */
+/* nivel de pantalla de un píxel de galaxia: réplica de pintarFot ANTERIOR al ADR 0059
+   (rampa ya aplicada, s=1, gamma completa, techo realceMax). Hoy manda el ADR 0069; este
+   arnés conserva la ley con la que se midieron las fases 1-4. */
 function nivelPantalla(fPost, c) {
   var out = new Float32Array(fPost.length);
   for (var i = 0; i < fPost.length; i++) {

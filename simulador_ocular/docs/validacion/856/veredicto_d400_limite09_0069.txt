@@ -1,0 +1,17 @@
+| Listón | Medido | |
+|---|---|---|
+| L1 | 36 de 36 objetos | cumple |
+| L1 con 1 DN | 36 de 36 objetos | cumple |
+| L1 con 2 DN | 36 de 36 objetos | cumple |
+| L1 con 3 DN | 36 de 36 objetos | cumple |
+| L1 con 4 DN | 36 de 36 objetos | cumple |
+| L3 | 37 de 37 objetos | cumple |
+| L3, celdas sueltas | 0 de 765 px en 10 celdas | cumple |
+| Costura | 114 de 114 parejas, 2 con el borde en el objeto, de 38 objetos | cumple |
+| Sombra y falsos | 228 de 228 celdas sin ninguno | cumple |
+| Signo: disco,cobertura,área px a 5,2,1 mm, ley ≥ 1 de hoy | 5 de 5 salidas | cumple |
+| Signo: núcleo a 5 mm, ley ≥ 0,728 de hoy | 5 de 5 salidas | cumple |
+| Signo: núcleo a 2 mm, ley ≥ 0,905 de hoy | 5 de 5 salidas | cumple |
+| Signo: núcleo a 1 mm, ley ≥ 0,967 de hoy | 5 de 5 salidas | cumple |
+
+Veredicto: cumple.

@@ -1,0 +1,19 @@
+| Objeto | D | pupila | × | SQM | estado | fondo | disco | núcleo | visibles px | cobertura | área px | falsos | ≥ 250 | salto | libres px | ≥ 250 libres | sombra px | medio |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| NGC 5457 | 450 | 2,8 | 158 | 21,30 | visto | 5 | 6,53 | 140 | 76065 | 0,56 | 42768 | 0 | 54 | 0,00 | 70900 | 0 | 0 | 10,00 |
+| NGC 5457 | 300 | 1,9 | 158 | 21,20 | lateral | 2 | 5,21 | 132 | 60266 | 0,58 | 35033 | 0 | 49 | 0,00 | 56079 | 0 | 0 | 10,22 |
+| NGC 5457 | 200 | 1,3 | 158 | 21,40 | lateral | 1 | 5,12 | 142 | 52909 | 0,60 | 31756 | 0 | 51 | 0,00 | 49412 | 0 | 0 | 11,46 |
+| NGC 6946 | 450 | 2,8 |  |  | lateral | sin fila en el banco |||||||||||||
+| NGC 6946 | 200 | 1,3 |  |  | lateral | sin fila en el banco |||||||||||||
+| NGC 6946 | 200 | 1,3 |  |  | no_visto | sin fila en el banco |||||||||||||
+| NGC 891 | 450 | 2,8 | 158 | 21,20 | visto | 6 | 0,88 | 47 | 12107 | 0,52 | 6330 | 0 | 11 | 0,00 | 9289 | 0 | 0 | 6,63 |
+| NGC 891 | 300 | 1,9 | 158 | 21,40 | lateral | 2 | 0,84 | 48 | 10698 | 0,53 | 5680 | 0 | 14 | 0,00 | 8109 | 0 | 0 | 7,28 |
+| NGC 891 | 200 | 1,3 | 158 | 21,00 | no_visto | 1 | 0,50 | 33 | 6754 | 0,46 | 3112 | 0 | 7 | 0,00 | 4934 | 0 | 0 | 5,96 |
+| NGC 891 | 200 | 1,3 | 158 | 21,40 | lateral | 1 | 0,69 | 44 | 8452 | 0,49 | 4180 | 0 | 12 | 0,00 | 6432 | 0 | 0 | 7,01 |
+
+L2: 5 de 6 filas vistas o laterales con cobertura ≥ 0,50.
+- por debajo: NGC 891, 200 mm, SQM 21,4, lateral, cobertura 0,49
+- sin juzgar: NGC 6946, 450 mm, SQM 21,2, lateral, sin fila en el banco
+- sin juzgar: NGC 6946, 200 mm, SQM 21,6, lateral, sin fila en el banco
+Costura: 0 de 0 parejas ≤ 1 DN.
+Sombra y falsos: 7 de 7 celdas sin ninguno.

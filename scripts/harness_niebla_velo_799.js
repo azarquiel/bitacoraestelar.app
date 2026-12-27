@@ -41,17 +41,15 @@ global.window = global.window || {};
 function arg(k, def) { var i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : def; }
 var LEY = arg('--ley', 'prod');
 var RENDER = arg('--render', null) ? path.resolve(arg('--render')) : path.join(RAIZ, 'resources/js/bitacora-gaia-render.js');
+var ANCHA = '((marcado || perceptual) && difuso > 0)', SOLO = '(marcado && difuso > 0)', REALCE = 'marcado ? t : s, o.realceMax)';
 var VARIANTES = {
-  hoy: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {']],
-  ley: [['if (marcado && difuso > 0) {', 'if ((marcado || perceptual) && difuso > 0) {']],
-  doble: [['if (marcado && difuso > 0) {', 'if ((marcado || perceptual) && difuso > 0) {'],
-          ['codigoSRGB((c.Fcielo + difuso) * c.dim', 'codigoSRGB((c.Fcielo + difuso * c.dim) * c.dim']],
-  contraste: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
-              ['if (marcado && difuso > 0) {', 'if (!marcado && perceptual) difuso *= c.dim;\n      if (marcado && difuso > 0) {']],
-  mascara: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
+  hoy: [[ANCHA, SOLO]],
+  ley: [[SOLO, ANCHA]],
+  doble: [[SOLO, ANCHA], ['(c.Fcielo + difuso) * c.dim', '(c.Fcielo + difuso * c.dim) * c.dim']],
+  contraste: [[ANCHA, SOLO], [REALCE, REALCE + ' * (marcado ? 1 : c.dim)']],
+  mascara: [[ANCHA, SOLO],
             ['var marcado = (t >= 0);', 'if (t < 0 && perceptual) t = 1;\n      var marcado = (t >= 0);']],
-  potencia: [['if ((marcado || perceptual) && difuso > 0) {', 'if (marcado && difuso > 0) {'],
-             ['if (marcado && difuso > 0) {', 'if (!marcado && perceptual) difuso *= Math.pow(c.dim, ' + (+arg('--k', 1)) + ');\n      if (marcado && difuso > 0) {']]
+  potencia: [[ANCHA, SOLO], [REALCE, REALCE + ' * (marcado ? 1 : Math.pow(c.dim, ' + (+arg('--k', 1)) + '))']]
 };
 function cargar(ley) {
   if (ley === 'prod') { delete require.cache[RENDER]; require(RENDER); return window.BitacoraGaiaRender; }
@@ -63,7 +61,7 @@ function cargar(ley) {
     if (n === 1) src = src.replace(r[0], r[1]);
     else if (src.split(r[1]).length !== 2) throw new Error('reemplazo que no encaja: ' + r[0]);
   });
-  if (src.split('codigoSRGB((c.Fcielo + difuso').length !== 2) throw new Error('la rama de luminancia cambió de forma');
+  if (src.split('(c.Fcielo + difuso').length !== 2) throw new Error('la rama de luminancia cambió de forma');
   var f = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'h799-')), 'render.js');
   fs.writeFileSync(f, src);
   require(f);
