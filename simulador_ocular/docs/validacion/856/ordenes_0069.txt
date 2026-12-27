@@ -1,10 +1,11 @@
 Órdenes de las salidas del ADR 0069 (fichero, orden). A cada una se le añade --salida. Todas son de objetos
-ya vistos: ninguna pinta la reserva. Carpetas de --texturas, con el origen de cada fichero:
+ya vistos menos las `reserva69_*`, del final, que son la reserva y se corrieron una vez. Carpetas de --texturas, con el origen de cada fichero:
 
   DIR67    texturas_reserva.txt
   DIR68    texturas_reserva_0068.txt
   PROXY    texturas_vistos_hips_0069.txt
   CENTRAL  texturas_reserva_0069.txt, sección 3
+  DIR      texturas_reserva_0069.txt, sección 1
 
 `simple+` es la ley del ADR 0069 (ficheros `_ley`), `hoysimple` la de hoy con su realce, y 10f50ba8 la de hoy.
 
@@ -245,3 +246,22 @@ veredicto_d400_plano_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_plano_0069.txt,res67_d400_plano_0069.txt,res68_d400_plano_0069.txt,central69_d400_plano_0069.txt,ngc7662_d400_plano_0069.txt
 veredicto_d400_hoy_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt
+
+La reserva, pintada una sola vez después de cerrar la revisión:
+
+reserva69_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --texturas DIR --d 200 --pedestal 0.2
+reserva69_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva69 --texturas DIR --d 200 --pedestal 0.2
+reserva69_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --texturas DIR --d 400 --pedestal 0.2
+reserva69_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva69 --texturas DIR --d 400 --pedestal 0.2
+veredicto_d200_reserva69_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d200_hoy_0069.txt reserva69_d200_ley_0069.txt 20
+veredicto_d200_reserva69_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d200_hoy_0069.txt reserva69_d200_hoy_0069.txt
+veredicto_d400_reserva69_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d400_hoy_0069.txt reserva69_d400_ley_0069.txt 20
+veredicto_d400_reserva69_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d400_hoy_0069.txt reserva69_d400_hoy_0069.txt
