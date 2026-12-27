@@ -1,0 +1,9 @@
+- NGC 5194, 200 mm, 5,0 mm de pupila: fondo 21, mínimo 21 DN; fuera del parche cambian 13 px de 515510, de -10,0 a 0,0 DN; 2 estrellas dentro, pico medio de 33,0 a 147,0 DN, bajan más de 2 DN 0
+- NGC 5194, 200 mm, 2,0 mm de pupila: fondo 4, mínimo 4 DN; fuera del parche cambian 1 px de 503252, de -5,0 a 0,0 DN; 3 estrellas dentro, pico medio de 34,0 a 204,7 DN, bajan más de 2 DN 0
+- NGC 5194, 200 mm, 1,0 mm de pupila: fondo 1, mínimo 1 DN; fuera del parche cambian 0 px de 468315, de 0,0 a 0,0 DN; 5 estrellas dentro, pico medio de 28,8 a 221,0 DN, bajan más de 2 DN 0
+- NGC 4594, 200 mm, 5,0 mm de pupila: fondo 21, mínimo 21 DN; fuera del parche cambian 20 px de 516956, de -15,0 a 0,0 DN; 4 estrellas dentro, pico medio de 71,0 a 146,0 DN, bajan más de 2 DN 0
+- NGC 4594, 200 mm, 2,0 mm de pupila: fondo 4, mínimo 4 DN; fuera del parche cambian 0 px de 510976, de 0,0 a 0,0 DN; 4 estrellas dentro, pico medio de 84,8 a 243,5 DN, bajan más de 2 DN 0
+- NGC 4594, 200 mm, 1,0 mm de pupila: fondo 1, mínimo 1 DN; fuera del parche cambian 0 px de 493504, de 0,0 a 0,0 DN; 5 estrellas dentro, pico medio de 75,8 a 234,0 DN, bajan más de 2 DN 0
+- NGC6888, 200 mm, 5,0 mm de pupila: fondo 21, mínimo 21 DN; fuera del parche cambian 779 px de 515426, de -87,0 a 1,0 DN; 69 estrellas dentro, pico medio de 68,7 a 166,9 DN, bajan más de 2 DN 5
+- NGC6888, 200 mm, 2,0 mm de pupila: fondo 4, mínimo 4 DN; fuera del parche cambian 658 px de 500847, de -53,0 a 0,0 DN; 139 estrellas dentro, pico medio de 48,7 a 196,8 DN, bajan más de 2 DN 8
+- NGC6888, 200 mm, 1,0 mm de pupila: fondo 1, mínimo 1 DN; fuera del parche cambian 1111 px de 454723, de -70,0 a 1,0 DN; 180 estrellas dentro, pico medio de 44,6 a 198,8 DN, bajan más de 2 DN 9

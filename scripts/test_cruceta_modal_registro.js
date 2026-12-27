@@ -141,11 +141,5 @@ ok(/canvas\.toBlob\(function\(b\)\{/.test(JS) &&
                                           JS.indexOf('function usarImagenGenerada') + 800)),
    'el desplazamiento va horneado en el píxel: no viaja como dato aparte');
 
-console.log('Despliegue (CLAUDE.md: subir el ?v= de lo que cambia):');
-['bitacora-formulario.js', 'bitacora-formulario.css'].forEach(function (f) {
-  var m = HTML.match(new RegExp(f.replace(/\./g, '\\.') + '\\?v=(\\d{8})'));
-  ok(!!m && m[1] >= '20260912', f + ' con ?v= al día');
-});
-
 if (fallos) { console.log('\n' + fallos + ' fallo(s).'); process.exit(1); }
 console.log('\nTodo verde.');

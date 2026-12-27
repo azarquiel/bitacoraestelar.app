@@ -369,10 +369,10 @@ function parcheNuevo() {
 
 /* Etapa E sin canvas: la MISMA aritmética de pintarFot (canal único, sin capa
    de estrellas), con la adaptación local emulada por gaussiana σ=SIZE/60. */
-function etapaE(difuso, mask, c) {
+function etapaE(difuso, c) {
   var n = difuso.length, niveles = new Float32Array(n);
   for (var i = 0; i < n; i++) {
-    var esGal = R.difusoMarcado(mask, i);
+    var esGal = difuso[i] > 0;   // aquí solo pinta el parche (ADR 0069: ya no marca difusoMask)
     var s = esGal ? 1 : (function (Fv) {
       if (!(Fv > 0)) return 0;
       var x = (Math.log10(Fv / (c.Fcielo * c.Cmin)) + FOT.UMBRAL_MARGEN) / FOT.UMBRAL_ANCHURA;
@@ -419,7 +419,6 @@ function pintarParcheBilineal(difuso, parche, o, datos) {
   var sMezcla = peso ? parche.escalaMezcla : 1;
   var haloPx = window.BitacoraPS1.ps1RadioHaloAs(comps) * pxPorAs;
   var alcance = Math.max(ladoPx / 2, haloPx);
-  var mask = R.difusoMaskDe(o.cielo, difuso.length);
   var x0 = Math.max(0, Math.floor(cx - alcance)), x1 = Math.min(SIZE - 1, Math.ceil(cx + alcance));
   var y0 = Math.max(0, Math.floor(cy - alcance)), y1 = Math.min(SIZE - 1, Math.ceil(cy + alcance));
   for (var y = y0; y <= y1; y++) {
@@ -448,7 +447,6 @@ function pintarParcheBilineal(difuso, parche, o, datos) {
       f = window.BitacoraPS1.ps1FlujoConOpacidad(f, window.BitacoraPS1.ps1Opacidad(-2.5 * Math.log10(f), umbral), c);
       if (!(f > 0)) continue;
       difuso[y * SIZE + x] += f;
-      mask[y * SIZE + x] = 0;
     }
   }
   return difuso;
@@ -483,9 +481,8 @@ EQUIPOS.forEach(function (e) {
       if (v.id === 'psfSinMask') { parche.psfD = e.D; parche.psfDatos = porAper[e.D].B; }
       window.BitacoraPS1.ps1PintarParche(difuso, parche, o);
     }
-    var mask = cielo.difusoMask;
     var c = R.ctxFotometrico(cielo);
-    var E = etapaE(difuso, mask, c);
+    var E = etapaE(difuso, c);
     resultados.push({ D: e.D, variante: v, difuso: difuso, E: E, c: c });
     var recD = recorte(difuso, SIZE, SIZE, cxL, cyL);
     topesD[e.D + v.id] = maxFinito(recD);
@@ -568,7 +565,7 @@ if (fs.existsSync(CSV)) {
     var oF = { ra0: gal.ra, dec0: gal.dec, arcmin: ARCMIN, size: SIZE, cielo: cieloF, apertura: e.D };
     var difusoF = new Float32Array(SIZE * SIZE);
     window.BitacoraPS1.ps1PintarParche(difusoF, parcheF, oF);
-    var EF = etapaE(difusoF, cieloF.difusoMask, R.ctxFotometrico(cieloF));
+    var EF = etapaE(difusoF, R.ctxFotometrico(cieloF));
     resumen('F2 · D con Gaia · ' + e.D + ' mm', difusoF, SIZE, SIZE, escLienzoAs, cxL, cyL, 'flujo sumado');
     resumen('F3 · E con Gaia · ' + e.D + ' mm', EF, SIZE, SIZE, escLienzoAs, cxL, cyL, 'nivel 0–255');
     guardarPGM('F_E_' + e.D, recorte(EF, SIZE, SIZE, cxL, cyL), 255);

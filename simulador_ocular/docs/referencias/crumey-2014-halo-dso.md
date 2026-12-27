@@ -126,7 +126,11 @@ invisible), de modo que el ojo no la separa.
 | Radio circular equivalente | 25,3′ | **18,7′** |
 | Brillo superficial en el borde | 25,3 mag/″² | **22,43 mag/″²** |
 | Magnitud total | 5,8 | **5,93** |
-| Isofota límite | 25,3 | **23,71–23,75** |
+| Isofota límite | 25,3 | **23,71–23,75** (intervalo del barrido de cielo 21–22, no de 21,83) |
+
+Las isofotas 25,3 y 23,71–23,75 son en V, obtenidas con B−V = 0,50: en la
+tabla de de Vaucouleurs son B = 25,80 y B ≈ 24,21–24,25
+(`crumey-2014-barrido-cielo-m33.md`, §1–2).
 
 El halo **muere ~6′ antes** de la isofota profunda, a un SB ~1,6 mag más
 brillante. Al barrer `µsky` de 21 a 22, el radio visible apenas se mueve

@@ -132,7 +132,8 @@ cielo y el objeto se combinan según su **brillo superficial** real, con:
 
 - **Fusión HDR** de dos placas (DSS1 + DSS2) para recuperar los núcleos quemados.
 - **Atenuación por pupila de salida** (a más aumento, fondo más oscuro).
-- **Adaptación local del ojo**, siempre activa.
+- **Adaptación local del ojo**, siempre activa. Con imagen de PS1 en el campo solo aclara, y
+  sobre la imagen comprime lo que añade para no quemarla (ADR 0069, #856).
 
 Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 
@@ -145,7 +146,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia por TAP (DR4 en ESA; DR3 en GAVO o CDS si ESA falla; ver ADR 0042 y sus enmiendas #692 y #681), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ARI o ESA; DR3 en GAVO o CDS si las dos fallan; ver ADR 0042 y sus enmiendas), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
@@ -785,11 +786,17 @@ no a un ajuste visual:
   cúmulo se vean nítidas sobre el resplandor en vez de difuminadas por él.
 - **Se pinta como luminancia (ADR 0057, #780)**: el glow del cúmulo (máscara 1) se suma
   a la luminancia del cielo con la misma codificación que el fondo, así que se apaga al
-  bajar la pupila de salida igual que el cielo. Desde ADR 0059 (#786) también el difuso
-  PS1 (máscara 0), y desde ADR 0064 (#799) la niebla y el exceso del velo; las placas
-  siguen la ley de contraste (#822). Tests: `scripts/test_glow_luminancia_780.js`,
-  `scripts/test_placa_ley_contraste_799.js`; arneses: `scripts/harness_ley_difusa_786.js`,
-  `scripts/harness_niebla_velo_799.js`.
+  bajar la pupila de salida igual que el cielo. Desde ADR 0064 (#799) también la niebla y el
+  exceso del velo; las placas siguen la ley de contraste (#822). Tests:
+  `scripts/test_glow_luminancia_780.js`, `scripts/test_placa_ley_contraste_799.js`; arneses:
+  `scripts/harness_ley_difusa_786.js`, `scripts/harness_niebla_velo_799.js`.
+- **La imagen de PS1 conserva su contraste (ADR 0069, #856)**: se suma como luminancia, igual
+  que el glow, más el 1 % de luz que refleja la pantalla (`FOT.REFLEJO_PANTALLA`, sRGB) por su
+  contraste con el cielo. Sin ese término, al cerrar la pupila de salida el objeto se perdía en
+  el negro de la pantalla. Lo que se suma se comprime en el hueco que queda hasta el blanco
+  (`enHueco`, Reinhard et al. 2002), para que un objeto compacto no se queme. No pasa por el
+  realce perceptual. Test: `scripts/test_parche_contraste_856.js`; arnés:
+  `scripts/harness_reflejo_pantalla_856.js`.
 - Todo verificado sin navegador en `scripts/test_globulares.js` (forma del perfil,
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`
@@ -1097,6 +1104,9 @@ anti-estampida y `ETag` que el DSS. Lo que hace de más:
   otro sitio, sin error y sin aviso.
 - **La clave no lleva ni ocular ni aumento** (`ra|dec|lado|salida|banda`): el
   parche no depende del equipo, así que se cachea para siempre.
+- **Respaldo a HiPS.** Si STScI no entrega el recorte, pide el mismo parche a
+  `hips2fits` (CDS), que sirve los mismos stacks de PS1. Un FITS todo NaN (fuera
+  de cobertura) se rechaza. El parche de HiPS también se cachea para siempre.
 
 > **Al subir `PS1.salida`, la caché queda fría y el disco pesa cuatro veces
 > más.** `salida` forma parte de la clave, así que 1024 no reaprovecha ni un
@@ -1173,8 +1183,8 @@ renombra las texturas enteras porque `salida` entra en `version()`).
 En detalle, es copiar los dos ficheros de cada objeto a
 `/wp-content/uploads/bitacora/dso/` y subir el manifiesto regenerado con ellos:
 el nombre lleva el hash, así que no hay `?v=` que tocar y una textura vieja
-puede convivir con la nueva. El manifiesto sí es un `.js` normal y necesita su
-`?v=N` (paso 1 del despliegue). Los dos van juntos: un manifiesto que declara
+puede convivir con la nueva. El manifiesto es un `.js` normal, que se sirve con
+`no-cache` (paso 1 del despliegue). Los dos van juntos: un manifiesto que declara
 `imagen` sin su PNG delante deja el objeto sin parche —y con `proxyRespaldo`
 apagado, sin imagen ninguna—.
 
@@ -1237,7 +1247,7 @@ las mismas rutas no llega a quien ya las tiene en caché: una versión nueva del
 Avance tiene que cambiar de ruta (p. ej. `n6v2/`) y anunciarse en el manifiesto.
 Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
-1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan (`?v=`) y
+1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan y
    `gaia_proxy.php`. Con el manifiesto viejo (sin `release`, DR3) y el proxy en
    DR4, el cliente ya no junta releases y pide sin `desde`. Correcto, pero sin
    el ahorro del Avance.
@@ -1249,9 +1259,11 @@ Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
 ### Banco del globular (`banco_globular/`)
 
-Gaia DR3 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
-de `globulares-datos.js` (~100 M de filas, ~1,12 GiB), con la marca de estrella
-de campo de Vasiliev & Baumgardt 2021 (ADR 0041, #583;
+Gaia DR4 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
+de `globulares-datos.js` (107,7 M de filas, 1,40 GB), con la marca de estrella
+de campo de Vasiliev & Baumgardt 2021 (#583 y #843;
+`docs/adr/0041-banco-del-globular.md`,
+`docs/adr/0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`,
 `docs/notas/pertenencia-vb21.md`). Si el cono del ocular cae dentro del círculo
 de un banco, el cliente no pide nada a Gaia; si se sale, pide al proxy solo la
 franja de fuera (`excl=ra,dec,r`). Sin manifiesto o sin fichero, el camino de
@@ -1259,49 +1271,76 @@ siempre.
 
 En `/wp-content/uploads/bitacora/banco_globular/`:
 
-- `r1v2/<id>.bin` — un fichero por globular (`NGC_6205.bin`). Cabecera de 212 B
-  (firma `BGLO`, versión, regla, centro, R_MAX, radio de VB21, filas, filas de
-  campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B **ordenadas por
-  G**: las 12 del Avance, con la marca de campo en el bit alto de G, y 1 B de
-  astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por `Range` la cabecera
-  y luego solo las filas hasta su magnitud. `r1v2` = regla de pertenencia 1,
-  formato 2: otra regla (#596) u otro formato cambia de carpeta, y el
-  manifiesto la anuncia en `ruta`. El cliente sigue leyendo el formato 1
-  (`r1/`, 12 B): sus filas llegan sin marca y no se filtran.
-- `manifiesto.json` — versión, regla, R_MAX y la lista de globulares (id,
-  centro, fichero, filas). Lo pide el cliente al cargar.
+- `r1v2_dr4/<id>.bin` — un fichero por globular (`NGC_6205.bin`). Cabecera de
+  212 B (firma `BGLO`, versión, regla, centro, R_MAX, radio de VB21, filas,
+  filas de campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B
+  **ordenadas por G**: las 12 del Avance, con la marca de campo en el bit alto
+  de G, y 1 B de astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por
+  `Range` la cabecera y luego solo las filas hasta su magnitud. `r1v2_dr4` =
+  regla de pertenencia 1, formato 2, Gaia DR4: otra regla (#596), otro formato
+  u otra release cambia de carpeta, y el manifiesto la anuncia en `ruta`. El
+  cliente sigue leyendo la carpeta de DR3 (`r1v2/`) y el formato 1 (`r1/`,
+  12 B): las filas del formato 1 llegan sin marca de astrometría y no se
+  filtran.
+- `manifiesto.json` — versión, regla, release, tabla, R_MAX y la lista de
+  globulares (id, centro, fichero, filas, estrellas de campo y `sin_pareja`:
+  cuántas de VB21 no tienen pareja en DR4). Lo pide el cliente al cargar. Con
+  `release: "dr4"` marca cada fila del banco como DR4 (conversión a V y
+  estrellas sintéticas); sin esa clave, las toma por DR3.
 - `.htaccess` — como el del Avance: `.bin` inmutables un año, manifiesto
   `no-cache`.
 
-Generar (reanudable; ≤ 2 consultas a la vez en GAVO; trabajo en
-`.scratch/banco_globular/`; necesita `clusters.zip` de Zenodo 4891252). Va en
-**síncrono por celdas HEALPix de `source_id`**, partiendo la celda que no cabe:
-la cola asíncrona de GAVO llegó a ~9 h por job. Medido el 2026-11-22: M13 en
-16 s, M22 (1,64 M filas) en 3 min 41 s; los 143, unas 2 h (el 2026-11-24, con
-el formato 2, unas 5 h).
+Generar (reanudable; ≤ 2 consultas a la vez; trabajo en
+`.scratch/banco_globular/<proveedor>/dr4/`; necesita `clusters.zip` de Zenodo
+4891252). Las filas salen por **celdas HEALPix de `source_id`**, partiendo la
+que no cabe, de la cola asíncrona de AIP o de la de ESA: cuál, lo dice por
+cúmulo la columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`.
+Si un servidor cae, se cambia ahí y se relanza. La noche del 2026-12-22,
+71 cúmulos (22,6 M de filas) bajaron de AIP en 1 h 40 min y 72 (85,1 M) de ESA
+en 4 h 16 min.
+
+VB21 identifica las estrellas por el `source_id` de DR3: se pasan a DR4 con
+`gaiadr4.dr3_neighbourhood` (`probable_match`), siempre en ESA, porque AIP no
+admite listas largas.
 
 ```
 python3 scripts/gen_banco_globulares.py --zip clusters.zip --solo 'NGC 6205'   # uno, sin manifiesto
 python3 scripts/gen_banco_globulares.py --zip clusters.zip                     # los 143 + manifiesto
 python3 scripts/gen_banco_globulares.py --validar                              # criterio 6, antes del FTP
+python3 scripts/gen_banco_globulares.py --servidor                             # tras subir los .bin, antes del manifiesto
 ```
 
-`--validar` exige por globular: filas = COUNT de Gaia
-(`docs/validacion/banco_globular_601_c.tsv`), histograma = filas, radio de VB21
-escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con margen de
-Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es 2-4 r_h). Test sin red: `python3 scripts/test_banco_globulares.py`.
+`--validar` exige por globular: filas = COUNT de Gaia DR4 en el servidor del que
+se bajó (`docs/validacion/banco_globular_843_dr4.tsv`), histograma = filas,
+radio de VB21 escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con
+margen de Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es
+2-4 r_h). `--validar` y `--servidor` fallan si `manifiesto.json` apunta a otra
+carpeta: sería el de la release anterior. Test sin red: `python3 scripts/test_banco_globulares.py`.
 
-**Publicar: `r1v2/` entero, luego `.htaccess`, y el manifiesto el ÚLTIMO, solo
-con `--validar` limpio.** Pasar de formato es regenerar los 143 desde cero: los
-`.npy` del formato 1 no traen la columna de astrometría. El proxy tiene que estar subido antes que el manifiesto:
-uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
+**Publicar, en este orden y solo con `--validar` limpio:**
+
+1. `resources/js/bitacora-gaia-render.js` y las dos páginas que lo cargan: un
+   cliente viejo leería las filas de DR4 como si fueran de DR3. El proxy también
+   tiene que estar subido: uno viejo ignora `excl` y devolvería el cono entero
+   (filas repetidas).
+2. Guardar, fuera de `banco_globular/`, una copia del `manifiesto.json` que haya
+   en producción: es la vuelta atrás.
+3. `r1v2_dr4/` entero y `.htaccess`.
+4. `--servidor`: firma `BGLO` y tamaño de los 143 en producción. El código HTTP
+   no basta: una subida cortada también contesta 200.
+5. `manifiesto.json`, el ÚLTIMO.
+
+La carpeta de DR3 (`r1v2/`) se queda en el servidor hasta verificar producción:
+para volver atrás basta subir el manifiesto guardado. Pasar de formato o de
+release es regenerar los 143 desde cero.
 
 ---
 
 ## Despliegue
 
 1. **JS y CSS** → por FTP a `/wp-content/uploads/bitacora/`.
-   Al actualizar un archivo, **incrementa su `?v=N`** en el HTML para saltar la caché.
+   Van sin `?v=`: `resources/.htaccess`, en esa misma carpeta, los sirve con
+   `no-cache` y el navegador comprueba siempre si han cambiado.
    Un `.js` nuevo es un paso manual nuevo (ADR 0020): desde T7 las dos páginas piden
    `bitacora-png16.js` y `dso-texturas-datos.js`. Sin el manifiesto, todo va al
    proxy como antes; sin el códec, `bitacora-ps1.js` lanza al pedir una textura
@@ -1314,7 +1353,7 @@ uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
    golden, versionadas porque son la entrada de los tests). El manifiesto los
    cuenta a los dos, así que subir solo uno deja filas `imagen` sin su PNG
    delante. El manifiesto de esa misma tirada (`dso-texturas-datos.js`) va donde
-   el resto del JS, por el paso 1 y con su `?v=N`: es lo único que hay que
+   el resto del JS, por el paso 1: es lo único que hay que
    sincronizar con esta carpeta. La URL de una textura es inmutable (el hash va
    en el nombre), así que subir una nueva no invalida nada; borrar del servidor las viejas es
    opcional y solo se hace cuando ningún manifiesto desplegado las nombra.
@@ -1324,9 +1363,8 @@ uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
    de los píxeles (ADR 0026), así que sobrescribir el fichero conservando su
    nombre no llega al navegador que ya se guardó el anterior: lo tiene cacheado
    un año. La vía es subir `GENERADOR` en `scripts/gen_dso_texturas.js`, que
-   renombra el banco entero, y volver a publicar. Lo que sí sigue necesitando su
-   `?v=N` a mano es el manifiesto, que por eso vive fuera de `dso/` y no lleva
-   esa cabecera.
+   renombra el banco entero, y volver a publicar. El manifiesto vive
+   fuera de `dso/` para no llevar esa cabecera.
 3. **`dss-proxy.php`** y **`ps1-proxy.php`** → a esa misma carpeta, junto a
    `bitacora-cache-lru.php` (crean `cache-dss/` y `cache-ps1/` solos).
 4. **`ocular-wordpress.html`** → pégalo en un bloque "HTML personalizado" de la página.

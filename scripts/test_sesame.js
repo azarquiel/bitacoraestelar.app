@@ -44,6 +44,10 @@ var M42 = [
 
 var M31 = ['# M31', '%C.0 AGN', '%J 10.68470833 +41.26875000 = 00 42 44.330  +41 16 07.50'].join('\n');
 
+// NGC 3190 el 2026-12-23, con SIMBAD caído: contesta NED, con «%C» sin «.0».
+var NED = ['# NGC3190', '#=N=NED:    1     0ms (from cache)', '%C G',
+  '%J 154.523475 +21.832225 = 10:18:5.634096 +21:49:56.011440'].join('\n');
+
 var NADA = ['# zzqx99\t#Q1711316', '#! *** NNNothing found *** ', ''].join('\n');
 
 console.log('Lectura de la respuesta de Sesame:');
@@ -58,6 +62,9 @@ ok(m42.otype === 'HII', 'tipo de objeto');
 var m31 = B.leerSesame(M31);
 casi(m31.dec, 41.26875, 1e-6, 'Dec norte con «+» explícito');
 
+var ned = B.leerSesame(NED);
+ok(ned && Math.abs(ned.ra - 154.523475) < 1e-6 && ned.otype === 'G', 'respuesta de NED: coordenadas y tipo');
+
 console.log('Sin resultado:');
 ok(B.leerSesame(NADA) === null, 'un nombre inexistente devuelve null');
 ok(B.leerSesame('') === null, 'respuesta vacía devuelve null');
@@ -67,7 +74,7 @@ ok(B.leerSesame('<html><body>502 Bad Gateway</body></html>') === null, 'HTML de 
 
 if (process.argv.indexOf('--vivo') >= 0) {
   console.log('Consulta viva al CDS:');
-  var url = 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/S?' + encodeURIComponent('M 42');
+  var url = 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SN?' + encodeURIComponent('M 42');
   fetch(url).then(function (r) { return r.text(); }).then(function (txt) {
     var d = B.leerSesame(txt);
     ok(d !== null, 'el servicio sigue devolviendo un formato legible');

@@ -9,11 +9,12 @@
      /wp-content/uploads/bitacora/ (no lo pegues aquí: el editor escapa
      los "&" y rompería el JavaScript).
 
-     Al actualizar un archivo, incrementa su ?v=N para saltarse la caché.
+     Sin ?v=: el .htaccess de esa carpeta (resources/.htaccess) sirve los .js y
+     .css con no-cache y el navegador comprueba siempre si han cambiado.
      ============================================================ -->
 
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css?v=20260831_1200" />
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-formulario.css?v=20260831_1300" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-formulario.css" />
 
 <style>
 /* Estilos propios de "Mis bases", encapsulados bajo #mw-obs-form. */
@@ -170,5 +171,5 @@
 <div class="flash" id="flash" role="status"></div>
 </div>
 
-<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20260826_2340" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-bases.js?v=20261003_1500" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-base.js" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-bases.js" defer></script>

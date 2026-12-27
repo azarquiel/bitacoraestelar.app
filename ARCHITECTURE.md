@@ -26,7 +26,7 @@ flowchart LR
 
     subgraph Externos["Servicios astronómicos"]
         SIMBAD & VizieR & NED & OAC[Open Astronomy Catalog]
-        GAIA[Gaia ESA / GAVO / CDS]
+        GAIA[Gaia ARI / AIP / ESA / GAVO / CDS]
         PS1[Pan-STARRS] & DSS
     end
 
@@ -131,8 +131,8 @@ elimina la fila. Detalle: [`registro/CONTEXT.md`](registro/CONTEXT.md).
 Scripts PHP sueltos, fuera del plugin, que esquivan CORS y descargan a los
 servicios públicos con caché LRU en disco (`bitacora-cache-lru.php`):
 
-- `gaia_proxy.php` — Gaia con failover: DR4 en ESA (credenciales en `esa_gaia.ini`,
-  fuera de la raíz web), DR3 en GAVO y CDS.
+- `gaia_proxy.php` — Gaia con failover: DR4 en ARI, AIP y ESA (credenciales de ESA en
+  `esa_gaia.ini`, fuera de la raíz web), DR3 en GAVO y CDS.
 - `ps1-proxy.php` — parche FITS de Pan-STARRS (ps1cutouts, STScI) para galaxias.
 - `dss-proxy.php` — placas del Digitized Sky Survey.
 

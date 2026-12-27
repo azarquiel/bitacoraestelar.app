@@ -100,6 +100,19 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   del job y compara las filas con su `<uws:parameter id="nrows">`: un CSV cortado justo en un fin
   de línea se reintenta como una descarga vacía. Sin XML legible o sin `nrows`, no hay recuento y el CSV pasa
   como antes.
+- **Cruce DR3 → DR4 y borde del cono (#843, 2026-12-22 y 23)**: `gaiadr4.dr3_neighbourhood` con
+  una lista `dr3_source_id IN (…)` da en AIP HTTP 500 con 500 `source_id` y 504 con 2 545. En ESA,
+  por su asíncrono anónimo, 2 545 tardan 32 s y 10 000 tardan 76 s, de reloj y con la cola. En un
+  cono, AIP deja pasar estrellas hasta unas 10⁻⁸ grados por fuera del radio y ESA no: el mismo
+  `COUNT(*)` puede dar una más en AIP (`../validacion/banco_globular_843_dr4.tsv`, una columna por
+  servidor).
+- **AIP caído y relevo por ESA (#843, 2026-12-23)**: desde la 01:24, AIP contesta a toda consulta
+  TAP con HTTP 503 `no available server`, o corta la respuesta en 0 bytes, mientras
+  `/tap/availability` sigue diciendo que está disponible. ESA, por su asíncrono anónimo, sirve de
+  relevo con celdas pequeñas: una de nivel 6 en NGC 6540 (1 294 065 filas, 99,7 MB) son 10 s de
+  consulta y 43 s de reloj; una de 613 filas, 14 y 33 s. La de nivel 4 con el centro de NGC 6681
+  abortó a los 60 s. ARI no dio ninguna celda de nivel 7 con `MAXREC` = 175 000 (`The read operation
+  timed out`).
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 
@@ -113,7 +126,7 @@ sonda ya no lo manda; por eso el 2 de diciembre ARI DR4 salía 0/5.
 
 ## 3. ¿Se conservan los `source_id`?
 
-No siempre. DR4 trae la tabla de cruce `gaiadr4.dr3_neighbourhood` (en ESA y ARI), con
+No siempre. DR4 trae la tabla de cruce `gaiadr4.dr3_neighbourhood` (en ESA y ARI; en AIP, ver §2.1), con
 `source_id` (DR4), `dr3_source_id`, `angular_distance` (mas), `magnitude_difference` (mag),
 `proper_motion_propagation` y `probable_match`.
 
