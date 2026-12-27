@@ -52,8 +52,15 @@ Si la ley cumple en la reserva, adoptarla es aceptar esto:
 - **Los huecos que deja quitar una estrella se notan más.** El simulador borra de la imagen las estrellas que el
   telescopio no alcanza y rellena su disco con un valor plano. En NGC 6720 a D 200, la de G 15,56 de
   `scripts/fixtures/gaia/gaia_ngc6720.csv` cae en el borde del anillo y deja un disco más oscuro que lo que lo rodea.
-  Hoy está en los mismos píxeles y pasa casi inadvertido, porque el anillo sale muy apagado; con esta ley se ve a 2 y
-  a 1 mm. Ningún listón de los de abajo lo mide.
+  Hoy está en los mismos píxeles: a 2 mm ya se ve, y a 1 mm pasa casi inadvertido porque el anillo sale muy apagado.
+  Con esta ley se ve a 2 y a 1 mm. Ningún listón de los de abajo lo mide.
+- **Con una imagen en la vista, el realce de detalle deja de oscurecer en toda la vista**, no solo junto a la imagen.
+  El ticket pide que globulares, niebla, velo y placas no cambien, y el código solo lo garantiza cuando no hay ninguna
+  imagen en la vista. En M13, lo medido no pasa de 0,1 DN («Alcance»).
+- **Lo flojo de dentro de un objeto se nota más.** El umbral no se juzga píxel a píxel: vale el brillo del píxel o el
+  medio de los 25″ que lo rodean, el que sea mayor (`ps1SoporteLocal`). Eso no cambia. Pero un píxel que por sí solo no
+  llegaría al umbral apenas se distinguía a 1 mm, y ahora sí. El listón de falsos no lo mira: da por visible todo lo
+  que esa regla deja pintar.
 - **El listón de «lo visible se sigue viendo» (L1) mira menos que el del 0067 y el 0068.** Aquellos contaban todo lo que
   H2c da por visible. Este cuenta solo los píxeles con contraste suficiente para que la pantalla los pueda enseñar: a
   5 mm, el 69 % de los visibles de mediana (del 36 al 100 %). Con la regla de antes esta ley no cumpliría en NGC 1360
@@ -90,13 +97,13 @@ y vale 0,84 a 5 mm (Lb 0,0073), 0,21 a 2 mm (0,0012) y 0,06 a 1 mm (0,0003). Por
 
 - El **0067** sumó el reflejo. Cumplió en lo que medía el contraste y dejó una sombra junto a NGC 6720: la ponía
   el realce de detalle (`adaptacionLocal`), que resta luz al lado de algo brillante.
-- El **0068** quitó el realce de la imagen y, en el resto de la escena, su lado oscuro. Cumplió todo en 14 objetos
+- El **0068** quitó el realce de la imagen y, en el resto de la vista, su lado oscuro. Cumplió todo en 14 objetos
   menos el quemado de NGC 6543: 3,3 % de los píxeles a D 200 y 7,1 % a D 400, con el tope en el 2 %. La causa es
   el término del reflejo, 0,01·x, que crece sin límite: con x = 55 ya está en 250 DN a 5 mm.
 - El 0068 termina diciendo que comprimir ese exceso es cambiar la ley, y que pide prerregistro y reserva nuevos.
   Este es ese prerregistro.
 
-## Ley
+## Decisión (prerregistro)
 
 Con Fp el flujo del parche, F el resto del difuso y `blanco` el blanco del lienzo:
 
@@ -113,8 +120,8 @@ Con Fp el flujo del parche, F el resto del difuso y `blanco` el blanco del lienz
   la del 0068, que no realzaba la imagen, llegaba con 55, 86 y 93.
 - **0,01** es el «Encoding Viewing Flare» de sRGB, 1,0 % (https://www.w3.org/Graphics/Color/sRGB.html). La norma
   IEC 61966-2-1 no se ha leído.
-- **El realce de detalle**, en una escena con parche, solo aclara. Lo que añade sobre el parche pasa por la misma
-  compresión, en el hueco que queda hasta 255 DN. Sin parche en la escena es el de siempre.
+- **El realce de detalle**, en una vista con parche, solo aclara. Lo que añade sobre el parche pasa por la misma
+  compresión, en el hueco que queda hasta 255 DN. Sin parche en la vista es el de siempre.
 - **Canal propio.** La luz del parche va en `cielo.difusoParche`, aparte del resto del difuso. Globular, niebla y
   velo siguen con sus leyes. H2c (`ps1Opacidad`, K = 2,0) y el anclaje al catálogo no se tocan.
 
@@ -312,7 +319,8 @@ con pupila de 5, 2 y 1 mm, SQM 21 y T 0,9, sin luz difusa debajo y con ella (0,2
   - **Celdas sueltas.** Con menos de 100 libres un solo píxel decide la celda, así que las de cada apertura se juzgan
     juntas: ≤ 2 % de la suma de sus libres. Si entre todas no llegan a 100, sin ninguno quemado cumplen y con alguno la
     ley queda sin decidir. Además, ninguna puede tener más de 2 píxeles quemados, que es el 2 % de 100: la suma sola
-    diluye un compacto quemado entre los que no lo están.
+    diluye un compacto quemado entre los que no lo están. Lo que se deja pasar: una celda con 2 quemados de 9 cumple
+    si la suma cumple.
   - Los 0,3′ centrales cuentan aunque haya una estrella encima, porque Gaia da los núcleos como fuentes. La única
     excepción es una regla y no una lista: si a menos de 0,3′ del centro hay una estrella que da más luz que el
     objeto entero (G < V), su máscara vale como la de cualquier otra. En la reserva les pasa a NGC 1514 e IC 4591.
@@ -321,8 +329,9 @@ con pupila de 5, 2 y 1 mm, SQM 21 y T 0,9, sin luz difusa debajo y con ella (0,2
 - **Costura (el parche no deja borde).** El salto es el brillo sobre el fondo del 5 % de píxeles del parche con
   menos luz. |salto con luz difusa debajo − salto sin ella| ≤ 1 DN en cada pareja. Si el salto se puede medir
   en una sola celda de la pareja, no cumple.
-  - Cuando el salto sin luz ya pasa de 1 DN, ese 5 % es el objeto y no su borde, y con luz debajo baja por sí solo. En
-    esas parejas se pide que no suba más de 1 DN.
+  - Cuando el salto sin luz ya pasa de 1 DN, ese 5 % es el objeto y no su borde, y se pide que con luz
+    debajo no suba más de 1 DN. En las 67 parejas así ya pintadas con esta ley baja en 16, queda igual en 42 y sube en
+    9; tres llegan justo al tope (Abell 12 a D 100 y 4 mm y a D 300 y 5 mm, y NGC 7026 a D 150 y 4 mm).
   - Límite: un escalón que ya esté sin luz debajo no lo caza ninguna de las dos reglas.
 - **Falsos.** 0 píxeles enseñados sin que H2c los dé por visibles, en todas las celdas.
 - **Sombra.** 0 píxeles más de 0,5 DN por debajo del fondo, en todas las celdas.
@@ -391,6 +400,7 @@ producción tampoco cambia. No se buscan listones nuevos después de medir.
 | Sombra | la ley de hoy, D 400 | en 14 celdas, hasta 240 px | `deriv_d400_hoy_0069.txt` |
 | Signo: disco, cobertura y área | ρ = 0 | bajan en las 24 celdas; peor, 0,43, 0,20 y 0,22 | `deriv_d200_ley_reflejo_0_0069.txt` |
 | Signo: núcleo a 5, 2 y 1 mm | ρ = 0 | por debajo del mínimo 6, 6 y 7 de 8 | el mismo |
+| Signo: disco a 5 mm | la ley del 0068 | baja en NGC 7635 (de 0,76 a 0,69 a D 200 y de 0,88 a 0,81 a D 400) y en NGC 6888 (de 1,72 a 1,62 a D 400) | `deriv_d200_plano_0069.txt`, `deriv_d400_plano_0069.txt` |
 
 En la derivación L3 no rechaza nada: ni la ley de hoy ni un reflejo del 5 %. Solo discrimina con compactos brillantes.
 En la reserva ese papel es de seis planetarias compactas (NGC 1535, NGC 2392, NGC 7009, NGC 6210, NGC 3242 y NGC 6826) y
@@ -451,9 +461,12 @@ anteriores, con otra ley.
 - Los píxeles libres contados sin pintar son una cota, porque H2c solo puede quitar. En las diez planetarias compactas
   ya vistas, los reales a 5 mm van del 7 al 47 % de esa cota (`seco_compactos_d200_0069.txt` y
   `seco_compactos_d400_0069.txt`, frente a los libres con esta ley). Con esas razones, a D 200 y 5 mm L3 no llegará a
-  juzgar una a una NGC 1535, NGC 2392, NGC 7009, NGC 6210, NGC 3242 ni NGC 6826, y NGC 650 está en duda; a D 400 y 5 mm están en
-  duda las siete. Esas celdas se juzgan con las sueltas, y es donde esta ley puede fallar: un centro con
-  x entre 218 y 328 se quema a 5 mm y no a 2 ni a 1 mm.
+  juzgar una a una NGC 1535, NGC 2392, NGC 7009, NGC 6210, NGC 3242 ni NGC 6826, y NGC 650 y NGC 1514
+  están en duda; a D 400 y 5 mm están en duda las seis y NGC 650. Esas celdas se juzgan con las sueltas, y es donde
+  esta ley puede fallar: un centro con x entre 218 y 328 se quema a 5 mm y no a 2 ni a 1 mm.
+- **L1 puede quedar sin decidir a D 200.** Pide 50 píxeles exigibles a 5 mm. Es probable que las seis compactas no los
+  tengan, y dudoso en IC 1613, NGC 650 y NGC 1514. Quedan once objetos para un mínimo de diez. Si no se llega, la
+  reserva queda gastada y producción no cambia. A D 400 no se ve ese riesgo.
 - El lado del parche no cabe en el campo en 20 de las 120 parejas, y ahí la costura no ve borde. A D 200 y 1 mm:
   NGC 2403, NGC 6946, NGC 247, IC 1613 e IC 4591. A D 400, esas cinco a 2 y 1 mm, y a 1 mm también NGC 5236, NGC 5055,
   NGC 3521, NGC 185 y NGC 1491.
@@ -461,6 +474,10 @@ anteriores, con otra ley.
   `0047-preregistro-brillo-de-radio-para-regiones-hii.md`): dicen si la ley se comporta, no si su brillo es ese.
 - NGC 221 se pinta sin M31, como en el simulador: M31 no cabe en un parche.
 - x = 48 en cuatro planetarias es el tope que pone `scripts/gen_nebulosas.py`, no una medida.
+- Los parches traen píxeles sin dato: un 1,55 % en NGC 5236 y de 30 a 305 en cada una de las seis planetarias compactas,
+  todos en el cuarto central menos en NGC 2392, con 201 de 305 (`sindato_0069.txt`). Es lo que recibe el simulador, y
+  ahí L3 juzga su relleno y no la imagen. A tres de las compactas ya vistas les pasa lo mismo (NGC 6891, IC 4593 y
+  M 1-77).
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 
@@ -524,7 +541,8 @@ anteriores, con otra ley.
 - **Arneses con la ley de pantalla anterior:** `scripts/harness_m104_nucleo.js`,
   `scripts/harness_m104_experimento_400x.js`, `scripts/harness_interbrazos.js`, `scripts/harness_deficit_mezcla.js`,
   `scripts/harness_regresion_nan.js` y `scripts/harness_soporte_rampa.js` pintan el parche con gamma y techo. Lo que
-  concluyen del flujo vale; sus DN ya no son los de producción.
+  concluyen del flujo vale; sus DN ya no son los de producción. `scripts/matriz_apertura_galaxias.js` cuenta los píxeles
+  que el parche marca en `difusoMask`; como con esta ley deja de marcarlos, al implementarla cuenta los de `difusoParche`.
 - Fuera: M31, M33 e IC 342, que no caben en su parche.
 
 ### Invariantes, al implementar
@@ -589,6 +607,18 @@ anteriores, con otra ley.
     juzgan 38: con los 38, la ley del 0068 cumplía a D 400. Ahora ninguna celda puede tener más de 2 píxeles quemados, y la
     del 0068 está pintada en los 38. También es post-hoc;
   - el veredicto daba por buena una corrida incompleta o con dos aperturas mezcladas: ahora dice que no vale.
+- **Segunda ronda, sobre 6b8713f9: los dos revisores.** Cada uno por su lado dijo que ya se puede pintar la reserva y no
+  dejó ningún hueco. El del arnés repitió con los mismos bytes `res67_d200_plano_0069.txt`, `res67_d400_plano_0069.txt`
+  y `deriv_d200_plano_0069.txt`, y comprobó los sha256 de los 20 parches.
+- **Cambiado después de 6b8713f9**, sin tocar la ley, los objetos ni los umbrales:
+  - lo que pidieron ellos: el salto con luz debajo no siempre baja («Listones»), el hueco de NGC 6720 ya se ve hoy a
+    2 mm, NGC 1514 también está en duda para L3, el riesgo de que L1 quede sin decidir a D 200, el caso malo del signo
+    con la ley del 0068, `scripts/matriz_apertura_galaxias.js` («Alcance»), los píxeles sin dato (`sindato_0069.txt`) y
+    lo que deja pasar el tope por celda suelta;
+  - en `scripts/spike_856_veredicto.js`, que con N la corrida no vale si HOY y LEY son la misma salida. Los seis
+    veredictos guardados salen con los mismos bytes;
+  - de la revisión del código, que no es la de las reglas: el realce en toda la vista y la regla de los 25″ («Lo que
+    decide el dueño»).
 
 ## Resultado
 

@@ -83,7 +83,7 @@ Disco = DN medios sobre el fondo en el anillo de 1′ a 3′. En cada casilla: a
     L = L_resto + (Fp/Fcielo)·(Lb + ρ)        ρ = 0,01
 
 - `Fp` es el flujo del parche después de su rampa de opacidad (`ps1Opacidad`, umbral H2c), que no
-  cambia. `L_resto` es lo que da la ley de hoy (ADR 0064) para el resto del difuso del píxel —niebla,
+  cambia. `L_resto` es lo que da la ley de hoy (`0064-preregistro-niebla-y-velo-como-luminancia.md`) para el resto del difuso del píxel —niebla,
   velo—, y vale Lb si no hay nada. Lb lleva el suelo de siempre (`SB_SUELO_PINTADO`, 25,08) y el fondo
   del lienzo no: con cielo oscuro y pupila cerrada el parche arranca algo por encima del fondo
   («Alcance»).
@@ -99,9 +99,10 @@ Disco = DN medios sobre el fondo en el anillo de 1′ a 3′. En cada casilla: a
   1996, que la norma IEC 61966-2-1 sustituyó; la norma es de pago y no se ha leído, y una tabla
   comparativa de IS&T Reporter 16-5 (octubre de 2001, p. 7) le atribuye el mismo 1 %.
 
-No se tocan: K de H2c (ADR 0001), glow del globular (ADR 0057), niebla y velo fuera del parche (ADR
-0064), placas (#822) ni las estrellas que se dibujan del catálogo. Las que el parche conserva en su
-imagen son parche y sí cambian.
+No se tocan: K de H2c (`0001-h2c-es-la-capa-perceptual-del-modelo-de-cumulos.md`), glow del globular
+(`0057-el-glow-del-globular-se-pinta-como-luminancia.md`), niebla y velo fuera del parche (ADR 0064),
+placas (#822) ni las estrellas que se dibujan del catálogo. Las que el parche conserva en su imagen son
+parche y sí cambian.
 
 ### Qué decide la corrida y qué no
 
@@ -256,7 +257,8 @@ las consultas de las listas de Gaia (`scripts/fixtures/gaia/`) están en `textur
 ### Alternativas descartadas
 
 - **`suelo`**, L = Lb + x·max(2·Lb, Lb + 0,01): nunca pinta menos que hoy. Su 2 es `realceMax`, un techo
-  puesto a mano sin fuente (ADR 0004), y con cielo claro enseña hasta el doble del contraste del ocular.
+  puesto a mano sin fuente (`0004-nada-de-parametros-esteticos-para-tapar-fotometria.md`), y con cielo
+  claro enseña hasta el doble del contraste del ocular.
   Suspende L1 con cielo claro, porque a 5 mm enseña más y a 1 mm lo mismo que esta ley: r 0,69 en NGC
   5457 a SQM 19,5, y 0,49, 0,28 y 0,51 en NGC 5457, NGC 1952 y NGC 2068 a SQM 18 (`cielo_19.5_suelo.txt`,
   `cielo_18_suelo.txt`). Es la opción si el dueño no acepta la pérdida con cielo claro: cambia una
@@ -264,7 +266,7 @@ las consultas de las listas de Gaia (`scripts/fixtures/gaia/`) están en `textur
 - **Quitar el techo:** a 5 mm da 37,17 DN en NGC 5194 (`validacion/786/resumen.txt`), más del triple de
   los 11,25 de antes de #786, y sigue sin contar el reflejo.
 - **Reflejo del 5 %** (sala típica): lo rechaza L3.
-- **Aclarar la escena entera** (`SB_CIELO_BLANCO`): mueve cielo, estrellas y globulares.
+- **Aclarar la vista entera** (`SB_CIELO_BLANCO`): mueve cielo, estrellas y globulares.
 - **Recalibrar K de H2c:** lo prohíbe el ADR 0001, y no es la causa: H2c ya da estos objetos por visibles.
 
 ### Puntos de CODING_STANDARDS § Prerregistros
@@ -302,7 +304,7 @@ las consultas de las listas de Gaia (`scripts/fixtures/gaia/`) están en `textur
 - **Signo predicho:** por celda, en «Predicción».
 - **Controles del mismo régimen:** la reserva son galaxias y nebulosas con parche de PS1 por la
   misma ruta y el mismo arnés: NGC 6720, NGC 7008, Abell 12, NGC 891, NGC 7331, NGC 4565, NGC 253, NGC
-  4826 y NGC 1068. NGC 1931 no entra: su textura es de IPHAS (ADR 0060) y no está en el banco del
+  4826 y NGC 1068. NGC 1931 no entra: su textura es de IPHAS (`0060-ngc-1931-se-pinta-con-una-textura-iphas.md`) y no está en el banco del
   arnés.
 - **Control nulo medido:** la misma celda con luz difusa debajo (0,2 veces el cielo) y sin ella, en las
   24 celdas de la derivación. El parche es el mismo, así que nada debería cambiar. Con esta ley
@@ -356,7 +358,8 @@ del lienzo sería otra ley.
 - **Fuera:** M31, M33 e IC 342 no caben en su parche y siguen sin capa de imagen. NGC 6946 no está en el
   banco del arnés: sus tres filas de campo no se miden.
 - **Bajo el parche:** `ps1CapaGalaxias` repinta el difuso entero sin la θ de la niebla (bug previo que
-  declaran los ADR 0023 y 0064). No se toca. Lo que cambia es que niebla y velo dejan de llevar allí la
+  declaran el ADR 0064 y `0023-la-niebla-se-juzga-con-h2c-a-la-escala-de-ricco.md`). No se toca.
+  Lo que cambia es que niebla y velo dejan de llevar allí la
   máscara 0 y recuperan su umbral, que en esa llamada es el de `C_MAG` (ADR 0064), y un globular bajo
   el parche recupera su máscara 1. Lo único que mide luz difusa bajo un parche es
   `pedestal_prediccion.txt`.

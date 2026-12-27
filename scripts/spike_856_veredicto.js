@@ -7,7 +7,8 @@
      ninguno quemado cumple y alguno deja la ley sin decidir. Ninguna puede tener más de 2 quemados;
    - costura con el borde en el objeto: al poner luz debajo, el salto no sube más de 1 DN.
    Sale con 0 si cumple, 1 si no cumple, 2 si queda sin decidir y 3 si la corrida no vale: un fichero que no está, una
-   casilla vacía, dos aperturas, una celda que falta o se repite, o un número de objetos que no es N. */
+   celda sin pintar, dos aperturas o una celda que falta o se repite; con N, también otro número de objetos o la misma
+   salida en HOY y en LEY. */
 'use strict';
 var fs = require('fs'), path = require('path'), cp = require('child_process');
 var OBJ_MIN = 10, PX_CUOTA = 100, CUOTA_MAX = 2, SALTO_MAX = 1;
@@ -41,6 +42,7 @@ function distintos(k) { return new Set(C[1].map(function (x) { return x[k]; })).
 var nObj = distintos('obj');
 if (distintos('d') > 1 || distintos('clave') < C[1].length || C[1].length !== 6 * nObj) fin('La corrida no vale: falta o se repite una celda, o hay dos aperturas', 3);
 if (process.argv[4] && nObj !== Number(process.argv[4])) fin('La corrida no vale: son ' + nObj + ' objetos y no ' + process.argv[4], 3);
+if (process.argv[4] && T[0].join() === T[1].join()) fin('La corrida no vale: HOY y LEY son la misma salida', 3);
 
 /* Suma los «n de m» de una línea del arnés en todas las salidas de la ley. */
 function cuenta(re) {

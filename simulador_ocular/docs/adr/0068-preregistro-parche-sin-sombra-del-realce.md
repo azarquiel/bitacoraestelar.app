@@ -60,13 +60,13 @@ La sombra no tiene explicación física: la luz solo suma, y ningún punto del c
 cielo que hay delante. El lado claro del realce tampoco tiene fuente en el repositorio, y sobre la imagen
 añade un contraste que la fotografía no trae.
 
-### Ley
+## Decisión (prerregistro)
 
 Con x = Fp/Fcielo, Fp el flujo del parche y F el resto del difuso con su umbral de siempre:
 
     L = (Fcielo + F + Fp)·dim·T / blanco + 0,01·x
 
-y en las escenas con parche `adaptacionLocal`:
+y en las vistas con parche `adaptacionLocal`:
 
 - no toca los píxeles con luz del parche (Fp > 0);
 - en los demás solo aclara: donde el píxel es más oscuro que su entorno, no resta.
@@ -81,7 +81,7 @@ Todo lo demás del 0067 sigue igual:
 Frente a la expresión del 0067 desaparece el `Math.max(Lb, …)`: la luz del parche se suma a la del cielo
 del lienzo, no a un mínimo. Quita el escalón de alrededor de 1 DN que el 0067 declaraba a SQM 22.
 
-Son dos cambios en dos etapas (ADR 0007), así que se miden también por separado: `hoyplano` es la ley de
+Son dos cambios en dos etapas (`0007-una-sola-capa-fisica-por-investigacion.md`), así que se miden también por separado: `hoyplano` es la ley de
 hoy con el realce nuevo.
 
 El código exacto que se mide es el caso `plano` de `scripts/spike_856_casos.js`, montado sobre 10f50ba8.

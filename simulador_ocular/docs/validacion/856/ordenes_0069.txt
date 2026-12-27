@@ -231,6 +231,8 @@ seco_compactos_d400_0069.txt
 
 Las de veredicto no pintan nada: juzgan las salidas de arriba. Se corren desde esta carpeta y su salida es la estándar.
 
+sindato_0069.txt        (solo lee los parches, también los 20 de la reserva: DIR es la sección 1 de texturas_reserva_0069.txt)
+  node -e 'const fs=require("fs"),T=fs.readFileSync("texturas_reserva_0069.txt","utf8").split("\n");console.log("objeto · lado en px · sin dato · de ellos, en el cuarto central");process.argv.slice(1).forEach(D=>fs.readdirSync(D).filter(f=>f.endsWith(".fits")).forEach(f=>{const b=fs.readFileSync(D+"/"+f),c=b.toString("latin1",0,28800),w=+/NAXIS1 *= *(\d+)/.exec(c)[1],i=2880*Math.ceil((c.search(/END {77}/)+80)/2880);let s=0,q=0;for(let k=0;k<w*w;k++)if(isNaN(b.readFloatBE(i+4*k))){s++;if(Math.abs(k%w-w/2)<w/4&&Math.abs(Math.floor(k/w)-w/2)<w/4)q++}console.log([T.find(l=>l.includes(f)).split("  ")[0],w,s+" ("+(100*s/w/w).toFixed(2)+" %)",q].join(" · "))}))' DIR CENTRAL
 veredicto_d200_ley_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_ley_0069.txt,res67_d200_ley_0069.txt,res68_d200_ley_0069.txt,central69_d200_ley_0069.txt,ngc7662_d200_ley_0069.txt
 veredicto_d200_plano_0069.txt
