@@ -38,15 +38,32 @@ Misma vara, fracción sobre el umbral:
   300 mm         87,3 %                 77,8 %                     54,3 %
   400 mm         94,6 %                 90,1 %                     74,4 %
   500 mm         97,3 %                 95,1 %                     85,3 %
+Hecho con un script suelto, no con el harness: mismo margen y mismos aumentos que (c),
+a 400 y 500 mm también, sobre las filas de main con Dec > -30 y sobre las nuevas.
 NGC 3187 no llega al umbral con ninguna: -0,43 / -0,25 / -0,14 / -0,07 dex.
 
 == Virgo, primera tanda: NO VALE ==
 Control nulo 1,069 (tope 1,05). Cociente 1,087, sin valor por eso. Campo 17 -> 20.
-La máquina iba cargada (17 galaxias: 20-31 s, frente a 7,6-8,5 s antes).
+La máquina iba cargada (17 galaxias: 20-31 s, frente a 7,6-8,5 s antes). ms por ronda:
+  main    20281 24603 25125 26194 27757
+  rama    26220 28016 25107 31984 28893
+  main    29932 23797 25345 31181 26868
+El tope del 5 % se fijó como la mitad del listón, no con una medida del propio
+control, que es lo que pide CODING_STANDARDS.md. Queda declarado, no se retoca.
 
 == Virgo, repetición única: CUMPLE ==
-Carga de la máquina al empezar 3,9 (se esperó a que bajara de 4). ms por ronda:
+Carga de la máquina al empezar 3,9. Esperar a que bajara de 4 no estaba en el
+prerregistro: se añadió tras el fallo del control, sin tocar el listón. ms por ronda:
   main     8173  7692  7592  7977  7401
   rama     7811  7797  7812  7757  7840
   main     7748  7500  7530  7533  7460
 Control nulo 0,979 (tope 0,95-1,05). Cociente 1,033 (listón 1,10). Campo 17 -> 20.
+
+CRITERIO 5. Batería completa contra main (5eac944), 2026-12-27
+---------------------------------------------------------------
+Rama: 173 de 173. Main: 172 de 173 en la misma tanda; el rojo, test_consumidores_dso.js,
+fue un EPERM de copyfile del sandbox y sale verde repetido fuera de él. Sin diferencias.
+Banco de texturas: ps1CampoVecino con el catálogo de main y con el nuevo sobre las
+68 fichas de dso/ con campo vecino: ninguna cambia de dirección ni gana difusa dentro.
+Republicar: 0. Control: main reproduce la dirección publicada en 65 de 68; no en
+NGC1985, NGC2163 ni NGC6914. El radio se tomó de offsetArcmin, no del generador.

@@ -89,12 +89,13 @@ MU_ISOFOTA = 25.0        # mag/arcsec² en B: la isofota que define D25
 # en B es V ≈ 13,1 (elípticas) a 13,45 (espirales tardías). BT, la medida, llega a
 # 14 (#854). mB, la fotográfica, se queda en 13,5: en las galaxias del RC3 con las
 # dos y BT entre 13,5 y 14, mB − BT va de −0,33 a +0,51 (p10–p90), y subirla
-# metería 1314 filas con ese error. Se decide en #859.
+# metería 1314 filas con ese error (RC3 VII/155, medido el 2026-12-23). Se
+# decide en #859.
 BT_MAX = 14.0
 MB_MAX = 13.5
-# Desde aquí, una alargada (b/a por debajo de Q_SIN_PA) sin PA no entra.
+# Desde aquí, una alargada (b/a por debajo de Q_EXIGE_PA) sin PA no entra.
 BT_EXIGE_PA = 13.5
-Q_SIN_PA = 0.7
+Q_EXIGE_PA = 0.7
 
 # Color B−V típico por tipo morfológico, para pasar de la magnitud B del RC3 a
 # la banda visual. Aproximación deliberada: RC3 no trae V para todas.
@@ -314,8 +315,9 @@ def main():
     medidos = lee_sersic_medido()
     pa_leda = lee_pa()
     filas, sin_pa, sin_datos, de_d25, con_n = [], [], 0, 0, 0
-    for c, tope in ([(c, BT_MAX) for c in rc3] + [(c, MB_MAX) for c in con_mb] +
-                    [(c, math.inf) for c in incluidas]):
+    for c, tope, exige_pa in ([(c, BT_MAX, True) for c in rc3] +
+                              [(c, MB_MAX, False) for c in con_mb] +
+                              [(c, math.inf, False) for c in incluidas]):
         if len(c) < 11:
             continue
         if tope == math.inf and any(f['nombre'] == limpia_nombre(c[0]) for f in filas):
@@ -338,7 +340,7 @@ def main():
         pa = numero(c[7])
         if pa is None:
             pa = pa_leda.get((limpia_nombre(c[0]), limpia_nombre(c[1])))
-        if pa is None and tope == BT_MAX and bt >= BT_EXIGE_PA and q < Q_SIN_PA:
+        if pa is None and exige_pa and bt >= BT_EXIGE_PA and q < Q_EXIGE_PA:
             sin_pa.append(limpia_nombre(c[0]) or limpia_nombre(c[1]))
             continue
 
@@ -381,6 +383,9 @@ def main():
             'n_medido': round(n_medido, 2),
         })
 
+    # Una compañera de rc3_incluidas.tsv puede haber entrado después sin PA.
+    dentro = {f['nombre'] or f['alt'] for f in filas}
+    sin_pa = [n for n in sin_pa if n not in dentro]
     filas.sort(key=lambda f: f['ra_grados'])
 
     with open(OUT_CSV, 'w', encoding='utf-8', newline='') as fh:
