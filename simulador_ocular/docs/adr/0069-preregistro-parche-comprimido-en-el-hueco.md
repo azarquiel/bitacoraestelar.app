@@ -311,7 +311,8 @@ con pupila de 5, 2 y 1 mm, SQM 21 y T 0,9, sin luz difusa debajo y con ella (0,2
   luz debajo con 100 libres o más; por objeto cuenta su peor celda.
   - **Celdas sueltas.** Con menos de 100 libres un solo píxel decide la celda, así que las de cada apertura se juzgan
     juntas: ≤ 2 % de la suma de sus libres. Si entre todas no llegan a 100, sin ninguno quemado cumplen y con alguno la
-    ley queda sin decidir.
+    ley queda sin decidir. Además, ninguna puede tener más de 2 píxeles quemados, que es el 2 % de 100: la suma sola
+    diluye un compacto quemado entre los que no lo están.
   - Los 0,3′ centrales cuentan aunque haya una estrella encima, porque Gaia da los núcleos como fuentes. La única
     excepción es una regla y no una lista: si a menos de 0,3′ del centro hay una estrella que da más luz que el
     objeto entero (G < V), su máscara vale como la de cualquier otra. En la reserva les pasa a NGC 1514 e IC 4591.
@@ -341,7 +342,9 @@ los cuatro en DN por separado, 10 en L3 y 10 en la costura. Falsos, sombra y sig
 
 **Corrida que no vale.** Si el sha256 de un parche no coincide, no se corre. Si una celda se queda sin pintar, se anula la
 corrida entera: se guarda, se arregla la causa y se repite con los mismos parches y la misma ley. No cumplir un listón
-no anula nada.
+no anula nada. Tampoco vale una corrida a la que le falte o le sobre una celda, o que mezcle aperturas. Una celda pintada
+en la que H2c no da nada por visible no es una celda sin pintar; si les pasa a las dos de una pareja, la costura no la
+juzga.
 
 **Veredicto.** Lo da `scripts/spike_856_veredicto.js` en cada apertura. Se adopta si en las dos se cumplen L1, L3,
 costura, falsos, sombra y signo. Si falla uno, producción no cambia y el informe lo dice; un
@@ -360,9 +363,10 @@ producción tampoco cambia. No se buscan listones nuevos después de medir.
   - costura y falsos: cada píxel suma solo su propia luz;
   - signo: a SQM 21 y 5 mm el cielo del lienzo (0,0073) no llega al reflejo (0,01), así que lo débil sube; los mínimos
     del núcleo son los de la fórmula.
-- **Potencia de L3.** Una ley que queme como la del 0068 se detecta: suspende en 3 de los 10 compactos brillantes ya
-  vistos (NGC 6543, IC 4593 e IC 3568; pasan NGC 7026, NGC 6720, NGC 7662, M 1-77, NGC 6891, NGC 6629 y NGC 6751), y
-  con esa tasa las seis compactas de la reserva cumplirían todas 12 veces de cada 100. Un fallo raro no: con esta
+- **Potencia de L3.** Una ley que queme como la del 0068 se detecta: en las celdas de 100 libres o más suspende en 3 de
+  los 10 compactos brillantes ya vistos (NGC 6543, IC 4593 e IC 3568; pasan NGC 7026, NGC 6720, NGC 7662, M 1-77,
+  NGC 6891, NGC 6629 y NGC 6751), y con esa tasa las seis compactas de la reserva cumplirían todas 12 veces de cada
+  100. El tope de las celdas sueltas suspende también a NGC 6891. Un fallo raro no se detecta: con esta
   ley no ha fallado ninguno de los 37 objetos ya vistos que dan píxeles para juzgarlo, y si fallara el 3 %, los 20 de
   la reserva cumplirían todos 54 veces de cada 100.
 
@@ -377,8 +381,9 @@ producción tampoco cambia. No se buscan listones nuevos después de medir.
 | L3 | la ley del 0068 | NGC 6543: 3,3 % a D 200 y 7,1 % a D 400 | `res68_d200_plano_0069.txt`, `res68_d400_plano_0069.txt` |
 | L3, estrella central | la ley del 0068 | IC 4593: 6,3 % a D 200; IC 3568: 8,9 % a D 400 | `central69_d200_plano_0069.txt`, `central69_d400_plano_0069.txt` |
 | L3 | reflejo del 5 % | NGC 6543: 4,7 % a D 200 y 4,1 % a D 400 | `res68_d200_ley_reflejo_0.05_0069.txt`, `res68_d400_ley_reflejo_0.05_0069.txt` |
-| L3, celdas sueltas | la ley del 0068, en 21 objetos ya vistos | 14 de 483 px a D 200 (2,9 %) y 13 de 497 a D 400 (2,6 %) | `veredicto_d200_plano_0069.txt`, `veredicto_d400_plano_0069.txt` |
-| L3, celdas sueltas | la ley de hoy, en 38 objetos ya vistos | 25 de 672 px a D 200 (3,7 %) y 32 de 764 a D 400 (4,2 %) | `veredicto_d200_hoy_0069.txt`, `veredicto_d400_hoy_0069.txt` |
+| L3, suma de las sueltas | la ley del 0068, en 38 objetos ya vistos | 14 de 672 px a D 200 (2,1 %); a D 400, 13 de 764 (1,7 %), que la suma sola deja pasar | `veredicto_d200_plano_0069.txt`, `veredicto_d400_plano_0069.txt` |
+| L3, ninguna suelta con más de 2 | la ley del 0068, en los mismos 38 | a 5 mm, NGC 6543 con 7 de 58 px (D 200), IC 4593 con 8 de 94 y NGC 6891 con 3 de 75 (D 400) | `res68_d200_plano_0069.txt`, `central69_d400_plano_0069.txt` |
+| L3, suma de las sueltas | la ley de hoy, en los mismos 38 | 25 de 672 px a D 200 (3,7 %) y 32 de 764 a D 400 (4,2 %) | `veredicto_d200_hoy_0069.txt`, `veredicto_d400_hoy_0069.txt` |
 | Costura, borde en el objeto | la ley de hoy, en los mismos 38 | suben más de 1 DN 4 de 4 parejas a D 200 y 1 de 1 a D 400 | los mismos |
 | Costura | la ley del 0067 sobre toda la huella (`mascara0`) | 0 de 24; peor, 7,11 DN | `deriv_d200_mascara0_0069.txt` |
 | Falsos | `mascara0` | en 20 celdas, hasta 1700 px | el mismo |
@@ -389,7 +394,8 @@ producción tampoco cambia. No se buscan listones nuevos después de medir.
 
 En la derivación L3 no rechaza nada: ni la ley de hoy ni un reflejo del 5 %. Solo discrimina con compactos brillantes.
 En la reserva ese papel es de seis planetarias compactas (NGC 1535, NGC 2392, NGC 7009, NGC 6210, NGC 3242 y NGC 6826) y
-de NGC 221. El margen de las celdas sueltas con la ley del 0068 es corto: 2,9 y 2,6 % frente a un tope del 2 %.
+de NGC 221. En las celdas sueltas, la suma sola no rechaza la ley del 0068 a D 400. El tope de 2 píxeles por celda la
+rechaza en las dos aperturas.
 
 ### El reflejo, barrido
 
@@ -415,21 +421,22 @@ los seis casos; la menor r es 0,75 (NGC 5457, reflejo 0,05).
 
 ## Cómo se corre la reserva
 
-Después del commit que cierre la revisión, y no antes. `DIR` lleva los 20 parches y ninguno más;
-`texturas_reserva_0069.txt` da sus URL, sus sha256 y las consultas de Gaia. Primero, los sha256; tienen que salir 20 «OK»:
+Después del commit que cierre la revisión, y no antes, desde la raíz del repositorio. `DIR` lleva los 20 parches y
+ninguno más; `texturas_reserva_0069.txt` da sus URL, sus sha256 y las consultas de Gaia. Primero, los sha256; tienen que
+salir 20 «OK»:
 
-    sed '/central69/,$d' texturas_reserva_0069.txt | grep -oE '[0-9a-f]{64} +[0-9a-f]{32}\.fits' | (cd DIR && shasum -a 256 -c)
+    sed '/central69/,$d' simulador_ocular/docs/validacion/856/texturas_reserva_0069.txt | grep -oE '[0-9a-f]{64} +[0-9a-f]{32}\.fits' | (cd DIR && shasum -a 256 -c)
 
 Después, para D en 200 y 400:
 
     node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --texturas DIR --pedestal 0.2 --d D --salida HOY
     node scripts/spike_856_casos.js simple+ --conjunto reserva69 --texturas DIR --pedestal 0.2 --d D --salida LEY
-    node scripts/spike_856_veredicto.js HOY LEY
+    node scripts/spike_856_veredicto.js HOY LEY 20
 
 El arnés imprime L1 con los cinco jueces, L3, costura, sombra y falsos. El veredicto los junta, corre los listones de
 signo con `scripts/spike_856_signo.js`, añade las celdas sueltas y las costuras con el borde en el objeto, y comprueba los
-mínimos. Con `--png CARPETA` el arnés guarda además los lienzos sin luz debajo, para las láminas del informe; no cambia
-ninguna cifra.
+mínimos y que la corrida esté entera, con sus 20 objetos. Con `--png CARPETA` el arnés guarda además los lienzos sin luz
+debajo, para las láminas del informe; no cambia ninguna cifra.
 
 **Cómo se eligieron los objetos.** Los da `node scripts/reserva_856_0069.js`, solo con el catálogo: sin fila
 en el manifiesto de texturas, dentro del cielo de Pan-STARRS, que quepan en un parche y solas en 78′, el campo a D 200
@@ -445,8 +452,8 @@ anteriores, con otra ley.
   ya vistas, los reales a 5 mm van del 7 al 47 % de esa cota (`seco_compactos_d200_0069.txt` y
   `seco_compactos_d400_0069.txt`, frente a los libres con esta ley). Con esas razones, a D 200 y 5 mm L3 no llegará a
   juzgar una a una NGC 1535, NGC 2392, NGC 7009, NGC 6210, NGC 3242 ni NGC 6826, y NGC 650 está en duda; a D 400 y 5 mm están en
-  duda las siete. Esas celdas se juzgan juntas. No deja ciego a L3: con la ley del 0068, IC 4593 e IC 3568 tampoco se juzgan a D 200 y 5 mm, y
-  suspenden a 2 y 1 mm (`central69_d200_plano_0069.txt`).
+  duda las siete. Esas celdas se juzgan con las sueltas, y es donde esta ley puede fallar: un centro con
+  x entre 218 y 328 se quema a 5 mm y no a 2 ni a 1 mm.
 - El lado del parche no cabe en el campo en 20 de las 120 parejas, y ahí la costura no ve borde. A D 200 y 1 mm:
   NGC 2403, NGC 6946, NGC 247, IC 1613 e IC 4591. A D 400, esas cinco a 2 y 1 mm, y a 1 mm también NGC 5236, NGC 5055,
   NGC 3521, NGC 185 y NGC 1491.
@@ -480,8 +487,8 @@ anteriores, con otra ley.
 - **Sensibilidad al juez:** cuatro reflejos, dos contrastes y cuatro umbrales en DN.
 - **Origen de los umbrales:** 0,70, 0,06, 2 %, 50 píxeles, 0,3′ y 1 DN, del 0067; 100 píxeles, del 0068; 0,03 es el
   escalón del lienzo, que a 5, 2 y 1 mm vale 0,030, 0,027 y 0,029 en contraste (`formula_reserva_0069.txt`); los
-  mínimos del núcleo salen de la fórmula. Las celdas sueltas, la costura con el borde en el objeto y sus 10 objetos
-  repiten los umbrales de L3 y de la costura. Todos se fijaron con datos a la vista.
+  mínimos del núcleo salen de la fórmula. Las celdas sueltas, con su tope de 2 píxeles (el 2 % de 100), y la costura con el
+  borde en el objeto, con sus 10 objetos, repiten los umbrales de L3 y de la costura. Todos se fijaron con datos a la vista.
 
 ## Alcance
 
@@ -576,6 +583,12 @@ anteriores, con otra ley.
   planetarias que discriminan (seis y no ocho), el brillo medio de las compactas, la luz recortada de NGC 6826 y el origen
   de los parches HiPS de los objetos ya vistos.
 - **Guion nuevo:** `scripts/spike_856_veredicto.js`. El arnés no daba veredicto ni comprobaba los mínimos.
+- **Segunda ronda, sobre a1e018ac: revisor de las reglas.** Dijo que todavía no se midiera. Dos huecos, cerrados en
+  «Listones» y en el guion, sin cambiar la ley ni los objetos:
+  - la suma de las celdas sueltas dejaba pasar un compacto quemado. Su caso malo salía de 21 objetos, y a esta ley la
+    juzgan 38: con los 38, la ley del 0068 cumplía a D 400. Ahora ninguna celda puede tener más de 2 píxeles quemados, y la
+    del 0068 está pintada en los 38. También es post-hoc;
+  - el veredicto daba por buena una corrida incompleta o con dos aperturas mezcladas: ahora dice que no vale.
 
 ## Resultado
 

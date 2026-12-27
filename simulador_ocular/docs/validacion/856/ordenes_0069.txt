@@ -46,6 +46,14 @@ res68_d400_ley_0069.txt
   node scripts/spike_856_casos.js simple+ --conjunto reserva68 --texturas DIR68 --d 400 --pedestal 0.2
 deriv_d200_mascara0_0069.txt
   node scripts/spike_856_casos.js mascara0 --conjunto derivacion --d 200 --pedestal 0.2
+deriv_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --d 200 --pedestal 0.2
+res67_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva --texturas DIR67 --d 200 --pedestal 0.2
+deriv_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --d 400 --pedestal 0.2
+res67_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva --texturas DIR67 --d 400 --pedestal 0.2
 res68_d200_plano_0069.txt
   node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 200 --pedestal 0.2
 res68_d400_plano_0069.txt
@@ -226,12 +234,12 @@ Las de veredicto no pintan nada: juzgan las salidas de arriba. Se corren desde e
 veredicto_d200_ley_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_ley_0069.txt,res67_d200_ley_0069.txt,res68_d200_ley_0069.txt,central69_d200_ley_0069.txt,ngc7662_d200_ley_0069.txt
 veredicto_d200_plano_0069.txt
-  node ../../../../scripts/spike_856_veredicto.js res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt res68_d200_plano_0069.txt,central69_d200_plano_0069.txt,ngc7662_d200_plano_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_plano_0069.txt,res67_d200_plano_0069.txt,res68_d200_plano_0069.txt,central69_d200_plano_0069.txt,ngc7662_d200_plano_0069.txt
 veredicto_d200_hoy_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt
 veredicto_d400_ley_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_ley_0069.txt,res67_d400_ley_0069.txt,res68_d400_ley_0069.txt,central69_d400_ley_0069.txt,ngc7662_d400_ley_0069.txt
 veredicto_d400_plano_0069.txt
-  node ../../../../scripts/spike_856_veredicto.js res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt res68_d400_plano_0069.txt,central69_d400_plano_0069.txt,ngc7662_d400_plano_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_plano_0069.txt,res67_d400_plano_0069.txt,res68_d400_plano_0069.txt,central69_d400_plano_0069.txt,ngc7662_d400_plano_0069.txt
 veredicto_d400_hoy_0069.txt
   node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt
