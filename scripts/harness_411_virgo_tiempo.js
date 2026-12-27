@@ -7,11 +7,15 @@
    según cómo vaya la memoria: alternar reparte ese ruido entre los dos lados.
 
    #854 (corte a 14 para las que tienen BT), fijado ANTES de medir: 1,10× en vez
-   de 1,25×, con 5 rondas alternadas (main, rama, main). La segunda tirada de main
-   es el control nulo: si la mediana de las segundas se aparta de la de las
-   primeras más de un 10 %, la máquina no distingue el listón, y se repite entera
-   una sola vez. Si el campo no gana ninguna galaxia, el resultado es vacío y se
-   dice. Caso malo: el doble de galaxias en el campo, que ronda 2×.
+   de 1,25×, con 5 rondas alternadas (main, rama, main). El cociente es la mediana
+   de las 5 de la rama entre la mediana de las 10 de main. Control nulo: la mediana
+   de las segundas tiradas de main y la de las primeras no se apartan más de un 5 %,
+   la mitad de lo que se juzga. Si se apartan, se repite entera una sola vez; si
+   vuelve a fallar, no es concluyente y el criterio 6 queda como no cumplido. Si el
+   campo no gana ninguna galaxia, el cociente no prueba nada: el criterio se cumple
+   por no haber coste añadido, y se dice así. Caso malo, medido antes: el campo de
+   main duplicado (17 → 32 galaxias) da 1,84×, y suspende.
+   Todo queda en simulador_ocular/docs/validacion/catalogo_b14_854.txt.
 
    Campo: el de L2.4 (`scripts/harness_l1_coste.html`), punto medio de
    NGC 4374 y NGC 4406, 120′. Quién cae dentro lo decide `ps1GalaxiasDelCampo`.

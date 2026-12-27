@@ -1,0 +1,14 @@
+#854: corte de galaxias a B 14 para las que tienen BT. Medidas del 2026-12-27.
+
+== Casos malos, calculados ANTES de medir la muestra nueva ==
+
+Visibilidad (scripts/harness_411_h2c_80mm.js, apartado c). 774 filas de main con
+V 12,2 a 12,8 y Dec > -30, V mediana 12,46, bajadas 2,0 mag. sqm 21,5.
+  200 mm: 0,0 % sobre el umbral
+  300 mm: 0,9 % sobre el umbral
+
+Virgo (scripts/harness_411_virgo_tiempo.js), ms. «doble» = catalogo de main con las
+filas del campo repetidas a 0,02 grados.
+  main  (17 galaxias): 7596  7844  8461   mediana 7844
+  doble (32 galaxias): 13697 14443 15374  mediana 14443
+  cociente 1,84
