@@ -32,6 +32,9 @@
          Cifras en simulador_ocular/docs/validacion/catalogo_b14_854.txt.
        · Si no se llega, no se toca el listón: el PR lo dice y decide el dueño.
 
+   #418, compañeras débiles: listones y caso malo (−3 mag) en
+   simulador_ocular/docs/validacion/companeras_418.txt, fijados antes de medir.
+
    Uso:  node scripts/harness_411_h2c_80mm.js <galaxias-datos.js de main> [apertura mm]
          Sin apertura, (a) y (b) con 80 mm; con ella, solo (c). */
 'use strict';
@@ -110,6 +113,13 @@ mejores.slice(0, 8).forEach(function (x) {
   console.log('      ' + x.nombre + '  V ' + x.magV + '  r_e ' + x.re + '″  margen ' +
               (x.m >= 0 ? '+' : '') + x.m.toFixed(2) + ' dex  (' + x.M + 'x, sqm ' + x.sqm + ')');
 });
+
+/* Caso malo del #418: las mismas, 3 mag más brillantes. Si no pasan más de la mitad, el
+   arnés no ve galaxias de este tamaño y el recuento de arriba no dice nada. */
+var brillantes = nuevas.filter(function (g) {
+  return AUMENTOS.some(function (M) { return CIELOS.some(function (s) { return margen(g, M, s, -3) > 0; }); });
+}).length;
+console.log('    caso malo, −3 mag: ' + brillantes + ' de ' + nuevas.length + ' sobre el umbral');
 
 /* ── (b) avisos con el corte viejo y con el nuevo ───────────────────────── */
 global.fetch = function (url) {

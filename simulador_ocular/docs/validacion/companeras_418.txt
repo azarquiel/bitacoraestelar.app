@@ -131,3 +131,8 @@ C4. La batería entera contra main (342597a), los dos del mismo día. El ticket 
   Segunda revisión, sobre 1f48f76: regla y código correctos. Huecos cerrados después: C4 juzga
   la dirección publicada y dice el signo en la anfitriona, la tabla de radios se rehace, C5 se
   anota en un commit propio, y dos cifras de C6 y de la regla 1.
+
+-- C5, anotado antes de la primera tirada --
+  Campo de Virgo: de 21 a 23 galaxias (entran IC 3303 e IC 3363) y de 15 556 306 a 15 642 530
+  píxeles de parche, 1,006 veces. Cociente de tiempo esperado: 1,01, dentro de la banda nula:
+  la tanda no podrá distinguirlo de 1, solo decir si pasa el tope.
