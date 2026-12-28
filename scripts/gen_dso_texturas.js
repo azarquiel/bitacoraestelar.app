@@ -257,7 +257,7 @@ function sidecars(dir) {
 /* Un objeto que no puede tener textura deja su propio sidecar
    (`<id>.<v>.fila.json`, sin PNG): así el veredicto es reanudable —no se
    vuelve a pedir a STScI lo que ya se sabe que no está— y el manifiesto se
-   sigue reconstruyendo del disco. Los cinco controles de exclusión NO pasan
+   sigue reconstruyendo del disco. Los controles de exclusión NO pasan
    por aquí: su veredicto es el del banco y se calcula sin tocar la red ni el
    disco.
 

@@ -5,6 +5,10 @@ La mueve DENTRO de gen_galaxias.py porque, sin Ae en el RC3, el r_e también sal
 ella: mover solo la V del catálogo final se queda corto. Nuevas son las filas de
 rc3_mb.tsv sin BT y con mB de 13,5 a 14; las demás se copian del catálogo del repo.
 
+Vale para el catálogo del #859. Desde el #868 el r_e deducido no depende de la magnitud:
+sale de la mediana de las galaxias con Ae, que aquí son solo las nuevas, y con d = 0 ya
+no reproduce el catálogo del repo.
+
 Uso:  python3 scripts/harness_859_mover_mb.py <d> <salida.js>
 """
 import json

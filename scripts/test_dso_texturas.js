@@ -847,8 +847,8 @@ P16.leer(png).then(function (img) {
          banco compara contra el hash que este mismo código calcula, así que se
          mueve con la mutación y no la caza. Por eso los cinco campos se prueban
          uno a uno y no por el resultado final;
-       · quitar `.concat(filasControl())` de `escribirManifiesto()` deja 7 rojos:
-         los 5 controles, la cuenta de filas y el manifiesto commiteado, que
+       · quitar `.concat(filasControl())` de `escribirManifiesto()` deja un
+         rojo por control más dos: la cuenta de filas y el manifiesto commiteado, que
          deja de salir byte a byte de lo que hay en disco;
        · medir la ausencia en el PARCHE y no dentro del objeto —anular el
          `continue` de `ps1FuenteEnEscena` en `ausenciaEnObjeto()`— deja 3

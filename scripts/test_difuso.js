@@ -1453,7 +1453,7 @@ capa(galNorte, 180, 40).then(function (r) {
   return capa(galSur, 180, -40);
 }).then(function (r) {
   ok(/PanSTARRS no cubre/.test(r.aviso), 'al sur de −30° se avisa de la cobertura');
-  // Más grande que su parche (M31, IC 342, M33): tercera causa, texto propio.
+  // Más grande que su parche (M31, M33): tercera causa, texto propio.
   ok(window.BitacoraPS1.ps1CabeEnParche(galEnorme) === false, 'la galaxia enorme no cabe en su parche');
   return capa(galEnorme, 180, 40);
 }).then(function (r) {
