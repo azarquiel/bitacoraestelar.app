@@ -24,7 +24,9 @@
          var B = require('./lib_bajar_parche.js')(R, { respaldoHips: true });
    Si PS1 no da ninguna imagen, `bajar` pide el mismo campo a hips2fits. Es para
    los tests que miran cómo se pinta un objeto. `gen_dso_texturas.js` y los
-   harness no lo activan: lo que publican o miden sale de PS1 o no sale. */
+   harness no lo activan: lo que publican o miden sale de PS1 o no sale. La
+   excepción es `harness_859_visibilidad.js`: mide lo que pinta producción, que
+   hoy es HiPS, y lo pide siempre con `_interno.bajarHips`. */
 'use strict';
 
 var https = require('https');
@@ -324,7 +326,7 @@ module.exports = function (R, opcionesLib) {
   }
 
   return { bajar: bajar, bajarNativo: bajarNativo, dir: DIR, ESCALA_NATIVA: ESCALA_NATIVA,
-           /* Para medir (harness_ps1_nativo_370.js), no para producir. */
+           /* Para medir (harness_ps1_nativo_370.js, harness_859_visibilidad.js), no para producir. */
            _interno: { celdas: celdas, urlRecorte: urlRecorte, ladoNativoPx: ladoNativoPx,
-                       bajarContando: bajarContando } };
+                       bajarContando: bajarContando, bajarHips: bajarHips } };
 };
