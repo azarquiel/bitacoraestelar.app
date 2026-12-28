@@ -29,6 +29,7 @@ ninguna repetida por carga:
   vale, y la regla no permite repetirla.
   Cada tirada de la rama entre la mediana de main: 1,129 / 1,047 / 1,038 / 1,113 / 1,136;
   tres por encima del tope y dos por debajo.
+  Aceptado por el dueño el 2026-12-28 con ese 1,113; el tope no se mueve.
 
 Antes de la tanda se corrió el arnés una vez con el catálogo de la rama, para ver que
 arrancaba: 9785 ms, con la carga en 11,6. No entra en la cuenta.
@@ -48,6 +49,8 @@ Se pintan con el lienzo software de Node. Los *_simulador.png son el lienzo del 
 de esta rama abierto en Chrome sin ventana, con los proxys de Gaia y de imágenes de
 producción y el mismo equipo: las tres piden su parche, lo reciben y lo pintan.
 IC 342: mancha tenue de 1' sin brazos. Draco y Ursa Minor: estrellas y motas sueltas, sin
-cuerpo de galaxia. El visto bueno es del dueño.
+cuerpo de galaxia. El dueño dio por buenas las tres el 2026-12-28.
+NGC3630_simulador_main.png y NGC3630_simulador.png: la misma galaxia y el mismo equipo con el
+catálogo de main y con el de la rama. El punto negro del núcleo pasa de 11 a 98 de 255.
 Radio de IC 342 en galaxias-datos.js: 1364'' en 2f6048e y 338'' en c4df058, con un semieje
 de 641''. Fracción de su luz en el parche de 20' (ps1FraccionLuz): 17 % y 80 %.
