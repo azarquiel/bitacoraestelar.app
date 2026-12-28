@@ -138,8 +138,11 @@ guardada desde el 2026-12-20 quedó sin ella: «Sin categoría» en el viaje 82.
   `otype`. Aplicarlo siempre cambiaría de categoría a M42 o M16.
 - **Dato generado, no consulta**, como el tipo: `datos/ongc-reserva.json`, del mismo
   `gen_ongc_tipo.py`.
-- **Lo que no está en el OpenNGC** (UGC, PGC) toma de NED la posición y el tipo
-  cuando SIMBAD no da nada (`bitacora_objeto_sin_simbad()`). De los códigos de NED
+- **Posición.** Cuando SIMBAD no da nada, la de un NGC/IC/Messier sale también del
+  OpenNGC, y la del resto (UGC, PGC), de NED (`bitacora_objeto_sin_simbad()`). El
+  formulario las pide a `GET /coordenadas` si el Sesame del CDS no contesta: sin
+  RA/Dec no deja guardar.
+- **Tipo de lo que no está en el OpenNGC.** De los códigos de NED
   solo se acepta `G`: los demás son otro vocabulario. NED no da morfología: esas
   galaxias quedan en `galaxia` hasta que SIMBAD vuelva y se pulse «Reclasificar».
 - Las filas guardadas se migran una vez, sin red, en

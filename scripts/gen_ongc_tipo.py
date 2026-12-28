@@ -28,9 +28,11 @@ Salida:
   resources/plugins/bitacora-registro/datos/ongc-reserva.json
 
   Lo que el plugin usa cuando SIMBAD no da el dato (enmienda del ADR 0002):
-    {"hubble": {"NGC2775": "Sab", ...}, "messier": {"M48": "NGC2548", ...}}
+    {"hubble": {"NGC2775": "Sab", ...}, "messier": {"M48": "NGC2548", ...},
+     "posicion": {"NGC2775": [137.58383, 7.03794], ...}}
   `hubble` es la columna Hubble de las galaxias (Type G) que la traen; `messier`,
   la columna M. M40, M45 y M102 no están: el OpenNGC no les asigna número.
+  `posicion` es RA/Dec J2000 en grados.
 
 Uso:
   python3 scripts/gen_ongc_tipo.py                 # descarga el OpenNGC
@@ -88,9 +90,17 @@ def parsear(texto):
     return mapa, conflictos
 
 
+def grados(sexagesimal):
+    """'-05:23:15.0' -> -5.3875. El signo va aparte: '-00:30:00' es negativo."""
+    d, m, s = sexagesimal.lstrip('+-').split(':')
+    v = int(d) + int(m) / 60 + float(s) / 3600
+    return -v if sexagesimal.startswith('-') else v
+
+
 def parsear_reserva(texto):
-    """{'hubble': {galaxia: clase}, 'messier': {'M48': 'NGC2548'}} desde el mismo CSV."""
-    hubble, messier = {}, {}
+    """{'hubble': {galaxia: clase}, 'messier': {'M48': 'NGC2548'},
+    'posicion': {nombre: [ra, dec]}} desde el mismo CSV."""
+    hubble, messier, posicion = {}, {}, {}
     for f in csv.DictReader(texto.splitlines(), delimiter=';'):
         nombre = (f.get('Name') or '').strip()
         if not RE_CANONICA.match(nombre):
@@ -101,7 +111,9 @@ def parsear_reserva(texto):
         m = (f.get('M') or '').strip()
         if m:
             messier['M%d' % int(m)] = nombre
-    return {'hubble': hubble, 'messier': messier}
+        if f['RA'] and f['Dec']:
+            posicion[nombre] = [round(grados(f['RA']) * 15, 5), round(grados(f['Dec']), 5)]
+    return {'hubble': hubble, 'messier': messier, 'posicion': posicion}
 
 
 def autocomprobacion(mapa, reserva):
@@ -110,6 +122,10 @@ def autocomprobacion(mapa, reserva):
             nombre, mapa.get(nombre), esperado)
     assert reserva['hubble'].get('NGC2775') == 'Sab', 'NGC2775 sin su clase de Hubble'
     assert reserva['messier'].get('M48') == 'NGC2548', 'M48 no apunta a NGC2548'
+    assert grados('-00:30:00') == -0.5
+    ra, dec = reserva['posicion']['NGC1976']   # M42: 83.8201, -5.3876 en SIMBAD
+    assert abs(ra - 83.82) < 0.02 and abs(dec + 5.39) < 0.02, 'M42 fuera de sitio'
+    assert len(reserva['posicion']) > 13000, 'faltan posiciones'
     assert len(reserva['hubble']) > 9000 and len(reserva['messier']) > 100, 'reserva incompleta'
 
 
@@ -132,8 +148,8 @@ def main():
 
     print('OpenNGC: %d designaciones canónicas (conflictos %d) -> %s'
           % (len(mapa), conflictos, OUT))
-    print('reserva: %d clases de Hubble, %d Messier -> %s'
-          % (len(reserva['hubble']), len(reserva['messier']), OUT_RESERVA))
+    print('reserva: %d clases de Hubble, %d Messier, %d posiciones -> %s'
+          % (len(reserva['hubble']), len(reserva['messier']), len(reserva['posicion']), OUT_RESERVA))
     print('anclas:', ', '.join('%s=%s' % (n, mapa[n]) for n in sorted(ANCLAS)))
 
 

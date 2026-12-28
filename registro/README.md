@@ -679,6 +679,7 @@ Todas las rutas cuelgan de `/wp-json/bitacora/v1/`.
 | `GET` | `/objetos` | No | Lista los objetos del mapa |
 | `POST` | `/objetos` | Sí | Registra un objeto por identificador (lo resuelve en SIMBAD y calcula su posición) |
 | `GET` | `/resolver?q=M104` | No | Localiza un objeto en SIMBAD **sin guardarlo** (para el buscador del mapa) |
+| `GET` | `/coordenadas?q=M104` | No | RA/Dec en grados **sin SIMBAD** (OpenNGC y NED): respaldo del formulario |
 | `GET` | `/observadores` | No | Lista los observadores |
 | `GET` | `/datos.js` | No | Emite `OBSERVADORES`/`OBJECTS`/`OBSERVACIONES`/`VIAJES` y la sesión como JavaScript, y rehace `datos-publico.js` (respaldo del visor) |
 | `GET` | `/sesion.js` | No | Emite `OBSERVADOR_ACTIVO` y `SESION_INICIADA` de quien pide, sin caché |

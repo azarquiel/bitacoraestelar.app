@@ -1928,9 +1928,23 @@ function bitacora_registrar_rutas() {
         )
     );
 
-    // (El autocompletado de RA/Dec del formulario de registro ya no pasa por
-    // aquí: el navegador consulta el resolvedor Sesame del CDS directamente,
-    // igual que el simulador de oculares. Ver BitacoraBase.resolutorNombre.)
+    // Coordenadas por nombre sin SIMBAD. El formulario pregunta antes al Sesame
+    // del CDS; esto es su respaldo. Ver BitacoraBase.resolutorNombre.
+    register_rest_route(
+        'bitacora/v1',
+        '/coordenadas',
+        array(
+            'methods'             => 'GET',
+            'callback'            => 'bitacora_coordenadas_sin_simbad',
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'q' => array(
+                    'required'          => true,
+                    'validate_callback' => 'bitacora_resolver_q_valida',
+                ),
+            ),
+        )
+    );
 
     // Observadores (catálogo). Lectura pública, para filtrar el mapa por autor.
     register_rest_route(
@@ -3651,8 +3665,8 @@ function bitacora_ongc_clave( $identificador ) {
 
 /**
  * Lo que el OpenNGC aporta solo cuando SIMBAD no da el dato (enmienda del ADR
- * 0002): array( 'hubble' => {NGC2775: Sab}, 'messier' => {M48: NGC2548} ), o
- * array() si falta el fichero. Lo genera scripts/gen_ongc_tipo.py.
+ * 0002): array( 'hubble' => {NGC2775: Sab}, 'messier' => {M48: NGC2548},
+ * 'posicion' => {NGC2775: [ra, dec]} ), o array() si falta el fichero. Lo genera scripts/gen_ongc_tipo.py.
  */
 function bitacora_ongc_reserva() {
     static $reserva = null;
@@ -3678,6 +3692,12 @@ function bitacora_messier_ngc( $identificador ) {
 function bitacora_ongc_hubble( $identificador ) {
     $clave = bitacora_messier_ngc( $identificador ) ?: bitacora_ongc_clave( $identificador );
     return (string) ( bitacora_ongc_reserva()['hubble'][ $clave ] ?? '' );
+}
+
+/** Posición J2000 del OpenNGC, array( ra, dec ) en grados, o null. */
+function bitacora_ongc_posicion( $identificador ) {
+    $clave = bitacora_messier_ngc( $identificador ) ?: bitacora_ongc_clave( $identificador );
+    return bitacora_ongc_reserva()['posicion'][ $clave ] ?? null;
 }
 
 /**
@@ -4144,6 +4164,29 @@ function bitacora_cupo( $clave, $ahora, $max, $ventana ) {
  */
 function bitacora_resolver_cupo( $ip, $ahora ) {
     return bitacora_cupo( $ip, $ahora, BITACORA_RESOLVER_MAX, BITACORA_RESOLVER_VENTANA );
+}
+
+/**
+ * GET /coordenadas?q=NGC 2775 — RA/Dec en grados sin pasar por SIMBAD: el OpenNGC
+ * (sin red) y, si no lo tiene, NED. `ra` null = no está en ninguno de los dos.
+ */
+function bitacora_coordenadas_sin_simbad( WP_REST_Request $peticion ) {
+    $q   = trim( sanitize_text_field( (string) $peticion->get_param( 'q' ) ) );
+    $pos = bitacora_ongc_posicion( $q );
+    if ( ! $pos ) {
+        // Solo NED sale a la red, así que solo él gasta cupo.
+        $espera = is_user_logged_in() ? 0 : bitacora_resolver_cupo( isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '', time() );
+        if ( $espera > 0 ) {
+            return new WP_REST_Response(
+                array( 'code' => 'demasiadas_consultas', 'message' => 'Demasiadas búsquedas seguidas. Espera un momento.' ),
+                429,
+                array( 'Retry-After' => $espera )
+            );
+        }
+        $ned = bitacora_objeto_sin_simbad( $q );
+        $pos = $ned ? array( $ned['ra'], $ned['dec'] ) : array( null, null );
+    }
+    return new WP_REST_Response( array( 'ra' => $pos[0], 'dec' => $pos[1], 'otype' => '' ), 200 );
 }
 
 /**

@@ -491,21 +491,23 @@ function bitacora_ned_objeto( $identificador ) {
 
 /**
  * Reserva para cuando bitacora_simbad() no da nada (caído, o no conoce el objeto):
- * misma forma de array, con la posición de NED. Del tipo solo se acepta «G»
- * (galaxia), el único código que significa lo mismo en los dos catálogos. NED no
- * da morfología: la clase de Hubble sale del OpenNGC (bitacora_ongc_hubble).
+ * misma forma de array, con la posición del OpenNGC o, si no lo tiene, la de NED.
+ * Del tipo de NED solo se acepta «G» (galaxia), el único código que significa lo
+ * mismo en los dos catálogos. NED no da morfología: la clase de Hubble sale del
+ * OpenNGC (bitacora_ongc_hubble).
  */
 function bitacora_objeto_sin_simbad( $identificador ) {
     $ned = bitacora_ned_objeto( bitacora_alias_abell( $identificador ) ?: $identificador );
-    if ( ! $ned || null === $ned['ra'] ) {
+    $pos = bitacora_ongc_posicion( $identificador ) ?: array( $ned['ra'] ?? null, $ned['dec'] ?? null );
+    if ( null === $pos[0] ) {
         return null;
     }
     return array(
-        'ra'          => $ned['ra'],
-        'dec'         => $ned['dec'],
+        'ra'          => $pos[0],
+        'dec'         => $pos[1],
         'dist_al'     => null,
         'morph'       => '',
-        'otype'       => 'G' === $ned['otype'] ? 'G' : '',
+        'otype'       => 'G' === ( $ned['otype'] ?? '' ) ? 'G' : '',
         'sp_type'     => '',
         'gaia_dr3_id' => null,
     );

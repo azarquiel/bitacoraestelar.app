@@ -4,7 +4,8 @@ declare(strict_types=1);
 
    En diciembre de 2026 SIMBAD dejó de contestar y las galaxias del viaje 82
    (NGC 2775, NGC 3184…) se guardaron como 'galaxia' a secas: «Sin categoría» en
-   el mapa. La clase sale ahora del OpenNGC, sin red, y la posición, de NED.
+   el mapa. La clase y la posición salen ahora del OpenNGC, sin red, y las de lo
+   que no es NGC/IC, de NED.
 
    Sin WordPress: postizos de wp_remote_*, transients y $wpdb en memoria.
 
@@ -26,6 +27,11 @@ require __DIR__ . '/../resources/plugins/bitacora-registro/bitacora-registro.php
 
 class WP_Error { public function __construct(public $codigo = '', $mensaje = '', $datos = []) {} }
 function is_wp_error($x) { return $x instanceof WP_Error; }
+class WP_REST_Request { public function __construct(private $q) {} public function get_param($k) { return $this->q; } }
+class WP_REST_Response { public function __construct(public $datos = null, public $codigo = 200, $cabeceras = []) {} }
+function sanitize_text_field($s) { return $s; }
+function is_user_logged_in() { global $sesion; return $sesion; }
+$sesion = true;
 
 $cache = [];
 $ned = [];          // nombre => cuerpo JSON; lo que no esté da error de red
@@ -57,6 +63,9 @@ class WpdbFalso {
         $tipos = array_map(fn($t) => trim($t, " '"), explode(',', $m[1]));
         return array_values(array_filter($this->filas, fn($f) => in_array($f->tipo, $tipos, true)));
     }
+    public function prepare($sql, ...$a) { return $sql; }
+    public function get_var($sql) { return '1'; }
+    public function query($sql) { return 1; }
     public function update($tabla, $datos, $donde) { $this->escrito[$donde['id']] = $datos; return 1; }
 }
 
@@ -97,6 +106,27 @@ eq($peticiones_ned, 1, 'posición y distancia salen de una sola petición');
 eq(bitacora_completar_objeto('Abell 2151')['tipo'], 'desconocido', 'un cúmulo de galaxias no se guarda como galaxia');
 $r = bitacora_completar_objeto('Stock 2', 1000.0);
 eq($r instanceof WP_Error ? $r->codigo : $r, 'sin_coordenadas', 'lo que NED no conoce sigue pidiendo coordenadas');
+
+echo "un cúmulo o una nebulosa NGC se sitúa sin red:\n";
+$cache = []; $ned_vivo = $ned; $ned = [];
+$r = bitacora_completar_objeto('NGC 7000', 2600.0);
+eq(is_array($r) ? $r['tipo'] : $r->codigo, 'emision', 'NGC 7000 con SIMBAD y NED caídos');
+$ned = ['NGC 3190' => '{"Preferred":{"Position":{"RA":154.52,"Dec":21.83},"ObjType":{"Value":"G"}}}'];
+$cache = [];
+eq(bitacora_completar_objeto('NGC 3190', 80000000.0)['tipo'], 'galaxia', 'NGC 3190, «Dup» en el OpenNGC, es galaxia por NED');
+
+echo "GET /coordenadas:\n";
+$ned = $ned_vivo; $cache = []; $peticiones_ned = 0;
+$pide = fn($q) => bitacora_coordenadas_sin_simbad(new WP_REST_Request($q));
+eq($pide('M 42')->datos, ['ra' => 83.81867, 'dec' => -5.38967, 'otype' => ''], 'M 42, del OpenNGC, con su signo');
+eq($peticiones_ned, 0, 'sin salir a la red');
+eq($pide('UGC 5720')->datos, ['ra' => 158.13357, 'dec' => 54.400612, 'otype' => ''], 'UGC 5720, de NED');
+eq($pide('Stock 2')->datos['ra'], null, 'desconocido: ra null');
+$sesion = false; $wpdb = new WpdbFalso();
+for ($i = 0; $i < BITACORA_RESOLVER_MAX; $i++) { $pide('Stock 2'); }
+eq($pide('Stock 2')->codigo, 429, 'sin sesión, las consultas a NED tienen cupo');
+eq($pide('NGC 2775')->codigo, 200, 'pero lo que no sale a la red no lo gasta');
+$sesion = true;
 
 echo "migración de lo ya guardado:\n";
 $fila = fn($id, $et, $tipo, $morph = '') => (object) ['id' => $id, 'slug' => strtolower(str_replace(' ', '', $et)), 'etiqueta' => $et, 'tipo' => $tipo, 'morph' => $morph];
