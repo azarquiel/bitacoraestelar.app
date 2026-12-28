@@ -189,9 +189,10 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
     La cruz se centra en el vértice de píxel más cercano (`Math.round`, que lleva ,5 hacia arriba) y se
     evalúa una vez por píxel, en el centro del píxel. `u` es la distancia al vértice a lo largo del brazo,
     dividida por su largo, y `t`, la distancia al eje, dividida por medio grosor. Cuentan los píxeles con
-    0 ≤ u ≤ 1 y |t| < 1 (con un margen de 1e-9), y la cruz se recorta en el borde del lienzo. Conserva el
-    perfil, el largo, el grosor, el alfa y el color de hoy (`spriteSpike`, `largoSpikes`, `dibujarSpikes`),
-    sin redondear a 8 bits. Cada brazo suma en flujo, como otra fuente (#541), también donde se pisan.
+    0 ≤ u ≤ 1 y |t| ≤ 1 − 1e-9 (el margen es para que los cuatro brazos cuenten las mismas filas), y la cruz se
+    recorta en el borde del lienzo. Conserva el perfil, el largo, el grosor, el alfa y el color de hoy
+    (`spriteSpike`, `largoSpikes`, `dibujarSpikes`), sin redondear a 8 bits. Cada brazo suma en flujo, como otra
+    fuente (#541), también donde se pisan.
   - *Glow.* `rasterizarEstrella` con el perfil del sprite de glow, como si fuera un disco: 4×4 submuestras
     por píxel y ΣF llevada a la integral continua. Es blanco, con el alfa de hoy (como mucho 1), y se centra
     en el vértice más cercano.
@@ -228,7 +229,7 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
   | L808-3 | \|Δ de la espiga\| ≤ 2 % de Σ de pantalla | g 8 (10) | falla en 9 de 10 | ≤ 0,8 |
   | L808-4 | forma ≤ 2 % | las 40 de espiga y las 30 de glow | falla en las 40 (51,5-80,6 %) y en las 30 (18,2-20,8 %) | espiga ≤ 0,02; glow 0,00 |
   | L808-5a | cruz centrada: \|Δv\| ≤ 3 frente al lienzo en los tres canales, donde este no satura | blanca, g 2, 6, 8 y 9,5 × diez; roja (BP−RP 2), g 2 × diez; cortada por el borde (centro a 340 px), g 2 × diez | no aplica: es la referencia | ≤ 1,9 |
-  | L808-5b | glow centrado: ΣF a ≤ 1 % de la integral continua (7,69 / 3,02 / 1,17) | glow (30) | falla en las 30 (−3,7 / −2,3 / −13 %) | 0,0 |
+  | L808-5b | glow centrado: ΣF a ≤ 1 % de la integral continua (7,69 / 3,02 / 1,17) | glow (30) | falla en las 30 (−3,8 / −2,3 / −13 %) | 0,0 |
   | L808-5c | glow centrado: \|Δv\| ≤ 1 frente al lienzo | g − mlim 0,05 y 1 (20) | no aplica: es la referencia | ≤ 0,6 |
   | L808-6 | coste en Chrome ≤ +10 % | M45 200 mm 30×, M45 406 mm 52× y M13 406 mm 52×, sin araña y con ella | no aplica: es la referencia | sin predicción |
   | L808-7 | capa idéntica en Chrome y en Node: máx \|Δv\| < 1e-6 por canal, sin redondear, con GPU y sin ella | las doce filas que quedaron fuera en #663 | falla en las doce (1 a 3 v) | 0 |
@@ -257,10 +258,12 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
   pantalla: pesa del 2,0 al 6,6 % de Σ, y `main` pasaría en las diez. En la capa sí (L808-1b, 4 y 5a).
 - **Control nulo.** La fase no tiene ruido: el cálculo es determinista y el control da 0,00 en ΣF. El del coste es
   `main` frente a una copia de `main`: 1,001 / 1,006 / 1,005 sin araña y 0,982 / 0,994 / 1,005 con ella. El de
-  L808-7 son las estrellas por área de #663, que ya dan máx |Δv| = 0 redondeado a 1 v; dos de ellas se repiten
-  sin redondear junto a las doce filas. El de L808-5a es la misma estrella en dos lienzos, el de Chrome y el
-  emulado de Node: suelta, centrada y con araña discrepa 1 o 2 v, y en un campo entero, hasta 3
-  (`simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`). De ahí salen los 3 v.
+  L808-7 son las estrellas que ya van por área: en seis corridas de #664, sin redondear, Chrome y Node dan el
+  mismo valor en los 238 píxeles con luz (`simulador_ocular/docs/validacion/coste_chrome_664.txt`). Dos de #663 se
+  repiten junto a las doce filas: `--g 8 --dy 0.25 --ventana 20` y `--g 2 --dy 0.25 --ventana 40`. El de L808-5a es
+  la misma estrella en dos lienzos, el de Chrome y el emulado de Node: suelta, centrada y con araña discrepa 1 o
+  2 v, y en un campo entero, hasta 3 (`simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`). De ahí
+  salen los 3 v. El 1 v de L808-5c sale del mismo fichero: es lo más que discrepa un glow suelto.
 - **Forma frente a amplitud.** L808-4 divide cada fase por su propio flujo: mide qué fracción de la luz cambia de
   píxel, sin contar cuánta hay. La cantidad la miden L808-1b y L808-5a. En L808-1 no se vería: la cruz nueva es
   del 0,17 al 2,43 % de ΣF (bloque 4).
@@ -294,7 +297,7 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
   alternados, mediana de 4 rondas de `--n 30` (L808-6); y `node scripts/comparar_lienzo_chrome.js` en las doce filas, con
   GPU y sin ella (L808-7). Una parte pequeña de L808-1 a L808-5a pasa a la batería rápida como guardián
   (`scripts/test_fase_espigas_808.js`): g 2 a 55 mm, g 6 a 12 mm, g 8 a 55 mm y el glow a g − mlim 1 y 55 mm, con
-  δ 0,5 en diagonal, más la estrella roja y la cortada por el borde, en g 2 a 55 mm.
+  δ 0,5 en diagonal, más la estrella roja y la cortada por cada borde, en g 2 a 55 mm.
 - **Revisión del prerregistro.** Subagente limpio sobre `c27b2ca`: «no correr aún». Recalculó las cifras y cuadran,
   salvo las del punto 6. Cerrado aquí, antes de correr nada con la regla programada:
   1. Una cruz ausente a g 9,5 pasaba todos los listones: L808-1b, y g 9,5 en L808-5a.
@@ -306,5 +309,17 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
      pasaba, L808-7 redondeaba y el previsto de L808-5a no tenía fichero.
   7. Texto ambiguo de la regla: submuestras del glow, `u`, el borde y el solape de los brazos.
 
-  Los listones nuevos y sus previstos se fijaron viendo la ley simulada (bloques 7 a 11), no la programada. La
-  segunda revisión, sobre el commit que cierra estos huecos, está pendiente.
+  Los listones nuevos y sus previstos se fijaron viendo la ley simulada (bloques 7 a 11), no la programada.
+
+  Segunda revisión, sobre `b498b76`: «se puede correr». Da los huecos por cerrados y encuentra seis implementaciones
+  equivocadas que pasarían todos los listones. Las seis contradicen la regla escrita, así que no piden listones
+  nuevos, sino pruebas del código. Se añaden al guardián antes de programar:
+  1. Un brazo sin recortar por la izquierda: la estrella cortada por los cuatro bordes.
+  2. El largo de la cruz fijado a 68° y 720 px: la cruz centrada, también a 100° y con un lienzo de 1440 px.
+  3. Un alfa un 5 % menor: el flujo de la cruz centrada, a ±1 % del de la ley simulada (bloque 11 menos bloque 3).
+  4. El glow del color de su estrella: el de una estrella roja sale blanco.
+  5. Una estrella que pisa a otra en vez de sumar: un glow sobre una cruz, en `scripts/test_solape_flujo.js`.
+  6. El disco llevado también al vértice: el centro de una estrella movida 0,25 px sigue a 0,25 px.
+
+  El revisor no ha visto esas pruebas escritas. Lo demás que cambia después de `b498b76` aclara el texto (el margen
+  de `t`, los controles nulos y un redondeo en L808-5b), sin mover la regla ni ningún umbral.
