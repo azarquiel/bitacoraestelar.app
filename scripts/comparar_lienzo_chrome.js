@@ -84,7 +84,7 @@ var cf = R.ctxFotometrico(cielo);
 // 4. Comparación en la ventana.
 function media3(a) { return (a[0] + a[1] + a[2]) / 3; }
 var fondoC = media3(C.esquina), fondoN = (px[4 * (SIZE + 1)] + px[4 * (SIZE + 1) + 1] + px[4 * (SIZE + 1) + 2]) / 3;
-var s = { VC: 0, VN: 0, FC: 0, FN: 0, picoC: 0, picoN: 0, DNC: 0, DNN: 0, dnPicoC: 0, dnPicoN: 0, difV: 0, difDN: 0, nV: 0, fuera: 0 };
+var s = { VC: 0, VN: 0, FC: 0, FN: 0, picoC: 0, picoN: 0, DNC: 0, DNN: 0, dnPicoC: 0, dnPicoN: 0, difV: 0, difCanal: 0, difDN: 0, nV: 0, fuera: 0 };
 var mapaV = [], mapaDN = [];
 for (var k = 0; k < n * n; k++) {
   var x = escena.x0 + k % n, y = escena.y0 + Math.floor(k / n), i = y * SIZE + x;
@@ -95,6 +95,7 @@ for (var k = 0; k < n * n; k++) {
   s.picoC = Math.max(s.picoC, vC); s.picoN = Math.max(s.picoN, vN);
   s.DNC += eC; s.DNN += eN; s.dnPicoC = Math.max(s.dnPicoC, eC); s.dnPicoN = Math.max(s.dnPicoN, eN);
   if (vC || vN) { s.nV++; s.difV = Math.max(s.difV, Math.abs(vC - vN)); }
+  for (var c = 0; c < 3; c++) s.difCanal = Math.max(s.difCanal, Math.abs(C.capa[k][c] - capa[i * 3 + c]));
   var difDN = Math.abs(eC - eN);
   if (difDN > s.difDN) { s.difDN = difDN; s.xMax = x; s.yMax = y; }
   if (difDN > 3) s.fuera++;
@@ -115,6 +116,7 @@ console.log(fila5(['lineal', 'ΣV', s.VC.toFixed(0), s.VN.toFixed(0), pct(s.VC, 
 console.log(fila5(['lineal', 'ΣF/Fref', s.FC.toFixed(1), s.FN.toFixed(1), pct(s.FC, s.FN)]));
 console.log(fila5(['lineal', 'pico v', s.picoC.toFixed(0), s.picoN.toFixed(0), pct(s.picoC, s.picoN)]));
 console.log(fila5(['lineal', 'máx |Δv| por píxel (' + s.nV + ' px con señal)', '', '', s.difV.toFixed(0) + ' v']));
+console.log(fila5(['lineal', 'máx |Δv| en un canal, sin redondear', '', '', s.difCanal + ' v']));
 console.log(fila5(['pantalla', 'fondo (DN)', fondoC.toFixed(0), fondoN.toFixed(0), '']));
 console.log(fila5(['pantalla', 'Σ(DN − fondo) en la ventana', s.DNC.toFixed(0), s.DNN.toFixed(0), pct(s.DNC, s.DNN)]));
 console.log(fila5(['pantalla', 'pico − fondo', s.dnPicoC.toFixed(0), s.dnPicoN.toFixed(0), pct(s.dnPicoC, s.dnPicoN)]));

@@ -316,4 +316,26 @@ var EXCEPCIONES_PANTALLA = {
 };
 function topePantalla(g, fe) { var x = EXCEPCIONES_PANTALLA[g + '/' + fe]; return x != null ? x + 0.1 : 2; }
 
-module.exports = { topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+/* Flujo de la capa en cada píxel (canal verde), menos el de `sin` si se da: la
+   estrella con araña menos la misma sin ella deja sola la espiga (#808). Las dos,
+   medidas con conCapa. El origen es el vértice de píxel más cercano a la estrella. */
+function mapaFlujo(con, sin) {
+  var mapa = {}, N = REF.size, X = Math.round(con.x), Y = Math.round(con.y);
+  for (var i = 0; i < N * N; i++) {
+    var e = R.flujoDeValor(con.capa[i * 3 + 1], 1, con.rango) - (sin ? R.flujoDeValor(sin.capa[i * 3 + 1], 1, con.rango) : 0);
+    if (Math.abs(e) > 1e-9) mapa[(i % N - X) + ',' + (Math.floor(i / N) - Y)] = e;
+  }
+  return mapa;
+}
+function sumaMapa(m) { return Object.keys(m).reduce(function (s, k) { return s + m[k]; }, 0); }
+/* Fracción de la luz que cambia de píxel entre dos fases: 0 = misma
+   forma, 1 = ningún píxel en común. Cada fase va dividida por su propio flujo,
+   así que no cuenta cuánta luz hay. Sin luz no hay forma: NaN, que es un fallo. */
+function forma(a, b) {
+  var A = sumaMapa(a), B = sumaMapa(b), cambio = 0;
+  if (!(A > 0 && B > 0)) return NaN;
+  Object.keys(Object.assign({}, a, b)).forEach(function (k) { cambio += Math.abs((b[k] || 0) / B - (a[k] || 0) / A); });
+  return cambio / 2;
+}
+
+module.exports = { mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

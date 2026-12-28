@@ -10,38 +10,26 @@
      node scripts/spike_808_fase.js modelo              lo descartado: por área y en su sitio
      node scripts/spike_808_fase.js leyes               siete maneras de sumar la espiga, en doce celdas (3 min)
 
-   Con -main detrás del tipo (arana-main…), la estrella entera va por el
-   lienzo, que es lo que hacía main antes de #808. */
+   Detrás del tipo (arana-main, centrada-mala…):
+     -main      la estrella entera por el lienzo, que es lo que hacía main antes de #808
+     -prevista  la ley elegida, simulada aquí en vez de la de producción
+     -mala      la misma con tres errores que los listones tienen que cazar: la cruz
+                blanca en una estrella de color, el brazo sin recortar al borde del
+                lienzo y el glow anclado en Math.floor(x) + 1 */
 'use strict';
 var OCULARES = [55, 40, 32, 25, 17, 12, 9, 6, 4, 2.5];
-var tipo = process.argv[2] || '', base = tipo.replace('-main', '');
+var tipo = process.argv[2] || '', base = tipo.replace(/-(main|prevista|mala)$/, ''), modo = tipo.slice(base.length + 1);
 var GS = { arana: [2, 6, 8, 9.5], sin: [2, 6, 8, 9.5], centrada: [2, 6, 8, 9.5], glow: [0.05, 1, 2], leyes: [2, 6, 8, 9.5] }[base];
-if (base === 'leyes') OCULARES = [55, 12, 4];
-var CABECERA = 'f_e\tg\tΣF\tΔΣF %\tΣ pantalla\tΔΣ pantalla %' + (base === 'arana' ? '\tsin araña, ΔΣ pantalla %\tespiga, % de Σ\tΔ espiga, % de Σ\tΔ flujo de la espiga %\tforma %' : '');
+if (base === 'leyes' || modo === 'prevista' || modo === 'mala') OCULARES = [55, 12, 4];
+var CABECERA = 'f_e\tg\tΣF\tΔΣF %\tΣ pantalla\tΔΣ pantalla %' + ({ arana: '\tsin araña, ΔΣ pantalla %\tespiga, % de Σ\tΔ espiga, % de Σ\tΔ flujo de la espiga %\tforma %', glow: '\tforma %\tcentrado: máx |Δv| frente al lienzo' }[base] || '');
 if (base === 'leyes') CABECERA = 'f_e\tg\tΣF sin araña\tΣF\tΔΣF %\tΣ pantalla\tΔΣ pantalla %\tΔ espiga, % de Σ\tforma %\tley';
-if (base === 'centrada') CABECERA = 'f_e\tg\tΣF del lienzo\tΣF\tcambia %\tΣ pantalla del lienzo\tΣ pantalla\tcambia %\tcruz: v máx en el lienzo\tcruz: máx |Δv|';
+if (base === 'centrada') CABECERA = 'f_e\tg\tΣF del lienzo\tΣF\tcambia %\tΣ pantalla del lienzo\tΣ pantalla\tcambia %\tcruz: v máx en el lienzo\tmáx |Δv|\tcruz roja: v máx en el lienzo\tmáx |Δv|\tcruz cortada por el borde: v máx en el lienzo\tmáx |Δv|';
 
 function medir(op, d) {
-  return require('./harness_auditoria_estrellas.js').medir(Object.assign({ dx: d[0], dy: d[1], conCapa: true }, op, tipo !== base ? { rasterArea: false } : {}));
+  return require('./harness_auditoria_estrellas.js').medir(Object.assign({ dx: d[0], dy: d[1], conCapa: true }, op, modo === 'main' ? { rasterArea: false } : {}));
 }
-// Flujo que añade la espiga en cada píxel (canal verde), con el origen en el vértice de píxel más cercano a la estrella.
-function mapaEspiga(con, sin) {
-  var flujo = global.window.BitacoraGaiaRender.flujoDeValor, mapa = {}, X = Math.round(con.x), Y = Math.round(con.y);
-  for (var i = 0; i < 720 * 720; i++) {
-    var e = flujo(con.capa[i * 3 + 1], 1, con.rango) - flujo(sin.capa[i * 3 + 1], 1, con.rango);
-    if (Math.abs(e) > 1e-9) mapa[(i % 720 - X) + ',' + (Math.floor(i / 720) - Y)] = e;
-  }
-  return mapa;
-}
-/* Fracción de la luz de la espiga que cambia de píxel entre dos fases: 0 = misma
-   forma, 1 = ningún píxel en común. Cada fase va dividida por su propio flujo:
-   la amplitud va en su columna. */
-function suma(m) { return Object.keys(m).reduce(function (s, k) { return s + m[k]; }, 0); }
-function forma(a, b) {
-  var A = suma(a), B = suma(b), cambio = 0;
-  Object.keys(Object.assign({}, a, b)).forEach(function (k) { cambio += Math.abs((b[k] || 0) / B - (a[k] || 0) / A); });
-  return cambio / 2;
-}
+// Máximo |Δ| con signo, en %. Un NaN (la cruz no está) no se pierde: sale NaN, que es un fallo.
+function peor(l) { return 100 * l.reduce(function (a, b) { return isNaN(b) || Math.abs(b) > Math.abs(a) ? b : a; }, 0); }
 /* ΣF y Σ de pantalla: máximo |Δ| con signo frente a δ = 0. La espiga es la
    estrella con araña menos la misma sin ella: cuánto cambian su Σ de pantalla (en
    % de la estrella), su flujo y su forma. */
@@ -50,17 +38,22 @@ function celda(fe, g) {
   if (base === 'glow') op.g += H.medir({ g: 5, fe: fe, pantalla: false }).mlim;
   var fases = [[0, 0]].concat(H.DESPLAZAMIENTOS).map(function (d) {
     var m = medir(Object.assign({ arana: base === 'arana' }, op), d), r = { F: m.lineal.sumaF, P: m.pantalla.suma };
-    if (base === 'arana') { var sin = medir(op, d); r.sin = sin.pantalla.suma; r.mapa = mapaEspiga(m, sin); }
+    if (base === 'arana') { var sin = medir(op, d); r.sin = sin.pantalla.suma; r.mapa = H.mapaFlujo(m, sin); }
+    if (base === 'glow') r.mapa = H.mapaFlujo(m);
     return r;
   });
   var c = fases[0];
-  function peor(f) { return fases.map(f).reduce(function (a, b) { return Math.abs(b) > Math.abs(a) ? b : a; }, 0) * 100; }
-  var fila = [c.F, peor(function (r) { return r.F / c.F - 1; }), c.P, peor(function (r) { return r.P / c.P - 1; })];
+  function cambia(f) { return peor(fases.map(f)); }
+  var fila = [c.F, cambia(function (r) { return r.F / c.F - 1; }), c.P, cambia(function (r) { return r.P / c.P - 1; })];
   if (base === 'arana') fila.push(
-    peor(function (r) { return r.sin / c.sin - 1; }), 100 * (c.P - c.sin) / c.P,
-    peor(function (r) { return ((r.P - r.sin) - (c.P - c.sin)) / c.P; }),
-    peor(function (r) { return suma(r.mapa) / suma(c.mapa) - 1; }),
-    peor(function (r) { return forma(c.mapa, r.mapa); }));
+    cambia(function (r) { return r.sin / c.sin - 1; }), 100 * (c.P - c.sin) / c.P,
+    cambia(function (r) { return ((r.P - r.sin) - (c.P - c.sin)) / c.P; }),
+    cambia(function (r) { return H.sumaMapa(r.mapa) / H.sumaMapa(c.mapa) - 1; }));
+  if (base !== 'sin') fila.push(cambia(function (r) { return H.forma(c.mapa, r.mapa); }));
+  if (base === 'glow') {
+    var v = [{}, { rasterArea: false }].map(function (x) { return medir(Object.assign({ pantalla: false }, op, x), [0, 0]).capa; });
+    fila.push(v[0].reduce(function (a, b, i) { return Math.max(a, Math.abs(b - v[1][i])); }, 0));
+  }
   return [fe, g].concat(fila.map(function (x) { return x.toFixed(2); })).join('\t');
 }
 
@@ -79,8 +72,10 @@ var LEYES = {
   'en v, a lo largo en su sitio': { v: 'real', real: true },
   'en v, a lo largo en su sitio, media 4×4': { v: 'real', real: true, media: 4 }
 };
-function leyes(fe, g) {
-  var H = require('./harness_auditoria_estrellas.js'), R = global.window.BitacoraGaiaRender, cf = R.config.spikes, pintar = R.capaEstrellas, ley;
+// Cambia capaEstrellas por la ley dada; con rasterArea: false sigue pintando producción.
+function simular(ley) {
+  require('./harness_auditoria_estrellas.js');
+  var R = global.window.BitacoraGaiaRender, cf = R.config.spikes, pintar = simular.pintar = simular.pintar || R.capaEstrellas;
   function F(v) { return R.flujoDeValor(v, 1, 11.5); }
   function tramo(st, t) { for (var k = 1; k < st.length; k++) if (t <= st[k][0]) return st[k - 1][1] + (t - st[k - 1][0]) / (st[k][0] - st[k - 1][0]) * (st[k][1] - st[k - 1][1]); return 0; }
   function disco(e, x, y) {
@@ -97,40 +92,59 @@ function leyes(fe, g) {
   }
   function suma(l) { return l.reduce(function (a, b) { return a + b; }, 0); }
   R.capaEstrellas = function (est, o, SIZE) {
-    var out = pintar(est, Object.assign({}, o, { arana: false }), SIZE), e = R.planEstrellas(est, o, SIZE)[0];
-    if (!o.arana) return out;
-    var X = Math.round(e.x), Y = Math.round(e.y), n = Math.ceil(e.L) + 1, sub = ley.media || 1, px = [], S = 0, T = 0;
-    function exceso(i, j, x0, y0) {   // flujo que añade la cruz al píxel, con la estrella en (x0, y0) desde el vértice
+    var e = R.planEstrellas(est, o, SIZE)[0];
+    if (!R.config.rasterArea || !(e.L || e.aGlow != null)) return pintar(est, o, SIZE);
+    var out = pintar(e.L ? est : [], Object.assign({}, o, { arana: false }), SIZE), X = Math.round(e.x), Y = Math.round(e.y);
+    function sumar(i, j, ch, E) {   // en el píxel (i, j) desde el vértice
+      var x = X + i, y = Y + j, q = (y * SIZE + x) * 3 + ch;
+      if (ley.mala || (x >= 0 && y >= 0 && x < SIZE && y < SIZE)) out[q] = R.valorDeFlujo(F(out[q]) + E, 1, 11.5);
+    }
+    if (!e.L) {   // glow: media de 16×16 submuestras
+      if (ley.mala) X = Math.floor(e.x) + 1;
+      for (var r = Math.ceil(e.r), p = 0; p < 4 * r * r; p++) {
+        for (var gi = p % (2 * r) - r, gj = Math.floor(p / (2 * r)) - r, k = 0, G = 0; k < 256; k++) G += F(255 * Math.min(1, e.aGlow) * tramo([[0, 0.9], [0.5, 0.3], [1, 0]], Math.hypot(gi + (k % 16 + 0.5) / 16, gj + (Math.floor(k / 16) + 0.5) / 16) / e.r)) / 256;
+        for (var ch = 0; ch < 3; ch++) sumar(gi, gj, ch, G);
+      }
+      return out;
+    }
+    var n = Math.ceil(e.L) + 1, sub = ley.media || 1;
+    function exceso(i, j, x0, y0, tono) {   // flujo que añade la cruz al píxel, con la estrella en (x0, y0) desde el vértice
       var E = 0;
       for (var k = 0; k < sub * sub; k++) {
         var x = i + (k % sub + 0.5) / sub, y = j + (Math.floor(k / sub) + 0.5) / sub;
-        var c = ley.real ? brazos(e, x - x0, y - y0, i + 0.5, j + 0.5) : brazos(e, x, y, i + 0.5, j + 0.5);
+        var c = (ley.real ? brazos(e, x - x0, y - y0, i + 0.5, j + 0.5) : brazos(e, x, y, i + 0.5, j + 0.5)).map(function (v) { return v * tono; });
         if (!ley.v) { E += suma(c.map(F)) / (sub * sub); continue; }
         var d = ley.v === 'real' ? disco(e, x - x0, y - y0) : disco(e, x, y);
         E += (F(Math.min(255, d + suma(c))) - F(d)) / (sub * sub);
       }
       return E;
     }
-    for (var j = -n; j < n; j++) for (var i = -n; i < n; i++) {
-      if (Math.min(Math.abs(i + 0.5), Math.abs(j + 0.5)) > cf.grosor) continue;
-      var E = exceso(i, j, e.x - X, e.y - Y);
-      if (ley.fija) { S += E; T += exceso(i, j, 0, 0); }
-      if (E > 0) px.push([((Y + j) * SIZE + X + i) * 3, E]);
-    }
-    px.forEach(function (p) { for (var ch = 0; ch < 3; ch++) out[p[0] + ch] = R.valorDeFlujo(F(out[p[0] + ch]) + p[1] * (ley.fija ? T / S : 1), 1, 11.5); });
+    e.col.forEach(function (c, ch) {
+      var px = [], S = 0, T = 0, tono = ley.mala ? 1 : c / 255;
+      for (var j = -n; j < n; j++) for (var i = -n; i < n; i++) {
+        if (Math.min(Math.abs(i + 0.5), Math.abs(j + 0.5)) > cf.grosor) continue;
+        var E = exceso(i, j, e.x - X, e.y - Y, tono);
+        if (ley.fija) { S += E; T += exceso(i, j, 0, 0, tono); }
+        if (E > 0) px.push([i, j, E]);
+      }
+      px.forEach(function (p) { sumar(p[0], p[1], ch, p[2] * (ley.fija ? T / S : 1)); });
+    });
     return out;
   };
+}
+// Tres desplazamientos, no nueve: son siete leyes.
+function leyes(fe, g) {
+  var H = require('./harness_auditoria_estrellas.js');
   var fases = [[0, 0], [0.25, 0.25], [0.5, 0], [0.5, 0.5]];
   function barrer(arana) { return fases.map(function (d) { return H.medir({ g: g, fe: fe, arana: arana, dx: d[0], dy: d[1], conCapa: true }); }); }
-  function peor(l) { return l.reduce(function (a, b) { return Math.abs(b) > Math.abs(a) ? b : a; }, 0) * 100; }
   var sin = barrer(false);
   return Object.keys(LEYES).map(function (nombre) {
-    ley = LEYES[nombre];
-    var con = barrer(true), F0 = con[0].lineal.sumaF, P0 = con[0].pantalla.suma, mapas = con.map(function (m, i) { return mapaEspiga(m, sin[i]); });
+    simular(LEYES[nombre]);
+    var con = barrer(true), F0 = con[0].lineal.sumaF, P0 = con[0].pantalla.suma, mapas = con.map(function (m, i) { return H.mapaFlujo(m, sin[i]); });
     return [fe, g].concat([sin[0].lineal.sumaF, F0, peor(con.map(function (m) { return m.lineal.sumaF / F0 - 1; })), P0,
       peor(con.map(function (m) { return m.pantalla.suma / P0 - 1; })),
       peor(con.map(function (m, i) { return (m.pantalla.suma - sin[i].pantalla.suma - P0 + sin[0].pantalla.suma) / P0; })),
-      peor(mapas.map(function (m) { return forma(mapas[0], m); }))
+      peor(mapas.map(function (m) { return H.forma(mapas[0], m); }))
     ].map(function (x) { return x.toFixed(2); }), nombre).join('\t');
   }).join('\n');
 }
@@ -139,15 +153,21 @@ function leyes(fe, g) {
    la estrella con araña menos la misma sin ella: en el lienzo se resta en v, que
    es como la suma (salvo donde satura), y por área en flujo. */
 function centrada(fe, g) {
-  function una(arana, lienzo) { return medir(Object.assign({ fe: fe, g: g, arana: arana, pantalla: arana }, lienzo ? { rasterArea: false } : {}), [0, 0]); }
-  var m = una(true), m0 = una(false), l = una(true, true), l0 = una(false, true), R = global.window.BitacoraGaiaRender, pico = 0, peor = 0;
-  for (var i = 1; i < 720 * 720 * 3; i += 3) {
-    if (l.capa[i] > 254) continue;
-    var cruz = l.capa[i] - l0.capa[i], E = R.flujoDeValor(m.capa[i], 1, m.rango) - R.flujoDeValor(m0.capa[i], 1, m.rango);
-    pico = Math.max(pico, cruz); peor = Math.max(peor, Math.abs(R.valorDeFlujo(Math.max(0, E), 1, m.rango) - cruz));
+  function una(op, lienzo) { return medir(Object.assign({ fe: fe, g: g }, op, lienzo ? { rasterArea: false } : {}), [0, 0]); }
+  function cruz(op) {   // v máximo de la cruz en el lienzo y su máximo |Δv|, en los tres canales
+    var v4 = [[true, false], [false, false], [true, true], [false, true]].map(function (k) { return una(Object.assign({ arana: k[0], pantalla: false }, op), k[1]); });
+    var m = v4[0], m0 = v4[1], l = v4[2], l0 = v4[3], R = global.window.BitacoraGaiaRender, pico = 0, difiere = 0;
+    for (var i = 0; i < l.capa.length; i++) {
+      if (l.capa[i] > 254) continue;
+      var v = l.capa[i] - l0.capa[i], E = R.flujoDeValor(m.capa[i], 1, m.rango) - R.flujoDeValor(m0.capa[i], 1, m.rango);
+      pico = Math.max(pico, v); difiere = Math.max(difiere, Math.abs(R.valorDeFlujo(Math.max(0, E), 1, m.rango) - v));
+    }
+    return [pico, difiere];
   }
-  return [fe, g].concat([l.lineal.sumaF, m.lineal.sumaF, 100 * (m.lineal.sumaF / l.lineal.sumaF - 1), l.pantalla.suma, m.pantalla.suma,
-    100 * (m.pantalla.suma / l.pantalla.suma - 1), pico, peor].map(function (x) { return x.toFixed(2); })).join('\t');
+  var m = una({ arana: true }), l = una({ arana: true }, true);
+  return [fe, g].concat([l.lineal.sumaF, m.lineal.sumaF, 100 * (m.lineal.sumaF / l.lineal.sumaF - 1), l.pantalla.suma, m.pantalla.suma, 100 * (m.pantalla.suma / l.pantalla.suma - 1)]
+    .concat(cruz({}), cruz({ bprp: 2 }), cruz({ dx: 340 }))
+    .map(function (x) { return x.toFixed(2); })).join('\t');
 }
 
 // Valor de capa v (canal verde) de siete filas a 15 px del centro: g 2 a f_e 55.
@@ -212,9 +232,10 @@ function modelo() {
   });
 }
 
+if (modo === 'prevista' || modo === 'mala') simular({ mala: modo === 'mala' });
 if (tipo === 'modelo') modelo();
 else if (base === 'corte') corte();
-else if (!GS) { console.error('uso: node scripts/spike_808_fase.js arana|sin|glow|corte[-main] [F_E G] | leyes|centrada [F_E G] | modelo'); process.exitCode = 2; }
+else if (!GS) { console.error('uso: node scripts/spike_808_fase.js arana|sin|glow|centrada|corte[-main|-prevista|-mala] [F_E G] | leyes [F_E G] | modelo'); process.exitCode = 2; }
 else if (process.argv.length > 4) console.log(({ leyes: leyes, centrada: centrada }[base] || celda)(Number(process.argv[3]), Number(process.argv[4])));
 else {
   var cola = [], filas = [], hechas = 0;
