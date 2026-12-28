@@ -19,14 +19,16 @@
      · arc + fill evalúa el degradado en el centro de cada píxel y antialiasa
        el borde con 4×4 submuestras: en el disco y la aureola, ≤ 2 v por píxel
        y hasta el 1,72 % de ΣF, con GPU y sin ella;
-     · blur es una gaussiana exacta separable: ≤ 1 DN en bordes de saturación;
+     · blur es una gaussiana exacta separable: en estrellas normales, saturadas
+       o no, ≤ 1 DN por píxel y hasta el 0,78 % de la Σ de pantalla (g 10 a
+       f_e 12);
      · drawImage muestrea bilineal en el centro del píxel destino y pinta entero
        el que lo tiene en [x0, x1). Chrome, en (x0, x1], y con GPU lo pesa por
        lo que cubre el rectángulo;
-     · shortcut: el glow y las espigas no cumplen el listón (≤ 0,5 %, ≤ 3 DN).
-       En pantalla, hasta el 10,5 % de la Σ de un glow suelto, el 0,9 % de la
-       de M13 y 5 DN en las espigas de M45; si un arnés juzga por debajo,
-       medirlo en Chrome (#863).
+     · shortcut: ese desenfoque, el glow y las espigas no cumplen el listón
+       (≤ 0,5 %, ≤ 3 DN). En pantalla, hasta el 10,5 % de la Σ de un glow
+       suelto, el 0,9 % de la de M13 y 5 DN en las espigas de M45; si un arnés
+       juzga por debajo, medirlo en Chrome (#863).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin
