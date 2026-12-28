@@ -37,11 +37,15 @@
 #mw-obs-form .panel label.field {margin-bottom:14px;}
 #mw-obs-form .panel .row {gap:12px;}
 
-/* ── Selector de objeto: pestañas (estrellas de carbono / cualquier objeto) ── */
+/* ── Selector de objeto: pestañas (estrellas de carbono / cualquier objeto) ──
+   Una debajo de otra si no caben. El tema de WordPress no deja partir el texto de
+   los botones: sin white-space:normal, en el móvil se salen del panel (#865). */
 #mw-obs-form .obj-tabs {
-  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));
+  gap:6px;margin-bottom:12px;
 }
 #mw-obs-form .obj-tab {
+  white-space:normal;
   padding:8px 10px;border:1px solid var(--linea);border-radius:9px;
   background:var(--noche-2);color:var(--tinta-tenue);cursor:pointer;
   font-family:inherit !important;font-size:12.5px !important;font-weight:500 !important;

@@ -829,8 +829,8 @@
      del ruido del stack. Aquí se sigue el perfil hasta PS1.muHalo.
 
      El perfil NO se ajusta a los píxeles: ya viene ajustado en el catálogo. Las
-     columnas r_e, b/a, PA, n y B/T salen de gen_galaxias.py, que resuelve r_e
-     para que la isofota de 25 caiga en el D25 del RC3 y reparte la luz entre
+     columnas r_e, b/a, PA, n y B/T salen de gen_galaxias.py, que toma r_e del
+     RC3 —medido, o el semieje por la mediana de su tipo— y reparte la luz entre
      bulbo (n=4, r_e·0,2) y disco (n del tipo). Reproducir aquí ESE MISMO modelo
      (`perfil_total` del generador) es lo consistente: un ajuste propio a las
      alas ruidosas del parche daría un perfil distinto del que ya ancla el nivel
@@ -1031,7 +1031,7 @@
 
   /* ── Índice de Sérsic MEDIDO: el que decide la puerta ───────────────────────
      El `n` de la columna 9 NO es una medida: gen_galaxias.py lo saca del tipo de
-     Hubble y solo vale 1 o 4. Vale para el perfil —r_e se resolvió con él— pero
+     Hubble y solo vale 1 o 4. Vale para el perfil —reparte la luz con él— pero
      no para decidir si una galaxia es tendida o concentrada, que es lo que la
      puerta pregunta.
      Primero manda el n AJUSTADO de S4G (columna 12; 617 de las 1295 filas). Donde
@@ -1148,11 +1148,11 @@
      hay dato queda el cielo pelado: exactamente el render de la fase 1, y sin
      recorrer un solo píxel de más. */
 
-  /* Ejes (DIÁMETROS, ′) de la isofota de 25 mag/arcsec² del modelo. El RC3 los
-     trae, pero galaxias-datos.js guarda r_e y b/a en su lugar: gen_galaxias.py
-     resuelve el uno del otro (resolver_re), así que reconstruirlos aquí del
-     mismo modelo devuelve el D25 del catálogo, no una medida nueva. */
-  var PS1_MU_ISOFOTA = 25.0;                          // = MU_ISOFOTA del generador
+  /* Ejes (DIÁMETROS, ′) de la isofota de 25 mag/arcsec² del modelo. No son
+     el D25 del RC3, que galaxias-datos.js no guarda: salen del perfil que se
+     pinta. De mediana miden 1,25 veces el D25 en espirales e irregulares y 0,9
+     en elípticas y lenticulares (#868). */
+  var PS1_MU_ISOFOTA = 25.0;                          // la isofota que define D25
   function ps1EjesArcmin(comps, ba) {
     var r = 0;
     for (var i = 0; i < comps.length; i++) {
@@ -1694,8 +1694,8 @@
      cielo, cuando el disco exponencial del propio RC3 predice casi el mismo
      brillo que a 1′—, así que el anclaje mete toda esa luz en lo poco que la
      imagen sí trae y sale un bulbo suelto. Juzgado por el usuario, 11-ago-2026.
-     Son tres en todo el catálogo al norte de −30°: M31 (8 %), IC 342 (17 %) y
-     M33 (23 %); la siguiente ya está en el 66 %. Se quedan sin capa, como
+     Son dos en todo el catálogo al norte de −30°: M31 (8 %) y M33 (23 %); la
+     siguiente, Draco, ya está en el 60 %. Se quedan sin capa, como
      estaban — y el aviso de la ficha 12 lo dice, así que la ley vive aquí y no
      repetida en los dos sitios. */
   function ps1CabeEnParche(g) {
@@ -2316,8 +2316,7 @@
      parche de M51 protege también a NGC 5195 sin saber quién es, y una escena
      futura con más componentes difusos (nebulosa + cúmulo asociado) entra por
      la misma puerta. El radio es el de la isofota μ=muEscena del mismo modelo
-     de Sérsic que ancla el nivel (r_e del catálogo se resolvió para que esa
-     isofota caiga en el D25): la escena es lo que se está REPRODUCIENDO, no
+     de Sérsic que ancla el nivel: la escena es lo que se está REPRODUCIENDO, no
      una opinión sobre a quién pertenece cada estrella.
      El centro sale de la WCS del recorte si la hay, como las estrellas; con el
      afín solo, igual de válido a estas distancias. Componentes cuya elipse no
