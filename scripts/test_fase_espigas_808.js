@@ -43,9 +43,10 @@ var glow = H.medir({ g: 5, fe: 55, pantalla: false }).mlim + 1;
 });
 
 console.log('2. La estrella centrada no cambia al girarla 90°, y cerca de un borde es la misma, recortada');
-(function () {
-  function capa(dx, dy) { return H.medir({ g: 2, fe: 55, arana: true, pantalla: false, conCapa: true, dx: dx, dy: dy }).capa; }
-  var N = H.REF.size, a = capa(0, 0);
+// A 340 px del centro se sale un brazo; a 358, parte del glow, que recortado no se ajusta a su flujo continuo: de ahí sus 0,5 v.
+[['la cruz', { g: 2, fe: 55, arana: true }, 340, 1e-3], ['el glow', { g: glow, fe: 55 }, 358, 0.5]].forEach(function (caso) {
+  function capa(dx, dy) { return H.medir(Object.assign({ pantalla: false, conCapa: true, dx: dx, dy: dy }, caso[1])).capa; }
+  var N = H.REF.size, a = capa(0, 0), lejos = caso[2];
   function peor(b, origen) {   // origen(x, y): el píxel de `a` que tiene que salir ahí
     var p = 0;
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
@@ -55,12 +56,12 @@ console.log('2. La estrella centrada no cambia al girarla 90°, y cerca de un bo
     return p;
   }
   var giro = peor(a, function (x, y) { return [N - 1 - y, x]; });
-  ok(giro < 1e-3, 'girada, ' + giro.toExponential(1) + ' v');
-  [[340, 0], [-340, 0], [0, 340], [0, -340]].forEach(function (d) {   // a 340 px del centro se sale un brazo
+  ok(giro < 1e-3, caso[0] + ' al girar, ' + giro.toExponential(1) + ' v');
+  [[lejos, 0], [-lejos, 0], [0, lejos], [0, -lejos]].forEach(function (d) {
     var borde = peor(capa(d[0], d[1]), function (x, y) { return [x - d[0], y - d[1]]; });
-    ok(borde < 1e-3, 'junto al borde (' + d + '), ' + borde.toExponential(1) + ' v');
+    ok(borde < caso[3], caso[0] + ' junto al borde (' + d + '), ' + borde.toExponential(1) + ' v');
   });
-})();
+});
 
 console.log('3. Fuera del disco, la cruz centrada es la del lienzo a ±3 v en los tres canales (estrella roja), también en otro campo y otro lienzo');
 [{}, { afov: 100 }, { size: 1440 }].forEach(function (otro) {
@@ -106,6 +107,16 @@ console.log('7. Ninguna estrella pasa por el lienzo');
   ok(cuenta({ g: glow, fe: 55 }) === 0, 'con glow');
   ok(cuenta({ g: 6, fe: 55, arana: true, rasterArea: false }) > 0, 'con rasterArea: false sí pasa');
   global.document.createElement = crear;
+})();
+
+console.log('8. En otro campo aparente el glow cambia de radio, y su luz con el cuadrado del radio, ±1 %');
+(function () {
+  function mide(afov) { return H.medir({ g: glow, fe: 55, afov: afov, pantalla: false }); }
+  var a = mide(H.REF.afov);
+  [50, 100].forEach(function (afov) {
+    var b = mide(afov), k = b.plan.r / a.plan.r, d = 100 * (b.lineal.sumaF / a.lineal.sumaF / (k * k) - 1);
+    ok(Math.abs(k - 1) > 0.05 && Math.abs(d) <= 1, afov + '°: radio × ' + k.toFixed(3) + ', luz a ' + d.toFixed(2) + ' % de lo que toca');
+  });
 })();
 
 console.log(fallos ? '\n✗ ' + fallos + ' fallo(s).' : '\n✓ Todo correcto.');
