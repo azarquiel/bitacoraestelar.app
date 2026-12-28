@@ -124,3 +124,25 @@ es una fila en `bitacora_categorias_mapa()`, otra en la leyenda y el test.
   `bitacora_objetos_migrar_cumulo_nebulosa()` (`bitacora_cumulo_nebulosa_v1`,
   versión 1.39.2): toda fila `emision` o `abierto` cuyo Type sea `Cl+N`.
 - El tipo declarado en la observación sigue ganando sobre todo esto.
+
+## Enmienda (2026-12-28): el OpenNGC también es la reserva de la clase de Hubble
+
+La regla `G → galaxia` dejaba la clase («¿espiral, elíptica?») solo en manos de la
+morfología de SIMBAD. Con el CDS y su espejo de Harvard caídos, toda galaxia
+guardada desde el 2026-12-20 quedó sin ella: «Sin categoría» en el viaje 82.
+
+- **Clase de Hubble.** Si la morfología de SIMBAD falta o no se entiende (`dGspD`
+  en NGC 147), se lee la columna `Hubble` del OpenNGC, solo en filas `G`. Si SIMBAD
+  da una clase legible, manda SIMBAD.
+- **Messier.** El `Type` de un Messier se busca por su NGC solo cuando no hay
+  `otype`. Aplicarlo siempre cambiaría de categoría a M42 o M16.
+- **Dato generado, no consulta**, como el tipo: `datos/ongc-reserva.json`, del mismo
+  `gen_ongc_tipo.py`.
+- **Lo que no está en el OpenNGC** (UGC, PGC) toma de NED la posición y el tipo
+  cuando SIMBAD no da nada (`bitacora_objeto_sin_simbad()`). De los códigos de NED
+  solo se acepta `G`: los demás son otro vocabulario. NED no da morfología: esas
+  galaxias quedan en `galaxia` hasta que SIMBAD vuelva y se pulse «Reclasificar».
+- Las filas guardadas se migran una vez, sin red, en
+  `bitacora_objetos_migrar_reserva_ongc()` (`bitacora_reserva_ongc_v1`, versión
+  1.43.0). Con los 408 objetos de producción del 2026-12-28 cambia 18.
+- Test: `scripts/test_objeto_sin_simbad.php`.

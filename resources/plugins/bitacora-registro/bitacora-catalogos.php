@@ -443,14 +443,24 @@ function bitacora_oac_dist_al( $identificador ) {
  * NED les devuelve z nulo, así que no estorban.
  */
 function bitacora_ned_dist_al( $identificador ) {
+    $ned = bitacora_ned_objeto( $identificador );
+    return $ned ? bitacora_distancia_por_redshift( $ned['z'] ) : null;
+}
+
+/**
+ * Lo que NED sabe de un objeto en UNA petición: array( ra, dec, otype, z ), con
+ * null en lo que no tenga, o null si no lo conoce o no contesta. `otype` es el
+ * código de NED, que no es el vocabulario de SIMBAD («GClstr», «*Cl»).
+ */
+function bitacora_ned_objeto( $identificador ) {
     $id = trim( (string) $identificador );
     if ( '' === $id ) {
         return null;
     }
-    $cache_key = 'bitacora_ned_dist_' . md5( strtolower( $id ) );
+    $cache_key = 'bitacora_ned_obj_' . md5( strtolower( $id ) );
     $cache = get_transient( $cache_key );
     if ( false !== $cache ) {
-        return is_numeric( $cache ) ? floatval( $cache ) : null; // 'nulo' o 'fallo'
+        return is_array( $cache ) ? $cache : null; // 'nulo' o 'fallo'
     }
 
     $respuesta = wp_remote_get(
@@ -458,14 +468,45 @@ function bitacora_ned_dist_al( $identificador ) {
         array( 'timeout' => 20 )
     );
     if ( ! is_wp_error( $respuesta ) && 200 === wp_remote_retrieve_response_code( $respuesta ) ) {
-        $z  = bitacora_ned_redshift_desde_json( wp_remote_retrieve_body( $respuesta ) );
-        $al = bitacora_distancia_por_redshift( $z );
-        if ( null !== $al ) {
-            set_transient( $cache_key, (string) $al, 30 * DAY_IN_SECONDS );
-            return $al;
+        $cuerpo = wp_remote_retrieve_body( $respuesta );
+        $datos  = json_decode( $cuerpo, true );
+        $ra     = $datos['Preferred']['Position']['RA'] ?? null;
+        $dec    = $datos['Preferred']['Position']['Dec'] ?? null;
+        $situado = is_numeric( $ra ) && is_numeric( $dec );
+        $objeto = array(
+            'ra'    => $situado ? floatval( $ra ) : null,
+            'dec'   => $situado ? floatval( $dec ) : null,
+            'otype' => (string) ( $datos['Preferred']['ObjType']['Value'] ?? '' ),
+            'z'     => bitacora_ned_redshift_desde_json( $cuerpo ),
+        );
+        if ( $situado || null !== $objeto['z'] ) {
+            set_transient( $cache_key, $objeto, 30 * DAY_IN_SECONDS );
+            return $objeto;
         }
     }
 
     bitacora_cachear_ausencia( $cache_key, bitacora_fallo_de_red( $respuesta ) );
     return null;
+}
+
+/**
+ * Reserva para cuando bitacora_simbad() no da nada (caído, o no conoce el objeto):
+ * misma forma de array, con la posición de NED. Del tipo solo se acepta «G»
+ * (galaxia), el único código que significa lo mismo en los dos catálogos. NED no
+ * da morfología: la clase de Hubble sale del OpenNGC (bitacora_ongc_hubble).
+ */
+function bitacora_objeto_sin_simbad( $identificador ) {
+    $ned = bitacora_ned_objeto( bitacora_alias_abell( $identificador ) ?: $identificador );
+    if ( ! $ned || null === $ned['ra'] ) {
+        return null;
+    }
+    return array(
+        'ra'          => $ned['ra'],
+        'dec'         => $ned['dec'],
+        'dist_al'     => null,
+        'morph'       => '',
+        'otype'       => 'G' === $ned['otype'] ? 'G' : '',
+        'sp_type'     => '',
+        'gaia_dr3_id' => null,
+    );
 }

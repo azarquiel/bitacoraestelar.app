@@ -887,11 +887,11 @@ function bitacora_oal_importar( $xml, $usuario_id, $confirmar = false ) {
         }
     }
 
-    // Las coordenadas que el compañero no puso las resuelve SIMBAD, igual que
-    // en el formulario. Solo al escribir: la vista previa no toca la red.
+    // Las coordenadas que el compañero no puso las resuelve SIMBAD (o NED si no
+    // contesta), igual que en el formulario. Solo al escribir: la vista previa no toca la red.
     foreach ( $grupos as $i => $g ) {
         if ( null === $g['ra'] || null === $g['dec'] ) {
-            $s = bitacora_simbad( $g['objeto'] );
+            $s = bitacora_simbad( $g['objeto'] ) ?: bitacora_objeto_sin_simbad( $g['objeto'] );
             if ( $s ) {
                 $grupos[ $i ]['ra']  = ( null === $g['ra'] ) ? $s['ra'] : $g['ra'];
                 $grupos[ $i ]['dec'] = ( null === $g['dec'] ) ? $s['dec'] : $g['dec'];

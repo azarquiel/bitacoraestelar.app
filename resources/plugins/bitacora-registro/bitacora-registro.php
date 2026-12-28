@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bitácora Registro
  * Description: Almacena observaciones astronómicas en una tabla propia (SQL estándar, portable). Expone un endpoint REST protegido por sesión de WordPress.
- * Version:     1.42.0
+ * Version:     1.43.0
  * Author:      Israel Pérez de Tudela Vázquez
  * License:     GPL-2.0-or-later
  *
@@ -745,6 +745,13 @@ function bitacora_crear_tabla() {
     if ( ! get_option( 'bitacora_cumulo_nebulosa_v1' ) ) {
         bitacora_objetos_migrar_cumulo_nebulosa();
         update_option( 'bitacora_cumulo_nebulosa_v1', 1 );
+    }
+
+    // Galaxias guardadas sin clase de Hubble con SIMBAD caído. Sin el JSON de la
+    // reserva no se marca como hecha.
+    if ( ! get_option( 'bitacora_reserva_ongc_v1' ) && bitacora_ongc_reserva() ) {
+        bitacora_objetos_migrar_reserva_ongc();
+        update_option( 'bitacora_reserva_ongc_v1', 1 );
     }
 
     update_option( 'bitacora_db_version', BITACORA_VERSION );
@@ -3631,12 +3638,63 @@ function bitacora_ongc_tipo( $identificador ) {
             $mapa = array();
         }
     }
-    $identificador = trim( (string) $identificador );
-    if ( ! preg_match( '/^(NGC|IC)\s*(\d+)$/i', $identificador, $m ) ) {
+    return (string) ( $mapa[ bitacora_ongc_clave( $identificador ) ] ?? '' );
+}
+
+/** «ngc 40» → «NGC0040», la clave del OpenNGC; '' si no es una designación NGC/IC. */
+function bitacora_ongc_clave( $identificador ) {
+    if ( ! preg_match( '/^(NGC|IC)\s*(\d+)$/i', trim( (string) $identificador ), $m ) ) {
         return '';
     }
-    $clave = strtoupper( $m[1] ) . str_pad( intval( $m[2] ), 4, '0', STR_PAD_LEFT );
-    return isset( $mapa[ $clave ] ) ? (string) $mapa[ $clave ] : '';
+    return strtoupper( $m[1] ) . str_pad( intval( $m[2] ), 4, '0', STR_PAD_LEFT );
+}
+
+/**
+ * Lo que el OpenNGC aporta solo cuando SIMBAD no da el dato (enmienda del ADR
+ * 0002): array( 'hubble' => {NGC2775: Sab}, 'messier' => {M48: NGC2548} ), o
+ * array() si falta el fichero. Lo genera scripts/gen_ongc_tipo.py.
+ */
+function bitacora_ongc_reserva() {
+    static $reserva = null;
+    if ( null === $reserva ) {
+        $archivo = __DIR__ . '/datos/ongc-reserva.json';
+        $reserva = file_exists( $archivo ) ? json_decode( (string) file_get_contents( $archivo ), true ) : array();
+        if ( ! is_array( $reserva ) ) {
+            $reserva = array();
+        }
+    }
+    return $reserva;
+}
+
+/** Clave NGC/IC de un número Messier («M 48» → «NGC2548»), o ''. */
+function bitacora_messier_ngc( $identificador ) {
+    if ( ! preg_match( '/^(?:M|Messier)\s*(\d+)$/i', trim( (string) $identificador ), $m ) ) {
+        return '';
+    }
+    return (string) ( bitacora_ongc_reserva()['messier'][ 'M' . intval( $m[1] ) ] ?? '' );
+}
+
+/** Clase de Hubble del OpenNGC para una galaxia NGC/IC/Messier, o ''. */
+function bitacora_ongc_hubble( $identificador ) {
+    $clave = bitacora_messier_ngc( $identificador ) ?: bitacora_ongc_clave( $identificador );
+    return (string) ( bitacora_ongc_reserva()['hubble'][ $clave ] ?? '' );
+}
+
+/**
+ * (tipo, color) de un objeto por su nombre, con lo que haya dado SIMBAD y, donde
+ * no haya dado nada, con la reserva del OpenNGC. SIMBAD manda: la clase de Hubble
+ * del OpenNGC solo entra si su morfología no se entiende, y el tipo de un Messier
+ * solo si no hay otype (con él, M42 y M16 cambiarían de categoría).
+ */
+function bitacora_clasificar_identificador( $identificador, $otype, $morph, $tipo_obs = '' ) {
+    $ongc = bitacora_ongc_tipo( $identificador );
+    if ( '' === $ongc && '' === $otype ) {
+        $ongc = bitacora_ongc_tipo( bitacora_messier_ngc( $identificador ) );
+    }
+    if ( '' === bitacora_clase_hubble( $morph ) ) {
+        $morph = bitacora_ongc_hubble( $identificador ) ?: $morph;
+    }
+    return bitacora_clasificar_objeto( $otype, $morph, $tipo_obs, $ongc );
 }
 
 /**
@@ -3761,15 +3819,15 @@ function bitacora_coords_texto( $l, $b, $d ) {
 
 /**
  * Completa la posición y metadatos de un objeto del mapa a partir de su
- * identificador (etiqueta/slug). Resuelve el objeto en SIMBAD para obtener
- * distancia y tipo morfológico. Las coordenadas se toman de $ra_dado/$dec_dado
+ * identificador (etiqueta/slug). Resuelve el objeto en SIMBAD (NED si no
+ * contesta) para obtener distancia y tipo morfológico. Las coordenadas se toman de $ra_dado/$dec_dado
  * si se pasan (p. ej. las de la propia observación); si no, de SIMBAD.
  * $dist_manual_al es la distancia (años luz) a usar si SIMBAD no la tiene.
  * Devuelve un array de campos para fusionar en la fila (coords_texto, top/edge,
  * gal_l/b, dist_al, tipo, morph, color) o WP_Error si no se puede colocar.
  */
 function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_dado = null, $dec_dado = null, $tipo_obs = '' ) {
-    $sim = bitacora_simbad( $identificador );
+    $sim = bitacora_simbad( $identificador ) ?: bitacora_objeto_sin_simbad( $identificador );
     $ident = bitacora_alias_abell( $identificador ) ?: $identificador; // peldaños de distancia: el mismo objeto que SIMBAD
 
     // Coordenadas: preferimos las dadas (de la observación); si no, las de SIMBAD.
@@ -3779,7 +3837,7 @@ function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_
     if ( null === $ra || null === $dec ) {
         return new WP_Error(
             'sin_coordenadas',
-            'No hay coordenadas para «' . $identificador . '» (no está en SIMBAD y no se dieron RA/Dec). No se puede colocar en el mapa.'
+            'No hay coordenadas para «' . $identificador . '» (no lo dan SIMBAD ni NED y no se dieron RA/Dec). No se puede colocar en el mapa.'
         );
     }
 
@@ -3812,11 +3870,10 @@ function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_
     $morph   = $sim ? $sim['morph'] : '';
     $otype   = $sim ? (string) $sim['otype'] : '';
     $sp_type = $sim ? (string) $sim['sp_type'] : '';
-    $ongc    = bitacora_ongc_tipo( $identificador );
 
     // Un solo sitio decide categoría Y color (otype SIMBAD + OpenNGC + morfología
     // + tipo del registro). Cierra el hueco donde los objetos MW caían en el default azul.
-    $clasificacion = bitacora_clasificar_objeto( $otype, $morph, $tipo_obs, $ongc );
+    $clasificacion = bitacora_clasificar_identificador( $identificador, $otype, $morph, $tipo_obs );
     $tipo  = $clasificacion['tipo'];
     $color = $clasificacion['color'];
 
@@ -4293,6 +4350,8 @@ function bitacora_objetos_backfill() {
  * existiera su categoría. 'abierto' entra por lo mismo pero con el OpenNGC (ADR
  * 0002): un cúmulo con nebulosidad (Cl+N) como IC 5146 se guardó 'abierto'
  * porque SIMBAD lo tipa OpC, y solo esta pasada puede reescribirlo a 'emision'.
+ * 'galaxia' (sin clase de Hubble) entra para completar la clase de las que se
+ * guardaron con SIMBAD caído.
  *
  * Solo toca esas dos columnas: la posición y la distancia ya guardadas se quedan
  * como están, para que una reclasificación no pueda estropear datos buenos.
@@ -4302,7 +4361,7 @@ function bitacora_objetos_reclasificar() {
     global $wpdb;
     $t_obj = bitacora_nombre_tabla_objetos();
     $filas = $wpdb->get_results(
-        "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('otro', '', 'desconocido', 'estrella', 'abierto') ORDER BY id ASC"
+        "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('otro', '', 'desconocido', 'estrella', 'abierto', 'galaxia') ORDER BY id ASC"
     );
     $hechos = 0;
     foreach ( (array) $filas as $o ) {
@@ -4312,9 +4371,8 @@ function bitacora_objetos_reclasificar() {
         // Sin respuesta de SIMBAD se conserva la morfología guardada: puede venir de
         // una consulta anterior que sí funcionó.
         $morph = ( $sim && '' !== (string) $sim['morph'] ) ? (string) $sim['morph'] : (string) $o->morph;
-        $ongc  = bitacora_ongc_tipo( $ident );
 
-        $c = bitacora_clasificar_objeto( $otype, $morph, '', $ongc );
+        $c = bitacora_clasificar_identificador( $ident, $otype, $morph );
         // Una reclasificación NUNCA empeora una fila: si SIMBAD no contesta, el
         // clasificador devuelve 'desconocido' y reescribirlo borraría lo que ya se
         // sabía. Importa desde que entran aquí las filas en 'estrella' —una
@@ -4351,6 +4409,31 @@ function bitacora_objetos_migrar_cumulo_nebulosa() {
             continue;
         }
         $c = bitacora_clasificar_objeto( '', '', '', $ongc );
+        $wpdb->update(
+            $t_obj,
+            array( 'tipo' => $c['tipo'], 'color' => $c['color'], 'actualizado_en' => current_time( 'mysql' ) ),
+            array( 'id' => intval( $o->id ) )
+        );
+        $hechos++;
+    }
+    return $hechos;
+}
+
+/**
+ * Da su categoría a los objetos guardados mientras SIMBAD no contestaba: galaxias
+ * sin clase de Hubble (NGC 2775) y Messier sin tipo (M48). Sin red: solo la reserva
+ * del OpenNGC. Escribe tipo y color, y nunca deja una fila peor; idempotente.
+ */
+function bitacora_objetos_migrar_reserva_ongc() {
+    global $wpdb;
+    $t_obj = bitacora_nombre_tabla_objetos();
+    $filas = $wpdb->get_results( "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('galaxia', 'desconocido', 'otro', '')" );
+    $hechos = 0;
+    foreach ( (array) $filas as $o ) {
+        $c = bitacora_clasificar_identificador( '' !== $o->etiqueta ? $o->etiqueta : $o->slug, '', (string) $o->morph );
+        if ( 'desconocido' === $c['tipo'] || $o->tipo === $c['tipo'] ) {
+            continue;
+        }
         $wpdb->update(
             $t_obj,
             array( 'tipo' => $c['tipo'], 'color' => $c['color'], 'actualizado_en' => current_time( 'mysql' ) ),
