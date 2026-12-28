@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): prerregistro, sin medir
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple la fase, coste sin medir
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -259,7 +259,7 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
 - **Control nulo.** La fase no tiene ruido: el cálculo es determinista y el control da 0,00 en ΣF. El del coste es
   `main` frente a una copia de `main`: 1,001 / 1,006 / 1,005 sin araña y 0,982 / 0,994 / 1,005 con ella. El de
   L808-7 son las estrellas que ya van por área: en seis corridas de #664, sin redondear, Chrome y Node dan el
-  mismo valor en los 238 píxeles con luz (`simulador_ocular/docs/validacion/coste_chrome_664.txt`). Dos de #663 se
+  mismo valor en los 258 píxeles con luz (`simulador_ocular/docs/validacion/coste_chrome_664.txt`). Dos de #663 se
   repiten junto a las doce filas: `--g 8 --dy 0.25 --ventana 20` y `--g 2 --dy 0.25 --ventana 40`. El de L808-5a es
   la misma estrella en dos lienzos, el de Chrome y el emulado de Node: suelta, centrada y con araña discrepa 1 o
   2 v, y en un campo entero, hasta 3 (`simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`). De ahí
@@ -475,3 +475,15 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   2. Si una parte vuelve al lienzo por el paso 1 o porque el dueño no acepte, nadie medía el código que queda: § Parada.
   3. Lo opcional también entra: el sí del dueño no salva un listón que falle (§ Qué es post hoc) y un rojo que ya dé
      `10f989f` no acaba el intento (§ Orden).
+
+### Resultado de la segunda enmienda #808 (28-12-2026)
+
+- **Paso 1, antes de medir el coste.** El render fijado entra en `3bb71d6` (blob
+  `b28093ed427513e1801d0504b9ffe9a3f390e59a`). Sobre ese commit, las doce huellas salen iguales a la columna `base` de
+  `coste_chrome_808.txt` y los cuatro bloques de fase, idénticos byte a byte a los 12 a 15 de `fase_808.txt`: de L808-1 a
+  L808-5c vale la tabla de la primera enmienda, y cumplen las trece filas. La batería completa da 176 de 176 tests en
+  verde.
+- **Dos cifras del prerregistro, corregidas antes de medir.** El control nulo de L808-7 decía 238 píxeles con luz: las
+  seis corridas de `coste_chrome_664.txt` suman 258, todos a 0 v. Y el fichero del control nulo de L808-6 no apunta la
+  versión de Chrome: 159.0.8154.113 es la que estaba instalada ese día. La de la tanda queda escrita con ella. No cambia
+  ningún listón.
