@@ -9,6 +9,7 @@
      node scripts/spike_808_fase.js corte               un brazo cortado de través en tres fases
      node scripts/spike_808_fase.js modelo              lo descartado: por área y en su sitio
      node scripts/spike_808_fase.js leyes               siete maneras de sumar la espiga, en doce celdas (3 min)
+     node scripts/spike_808_fase.js imagen SALIDA.png   la cruz antes y después, en píxeles de pantalla
 
    Detrás del tipo (arana-main, centrada-mala…):
      -main      la estrella entera por el lienzo, que es lo que hacía main antes de #808
@@ -232,10 +233,33 @@ function modelo() {
   });
 }
 
+/* Lo que se ve: a la izquierda por el lienzo, como en main; a la derecha, la regla.
+   Filas, g 2, 6 y 8. Columnas de cada mitad, δ 0, 0,25 y 0,5 en diagonal. f_e 55,
+   con araña; los 160 px centrales, a ×2. */
+function imagen(ruta) {
+  var H = require('./harness_auditoria_estrellas.js'), R = global.window.BitacoraGaiaRender, S = H.REF.size;
+  var N = 160, Z = 2, PASO = N * Z + 6, W = 6 * PASO - 6, A = 3 * PASO - 6, rgb = new Uint8Array(W * A * 3).fill(90);
+  [2, 6, 8].forEach(function (g, fila) {
+    [0, 0.25, 0.5, 0, 0.25, 0.5].forEach(function (d, col) {
+      var m = medir({ fe: 55, g: g, arana: true, pantalla: false, rasterArea: col > 2 }, [d, d]);
+      var ctx = require('./lib_lienzo_software.js').crearLienzo(S, S).getContext('2d');
+      R.pintarFot(new Float32Array(S * S), ctx, { pupilaSalida: m.d, pupilaOjo: H.REF.P, sqm: H.REF.sqm,
+        transmision: H.REF.T, aumentos: m.M, perceptual: true }, m.capa, 0);
+      var px = ctx.getImageData(0, 0, S, S).data, borde = (S - N) / 2;
+      for (var i = 0; i < N * Z * N * Z * 3; i++) {
+        var c = i % 3, x = Math.floor(i / 3) % (N * Z), y = Math.floor(i / (3 * N * Z));
+        rgb[((fila * PASO + y) * W + col * PASO + x) * 3 + c] = px[((borde + (y >> 1)) * S + borde + (x >> 1)) * 4 + c];
+      }
+    });
+  });
+  require('./lib_png.js').escribir(ruta, rgb, W, A);
+}
+
 if (modo === 'prevista' || modo === 'mala') simular({ mala: modo === 'mala' });
 if (tipo === 'modelo') modelo();
+else if (tipo === 'imagen' && process.argv[3]) imagen(process.argv[3]);
 else if (base === 'corte') corte();
-else if (!GS) { console.error('uso: node scripts/spike_808_fase.js arana|sin|glow|centrada|corte[-main|-prevista|-mala] [F_E G] | leyes [F_E G] | modelo'); process.exitCode = 2; }
+else if (!GS) { console.error('uso: node scripts/spike_808_fase.js arana|sin|glow|centrada|corte[-main|-prevista|-mala] [F_E G] | leyes [F_E G] | modelo | imagen SALIDA.png'); process.exitCode = 2; }
 else if (process.argv.length > 4) console.log(({ leyes: leyes, centrada: centrada }[base] || celda)(Number(process.argv[3]), Number(process.argv[4])));
 else {
   var cola = [], filas = [], hechas = 0;

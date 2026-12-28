@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): prerregistro
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste)
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -175,7 +175,7 @@ son un trinquete contra regresiones, no un listón de aceptación. No pasaron po
 
 La referencia del 2 % es δ = 0, la misma que en el criterio 2.
 
-## Enmienda #808: las espigas y el glow dejan el lienzo (prerregistro)
+## Enmienda #808: las espigas y el glow dejan el lienzo
 
 **Por qué.** Con araña, `main` pinta la estrella entera en el lienzo, y el lienzo reparte un brazo de 3 px
 de ancho según la fase. A 15 px del centro (g 2, f_e 55) las filas del brazo valen 47 y 47 v con δ = 0,
@@ -323,3 +323,44 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
 
   El revisor no ha visto esas pruebas escritas. Lo demás que cambia después de `b498b76` aclara el texto (el margen
   de `t`, los controles nulos y un redondeo en L808-5b), sin mover la regla ni ningún umbral.
+
+### Resultado de la enmienda #808 (28-12-2026): falla el coste
+
+Medido sobre `10f989f`, la primera versión con la regla programada. De los diez listones, ocho cumplen, L808-6 falla y
+L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt` (bloques 12 a 15) y
+`simulador_ocular/docs/validacion/coste_chrome_808.txt` («Tras programar la regla»).
+
+| Listón | Pide | Previsto | Medido, peor celda | |
+|---|---|---|---|---|
+| L808-1 | ≤ 2 % | 0,00 | espiga 0,00; glow 0,00 | cumple |
+| L808-1b | ≤ 2 % | ≤ 0,02 | 0,02 (g 6, f_e 9) | cumple |
+| L808-2 | ≤ 2 % | espiga ≤ 0,8; glow 0,00 | espiga 0,91 (g 6, f_e 9); glow 0,00 | cumple |
+| L808-3 | ≤ 2 % de Σ | ≤ 0,8 | 0,80 (g 8, f_e 12) | cumple |
+| L808-4 | ≤ 2 % | espiga ≤ 0,02; glow 0,00 | espiga 0,02 (g 6, f_e 9); glow 0,00 | cumple |
+| L808-5a | ≤ 3 v | ≤ 1,9 | blanca 1,85; roja 1,83; cortada 1,85 (g 2) | cumple |
+| L808-5b | ≤ 1 % | 0,0 | 0,00 | cumple |
+| L808-5c | ≤ 1 v | ≤ 0,6 | 0,54 | cumple |
+| L808-6 | ≤ +10 % | sin predicción | **+12,2 %** (M45, 200 mm, 30×, sin araña) | **falla** |
+| L808-7 | < 1e-6 v | 0 | sin correr | |
+
+- **L808-6 falla en una de las seis celdas, y no es ruido.** M45 a 30× sin araña pasa de 51,5 a 57,8 ms. Por rondas
+  sale 1,083 / 1,125 / 1,146 / 1,127 y por mínimos 1,137; el control nulo se movía un 1,8 % como mucho. Las otras cinco
+  cumplen: 1,055 (M45 a 52×) y 0,284 (M13) sin araña, y 0,952 / 1,024 / 0,310 con ella. La medida no se repite para
+  buscar otra cifra.
+- **Qué manda la enmienda.** Si L808-6 falla sin araña, el glow vuelve al lienzo y #808 sigue abierto. En `10f989f` el
+  glow aún va por área: este apartado publica el fallo antes de tocar el código, y no se reescribe. Lo que se haga
+  después va en su propio apartado.
+- **Caso malo de L808-6.** La rama con `subRaster=8` cuesta en M45 2,41 y 2,26 veces lo que `main` sin araña, y 1,95 y
+  2,12 con ella: rechazado. En M13 da 0,60 y 0,65 y no se rechaza, porque ahí la regla es tres veces más rápida que
+  `main`. En M13 el listón queda sin potencia.
+- **Fallan dos predicciones, y ningún listón por ellas.** Las dos están entre las 28 celdas que nadie había simulado.
+  La pantalla de g 6 a f_e 9 da 0,91 y se esperaba ≤ 0,8. El signo coincide en 21 de 22 celdas: en g 9,5 a f_e 40 sale
+  −0,67 con araña y +0,95 sin ella. Ahí ningún desplazamiento suelto cambia de signo (`medir`, en
+  `scripts/harness_auditoria_estrellas.js`); cambia cuál de los nueve es el peor.
+- **El total de pantalla de g 8 y g 9,5, sin juzgar.** Pasa del 2 % en 13 de las 20 celdas con araña y en 12 sin ella. La
+  peor es la misma, g 9,5 a f_e 9: 5,70 y 5,53. La de más es g 8 a f_e 12, con 2,36 y 1,66: ahí quien cruza el 2 % es la
+  espiga, y § Alcance decía que fallaba el disco. Sigue en #810.
+- **Lo que se ve** (`simulador_ocular/docs/validacion/cruz_808.png`). La cruz sale igual con δ 0, 0,25 y 0,5. Frente a la
+  fase de `main` que más se aparta, Σ de pantalla baja entre un 18,6 y un 24,7 % en g 2, entre un 5,9 y un 18,9 % en g 6 y
+  entre un 1,7 y un 16,6 % en g 8, y sube entre un 1,2 y un 11,5 % en g 9,5. La enmienda decía un 7 % en g 9,5 porque
+  solo tenía tres oculares. En g 8 la cruz pasa de ser el 7-21 % de Σ a ser el 0-6 %: casi no se ve.
