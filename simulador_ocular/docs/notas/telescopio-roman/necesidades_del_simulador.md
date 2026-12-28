@@ -33,7 +33,7 @@ Gaia pone las estrellas, Pan-STARRS 1 (PS1) en banda g pone la forma de galaxias
 | Fuente | Para qué | Vía | Cita |
 |---|---|---|---|
 | Gaia DR4 (`gaiadr4.gaia_source`) | Posición, G y color de las estrellas | `gaia_proxy.php` | `simulador_ocular/gaia_proxy.php:87`, `:97` |
-| Gaia DR3 | Relevo cuando DR4 no contesta; también la consulta ordenada de campos densos y su fondo | `gaia_proxy.php` | `simulador_ocular/CONTEXT.md:234` |
+| Gaia DR3 | Último respaldo (CDS), cuando no contesta ningún proveedor DR4 | `gaia_proxy.php` | `simulador_ocular/CONTEXT.md:234` |
 | PS1 3π, imagen apilada, banda g | Forma de galaxias y nebulosas sin textura propia | `ps1-proxy.php` | `simulador_ocular/ps1-proxy.php:7-15`, `:51-54` |
 | PanSTARRS DR1 en color (HiPS) | Vista de foto, sin pasar por el servidor propio | hips2fits, del CDS | `simulador_ocular/README.md:49`, `:1375` |
 | DSS1 y DSS2 | Vista de placa | `dss-proxy.php`: SkyView y, si falla, ESO | `simulador_ocular/README.md:50-53`, `simulador_ocular/dss-proxy.php:31-32` |
