@@ -116,8 +116,8 @@ fecha.
 > **Anotación (2026-12-28, #868): IC 342 deja de ser control y quedan cuatro.** Salía
 > `no-cabe` porque su radio, deducido, era de 1364″, el doble de su semieje de
 > catálogo. Con la mediana de su tipo es de 338″ y su parche de 20′ abarca el 80 % de
-> su luz: cabe. No se mueve ningún listón. Las menciones a cinco controles de este ADR
-> son de antes de esta fecha.
+> su luz: cabe (`simulador_ocular/docs/validacion/radio_mediana_868.txt`). No se mueve
+> ningún listón. Las menciones a cinco controles de este ADR son de antes de esta fecha.
 
 Entradas pineadas: CSV de Gaia en `scripts/fixtures/gaia/` para los 11 objetos
 golden (los 9 actuales más NGC 7008 y Abell 12, generados con

@@ -1,6 +1,6 @@
 # Qué datos externos usa el simulador de ocular y dónde le faltan
 
-> Desfasado en parte: el banco de globulares ya sale de Gaia DR4 (#843). Prevalece [`correccion_estado_del_simulador.md`](correccion_estado_del_simulador.md).
+> Desfasado en parte: el banco de globulares ya sale de Gaia DR4 (#843), e IC 342 ya se dibuja con su imagen (#868). Prevalece [`correccion_estado_del_simulador.md`](correccion_estado_del_simulador.md).
 
 Notas hechas solo con el repositorio (commit 27f15fb, leído el 2026-12-23). Describen requisitos y huecos. No evalúan ningún telescopio nuevo.
 

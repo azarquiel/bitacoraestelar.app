@@ -4,6 +4,12 @@ Fecha: 2026-09-04. Estado: **objetivo redactado, sin implementar**. Es un *promp
 la sesión que lo implemente, en la forma de `ampliar_cielo_profundo_objetivo.md`:
 primero se lee, luego se mide, después se prerregistra y solo entonces se toca código.
 
+> **Anotación (2026-12-28, #868).** IC 342 ya cabe en su parche y deja de ser control
+> `no-cabe`: donde este texto la excluye o cuenta cinco controles, vale la lista de
+> `scripts/lib_banco_dso.js` (ver la anotación del ADR 0024). En M7, el r_e que falta ya
+> no sale por bisección, sino del semieje mayor por la mediana de su tipo
+> (`scripts/gen_galaxias.py`).
+
 Origen: la propuesta externa `simulador_ocular_catalogo_dso.md` («Simulador de ocular
 astronómico — Catálogo de objetos de espacio profundo», secciones 1-27), revisada
 contra lo que este repo ya tiene medido, decidido y descartado. Donde la propuesta
