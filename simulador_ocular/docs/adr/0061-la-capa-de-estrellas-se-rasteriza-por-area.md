@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): prerregistro
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -174,3 +174,95 @@ son un trinquete contra regresiones, no un listón de aceptación. No pasaron po
   y g 12,5 a f_e 55 (4,55 %). Las excepciones viven en `H.EXCEPCIONES_PANTALLA` (arnés), compartidas por los dos tests.
 
 La referencia del 2 % es δ = 0, la misma que en el criterio 2.
+
+## Enmienda #808: las espigas y el glow dejan el lienzo (prerregistro)
+
+**Por qué.** Con araña, `main` pinta la estrella entera en el lienzo, y el lienzo reparte un brazo de 3 px
+de ancho según la fase. A 15 px del centro (g 2, f_e 55) las filas del brazo valen 47 y 47 v con δ = 0,
+y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % en 39 de 40 celdas de espiga
+(hasta +216 %) y en las 30 de glow (4,3 / 11,9 / 8,2 % a g − mlim 0,05 / 1 / 2). En pantalla fallan 37 de
+40 y 30 de 30. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`, bloques 1, 2 y 6.
+
+- **Regla nueva.** No tiene parámetros que ajustar. Con `CFG.rasterArea`, ninguna estrella de
+  `capaEstrellas` pasa por el lienzo:
+  - *Espigas.* El disco y la aureola se rasterizan por área y en su sitio, como en las demás estrellas.
+    La cruz se centra en el vértice de píxel más cercano (`Math.round`) y se evalúa una vez por píxel, en
+    el centro del píxel. Conserva el perfil, el largo, el grosor, el alfa y el color de hoy
+    (`spriteSpike`, `largoSpikes`, `dibujarSpikes`), sin redondear a 8 bits. Cada brazo suma en flujo,
+    como otra fuente (#541).
+  - *Glow.* `rasterizarEstrella` con el perfil del sprite de glow, centrada en el vértice más cercano.
+  - *Precio.* La cruz y el glow quedan hasta 0,5 px por eje (0,71 px en diagonal) fuera de su sitio. El
+    disco no se mueve.
+- **Origen (post hoc).** La regla sale de simular siete en doce celdas (f_e 55, 12 y 4 × g 2, 6, 8 y 9,5;
+  bloque 4). Esas doce ya están vistas; las otras 28 de espiga y las de glow son predicción. Peor |Δ| de
+  cada regla, en %, con lo que pasa del 2 % en negrita:
+
+  | Regla | ΣF | pantalla, g 2 y 6 | espiga, g 8 | forma |
+  |---|---|---|---|---|
+  | **en flujo, como otra fuente (elegida)** | 0,00 | 0,75 | 0,80 | 0,01 |
+  | en flujo, a lo largo en su sitio | 0,27 | 0,71 | 0,74 | **34,0** |
+  | en v, disco en el vértice | 0,00 | **2,05** | **4,63** | 0,00 |
+  | en v, disco en su sitio | **6,21** | 0,57 | 1,53 | **44,3** |
+  | en v, disco en su sitio, ΣF fija | 0,00 | **14,1** | **2,14** | **44,3** |
+  | en v, a lo largo en su sitio | **10,9** | 0,64 | 1,85 | **46,0** |
+  | en v, a lo largo en su sitio, media 4×4 | **5,01** | 0,86 | 1,29 | **27,5** |
+
+  La segunda solo falla en forma, y ahí el movimiento es legítimo. Se descarta porque descentra los brazos
+  entre sí hasta 0,5 px y pide una regla más sin mejorar nada. También se descarta pintar por área y en su
+  sitio, sin vértice (bloque 5): un brazo cambia Σ de pantalla −15,9 % a δ 0,25 y −31,9 % a δ 0,5 (g 2), y
+  el glow entre 3,1 y 33,3 %, porque `pintarFot` no es lineal.
+- **Listones.** Peor de los nueve desplazamientos del criterio 2 frente a δ = 0, en cada celda. Se juzgan
+  todas las celdas de la tabla; ninguna se puede quitar.
+
+  | Listón | Pide | Celdas | `main`, caso malo | Previsto |
+  |---|---|---|---|---|
+  | L808-1 | \|ΔΣF\| ≤ 2 % | 40 de espiga (g 2, 6, 8 y 9,5 × diez oculares) y 30 de glow (g − mlim 0,05, 1 y 2 × diez) | falla en 39 de 40 y en 30 de 30 | 0,00 |
+  | L808-2 | \|ΔΣ de pantalla\| ≤ 2 % | g 2 y g 6 (20) y glow (30) | falla en 20 de 20 y en 30 de 30 | espiga ≤ 0,8; glow 0,00 |
+  | L808-3 | \|Δ de la espiga\| ≤ 2 % de Σ de pantalla | g 8 (10) | falla en 9 de 10 | ≤ 0,8 |
+  | L808-4 | forma ≤ 2 % | las 40 de espiga | falla en las 40 (51,5-80,6 %) | ≤ 0,01 |
+  | L808-5a | cruz centrada: \|Δv\| ≤ 3 frente al lienzo, donde este no satura | g 2, 6 y 8 × diez | no aplica: es la referencia | ≤ 1 |
+  | L808-5b | glow centrado: ΣF a ≤ 1 % de la integral continua (7,69 / 3,02 / 1,17) | glow (30) | falla en las 30 (−3,7 / −2,3 / −13 %) | 0,0 |
+  | L808-6 | coste en Chrome ≤ +10 % | M45 200 mm 30×, M45 406 mm 52× y M13 406 mm 52×, sin araña y con ella | no aplica: es la referencia | sin predicción |
+  | L808-7 | capa idéntica en Chrome y en Node: máx \|Δv\| = 0, con GPU y sin ella | las doce filas que quedaron fuera en #663 | falla en las doce (1 a 3 v) | 0 |
+
+- **Caso malo de L808-5a.** Es el muestreo por área de la cruz: las dos filas centrales pasan a 145,0 / 83,5
+  / 34,8 v donde la muestra en el centro da 62,3 / 39,9 / 19,9 (g 2 / 6 / 8, bloque 5), y el listón lo rechaza
+  en las tres. En g 9,5 son 6,9 frente a 5,0: ahí no tiene potencia y no se juzga. Los 3 v son lo que
+  discrepan entre sí dos lienzos de verdad (`simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`).
+- **Caso malo de L808-6.** `subRaster=8` sube el coste de `main` un 18 % en los dos campos de M45 sin araña:
+  rechazado. Con araña sube 4,2 y 5,3 %, y en M13 0,8 y 2,3 %: ahí no se rechaza. Lo que da potencia en esos
+  campos es el ruido del control nulo, ≤ 1,8 %: una subida real del 12 % no pasa. Tras programar se mide
+  también la rama con `subRaster=8` y araña. Cifras: `simulador_ocular/docs/validacion/coste_chrome_808.txt`.
+- **Celdas repetidas.** El largo, el grosor y el alfa de la cruz no dependen del ocular, y tampoco el radio ni el
+  alfa del glow. Las 30 celdas de L808-5a son tres casos, y las 30 de glow, otros tres.
+- **Control del mismo régimen.** La misma estrella sin araña (bloque 3). ΣF 0,00 en las 40. En pantalla, ≤ 0,76 %
+  en g 2 y g 6, pero más del 2 % en 12 de las 20 celdas de g 8 y g 9,5: es la deuda #810. Por eso en g 8 se
+  juzga solo la parte de la espiga (la estrella con araña menos la misma sin ella), y el total de g 8 y g 9,5
+  se publica sin juzgar. La parte de la espiga en g 9,5 tampoco se juzga: pesa del 2,0 al 6,6 % de Σ, y `main`
+  pasaría en las diez.
+- **Control nulo.** La fase no tiene ruido: el cálculo es determinista y el control da 0,00 en ΣF. El del coste es
+  `main` frente a una copia de `main`: 1,001 / 1,006 / 1,005 sin araña y 0,982 / 0,994 / 1,005 con ella. El de
+  L808-7 son las estrellas por área de #663, que ya dan máx |Δv| = 0.
+- **Forma frente a amplitud.** L808-4 divide cada fase por su propio flujo: mide qué fracción de la luz de la cruz
+  cambia de píxel, sin contar cuánta luz hay. L808-1 mide la cantidad.
+- **Signo predicho.** En pantalla, cada celda con araña lleva el signo de la misma sin araña donde esta pasa de
+  0,5 % (así salen las doce simuladas). ΣF de la estrella centrada baja en las 40 celdas respecto a `main`: g 2 de
+  −0,4 a −5,3 %, g 6 de −31,7 a −46,6 %, g 8 de −39,3 a −44,6 % y g 9,5 de −15,3 a −25,0 %. El glow sube +3,9 /
+  +2,4 / +14,7 %, lo que `main` pierde al redondear a 8 bits.
+- **La estrella centrada cambia más del 2 % (criterio 4).** Se acepta por la misma razón que en #664: el ΣF de `main`
+  no era el de la ley. Al sumar en v sobre el disco, la araña añadía a su estrella entre un 47 y un 87 % de luz en
+  g 6, y entre un 65 y un 81 % en g 8. Una araña de verdad reparte la luz de la estrella, no la crea. Con la regla
+  nueva la cruz añade solo su flujo: del 0,2 al 2,5 %. En pantalla el cambio va de −7,8 a +8,7 % en las doce
+  celdas simuladas, con los dos signos. Se verá una cruz menos marcada encima del disco y de la aureola, y
+  la misma fuera de ellos.
+- **Alcance.** Quedan fuera el disco solo (#810) y el desenfoque de `adaptacionLocal`, que sigue en el lienzo (#863):
+  por eso L808-7 juzga la capa y no la pantalla. `dibujar()` tampoco entra, pero no deja una segunda ley para
+  esto: sus dos llamadas en producción van con `conGlow: false` y no pintan ni glow ni espigas.
+  `CFG.rasterArea = false` conserva el lienzo para diagnóstico y para el caso malo del guardián.
+- **Si un listón falla,** la regla no se retoca en esta enmienda. Se publica la cifra, y la parte que falle (espigas o
+  glow) se queda en el lienzo con #808 abierto.
+- **Qué se corre después del commit revisado.** `node scripts/spike_808_fase.js` con los bloques `arana`, `glow`,
+  `centrada` y `corte` (L808-1 a L808-5); `node scripts/medir_coste_chrome.js` con y sin `--arana`, `main` y rama
+  alternados, mediana de 4 rondas de `--n 30` (L808-6); y `node scripts/comparar_lienzo_chrome.js` en las doce filas, con
+  GPU y sin ella (L808-7). Una parte pequeña de L808-1 a L808-4 pasa a la batería rápida como guardián.
+- **Revisión del prerregistro.** Pendiente.
