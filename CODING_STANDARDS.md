@@ -67,6 +67,7 @@ demuestra.
 - **Selectores:** se cachean. En `registro/`, los eventos van por delegación.
 - **Bucle de render:** `requestAnimationFrame` en `mapa/` y `simulador_ocular/`. Para repetir trabajo en el tiempo, `requestAnimationFrame` o un `setTimeout` que se reprograma; `setInterval` no entra.
 - **APIs astronómicas:** cada respuesta se guarda en una caché en una variable de `window` y se reutiliza antes de volver a pedirla.
+- **Tema de WordPress:** en local no está, y cambia la página: no deja partir el texto de los botones (`white-space:nowrap`) y en el móvil quita 70 px por lado. Un cambio de maquetación se mira con el tema puesto (la página de producción con el CSS de la rama inyectado) a 375 y a 1280 px (#865).
 
 ## Cifras de un ADR
 
