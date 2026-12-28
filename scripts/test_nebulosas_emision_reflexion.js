@@ -138,7 +138,7 @@ function pipeline(nombre, csv, etiqueta) {
 console.log('Puerta de tamaño: si el recorte máximo no contiene el objeto, no se finge:');
 /* Medido con NGC 7000 (Norteamérica, semieje ~1,4°): pasaba el corte de
    fracción de luz (0,41) y salía un cuadrado de campo estelar anclado a
-   mag 4,3 sin nebulosa — el mismo fenómeno que dejó fuera a M31/IC342/M33,
+   mag 4,3 sin nebulosa — el mismo fenómeno que dejó fuera a M31/M33,
    pero el corte de fracción no lo cazaba. Las clases extensas exigen además
    lado SIN recorte. Las compactas (PN) no: su borde es real y cabe. */
 ok(window.BitacoraPS1.ps1CabeEnParche(fila(NEB, 'NGC7000')) === false, 'NGC 7000 (lado recortado) queda fuera');

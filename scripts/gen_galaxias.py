@@ -43,9 +43,9 @@ trae, no un óvalo suave dibujado de antemano.
 
 De RC3 salen los cuatro parámetros que definen el perfil:
   · r_e  — radio efectivo (semieje mayor que encierra la mitad de la luz).
-           De 'Ae' (apertura efectiva) cuando está; si no, se RESUELVE para que
-           la isofota de 25 mag/arcsec² caiga en D25/2, que es la definición
-           misma de D25. Así se rescatan objetos sin Ae como Centaurus A.
+           De 'Ae' (apertura efectiva) cuando está; si no, se DEDUCE: el
+           semieje mayor (D25/2) por la mediana de r_e/semieje de las galaxias de
+           su tipo que sí tienen Ae. Así entran objetos sin Ae como Centaurus A.
   · b/a  — razón de ejes, de log R25.
   · PA   — ángulo de posición del eje mayor.
   · n    — índice de Sérsic, del tipo morfológico T: 4 (de Vaucouleurs) para
@@ -62,6 +62,7 @@ Uso:  python3 scripts/gen_galaxias.py
 import csv
 import math
 import os
+from statistics import median
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_brillantes.tsv')
@@ -82,7 +83,6 @@ FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
 # segundo: 20″ recoge los emparejamientos buenos sin colar vecinas.
 CRUCE_ARCSEC = 20.0
 
-MU_ISOFOTA = 25.0        # mag/arcsec² en B: la isofota que define D25
 # Tope de magnitud, en B porque es la banda del RC3 y la de los TSV de partida,
 # cortados ya ahí. Lo que cuenta en el ocular es V: con el color de color_bv, 14
 # en B es V ≈ 13,1 (elípticas) a 13,45 (espirales tardías). Vale para BT, la medida
@@ -116,7 +116,7 @@ def lee_sersic_medido():
 
     Es un índice MEDIDO, no el del tipo de Hubble. Va a una columna aparte
     (n_medido) y solo lo usa la PUERTA del halo del simulador: el perfil que se
-    pinta sigue saliendo de sersic_n, porque r_e se resolvió con ESE n y
+    pinta sigue saliendo de sersic_n, con el que se reparte la luz y
     cambiarlo movería el tamaño de todas las galaxias."""
     if not os.path.exists(SRC_N):
         return []
@@ -245,30 +245,6 @@ def factor_luz(n):
     return 2 * math.pi * n * math.exp(b) * math.gamma(2 * n) / (b ** (2 * n))
 
 
-def mu_en(r, r_e, n, mag_total, q):
-    """Brillo superficial (mag/arcsec²) a lo largo del semieje mayor."""
-    f_total = 10 ** (-0.4 * mag_total)
-    i_e = f_total / (r_e * r_e * factor_luz(n) * q)
-    i = i_e * math.exp(-b_n(n) * ((r / r_e) ** (1.0 / n) - 1))
-    return -2.5 * math.log10(i) if i > 0 else 99.0
-
-
-def resolver_re(a25, n, mag_total, q):
-    """r_e tal que la isofota de 25 mag/arcsec² caiga en el semieje a25.
-
-    Bisección en log r_e. Ojo al sentido: a luz total fija, un r_e mayor reparte
-    la luz más lejos, así que el brillo EN a25 sube y mu(a25) BAJA. La función es
-    monótona decreciente en r_e, no creciente."""
-    lo, hi = a25 * 1e-3, a25 * 2.0
-    for _ in range(80):
-        med = math.sqrt(lo * hi)
-        if mu_en(a25, med, n, mag_total, q) > MU_ISOFOTA:
-            lo = med          # demasiado tenue en a25: hace falta un r_e mayor
-        else:
-            hi = med
-    return math.sqrt(lo * hi)
-
-
 def numero(texto):
     texto = (texto or '').strip()
     if not texto:
@@ -312,7 +288,8 @@ def main():
 
     medidos = lee_sersic_medido()
     pa_leda = lee_pa()
-    filas, sin_pa, sin_datos, de_d25, con_n = [], [], 0, 0, 0
+    filas, sin_pa, sin_datos, con_n = [], [], 0, 0
+    radios = []    # por fila: (r_e medido o None, semieje, q, mag_v), sin redondear
     for c, tope in ([(c, BT_MAX) for c in rc3 + con_mb] +
                     [(c, math.inf) for c in incluidas]):
         if len(c) < 11:
@@ -341,23 +318,16 @@ def main():
             sin_pa.append(limpia_nombre(c[0]) or limpia_nombre(c[1]))
             continue
 
-        log_ae = numero(c[9])
+        log_ae, r_e = numero(c[9]), None
         if log_ae is not None:
             # Ae es un DIÁMETRO de apertura efectiva: r_e es su mitad, y se toma
             # sobre el semieje mayor, así que se corrige por la razón de ejes.
             r_e = (10 ** log_ae) * 0.1 * 60 / 2 / math.sqrt(q)
-        else:
-            r_e = resolver_re(d25_arcsec / 2, n, mag_v, q)
-            de_d25 += 1
-        if not (r_e > 0) or r_e > d25_arcsec:
-            sin_datos += 1
-            continue
+            if r_e > d25_arcsec:
+                sin_datos += 1
+                continue
 
         frac_bulbo = fraccion_bulbo(t)
-        # El r_e del catálogo es el del OBJETO ENTERO. Al partirlo en bulbo+disco
-        # hay que estirar el disco para que el conjunto siga encerrando la mitad
-        # de su luz donde el catálogo dice.
-        re_disco = ajustar_re_disco(r_e, n, frac_bulbo, mag_v, q) if frac_bulbo < 1 else r_e
         # Banda de polvo: solo en espirales vistas suficientemente de canto. Es lo
         # que parte en dos a NGC 891, y no aparece si la galaxia se ve de frente.
         polvo = 1 if (t is not None and t >= 1 and q <= 0.35) else 0
@@ -370,7 +340,7 @@ def main():
             'alt': limpia_nombre(c[1]),
             'ra_grados': round(ra, 5),
             'dec_grados': round(dec, 5),
-            're_arcsec': round(re_disco, 2),
+            're_arcsec': None,    # segunda pasada: las medianas piden todas las filas
             'razon_ejes': round(q, 3),
             'pa_grados': int(pa or 0),
             'mag_v': round(mag_v, 2),
@@ -379,6 +349,19 @@ def main():
             'polvo': polvo,
             'n_medido': round(n_medido, 2),
         })
+        radios.append((r_e, d25_arcsec / 2, q, mag_v))
+
+    # r_e / semieje mayor típico de cada clase, medido en las que traen Ae (#868).
+    medianas = {n: median(r_e / a for f, (r_e, a, _, _) in zip(filas, radios)
+                          if r_e is not None and f['sersic_n'] == n)
+                for n in (1.0, 4.0)}
+    for f, (r_e, a, q, mag_v) in zip(filas, radios):
+        if r_e is None:
+            r_e = a * medianas[f['sersic_n']]
+        # El r_e del catálogo es el del OBJETO ENTERO. Al partirlo en bulbo+disco
+        # hay que estirar el disco para que el conjunto siga encerrando la mitad
+        # de su luz donde el catálogo dice.
+        f['re_arcsec'] = round(ajustar_re_disco(r_e, f['sersic_n'], f['frac_bulbo'], mag_v, q), 2)
 
     # Una compañera de rc3_incluidas.tsv puede haber entrado después sin PA.
     dentro = {f['nombre'] or f['alt'] for f in filas}
@@ -401,7 +384,7 @@ def main():
         fh.write('   r_e es el semieje mayor efectivo DEL DISCO; n el índice de Sérsic del\n')
         fh.write('   disco; B/T la fracción de luz del bulbo; polvo=1 marca espiral de canto\n')
         fh.write('   con banda de polvo. «n medido» es el Sérsic AJUSTADO de S4G (0 = no hay):\n')
-        fh.write('   no lo usa el perfil —ese va con n, con el que se resolvió r_e—, solo la\n')
+        fh.write('   no lo usa el perfil —ese va con n, el del tipo—, solo la\n')
         fh.write('   puerta del halo extrapolado del simulador. */\n')
         fh.write('window.BITACORA_GALAXIAS = [\n')
         for f in filas:
@@ -411,8 +394,10 @@ def main():
                 int(f['sersic_n']), f['frac_bulbo'], f['polvo'], f['n_medido']))
         fh.write('];\n')
 
-    print('galaxias: %d  (r_e resuelto desde D25 en %d; descartadas %d; n medido en %d)'
-          % (len(filas), de_d25, sin_datos, con_n))
+    print('galaxias: %d  (r_e deducido con la mediana de su tipo en %d; descartadas %d; n medido en %d)'
+          % (len(filas), sum(r[0] is None for r in radios), sin_datos, con_n))
+    print('r_e / semieje mayor: %.4f espirales e irregulares, %.4f elípticas y lenticulares'
+          % (medianas[1.0], medianas[4.0]))
     print('fuera por alargadas sin PA: %s' % ', '.join(sin_pa))
     print('->', OUT_CSV)
     print('->', OUT_JS)

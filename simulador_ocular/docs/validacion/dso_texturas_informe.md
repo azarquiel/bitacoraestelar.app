@@ -11,10 +11,10 @@ ve como lo que es. El banco lo fija el ADR 0024 y lo devuelve
 |---|---|
 | ausencia-excesiva | 1 |
 | imagen | 69 |
-| no-cabe | 4 |
+| no-cabe | 3 |
 | sur | 1 |
 | pendientes del banco | 8 |
-| **banco (ADR 0024)** | **77 + 5 controles** |
+| **banco (ADR 0024)** | **77 + 4 controles** |
 
 > AVISO · la clase HII tiene 18 aptas y el ADR 0024 escribió 10: el banco crece con el catálogo
 
