@@ -369,10 +369,11 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
 
 - **Qué es post hoc.** Se escribe después de ver fallar L808-6. No cambia la regla, el listón ni las celdas. Cambia la
   consecuencia: la primera enmienda mandaba el glow al lienzo al primer fallo, y esta le da un segundo intento, uno solo.
-  Aceptarlo es decisión del dueño. No se espera a su respuesta para medir, así que decidirá con el resultado delante. Sin
-  su sí por escrito, en #808 o en la PR, no se fusiona el glow por área: vuelve al lienzo y #808 sigue abierto. Ahí ΣF del
-  glow falla con la fase en las 30 celdas (4,3 / 11,9 / 8,2 %), y su luz depende de si el navegador usa la GPU (sin ella,
-  entre un 22,6 y un 116,7 % más, `simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`).
+  Aceptarlo es decisión del dueño. No se espera a su respuesta para medir, así que decidirá con el resultado delante. Su
+  sí no salva un listón que falle. Sin su sí por escrito, en #808 o en la PR, no se fusiona el glow por área: vuelve al
+  lienzo y #808 sigue abierto. Ahí ΣF del glow falla con la fase en las 30 celdas (4,3 / 11,9 / 8,2 %), y su luz depende
+  de si el navegador usa la GPU (sin ella, entre un 22,6 y un 116,7 % más,
+  `simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`).
 - **El fallo no es ruido.** Pasa del listón por 2,2 puntos y el control nulo se mueve 1,8 como mucho. Tres de las cuatro
   rondas dan más de 1,10 (1,083 / 1,125 / 1,146 / 1,127). Por eso no se toca el margen del listón.
 - **Qué cambia en el código.** El glow es blanco: sus tres canales son el mismo número, y `10f989f` lo calcula tres veces.
@@ -394,7 +395,7 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   | Campo | Araña | `10f989f`/`main` | Ahorro en Node | Previsto | Caso malo previsto |
   |---|---|---|---|---|---|
   | M45 200 mm 30× | sin | **1,122** | × 0,849 | 0,953 | 1,90 |
-  | M45 406 mm 52× | sin | 1,055 | × 0,834 | 0,879 | 1,72 |
+  | M45 406 mm 52× | sin | 1,055 | × 0,834 | 0,880 | 1,72 |
   | M13 406 mm 52× | sin | 0,284 | × 0,838 | 0,238 | 0,44 |
   | M45 200 mm 30× | con | 0,952 | × 0,855 | 0,814 | 1,53 |
   | M45 406 mm 52× | con | 1,024 | × 0,848 | 0,868 | 1,64 |
@@ -412,21 +413,24 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   Empieza cuando la media de 1 minuto de `vm.loadavg` está por debajo de 4 (la máquina tiene 4 núcleos y 8 hilos) y no hay
   otra medida en marcha. La carga solo decide cuándo se empieza: se publican la del principio y la del final, y ninguna
   invalida la tanda. Se publica también la versión de Chrome.
-- **Qué tanda vale.** La primera que dé sus 72 filas, salga lo que salga. Si se corta antes, por lo que sea, se publica lo
-  que haya dado y se repite entera, una vez. Si se corta otra vez, L808-6 no se cumple.
+- **Qué tanda vale.** La primera que dé sus 72 filas, salga lo que salga. Si se corta antes, se publica lo que haya dado.
+  Si ahí una celda con sus cuatro rondas ya pasa de 1,10, L808-6 falla y no se repite; si no, se repite entera, una vez.
+  Si se corta otra vez, o si la corta alguien a mano, L808-6 no se cumple y vuelve al lienzo el glow.
 - **Orden.** 1) Un commit con el render fijado, y sobre él: las doce huellas, iguales a la columna `base` de
   `simulador_ocular/docs/validacion/coste_chrome_808.txt`; los cuatro bloques de fase, idénticos a los bloques 12 a 15 de
   `simulador_ocular/docs/validacion/fase_808.txt`; y la batería completa sin ningún rojo (un test que no pueda llegar a la
-  red o abrir un puerto se repite suelto, sin tocarlo). El SHA y estos resultados se confirman en otro commit antes de la
-  tanda. Si el render fijado no pasa algo de esto, no se mide el coste: el intento se acaba y el glow vuelve al lienzo. 2)
-  El coste. 3) L808-7, con GPU y sin ella. Una fila se repite una vez si Chrome no devuelve la medida; si tampoco la
-  devuelve, falla.
+  red o abrir un puerto se repite suelto, sin tocarlo, y no cuenta el que también salga rojo con `10f989f`). El SHA y
+  estos resultados se confirman en otro commit antes de la tanda. Si el render fijado no pasa algo de esto, no se mide el
+  coste: el intento se acaba y el glow vuelve al lienzo. 2) El coste. 3) L808-7, con GPU y sin ella. Una fila se repite
+  una vez si Chrome no devuelve la medida; si tampoco la devuelve, falla.
 - **Parada.** Si una sola de las seis celdas pasa de 1,10, se publica y se hace lo que mandaba la primera enmienda: vuelve
   al lienzo el glow si falla alguna sin araña, o las espigas si solo fallan con ella. En L808-7 vuelve lo que pinta la
   fila que falle: las espigas en las seis de una estrella con araña, el glow en las tres de glow suelto y en la de M13, y
-  las dos cosas en las dos de M45 con araña. Si después de eso una de las dos partes sigue por área, el render que resulta
-  es código nuevo: antes de fusionarlo pasa sus listones, con su propia tanda de L808-6. Si falla alguno, esa parte vuelve
-  también al lienzo y el render queda como en `main`. En todos estos casos #808 sigue abierto y no hay tercera enmienda.
+  las dos cosas en las dos de M45 con araña. Si una parte vuelve al lienzo, también por el paso 1 o porque el dueño no
+  acepte, y la otra sigue por área, el render es el fijado con esa parte en el lienzo, sin otra mejora de coste. Es código
+  nuevo: antes de fusionarlo pasa los listones de la parte que queda, sin las dos filas de M45 de L808-7, y su propia
+  tanda de L808-6, con estas reglas. Si falla alguno, esa parte vuelve también al lienzo y el render queda como en `main`.
+  En todos estos casos #808 sigue abierto y no hay tercera enmienda.
 - **Puntos de `CODING_STANDARDS.md` § Prerregistros.**
   - *Caso malo rechazado.* El propio `10f989f`: con este protocolo dio 1,122. Y `subRaster=8`, con lo previsto en la tabla,
     en las cuatro celdas de M45. En las dos de M13 no se rechaza ni así: la rama cuesta ahí la cuarta parte que `main`, y
@@ -459,8 +463,15 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   3. No quedaba claro qué parte vuelve al lienzo, ni que haya que medir lo que quede: § Parada.
   4. La decisión del dueño no tenía plazo. El revisor pedía no lanzar la tanda sin ella, y en eso no se le sigue: medir no
      compromete a nada, y lo que espera a su sí es la fusión. § Qué es post hoc.
-  5. Cifras: los 8 núcleos eran 4 con 8 hilos, la versión de Chrome no estaba apuntada y un producto de la tabla no
-     cuadraba si se partía de los factores redondeados.
+  5. Cifras: los 8 núcleos eran 4 con 8 hilos, la versión de Chrome no estaba apuntada y una previsión de la
+     tabla, 0,879, salía de un cociente ya redondeado: es 0,880.
   6. `main` puede salir más lento por ir detrás del caso malo: § Potencia. El revisor proponía, como opcional, otro
      control nulo con el caso malo de la rama. No se mide, porque no cambiaría ni el listón ni la decisión: la potencia se
      declara con ese sesgo dentro.
+- **Segunda pasada del revisor.** Sobre `20c30ec`: «No se puede correr todavía. Faltan dos frases. Con ellas, no hace
+  falta otra pasada». Cerrado aquí, también antes de correr nada:
+  1. Una tanda cortada se podía repetir aunque una celda ya hubiera fallado, y no decía qué parte vuelve al lienzo tras el
+     segundo corte: § Qué tanda vale.
+  2. Si una parte vuelve al lienzo por el paso 1 o porque el dueño no acepte, nadie medía el código que queda: § Parada.
+  3. Lo opcional también entra: el sí del dueño no salva un listón que falle (§ Qué es post hoc) y un rojo que ya dé
+     `10f989f` no acaba el intento (§ Orden).
