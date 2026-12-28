@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* Las espigas y el glow no cambian con la fase subpíxel (#808, ADR 0061 §
-   Enmienda #808). Son unas pocas celdas de los listones; todas las mide
+/* Las espigas y el glow no cambian con la fase subpíxel (#808): § Enmienda #808 de
+   simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md.
+   Son unas pocas celdas de los listones; todas las mide
    scripts/spike_808_fase.js. Caso malo: la misma celda por el lienzo
    (rasterArea: false), que es lo que hacía main.
 

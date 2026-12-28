@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Fase subpíxel de las espigas y del glow (#808, ADR 0061 § Enmienda #808).
+/* Fase subpíxel de las espigas y del glow (#808): § Enmienda #808 de
+   simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md.
    Cada bloque de simulador_ocular/docs/validacion/fase_808.txt es la salida de
    una de estas órdenes:
 
