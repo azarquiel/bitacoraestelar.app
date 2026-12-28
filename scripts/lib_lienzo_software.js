@@ -26,7 +26,7 @@
      · shortcut: el glow y las espigas no cumplen el listón (≤ 0,5 %, ≤ 3 DN).
        En pantalla, hasta el 10,5 % de la Σ de un glow suelto, el 0,9 % de la
        de M13 y 5 DN en las espigas de M45; si un arnés juzga por debajo,
-       medirlo en Chrome (#663).
+       medirlo en Chrome (#863).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin
