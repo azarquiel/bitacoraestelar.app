@@ -1,6 +1,6 @@
 # 0014 — Adquisición de Gaia por régimen de densidad
 
-Fecha: 2026-08-19 · Estado: medido · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (la sonda prueba ARI y ESA en DR4 antes de GAVO, #697), por [#691](#enmienda-691-2026-12-04) (techo 175 000), por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo) y por [#726](#enmienda-726-2026-12-11-aip-delante-en-la-cadena) (AIP delante; criterio 5 cumplido en #772)
+Fecha: 2026-08-19 · Estado: medido · Derogada en parte por: [ADR 0033](0033-avance-de-gaia-y-complemento-debil.md) · Enmendada por: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md) (la sonda prueba ARI y ESA en DR4 antes de GAVO, #697; GAVO sirve DR4 y ya no DR3, #870), por [#691](#enmienda-691-2026-12-04) (techo 175 000), por [#703](#enmienda-703-2026-12-07) (la cadena en ESA DR4, GAVO de relevo) y por [#726](#enmienda-726-2026-12-11-aip-delante-en-la-cadena) (AIP delante; criterio 5 cumplido en #772)
 
 ## Contexto
 
@@ -177,7 +177,7 @@ la segura (40 000 más brillantes + fondo), como el proxy.
 
 ## Enmienda (#703, 2026-12-07)
 
-La cadena asíncrona pasa a pedir Gaia DR4 a ESA (`gaiadr4.gaia_source`), con GAVO DR3 de relevo.
+La cadena asíncrona pasa a pedir Gaia DR4 a ESA (`gaiadr4.gaia_source`), con GAVO DR3 de relevo. _(Desde #870 GAVO sirve DR4: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md).)_
 Medidas en `../validacion/cadena_dr4_703.txt`.
 
 - **Orden.** ESA primero, GAVO después. Si ESA no crea el job (429 «cola llena», 5xx, sin
@@ -222,7 +222,7 @@ La cadena asíncrona pide Gaia DR4 primero a AIP (`gaia.aip.de/tap/async`, `gaia
 sin cuenta), recomendado por el spike #710 (`../validacion/esa_teselas_710.txt`). Medidas en
 `../validacion/cadena_aip_726.txt`.
 
-- **Orden.** AIP, luego ESA (solo con cuenta), luego GAVO DR3. Si un proveedor no crea el job,
+- **Orden.** AIP, luego ESA (solo con cuenta), luego GAVO DR3 _(Desde #870 GAVO sirve DR4: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md).)_. Si un proveedor no crea el job,
   sigue el de detrás; si no puede seguir a mitad (ERROR, 404, plazo), la cadena se rehace detrás
   desde el histograma: los tres pasos van siempre al mismo proveedor. AIP no entra en la sonda
   ni en la segura (ADR 0042 sin cambios).

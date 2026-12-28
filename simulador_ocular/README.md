@@ -149,7 +149,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia por TAP (DR4 en ARI o ESA; DR3 en GAVO o CDS si las dos fallan; ver ADR 0042 y sus enmiendas), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ARI, ESA o GAVO; DR3 en CDS si las tres fallan; ver ADR 0042 y sus enmiendas), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
@@ -169,7 +169,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   indicador cuenta los segundos y lo explica a partir de los 8. Si el campo se
   pide por partes, la explicación sale en el aviso bajo la imagen (`#sim-aviso`):
   en el círculo no cabe con un ocular de campo estrecho o en el móvil. Después queda
-  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ARI y ESA fallaron caduca a 1 día) y esa
+  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque solo contestó CDS caduca a 1 día) y esa
   región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
   histograma de profundidad (solo la cabecera de 188 B) de las celdas del
@@ -1407,7 +1407,7 @@ desplegado con el permiso público.
   `mapa/datos/estrellas_dobles.csv` con `python3 scripts/gen_dobles.py` (no editar el
   `.js` a mano). Física de resolución: ver [`docs/notas/resolucion-dobles.md`](docs/notas/resolucion-dobles.md).
 - **Hipparcos** (`public.hipparcos`, Hp<9) vía el [TAP de Gaia](https://gea.esac.esa.int/tap-server/tap), cruzado en local contra `gaiadr3.gaia_source` para quedarse **solo con lo que Gaia no trae**: `resources/js/estrellas-brillantes-datos.js` se **regenera** con `python3 scripts/gen_hipparcos.py` (no editar el `.js` a mano). Comprobación: `python3 scripts/test_hipparcos.py`. Por qué es un catálogo aparte y no un parche del dibujo: [`docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md`](docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md).
-- **Gaia** vía TAP (lo de cada proveedor —host, URL, tabla, plazo— en `GAIA_PROVEEDORES` de `gaia_proxy.php`, #744): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va primero a AIP (`gaia.aip.de`, DR4, sin cuenta; 200 s por paso, #726) y luego a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, de AIP va a GAVO. Un paso de AIP caducado deja AIP fuera de la cadena 6 h para todos los conos, y la DR3 del relevo caduca en caché al día (ADR 0014, enmiendas #703 y #726).
+- **Gaia** vía TAP (lo de cada proveedor —host, URL, tabla, plazo— en `GAIA_PROVEEDORES` de `gaia_proxy.php`, #744): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, luego GAVO (`gaia.dr4lite`, DR4 desde #870) y al final [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. Si ARI agota sus 40 s, la sonda no le pregunta en 6 h (marca `ari.corte`, ADR 0042, enmienda #870). La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va primero a AIP (`gaia.aip.de`, DR4, sin cuenta; 200 s por paso, #726) y luego a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR4). Sin el fichero, de AIP va a GAVO. Un paso de AIP caducado deja AIP fuera de la cadena 6 h para todos los conos (ADR 0014, enmiendas #703 y #726).
 - **Colores estelares**: J.-V. Harre &amp; R. Heller (2021), *«Digital color codes of
   stars»*, Astron. Nachr. ([arXiv:2101.06254](https://arxiv.org/abs/2101.06254);
   código [spec2col](https://github.com/janvincentharre/spec2col)).
