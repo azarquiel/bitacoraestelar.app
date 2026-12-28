@@ -63,9 +63,9 @@ Gaia pone las estrellas, Pan-STARRS 1 (PS1) en banda g pone la forma de galaxias
 
 **Cómo se pide Gaia**
 
-- Primero va una consulta rápida sin ordenar, llamada sonda, a ARI y ESA (DR4) y luego a GAVO y CDS (DR3). Si devuelve menos de 175 000 filas, el campo está completo (`simulador_ocular/CONTEXT.md:226`, `simulador_ocular/README.md:1361`).
-- Si el campo es más denso, se piden a GAVO o CDS (DR3) las 40 000 más brillantes (`simulador_ocular/CONTEXT.md:227`, `:234`). La luz de las demás llega sumada, como un fondo uniforme (`simulador_ocular/CONTEXT.md:233`).
-- Si esa consulta no termina, o si ya se prevé que el campo es muy denso, todo el trabajo (filas y fondo) pasa a una cadena lenta de tres pasos: AIP (DR4), ESA con cuenta (DR4) y GAVO (DR3) (`simulador_ocular/gaia_proxy.php:621-629`, `:1083-1109`, `simulador_ocular/CONTEXT.md:236`).
+- Primero va una consulta rápida sin ordenar, llamada sonda, a ARI, ESA y GAVO (DR4) y luego a CDS (DR3). Si devuelve menos de 175 000 filas, el campo está completo (`simulador_ocular/CONTEXT.md:226`, `simulador_ocular/README.md:1361`).
+- Si el campo es más denso, se piden a GAVO (DR4) o CDS (DR3) las 40 000 más brillantes (`simulador_ocular/CONTEXT.md:227`, `:234`). La luz de las demás llega sumada, como un fondo uniforme (`simulador_ocular/CONTEXT.md:233`).
+- Si esa consulta no termina, o si ya se prevé que el campo es muy denso, todo el trabajo (filas y fondo) pasa a una cadena lenta de tres pasos: AIP (DR4), ESA con cuenta (DR4) y GAVO (DR4) (`simulador_ocular/gaia_proxy.php:621-629`, `:1083-1109`, `simulador_ocular/CONTEXT.md:236`).
 - El dueño del proyecto prefiere DR4: «Prima DR4: DR3 irá desapareciendo» (`simulador_ocular/docs/adr/0014-adquisicion-gaia-por-regimen-de-densidad.md:265`).
 
 ### Inferences

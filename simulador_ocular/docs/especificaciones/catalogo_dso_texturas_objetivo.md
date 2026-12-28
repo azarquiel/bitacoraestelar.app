@@ -74,7 +74,7 @@ precedencias.
 
 > **Desfasadas desde la PR #189** (nebulosas de reflexión), que subió las RfN
 > aptas de 12 a 28. Al 2026-09-04: **1510 filas, 1066 aptas** (429 al sur, 15 no
-> caben), 927 galaxias, 100 PN, 28 RfN, 10 HII, 1 SNR. Las cifras vivas están en
+> caben), 927 galaxias, 100 PN, 28 RfN, 10 HII, 1 SNR. Las de ese día están en
 > el ADR 0024 §«Premisas medidas» y en `docs/validacion/dso_texturas_fase0.md`;
 > la tabla de abajo se conserva como estaba escrita el día del objetivo. Ninguna
 > de estas cuentas es un listón: se recuentan.
