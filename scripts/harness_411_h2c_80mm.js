@@ -10,7 +10,30 @@
        el catálogo viejo y con el nuevo, sin red (manifiesto vacío, proxy que
        devuelve un FITS sintético), y se comparan los avisos.
 
-   Uso:  node scripts/harness_411_h2c_80mm.js <galaxias-datos.js de main> */
+   (c) #854: ¿se ven las nuevas con 200 y 300 mm? Prerregistro, fijado ANTES de
+       medir ningún margen de la muestra nueva con 200 o 300 mm:
+       · Muestra: TODAS las filas nuevas con Dec > −30° (PS1 no cubre el resto).
+         Sin elegir; las que no tienen modelo cuentan como no vistas.
+       · Condiciones: sqm 21,5 y el mejor de los 9 aumentos, los de (a) escalados
+         por D/80 para barrer las mismas pupilas de salida (6,2 a 0,5 mm).
+       · «Se ve» = margen H2c > 0, el mismo de (a). Es el umbral del modelo, no
+         un lienzo pintado: no mide el parche de PS1.
+       · Listón: con 300 mm, al menos el 75 %; con 200 mm, al menos el 25 %. Son
+         mínimos de producto, no una predicción: el catálogo nuevo tiene que
+         servir a casi todo el que mire con 300 mm y a una parte apreciable de
+         los de 200. Lo esperado, si un 200 mm llega a V 12,6–12,95 (comentario
+         de #411, sin medida): menos del 50 % con 200, y más con 300, que gana
+         0,88 mag.
+       · Caso malo: las mismas filas 1,5 mag más débiles (B ≈ 15,4) tienen que
+         SUSPENDER los dos listones. Si aprueban, el listón no distingue y el
+         criterio 2 queda como no cumplido. Calculado antes con las 774 filas ya
+         publicadas de V 12,2 a 12,8 bajadas 2,0 mag, que caen en la misma V: se
+         ven el 0,0 % con 200 mm y el 0,9 % con 300.
+         Cifras en simulador_ocular/docs/validacion/catalogo_b14_854.txt.
+       · Si no se llega, no se toca el listón: el PR lo dice y decide el dueño.
+
+   Uso:  node scripts/harness_411_h2c_80mm.js <galaxias-datos.js de main> [apertura mm]
+         Sin apertura, (a) y (b) con 80 mm; con ella, solo (c). */
 'use strict';
 
 var path = require('path');
@@ -38,9 +61,9 @@ cargar(VIEJO).forEach(function (g) { viejas[g[0] + '|' + g[2]] = true; });
 var nuevas = cargar(NUEVO).filter(function (g) { return !viejas[g[0] + '|' + g[2]]; });
 
 /* ── (a) margen H2c ─────────────────────────────────────────────────────── */
-var R = window.BitacoraGaiaRender, P = window.BitacoraPS1, D = 80;
-function margen(g, M, sqm) {
-  var gal = { reArcsec: g[4], ba: g[5], pa: g[6], magV: g[7], n: g[8], bt: g[9] };
+var R = window.BitacoraGaiaRender, P = window.BitacoraPS1, D = +process.argv[3] || 80;
+function margen(g, M, sqm, masDebil) {
+  var gal = { reArcsec: g[4], ba: g[5], pa: g[6], magV: g[7] + (masDebil || 0), n: g[8], bt: g[9] };
   var comps = P.ps1ComponentesSersic(gal);
   var med = P.ps1MedidasHalo(gal, comps);
   var th = P.ps1ThetaIntArcmin(comps, gal.ba);
@@ -49,6 +72,24 @@ function margen(g, M, sqm) {
   return Math.log10(Math.pow(10, -0.4 * (med.muProm - sqm)) / ctx.Cmin);
 }
 var AUMENTOS = [13, 20, 30, 40, 60, 80, 100, 120, 160], CIELOS = [21.0, 21.5, 22.0];
+
+if (process.argv[3]) {
+  var LISTON = { 200: 0.25, 300: 0.75 }[D];
+  if (!LISTON) { console.error('(c) solo tiene listón para 200 y 300 mm'); process.exit(2); }
+  var muestra = nuevas.filter(function (g) { return g[3] > -30; });
+  var fraccion = function (masDebil) {
+    var vistas = muestra.filter(function (g) {
+      return AUMENTOS.some(function (M) { return margen(g, M * D / 80, 21.5, masDebil) > 0; });
+    }).length;
+    console.log('    ' + (masDebil ? 'caso malo, +' + masDebil + ' mag' : 'galaxias nuevas') + ': ' +
+                vistas + ' de ' + muestra.length + ' (' + (100 * vistas / muestra.length).toFixed(1) + ' %)');
+    return vistas / muestra.length;
+  };
+  console.log('(c) visibles con ' + D + ' mm, sqm 21,5 · listón ' + 100 * LISTON + ' %');
+  var pasa = fraccion(0) >= LISTON, distingue = fraccion(1.5) < LISTON;
+  console.log('    listón: ' + (pasa ? 'cumple' : 'NO cumple') + ' · caso malo: ' + (distingue ? 'suspende, bien' : 'APRUEBA, listón inútil'));
+  process.exit(pasa && distingue ? 0 : 1);
+}
 var mejores = [], sinModelo = 0;
 nuevas.forEach(function (g) {
   var best = null;

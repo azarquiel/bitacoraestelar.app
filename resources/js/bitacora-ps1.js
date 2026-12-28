@@ -2283,8 +2283,8 @@
     return false;
   }
 
-  /* Compañeras demasiado débiles para el RC3 (BT_MAX de gen_galaxias.py corta
-     en 13,0, "no se ve por un ocular") pero SÍ visibles con equipo real —caso
+  /* Compañeras demasiado débiles para el corte del catálogo (BT_MAX de
+     gen_galaxias.py) pero SÍ visibles con equipo real —caso
      NGC 7335, B=14,44, junto a NGC 7331— y catalogadas en SIMBAD/NED. Sin
      modelo de Sérsic ni anclaje: solo protegen su núcleo en ps1EscenaEnParche
      con un radio dado, no calculado, para que ps1QuitarEstrellas no lo trate

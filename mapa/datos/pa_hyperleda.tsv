@@ -1,0 +1,26 @@
+# Ángulo de posición de las galaxias alargadas (b/a < 0,7) de BT 13,5 a 14 que el RC3 trae sin PA.
+# Fuente: Paturel+ (2003) HyperLEDA I, VizieR VII/237, columnas PA (ángulo adoptado, equinoccio 1950)
+# y e_PA. Consulta por cono de 3′ en vizier.cfa.harvard.edu, cruzada por nombre, el 2026-12-27.
+# Sin PA tampoco en HyperLEDA, y por eso fuera del catálogo: NGC 4410A, A 0551+78, A 0255+05, NGC 2744, A 2022+05, A 1113+29A, NGC 2623, NGC 7594.
+# nombre	alt	PA	e_PA	PGC
+NGC 2578	MCG -2-22- 2	80	9	23440
+A 1122-13	MCG -2-29- 27	123	7	35073
+A 1300-17	MCG -3-33- 30	104	22	45084
+NGC 1519	ESO 550- 9	106	2	14514
+A 0505-16	MCG -3-14- 1	60	10	16784
+	MCG -2- 1- 52	50	15	1221
+NGC 848	MCG -2- 6- 36	158	22	8299
+NGC 1103	MCG -2- 8- 5	43	3	10597
+IC 5078	MCG -3-53- 21	87	4	65960
+	MCG 0-12- 51	126	25	15620
+NGC 6845A	ESO 284- 8	48	8	63985
+NGC 5394	UGC 8898	140	8	49739
+IC 3521	UGC 7736	18	16	41847
+IC 2082	ESO 157- 35	123	5	15239
+A 0327-04	MCG -1- 9- 43	89	33	13014
+	ESO 146- 28	153	6	68962
+NGC 3187	UGC 5556	96	6	30068
+A 1237-09	MCG -1-32- 35	10	36	42437
+IC 5357	MCG -1-60- 33	154	7	72408
+IC 785	MCG -2-32- 7	63	0	40167
+	UGC 10204	77	13	57177

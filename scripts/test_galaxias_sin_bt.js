@@ -32,5 +32,14 @@ var grupo = P.ps1GalaxiasDelCampo(catalogo, 339.267, 34.4156, 30).map(function (
   ok(grupo.indexOf(n) >= 0, n + ' entra en el campo de NGC 7331 (' + grupo.join(', ') + ')');
 });
 ok(grupo.filter(function (n) { return n === 'NGC 7331'; }).length === 1, 'y NGC 7331 no sale repetida');
+
+// #854: con BT medida el corte llega a 14. NGC 3187 (BT 13,91) completa el grupo de NGC 3190.
+var leo = P.ps1GalaxiasDelCampo(catalogo, 154.5235, 21.8323, 30).map(function (g) { return g.nombre; });
+['NGC 3185', 'NGC 3187', 'NGC 3190', 'NGC 3193'].forEach(function (n) {
+  ok(leo.filter(function (m) { return m === n; }).length === 1, n + ' sale una vez en el campo de NGC 3190 (' + leo.join(', ') + ')');
+});
+function fila(n) { return window.BITACORA_GALAXIAS.filter(function (g) { return g[0] === n; })[0]; }
+ok(fila('NGC 3187')[6] === 96, 'NGC 3187 lleva el ángulo de HyperLEDA, no 0°');
+ok(!fila('NGC 2623'), 'NGC 2623, alargada y sin ángulo en ninguna fuente, no entra');
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);
