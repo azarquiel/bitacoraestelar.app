@@ -179,3 +179,108 @@ rama, con araña | M13, 406 mm, 52× | 2598 | 77.5 | 70.3
 rama, subRaster 8, con araña | M45, 200 mm, 30× | 2288 | 131.8 | 123.6
 rama, subRaster 8, con araña | M45, 406 mm, 52× | 2517 | 139.4 | 133.3
 rama, subRaster 8, con araña | M13, 406 mm, 52× | 2598 | 154.0 | 147.4
+
+## Antes de la segunda enmienda: el glow en un canal, en Node
+
+El glow es blanco: sus tres canales son el mismo número, y `10f989f` lo calcula tres veces. `base` es `git archive 10f989f`;
+`un canal`, el mismo árbol con el cambio que fija la segunda enmienda del ADR 0061 (calcular el flujo del glow en un canal y
+sumarlo en los tres). Coste con `node scripts/medir_coste_capa_estrellas.js --raiz <árbol> --n 20 [--arana]`, en serie,
+tres rondas alternas, mediana de las tres medianas. Predicho = rama/main de `10f989f` en Chrome (sección anterior) por el ahorro.
+
+araña | campo | base (ms) | un canal (ms) | un canal/base | por ronda | rama/main de 10f989f | predicho
+sin | M45, 200 mm, 30× | 56.4 | 47.9 | 0.849 | 0.839 / 0.833 / 0.858 | 1.122 | 0.953
+sin | M45, 406 mm, 52× | 62.5 | 52.1 | 0.834 | 0.854 / 0.856 / 0.815 | 1.055 | 0.879
+sin | M13, 406 mm, 52× | 73.3 | 61.4 | 0.838 | 0.937 / 0.836 / 0.749 | 0.284 | 0.238
+con | M45, 200 mm, 30× | 60.7 | 51.9 | 0.855 | 0.861 / 0.863 / 0.846 | 0.952 | 0.814
+con | M45, 406 mm, 52× | 64.4 | 54.6 | 0.848 | 0.852 / 0.834 / 0.848 | 1.024 | 0.868
+con | M13, 406 mm, 52× | 72.5 | 60.0 | 0.828 | 0.829 / 0.821 / 0.834 | 0.310 | 0.257
+
+Caso malo (`--sub 8 --n 10`, dos rondas alternas), mismas columnas:
+
+araña | campo | base (ms) | un canal (ms) | un canal/base | caso malo/main de 10f989f | predicho
+sin | M45, 200 mm, 30× | 123.5 | 97.1 | 0.787 | 2.412 | 1.90
+sin | M45, 406 mm, 52× | 136.3 | 104.0 | 0.763 | 2.257 | 1.72
+sin | M13, 406 mm, 52× | 161.7 | 118.4 | 0.732 | 0.597 | 0.44
+con | M45, 200 mm, 30× | 126.8 | 99.5 | 0.785 | 1.949 | 1.53
+con | M45, 406 mm, 52× | 135.1 | 104.7 | 0.775 | 2.119 | 1.64
+con | M13, 406 mm, 52× | 151.1 | 110.7 | 0.732 | 0.646 | 0.47
+
+Huella sha256 de la capa, la columna nueva del mismo guion. `mal hecho` es una copia que escribe el mismo VALOR en los tres
+canales en vez de sumar el flujo en cada uno. Solo la distingue M45 con `--color`: su catálogo no trae color, y en M13 ningún
+píxel de la capa lo tiene, ni con `--color`. M13 da la misma capa con araña y sin ella: su estrella más brillante es de g 10,18.
+
+color | araña | campo | base | un canal | mal hecho | un canal = base | mal hecho = base
+sin | sin | M45, 200 mm, 30× | b2c2bcc5574fa450 | b2c2bcc5574fa450 | b2c2bcc5574fa450 | sí | sí
+sin | sin | M45, 406 mm, 52× | 433086376ad6ff95 | 433086376ad6ff95 | 433086376ad6ff95 | sí | sí
+sin | sin | M13, 406 mm, 52× | 1239a5effc23773a | 1239a5effc23773a | 1239a5effc23773a | sí | sí
+sin | con | M45, 200 mm, 30× | 8f1cfd4b20e5ecb2 | 8f1cfd4b20e5ecb2 | 8f1cfd4b20e5ecb2 | sí | sí
+sin | con | M45, 406 mm, 52× | a5176412e5019b86 | a5176412e5019b86 | a5176412e5019b86 | sí | sí
+sin | con | M13, 406 mm, 52× | 1239a5effc23773a | 1239a5effc23773a | 1239a5effc23773a | sí | sí
+con | sin | M45, 200 mm, 30× | dd2077a4251f3f4d | dd2077a4251f3f4d | 230b721164412413 | sí | NO
+con | sin | M45, 406 mm, 52× | 0664341517ed85b2 | 0664341517ed85b2 | b333515887e78c5f | sí | NO
+con | sin | M13, 406 mm, 52× | f1c34ca6d32ea0d4 | f1c34ca6d32ea0d4 | f1c34ca6d32ea0d4 | sí | sí
+con | con | M45, 200 mm, 30× | 255044489cce5735 | 255044489cce5735 | 10bd3694db13e065 | sí | NO
+con | con | M45, 406 mm, 52× | ab9eb07740f34629 | ab9eb07740f34629 | 7ee98a401d0149c0 | sí | NO
+con | con | M13, 406 mm, 52× | f1c34ca6d32ea0d4 | f1c34ca6d32ea0d4 | f1c34ca6d32ea0d4 | sí | sí
+
+Corridas del coste (árbol | araña | ronda | campo | mediana | mín):
+base | sin | 1 | M45, 200 mm, 30× | 56.4 | 54.2
+base | sin | 1 | M45, 406 mm, 52× | 62.5 | 59.8
+base | sin | 1 | M13, 406 mm, 52× | 73.3 | 70.8
+un canal | sin | 1 | M45, 200 mm, 30× | 47.3 | 46.1
+un canal | sin | 1 | M45, 406 mm, 52× | 53.4 | 52.5
+un canal | sin | 1 | M13, 406 mm, 52× | 68.7 | 67.1
+base | con | 1 | M45, 200 mm, 30× | 60.3 | 59.3
+base | con | 1 | M45, 406 mm, 52× | 64.1 | 62.7
+base | con | 1 | M13, 406 mm, 52× | 72.4 | 70.8
+un canal | con | 1 | M45, 200 mm, 30× | 51.9 | 50.3
+un canal | con | 1 | M45, 406 mm, 52× | 54.6 | 52.7
+un canal | con | 1 | M13, 406 mm, 52× | 60.0 | 58.8
+un canal | sin | 2 | M45, 200 mm, 30× | 47.9 | 45.7
+un canal | sin | 2 | M45, 406 mm, 52× | 52.1 | 50.6
+un canal | sin | 2 | M13, 406 mm, 52× | 61.1 | 60.2
+base | sin | 2 | M45, 200 mm, 30× | 57.5 | 54.9
+base | sin | 2 | M45, 406 mm, 52× | 60.9 | 59.8
+base | sin | 2 | M13, 406 mm, 52× | 73.1 | 70.6
+un canal | con | 2 | M45, 200 mm, 30× | 52.4 | 50.2
+un canal | con | 2 | M45, 406 mm, 52× | 54.3 | 53.3
+un canal | con | 2 | M13, 406 mm, 52× | 59.9 | 58.9
+base | con | 2 | M45, 200 mm, 30× | 60.7 | 59.1
+base | con | 2 | M45, 406 mm, 52× | 65.1 | 62.8
+base | con | 2 | M13, 406 mm, 52× | 73.0 | 71.7
+base | sin | 3 | M45, 200 mm, 30× | 56.4 | 54.4
+base | sin | 3 | M45, 406 mm, 52× | 63.2 | 61.5
+base | sin | 3 | M13, 406 mm, 52× | 82.0 | 79.1
+un canal | sin | 3 | M45, 200 mm, 30× | 48.4 | 47.6
+un canal | sin | 3 | M45, 406 mm, 52× | 51.5 | 50.7
+un canal | sin | 3 | M13, 406 mm, 52× | 61.4 | 60.1
+base | con | 3 | M45, 200 mm, 30× | 61.0 | 59.5
+base | con | 3 | M45, 406 mm, 52× | 64.4 | 62.9
+base | con | 3 | M13, 406 mm, 52× | 72.5 | 71.4
+un canal | con | 3 | M45, 200 mm, 30× | 51.6 | 50.8
+un canal | con | 3 | M45, 406 mm, 52× | 54.6 | 53.1
+un canal | con | 3 | M13, 406 mm, 52× | 60.5 | 59.7
+base, sub 8 | sin | 1 | M45, 200 mm, 30× | 123.4 | 119.1
+base, sub 8 | sin | 1 | M45, 406 mm, 52× | 136.5 | 131.2
+base, sub 8 | sin | 1 | M13, 406 mm, 52× | 159.6 | 156.0
+un canal, sub 8 | sin | 1 | M45, 200 mm, 30× | 96.0 | 93.0
+un canal, sub 8 | sin | 1 | M45, 406 mm, 52× | 101.7 | 99.2
+un canal, sub 8 | sin | 1 | M13, 406 mm, 52× | 117.8 | 116.1
+base, sub 8 | con | 1 | M45, 200 mm, 30× | 126.4 | 122.6
+base, sub 8 | con | 1 | M45, 406 mm, 52× | 136.1 | 132.0
+base, sub 8 | con | 1 | M13, 406 mm, 52× | 154.6 | 148.4
+un canal, sub 8 | con | 1 | M45, 200 mm, 30× | 99.8 | 95.2
+un canal, sub 8 | con | 1 | M45, 406 mm, 52× | 106.5 | 102.8
+un canal, sub 8 | con | 1 | M13, 406 mm, 52× | 111.1 | 109.3
+un canal, sub 8 | sin | 2 | M45, 200 mm, 30× | 98.2 | 95.3
+un canal, sub 8 | sin | 2 | M45, 406 mm, 52× | 106.3 | 102.9
+un canal, sub 8 | sin | 2 | M13, 406 mm, 52× | 119.0 | 116.8
+base, sub 8 | sin | 2 | M45, 200 mm, 30× | 123.5 | 119.9
+base, sub 8 | sin | 2 | M45, 406 mm, 52× | 136.2 | 133.3
+base, sub 8 | sin | 2 | M13, 406 mm, 52× | 163.8 | 157.1
+un canal, sub 8 | con | 2 | M45, 200 mm, 30× | 99.3 | 93.3
+un canal, sub 8 | con | 2 | M45, 406 mm, 52× | 102.9 | 100.7
+un canal, sub 8 | con | 2 | M13, 406 mm, 52× | 110.3 | 107.6
+base, sub 8 | con | 2 | M45, 200 mm, 30× | 127.1 | 124.7
+base, sub 8 | con | 2 | M45, 406 mm, 52× | 134.1 | 132.0
+base, sub 8 | con | 2 | M13, 406 mm, 52× | 147.7 | 146.3

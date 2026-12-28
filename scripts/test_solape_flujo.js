@@ -70,6 +70,7 @@ global.document = {
     return el;
   }
 };
+require('../resources/js/bitacora-gaia-color.js');
 require('../resources/js/bitacora-gaia-render.js');
 var R = global.window.BitacoraGaiaRender;
 var rango = R.config.rangoBrillo;   // el mismo rango con que pintarFot relee la capa
@@ -110,9 +111,10 @@ ok(err <= 0.005, 'conservación: Σ flujo de la capa = Σ por separado (error ' 
 var siete = vdf(7 * fdv(v));
 ok(7 * v > 255 && Math.abs(cm[c * 3] - siete) <= 0.5, 'siete en el mismo punto no recortan a 255 por solape (centro ' + cm[c * 3].toFixed(1) + ', esperado ' + siete.toFixed(1) + ')');
 
-// Una con cruz en el centro y un glow (g > mlim) 5′ al este, sobre su brazo.
+// Una con cruz en el centro y un glow (g > mlim) 5′ al este, sobre su brazo. La cruz es roja: con una
+// blanca no se vería un glow que escribiera el mismo valor en los tres canales en vez de sumar en cada uno.
 o.arana = true;
-var cruz = [100, 20, 4, null], brillo = [100 + 5 / 60 / Math.cos(20 * Math.PI / 180), 20, 17, null];
+var cruz = [100, 20, 4, 2], brillo = [100 + 5 / 60 / Math.cos(20 * Math.PI / 180), 20, 17, null];
 var A = capa([cruz]), B = capa([brillo]), AB = capa([cruz, brillo]), comunes = 0, peor = 0;
 for (var i = 0; i < AB.length; i++) {
   if (A[i] > 0 && B[i] > 0) comunes++;
