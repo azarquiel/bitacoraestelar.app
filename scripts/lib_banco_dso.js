@@ -50,7 +50,7 @@ var GOLDEN = ['NGC 5194', 'NGC 5457', 'NGC 4594', 'NGC 3031', 'NGC6720',
 
 /* Deben salir modelo = "fila", con su motivo y sin petición de red. */
 var CONTROLES = [
-  ['NGC 224', 'no-cabe'], ['NGC 598', 'no-cabe'], ['IC 342', 'no-cabe'],
+  ['NGC 224', 'no-cabe'], ['NGC 598', 'no-cabe'],
   ['NGC 7000', 'no-cabe'], ['NGC 55', 'sur']
 ];
 

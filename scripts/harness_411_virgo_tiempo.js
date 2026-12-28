@@ -40,6 +40,11 @@
    galaxias. No dice nada de otros que ganen más.
    Todo queda en simulador_ocular/docs/validacion/catalogo_mb14_859.txt.
 
+   #868 (radio deducido con la mediana de su tipo), fijado ANTES de medir la tanda: la
+   regla del #859 entera, con el mismo 1,10×. El ticket ya midió 1,05× al proponer el
+   cambio (control 1,02), así que aquí se espera eso: no entran galaxias, crecen sus
+   parches. Todo queda en simulador_ocular/docs/validacion/radio_mediana_868.txt.
+
    Campo: el de L2.4 (`scripts/harness_l1_coste.html`), punto medio de
    NGC 4374 y NGC 4406, 120′. Quién cae dentro lo decide `ps1GalaxiasDelCampo`.
 
