@@ -3767,10 +3767,11 @@
     // Tramos de la tabla: 8 por píxel de radio, entre 16 y 96. Con 24 por píxel (mín. 48), M45 a 52× cuesta +15 % en Chrome; la pantalla con la fase baja en unas celdas y sube en otras, hasta +1,1 puntos (fase_664.txt) (coste, #664).
     var R = Math.max(e.Rtot, e.Ra || 0), NTAB = Math.min(96, Math.max(16, Math.ceil(8 * R))), paso = R / NTAB;
     if (bufTab.length < (NTAB + 2) * 3) bufTab = new Float64Array((NTAB + 2) * 3);
-    var tab = bufTab;
+    // El glow (e.stops) es blanco: sus tres canales son el mismo número y se calcula uno (coste, #808).
+    var tab = bufTab, NC = e.stops ? 1 : 3;
     for (var i = 0; i <= NTAB; i++) {
       valorEstrella(e, st, cen, i * paso, v);
-      for (var ch = 0; ch < 3; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
+      for (var ch = 0; ch < NC; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
     }
     var x0 = Math.max(0, Math.floor(e.x - R)), x1 = Math.min(SIZE, Math.ceil(e.x + R));
     var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
@@ -3803,6 +3804,7 @@
             if (d2 >= R2) continue;
             var u = Math.sqrt(d2) * ip, k = u | 0, f = u - k, t = k * 3;
             a0 += tab[t] + f * (tab[t + 3] - tab[t]);
+            if (NC === 1) continue;
             a1 += tab[t + 1] + f * (tab[t + 4] - tab[t + 1]);
             a2 += tab[t + 2] + f * (tab[t + 5] - tab[t + 2]);
           }
@@ -3818,6 +3820,10 @@
     for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
       p = (yy * w + xx) * 3;
       var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
+      if (NC === 1) {   // común es el flujo, no el valor: debajo puede haber una estrella de color
+        if (F[p] > 0) for (ch = 0; ch < 3; ch++) sumarFlujo(out, q + ch, F[p] * e0, rango);
+        continue;
+      }
       if (F[p] > 0) sumarFlujo(out, q, F[p] * e0, rango);
       if (F[p + 1] > 0) sumarFlujo(out, q + 1, F[p + 1] * e1, rango);
       if (F[p + 2] > 0) sumarFlujo(out, q + 2, F[p + 2] * e2, rango);
