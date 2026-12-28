@@ -11,16 +11,18 @@
    lo que se mide. Lo que no implementa lanza un error con su nombre, en vez
    de pintar nada en silencio.
 
-   Medido contra Chrome 158 (scripts/comparar_lienzo_chrome.js): una estrella
-   pintada aquí y allí difiere ≤ 0,5 % en ΣF y en Σ de pantalla, y ≤ 3 DN por
-   píxel. Diferencias de implementación (el test es scripts/test_lienzo_software.js):
+   Medido contra Chrome 159 con GPU (scripts/comparar_lienzo_chrome.js; cifras en
+   simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt): el disco y
+   la aureola salen iguales en la capa, y en pantalla difieren ≤ 1 DN por píxel.
+   Diferencias de implementación (el test es scripts/test_lienzo_software.js):
      · el degradado se evalúa en el centro de cada píxel y el borde del disco
        se antialiasa con 4×4 submuestras de cobertura;
+     · blur es una gaussiana exacta separable: ≤ 1 DN en bordes de saturación;
      · drawImage muestrea bilineal en el centro del píxel destino, sin
        cobertura fraccionaria en el borde del rectángulo;
-     · shortcut: blur es una gaussiana exacta separable (Skia usa tres cajas
-       para σ ≥ 2); si un golden de pantalla discrepa en los bordes del
-       desenfoque, imitar las tres cajas aquí (#663).
+     · shortcut: en el glow y las espigas cada píxel difiere hasta 3 v: el
+       10,7 % de la Σ de un glow suelto, el 0,9 % de la de M13 y 5 DN en las
+       espigas de M45; si un arnés juzga por debajo, medirlo en Chrome (#663).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin

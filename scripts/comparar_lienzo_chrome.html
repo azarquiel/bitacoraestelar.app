@@ -1,39 +1,35 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Lienzo software frente a Chrome (#544)</title>
+<title>Lienzo software frente a Chrome (#544, #663)</title>
 <!-- La misma medida que medir() de scripts/harness_auditoria_estrellas.js, en un canvas de
-     Chrome. Vuelca un JSON en <pre id="out"> que lee scripts/comparar_lienzo_chrome.js:
-       node scripts/comparar_lienzo_chrome.js
-     Se puede abrir a mano (file://) o en headless; el script hace lo segundo. -->
+     Chrome. Pinta la escena que recibe en ?escena= (la monta y la abre en headless
+     scripts/comparar_lienzo_chrome.js) y vuelca un JSON en <pre id="out">:
+       node scripts/comparar_lienzo_chrome.js -->
 <pre id="out">pendiente</pre>
 <script src="../resources/js/bitacora-gaia-color.js"></script>
 <script src="../resources/js/bitacora-gaia-render.js"></script>
 <script>
 (function () {
   var R = window.BitacoraGaiaRender;
-  var q = new URLSearchParams(location.search);
-  var D = 200, f = 1200, fe = +(q.get('fe') || 40), g = +(q.get('g') || 10), dy = +(q.get('dy') || 0), SIZE = 720, VENTANA = +(q.get('v') || 10);   // semiancho en px; la aureola crecida (#666) pide más
-  var M = f / fe, d = D / M, arcmin = 68 * 60 / M;
-  var cielo = { pupilaSalida: d, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos: M, perceptual: true };
-  var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 });
-  var opEst = { ra: 100, dec: 20, arcmin: arcmin, mlim: mlim, afov: 68, apertura: D,
-                conGlow: true, carbono: false, carbonoMag: null, arana: false };
-  var fila = [100, 20 + dy * arcmin / 60 / SIZE, g, null];   // dy px al norte (fase subpíxel, #546)
-  var plan = R.planEstrellas([fila], opEst, SIZE)[0];
-  var capa = R.capaEstrellas([fila], opEst, SIZE);
-  var c = document.createElement('canvas'); c.width = c.height = SIZE;
-  var ctx = c.getContext('2d', { willReadFrequently: true });
-  R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0);
-  var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
-  var x0 = Math.floor(plan.x) - VENTANA, y0 = Math.floor(plan.y) - VENTANA, n = 2 * VENTANA, capaV = [], dn = [];
-  for (var y = y0; y < y0 + n; y++) for (var x = x0; x < x0 + n; x++) {
+  var E = JSON.parse(new URLSearchParams(location.search).get('escena')), SIZE = E.SIZE;
+  var capa = R.capaEstrellas(E.filas, E.opEst, SIZE);
+  function lienzo(n, op) { var c = document.createElement('canvas'); c.width = c.height = n; return c.getContext('2d', op); }
+  // Testigo de cómo redondea este Chrome el glow, con los lienzos de producción (sprite sin
+  // willReadFrequently sobre una capa que lo lleva): 26 × 13/255 = 1,3 da 1 con GPU y 2 sin ella (#663).
+  var sprite = lienzo(32), testigo = lienzo(32, { willReadFrequently: true });
+  sprite.fillStyle = 'rgba(255,255,255,' + 26 / 255 + ')'; sprite.fillRect(0, 0, 32, 32);
+  testigo.fillStyle = '#000'; testigo.fillRect(0, 0, 32, 32);
+  testigo.globalCompositeOperation = 'lighter'; testigo.globalAlpha = 13 / 255; testigo.drawImage(sprite.canvas, 0, 0);
+  var ctx = lienzo(SIZE, { willReadFrequently: true });
+  R.pintarFot(new Float32Array(SIZE * SIZE), ctx, E.cielo, capa, 0);
+  var px = ctx.getImageData(0, 0, SIZE, SIZE).data, capaV = [], dn = [];
+  for (var y = E.y0; y < E.y0 + E.n; y++) for (var x = E.x0; x < E.x0 + E.n; x++) {
     var i = y * SIZE + x;
     capaV.push([capa[i * 3], capa[i * 3 + 1], capa[i * 3 + 2]]);
     dn.push([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]);
   }
   document.getElementById('out').textContent = JSON.stringify({
-    navegador: navigator.userAgent, fe: fe, g: g, x0: x0, y0: y0, n: n, plan: { x: plan.x, y: plan.y, Rtot: plan.Rtot, alfa: plan.alfa },
-    esquina: [px[4 * (SIZE + 1)], px[4 * (SIZE + 1) + 1], px[4 * (SIZE + 1) + 2]], capa: capaV, dn: dn
+    navegador: navigator.userAgent, testigo: testigo.getImageData(0, 0, 1, 1).data[0], esquina: [px[4 * (SIZE + 1)], px[4 * (SIZE + 1) + 1], px[4 * (SIZE + 1) + 2]], capa: capaV, dn: dn
   });
 })();
 </script>
