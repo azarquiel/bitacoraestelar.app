@@ -2316,8 +2316,7 @@
      parche de M51 protege también a NGC 5195 sin saber quién es, y una escena
      futura con más componentes difusos (nebulosa + cúmulo asociado) entra por
      la misma puerta. El radio es el de la isofota μ=muEscena del mismo modelo
-     de Sérsic que ancla el nivel (r_e del catálogo se resolvió para que esa
-     isofota caiga en el D25): la escena es lo que se está REPRODUCIENDO, no
+     de Sérsic que ancla el nivel: la escena es lo que se está REPRODUCIENDO, no
      una opinión sobre a quién pertenece cada estrella.
      El centro sale de la WCS del recorte si la hay, como las estrellas; con el
      afín solo, igual de válido a estas distancias. Componentes cuya elipse no

@@ -43,7 +43,8 @@ var rc3 = {};
 });
 
 /* Radio del objeto entero / radio del disco: donde bulbo+disco encierran la
-   mitad de la luz, con los topes de la bisección del generador (0,5 a 4). */
+   mitad de la luz, con los topes de la bisección del generador (0,5 a 4). Repite a propósito el
+   modelo de ajustar_re_disco (gen_galaxias.py) para contrastarlo (ADR 0008). */
 function enteroEntreDisco(n, bt, q) {
   if (bt >= 1) return 1;
   var lo = 0.25, hi = 2;

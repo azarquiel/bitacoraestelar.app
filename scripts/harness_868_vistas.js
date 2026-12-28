@@ -2,6 +2,8 @@
 /* #868: IC 342, Draco y Ursa Minor por el ocular, sin su imagen (izquierda, como en main) y
    con ella (derecha). 300 mm, 150×, ocular de 52°, sqm 21,5, 720 px por lado. Sigue los pasos de
    vistaGaia y ps1CapaGalaxias con el lienzo software, el parche de HiPS y las estrellas de Gaia DR4 de la ESA.
+   Sin el velo de campo denso (veloSB): solo entra si el proxy trunca, con más de 40 000 estrellas,
+   y aquí hay 4051 como mucho.
    Uso:  node scripts/harness_868_vistas.js ['IC 342' …]   (red; NODE_USE_ENV_PROXY=1 en el sandbox) */
 'use strict';
 const R0=require('path').join(__dirname,'..'),LS=require(R0+'/scripts/lib_lienzo_software.js');LS.instalar();
