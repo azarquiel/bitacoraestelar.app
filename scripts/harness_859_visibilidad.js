@@ -21,19 +21,23 @@
    - No es la vara del #854. Allí se ve la galaxia cuyo brillo MEDIO de catálogo pasa
      el umbral H2c, y con 300 mm lo pasan 225 de 414 (54,3 %). Aquí basta con que lo
      pase un disco de 1,8°, normalmente el centro, y de esas mismas 414 se ven 370
-     (89,4 %). El PR da las dos cifras de las nuevas; se juzga la de aquí.
+     (89,4 %). El PR da las dos: la de aquí, sobre las 100 de la muestra, que es la que se
+     juzga, y la del #854, sobre las 924 nuevas.
    - Control del mismo régimen: de esas 414 (Dec > −30), las 116 sin Ae en el RC3. Su
      r_e se deduce de D25 y V, como en 918 de las 924 nuevas, y se les parecen en
      tamaño (mediana 16,1″ y 17,9″) y en brillo superficial (20,45 y 20,68 mag/″²). Las
-     otras 298 lo traen medido y son mayores y más tenues. No comparten la magnitud, BT
-     frente a mB, que es lo que se juzga. Se ven 96 de 116 (82,8 %).
+     otras 298 lo traen medido y son mayores y más tenues. No comparten la magnitud: BT
+     frente a mB. Se ven 96 de 116 (82,8 %).
    - Mínimo, con n juzgadas: f − 2,326·√(f(1 − f)(1/116 + 1/n)), f = 96/116. Son 71 de
      100, 64 de 90 y 56 de 80. Fallo de red: se reintenta y no cuenta. Menos de 80
      juzgadas: no concluyente, criterio no cumplido. HiPS sin imagen: no se ve.
-   - Enmienda: el primer prerregistro (a8ddf68) usaba las 414 y pedía 82 de 100. Su
-     revisión vio que no eran del mismo régimen. Se cambió sin haber pintado ninguna
-     nueva, pero baja el listón: una tasa real del 75 % pasa ahora el 85 % de las veces
-     y antes, el 6 %. Por eso el PR dice también si llegan a 82.
+   - Enmienda, POST-HOC: el primer prerregistro (a8ddf68) usaba las 414 y pedía 82 de
+     100. Su revisión vio que no eran del mismo régimen. El 71 se eligió sin haber
+     pintado ninguna nueva, pero con los resultados del control ya vistos, y baja el
+     listón: una tasa real del 75 % pasa ahora el 85 % de las veces y antes, el 6 %. Con
+     82 o más, el criterio se cumple con los dos. Entre 71 y 81 solo lo cumple por la
+     enmienda, y queda pendiente de que el dueño del ticket la acepte: a unas galaxias
+     iguales que las del control les pasa el 36 % de las veces.
    - Caso malo, medido antes: las mismas 116 una magnitud más débiles (solo V; con el
      r_e rehecho serían aún más tenues). Se ven 48 (41,4 %) y pasan el 0,00 % de las
      veces. Potencia: una tasa real del 80 % pasa el 99 % de las veces; del 70 %, el

@@ -23,6 +23,8 @@
    dos cosas:
    - Carga: cada tirada espera a que la carga de 1 min baje de 4 y se repite si al
      acabar pasa de 6. En el #854 esa espera se añadió después de una tanda fallida.
+     Toda tanda empezada se termina, y se publican todas sus tiradas con su carga,
+     también las repetidas.
    - Control nulo: el 5 % del #854 no salía de una medida. Aquí sale de 15 tiradas
      iguales de main: la mediana de 5 entre la de otras 5 cae entre 0,970 y 1,031
      (percentiles 1 y 99 de todos los repartos). Si las segundas tiradas de main entre
@@ -32,9 +34,10 @@
    +4 (20 → 24) da 1,111× y +8 (20 → 28), 1,173×. Los dos suspenden, pero +4 cae casi en
    el listón: remuestreando sus tiradas pasa el 22 % de las veces, y +8, ninguna.
    La rama mete UNA en el campo (20 → 21: NGC 4306, parche de 2,45′), contada sin medir
-   su tiempo. Se predice un cociente por encima de 1 y por debajo del de +4; por debajo
-   de 1,026 no se distingue de no añadir nada. Es un solo campo: no dice nada de otros
-   que ganen más galaxias.
+   su tiempo: un 0,6 % más de píxeles. Se espera 1,006, que no se distingue de no añadir
+   nada: con ese coste el cociente cae entre 0,989 y 1,032, por debajo de 1 el 29 % de las
+   veces, y pasa siempre. Cumplir aquí prueba poco: que en este campo casi no entran
+   galaxias. No dice nada de otros que ganen más.
    Todo queda en simulador_ocular/docs/validacion/catalogo_mb14_859.txt.
 
    Campo: el de L2.4 (`scripts/harness_l1_coste.html`), punto medio de

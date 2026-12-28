@@ -45,12 +45,15 @@ Potencia (binomial), tasa real -> pasa con 100 juzgadas (con 80):
   65 % -> 12 % (21)         60 % -> 1,5 % (4,2)    55 % -> 0,1 % (0,4)   41,4 % -> 0,0 % (0,0)
 El peor caso malo con entre 80 y 100 juzgadas pasa 2 veces de cada 10 millones.
 
-Enmienda, antes de pintar ninguna nueva. El primer prerregistro (a8ddf68) tomaba de
-control las 414: se ven 370 a 0 mag (89,4 %) y 214 a +1 (51,7 %), y el mínimo era 82 de
-100. La revisión vio que 298 de ellas, con el r_e medido, son mayores y más tenues que las
-nuevas. Con las 116 el listón baja: el mínimo de 82 suspendería el 36 % de las veces a unas
-galaxias como las del control, y el de 71 deja pasar una tasa real del 75 % el 85 % de las
-veces (el de 82, el 6 %).
+Enmienda POST-HOC respecto del control, y anterior a pintar ninguna nueva. El primer
+prerregistro (a8ddf68) tomaba de control las 414: se ven 370 a 0 mag (89,4 %) y 214 a +1
+(51,7 %), y el mínimo era 82 de 100. La revisión vio que 298 de ellas, con el r_e medido,
+son mayores y más tenues que las nuevas. Las 116 se eligieron, por tanto, con los
+resultados de las 414 ya vistos, y el listón baja: el mínimo de 82 suspendería el 36 % de
+las veces a unas galaxias como las del control, y el de 71 deja pasar una tasa real del
+75 % el 85 % de las veces (el de 82, el 6 %). Con 82 o más el criterio se cumple con los
+dos listones. Entre 71 y 81 se cumple solo por la enmienda, y queda pendiente de que el
+dueño del ticket la acepte.
 
 La tercera tanda de las 414 dio 83 de 100, la más baja. Repetida entera, volvió a dar 83,
 con 18, 23, 20 y 22 de cada 25: la medida es repetible.
@@ -60,8 +63,9 @@ Holmberg IV, A 1155-22). Causa mirada en IC 5078, que hace lo mismo a +2 mag:
 ps1AnclarACatalogo reparte la magnitud de catálogo entre todo el flujo del parche,
 también el de una estrella brillante, y la galaxia se queda con menos luz. Ya pasa en main.
 
-Causa de cada fallo a 0 mag, con la regla de la cabecera del arnés. El control se repitió
-entero con el arnés final y las 414 dieron los mismos píxeles.
+Causa de cada fallo a 0 mag, con la regla de la cabecera del arnés; la de cada galaxia, en
+la columna «causa a 0» del TSV. El control se repitió entero con el arnés final y las 414
+dieron los mismos píxeles.
                 tamaño   estrella   brillo   no se ven
   las 116         12         3         5        20
   las 298          0         4        20        24
@@ -82,7 +86,8 @@ galaxias-datos.js de esos dos commits. La primera es la que se juzga:
   node scripts/harness_859_visibilidad.js <ec614df> <c17221b> --desde D --n 25
   python3 scripts/harness_859_mover_mb.py <d> <movido.js>       (d = -0.33, 0.51, -0.51, 0.33)
   node scripts/harness_859_visibilidad.js <ec614df> <movido.js> --desde D --n 25
-La vara del #854, como dato: node scripts/harness_411_h2c_80mm.js <ec614df> 300
+La vara del #854, como dato: node scripts/harness_411_h2c_80mm.js <ec614df> 300. Mide las
+924 nuevas con Dec > -30, no las 100 de la muestra.
 
 Muestra, fijada antes de pintarla (--lista), en su orden:
   UGC 5745, NGC 3209, UGC 5489, NGC 3625, IC 1952, UGC 1772, IC 1562, ESO 488- 27,
@@ -101,9 +106,13 @@ Muestra, fijada antes de pintarla (--lista), en su orden:
 
 == Criterio 5: control nulo y casos malos de Virgo, medidos ANTES de medir la rama ==
 
-La regla está en la cabecera de scripts/harness_411_virgo_tiempo.js. Cada tirada,
+La regla está en la cabecera de scripts/harness_411_virgo_tiempo.js. Una tirada es
   node scripts/harness_411_virgo_tiempo.js <galaxias-datos.js>
-empezó con carga de 1 min < 4 y acabó con menos de 6; no hubo que repetir ninguna. «+4» es
+La de la rama, que se mide después de este control, son cinco rondas de main, rama y main,
+con los galaxias-datos.js de ec614df (main) y de c17221b (rama).
+
+Tanda del control, de 11:04 a 11:13: cada tirada empezó con carga de 1 min < 4 y acabó con
+menos de 6; no hubo que repetir ninguna. «+4» es
 el catálogo de main (ec614df) con copias de NGC 4413, IC 3258, NGC 4436 y NGC 4461 a +0,05°
 en RA y +0,02, +0,04, +0,06 y +0,08° en Dec; «+8» añade otras cuatro, a -0,05° en RA.
 
@@ -115,6 +124,14 @@ ms de cada ronda, en el orden en que se midieron:
   4      7958      8159      8838      9434      8006
   5      7859      7837      8711      9126      7968
 
+Carga de 1 min al empezar y al acabar cada una:
+           main          main            +4            +8          main
+  1     3,86 a 4,11   3,93 a 3,86   3,86 a 3,81   3,81 a 4,00   3,78 a 3,72
+  2     3,72 a 3,67   3,67 a 3,70   3,70 a 3,91   3,91 a 3,92   3,92 a 3,85
+  3     3,85 a 3,86   3,86 a 3,88   3,88 a 4,06   3,95 a 3,94   3,94 a 4,11
+  4     3,78 a 3,80   3,80 a 3,84   3,84 a 4,40   3,82 a 3,70   3,70 a 3,80
+  5     3,80 a 3,67   3,67 a 3,41   3,41 a 3,30   3,30 a 3,42   3,42 a 3,73
+
 Medianas: main 7955 (las 10 de los extremos), nulo 7974, +4 8838, +8 9331.
 Cocientes entre la de las 10 de main: nulo 1,002; +4 1,111; +8 1,173 (listón 1,10).
 
@@ -123,10 +140,47 @@ Banda nula, con las 15 tiradas iguales de main:
   de las segundas tiradas de main entre las primeras; aquí dieron 1,016.
   5 contra 10, los 3003 repartos: percentil 1, 0,983; percentil 99, 1,026. Un cociente de
   la rama ahí dentro no se distingue de no añadir ninguna galaxia.
+Lo que se espera de la rama: el coste va con los píxeles de los parches, y su galaxia de
+más (NGC 4306) los sube de 14,407 a 14,494 millones, un 0,6 %; «+4», a 15,731 (+9,2 %, y
+tardó +11,1 %); «+8», a 17,056 (+18,4 %, y tardó +17,3 %). Con un coste real de 1,006, el
+cociente cae entre 0,989 y 1,032, sale por debajo de 1 el 29 % de las veces y pasa el 1,10
+siempre. Cumplir este criterio, por tanto, prueba poco: dice que en este campo casi no
+entran galaxias nuevas, no que pintarlas sea gratis.
 Remuestreando 20000 veces, con reposición, 5 tiradas del caso malo y 10 de main: +4 da
 1,085 a 1,139 (percentiles 1 y 99) y pasa el listón el 22 % de las veces; +8 da 1,139 a
 1,208 y no lo pasa nunca.
 
-Una tanda anterior, solo con +4, se paró en la segunda ronda: +4 salía entre 1,07 y 1,12,
-en el propio listón, y no demostraba que la regla rechace. Por eso se añadió +8. El 1,10
-no se tocó: lo fija el ticket.
+Las otras tandas del control, que no cuentan. Desde esta enmienda toda tanda empezada se
+termina, y se publican todas sus tiradas con su carga.
+
+Parada en la segunda ronda, 10:50 (ronda, catálogo, ms, carga al empezar y al acabar):
+  1  main    8571  3,68 a 3,55
+  1  main    8420  3,55 a 3,76
+  1  +4      9369  3,76 a 4,17
+  1  main    8794  3,98 a 3,90
+  2  main    8350  3,90 a 3,68
+  2  main    8035  3,68 a 3,58
+  2  +4     21815  3,58 a 8,86  repetida por carga
+«+4» salía entre 1,07 y 1,12, en el propio listón, y no demostraba que la regla rechace.
+Por eso se añadió «+8». El 1,10 no se tocó: lo fija el ticket.
+
+Con la máquina cargada, 09:49, antes de exigir carga < 4. Nueve tiradas iguales de main,
+carga al empezar y ms:
+  15,31 -> 16631   15,55 -> 17938   16,31 -> 17989   19,73 -> 16709   18,59 -> 16887
+  18,20 -> 16835   17,73 -> 18277   16,30 -> 18780   15,94 -> 18584
+Más del doble que en calma, y con un 13 % entre la menor y la mayor.
+
+== Revisión del prerregistro, por un agente con el contexto limpio ==
+
+a8ddf68 (visibilidad), cinco huecos: el control era de otro régimen (r_e medido en 298 de
+las 414 y en 6 de las 924 nuevas); no decía que la vara no es la del #854; mover solo V no
+movía el r_e, que sale de ella; el catálogo no estaba congelado; el reparto de causas no se
+podía reproducir. Cerrados en c17221b (catálogo) y 3a73973.
+
+3a73973 (visibilidad y Virgo): esos cinco, cerrados. Siete huecos, ninguno cambia la regla:
+declarar POST-HOC el control de las 116; quitar que se juzga la magnitud, que el render da
+por buena; publicar la causa de cada galaxia; decir que la vara del #854 mide las 924 y no
+la muestra; terminar toda tanda de Virgo y publicar todas con su carga; dar el cociente que
+se espera de la rama; dar los ficheros de su orden. Cerrados en el commit que añade este
+apartado, antes de pintar ninguna nueva y de medir el tiempo de la rama. El mínimo de 71 lo
+propuso el propio revisor: en ese punto no es independiente.
