@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple la fase, coste sin medir
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, pendiente del sí del dueño para fusionar
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -49,11 +49,12 @@ aditivas: cada columna lleva quitadas también las de su izquierda.
 
 ## Decisión
 
-`capaEstrellas` rasteriza cada estrella sin araña (`rasterizarEstrella`): integra el flujo del
+`capaEstrellas` rasteriza cada estrella (`rasterizarEstrella`): integra el flujo del
 perfil continuo del sprite (disco + aureola, los mismos stops que el lienzo: `perfilSprite`,
 `STOPS_AUREOLA`) en 4×4 submuestras por píxel, con una tabla radial de F, y escala la estrella a su
 ΣF continuo (`flujoContinuo`, Gauss-Legendre por tramo). El tope de 255 del lienzo se conserva
-(`CFG.topeCapa`). El glow (g > mlim) y las estrellas con araña siguen por el lienzo, como en `main`.
+(`CFG.topeCapa`). En #664 el glow (g > mlim) y las estrellas con araña seguían por el lienzo; desde la
+enmienda #808 (abajo) tampoco pasan por él.
 
 `CFG.rasterArea = false` vuelve al lienzo; solo es para diagnóstico y para el caso malo del guardián.
 
@@ -146,10 +147,9 @@ píxel y el solape sumado sin callback. Con 24 tramos por píxel, M45 52× sube 
 
 ## Fuera de alcance
 
-- **Estrellas con araña:** siguen por el lienzo. Con espigas (g 6, f_e 55 y 12) ΣF varía +127 % y
-  +105 % con la fase (pantalla 16,2 y 11,7 %; `spike_664.txt`, bloque 4), igual que en `main`. Las
-  espigas son líneas de 1 px. Quedan dos leyes de pintado (área y lienzo): deuda en #808, citada en
-  el `shortcut:` de `capaEstrellas`. El glow (g > mlim) sigue el mismo camino y entra en #808.
+- **Estrellas con araña y glow (cerrado en #808):** en #664 siguieron por el lienzo. Con espigas (g 6,
+  f_e 55 y 12) ΣF variaba +127 % y +105 % con la fase (pantalla 16,2 y 11,7 %; `spike_664.txt`,
+  bloque 4). Los pasa al rasterizado la enmienda #808, abajo.
 - **`dibujar()`:** pinta directo con el lienzo, sin `capaEstrellas`; no lo toca este ADR.
 
 ## Guardián (criterio 5)
@@ -174,6 +174,9 @@ son un trinquete contra regresiones, no un listón de aceptación. No pasaron po
   y g 12,5 a f_e 55 (4,55 %). Las excepciones viven en `H.EXCEPCIONES_PANTALLA` (arnés), compartidas por los dos tests.
 
 La referencia del 2 % es δ = 0, la misma que en el criterio 2.
+
+`scripts/test_fase_espigas_808.js`, batería rápida: las espigas y el glow (enmienda #808), con el lienzo
+como caso malo.
 
 ## Enmienda #808: las espigas y el glow dejan el lienzo
 
@@ -289,6 +292,10 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
   pantalla. La fase en pantalla se juzga solo en Node. `dibujar()` tampoco entra, pero no deja una segunda ley para
   esto: sus dos llamadas en producción van con `conGlow: false` y no pintan ni glow ni espigas.
   `CFG.rasterArea = false` conserva el lienzo para diagnóstico y para el caso malo del guardián.
+  > **Enmienda (2026-12-28, #808).** «Lo que falla es el disco» vale en 12 de las 13 celdas que pasan del 2 %: ahí la
+  > misma estrella sin araña también pasa. En la otra, g 8 a f_e 12, el disco solo da 1,66 % y la cruz añade hasta
+  > 0,80 %: cada parte cumple por separado y es la suma la que pasa, 2,36 %. Se deja fuera igual, en #810
+  > (`simulador_ocular/docs/validacion/fase_808.txt`, bloque 12).
 - **Si un listón falla,** la regla no se retoca en esta enmienda. Se publica la cifra, y la parte que falle (espigas o
   glow) se queda en el lienzo con #808 abierto. Si L808-6 falla sin araña, vuelve al lienzo el glow; si solo falla
   con ella, las espigas.
@@ -487,3 +494,28 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   seis corridas de `coste_chrome_664.txt` suman 258, todos a 0 v. Y el fichero del control nulo de L808-6 no apunta la
   versión de Chrome: 159.0.8154.113 es la que estaba instalada ese día. La de la tanda queda escrita con ella. No cambia
   ningún listón.
+- **Paso 2, coste (L808-6): cumple.** Una sola tanda sobre `3bb71d6`, con sus 72 filas y sin cortes. Chrome
+  159.0.8154.113; carga de la máquina, 3,75 al empezar y 5,33 al acabar. Deciden los cocientes de las medianas, sin
+  redondear, y el listón es ≤ 1,10 en las seis celdas (`simulador_ocular/docs/validacion/coste_chrome_808.txt`):
+
+  | Araña | Campo | rama/main | Previsto | Por ronda | Caso malo/main | Previsto |
+  |---|---|---|---|---|---|---|
+  | sin | M45, 200 mm, 30× | 0,933 | 0,953 | 0,926 / 0,923 / 0,940 / 0,937 | 1,83 | 1,90 |
+  | sin | M45, 406 mm, 52× | 0,884 | 0,880 | 0,862 / 0,845 / 0,925 / 0,904 | 1,79 | 1,72 |
+  | sin | M13, 406 mm, 52× | 0,244 | 0,238 | 0,237 / 0,234 / 0,253 / 0,281 | 0,47 | 0,44 |
+  | con | M45, 200 mm, 30× | 0,826 | 0,814 | 0,809 / 0,853 / 0,804 / 0,850 | 1,56 | 1,53 |
+  | con | M45, 406 mm, 52× | 0,886 | 0,868 | 0,887 / 0,886 / 0,881 / 0,894 | 1,74 | 1,64 |
+  | con | M13, 406 mm, 52× | 0,257 | 0,257 | 0,245 / 0,233 / 0,279 / 0,274 | 0,49 | 0,47 |
+
+  La celda que falló con 1,122 da 0,933. El coste baja en las seis respecto a `10f989f`, como se predijo, y ninguna
+  queda entre 1,06 y 1,10, donde el sesgo de orden podría tapar un fallo. El caso malo se rechaza en las cuatro celdas
+  de M45. En las dos de M13 pasa: son la misma capa y ahí el listón no tiene potencia, como ya decía la enmienda. Por
+  mínimos, que no deciden, los cocientes van de 0,286 a 0,967.
+- **Paso 3, Chrome frente a Node (L808-7): cumple.** El máximo |Δv| en un canal, sin redondear, es 0 en las doce
+  filas, con GPU y sin ella, y en las dos de control. `main` daba de 1 a 3 v. No se repitió ninguna fila. En pantalla,
+  que no se juzga, un píxel cambia 1 DN como mucho y Σ, entre −0,29 y +0,44 %: es el desenfoque de `adaptacionLocal`,
+  que sigue en el lienzo (#863). Cifras: `simulador_ocular/docs/validacion/lienzo_frente_a_chrome_808.txt`.
+- **Qué cierra y qué no.** Los diez listones cumplen sobre el mismo render, `3bb71d6`, y ninguna parte vuelve al
+  lienzo. Siguen abiertos el total en pantalla de g 8 y g 9,5 con araña, con 13 de 20 celdas por encima del 2 %
+  (#810), y el desenfoque (#863). Es un segundo intento, decidido después de ver fallar el primero: no se fusiona sin
+  el sí por escrito del dueño, en #808 o en la PR.

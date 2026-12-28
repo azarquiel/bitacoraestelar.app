@@ -284,3 +284,104 @@ un canal, sub 8 | con | 2 | M13, 406 mm, 52× | 110.3 | 107.6
 base, sub 8 | con | 2 | M45, 200 mm, 30× | 127.1 | 124.7
 base, sub 8 | con | 2 | M45, 406 mm, 52× | 134.1 | 132.0
 base, sub 8 | con | 2 | M13, 406 mm, 52× | 147.7 | 146.3
+
+## Tras la segunda enmienda: el glow en un canal, en Chrome
+
+La única tanda de la segunda enmienda del ADR 0061. `main` es `git archive b184da9`; `rama` es `3bb71d6`, con el glow en un canal; el
+caso malo es la rama con `--config subRaster=8`. Chrome 159.0.8154.113. Carga de la máquina (media de un minuto): 3,75 al empezar (21:25:19) y
+5,33 al acabar (21:29:52).
+
+Juicio de L808-6, sin redondear (rama/main ≤ 1,10):
+
+araña | campo | rama/main | previsto | por ronda | L808-6 | caso malo/main | previsto
+sin | M45, 200 mm, 30× | 0.933 | 0.953 | 0.926 / 0.923 / 0.940 / 0.937 | cumple | 1.83 | 1.90
+sin | M45, 406 mm, 52× | 0.884 | 0.880 | 0.862 / 0.845 / 0.925 / 0.904 | cumple | 1.79 | 1.72
+sin | M13, 406 mm, 52× | 0.244 | 0.238 | 0.237 / 0.234 / 0.253 / 0.281 | cumple | 0.47 | 0.44
+con | M45, 200 mm, 30× | 0.826 | 0.814 | 0.809 / 0.853 / 0.804 / 0.850 | cumple | 1.56 | 1.53
+con | M45, 406 mm, 52× | 0.886 | 0.868 | 0.887 / 0.886 / 0.881 / 0.894 | cumple | 1.74 | 1.64
+con | M13, 406 mm, 52× | 0.257 | 0.257 | 0.245 / 0.233 / 0.279 / 0.274 | cumple | 0.49 | 0.47
+
+araña | campo | main (ms) | rama (ms) | rama/main | rama, subRaster 8 (ms) | rama, subRaster 8/main
+sin | M45, 200 mm, 30× | 50.6 | 47.2 | 0.933 | 92.9 | 1.834
+sin | M45, 406 mm, 52× | 58.8 | 52.0 | 0.884 | 105.3 | 1.790
+sin | M13, 406 mm, 52× | 244.6 | 59.8 | 0.244 | 114.2 | 0.467
+con | M45, 200 mm, 30× | 62.5 | 51.7 | 0.826 | 97.3 | 1.556
+con | M45, 406 mm, 52× | 62.5 | 55.4 | 0.886 | 108.5 | 1.737
+con | M13, 406 mm, 52× | 231.8 | 59.6 | 0.257 | 114.2 | 0.493
+
+rama/main por mínimos (mediana de los 4 mínimos), en el mismo orden: 0.967, 0.936, 0.286, 0.878, 0.926, 0.287. Por ronda: de 0.233 a 0.940.
+rama, subRaster 8/main por mínimos (mediana de los 4 mínimos), en el mismo orden: 1.922, 1.889, 0.547, 1.678, 1.826, 0.556. Por ronda: de 0.446 a 1.883.
+
+Corridas (árbol | campo | estrellas | mediana | mín):
+main | M45, 200 mm, 30× | 2288 | 51.4 | 46.8
+main | M45, 406 mm, 52× | 2517 | 60.3 | 54.1
+main | M13, 406 mm, 52× | 2598 | 252.9 | 202.5
+rama | M45, 200 mm, 30× | 2288 | 47.6 | 46.3
+rama | M45, 406 mm, 52× | 2517 | 52.0 | 50.8
+rama | M13, 406 mm, 52× | 2598 | 59.9 | 58.6
+rama, subRaster 8 | M45, 200 mm, 30× | 2288 | 93.5 | 91.0
+rama, subRaster 8 | M45, 406 mm, 52× | 2517 | 104.9 | 103.4
+rama, subRaster 8 | M13, 406 mm, 52× | 2598 | 114.1 | 112.2
+main, con araña | M45, 200 mm, 30× | 2288 | 63.3 | 56.3
+main, con araña | M45, 406 mm, 52× | 2517 | 62.6 | 58.4
+main, con araña | M13, 406 mm, 52× | 2598 | 242.0 | 205.7
+rama, con araña | M45, 200 mm, 30× | 2288 | 51.2 | 49.6
+rama, con araña | M45, 406 mm, 52× | 2517 | 55.5 | 54.0
+rama, con araña | M13, 406 mm, 52× | 2598 | 59.2 | 57.8
+rama, subRaster 8, con araña | M45, 200 mm, 30× | 2288 | 95.9 | 94.3
+rama, subRaster 8, con araña | M45, 406 mm, 52× | 2517 | 107.7 | 105.5
+rama, subRaster 8, con araña | M13, 406 mm, 52× | 2598 | 113.7 | 112.3
+main | M45, 200 mm, 30× | 2288 | 50.8 | 47.3
+main | M45, 406 mm, 52× | 2517 | 61.8 | 55.7
+main | M13, 406 mm, 52× | 2598 | 255.5 | 207.8
+rama | M45, 200 mm, 30× | 2288 | 46.9 | 45.9
+rama | M45, 406 mm, 52× | 2517 | 52.2 | 51.5
+rama | M13, 406 mm, 52× | 2598 | 59.8 | 58.7
+rama, subRaster 8 | M45, 200 mm, 30× | 2288 | 92.2 | 90.3
+rama, subRaster 8 | M45, 406 mm, 52× | 2517 | 104.2 | 101.5
+rama, subRaster 8 | M13, 406 mm, 52× | 2598 | 116.9 | 112.9
+main, con araña | M45, 200 mm, 30× | 2288 | 61.1 | 56.1
+main, con araña | M45, 406 mm, 52× | 2517 | 62.3 | 57.0
+main, con araña | M13, 406 mm, 52× | 2598 | 255.4 | 202.6
+rama, con araña | M45, 200 mm, 30× | 2288 | 52.1 | 50.9
+rama, con araña | M45, 406 mm, 52× | 2517 | 55.2 | 53.8
+rama, con araña | M13, 406 mm, 52× | 2598 | 59.6 | 58.1
+rama, subRaster 8, con araña | M45, 200 mm, 30× | 2288 | 96.9 | 95.1
+rama, subRaster 8, con araña | M45, 406 mm, 52× | 2517 | 107.5 | 106.0
+rama, subRaster 8, con araña | M13, 406 mm, 52× | 2598 | 114.0 | 111.8
+main | M45, 200 mm, 30× | 2288 | 50.2 | 47.0
+main | M45, 406 mm, 52× | 2517 | 56.2 | 53.3
+main | M13, 406 mm, 52× | 2598 | 236.3 | 205.5
+rama | M45, 200 mm, 30× | 2288 | 47.2 | 45.3
+rama | M45, 406 mm, 52× | 2517 | 52.0 | 50.2
+rama | M13, 406 mm, 52× | 2598 | 59.8 | 58.1
+rama, subRaster 8 | M45, 200 mm, 30× | 2288 | 93.4 | 90.9
+rama, subRaster 8 | M45, 406 mm, 52× | 2517 | 105.8 | 100.6
+rama, subRaster 8 | M13, 406 mm, 52× | 2598 | 112.7 | 110.6
+main, con araña | M45, 200 mm, 30× | 2288 | 63.7 | 56.9
+main, con araña | M45, 406 mm, 52× | 2517 | 62.4 | 58.9
+main, con araña | M13, 406 mm, 52× | 2598 | 214.0 | 200.0
+rama, con araña | M45, 200 mm, 30× | 2288 | 51.2 | 48.9
+rama, con araña | M45, 406 mm, 52× | 2517 | 55.0 | 53.6
+rama, con araña | M13, 406 mm, 52× | 2598 | 59.6 | 57.7
+rama, subRaster 8, con araña | M45, 200 mm, 30× | 2288 | 99.3 | 95.7
+rama, subRaster 8, con araña | M45, 406 mm, 52× | 2517 | 109.8 | 106.5
+rama, subRaster 8, con araña | M13, 406 mm, 52× | 2598 | 114.5 | 111.6
+main | M45, 200 mm, 30× | 2288 | 50.5 | 47.9
+main | M45, 406 mm, 52× | 2517 | 57.4 | 54.2
+main | M13, 406 mm, 52× | 2598 | 211.0 | 202.5
+rama | M45, 200 mm, 30× | 2288 | 47.3 | 44.6
+rama | M45, 406 mm, 52× | 2517 | 51.9 | 50.6
+rama | M13, 406 mm, 52× | 2598 | 59.3 | 57.5
+rama, subRaster 8 | M45, 200 mm, 30× | 2288 | 92.4 | 89.8
+rama, subRaster 8 | M45, 406 mm, 52× | 2517 | 105.8 | 103.1
+rama, subRaster 8 | M13, 406 mm, 52× | 2598 | 114.3 | 111.1
+main, con araña | M45, 200 mm, 30× | 2288 | 61.8 | 58.7
+main, con araña | M45, 406 mm, 52× | 2517 | 62.5 | 58.0
+main, con araña | M13, 406 mm, 52× | 2598 | 221.5 | 200.8
+rama, con araña | M45, 200 mm, 30× | 2288 | 52.5 | 49.8
+rama, con araña | M45, 406 mm, 52× | 2517 | 55.9 | 54.4
+rama, con araña | M13, 406 mm, 52× | 2598 | 60.6 | 58.8
+rama, subRaster 8, con araña | M45, 200 mm, 30× | 2288 | 97.7 | 94.9
+rama, subRaster 8, con araña | M45, 406 mm, 52× | 2517 | 109.2 | 106.8
+rama, subRaster 8, con araña | M13, 406 mm, 52× | 2598 | 117.2 | 113.8
