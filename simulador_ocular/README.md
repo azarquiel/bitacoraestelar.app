@@ -384,7 +384,7 @@ primeros no emiten ninguna.
 | Causa (`motivo`) | Qué se dice | Qué puede hacer |
 |---|---|---|
 | `sur` (δ < −30°) | PanSTARRS no cubre por debajo de −30° de declinación | nada: ahí no hay cartografiado |
-| `no-cabe` (`fracMin`) | la galaxia es mayor que el recorte que sirve PanSTARRS, y el stack pierde su disco exterior al restar el fondo | nada: son M31, IC 342 y M33, y con el parche saldría un bulbo suelto |
+| `no-cabe` (`fracMin`) | la galaxia es mayor que el recorte que sirve PanSTARRS, y el stack pierde su disco exterior al restar el fondo | nada: son M31 y M33, y con el parche saldría un bulbo suelto |
 | `sin-cobertura` | el cartografiado no cubre este campo | nada: hay hueco en PS1 |
 | `pisada` | la imagen está tapada por una estrella brillante; se muestra el modelo del catálogo | nada: el parche no serviría |
 | `ausencia-excesiva` | el cartografiado no tiene imagen donde está este objeto; se muestra el modelo del catálogo | nada: el stack 3π no midió esa zona (M43, el núcleo de Orión) |

@@ -20,7 +20,7 @@
        paso, la mediana se mueve como mucho uno y la MAD como mucho dos, así
        que `cielo − kσ` con `k = kAusencia` se mueve como mucho
        `1 + 2·1,4826·k` pasos. Es el techo de una codificación correcta;
-     · los 5 controles de exclusión salen «fila» con su motivo y sin red.
+     · los controles de exclusión salen «fila» con su motivo y sin red.
 
    Ninguna ley se reimplementa (ADR 0008): el camino FITS es lib_bajar_parche +
    lib_parche_produccion (el del golden) y el camino textura es el
@@ -318,7 +318,7 @@ objetos.reduce(function (cadena, o, i) {
   var rotas = medidas.filter(function (m) { return m.error; });
   var faltan = medidas.filter(function (m) { return m.sin; });
 
-  /* Los 5 controles: su veredicto es el del banco y el manifiesto lo declara.
+  /* Los controles: su veredicto es el del banco y el manifiesto lo declara.
      Que no haya red se comprueba con lo que el fetch de mentira registró. */
   var antes = pedidos.length, malControl = [];
   b.controles.forEach(function (c) {

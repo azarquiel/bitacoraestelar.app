@@ -1,6 +1,6 @@
 # Qué datos externos usa el simulador de ocular y dónde le faltan
 
-> Desfasado en parte: el banco de globulares ya sale de Gaia DR4 (#843). Prevalece [`correccion_estado_del_simulador.md`](correccion_estado_del_simulador.md).
+> Desfasado en parte: el banco de globulares ya sale de Gaia DR4 (#843), e IC 342 ya se dibuja con su imagen (#868). Prevalece [`correccion_estado_del_simulador.md`](correccion_estado_del_simulador.md).
 
 Notas hechas solo con el repositorio (commit 27f15fb, leído el 2026-12-23). Describen requisitos y huecos. No evalúan ningún telescopio nuevo.
 
@@ -240,7 +240,7 @@ La tabla cuenta cualquier fuente de Gaia a 0,4″ o menos y con 0,75 mag de dife
 - PS1 resta el fondo a una escala de 150-200″. Sirve para la forma de objetos menores, no para el brillo absoluto de una nebulosa o galaxia extensa (`simulador_ocular/CLAUDE.md:24`).
 - En NGC 1491 la pérdida estimada crece hacia fuera: 0,5 mag a 30-60″, 1,4 a 60-90″ y 2,8 a 90-120″ (`simulador_ocular/docs/notas/brillo-visual-hii-sin-magnitud.md:155-160`). La nota avisa de que sus cálculos no son citables en un ADR (`:4-8`).
 - El Cangrejo pierde en PS1 0,92 mag frente al catálogo, «hasta ~57 % de su luz en g». Por eso los cúmulos con nebulosa siguen sin dibujar la nebulosa: «Un intento nuevo necesita otra fuente de imagen sin esa resta» (`simulador_ocular/docs/adr/0063-preregistro-brillo-de-la-nebulosa-de-un-cl-n-en-ps1.md:300-330`).
-- M31, M33 e IC 342 no se dibujan con imagen, porque el apilado pierde su disco exterior (`simulador_ocular/README.md:381`).
+- M31 y M33 no se dibujan con imagen, porque el apilado pierde su disco exterior (`simulador_ocular/README.md:381`).
 - Hay 42 regiones H II sin magnitud en OpenNGC (`simulador_ocular/docs/adr/0045-preregistro-mu-asumida-en-regiones-hii.md:25-36`). Nueve usan un brillo deducido de una sola, NGC 1491, medida en radio (`simulador_ocular/docs/adr/0047-preregistro-brillo-de-radio-para-regiones-hii.md:35-48`, `:70-71`).
 - IC 417, IC 1871, NGC 2359 e IC 4591 «no tienen medida fiable» (`simulador_ocular/docs/notas/brillo-visual-hii-sin-magnitud.md:197-199`).
 - 25 nebulosas de reflexión sin magnitud usan un brillo supuesto de 20,0 mag/″², que «no se interpreta como una medición física» (`simulador_ocular/README.md:665-670`).
