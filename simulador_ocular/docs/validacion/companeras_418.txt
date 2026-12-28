@@ -9,8 +9,9 @@ descargas del RC3 de B 14 a 15,5. Ningún recuento contra el catálogo de hoy (4
 -- Regla --
 Entra una fila del RC3 que no está en el catálogo si cumple todo:
   1. B de 15,5 o menos. B es BT; si no hay BT, mB tal cual y sin marca, como en #859. No hay
-     tope por el lado brillante: con B < 14 solo quedan fuera del corte general 12 alargadas
-     sin ángulo, y de ellas dos cumplen el punto 2: NGC 7318B (BT 13,92, a 1,6′ de NGC 7320),
+     tope por el lado brillante: con B < 14 y D25 solo quedan fuera del corte general 2 filas
+     con r_e mayor que D25, que tampoco entran por aquí (punto 4), y 12 alargadas sin ángulo.
+     De esas 12, dos cumplen el punto 2: NGC 7318B (BT 13,92, a 1,6′ de NGC 7320),
      que ya estaba en el catálogo por rc3_incluidas.tsv, y NGC 4410A (BT 13,80, a 8,8′ de
      NGC 4411A), que es nueva. Las otras diez (NGC 2623, NGC 3654...) siguen fuera: la más
      cercana está a 13,3′.
@@ -55,6 +56,10 @@ Sustituye a mapa/datos/rc3_incluidas.tsv, que se borra con su rama del generador
   las de rc3_incluidas.tsv que traen Ae. Si al sacarlas alguna fila existente cambia, el
   criterio 1 queda PARCIAL y se listan las filas; no se busca otra regla para evitarlo.
 
+-- Tabla de radios y topes --
+  El ticket pide medirla con el catálogo de hoy. Se rehace y se publica en «Resultados», pero
+  como dato: la regla ya está fijada arriba y no se cambia por lo que salga.
+
 -- Listones --
 C1. git diff de mapa/datos/galaxias.csv contra 342597a: 0 líneas borradas. La mediana n=1 no
     tiene hoy compañeras y la n=4 da 0,39355 con NGC 7335 y NGC 7317 y sin ellas: signo
@@ -75,12 +80,13 @@ C5. Virgo: la regla de la cabecera de scripts/harness_411_virgo_tiempo.js entera
     y no un 18,4 %. La banda nula (5 contra 10, 0,983-1,026) también es de ec614df; por eso
     cuenta el control nulo de la propia tanda (0,970-1,031). Signo predicho: sube. Cuánto: el
     cociente de píxeles de parche entre rama y main; se anota aquí, con las galaxias del campo
-    (21 en main), antes de la primera tirada. El tope no se mueve si no pasa. Si la carga de
+    (21 en main), en un commit anterior a la primera tirada. El tope no se mueve si no pasa. Si la carga de
     la máquina no baja de 4, el criterio queda como NO MEDIDO; no se mide con carga.
 C6. 80 mm, scripts/harness_411_h2c_80mm.js contra el main de hoy:
     (a) 0 compañeras por encima del umbral H2c en el mejor de 9 aumentos × 3 cielos.
-        Signo predicho: margen negativo en todas. Son más débiles en B que las 556 del #854,
-        donde pasó una sola (NGC 5845, +0,01); en V se solapan entre 12,60 y 13,45. Una por
+        Signo predicho: margen negativo en todas. Salvo NGC 4410A (B 13,80), son más débiles en
+        B que las 556 del #854, donde pasó una sola (NGC 5845, +0,01); en V se solapan entre
+        13,05 y 13,45. Una por
         encima es criterio PARCIAL, con su nombre; dos o más, NO CUMPLIDO. Las «sin modelo»
         se listan y cuentan como no comprobadas: una basta para dejarlo en PARCIAL.
         Caso malo del mismo régimen: las mismas compañeras, con su mismo r_e, 3 mag más
@@ -94,9 +100,13 @@ C4. La batería entera contra main (342597a), los dos del mismo día. El ticket 
     la de los verdes. Toda diferencia queda listada con su causa. Del banco: ps1CampoVecino con
     los dos catálogos sobre las fichas de simulador_ocular/dso/ con campo vecino. Signo
     predicho: alguna ficha cambia de dirección; republicar, 0, porque producción usa la
-    dirección ya publicada. Pide republicar una ficha cuya dirección publicada tenga ahora una
-    difusa dentro del campo (`difusaDentro`) que antes no estaba: su cielo se midió con luz de
-    una galaxia. Se dice cuántas antes de decidir.
+    dirección ya publicada. Pide republicar una ficha si una compañera cae dentro del campo
+    vecino publicado en ella (`vecino.ra`, `vecino.dec`, con la misma caja de ps1CampoVecino,
+    no la dirección que ganaría hoy): su cielo se midió con luz de una galaxia. Se dice
+    cuántas antes de decidir.
+    En el parche de la anfitriona, una compañera que cae dentro añade su elipse a la escena
+    (`muEscena`): signo predicho, se conservan más píxeles y nunca se borran más. Los goldens
+    que cambien tienen que ir en ese sentido.
 
 -- Controles brillantes del arnés de 80 mm, medidos el 2026-12-29 en 342597a --
   Orden: node scripts/harness_411_h2c_80mm.js <copia de galaxias-datos.js sin las filas de esa
@@ -118,3 +128,6 @@ C4. La batería entera contra main (342597a), los dos del mismo día. El ticket 
   frases falsas sobre el radio relativo y sobre las 556) se cierra en este texto.
   Visto entre 050ff00 y esta enmienda: qué candidatas son alargadas sin ángulo (103) y a qué
   distancia de una galaxia del corte está cada una de las 12 rechazadas. El recuento total, no.
+  Segunda revisión, sobre 1f48f76: regla y código correctos. Huecos cerrados después: C4 juzga
+  la dirección publicada y dice el signo en la anfitriona, la tabla de radios se rehace, C5 se
+  anota en un commit propio, y dos cifras de C6 y de la regla 1.
