@@ -146,9 +146,10 @@ tardó +11,1 %); «+8», a 17,056 (+18,4 %, y tardó +17,3 %). Con un coste real
 cociente cae entre 0,989 y 1,032, sale por debajo de 1 el 29 % de las veces y pasa el 1,10
 siempre. Cumplir este criterio, por tanto, prueba poco: dice que en este campo casi no
 entran galaxias nuevas, no que pintarlas sea gratis.
-Remuestreando 20000 veces, con reposición, 5 tiradas del caso malo y 10 de main: +4 da
-1,085 a 1,139 (percentiles 1 y 99) y pasa el listón el 22 % de las veces; +8 da 1,139 a
-1,208 y no lo pasa nunca.
+Remuestreando 20000 veces, con reposición, 5 tiradas del caso malo y 10 sacadas de las 15
+iguales de main: +4 da 1,085 a 1,139 (percentiles 1 y 99) y pasa el listón el 22 % de las
+veces; +8 da 1,139 a 1,208 y no lo pasa nunca. Si se sacan solo de las 10 que entran en el
+cociente, +4 da 1,091 a 1,134 y pasa el 20 %.
 
 Las otras tandas del control, que no cuentan. Desde esta enmienda toda tanda empezada se
 termina, y se publican todas sus tiradas con su carga.
@@ -210,6 +211,9 @@ El signo predicho a +0,33 y +0,51 FALLA: se esperaban menos y se ven más. D25 n
 que una mB más débil deduce un r_e mayor y las pequeñas llegan a los 500 px. En esta muestra
 manda el tamaño, no el brillo. Si la mB fuera de verdad 0,33 más brillante se verían 80: por
 encima de 71 y por debajo de 82.
+A -0,33 y -0,51 la regla no predijo ningún signo, y CODING_STANDARDS.md (§ Prerregistros) lo
+pide para cada celda. Es un hueco del prerregistro, visto al revisar el código. No se rellena
+ahora, con el resultado delante; esas dos columnas informan y no juzgan.
 Dos de las que se ganan a +0,51 no son de fiar: el r_e deducido se dispara en UGC 6162 (de
 35 a 156″) y en A 0814+21 (de 34 a 149″).
 
@@ -221,6 +225,13 @@ Vara del #854, solo como dato: cuántas tienen el brillo medio por encima del um
 El «NO cumple» que imprime es contra el 25 y el 75 % del #854, que aquí no son listón.
 
 Contexto POST-HOC, calculado después de ver lo anterior; no sustituye al listón.
+- Las 87 tienen su mejor aumento a 600x (pupila de 0,5 mm), y pocas noches lo permiten. Las
+  100 de la muestra a cada aumento, con el arnés y AUMENTOS de un solo valor; a 600x salen los
+  mismos píxeles que en la tabla publicada:
+    aumento          49    75   113   150   225   300   375   450   600
+    500 px o más      0     0     1     4    36    51    65    73    87
+    50 px o más      11    41    64    79    93    93    93    93    93
+  A 300x se ven 51, y otras 42 tienen luz en 50 px o más pero salen pequeñas.
 - IC 947 y UGC 12177 las tapa la máscara de una estrella: una de G 7,81 a 42,8″ (máscara de
   60″) y otra de G 10,97 a 19,8″ (máscara de 32,5″).
 - NGC 3662 tiene en Gaia una estrella de G 13,50 a 2,1″ del centro. Puede ser su propio
@@ -275,5 +286,27 @@ publicada en cada ficha, y solo contaría al regenerar el banco. Republicar: 0.
   NGC 404      N -> E          159,2′   124,5′               UGC 614    120,6′
   NGC 4125     S -> N           75,7′    58,0′               NGC 4081    39,3′
   NGC 4826     S -> N          214,6′   171,3′               IC 3881    134,4′
+Otras 4 conservan la dirección, y solo cambia la distancia a la difusa más cercana, que pasa
+a ser una nueva. Las 56 restantes salen iguales.
+  NGC 7293     N               153,1′   106,4′               ESO 602- 30
+  NGC 7662     N               105,1′    74,6′               UGC 12588
+  NGC 5457     O                49,7′    46,2′               NGC 5368
+  NGC 891      O                62,1′    45,4′               NGC 898
 Control: main reproduce la dirección publicada en 65 de 68; no en NGC1985, NGC2163 ni
 NGC6914, igual que en el #854.
+
+== Criterio 3: las que quedan fuera ==
+
+mapa/datos/rc3_mb.tsv trae 1315 galaxias sin BT y con mB en [13,5, 14). Entran 1311. Fuera:
+  A 1353+18 (UGC 8839)    mB 13,60   alargada, sin ángulo en el RC3 ni en HyperLEDA
+  NGC 3654 (UGC 6407)     mB 13,70   lo mismo
+  UGC 8872                mB 13,99   lo mismo
+  NGC 962 (UGC 2013)      mB 13,93   sin diámetro en el RC3
+
+== Cuánto se aparta mB de BT ==
+
+VizieR, RC3 (VII/155), 2026-12-28 09:10 UTC:
+  -out=name,altname,BT,Bmag&-out.max=unlimited&BT=13.5..14&Bmag=>0
+505 galaxias con BT en [13,5, 14) y con mB. mB - BT: mediana 0,030, p10 -0,330 y p90 0,522,
+interpolados. El ticket dice +0,51, el valor contiguo de la lista, y es el que se usa aquí.
+Con mapa/datos/rc3_mb.tsv solo no sale: está cortado en mB 14 y le faltan 143 de las 505.

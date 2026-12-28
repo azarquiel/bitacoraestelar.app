@@ -88,7 +88,8 @@ MU_ISOFOTA = 25.0        # mag/arcsec² en B: la isofota que define D25
 # en B es V ≈ 13,1 (elípticas) a 13,45 (espirales tardías). Vale para BT, la medida
 # (#854), y para mB, la fotográfica (#859), que se acepta tal cual: en las 505
 # galaxias del RC3 con las dos y BT entre 13,5 y 14, mB − BT tiene mediana 0,03 y
-# va de −0,33 a +0,51 (p10–p90; RC3 VII/155, medido el 2026-12-23).
+# va de −0,33 a +0,51 (p10–p90; la consulta, en
+# simulador_ocular/docs/validacion/catalogo_mb14_859.txt).
 BT_MAX = 14.0
 # Desde aquí, una alargada (b/a por debajo de Q_EXIGE_PA) sin PA no entra.
 BT_EXIGE_PA = 13.5
