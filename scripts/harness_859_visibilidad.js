@@ -9,48 +9,60 @@
    El parche sale siempre de HiPS: es lo que pinta producción (#849) desde que PS1
    no sirve recortes FITS (#848), y así no se mezclan dos fuentes si PS1 vuelve.
 
-   Prerregistro (2026-12-28), fijado ANTES de medir ninguna nueva. Las cifras, en
+   Prerregistro (2026-12-28), fijado ANTES de pintar ninguna nueva. Las cifras, en
    simulador_ocular/docs/validacion/catalogo_mb14_859.txt.
-   - Muestra: las 100 primeras nuevas con Dec > −30 por sha256 de
-     `859|nombre|alt`. Una sola corrida. Se juzga solo a 0 mag; −0,33 y +0,51 (los
-     que pide el ticket) y −0,51 y +0,33 (lo que BT se aparta de mB, porque
-     mB − BT va de −0,33 a +0,51 entre los percentiles 10 y 90) se informan.
-   - «Se ve»: 500 px o más con luz en el mejor de los nueve aumentos. A 4,33′
-     aparentes por píxel, un disco de 1,8°. Con 50 px el caso malo pasaría el
-     mínimo el 44 % de las veces; con 1000 px, el 17 % de las nuevas no llegaría
-     solo por pequeñas. Se eligió con el control y con el tamaño de catálogo de las
-     nuevas, sin pintar ninguna.
-   - Control del mismo régimen: las 414 del #854 con Dec > −30, medidas hoy con
-     este arnés. Se ven 370 (89,4 %). Comparten RC3, parche, Gaia y V (mediana 12,99
-     frente a 13,00). No comparten la magnitud, BT frente a mB, que es lo que se
-     juzga, ni el tamaño: las nuevas son más pequeñas.
-   - Mínimo, con n juzgadas: f − 2,326·√(f(1 − f)(1/414 + 1/n)), f = 370/414. Con
-     n = 100, 82. Fallo de red: se reintenta y no cuenta. Menos de 80 juzgadas:
-     no concluyente, criterio no cumplido. HiPS sin imagen de ese campo: no se ve.
-   - Caso malo, medido antes: las mismas 414 una magnitud más débiles. Se ven 214
-     (51,7 %) y pasan el mínimo el 0,00 % de las veces. Potencia: una tasa real del
-     85 % pasa el 84 % de las veces; del 79 % (la primera tanda del control a +0,5
-     mag), el 27 %; del 70 %, el 0,5 %.
-   - Control nulo: las cuatro tandas del control (100, 100, 100 y 114) dan 89, 98,
-     83 y 100 y pasan las cuatro; 100 al azar de las 414 suspenden el 0,26 %.
-   - Signo predicho: a −0,33 y −0,51 se ven más; a +0,33 y +0,51, menos. Y las
-     nuevas, al menos tantas como el control: son más pequeñas (r_e mediana 17,9″
-     frente a 25,3″) pero 0,9 mag/″² más brillantes de superficie. Eso se miró en
-     el catálogo antes de fijar nada; pintarlas, no.
-   - El área con luz mezcla tamaño y brillo, así que se da siempre aparte cuántas
-     fallan solo por tamaño: a 600×, la elipse de r_e no llega a 500 px en el 8,1 %
-     de las 924 nuevas ni en el 2,9 % del control.
-   - Si suspenden, no se cambian el umbral ni la muestra: se dice además cuántas
-     fallan por brillo y cuántas por una estrella que el anclaje cuenta como luz de
-     la galaxia (fallo previo de main, IC 5078). Decide el dueño del ticket.
-   - Fuera de alcance: al sur de −30°, B > 14 (#418) y otras aperturas y cielos.
-     El render usa la misma mB que juzga, así que no dice si mB acierta: para eso
-     están los desplazamientos.
+   - Catálogo congelado en c17221b (sha256 de galaxias-datos.js, 4141ab69…). Muestra:
+     las 100 primeras nuevas con Dec > −30 por sha256 de `859|nombre|alt`. Una sola
+     corrida, que se juzga solo a 0 mag.
+   - «Se ve»: 500 px o más con luz en el mejor de los nueve aumentos, casi siempre
+     600×. A 4,33′ aparentes por píxel, un disco de 1,8°. Con 50 px el caso malo
+     pasaría el mínimo el 15 % de las veces; con 1000 px, el 17 % de las nuevas no
+     llegaría solo por pequeñas.
+   - No es la vara del #854. Allí se ve la galaxia cuyo brillo MEDIO de catálogo pasa
+     el umbral H2c, y con 300 mm lo pasan 225 de 414 (54,3 %). Aquí basta con que lo
+     pase un disco de 1,8°, normalmente el centro, y de esas mismas 414 se ven 370
+     (89,4 %). El PR da las dos cifras de las nuevas; se juzga la de aquí.
+   - Control del mismo régimen: de esas 414 (Dec > −30), las 116 sin Ae en el RC3. Su
+     r_e se deduce de D25 y V, como en 918 de las 924 nuevas, y se les parecen en
+     tamaño (mediana 16,1″ y 17,9″) y en brillo superficial (20,45 y 20,68 mag/″²). Las
+     otras 298 lo traen medido y son mayores y más tenues. No comparten la magnitud, BT
+     frente a mB, que es lo que se juzga. Se ven 96 de 116 (82,8 %).
+   - Mínimo, con n juzgadas: f − 2,326·√(f(1 − f)(1/116 + 1/n)), f = 96/116. Son 71 de
+     100, 64 de 90 y 56 de 80. Fallo de red: se reintenta y no cuenta. Menos de 80
+     juzgadas: no concluyente, criterio no cumplido. HiPS sin imagen: no se ve.
+   - Enmienda: el primer prerregistro (a8ddf68) usaba las 414 y pedía 82 de 100. Su
+     revisión vio que no eran del mismo régimen. Se cambió sin haber pintado ninguna
+     nueva, pero baja el listón: una tasa real del 75 % pasa ahora el 85 % de las veces
+     y antes, el 6 %. Por eso el PR dice también si llegan a 82.
+   - Caso malo, medido antes: las mismas 116 una magnitud más débiles (solo V; con el
+     r_e rehecho serían aún más tenues). Se ven 48 (41,4 %) y pasan el 0,00 % de las
+     veces. Potencia: una tasa real del 80 % pasa el 99 % de las veces; del 70 %, el
+     46 %; del 60 %, el 1,5 %.
+   - Control nulo: las cuatro tandas del control dan 24 de 32, 30 de 31, 18 de 24 y 24
+     de 29, y pasan todas. Repetir una tanda dio las mismas galaxias vistas: lo que
+     cambia de una tanda a otra son las galaxias, no la medida.
+   - Signo predicho: tantas como las 116 y menos que las 414. A +0,33 y +0,51, menos. A
+     −0,33 y −0,51 no se predice: brillan más, pero r_e encoge (× 0,90 y × 0,86) y las
+     que no llegan por tamaño pasan de 75 a 106 y 126 de las 924.
+   - Desplazamientos: −0,33 y +0,51, los del ticket, y −0,51 y +0,33, lo que BT se
+     aparta de mB (mB − BT va de −0,33 a +0,51 entre los percentiles 10 y 90). Se mueve
+     la mB dentro del generador (harness_859_mover_mb.py), porque r_e también sale de
+     ella. Informan, no juzgan.
+   - Causa de cada fallo, la primera que valga: «tamaño», su elipse de r_e a 600× no
+     llega a 500 px (el 8,1 % de las 924); «estrella», el parche conserva una más
+     brillante que la galaxia y el anclaje la cuenta como luz suya (fallo previo de
+     main, IC 5078); «brillo», el resto.
+   - Si suspenden, no se cambian el umbral ni la muestra: decide el dueño del ticket.
+   - Fuera de alcance: al sur de −30°, B > 14 (#418) y otras aperturas y cielos. El
+     render usa la misma mB que juzga, así que no dice si mB acierta: para eso están
+     los desplazamientos.
 
    Uso:  node scripts/harness_859_visibilidad.js <viejo.js> <nuevo.js>
-           [--desde 0] [--n 100] [--desplaza 0,-0.33,0.51] [--lista]
-         Los dos ficheros son galaxias-datos.js; se miden las filas de <nuevo>
-         que no están en <viejo>. --lista solo escribe la muestra.
+           [--desde 0] [--n 100] [--desplaza 0,1] [--lista]
+         Los dos son galaxias-datos.js; se miden las filas de <nuevo> que no están en
+         <viejo>. --lista solo escribe la muestra; --desplaza mueve solo la V.
+         La muestra es <viejo> = ec614df y <nuevo> = c17221b; los desplazamientos, lo
+         mismo con cada <nuevo> que escribe harness_859_mover_mb.py.
          Red: NODE_USE_ENV_PROXY=1 dentro del sandbox. Caché: PS1_HARNESS_DIR. */
 'use strict';
 
@@ -150,6 +162,9 @@ function pixeles(difuso, gal, conservadas, e, Fc) {
   return n;
 }
 
+/* Píxeles de la elipse de r_e entera al aumento mayor: lo más que puede contar. */
+function area(g) { return Math.PI * g[4] * g[4] * g[5] * Math.pow(S * AUMENTOS[AUMENTOS.length - 1] / (AFOV * 3600), 2); }
+
 /* El aumento con más píxeles visibles; «se ve» = llega a PX_MIN. Mover la magnitud
    es cambiar la fila: así cambian el anclaje, el modelo y la escena a la vez. */
 function medir(f, F, est, d) {
@@ -161,7 +176,8 @@ function medir(f, F, est, d) {
     var parche = L.montar(F, gal, est, cat, R.magLimite({ apertura: D, aumentos: M, sqm: SQM, pupilaOjo: POJO }));
     var difuso = P.ps1PintarParche(new Float32Array(S * S), parche,
       { ra0: gal.ra, dec0: gal.dec, arcmin: arcmin, size: S, cielo: cielo, apertura: D });
-    return { M: M, px: pixeles(difuso, gal, parche.enEscena, S / (arcmin * 60), R.ctxFotometrico(cielo).Fcielo) };
+    return { M: M, px: pixeles(difuso, gal, parche.enEscena, S / (arcmin * 60), R.ctxFotometrico(cielo).Fcielo),
+             causa: area(fila) < PX_MIN ? 'tamaño' : parche.enEscena.some(function (h) { return h[2] < fila[7]; }) ? 'estrella' : 'brillo' };
   }).reduce(function (a, b) { return b.px > a.px ? b : a; });
 }
 
@@ -179,21 +195,21 @@ function obrero() {
   return parcheHips(gals[i], 3).then(function (F) { parches[i] = F; return obrero(); });
 }
 Promise.all([estrellas(gals), obrero(), obrero(), obrero(), obrero()]).then(function (r) {
-  var juzgadas = 0, vistas = DESP.map(function () { return 0; });
-  console.log('nombre\talt\tV\tr_e\t' + DESP.map(function (d) { return 'px/aumentos a ' + d; }).join('\t'));
+  var juzgadas = 0, vistas = DESP.map(function () { return 0; }), causas = DESP.map(function () { return {}; });
+  console.log('nombre\talt\tV\tr_e\tb/a\tárea\t' + DESP.map(function (d) { return 'px/aumentos a ' + d; }).join('\t'));
   muestra.forEach(function (f, i) {
-    var F = parches[i], cab = [f[0], f[1], f[7], f[4]].join('\t');
+    var F = parches[i], cab = [f[0], f[1], f[7], f[4], f[5], Math.round(area(f))].join('\t');
     if (F.error && F.error !== SIN_COBERTURA) { console.log(cab + '\tSIN DATO: ' + F.error); return; }
     juzgadas++;
     console.log(cab + '\t' + DESP.map(function (d, k) {
-      if (F.error) return F.error;                         // producción no pinta nada: no se ve
-      var m = medir(f, F, r[0][i], d);
-      if (m.px >= PX_MIN) vistas[k]++;
-      return m.px + '/' + m.M;
+      var m = F.error ? { px: 0, M: '-', causa: 'sin imagen' } : medir(f, F, r[0][i], d);   // sin imagen producción no pinta nada
+      if (m.px >= PX_MIN) { vistas[k]++; return m.px + '/' + m.M; }
+      causas[k][m.causa] = (causas[k][m.causa] || 0) + 1;
+      return m.px + '/' + m.M + ' ' + m.causa;
     }).join('\t'));
   });
   DESP.forEach(function (d, k) {
     console.log('mag ' + (d < 0 ? '' : '+') + d + ': se ven ' + vistas[k] + ' de ' + juzgadas +
-      ' (' + (100 * vistas[k] / juzgadas).toFixed(1) + ' %)');
+      ' (' + (100 * vistas[k] / juzgadas).toFixed(1) + ' %); no se ven, por causa: ' + JSON.stringify(causas[k]));
   });
 });

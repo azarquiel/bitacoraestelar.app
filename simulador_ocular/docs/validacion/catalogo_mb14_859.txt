@@ -7,48 +7,82 @@ pupila de 7 mm, ocular de 52°, lienzo de 720 px, nueve aumentos de 48,75x a 600
 de HiPS, estrellas de Gaia DR4 de la ESA. Cuenta los píxeles con luz difusa dentro de la
 elipse de r_e y fuera de los discos de las estrellas, con el mejor de los aumentos.
 
-Control: las 414 filas con Dec > -30 que añadió el #854, es decir, las de
+Medido: las 414 filas con Dec > -30 que añadió el #854, es decir, las de
 galaxias-datos.js en ec614df que no están en b28a6ed^. 414 medidas, 0 sin dato. Los
 píxeles de cada una, en catalogo_mb14_859_control.tsv. Con esos dos ficheros:
   node scripts/harness_859_visibilidad.js <b28a6ed^> <ec614df> --desde D --n N --desplaza 0,1
 
-Cuántas de las 414 se ven según el área que se exija. «Mínimo» es el de 100 juzgadas,
-f - 2,326·raíz(f(1 - f)(1/414 + 1/100)); «pasa», la probabilidad (binomial) de que 100
-galaxias como las del caso malo, una magnitud más débiles, lleguen a él:
-      área        a 0 mag         a +1 mag        mínimo     el caso malo pasa
-     50 px     392  94,7 %     364  87,9 %            89             44,48 %
-    100 px     390  94,2 %     344  83,1 %            89              6,91 %
-    200 px     383  92,5 %     317  76,6 %            86              1,39 %
-    300 px     379  91,5 %     295  71,3 %            85              0,10 %
-    400 px     375  90,6 %     252  60,9 %            84              0,00 %
-    500 px     370  89,4 %     214  51,7 %            82              0,00 %
-    600 px     362  87,4 %     178  43,0 %            79              0,00 %
-    800 px     348  84,1 %     101  24,4 %            75              0,00 %
-   1000 px     332  80,2 %       41  9,9 %            70              0,00 %
+Control: las 116 de esas 414 que no traen Ae en el RC3 («D25» en la última columna del
+TSV). Su r_e se deduce de D25 y V, como en 918 de las 924 nuevas; las otras 298 lo traen
+medido. Percentiles 10 / 50 / 90, del catálogo y sin mirar ninguna imagen de las nuevas:
+                      control (116)            nuevas (924)          con Ae (298)
+  V               12,78 / 13,00 / 13,30   12,76 / 13,00 / 13,25   12,68 / 12,97 / 13,23
+  r_e, ″            6,9 /  16,1 /  31,3     7,7 /  17,9 /  36,2    16,5 /  30,7 /  57,8
+  b/a              0,26 /  0,57 /  0,90    0,30 /  0,68 /  0,95    0,42 /  0,76 /  0,95
+  mag/″² en r_e   18,66 / 20,45 / 21,90   18,81 / 20,68 / 22,42   20,65 / 21,87 / 23,40
+  < 500 px a 600x     12 (10,3 %)             75 (8,1 %)               0
+  < 1000 px           24 (20,7 %)            159 (17,2 %)              1 (0,3 %)
 
-Elegido: 500 px. Los mínimos con 100, 90 y 80 juzgadas son 82, 73 y 65.
-Las cuatro tandas del control, en el orden de la muestra: 89, 98 y 83 de 100 (mínimo 82)
-y 100 de 114 (mínimo 94). Pasan las cuatro. 100 al azar de las 414, sin reposición,
-suspenden el 0,26 % de las veces.
-La primera tanda, movida +0 / +0,5 / +1 / +1,5 / +2 / +2,5 mag: 89 / 79 / 51 / 7 / 2 / 0.
+Cuántas de las 116 se ven según el área que se exija. «Mínimo» es el de 100 juzgadas,
+f - 2,326·raíz(f(1 - f)(1/116 + 1/100)); «pasa», la probabilidad (binomial) de que 100
+galaxias como las del caso malo, una magnitud más débiles, lleguen a él:
+      área        a 0 mag        a +1 mag       mínimo     el caso malo pasa
+     50 px     107  92,2 %      92  79,3 %        84             14,99 %
+    100 px     107  92,2 %      88  75,9 %        84              3,30 %
+    200 px     103  88,8 %      79  68,1 %        79              1,08 %
+    300 px     102  87,9 %      72  62,1 %        78              0,05 %
+    400 px     100  86,2 %      60  51,7 %        76              0,00 %
+    500 px      96  82,8 %      48  41,4 %        71              0,00 %
+    600 px      94  81,0 %      38  32,8 %        69              0,00 %
+    800 px      86  74,1 %      15  12,9 %        61              0,00 %
+   1000 px      80  69,0 %       8   6,9 %        55              0,00 %
+
+Elegido: 500 px. Los mínimos con 100, 90 y 80 juzgadas son 71, 64 y 56.
+Las cuatro tandas del control, en el orden de la muestra: 24 de 32 (mínimo 21), 30 de 31
+(21), 18 de 24 (16) y 24 de 29 (19). Pasan las cuatro.
 Potencia (binomial), tasa real -> pasa con 100 juzgadas (con 80):
-  89,4 % -> 99 % (99)   85 % -> 84 % (86)   82 % -> 56 % (64)   79 % -> 27 % (37)
-  75 % -> 6 % (12)      70 % -> 0,5 % (1,6)   51,7 % -> 0,0 % (0,0)
+  82,8 % -> 99,9 % (99,8)   80 % -> 99 % (99)      75 % -> 85 % (88)   70 % -> 46 % (55)
+  65 % -> 12 % (21)         60 % -> 1,5 % (4,2)    55 % -> 0,1 % (0,4)   41,4 % -> 0,0 % (0,0)
+El peor caso malo con entre 80 y 100 juzgadas pasa 2 veces de cada 10 millones.
+
+Enmienda, antes de pintar ninguna nueva. El primer prerregistro (a8ddf68) tomaba de
+control las 414: se ven 370 a 0 mag (89,4 %) y 214 a +1 (51,7 %), y el mínimo era 82 de
+100. La revisión vio que 298 de ellas, con el r_e medido, son mayores y más tenues que las
+nuevas. Con las 116 el listón baja: el mínimo de 82 suspendería el 36 % de las veces a unas
+galaxias como las del control, y el de 71 deja pasar una tasa real del 75 % el 85 % de las
+veces (el de 82, el 6 %).
+
+La tercera tanda de las 414 dio 83 de 100, la más baja. Repetida entera, volvió a dar 83,
+con 18, 23, 20 y 22 de cada 25: la medida es repetible.
 
 Cinco de las 414 se ven a +1 mag y no a 0 (A 0230+40, A 0230+33, NGC 4789A,
 Holmberg IV, A 1155-22). Causa mirada en IC 5078, que hace lo mismo a +2 mag:
 ps1AnclarACatalogo reparte la magnitud de catálogo entre todo el flujo del parche,
 también el de una estrella brillante, y la galaxia se queda con menos luz. Ya pasa en main.
 
-Lo que se miró de las nuevas antes de fijar la regla: su catálogo, no su imagen.
-Percentiles 10 / 50 / 90, Dec > -30:
-                         control (414)              nuevas (924)
-  V                12,70 / 12,99 / 13,25       12,76 / 13,00 / 13,25
-  r_e, ″            12,1 /  25,3 /  56,2         7,7 /  17,9 /  36,2
-  b/a               0,34 /  0,74 /  0,95        0,30 /  0,68 /  0,95
-  mag/″² en r_e    19,81 / 21,61 / 23,17       18,81 / 20,68 / 22,42
-A 600x, la elipse de r_e entera mide menos de 500 px en el 2,9 % del control y en el
-8,1 % de las nuevas; menos de 1000 px, en el 6,0 % y en el 17,2 %.
+Causa de cada fallo a 0 mag, con la regla de la cabecera del arnés. El control se repitió
+entero con el arnés final y las 414 dieron los mismos píxeles.
+                tamaño   estrella   brillo   no se ven
+  las 116         12         3         5        20
+  las 298          0         4        20        24
+Con las 116, por tanto, la causa principal es el tamaño: 12 de las 20 no llegan a 500 px
+ni a 600x. IC 5078 sale como «estrella».
+
+Desplazamientos: python3 scripts/harness_859_mover_mb.py <d> <salida.js>. Con 0 reproduce
+el catálogo del repo byte a byte. Lo que cambia en las 924 (percentiles 10 / 50 / 90):
+  mB       r_e, veces               mag/″² en r_e            < 500 px a 600x
+  -0,51    0,64 / 0,86 / 0,90      -1,47 / -0,84 / -0,74        126
+  -0,33    0,74 / 0,90 / 0,93      -0,98 / -0,56 / -0,48        106
+   0       1    / 1    / 1          0    /  0    /  0            75
+  +0,33    1,08 / 1,13 / 1,52      +0,49 / +0,60 / +1,24         43
+  +0,51    1,13 / 1,23 / 2,69      +0,77 / +0,96 / +2,66         35
+
+Órdenes de la corrida, con D = 0, 25, 50 y 75. <ec614df> y <c17221b> son los
+galaxias-datos.js de esos dos commits. La primera es la que se juzga:
+  node scripts/harness_859_visibilidad.js <ec614df> <c17221b> --desde D --n 25
+  python3 scripts/harness_859_mover_mb.py <d> <movido.js>       (d = -0.33, 0.51, -0.51, 0.33)
+  node scripts/harness_859_visibilidad.js <ec614df> <movido.js> --desde D --n 25
+La vara del #854, como dato: node scripts/harness_411_h2c_80mm.js <ec614df> 300
 
 Muestra, fijada antes de pintarla (--lista), en su orden:
   UGC 5745, NGC 3209, UGC 5489, NGC 3625, IC 1952, UGC 1772, IC 1562, ESO 488- 27,
@@ -64,3 +98,35 @@ Muestra, fijada antes de pintarla (--lista), en su orden:
   NGC 585, NGC 3391, NGC 5798, NGC 3357, UGC 4869, NGC 7364, NGC 5876, NGC 4134,
   NGC 5417, NGC 2959, NGC 3662, NGC 530, NGC 3468, NGC 2638, UGC 10200, UGC 5286,
   NGC 4541, A 0834+51A.
+
+== Criterio 5: control nulo y casos malos de Virgo, medidos ANTES de medir la rama ==
+
+La regla está en la cabecera de scripts/harness_411_virgo_tiempo.js. Cada tirada,
+  node scripts/harness_411_virgo_tiempo.js <galaxias-datos.js>
+empezó con carga de 1 min < 4 y acabó con menos de 6; no hubo que repetir ninguna. «+4» es
+el catálogo de main (ec614df) con copias de NGC 4413, IC 3258, NGC 4436 y NGC 4461 a +0,05°
+en RA y +0,02, +0,04, +0,06 y +0,08° en Dec; «+8» añade otras cuatro, a -0,05° en RA.
+
+ms de cada ronda, en el orden en que se midieron:
+       main      main        +4        +8      main
+  1      7849      7974      8859      9331      8112
+  2      7793      7865      8959      9545      7845
+  3      7952      8125      8717      9161      7988
+  4      7958      8159      8838      9434      8006
+  5      7859      7837      8711      9126      7968
+
+Medianas: main 7955 (las 10 de los extremos), nulo 7974, +4 8838, +8 9331.
+Cocientes entre la de las 10 de main: nulo 1,002; +4 1,111; +8 1,173 (listón 1,10).
+
+Banda nula, con las 15 tiradas iguales de main:
+  5 contra 5, los 756756 repartos: percentil 1, 0,970; percentil 99, 1,031. Es el tope
+  de las segundas tiradas de main entre las primeras; aquí dieron 1,016.
+  5 contra 10, los 3003 repartos: percentil 1, 0,983; percentil 99, 1,026. Un cociente de
+  la rama ahí dentro no se distingue de no añadir ninguna galaxia.
+Remuestreando 20000 veces, con reposición, 5 tiradas del caso malo y 10 de main: +4 da
+1,085 a 1,139 (percentiles 1 y 99) y pasa el listón el 22 % de las veces; +8 da 1,139 a
+1,208 y no lo pasa nunca.
+
+Una tanda anterior, solo con +4, se paró en la segunda ronda: +4 salía entre 1,07 y 1,12,
+en el propio listón, y no demostraba que la regla rechace. Por eso se añadió +8. El 1,10
+no se tocó: lo fija el ticket.

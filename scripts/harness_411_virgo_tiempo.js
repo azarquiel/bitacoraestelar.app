@@ -17,6 +17,26 @@
    main duplicado (17 → 32 galaxias) da 1,84×, y suspende.
    Todo queda en simulador_ocular/docs/validacion/catalogo_b14_854.txt.
 
+   #859 (corte a 14 también para las que solo tienen mB), fijado ANTES de medir la
+   rama: la regla del #854 con el mismo 1,10×, 5 rondas alternadas (main, rama, main) y
+   el cociente de la mediana de las 5 de la rama entre la de las 10 de main. Cambian
+   dos cosas:
+   - Carga: cada tirada espera a que la carga de 1 min baje de 4 y se repite si al
+     acabar pasa de 6. En el #854 esa espera se añadió después de una tanda fallida.
+   - Control nulo: el 5 % del #854 no salía de una medida. Aquí sale de 15 tiradas
+     iguales de main: la mediana de 5 entre la de otras 5 cae entre 0,970 y 1,031
+     (percentiles 1 y 99 de todos los repartos). Si las segundas tiradas de main entre
+     las primeras se salen de ahí, la tanda se repite entera una sola vez; si vuelve a
+     fallar, no es concluyente y el criterio 5 queda como no cumplido.
+   Casos malos, medidos antes con copias de cuatro galaxias medianas del propio campo:
+   +4 (20 → 24) da 1,111× y +8 (20 → 28), 1,173×. Los dos suspenden, pero +4 cae casi en
+   el listón: remuestreando sus tiradas pasa el 22 % de las veces, y +8, ninguna.
+   La rama mete UNA en el campo (20 → 21: NGC 4306, parche de 2,45′), contada sin medir
+   su tiempo. Se predice un cociente por encima de 1 y por debajo del de +4; por debajo
+   de 1,026 no se distingue de no añadir nada. Es un solo campo: no dice nada de otros
+   que ganen más galaxias.
+   Todo queda en simulador_ocular/docs/validacion/catalogo_mb14_859.txt.
+
    Campo: el de L2.4 (`scripts/harness_l1_coste.html`), punto medio de
    NGC 4374 y NGC 4406, 120′. Quién cae dentro lo decide `ps1GalaxiasDelCampo`.
 
