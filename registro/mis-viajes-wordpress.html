@@ -23,12 +23,13 @@
      /index.php/registro-de-observacion/ — es la ruta a la que llevan
      los botones "Editar" de cada observación.
 
-     Al actualizar un archivo, incrementa su ?v=N para saltarse la caché.
+     Sin ?v=: el .htaccess de esa carpeta (resources/.htaccess) sirve los .js y
+     .css con no-cache y el navegador comprueba siempre si han cambiado.
      ============================================================ -->
 
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css?v=20260831_1200" />
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-formulario.css?v=20260831_1300" />
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-listado.css?v=20260902_1200" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-formulario.css" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-listado.css" />
 
 <style>
 /* Estilos propios de "Mi bitácora", encapsulados bajo #mw-obs-form. */
@@ -193,13 +194,13 @@
 <div class="flash" id="flash" role="status"></div>
 </div>
 
-<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20260826_2340" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-base.js" defer></script>
 <!-- Rótulo del telescopio (nombre propio + modelo): la regla vive en BitacoraEquipo. -->
-<script src="/wp-content/uploads/bitacora/bitacora-equipo.js?v=20261110_1200" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-equipo.js" defer></script>
 <!-- El motor OAL, copia literal del bloque de plantilla-oal.html (ADR 0003):
      es quien escribe el XML de "Exportar esta salida" y el correo. -->
-<script src="/wp-content/uploads/bitacora/bitacora-oal-motor.js?v=20261003_1500" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-oal-motor.js" defer></script>
 <!-- Orden importante: listado.js publica window.BitacoraListado (las tarjetas y
      la caché de observaciones) y viajes.js lo consume para llenar sus desplegables. -->
-<script src="/wp-content/uploads/bitacora/bitacora-listado.js?v=20261110_1200" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-viajes.js?v=20261003_1500" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-listado.js" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-viajes.js" defer></script>

@@ -89,7 +89,7 @@ header = '''/* =================================================================
  * (hollín de carbono en su atmósfera que filtra el azul); se aprecian mejor en
  * la vista de "Estrellas de Gaia (color real)" del simulador de ocular.
  *
- * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/. Incrementa ?v=N al actualizar.
+ * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 (function () {
   'use strict';

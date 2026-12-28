@@ -832,11 +832,10 @@ lleva el plugin.
 
 ### 5. La caché
 
-El `?v=1` del final de cada ruta es un **número de versión**. Mientras no
-cambie, los navegadores seguirán usando la copia guardada del archivo.
-
-**Cada vez que subas una versión nueva de un `.js` o un `.css`, incrementa su
-`?v=`** en el fragmento correspondiente. Si usas un plugin de caché, vacíala.
+`resources/.htaccess` va a `/wp-content/uploads/bitacora/.htaccess` y sirve los
+`.js` y `.css` con `Cache-Control: no-cache`: el navegador los guarda, pero
+comprueba si han cambiado antes de usarlos (304 si no). Por eso van sin `?v=` y
+basta con subir el fichero. Si usas un plugin de caché, vacíala.
 
 ---
 

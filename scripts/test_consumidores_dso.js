@@ -31,7 +31,7 @@ PAGINAS.forEach(function (p) {
   function pos(f) {
     // El registro los lleva inertes (data-sim-src) y el formulario los inyecta
     // en el orden del HTML: la regla del orden es la misma.
-    var m = html.match(new RegExp('<script (?:type="text/plain" data-sim-)?src="/wp-content/uploads/bitacora/' + f.replace(/\./g, '\\.') + '\\?v=[0-9_]+"( defer)?>'));
+    var m = html.match(new RegExp('<script (?:type="text/plain" data-sim-)?src="/wp-content/uploads/bitacora/' + f.replace(/\./g, '\\.') + '"( defer)?>'));
     return m ? m.index : -1;
   }
   var ps1 = pos('bitacora-ps1.js'), png = pos('bitacora-png16.js'), man = pos('dso-texturas-datos.js');

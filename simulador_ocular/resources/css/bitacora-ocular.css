@@ -4,7 +4,7 @@
  * Se carga DESPUÉS de bitacora-base.css y reutiliza sus tokens (--noche,
  * --ambar, --linea…). Todo encapsulado bajo #mw-obs-form.
  *
- * Subir por FTP a /wp-content/uploads/bitacora/ e incrementar el ?v=N.
+ * Subir por FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 /* El simulador aprovecha todo el ancho: anula el wrap estrecho del formulario. */

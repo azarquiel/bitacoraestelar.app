@@ -1,0 +1,8 @@
+# Va a /wp-content/uploads/bitacora/.htaccess.
+# no-cache no impide guardar el fichero: obliga a comprobarlo antes de usarlo
+# (304 si no ha cambiado). Por eso sus .js y .css no llevan ?v= en las páginas.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

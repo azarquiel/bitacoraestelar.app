@@ -1,0 +1,43 @@
+Huecos de HST sin rellenar (filas DR3 de G 12-16 sin 5/6p o sin BP−RP), % de la luz de referencia (filas), y estrellas con V−I > 2:
+G de HST menos G de DR3, mag (parejas), y % de la luz de referencia que ponen
+cúmulo	huecos 0-30″	30-60″	60-132″	ΔG V−I > 2	luz V−I > 2, 0-30″	30-60″	60-132″
+ngc0104	0.1 (1)	0.1 (1)	0.1 (4)	·	0.0	0.0	0.0
+ngc0362	0.1 (1)	0.0 (0)	0.0 (0)	·	0.0	0.0	0.0
+ngc2808	0.5 (6)	0.1 (1)	0.0 (0)	·	0.0	0.0	0.0
+ngc5272	0.0 (0)	0.1 (1)	0.0 (0)	·	0.0	0.0	0.0
+ngc5904	0.0 (0)	0.0 (0)	0.4 (2)	·	0.0	0.0	0.0
+ngc6205	0.1 (1)	0.0 (0)	0.1 (1)	·	0.0	0.0	0.0
+ngc6341	0.1 (1)	0.0 (0)	0.0 (0)	·	0.0	0.0	0.0
+ngc6397	0.0 (0)	0.0 (0)	0.0 (0)	·	0.0	0.0	0.0
+ngc6541	0.0 (0)	0.0 (0)	0.0 (0)	·	0.0	1.4	0.0
+ngc6752	0.0 (0)	0.0 (0)	0.0 (0)	·	0.0	0.0	0.0
+ngc7078	0.8 (3)	0.0 (0)	0.0 (0)	·	0.0	0.0	0.0
+ngc7089	0.0 (0)	0.0 (0)	0.0 (0)	·	0.0	0.0	0.0
+ngc6388	2.0 (14)	0.0 (0)	0.0 (0)	-0.13 (2)	7.8	3.7	4.2
+ngc6441	0.2 (2)	0.0 (0)	0.0 (0)	-0.11 (3)	9.6	11.2	8.1
+ngc6715	1.6 (7)	0.0 (0)	0.0 (0)	·	1.9	0.0	0.7
+
+Los 12 vistos: G de DR4 menos G de DR3 en estrellas sin otra fila a ≤ 2″, y t en 0-30″ por tramo de G
+cúmulo	ΔG, mag (parejas)	t G 12-14	14-16	16-18
+ngc0104	·	1.18	1.47	1.10
+ngc0362	0.019 (63)	1.01	1.29	0.89
+ngc2808	0.024 (92)	0.92	1.42	0.59
+ngc5272	0.021 (90)	0.93	1.17	1.41
+ngc5904	0.019 (172)	1.10	1.12	1.07
+ngc6205	0.019 (114)	1.04	1.08	1.33
+ngc6341	0.018 (69)	0.93	1.15	1.06
+ngc6397	0.019 (414)	0.98	1.03	0.95
+ngc6541	0.020 (106)	1.00	1.15	1.12
+ngc6752	0.021 (181)	1.11	1.30	0.81
+ngc7078	0.019 (70)	1.06	1.26	0.87
+ngc7089	0.019 (84)	0.94	1.15	0.97
+
+Control nulo de NGC 2808 (aisladas.txt) sin las tres parejas que más pesan
+  DR3 / HST: 0.927 con 98 parejas; 0.975 sin esas tres
+  DR4 / HST: 0.911 con 41 parejas; 0.964 sin esas tres
+
+Luz que inventa sinteticas() con la c de DR4 entre la de HST, V 12-18, media de 10 realizaciones; entre paréntesis, Σ(1 − c)·L / ΣL
+cúmulo	0-30″	30-60″	60-132″
+ngc6388	0.60 (0.62)	0.34 (0.37)	0.01 (0.01)
+ngc6441	0.56 (0.57)	0.29 (0.33)	0.01 (0.02)
+ngc6715	0.60 (0.59)	0.07 (0.09)	0.00 (0.01)

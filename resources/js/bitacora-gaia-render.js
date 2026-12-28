@@ -53,7 +53,7 @@
  *   BitacoraGaiaRender.opticaTieneArana(optica) → bool
  *   BitacoraGaiaRender.config      → ajustes del render (mutable; = GAIA_CFG del simulador)
  *
- * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/. Incrementa ?v=N al actualizar.
+ * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 (function () {
   'use strict';
@@ -234,6 +234,9 @@
        el techo de 27 de la Ec. 5 (A/B: SB_FONDO_NULO = null y
        SB_SUELO_PINTADO = 27). No toca Cmin ni H2c (ADR 0001). */
     SB_FONDO_NULO: 25.08,
+    /* Luz ambiente que refleja la pantalla, en fracción de su blanco: el «viewing
+       flare» del 1 % del sRGB (https://www.w3.org/Graphics/Color/sRGB.html). */
+    REFLEJO_PANTALLA: 0.01,
     // Ganancia del lado OSCURO en la adaptación local (relativa a REALCE, el lado
     // brillante). 1 = simétrico → las siluetas oscuras recortan contra el fondo.
     REALCE_OSCURO: 1.0,
@@ -456,13 +459,23 @@
     return ganancia * Math.sign(dif) * sobre * suave(sobre / UMBRAL_DETALLE);
   }
 
+  /* Compresión de lo que se suma en el hueco que queda libre: u/(1 + u) con u = luz/hueco,
+     la curva de Reinhard et al. 2002 (ec. 3). Con poca luz es la suma de siempre; con
+     mucha se acerca al blanco sin llegar (ADR 0069). */
+  function enHueco(luz, hueco) { return hueco > 0 ? luz * hueco / (hueco + luz) : 0; }
+
   // Adaptación local del ojo: realza el detalle respecto al entorno desenfocado.
-  function adaptacionLocal(v, SIZE) {
+  /* `parche` (cielo.difusoParche): con imagen de PS1 en la vista el realce solo
+     aclara, y en los píxeles con luz de la imagen lo que suma se comprime en lo que
+     queda hasta 255, para no quemar los objetos compactos (ADR 0069). Sin él, el de
+     siempre. */
+  function adaptacionLocal(v, SIZE, parche) {
     var borroso = desenfocar(v, Math.round(SIZE / 60), SIZE);
     var out = new Float32Array(v.length);
     for (var j = 0; j < v.length; j++) {
       var dif = v[j] - borroso[j];
-      out[j] = v[j] + realceDetalle(dif, dif >= 0 ? REALCE : REALCE * FOT.REALCE_OSCURO);
+      var gana = realceDetalle(dif, dif >= 0 ? REALCE : parche ? 0 : REALCE * FOT.REALCE_OSCURO);
+      out[j] = v[j] + (parche && parche[j] > 0 ? enHueco(gana, 255 - v[j]) : gana);
     }
     return out;
   }
@@ -594,9 +607,10 @@
        mask[i] >= 0  → ya evaluado; el valor ES la t de realzarPerceptual
 
      Un solo array para todas las capas difusas con desvanecido propio, y el
-     valor lleva información en vez de un simple sí/no: PS1 escribe 0 (gamma
-     completa, exactamente lo que hacía con el flag) y el cúmulo escribe 1
-     (lineal, #535) donde pinta luz. La convención vive aquí y no copiada a mano en cada harness. */
+     valor lleva información en vez de un simple sí/no: el cúmulo escribe 1
+     (lineal, #535) donde pinta luz. PS1 ya no marca aquí: su luz va aparte, en
+     `difusoParche` (ADR 0069). La convención vive aquí y no copiada a mano en
+     cada harness. */
   function difusoMarcado(mask, i) {
     return !!(mask && mask[i] >= 0);
   }
@@ -612,17 +626,24 @@
     return cielo.difusoMask;
   }
 
+  /* Luz del parche de PS1 (`cielo.difusoParche`, Float32Array, unidades de Fobj): la
+     parte de Fobj que viene de la imagen, con su rampa ya aplicada. Vive donde la
+     máscara y dura lo mismo. pintarFot la pinta con su contraste (ADR 0069). */
+  function difusoParcheDe(cielo, n) {
+    if (!(cielo.difusoParche && cielo.difusoParche.length === n)) cielo.difusoParche = new Float32Array(n);
+    return cielo.difusoParche;
+  }
+
   /* Realce perceptual de un flujo difuso: expande su nivel en pantalla con
      FOT.GAMMA_PERCEPTUAL y lo devuelve a flujo, para que la suma con la capa de
      estrellas siga siendo aditiva y los núcleos sigan comprimiendo. Devuelve el
      flujo tal cual si la gamma es 1. Ver FOT.GAMMA_PERCEPTUAL para el porqué.
 
-     `techo` (opcional, factor máximo) lo usan las capas que traen IMAGEN REAL.
-     El realce se calibró contra perfiles sintéticos, que apenas tienen luz por
-     debajo de μ23; una imagen de PanSTARRS la tiene en todas partes y ahí el
-     boost llega a ×13, con lo que el brazo externo sale casi tan brillante como
-     el disco interior. Sin `techo`, la cadena es la de siempre: las placas, los
-     globulares y el caso de NGC 891 no se mueven. */
+     `techo` (opcional, factor máximo) nació para la IMAGEN REAL de PanSTARRS, que
+     tiene luz a todos los brillos y a la que el boost inflaba hasta ×13. La imagen
+     ya no pasa por aquí (ADR 0069); el techo sigue puesto en la niebla y el velo
+     que se repintan bajo ella (PS1.realceMax). Sin `techo`, la cadena es la de
+     siempre: las placas, los globulares y el caso de NGC 891 no se mueven. */
   function realzarPerceptual(F, Fcielo, rango, s, techo) {
     if (FOT.GAMMA_PERCEPTUAL === 1 || !(F > 0)) return F;
     // s = visibilidadDifusa ya calculada en pintarFot (0 = justo en el umbral,
@@ -642,8 +663,8 @@
      juzgue con la ley H2c y no con la C_MAG heredada (ADR 0023). Sin ella,
      ctxFotometrico no ve tamaño y H2c no puede entrar: ese era el bug H1, y por
      eso el argumento es explícito y no un campo de `o` que se pueda quedar
-     rancio entre renders. Las capas que SÍ marcan difusoMask (cúmulo, PS1) no
-     pasan por aquí: traen su desvanecido hecho con su propia θ. */
+     rancio entre renders. El cúmulo (difusoMask) y el parche de PS1
+     (difusoParche) no pasan por aquí: traen su desvanecido hecho con su propia θ. */
   function pintarFot(Fobj, ctx, o, estrellas, thetaDifusaArcmin) {
     var SIZE = ctx.canvas.width, n = Fobj.length;
     var c = ctxFotometrico(o, thetaDifusaArcmin);
@@ -651,44 +672,49 @@
     var perceptual = !!o.perceptual && FOT.GAMMA_PERCEPTUAL !== 1;
     var salida = [new Float32Array(n), null, null];
     if (canales === 3) { salida[1] = new Float32Array(n); salida[2] = new Float32Array(n); }
+    var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO);
     for (var i = 0; i < n; i++) {
       // El desvanecido por umbral de contraste es para objetos EXTENSOS. A una
       // fuente puntual no se le aplica: su visibilidad la fija la magnitud
       // límite, que dibujar() ya ha aplicado.
       /* Píxel que ya trae su desvanecido hecho por un modelo difuso propio
-         (o.difusoMask, ver difusoMarcado). En la galaxia de PS1 ese desvanecido
-         es la rampa de ps1Opacidad, que mide contra ESTE MISMO umbral
-         (Fcielo·Cmin). Las dos funciones son la misma ley con otra forma —las
-         dos dependen solo de log10(F/Fumbral)—, así que pasarlo otra vez por
-         visibilidadDifusa es contar dos veces el mismo umbral, y entre las dos
-         lo dejaban en 0 DN sobre el cielo en cualquier pupila. Aquí manda el
-         modelo: sin s, y con el realce a la t que ese modelo haya escrito (0 en
-         PS1 = gamma completa; 1 en el cúmulo = lineal, #535). Si otra capa difusa cae en el mismo
-         píxel, su luz entra en este trato; son unos pocos píxeles y ninguno
-         decide nada. */
+         (o.difusoMask, ver difusoMarcado): sin s, y con el realce a la t que ese
+         modelo haya escrito (1 en el cúmulo = lineal, #535). Si otra capa difusa
+         cae en el mismo píxel, su luz entra en este trato; son unos pocos píxeles
+         y ninguno decide nada. */
       var t = o.difusoMask ? o.difusoMask[i] : -1;
       var marcado = (t >= 0);
-      var s = marcado ? 1 : visibilidadDifusa(Fobj[i], c.Fcielo * c.Cmin, perceptual);
-      var difuso = Fobj[i] * s;
+      /* Fp, la luz de la imagen de PS1, no pasa por s ni por el realce. Su
+         desvanecido es la rampa de ps1Opacidad, que mide contra ESTE MISMO umbral
+         (Fcielo·Cmin): pasarla otra vez por visibilidadDifusa es contar dos veces
+         el mismo umbral, y entre las dos la dejaban en 0 DN sobre el cielo en
+         cualquier pupila. El resto de Fobj sigue su ley de siempre. */
+      var Fp = o.difusoParche ? o.difusoParche[i] : 0, resto = Math.max(0, Fobj[i] - Fp);
+      var s = marcado ? 1 : visibilidadDifusa(resto, c.Fcielo * c.Cmin, perceptual);
+      var difuso = resto * s;
       /* Realce perceptual del difuso: se expande su nivel en pantalla y se
          devuelve a flujo, para que la suma con las estrellas siga siendo aditiva
          y los núcleos sigan comprimiendo en vez de recortarse. Solo cuando el
          motor declara que su flujo está calibrado (o.perceptual): las placas
          entran por aquí con su heurístico y no deben tocarse. */
-      /* El techo se queda puesto también en la galaxia —sigue habiendo imagen
-         bajo la misma máscara, y sin él el brazo externo se iguala con el
-         disco—; lo que cambia es la gamma, que la fija la t del modelo. */
       if (perceptual && difuso > 0) {
         difuso = realzarPerceptual(difuso, c.Fcielo, c.rango, marcado ? t : s, o.realceMax);
       }
-      /* Difuso con máscara (PS1 0, glow del globular 1): luminancia sumada a la
-         del cielo con la codificación del fondo (ADR 0009), así cae con la pupila
-         de salida como en la retina. Se devuelve a flujo equivalente para que la
-         suma con las estrellas siga la cadena de ADR 0043 (P4). ADR 0057 (#780), ADR 0059 (#786).
-         shortcut: placas, niebla y exceso del velo (sin máscara) siguen la ley de
-         contraste (dos leyes, ADR 0007); unificar cuando se mida su forma con la pupila (#799). */
-      if (marcado && difuso > 0) {
-        var dn = codigoSRGB((c.Fcielo + difuso) * c.dim * c.T / Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO));
+      /* Difuso con máscara (glow del globular, 1), imagen de PS1 y, con flujo calibrado
+         (perceptual), también el sin máscara (niebla y exceso del velo, con su s):
+         luminancia sumada a la del cielo con la codificación del fondo (ADR 0009),
+         así cae con la pupila de salida como en la retina. Se devuelve a flujo
+         equivalente para que la suma con las estrellas siga la cadena de ADR 0043
+         (P4). ADR 0057 (#780), ADR 0059 (#786), ADR 0064 (#799).
+         shortcut: las placas (sin perceptual) siguen la ley de contraste (dos leyes,
+         ADR 0007); unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
+      /* La pantalla refleja luz (REFLEJO_PANTALLA) y se come el contraste de lo que
+         va cerca del negro. La imagen de PS1 lo recupera: su contraste con el cielo,
+         Fp/Fcielo, se conserva sobre ese reflejo, comprimido en lo que queda hasta el
+         blanco para que un objeto compacto no se queme (ADR 0069, #856). */
+      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) {
+        var base = (c.Fcielo + difuso) * c.dim * c.T / blanco;
+        var dn = codigoSRGB(base + enHueco(Fp * (c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA / c.Fcielo), 1 - base));
         difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
       }
       for (var ch = 0; ch < canales; ch++) {
@@ -727,7 +753,7 @@
     }
     var im = ctx.createImageData(SIZE, SIZE), k, j;
     if (canales === 1) {
-      var final = adaptacionLocal(salida[0], SIZE);
+      var final = adaptacionLocal(salida[0], SIZE, o.difusoParche);
       for (k = 0, j = 0; j < n; k += 4, j++) {
         var g = Math.max(0, Math.min(255, final[j]));
         im.data[k] = im.data[k + 1] = im.data[k + 2] = g; im.data[k + 3] = 255;
@@ -738,7 +764,7 @@
          color de las estrellas, y con un solo desenfoque en vez de tres. */
       var lum = new Float32Array(n);
       for (j = 0; j < n; j++) lum[j] = (salida[0][j] + salida[1][j] + salida[2][j]) / 3;
-      var adaptada = adaptacionLocal(lum, SIZE);
+      var adaptada = adaptacionLocal(lum, SIZE, o.difusoParche);
       for (k = 0, j = 0; j < n; k += 4, j++) {
         var delta = adaptada[j] - lum[j];
         im.data[k] = Math.max(0, Math.min(255, salida[0][j] + delta));
@@ -1294,7 +1320,7 @@
     return { depositado: depositado, exceso: excesoTotal, thetaArcmin: cellDeg * 60 };
   }
 
-  /* ── Consulta a Gaia DR3 vía proxy (cache por coord+radio+profundidad) ── */
+  /* ── Consulta a Gaia vía proxy (cache por coord+radio+profundidad) ── */
   var cacheGaia = {};
   // Un campo denso trae hasta GAIA_MAX_ROWS (40 000) filas del proxy; sin tope,
   // una sesión larga recorriendo campos acumula cientos de MB.
@@ -1603,9 +1629,14 @@
     return ent.promise;
   }
   /* Marca cada fila de DR4 con su release (#684): magVGaia elige con ella la
-     G − V. Las de DR3 (banco, proxy viejo) van sin marca. Devuelve `x`. */
+     G − V. Las de DR3 (GAVO, banco o proxy viejos) van sin marca. La lista la
+     lleva también: es la release del catálogo aunque la vista salga vacía
+     (ADR 0066); quien rehace la lista la copia. Devuelve `x`. */
   function marcarRelease(x, filas, release) {
-    if ((release || (x && x.release)) === 'dr4' && filas) filas.forEach(function (f) { f.release = 'dr4'; });
+    if ((release || (x && x.release)) === 'dr4' && filas) {
+      filas.forEach(function (f) { f.release = 'dr4'; });
+      filas.release = 'dr4';
+    }
     return x;
   }
   /* Filas del Avance dentro del cono del proxy, con la forma de las del proxy:
@@ -1634,6 +1665,7 @@
   function unirConjunto(brillantes, jj) {
     var debiles = (jj.data || []).filter(function (f) { return f[2] != null && f[2] >= AVANCE_FRONTERA; });
     var arr = brillantes.concat(debiles);
+    arr.release = brillantes.release;
     arr.fondo = jj.fondo || null;
     return arr;
   }
@@ -1655,15 +1687,16 @@
   }
 
   /* ── Banco del globular (ADR 0041, #583) ────────────────────────────────────
-     Gaia DR3 con G ≤ 20 hasta R_MAX = 1,08° de cada globular, con la marca de
+     Gaia con G ≤ 20 hasta R_MAX = 1,08° de cada globular, con la marca de
      estrella de campo de VB21, un fichero por globular (formato en la cabecera
-     de scripts/gen_banco_globulares.py). Si el cono toca el círculo de un
+     de scripts/gen_banco_globulares.py). Su release la dice el manifiesto
+     (`release`, ADR 0065); sin ella, DR3. Si el cono toca el círculo de un
      banco, lo de dentro sale del fichero y al proxy solo se le pide la franja
      de fuera (`excl`); si el cono cabe dentro, no se pide nada a Gaia. Sin
      manifiesto, sin fichero o con uno ilegible, el camino de siempre.
      El fichero va ordenado por G: se pide por Range solo hasta la magnitud de
-     la vista. La ruta lleva la versión de la regla de pertenencia (r1/…), así
-     que cada .bin es inmutable y lo invalida el manifiesto (criterio 7). */
+     la vista. La ruta lleva regla, formato y release (r1v2_dr4/…), así que
+     cada .bin es inmutable y lo invalida el manifiesto (criterio 7). */
   var BANCO_URL      = '/wp-content/uploads/bitacora/banco_globular/';
   var BANCO_CABECERA = 212;
   var BANCO_MARGEN   = 0.01;          // °: el círculo excluido queda dentro del banco pese a cuantizar su centro
@@ -1882,6 +1915,7 @@
     function sinAvance() {
       return fetchGaia(sRa, sDec, sRad, sMag, nueva.ctrl, alPendiente).then(function (jj) {
         var arr = (jj.data || []).filter(function (f) { return f[2] != null; });
+        arr.release = jj.release;
         // Campo denso: el proxy manda los momentos de la banda truncada
         // (ADR 0014). Cuelgan del array para que viajen con las estrellas
         // sin cambiar la firma de nadie.
@@ -1934,9 +1968,13 @@
     function conBanco(man) {
       var b = man && bancoDelCono(man, cono);
       if (!b) return caminoDeSiempre();
-      return filasBanco(man, b.g, Math.ceil(magQ * 2 - 1e-9)).then(function (datos) {
+      var tramos = Math.ceil(magQ * 2 - 1e-9), dr4 = man.release === 'dr4';
+      // DR4 pide un tramo más (0,5 mag): el color estimado de la fila más débil mira hasta magQ + 0,25.
+      return filasBanco(man, b.g, dr4 ? Math.min(tramos + 1, 42) : tramos).then(function (datos) {
         if (nueva.ctrl.signal.aborted) throw cancelada();
         var dentro = bancoEnCono(datos, cono, b.excl, magQ);
+        marcarRelease(dentro, dentro, man.release);
+        if (dr4) dentro.banco = { datos: datos, mag: magQ + 0.5 };   // la caché puede traer más
         if (b.dentro) return dentro;
         nueva.avance = dentro;
         nueva.alAvance.forEach(function (f) { f(dentro); });
@@ -1949,6 +1987,8 @@
             var p = vectorDe(f[0], f[1]);
             return f[2] != null && p[0] * e[0] + p[1] * e[1] + p[2] * e[2] < cosE;
           }));
+          arr.release = dentro.release;
+          arr.banco = dentro.banco;
           arr.fondo = unirFondos(dentro.fondo, jj.fondo || null);
           return arr;
         });
@@ -3063,7 +3103,8 @@
   /* Pinta el campo no resuelto del cúmulo sobre `difuso` (flujo por arcsec², las
      mismas unidades que la capa de galaxias) y devuelve la lista de estrellas a
      dibujar: las de Gaia que ESTE equipo resuelve, con la banda de transición
-     atenuada vía m_eff, más las sintéticas que Gaia no trae.
+     atenuada vía m_eff, más las sintéticas que Gaia no trae (con DR4,
+     ninguna: ADR 0066).
 
        o = { ra0, dec0, arcmin, size, cielo, apertura, estrellas, realization }
 
@@ -3300,6 +3341,64 @@
     return typeof fila[5] === 'boolean' ? fila[5] && fila[3] != null : null;
   }
 
+  /* De dos filas de DR4 a ≤ 0,20″ queda la más brillante (a igual G, la primera):
+     en el núcleo trae estrellas dos veces (ADR 0066). Una quitada sigue quitando y
+     las de campo cuentan, lo mismo que sinRepetidas() de
+     scripts/spike_842_todas_las_filas.js. Barrido por declinación, con el coseno
+     del CÚMULO: el resultado no depende de adónde apunte la vista. */
+  var REPETIDA_AS = 0.2;
+  function sinRepetidas(filas, cumulo) {
+    var cos0 = Math.cos(cumulo.dec * Math.PI / 180), sobra = [];
+    var p = filas.map(function (f, i) {
+      return { i: i, g: f[2], x: (((f[0] - cumulo.ra + 540) % 360) - 180) * cos0 * 3600, y: (f[1] - cumulo.dec) * 3600 };
+    }).sort(function (a, b) { return a.y - b.y; });
+    p.forEach(function (a, k) {
+      for (var j = k + 1, b; (b = p[j]) && b.y - a.y <= REPETIDA_AS; j++) {
+        if (Math.abs(b.x - a.x) > REPETIDA_AS || Math.hypot(b.x - a.x, b.y - a.y) > REPETIDA_AS) continue;
+        sobra[(a.g - b.g || a.i - b.i) > 0 ? a.i : b.i] = true;
+      }
+    });
+    return filas.filter(function (f, i) { return !sobra[i]; });
+  }
+
+  /* Color ESTIMADO de las filas de DR4 sin BP−RP (ADR 0066): la mediana de las que
+     sí lo traen a ≤ 132″ del centro del cúmulo DIBUJADO y a ±0,25 mag de su G; si no
+     hay ninguna, el de la más cercana en G. Sale del banco y no de la vista: una
+     estrella no cambia de color al mover el ocular. Si el banco falló, sale de las
+     filas recibidas. Las estimadas son COPIAS: `catalogo` es de la caché, y otra
+     vista lo pinta con otro cúmulo o sin ninguno. */
+  var COLOR_RADIO = 132 / 3600, COLOR_DG = 250;   // °, milésimas de mag
+  function estimarColor(filas, catalogo, cumulo) {
+    var b = catalogo.banco, disco = { ra: cumulo.ra, dec: cumulo.dec, rad: COLOR_RADIO };
+    var ref = (b ? bancoEnCono(b.datos, disco, [disco.ra, disco.dec, disco.rad], b.mag) : catalogo).filter(function (f) {
+      return f[3] != null && separacion(disco.ra, disco.dec, f[0], f[1]) <= disco.rad;
+    }).sort(function (x, y) { return x[2] - y[2]; });
+    if (!ref.length) return filas;
+    var color = {}, ventana = [], desde = 0, hasta = 0;
+    function mili(f) { return Math.round(f[2] * 1000); }
+    function falta(f) { return f[3] == null && f.release === 'dr4'; }
+    function puesto(c) {                              // `ventana` va ordenada por color
+      var a = 0, z = ventana.length;
+      while (a < z) { var m = (a + z) >> 1; if (ventana[m] < c) a = m + 1; else z = m; }
+      return a;
+    }
+    filas.filter(falta).map(mili).sort(function (x, y) { return x - y; }).forEach(function (g) {
+      for (; hasta < ref.length && mili(ref[hasta]) <= g + COLOR_DG; hasta++) ventana.splice(puesto(ref[hasta][3]), 0, ref[hasta][3]);
+      for (; desde < hasta && mili(ref[desde]) < g - COLOR_DG; desde++) ventana.splice(puesto(ref[desde][3]), 1);
+      var n = ventana.length;
+      // Ventana vacía: `hasta` parte las más brillantes de las más débiles, y la más cercana es una de esas dos.
+      var debil = hasta < ref.length && (!hasta || mili(ref[hasta]) - g < g - mili(ref[hasta - 1]));
+      color[g] = n ? (ventana[(n - 1) >> 1] + ventana[n >> 1]) / 2 : ref[debil ? hasta : hasta - 1][3];
+    });
+    return filas.map(function (f) {
+      if (!falta(f)) return f;
+      var c = f.slice();
+      c[3] = color[mili(f)];
+      c.release = f.release;
+      return c;
+    });
+  }
+
   /* Las estrellas del cúmulo que este equipo dibuja. Se juzga por estrella y CON
      SU RADIO: la misma m=16 puede resolverse a 8′ del centro y fundirse a 0,5′.
 
@@ -3321,11 +3420,15 @@
      aumentos dentro, MEDIDO a 61/120/173/250×: 0 parpadeos de 1971—. */
   function estrellasCumulo(pob, cumulo, tabla, o, C, radioImagenAs) {
     var cos0 = Math.cos(o.dec0 * Math.PI / 180);
-    var nCatalogo = (o.estrellas || []).length;
+    var catalogo = o.estrellas || [];
+    // Catálogo de DR4 (lo dice la LISTA, marcarRelease): todas sus filas y ninguna inventada (ADR 0066).
+    var todas = catalogo.release === 'dr4';
+    if (todas) catalogo = estimarColor(sinRepetidas(catalogo, cumulo), catalogo, cumulo);
+    var nCatalogo = catalogo.length;
     // La c de las sintéticas es la de la release del catálogo (#737, ADR 0053); sin marca, DR3
     // (banco viejo): así llega la tabla M10 de DR3 (ADR 0054).
-    var dr4 = (o.estrellas || []).some(function (f) { return f.release === 'dr4'; });
-    var lista = (o.estrellas || []).concat(pob.sinteticas({
+    var dr4 = catalogo.some(function (f) { return f.release === 'dr4'; });
+    var lista = todas ? catalogo : catalogo.concat(pob.sinteticas({
       ra: cumulo.ra, dec: cumulo.dec, realization: o.realization, release: dr4 ? 'dr4' : 'dr3'
     }));
     var fuera = [];
@@ -3347,8 +3450,9 @@
       if (i < nCatalogo && esCampo(e)) { fuera.push(sale); continue; }
       /* Fila miembro que `c` no cuenta (2p o sin BP−RP, #623): su luz ya la
          ponen las sintéticas y el velo por (1 − c); dibujarla como catálogo
-         la contaba dos veces. Sin marca, se desconoce: sigue el camino. */
-      if (i < nCatalogo && cuentaEnC(e) === false) continue;
+         la contaba dos veces. Sin marca, se desconoce: sigue el camino. Con
+         `todas` no hay sintéticas que la pongan: se dibuja (ADR 0066). */
+      if (!todas && i < nCatalogo && cuentaEnC(e) === false) continue;
       /* La cola del glow (m > mlim) de una fila de CATÁLOGO pasa como fuera de
          r_t (#570): Gaia no separa miembros de campo, y cortarla dibujaba un
          disco oscuro del tamaño de r_t. Los miembros de esa cola ya están en
@@ -3879,8 +3983,8 @@
       var estrellasDibujo = estrellas;
       /* Cúmulo globular: lo que el equipo NO resuelve se pinta como campo
          estadístico (media + grano de la función de luminosidad) y lo que sí,
-         como estrellas — las de Gaia más las sintéticas que el catálogo no
-         trae en el núcleo aglomerado. */
+         como estrellas — las de Gaia más, si el catálogo no es DR4 (ADR 0066),
+         las sintéticas que no trae en el núcleo aglomerado. */
       var cum = o.cumulo
         ? pintarCumulo(difuso, o.cumulo, {
             ra0: o.ra, dec0: o.dec, arcmin: o.arcmin, size: SIZE,
@@ -3903,7 +4007,8 @@
         mlim = mlimNiebla(estrellas, opNiebla);
         opNiebla.mlim = mlim;
         nieblaCampo(difuso, estrellas, opNiebla);
-        /* La niebla es la única capa difusa sin máscara propia, así que su
+        /* La niebla es la única capa difusa sin máscara propia (la imagen de PS1
+           va aparte, en difusoParche, y no pasa por ese umbral), así que su
            escala tiene que viajar hasta pintarFot o su umbral cae en C_MAG
            (bug H1, ADR 0023). La escribe nieblaCampo en la misma pasada que
            deposita el flujo. Con cúmulo se queda en 0: el halo trae su
@@ -4144,7 +4249,7 @@
     realzarPerceptual: realzarPerceptual,
     visibilidadDifusa: visibilidadDifusa,
     difusoMarcado: difusoMarcado,
-    difusoMaskDe: difusoMaskDe,
+    difusoMaskDe: difusoMaskDe, difusoParcheDe: difusoParcheDe,
     ctxFotometrico: ctxFotometrico,
     thetaRiccoArcmin: thetaRiccoArcmin, thetaNieblaArcmin: thetaNieblaArcmin,
     textura: TEXTURA,

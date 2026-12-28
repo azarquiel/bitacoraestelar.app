@@ -68,5 +68,17 @@ ok(busca('globular 7078').join() === 'NGC 7078', '«globular 7078» encuentra M 
 ok(busca('7078 cúmulo').join() === 'NGC 7078', 'el orden no importa');
 ok(busca('globular 9999').length === 0, 'caso malo: una palabra que no está deja fuera');
 
+console.log('Orden (M13 en «Cualquier objeto»):');
+var RUIDO = [];
+for (var i = 0; i < 12; i++) RUIDO.push({ id: 'R' + i, nombre: 'NGC13' + (10 + i) + ' · Cúmulo abierto' });
+var base = CAT;
+CAT = RUIDO.concat(base);
+ok(busca('M 13').indexOf('NGC 6205') >= 0, '«M 13» sale aunque 12 objetos casen por palabras sueltas');
+CAT = [];
+for (i = 0; i < 12; i++) CAT.push({ id: 'G' + i, nombre: 'M ' + (100 + i) });
+CAT.push({ id: 'NGC 1952', nombre: 'M 1' });
+ok(busca('M1').indexOf('NGC 1952') >= 0, '«M1» sale aunque 12 objetos empiecen por M1');
+CAT = base;
+
 console.log('\n' + (fallos ? '✗ ' + fallos + ' fallo(s).' : '✓ Todo correcto.'));
 process.exit(fallos ? 1 : 0);
