@@ -4,9 +4,10 @@
    ejecuciones en Node, con el lienzo software. No es un test: el tiempo depende
    de la máquina; se compara la rama con otro árbol en la MISMA máquina.
 
-   node scripts/medir_coste_capa_estrellas.js [--raiz <árbol>] [--n 20] [--sub 8]
+   node scripts/medir_coste_capa_estrellas.js [--raiz <árbol>] [--n 20] [--sub 8] [--arana]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive`
              de main); por defecto, este.
+     --arana  con espigas en las estrellas de g < 10 (#808).
 
    Campos: M45 (Alcyone, g 2,9: pasa el tope de la aureola con 406 mm, no con
    200 mm) y M13 (denso, ninguna estrella llega al tope). Imprime también cuántas
@@ -16,7 +17,7 @@ function argumento(nombre, defecto) {
   var i = process.argv.indexOf('--' + nombre);
   return i > 0 ? process.argv[i + 1] : defecto;
 }
-var raiz = path.resolve(argumento('raiz', path.join(__dirname, '..'))), N = +argumento('n', 20);
+var raiz = path.resolve(argumento('raiz', path.join(__dirname, '..'))), N = +argumento('n', 20), ARANA = process.argv.indexOf('--arana') > 0;
 var L = require('./lib_lienzo_software.js');
 L.instalar();
 require(path.join(raiz, 'resources/js/bitacora-gaia-color.js'));
@@ -36,13 +37,13 @@ var CAMPOS = [
   ['M13, 406 mm, 52×', M13, 250.4234, 36.4613, 406, 52]
 ];
 var SIZE = 720, AFOV = 68;
-console.log('Árbol: ' + raiz + '; mediana de ' + N + ' ejecuciones de capaEstrellas (lienzo ' + SIZE + ' px, AFOV ' + AFOV + '°)\n');
+console.log('Árbol: ' + raiz + '; mediana de ' + N + ' ejecuciones de capaEstrellas (' + (ARANA ? 'con araña, ' : '') + 'lienzo ' + SIZE + ' px, AFOV ' + AFOV + '°)\n');
 console.log('| campo | estrellas en el plan | aureola > aureolaRadio | mediana (ms) | mín (ms) |');
 console.log('| --- | --- | --- | --- | --- |');
 CAMPOS.forEach(function (c) {
   var D = c[4], M = c[5];
   var op = { ra: c[2], dec: c[3], arcmin: AFOV * 60 / M, afov: AFOV, apertura: D, conGlow: true, carbono: false, carbonoMag: null,
-             arana: false, mlim: R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 }) };
+             arana: ARANA, mlim: R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 }) };
   var plan = R.planEstrellas(c[1], op, SIZE), base = CFG.aureolaRadio * R.escalaEstrellas(AFOV, SIZE);
   var crecidas = plan.filter(function (e) { return e.Ra > base + 1e-9; }).length;
   R.capaEstrellas(c[1], op, SIZE);   // calentamiento

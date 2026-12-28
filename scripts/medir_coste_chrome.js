@@ -5,9 +5,10 @@
    lienzo software. Mismos tres campos. No es un test: el tiempo depende de la
    máquina; se compara la rama con otro árbol en la MISMA máquina y la misma corrida.
 
-   node scripts/medir_coste_chrome.js [--raiz <árbol>] [--n 20] [--chrome /ruta/al/binario]
+   node scripts/medir_coste_chrome.js [--raiz <árbol>] [--n 20] [--arana] [--chrome /ruta/al/binario]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive` de main).
      --config clave=valor  cambia R.config antes de medir (p. ej. rasterArea=false para separar el coste del raster).
+     --arana  con espigas en las estrellas de g < 10 (#808).
 
    Escribe una página temporal en .tmp/ (con los campos dentro, para no depender
    de fetch sobre file://), la abre con --dump-dom y lee la tabla de <pre id="out">. */
@@ -17,7 +18,7 @@ function argumento(nombre, defecto) {
   return i > 0 ? process.argv[i + 1] : defecto;
 }
 var RAIZ = path.join(__dirname, '..');
-var raiz = path.resolve(argumento('raiz', RAIZ)), N = +argumento('n', 20);
+var raiz = path.resolve(argumento('raiz', RAIZ)), N = +argumento('n', 20), ARANA = process.argv.indexOf('--arana') > 0;
 var CONF = (argumento('config', '') || '').split(',').filter(Boolean).map(function (kv) { kv = kv.split('='); return [kv[0], JSON.parse(kv[1])]; });
 var CHROME = argumento('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
@@ -40,7 +41,7 @@ function pagina() {
   CAMPOS.forEach(function (c) {
     var D = c[4], M = c[5];
     var op = { ra: c[2], dec: c[3], arcmin: AFOV * 60 / M, afov: AFOV, apertura: D, conGlow: true, carbono: false, carbonoMag: null,
-               arana: false, mlim: R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 }) };
+               arana: ARANA, mlim: R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 }) };
     var plan = R.planEstrellas(c[1], op, SIZE);
     R.capaEstrellas(c[1], op, SIZE);   // calentamiento
     var t = [];
@@ -56,14 +57,14 @@ var html = path.join(RAIZ, '.tmp', 'medir_coste_chrome.html');
 fs.writeFileSync(html, '<!DOCTYPE html><meta charset="utf-8"><pre id="out"></pre>\n' +
   '<script src="file://' + path.join(raiz, 'resources/js/bitacora-gaia-color.js') + '"></script>\n' +
   '<script src="file://' + path.join(raiz, 'resources/js/bitacora-gaia-render.js') + '"></script>\n' +
-  '<script>var CAMPOS = ' + JSON.stringify(CAMPOS) + ', CONF = ' + JSON.stringify(CONF) + ', N = ' + N + ';\n(' + pagina + ')();</script>\n');
+  '<script>var CAMPOS = ' + JSON.stringify(CAMPOS) + ', CONF = ' + JSON.stringify(CONF) + ', N = ' + N + ', ARANA = ' + ARANA + ';\n(' + pagina + ')();</script>\n');
 var dom = execFileSync(CHROME, ['--headless=new', '--allow-file-access-from-files', '--virtual-time-budget=600000',
   '--dump-dom', 'file://' + html], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26, timeout: 600000 });
 fs.unlinkSync(html);
 var m = /<pre id="out">(\{[\s\S]*?\})<\/pre>/.exec(dom);
 if (!m) throw new Error('Chrome no devolvió la medida (¿error de JS en la página?)');
 var C = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
-console.log(C.ua.match(/HeadlessChrome\/[\d.]+/)[0] + '; árbol: ' + (path.relative(RAIZ, raiz) || '.') + (CONF.length ? '; config ' + JSON.stringify(CONF) : '') + '; mediana de ' + N + ' ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)\n');
+console.log(C.ua.match(/HeadlessChrome\/[\d.]+/)[0] + '; árbol: ' + (path.relative(RAIZ, raiz) || '.') + (CONF.length ? '; config ' + JSON.stringify(CONF) : '') + (ARANA ? '; con araña' : '') + '; mediana de ' + N + ' ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)\n');
 console.log('| campo | estrellas en el plan | mediana (ms) | mín (ms) |');
 console.log('| --- | --- | --- | --- |');
 C.filas.forEach(function (f) { console.log('| ' + f.join(' | ') + ' |'); });
