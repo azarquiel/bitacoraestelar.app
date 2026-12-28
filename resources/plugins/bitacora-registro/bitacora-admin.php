@@ -537,8 +537,8 @@ function bitacora_panel_objetos() {
     // Lo que el contador cuenta es lo que el rótulo promete: objetos SIN clasificar.
     // La consulta de bitacora_objetos_reclasificar() es más ancha —entran también las
     // filas en 'estrella' (protoplanetarias guardadas antes de que existiera su
-    // categoría) y en 'abierto' (cúmulos con nebulosidad que el OpenNGC reescribe a
-    // 'emision', ADR 0002)—, y la diferencia es a propósito: una estrella o un cúmulo
+    // categoría), en 'abierto' (cúmulos con nebulosidad que el OpenNGC reescribe a
+    // 'emision', ADR 0002) y en 'galaxia' (sin clase de Hubble)—, y la diferencia es a propósito: una estrella o un cúmulo
     // bien clasificado no es un pendiente, es trabajo extra que el botón hace de paso.
     // Lo que no puede pasar es lo contrario, que el contador sea más ancho que la
     // consulta: entonces el panel enseñaría pendientes que el botón no toca. Si algún
