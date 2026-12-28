@@ -7,7 +7,7 @@ el ticket?
 ## Veredicto
 
 **Tiene sentido. El #808 no introduce ningún error y, por la física, el ticket se puede
-cerrar.** Queda un error anterior, el del aumento, que pide ticket propio.
+cerrar.** Queda un error anterior, el del aumento, que tiene su ticket, #882.
 
 - La araña solo desvía la luz que tapan sus brazos: del 0,5 al 2,5 % de la estrella en un
   Newton de 200 mm, igual para todas las magnitudes.
@@ -53,8 +53,9 @@ ahora, de ×1,8 a ×0,5.
    antes (apartado 5), pero en la 8 ya solo pone 3 niveles de 255 fuera del disco. Y a la estrella
    no se le resta la luz que va a la cruz: 0,06 mag como mucho.
 
-Fijar la espiga en ángulo de cielo arreglaría los dos primeros. La frase del README ya está
-corregida. Subir `intensidad` o `grosor` no es el arreglo: a 22× alejaría la cruz de lo real.
+Fijar la espiga en ángulo de cielo arreglaría los dos primeros: es el ticket #882. La frase del
+README ya está corregida. Subir `intensidad` o `grosor` no es el arreglo: a 22× alejaría la cruz
+de lo real.
 
 ### El mejor argumento en contra
 

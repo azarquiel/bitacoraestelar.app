@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, pendiente del sí del dueño para fusionar
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -524,3 +524,5 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   lienzo. Siguen abiertos el total en pantalla de g 8 y g 9,5 con araña, con 13 de 20 celdas por encima del 2 %
   (#810), y el desenfoque (#863). Es un segundo intento, decidido después de ver fallar el primero: no se fusiona sin
   el sí por escrito del dueño, en #808 o en la PR.
+- **Aceptación (29-12-2026).** El dueño acepta el segundo intento. Queda escrito en #808, a petición suya:
+  https://github.com/azarquiel/bitacoraestelar.app/issues/808#issuecomment-8167912303.
