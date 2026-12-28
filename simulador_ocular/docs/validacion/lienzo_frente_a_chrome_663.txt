@@ -46,11 +46,28 @@ cifras son software − Chrome. El listón es el que traía la cabecera del lien
   de 7 u 8 v y de 2 v, ese 1 v llega al 10,7 % de su ΣF.
 - Campos: M45 satura (g mínima 2,90) y M13 es el denso (glow en 1039 de 1163 estrellas a 40 mm y en 2082 de 2443 a
   12 mm). Lo que falta en M13 está ya en la capa (ΣV), antes del desenfoque: es del glow.
-- Espigas: los brazos sueltos salen un 5 a 9 % más luminosos en el lienzo, siempre en píxeles débiles (1 donde
-  Chrome da 0); cada brazo difiere ≤ 1 v y los cuatro juntos ≤ 2 v. Lo midió un guion de un solo uso que no está en
-  el repo. El disco y la aureola de esas estrellas van con arc + fill; cuánto pone cada parte, sin medir.
+- Espigas: una estrella suelta difiere como mucho 4 DN por píxel y el 1,17 % en ΣF; en M45, 5 DN. El disco y la
+  aureola de esas estrellas también van por el lienzo (arc + fill).
 
-2. CÓMO REDONDEA CHROME LA OPACIDAD
+El disco y la aureola, sin espigas: las mismas opciones con --por-lienzo en vez de --arana.
+
+| opciones                      | ΣF (%) con espigas | ΣF (%) sin ellas | Σ pantalla (%) sin ellas | Δv máx | ΔDN máx |
+| ----------------------------- | ------------------ | ---------------- | ------------------------ | ------ | ------- |
+| --g 8 --dy 0 --ventana 20     | 0,56               | 0,65             | 0,00                     | 1      | 2       |
+| --g 8 --dy 0.25 --ventana 20  | 0,01               | 0,04             | −0,25                    | 2      | 2       |
+| --g 8 --dy 0.5 --ventana 20   | −1,17              | −1,72            | −0,65                    | 1      | 2       |
+| --g 6 --dy 0 --ventana 40     | 0,55               | 0,65             | 0,43                     | 2      | 3       |
+| --g 6 --dy 0.25 --ventana 40  | −0,95              | −0,17            | 0,44                     | 2      | 3       |
+| --g 6 --dy 0.5 --ventana 40   | −0,95              | 0,17             | 0,22                     | 2      | 3       |
+| --g 2 --dy 0 --ventana 220    | 0,08               | 0,09             | 0,29                     | 2      | 3       |
+| --g 2 --dy 0.25 --ventana 220 | −0,08              | −0,08            | −0,02                    | 2      | 3       |
+| --g 2 --dy 0.5 --ventana 220  | 0,09               | 0,09             | 0,05                     | 2      | 3       |
+
+A g 8 (dy 0 y 0.5) y a g 6 (dy 0), el disco y la aureola ya se salen solos del listón. A g 6 (dy 0.25 y 0.5) y a g 2
+(dy 0.25, por 1 DN), solo con las espigas encima. Chrome sin GPU da los mismos ΣV, ΣF y pico en las nueve: la
+diferencia es del lienzo software.
+
+2. CÓMO REDONDEA CHROME LA OPACIDAD Y CÓMO PINTA EL BORDE
 
 El glow vale entre 1 y 11 v: ahí decide el redondeo de drawImage con globalAlpha. Medido con los 65 536 pares
 (opacidad, globalAlpha) en los cuatro cruces de willReadFrequently (wRF); lo reescribe
@@ -64,6 +81,13 @@ x64, GPU permitida, HeadlessChrome/159.0.0.0, ANGLE (AMD, ANGLE Metal Renderer: 
 | normal | normal | 19085 | 1389 | 0, 0, 1, 10, 47 |
 | wRF | normal | 19085 | 1389 | 0, 0, 1, 10, 47 |
 
+| x0 | recto, de x0 a x0 + 4: v de los píxeles 9 a 15 | girado, de x0 a x0 + 3: v de los píxeles 9 a 15 |
+| --- | --- | --- |
+| 10 | 0 255 255 255 255 0 0 | 0 255 255 255 0 0 0 |
+| 10.25 | 0 191 255 255 255 0 0 | 0 191 255 255 64 0 0 |
+| 10.5 | 0 0 255 255 255 128 0 | 0 128 255 255 128 0 0 |
+| 10.75 | 0 0 255 255 255 191 0 | 0 64 255 255 191 0 0 |
+
 x64, --disable-gpu, HeadlessChrome/159.0.0.0, sin WebGL
 | origen | destino | fallos «hacia arriba» | fallos «al más cercano» | bytes de 1×1, 5×10, 26×13, 132×20, 220×55 |
 | --- | --- | --- | --- | --- |
@@ -72,10 +96,23 @@ x64, --disable-gpu, HeadlessChrome/159.0.0.0, sin WebGL
 | normal | normal | 0 | 18760 | 1, 1, 2, 11, 48 |
 | wRF | normal | 0 | 18760 | 1, 1, 2, 11, 48 |
 
+| x0 | recto, de x0 a x0 + 4: v de los píxeles 9 a 15 | girado, de x0 a x0 + 3: v de los píxeles 9 a 15 |
+| --- | --- | --- |
+| 10 | 0 255 255 255 255 0 0 | 0 255 255 255 0 0 0 |
+| 10.25 | 0 255 255 255 255 0 0 | 0 255 255 255 0 0 0 |
+| 10.5 | 0 0 255 255 255 255 0 | 0 0 255 255 255 0 0 |
+| 10.75 | 0 0 255 255 255 255 0 | 0 0 255 255 255 0 0 |
+
 En el cruce de producción y con GPU, Chrome redondea al más cercano salvo en 1 389 pares. El lienzo software
 redondea al más cercano: por eso no se cambia. Con --disable-gpu, Chrome redondea hacia arriba en los cuatro cruces;
 con GPU, solo si los dos lienzos llevan wRF. El bloque 10 de scripts/test_lienzo_software.js fija cinco de estos
 bytes, elegidos donde las dos reglas discrepan.
+
+La segunda tabla de cada modo es el borde de un sprite blanco que empieza en x0. El lienzo software pinta entero todo
+píxel con el centro en [x0, x1). Chrome sin GPU, en (x0, x1]. Con GPU pesa el píxel del borde por lo que cubre el
+rectángulo; si está girado, como las espigas, pinta también los que solo toca. Con ese borde en el lienzo software,
+«--g 13.6 --dy 0.5» baja de 3,42 a 0,68 % en ΣF, ningún otro caso se mueve más de 0,06 puntos y siguen fuera los
+mismos 12 (guion de un solo uso que no está en el repo). Por eso tampoco se cambia.
 
 3. CHROME SIN GPU PINTA MÁS GLOW
 
@@ -132,5 +169,5 @@ Las órdenes de #544, #546, #664 y #666, repetidas con el render de hoy. ΔDN m�
 | --fe 12 --g 2 --ventana 40  | 0      | 1 / 1   | −0,19                   | 0,0                     |
 
 La capa sale idéntica en todas (Δv 0). Con GPU cambia el desenfoque en pantalla, 1 DN como mucho; solo
-«--fe 12 --g 10 --dy 0.25» deja el listón, con 0,78 % en Σ de pantalla. Las cifras publicadas de #544 y #546 son de
-antes de #664 y de Chrome 158: hoy no se repiten ni con GPU ni sin ella.
+«--fe 12 --g 10 --dy 0.25» deja el listón, con 0,78 % en Σ de pantalla. Todas se publicaron sin GPU. Las de
+#664 se repiten con --sin-gpu; las de #544, #546 y #666, ni así: el render ha cambiado desde entonces.

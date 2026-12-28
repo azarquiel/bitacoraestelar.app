@@ -93,6 +93,11 @@ sigue en 4,55 % (`simulador_ocular/docs/validacion/spike_664.txt`, bloque 3).
 | 12 | 581,1 → 581,1 (0,0 %) | 1796 → 1806 (+0,6 %) |
 | 2,5 | 831,3 → 831,3 (0,0 %) | 3644 → 3688 (+1,2 %) |
 
+> **Enmienda (2026-12-28, #663).** Esta tabla se midió con Chrome sin GPU. El comparador lo arranca
+> ahora con GPU: para repetirla, añade `--sin-gpu`. Con GPU la capa sigue saliendo idéntica; en
+> pantalla, el lienzo software queda por encima de Chrome a f_e 12, un 0,45 % (δ = 0) y un 0,22 %
+> (δ = 0,5) (`simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`, sección 4).
+
 ### Criterio 4: la estrella centrada cambia más de un 2 %
 
 Con δ = 0, ΣF pasa del valor del lienzo al ΣF continuo que ya pedía `imagenEstrella`

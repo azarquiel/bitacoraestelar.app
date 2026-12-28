@@ -12,17 +12,21 @@
    de pintar nada en silencio.
 
    Medido contra Chrome 159 con GPU (scripts/comparar_lienzo_chrome.js; cifras en
-   simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt): el disco y
-   la aureola salen iguales en la capa, y en pantalla difieren ≤ 1 DN por píxel.
+   simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt). Desde #664
+   solo pasan por aquí el glow, las estrellas con espigas y el blur: el resto de
+   la capa se rasteriza en JS y sale igual.
    Diferencias de implementación (el test es scripts/test_lienzo_software.js):
-     · el degradado se evalúa en el centro de cada píxel y el borde del disco
-       se antialiasa con 4×4 submuestras de cobertura;
+     · arc + fill evalúa el degradado en el centro de cada píxel y antialiasa
+       el borde con 4×4 submuestras: en el disco y la aureola, ≤ 2 v por píxel
+       y hasta el 1,72 % de ΣF, con GPU y sin ella;
      · blur es una gaussiana exacta separable: ≤ 1 DN en bordes de saturación;
-     · drawImage muestrea bilineal en el centro del píxel destino, sin
-       cobertura fraccionaria en el borde del rectángulo;
-     · shortcut: en el glow y las espigas cada píxel difiere hasta 3 v: el
-       10,7 % de la Σ de un glow suelto, el 0,9 % de la de M13 y 5 DN en las
-       espigas de M45; si un arnés juzga por debajo, medirlo en Chrome (#663).
+     · drawImage muestrea bilineal en el centro del píxel destino y pinta entero
+       el que lo tiene en [x0, x1). Chrome, en (x0, x1], y con GPU lo pesa por
+       lo que cubre el rectángulo;
+     · shortcut: el glow y las espigas no cumplen el listón (≤ 0,5 %, ≤ 3 DN).
+       En pantalla, hasta el 10,5 % de la Σ de un glow suelto, el 0,9 % de la
+       de M13 y 5 DN en las espigas de M45; si un arnés juzga por debajo,
+       medirlo en Chrome (#663).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin

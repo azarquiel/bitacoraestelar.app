@@ -9,10 +9,12 @@
      · marco PANTALLA: DN tras pintarFot (con adaptacionLocal), menos el fondo.
    No es un test de la batería: necesita Chrome instalado.
 
-   node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--dy 0.5] [--arana] [--campo m45] [--ventana 40] [--sin-gpu] [--chrome /ruta/al/binario]
+   node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--dy 0.5] [--arana] [--por-lienzo] [--campo m45] [--ventana 40] [--sin-gpu] [--chrome /ruta/al/binario]
      --dy  desplaza la estrella dy px al norte: fase subpíxel (#546)
      --g   por encima de la magnitud límite, la estrella solo tiene glow (#663)
      --arana  espigas de la araña; solo las llevan las de g < 10 (#663)
+     --por-lienzo  pasa también por el lienzo el disco y la aureola de las estrellas sin espigas, como
+                van los de las que las tienen: mide esa parte sola (#663)
      --campo  m45 (satura) o m13 (denso): un campo de Gaia real en vez de una estrella (#663)
      --ventana  semiancho de la ventana en px (10 por defecto; con --campo, todo el lienzo); con
                 aureola crecida (#666), 40; con espigas, lo que midan
@@ -20,7 +22,7 @@
                 normal, y hasta #663 se comparaba siempre así: no vale para juzgar el lienzo
 
    Desde #664 el disco y la aureola se rasterizan en JS y salen iguales aquí y en Chrome: al lienzo
-   solo van el glow, las estrellas con espigas y el desenfoque de adaptacionLocal. */
+   solo van el glow, las estrellas con espigas (enteras) y el desenfoque de adaptacionLocal. */
 var fs = require('fs'), path = require('path'), execFileSync = require('child_process').execFileSync;
 var L = require('./lib_lienzo_software.js');
 L.instalar();
@@ -37,8 +39,11 @@ var CAMPOS = {
   m13: { csv: 'simulador_ocular/docs/validacion/m13_gaia_dr3.csv', ra: 250.4234, dec: 36.4613 }
 };
 var SIZE = 720, fe = +argumento('fe', 40), g = +argumento('g', 10), dy = +argumento('dy', 0), campo = CAMPOS[argumento('campo')];
+if (process.argv.indexOf('--campo') > 0 && !campo) throw new Error('--campo solo conoce ' + Object.keys(CAMPOS).join(' y '));
 var ventana = +argumento('ventana', campo ? SIZE / 2 : 10);
 var CHROME = argumento('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'), sinGpu = process.argv.indexOf('--sin-gpu') > 0;
+
+R.config.rasterArea = process.argv.indexOf('--por-lienzo') < 0;
 
 // 1. La escena, montada una sola vez: la página la recibe hecha, así lo que difiera es del lienzo.
 var D = 200, f = 1200, M = f / fe, d = D / M, arcmin = 68 * 60 / M;
@@ -57,7 +62,7 @@ if (!plan.length) throw new Error('No se pinta nada: g ' + g + ' queda por debaj
 if (opEst.arana && !espigas.length) throw new Error('--arana sin ninguna espiga: solo las llevan las estrellas de g < 10');
 var centro = campo ? { x: SIZE / 2, y: SIZE / 2 } : plan[0], n = Math.min(SIZE, 2 * ventana);
 function inicioVentana(p) { return Math.max(0, Math.min(SIZE - n, Math.floor(p) - ventana)); }
-var escena = { SIZE: SIZE, cielo: cielo, opEst: opEst, filas: filas, x0: inicioVentana(centro.x), y0: inicioVentana(centro.y), n: n };
+var escena = { SIZE: SIZE, rasterArea: R.config.rasterArea, cielo: cielo, opEst: opEst, filas: filas, x0: inicioVentana(centro.x), y0: inicioVentana(centro.y), n: n };
 
 // 2. Chrome.
 var url = 'file://' + path.join(__dirname, 'comparar_lienzo_chrome.html') + '?escena=' + encodeURIComponent(JSON.stringify(escena));

@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 'use strict';
 /* #663: cómo redondea Chrome el producto por globalAlpha en drawImage, que es de lo que vive el
-   glow (1 a 11 v). Lo decide quién compone el lienzo, y --disable-gpu lo cambia.
+   glow (1 a 11 v), y qué píxeles pinta en el borde del rectángulo. Lo decide quién compone el
+   lienzo, y --disable-gpu lo cambia.
 
    Pinta los 65 536 pares (opacidad v, globalAlpha a/255) de un píxel blanco, en 'lighter' sobre
    negro opaco, con y sin GPU y con cada cruce de willReadFrequently (wRF) entre el lienzo de origen
    y el de destino, y cuenta en cuántos falla cada regla. Producción pinta sprites sin wRF sobre una
    capa que lo lleva (spriteGlow, spriteSpike y capaEstrellas de bitacora-gaia-render.js).
+   El borde, solo en ese cruce: un sprite blanco opaco recto, como el glow, y otro girado 90°, como
+   los brazos de las espigas.
    Necesita Chrome; no es un test de la batería.
 
    node scripts/spike_663_alpha_chrome.js [--chrome /ruta/al/binario] */
@@ -33,6 +36,17 @@ function pagina(PARES) {
     }
     lineas.push('| ' + [cruce[0], cruce[1], arriba, cerca, PARES.map(function (p) { return byte(p[0], p[1]); }).join(', ')].join(' | ') + ' |');
   });
+  var blanco = lienzo(32, 32); blanco.fillStyle = '#fff'; blanco.fillRect(0, 0, 32, 32);
+  function borde(x0, girado) {
+    var c = lienzo(32, 32, wRF);
+    c.fillStyle = '#000'; c.fillRect(0, 0, 32, 32); c.globalCompositeOperation = 'lighter';
+    if (girado) { c.translate(x0 + 1.5, 10); c.rotate(Math.PI / 2); c.drawImage(blanco.canvas, 0, -1.5, 10, 3); }
+    else c.drawImage(blanco.canvas, x0, 10, 4, 10);
+    var d = c.getImageData(9, 15, 7, 1).data;
+    return [0, 1, 2, 3, 4, 5, 6].map(function (i) { return d[i * 4]; }).join(' ');
+  }
+  lineas.push('', '| x0 | recto, de x0 a x0 + 4: v de los píxeles 9 a 15 | girado, de x0 a x0 + 3: v de los píxeles 9 a 15 |', '| --- | --- | --- |');
+  [10, 10.25, 10.5, 10.75].forEach(function (x0) { lineas.push('| ' + [x0, borde(x0), borde(x0, true)].join(' | ') + ' |'); });
   document.getElementById('out').textContent = lineas.join('\n');
 }
 

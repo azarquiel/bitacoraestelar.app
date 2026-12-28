@@ -12,6 +12,7 @@
 (function () {
   var R = window.BitacoraGaiaRender;
   var E = JSON.parse(new URLSearchParams(location.search).get('escena')), SIZE = E.SIZE;
+  R.config.rasterArea = E.rasterArea;
   var capa = R.capaEstrellas(E.filas, E.opEst, SIZE);
   function lienzo(n, op) { var c = document.createElement('canvas'); c.width = c.height = n; return c.getContext('2d', op); }
   // Testigo de cómo redondea este Chrome el glow, con los lienzos de producción (sprite sin
