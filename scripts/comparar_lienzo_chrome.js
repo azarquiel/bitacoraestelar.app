@@ -13,16 +13,16 @@
      --dy  desplaza la estrella dy px al norte: fase subpíxel (#546)
      --g   por encima de la magnitud límite, la estrella solo tiene glow (#663)
      --arana  espigas de la araña; solo las llevan las de g < 10 (#663)
-     --por-lienzo  pasa también por el lienzo el disco y la aureola de las estrellas sin espigas, como
-                van los de las que las tienen: mide esa parte sola (#663)
+     --por-lienzo  pinta la capa entera en el lienzo (rasterArea: false), como antes de #664 y #808: es la
+                forma de medir el lienzo software, porque sin ella la capa ya no lo usa
      --campo  m45 (satura) o m13 (denso): un campo de Gaia real en vez de una estrella (#663)
      --ventana  semiancho de la ventana en px (10 por defecto; con --campo, todo el lienzo); con
                 aureola crecida (#666), 40; con espigas, lo que midan
      --sin-gpu  arranca Chrome con --disable-gpu. Redondea el glow de otra forma que el Chrome
                 normal, y hasta #663 se comparaba siempre así: no vale para juzgar el lienzo
 
-   Desde #664 el disco y la aureola se rasterizan en JS y salen iguales aquí y en Chrome: al lienzo
-   solo van el glow, las estrellas con espigas (enteras) y el desenfoque de adaptacionLocal. */
+   Desde #664 y #808 la capa se rasteriza entera en JS y sale igual aquí y en Chrome: al lienzo solo va
+   el desenfoque de adaptacionLocal. */
 var fs = require('fs'), path = require('path'), execFileSync = require('child_process').execFileSync;
 var L = require('./lib_lienzo_software.js');
 L.instalar();
@@ -108,7 +108,7 @@ function pct(a, b) { return (b ? (100 * (b / a - 1)).toFixed(2) : '—') + ' %';
 function fila5(cols) { return '| ' + cols.join(' | ') + ' |'; }
 console.log(C.navegador.replace(/^.*(HeadlessChrome\/\S+).*$/, '$1') + (sinGpu ? ' sin GPU' : ' con GPU') + ' frente a lib_lienzo_software.js; ' + (campo ? argumento('campo') : 'g ' + g) + ', D 200 mm, f_e ' + fe
   + ' mm, dy ' + dy + ' px; ventana ' + n + '×' + n + ' px desde (' + escena.x0 + ', ' + escena.y0 + ')'
-  + (glow.length || espigas.length ? '\nen el lienzo: ' + glow.length + ' con glow y ' + espigas.length + ' con espigas (hasta '
+  + (glow.length || espigas.length ? '\n' + glow.length + ' con glow y ' + espigas.length + ' con espigas (hasta '
     + Math.max.apply(null, espigas.map(function (e) { return e.L; }).concat(0)).toFixed(0) + ' px), de ' + plan.length + '; magnitud límite ' + mlim.toFixed(2) : '') + '\n');
 console.log(fila5(['marco', 'magnitud', 'Chrome', 'lienzo software', 'software − Chrome']));
 console.log(fila5(['---', '---', '---', '---', '---']));

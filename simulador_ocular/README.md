@@ -833,10 +833,11 @@ $$I(\theta) = I_0 \left( \frac{\sin\!\left(\frac{\pi a \sin\theta}{\lambda}\righ
 
 donde `a` es el grosor del brazo, `λ` la longitud de onda y `θ` el ángulo respecto
 al centro. En el render ese perfil (lóbulo central brillante + lóbulos secundarios
-decrecientes, la firma de la difracción) va **horneado en el sprite** de un brazo,
-con una gaussiana fina en el grosor; el sprite se estampa girado `brazos` veces por
-estrella. Se dibuja solo en el Canvas 2D (en las placas DSS/PanSTARRS los spikes ya
-vienen en la propia foto).
+decrecientes, la firma de la difracción) se evalúa en el centro de cada píxel del
+brazo, con una gaussiana fina en el grosor, y cada uno de los `brazos` suma su luz a
+la de la estrella. La cruz se centra en el vértice de píxel más cercano, para que no
+cambie con la posición de la estrella dentro del píxel (ADR 0061). Solo se dibuja en
+la vista sin placa: en las placas DSS/PanSTARRS los spikes ya vienen en la propia foto.
 
 La cruz se **tiñe con el color de la estrella** (la difracción es de su propia luz),
 no en blanco: así, en un reflector, la cruz de una estrella de carbono es **roja** y

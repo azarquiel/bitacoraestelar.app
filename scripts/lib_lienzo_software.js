@@ -12,9 +12,9 @@
    de pintar nada en silencio.
 
    Medido contra Chrome 159 con GPU (scripts/comparar_lienzo_chrome.js; cifras en
-   simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt). Desde #664
-   solo pasan por aquí el glow, las estrellas con espigas y el blur: el resto de
-   la capa se rasteriza en JS y sale igual.
+   simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt). Desde #664 y
+   #808 la capa de estrellas se rasteriza entera en JS y sale igual: por aquí solo
+   pasa el blur. Lo demás queda para rasterArea: false y para dibujar().
    Diferencias de implementación (el test es scripts/test_lienzo_software.js):
      · arc + fill evalúa el degradado en el centro de cada píxel y antialiasa
        el borde con 4×4 submuestras: en el disco y la aureola, ≤ 2 v por píxel
@@ -25,10 +25,10 @@
      · drawImage muestrea bilineal en el centro del píxel destino y pinta entero
        el que lo tiene en [x0, x1). Chrome, en (x0, x1], y con GPU lo pesa por
        lo que cubre el rectángulo;
-     · shortcut: ese desenfoque, el glow y las espigas no cumplen el listón
-       (≤ 0,5 %, ≤ 3 DN). En pantalla, hasta el 10,5 % de la Σ de un glow
-       suelto, el 0,9 % de la de M13 y 5 DN en las espigas de M45; si un arnés
-       juzga por debajo, medirlo en Chrome (#863).
+     · shortcut: ese desenfoque no cumple el listón (≤ 0,5 %, ≤ 3 DN); si un
+       arnés juzga por debajo, medirlo en Chrome (#863). Con rasterArea: false
+       tampoco lo cumplen el glow (hasta el 10,5 % de la Σ de pantalla de uno
+       suelto y el 0,9 % de la de M13) ni las espigas (5 DN en M45).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin

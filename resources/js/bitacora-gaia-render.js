@@ -881,7 +881,8 @@
     // `mlim` (que ya integra apertura, aumentos, transmisión y cielo) en vez de
     // ser una magnitud absoluta.
     margenColorMag: 4.5, tinteNucleo: 0.8,
-    // capaEstrellas rasteriza disco y aureola por área, en flujo (#664). false: el lienzo, como antes (diagnóstico).
+    // capaEstrellas sin lienzo: disco y aureola por área (#664); glow y espigas, centrados en un
+    // vértice de píxel (#808). false: todo por el lienzo, como antes (diagnóstico).
     rasterArea: true,
     // Submuestras por lado de rasterizarEstrella (#807, ADR 0043 § Enmienda #807 (2)).
     subRaster: 4,
@@ -2214,40 +2215,42 @@
   var ganActual = 1;
 
   /* ── Sprites (glow, brazo de difracción) ──
+     Solo los usan dibujar() y capaEstrellas con rasterArea: false (#808).
      El núcleo de la estrella YA NO usa un sprite cacheado: el halo (blur)
      depende del brillo de cada estrella (ver blurEstrella), así que se dibuja
      con un gradiente propio por estrella en dibujarEstrellaColor (blanca o de
      color, mismo camino). */
   var GLOW_SPRITE = null, SPIKE_SPRITE = null, SPIKE_TINT = {};
+  var STOPS_GLOW = [[0, 0.9], [0.5, 0.3], [1, 0]];   // compartidos con capaEstrellas (#808)
   function spriteGlow() {
     if (GLOW_SPRITE) return GLOW_SPRITE;
     var S = 32, m = S / 2;
     var c = document.createElement('canvas'); c.width = c.height = S;
     var g = c.getContext('2d'), gr = g.createRadialGradient(m, m, 0, m, m, m);
-    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
-    gr.addColorStop(0.5, 'rgba(255,255,255,0.3)');
-    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    STOPS_GLOW.forEach(function (s) { gr.addColorStop(s[0], 'rgba(255,255,255,' + s[1] + ')'); });
     g.fillStyle = gr; g.fillRect(0, 0, S, S);
     return (GLOW_SPRITE = c);
+  }
+  // Alfa del brazo de difracción: u, de la estrella (0) a la punta (1); t, del eje (0) al borde (±1).
+  function perfilSpike(u, t) {
+    var arg = Math.max(1, CFG.spikes.lobulos) * Math.PI * u;
+    var s = arg < 1e-6 ? 1 : Math.sin(arg) / arg;
+    var g0 = Math.min(1, u / 0.12);
+    return s * s * (1 - u) * (g0 * g0 * (3 - 2 * g0)) * Math.exp(-(t * t) * 10);
   }
   function spriteSpike() {
     if (SPIKE_SPRITE) return SPIKE_SPRITE;
     var W = 256, H = 32, m = H / 2;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var ctx = c.getContext('2d'), im = ctx.createImageData(W, H);
-    var kL = Math.max(1, CFG.spikes.lobulos) * Math.PI;
     for (var x = 0; x < W; x++) {
-      var u = x / (W - 1), arg = kL * u;
-      var s = arg < 1e-6 ? 1 : Math.sin(arg) / arg;
-      var along = s * s * (1 - u);
-      var g0 = Math.min(1, u / 0.12); along *= g0 * g0 * (3 - 2 * g0);
       for (var y = 0; y < H; y++) {
         /* y+0,5 es el CENTRO de la fila: sin ese medio píxel el eje del brazo
            cae en la frontera entre filas y no en mitad del sprite, así que el
            perfil transversal queda descentrado (centro de masa en 16,5 de 32) y
            los cuatro brazos salen desviados en el mismo sentido de giro: la
            cruz en molinete. Lo mide scripts/test_simetria_estrella.js. */
-        var t = (y + 0.5 - m) / m, a = along * Math.exp(-(t * t) * 10), idx = (y * W + x) * 4;
+        var a = perfilSpike(x / (W - 1), (y + 0.5 - m) / m), idx = (y * W + x) * 4;
         im.data[idx] = im.data[idx + 1] = im.data[idx + 2] = 255;
         im.data[idx + 3] = Math.round(255 * Math.max(0, Math.min(1, a)));
       }
@@ -2288,12 +2291,16 @@
     var L = Math.min(cf.longMax, cf.longRef * Math.pow(10, 0.2 * sobre)) * escala;
     return (L < 3) ? 0 : L;
   }
+  function alfaSpikes(g) {
+    var cf = CFG.spikes;
+    return Math.min(1, cf.intensidad * ((cf.magMax - g) / cf.rango));
+  }
   /* L: el de largoSpikes, calculado una vez en planEstrellas (el mismo que
      fija el radio de solape de la estrella). */
   function dibujarSpikes(ctx, x, y, g, L, rgb) {
-    var cf = CFG.spikes, sobre = cf.magMax - g;
+    var cf = CFG.spikes;
     if (!L) return;
-    var alpha = Math.min(1, cf.intensidad * (sobre / cf.rango));
+    var alpha = alfaSpikes(g);
     var sp = spriteSpikeColor(rgb), H = cf.grosor, paso = 2 * Math.PI / cf.brazos;
     ctx.save();
     ctx.translate(x, y);
@@ -3644,11 +3651,11 @@
   }
 
   /* ═══════════ CAPA DE ESTRELLAS EN RANGO EXTENDIDO ═══════════════════════════
-     Las estrellas se dibujan sumando sprites con 'lighter' sobre un lienzo de 8
-     bits. Antes de #541 todo el campo iba al mismo lienzo y en el núcleo de un
-     cúmulo la suma se RECORTABA a 255; hoy el solape entre estrellas se suma en
-     flujo (ver capasSinSolape) y lo único que puede recortar es una estrella
-     muy brillante por sí sola (disco + aureola + espigas). El rescate HDR de
+     Las estrellas se rasterizan sin lienzo, en coma flotante (#664, #808). Antes
+     de #541 todo el campo iba a un lienzo de 8 bits y en el núcleo de un cúmulo
+     la suma se RECORTABA a 255; hoy el solape se suma en flujo y lo único que
+     recorta es el centro de una estrella muy brillante (disco + aureola). Con
+     rasterArea: false vuelven al lienzo, por capasSinSolape. El rescate HDR de
      ese recorte (segunda pasada a 1/16) se borró en #667: metía +12-17 % de
      ΣF sin rescatar nada visible (recorte_estrellas_546.txt). */
 
@@ -3656,8 +3663,9 @@
      La capa está en dominio logarítmico (pintarFot la relee con flujoDeValor),
      así que sumar DN con 'lighter' entre dos estrellas es MULTIPLICAR flujos:
      el solape salía más brillante que en el ocular. Entre estrellas se suma en
-     flujo; DENTRO de una estrella (disco, aureola, glow, espigas) se sigue
-     sumando con 'lighter', que es como están calibradas (ADR 0019).
+     flujo. DENTRO de una estrella, disco y aureola se suman en v, como con
+     'lighter', que es como están calibrados; las espigas entran en flujo, como
+     otra fuente (#808).
 
      capasSinSolape reparte el plan en capas donde ningún par comparte píxel:
      dos sprites no se tocan si sus centros distan más que la suma de radios +
@@ -3687,9 +3695,10 @@
   }
 
   /* Devuelve valores de pantalla por canal RGB, que pintarFot convierte a flujo.
-     Cada capa sin solape se pinta en el MISMO lienzo (negro opaco, como antes),
-     se lee solo su recuadro y se vuelve a dejar en negro. La primera capa entra
-     tal cual; las siguientes se suman en flujo donde caen sobre algo ya pintado.
+     Con rasterArea: false, cada capa sin solape se pinta en el MISMO lienzo
+     (negro opaco), se lee solo su recuadro y se vuelve a dejar en negro. La
+     primera capa entra tal cual; las siguientes se suman en flujo donde caen
+     sobre algo ya pintado.
      Un píxel de una sola estrella sale con el mismo DN que con 'lighter', y el
      solape ya no se recorta a 255 (el valor puede pasar de 255: pintarFot lo
      decodifica igual). */
@@ -3739,11 +3748,12 @@
     }
     return T;
   }
-  /* Rasterizado de una estrella por ÁREA, en flujo (#664). El lienzo muestrea el
-     degradado en el centro del píxel y antialiasa el borde por cobertura: el
-     ΣF y la forma cambiaban con la fase subpíxel (hasta −8 % de ΣF y −10 % en
-     pantalla a medio píxel). Aquí cada píxel es la media del flujo en 4×4
-     submuestras (CFG.subRaster por lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
+  /* Rasterizado de una estrella, o del glow de una no resuelta (e.stops), por
+     ÁREA, en flujo (#664, #808). El lienzo muestrea el degradado en el centro
+     del píxel y antialiasa el borde por cobertura: el ΣF y la forma cambiaban
+     con la fase subpíxel (hasta −8 % de ΣF y −10 % en pantalla a medio píxel).
+     Aquí cada píxel es la media del flujo en 4×4 submuestras (CFG.subRaster por
+     lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
      submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
      ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
   var bufTab = new Float64Array(0), bufF = new Float64Array(0);   // reusados entre estrellas (coste, #664)
@@ -3753,7 +3763,7 @@
     out[q] = valorDeFlujo(prev > 0 ? flujoDeValor(prev, 1, rango) + F : F, 1, rango);
   }
   function rasterizarEstrella(e, rango, SIZE, out) {
-    var st = perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
+    var st = e.stops || perfilSprite(e.blur), cen = centroEstrella(e.col, e.carbono), v = [0, 0, 0];
     // Tramos de la tabla: 8 por píxel de radio, entre 16 y 96. Con 24 por píxel (mín. 48), M45 a 52× cuesta +15 % en Chrome; la pantalla con la fase baja en unas celdas y sube en otras, hasta +1,1 puntos (fase_664.txt) (coste, #664).
     var R = Math.max(e.Rtot, e.Ra || 0), NTAB = Math.min(96, Math.max(16, Math.ceil(8 * R))), paso = R / NTAB;
     if (bufTab.length < (NTAB + 2) * 3) bufTab = new Float64Array((NTAB + 2) * 3);
@@ -3814,16 +3824,42 @@
     }
   }
 
+  /* Espigas de una estrella, sin lienzo (#808, ADR 0061 § Enmienda #808). La cruz
+     se centra en el vértice de píxel más cercano y se evalúa una vez por píxel, en
+     su centro: con la fase no cambian ni su luz ni su forma, y la cruz centrada es
+     la que daba el lienzo. Por área y en su sitio, el brazo de 3 px saldría más
+     apagado o más vivo según la fase, porque la pantalla no es lineal. Cada brazo
+     suma en flujo, como otra fuente (#541). */
+  function rasterizarSpikes(e, rango, SIZE, out) {
+    var cf = CFG.spikes, m = cf.grosor / 2, X = Math.round(e.x), Y = Math.round(e.y), alfa = 255 * alfaSpikes(e.g);
+    for (var k = 0; k < cf.brazos; k++) {
+      var ang = cf.angulo * Math.PI / 180 + k * 2 * Math.PI / cf.brazos, c = Math.cos(ang), s = Math.sin(ang);
+      var ax = Math.abs(m * s), ay = Math.abs(m * c), px = X + e.L * c, py = Y + e.L * s;
+      var x0 = Math.max(0, Math.floor(Math.min(X, px) - ax)), x1 = Math.min(SIZE, Math.ceil(Math.max(X, px) + ax));
+      var y0 = Math.max(0, Math.floor(Math.min(Y, py) - ay)), y1 = Math.min(SIZE, Math.ceil(Math.max(Y, py) + ay));
+      for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
+        var dx = x + 0.5 - X, dy = y + 0.5 - Y, u = (dx * c + dy * s) / e.L, t = (dy * c - dx * s) / m;
+        if (u < 0 || u > 1 || Math.abs(t) > 1 - 1e-9) continue;   // el margen: cos(90°) no da 0 exacto y tres brazos cogerían una fila más
+        var a = alfa * perfilSpike(u, t);
+        for (var ch = 0; ch < 3; ch++) {
+          var v = a * e.col[ch] / 255;
+          if (v > 0) sumarFlujo(out, (y * SIZE + x) * 3 + ch, flujoDeValor(v, 1, rango), rango);
+        }
+      }
+    }
+  }
+
   function capaEstrellas(estrellas, o, SIZE) {
     // out guarda v; el solape se suma en flujo (sumarFlujo).
     var rango = FOT.SB_NEGRO - FOT.SB_BLANCO, out = new Float32Array(SIZE * SIZE * 3);
-    // Disco + aureola por área (#664). Al lienzo solo van el glow (sprite bitmap) y
-    // las de espigas: shortcut: las de araña siguen con la fase del lienzo (#808); pintar aparte solo las espigas si se ve.
     var plan = planEstrellas(estrellas, o, SIZE), lienzo = [];
     for (var i = 0; i < plan.length; i++) {
       var e = plan[i];
-      if (!CFG.rasterArea || e.aGlow != null || e.L) lienzo.push(e);
-      else rasterizarEstrella(e, rango, SIZE, out);
+      if (!CFG.rasterArea) { lienzo.push(e); continue; }
+      // El glow se centra en el vértice de píxel más cercano, como las espigas: es tan tenue que en su sitio la pantalla cambiaría con la fase (#808).
+      if (e.aGlow != null) e = { x: Math.round(e.x), y: Math.round(e.y), Rtot: e.r, col: [255, 255, 255], alfa: Math.min(1, e.aGlow), stops: STOPS_GLOW };
+      rasterizarEstrella(e, rango, SIZE, out);
+      if (e.L) rasterizarSpikes(e, rango, SIZE, out);
     }
     if (!lienzo.length) return out;
     var capas = capasSinSolape(lienzo, SIZE);

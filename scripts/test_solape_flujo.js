@@ -18,6 +18,8 @@
      4. Conservación: Σ flujo de la capa = Σ flujo de cada estrella por separado.
      5. Seis estrellas en el mismo punto, que en DN pasarían de 255, suman en
         flujo sin recorte por solape.
+     6. Un glow encima del brazo de una cruz: la capa es la suma en flujo de las
+        dos por separado, píxel a píxel (#808).
 
    Sin dependencias:  node scripts/test_solape_flujo.js */
 'use strict';
@@ -107,6 +109,16 @@ var err = Math.abs(sumaFlujo(cm) - porSeparado) / porSeparado;
 ok(err <= 0.005, 'conservación: Σ flujo de la capa = Σ por separado (error ' + (100 * err).toFixed(3) + ' %)');
 var siete = vdf(7 * fdv(v));
 ok(7 * v > 255 && Math.abs(cm[c * 3] - siete) <= 0.5, 'siete en el mismo punto no recortan a 255 por solape (centro ' + cm[c * 3].toFixed(1) + ', esperado ' + siete.toFixed(1) + ')');
+
+// Una con cruz en el centro y un glow (g > mlim) 5′ al este, sobre su brazo.
+o.arana = true;
+var cruz = [100, 20, 4, null], brillo = [100 + 5 / 60 / Math.cos(20 * Math.PI / 180), 20, 17, null];
+var A = capa([cruz]), B = capa([brillo]), AB = capa([cruz, brillo]), comunes = 0, peor = 0;
+for (var i = 0; i < AB.length; i++) {
+  if (A[i] > 0 && B[i] > 0) comunes++;
+  peor = Math.max(peor, Math.abs(AB[i] - vdf((A[i] > 0 ? fdv(A[i]) : 0) + (B[i] > 0 ? fdv(B[i]) : 0))));
+}
+ok(comunes > 0 && peor < 1e-3, 'cruz y glow: comparten ' + comunes / 3 + ' píxeles y la capa es su suma en flujo (peor ' + peor.toExponential(1) + ' v)');
 
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
 process.exit(fallos === 0 ? 0 : 1);
