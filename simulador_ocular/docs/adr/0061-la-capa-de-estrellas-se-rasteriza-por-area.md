@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste)
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): prerregistro, sin medir
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -364,3 +364,66 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   fase de `main` que más se aparta, Σ de pantalla baja entre un 18,6 y un 24,7 % en g 2, entre un 5,9 y un 18,9 % en g 6 y
   entre un 1,7 y un 16,6 % en g 8, y sube entre un 1,2 y un 11,5 % en g 9,5. La enmienda decía un 7 % en g 9,5 porque
   solo tenía tres oculares. En g 8 la cruz pasa de ser el 7-21 % de Σ a ser el 0-6 %: casi no se ve.
+
+### Segunda enmienda #808 (28-12-2026, post hoc): el glow se calcula en un canal
+
+- **Qué es post hoc.** Se escribe después de ver fallar L808-6. No cambia la regla, el listón ni las celdas. Cambia la
+  consecuencia: la primera enmienda mandaba el glow al lienzo al primer fallo, y esta le da un segundo intento, uno solo.
+  Aceptarlo es decisión del dueño. Si no lo acepta, el glow vuelve al lienzo y #808 sigue abierto: ahí ΣF del glow falla
+  con la fase en las 30 celdas (4,3 / 11,9 / 8,2 %), y su luz depende de si el navegador usa la GPU (sin ella, entre un
+  22,6 y un 116,7 % más, `simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`).
+- **El fallo no es ruido.** Pasa del listón por 2,2 puntos y el control nulo se mueve 1,8 como mucho. Tres de las cuatro
+  rondas dan más de 1,10 (1,083 / 1,125 / 1,146 / 1,127). Por eso no se toca el margen del listón.
+- **Qué cambia en el código.** El glow es blanco: sus tres canales son el mismo número, y `10f989f` lo calcula tres
+  veces. `rasterizarEstrella` pasa a calcular el flujo del glow (la única estrella con `e.stops`) en un canal y a sumarlo
+  en los tres. Se comparte el flujo, no el valor que se escribe, porque debajo puede haber una estrella de color. El
+  perfil, el alfa, el vértice, las 4×4 submuestras y la integral son los de la regla.
+- **Condición: la capa no cambia ni un bit.** Comprobado en una copia antes de escribir esto. La huella sha256 de la capa
+  es la misma en doce campos enteros: los tres de L808-6, con araña y sin ella, con el color del catálogo y con un BP−RP
+  puesto. Una copia mal hecha, que comparte el valor en vez del flujo, da otra huella en los cuatro de M45 con color; en
+  los otros ocho no se distingue, porque ahí ningún píxel de la capa tiene color. También la rechaza el caso 6 de
+  `scripts/test_solape_flujo.js`.
+- **Previsto.** El cociente que dio `10f989f` en Chrome, por el ahorro medido en Node. Las cifras, en
+  `simulador_ocular/docs/validacion/coste_chrome_808.txt`:
+
+  | Campo | Araña | `10f989f`/`main` | Ahorro en Node | Previsto | Caso malo previsto |
+  |---|---|---|---|---|---|
+  | M45 200 mm 30× | sin | **1,122** | × 0,849 | 0,953 | 1,90 |
+  | M45 406 mm 52× | sin | 1,055 | × 0,834 | 0,879 | 1,72 |
+  | M13 406 mm 52× | sin | 0,284 | × 0,838 | 0,238 | 0,44 |
+  | M45 200 mm 30× | con | 0,952 | × 0,855 | 0,814 | 1,53 |
+  | M45 406 mm 52× | con | 1,024 | × 0,848 | 0,868 | 1,64 |
+  | M13 406 mm 52× | con | 0,310 | × 0,828 | 0,257 | 0,47 |
+
+  En la celda que falló se espera 0,98 como mucho: la peor ronda de Node (0,858) y el 1,8 % del control nulo. Llevar el
+  ahorro de Node a Chrome es una suposición. La apoya que `10f989f` cuesta casi lo mismo en los dos: 56,4 / 62,5 / 73,3 ms
+  en Node y 57,8 / 63,1 / 72,9 en Chrome, sin araña.
+- **Listón.** L808-6 tal como está: rama/`main` ≤ 1,10 en las seis celdas, sin redondear. Los otros nueve se juzgan otra
+  vez sobre el código final; lo que dio `10f989f` no vale para él.
+- **Protocolo.** Una sola tanda, con el protocolo de la primera: `main` (`git archive b184da9`), la rama y el caso malo (la
+  rama con `subRaster=8`), en ese orden, cuatro rondas, sin araña y con ella, `scripts/medir_coste_chrome.js --n 30`,
+  mediana de las cuatro medianas. Empieza con la carga de la máquina por debajo de 4 (tiene 8 núcleos) y sin otra medida
+  en marcha; se publican la carga del principio y la del final. Si Chrome se cae a mitad, no hay medida: se repite la tanda
+  entera y se dice. Una tanda completa vale, salga lo que salga.
+- **Orden.** 1) Los cuatro bloques de fase: la salida tiene que ser idéntica a los bloques 12 a 15 de
+  `simulador_ocular/docs/validacion/fase_808.txt`. Si no lo es, el cambio está mal hecho y no se mide el coste. 2) El
+  coste. 3) L808-7, con GPU y sin ella. 4) La batería completa.
+- **Parada.** Si una sola de las seis celdas pasa de 1,10, se publica y se hace lo que mandaba la primera enmienda: vuelve
+  al lienzo el glow si falla sin araña, o las espigas si solo falla con ella. #808 sigue abierto y no hay tercera enmienda.
+  Si falla L808-7, vuelve al lienzo la parte que falle.
+- **Puntos de `CODING_STANDARDS.md` § Prerregistros.**
+  - *Caso malo rechazado.* El propio `10f989f`: con este protocolo dio 1,122. Y `subRaster=8`, con lo previsto en la tabla,
+    en las cuatro celdas de M45. En las dos de M13 no se rechaza ni así: la rama cuesta ahí la cuarta parte que `main`, y
+    el listón solo vería una subida de más de cuatro veces.
+  - *Potencia.* No hay parámetro que ajustar. Con el control nulo, una subida real del 13 % sobre `main` no pasa
+    (1,13 × 0,982 = 1,110). Lo previsto en la celda que falló queda a 14,7 puntos del listón.
+  - *Referencia no degenerada.* Cada celda se divide por `main`, medido en la misma tanda, y ninguna se juzga contra sí
+    misma. Se juzgan las seis. Las dos de M13 son la misma capa, porque su estrella más brillante es de g 10,18 y la araña
+    empieza en g < 10: cuentan como una medida repetida.
+  - *Grados de libertad, forma y amplitud.* No se ajusta nada, y la capa idéntica cubre la forma y la cantidad.
+  - *Signo predicho.* El coste baja en las seis celdas respecto a `10f989f`. Si no baja de 1,10 en la que falló, los tres
+    canales del glow no eran lo que costaba, y el intento se acaba.
+  - *Alcance.* Las seis celdas de L808-6, con lienzo de 720 px y en esta máquina. En otro tamaño u otra máquina no se
+    mide.
+  - *Controles y control nulo.* Los de la primera enmienda, con el mismo Chrome, los mismos campos y el mismo orden:
+    `main` frente a una copia de `main`, de 0,982 a 1,006 por celda y de 0,939 a 1,046 por ronda. No se repite.
