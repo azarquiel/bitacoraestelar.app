@@ -13,6 +13,9 @@
         elegido no toca sim-aviso.
      4. Tras un fallo de CORS, elegir otro objeto u otro origen lo vuelve a
         intentar.
+     5. «Cualquier objeto» encuentra los globulares.
+     6. La página abre en la vista de Gaia y el selector, las casillas de capa y
+        las ópticas auxiliares dicen siempre lo que hay puesto (#865).
 
    El simulador (simulador_ocular/resources/js/bitacora-ocular.js) se carga
    entero sobre un DOM de mentira; de los módulos compartidos se cambian solo
@@ -131,13 +134,14 @@ function elemento(id) {
     },
     addEventListener: function (t, fn) { (oyentes[t] = oyentes[t] || []).push(fn); },
     removeEventListener: function () {},
-    disparar: function (t) { (oyentes[t] || []).forEach(function (fn) { fn({ type: t, target: el, preventDefault: function () {} }); }); },
+    disparar: function (t, tecla) { (oyentes[t] || []).forEach(function (fn) { fn({ type: t, key: tecla, target: el, preventDefault: function () {} }); }); },
     setAttribute: function (k, v) { at[k] = String(v); }, getAttribute: function (k) { return k in at ? at[k] : null; },
     removeAttribute: function (k) { delete at[k]; }, hasAttribute: function (k) { return k in at; },
     querySelector: function (sel) { return hijos[sel] || (hijos[sel] = elemento(sel)); },
     querySelectorAll: function () { return []; },
     closest: function () { return null; }, contains: function () { return false; },
-    appendChild: function (c) { return c; }, removeChild: function () {}, focus: function () {},
+    appendChild: function (c) { return c; }, removeChild: function () {},
+    focus: function () { document.activeElement = el; },
     getBoundingClientRect: function () { return { left: 0, top: 0, width: 560, height: 560 }; },
     getContext: function () { return ctxFalso(); }
   };
@@ -152,6 +156,11 @@ function montarSimulador() {
   // Cada lienzo auxiliar lee píxeles con getImageData: el test decide si el
   // navegador lo deja (CORS) y cuenta las lecturas.
   var lecturas = { n: 0, cors: false };
+  var pestanas = ['carbono', 'libre'].map(function (cat) {
+    var t = elemento('sim-tab-' + cat);
+    t.setAttribute('data-cat', cat);
+    return t;
+  });
   global.document = {
     readyState: 'complete',
     getElementById: function (id) { return nodos[id] || (nodos[id] = elemento(id)); },
@@ -168,7 +177,8 @@ function montarSimulador() {
       };
       return c;
     },
-    querySelector: function () { return null; }, querySelectorAll: function () { return []; },
+    querySelector: function () { return null; },
+    querySelectorAll: function (sel) { return sel === '.obj-tab' ? pestanas : []; },
     addEventListener: function () {}, body: elemento('body'), documentElement: elemento('html')
   };
   global.fetch = function () { return Promise.reject(new TypeError('Failed to fetch')); };
@@ -206,7 +216,7 @@ function montarSimulador() {
   R.flujoDePlaca = function (v) { return v; };
   R.fusionarPlacas = function (a) { return a; };
   R.dibujar = function () {};
-  R.vistaGaia = function () { return red.vista ? red.vista() : new Promise(function () {}); };
+  R.vistaGaia = function (ctx, o) { return red.vista ? red.vista(o) : new Promise(function () {}); };
   R.consultar = function () { return red.consulta ? red.consulta() : new Promise(function () {}); };
 
   var errores = [];
@@ -221,8 +231,9 @@ function montarSimulador() {
       $: $, red: red, lecturas: lecturas, errores: errores,
       espiarErrores: function () { errores.length = 0; console.error = function () { errores.push([].slice.call(arguments)); }; },
       soltarErrores: function () { console.error = consolaError; },
+      buscador: function (id) { return buscadores.filter(function (c) { return c.input === $(id); })[0]; },
       libre: buscadores.filter(function (c) { return c.input === $('sim-libre-nombre'); })[0],
-      resolutor: resolutor,
+      resolutor: resolutor, pestanas: pestanas,
       // El buscador del selector de objeto es el de `max: 40`.
       elegir: function (i) {
         var b = buscadores.filter(function (c) { return c.max === 40; })[0];
@@ -271,6 +282,23 @@ function casosSimulador() {
       ok(/Gaia no responde/.test(S.$('sim-cargando').textContent) || S.$('sim-cargando').style.display === 'none',
         'y ahí sí se dice que Gaia no responde');
       ok(S.errores.length === 0, 'sin console.error: un fallo de red no es un error de código');
+      ok(S.$('sim-aviso').textContent === 'Gaia no responde: se muestra la placa del DSS.',
+        'y con la placa ya puesta el aviso lo sigue diciendo («' + S.$('sim-aviso').textContent + '»)');
+      // La superposición vuelve a preguntar a Gaia, y SkyView también puede caer.
+      var cargarPlaca = BitacoraGaiaRender.cargarPlaca;
+      BitacoraGaiaRender.cargarPlaca = function (u) {
+        return /fuente=eso/.test(u) ? cargarPlaca(u) : Promise.resolve(null);   // así avisa la de verdad
+      };
+      S.red.consulta = S.red.vista;
+      S.origen('');
+      S.origen('canvas-2d');
+      return vaciar().then(function () {
+        var av = S.$('sim-aviso').textContent;
+        ok(/Gaia y SkyView no responden/.test(av) && /girada/.test(av) && !/solo la imagen/.test(av),
+          'con SkyView caída dice las dos cosas, y el segundo fallo de Gaia no lo pisa («' + av + '»)');
+        BitacoraGaiaRender.cargarPlaca = cargarPlaca;
+        S.red.consulta = null;
+      });
     });
   }).then(function () {
     console.log('\n3. El fallo de la superposición de Gaia de otro objeto no toca sim-aviso:');
@@ -343,10 +371,74 @@ function casosLibre() {
     ok(S.resolutor.pedidos.length === 1 && S.resolutor.pedidos[0] === '', 'y cancela la consulta pendiente a SIMBAD');
     S.resolutor.onResuelto({ ra: 10, dec: 20, otype: 'G', q: 'X' });
     ok(S.libre.cerrado === true, 'cuando SIMBAD responde, la lista se cierra');
+    S.libre.onElegir(m13);
+    var ficha = S.$('sim-obj-meta').innerHTML;
+    ok(/brillo central 16,6 mag/.test(ficha) && /radio de marea 21′/.test(ficha), 'la ficha de M 13 trae su brillo central y su radio («' + ficha + '»)');
+    ['nada', 'error'].forEach(function (e) {
+      S.resolutor.onEstado(e, 'XYZ');
+      ok(/ err$/.test(S.$('sim-libre-estado').className), 'un fallo de SIMBAD («' + e + '») sale como error');
+    });
+    S.$('sim-libre-ra').value = '16 41 41'; S.$('sim-libre-dec').value = '';
+    S.$('sim-libre-ra').disparar('change');
+    ok(!/ err$/.test(S.$('sim-libre-estado').className), 'con la Dec aún por escribir no hay error');
+    S.$('sim-libre-dec').value = 'zz'; S.$('sim-libre-dec').disparar('change');
+    ok(/ err$/.test(S.$('sim-libre-estado').className), 'con una Dec ilegible, sí');
+    return S;
   });
 }
 
-casoPS1().then(casosSimulador).then(casosLibre).then(function () {
+function casosPagina(S) {
+  console.log('\n6. La página dice lo que hay puesto (#865):');
+  var html = fs.readFileSync(path.join(RAIZ, 'simulador_ocular/ocular-wordpress.html'), 'utf8');
+  var origen = html.match(/<select id="sim-origen">[\s\S]*?<\/select>/)[0];
+  ok(String(origen.match(/value="[^"]*" selected/g)) === 'value="canvas-2d" selected', 'abre en la vista de Gaia');
+  var leer = function (f) { return fs.readFileSync(path.join(RAIZ, 'simulador_ocular/resources/js', f), 'utf8'); };
+  var inicio = (leer('bitacora-ocular.js').match(/objetoSel = CATALOGO_CARBONO\.find\(.*?e\.id === '([^']+)'/) || [])[1];
+  ok(!!inicio && leer('estrellas-carbono-datos.js').indexOf('id: "' + inicio + '"') > 0, 'la estrella de inicio está en el catálogo (' + inicio + ')');
+  var cats = html.match(/data-cat="\w+"/g).join(' ');
+  ok(cats === 'data-cat="carbono" data-cat="libre"', 'los globulares no tienen pestaña propia (' + cats + ')');
+
+  var carbono = S.pestanas[0], libre = S.pestanas[1];
+  libre.disparar('click');
+  ok(document.activeElement === S.$('sim-libre-nombre') && !S.$('sim-libre').hidden, 'pulsar «Cualquier objeto» lleva a su campo');
+  libre.disparar('keydown', 'ArrowRight');
+  ok(document.activeElement === carbono && S.$('sim-libre').hidden && carbono.tabIndex === 0 && libre.tabIndex === -1,
+    'la flecha da la vuelta a la primera pestaña y el foco se queda en ella');
+  carbono.disparar('keydown', 'End');
+  ok(document.activeElement === libre && libre.getAttribute('aria-selected') === 'true', 'Fin va a la última');
+
+  S.origen('dss');
+  ok(S.$('sim-capa-grupo').disabled === true, 'en una placa las casillas de capa quedan desactivadas');
+  S.origen('canvas-2d');
+  ok(S.$('sim-capa-grupo').disabled === false, 'y en la vista de Gaia, activas');
+
+  var inp = S.$('sim-aux-input'), quitar = S.$('sim-aux-clear');
+  S.buscador('sim-aux-input').onElegir({ id: 'b2', vendor: 'Marca', modelo: 'Barlow 2x', factor: 2 });
+  var nombre = inp.value;
+  ok(nombre && quitar.hidden === false, 'con una auxiliar puesta sale el botón de quitarla («' + nombre + '»)');
+  inp.value = 'a medias'; inp.disparar('blur');
+  ok(inp.value === nombre, 'salir del campo sin elegir devuelve su nombre');
+  quitar.disparar('click');
+  ok(inp.value === '' && quitar.hidden === true, 'y al quitarla se vacía el campo y se esconde el botón');
+
+  // Un ocular de pupila enorme pone un aviso del equipo, que no se puede perder.
+  var vista, info = { paso: 2, pasos: 3 }, aviso = S.$('sim-aviso');
+  S.red.vista = function (o) { vista = o; return new Promise(function (si) { vista.acabar = si; }); };
+  S.buscador('sim-ocular-input').onElegir({ id: 'o55', vendor: 'Marca', modelo: '55 mm', focal_mm: 55, campo_aparente: 50 });
+  return vaciar().then(function () {
+    var delEquipo = aviso.textContent;
+    vista.alPendiente(info);
+    ok(/^Pupila de salida/.test(delEquipo) && aviso.textContent === delEquipo + ' ' + BitacoraGaiaRender.textoPendiente(info),
+      'campo denso: la explicación se suma al aviso del equipo');
+    ok(/^cargando estrellas…/.test(S.$('sim-cargando').textContent), 'y en el círculo queda un texto que cabe («' + S.$('sim-cargando').textContent + '»)');
+    vista.acabar({ galaxias: Promise.resolve({}) });
+    return vaciar().then(function () {
+      ok(aviso.textContent === delEquipo, 'al llegar las estrellas se va y el del equipo se queda');
+    });
+  });
+}
+
+casoPS1().then(casosSimulador).then(casosLibre).then(casosPagina).then(function () {
   console.log(fallos === 0 ? '\nTodo verde.' : '\n' + fallos + ' fallo(s).');
   process.exit(fallos === 0 ? 0 : 1);
 }).catch(function (e) {

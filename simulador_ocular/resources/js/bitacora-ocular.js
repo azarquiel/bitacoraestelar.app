@@ -1,11 +1,11 @@
 /* ===========================================================================
  * BITÁCORA MESSIER · Simulador de visión por ocular
  * ---------------------------------------------------------------------------
- * Reproduce cómo se vería el objeto elegido —un cúmulo abierto o una estrella de
- * carbono de la Astronomical League— a través del telescopio y el ocular
- * elegidos. Telescopio y ocular se eligen del catálogo global de equipo con el
- * buscador común (BitacoraBase, el mismo de Mi flota); el objeto, del selector
- * de dos pestañas (cúmulos / estrellas de carbono).
+ * Reproduce cómo se vería el objeto elegido —una estrella de carbono de la
+ * Astronomical League o cualquier otro objeto— a través del telescopio y el
+ * ocular elegidos. Telescopio y ocular se eligen del catálogo global de equipo
+ * con el buscador común (BitacoraBase, el mismo de Mi flota); el objeto, del
+ * selector de dos pestañas (estrellas de carbono / cualquier objeto).
  *
  * Orígenes de imagen:
  *   · hips      → PanSTARRS DR1 (HiPS), sin dependencias.
@@ -96,11 +96,13 @@
       };
 
       // Categorías del selector de objeto. La clave coincide con data-cat del HTML.
-      // Los cúmulos abiertos y las estrellas dobles no tienen pestaña propia: viven
-      // en el buscador de "Cualquier objeto" (ver catalogoLibre), junto a galaxias
-      // y nebulosas.
-      var CATALOGOS_OBJ = { carbono: CATALOGO_CARBONO, globulares: CATALOGO_GLOBULARES };
-      var objetoSel = CATALOGO_CARBONO[0];   // primera estrella de carbono por defecto
+      // Los cúmulos (abiertos y globulares) y las estrellas dobles no tienen pestaña
+      // propia: viven en el buscador de "Cualquier objeto" (ver catalogoLibre), junto
+      // a galaxias y nebulosas.
+      var CATALOGOS_OBJ = { carbono: CATALOGO_CARBONO };
+      // Se abre con Y CVn y no con la primera de la lista (TW Oph), que cae en plena
+      // Vía Láctea: con un equipo sin caché, Gaia tarda minutos en servir su campo.
+      var objetoSel = CATALOGO_CARBONO.find(function (e) { return e.id === 'Y CVN'; }) || CATALOGO_CARBONO[0];
 
       var TELE_EJEMPLO = [{ id: '_t200', vendor: '', modelo: 'Newton 200/1200 (ejemplo)', optica: 'Newtonian', apertura_mm: 200, focal_mm: 1200 }];
       var OCULARES_EJEMPLO = [
@@ -339,36 +341,46 @@
           get todosSiVacio() { return hayFlota; },
           onElegir: function (it) { teleSel = it; $('sim-tele-input').value = nombreTele(it); limpiarTeleManual(); actualizar(); }
         });
-        // Salir del campo sin elegir devuelve el nombre del telescopio activo: lo
-        // escrito a medias no puede quedar a la vista mientras se calcula con otro.
+        // Salir del campo sin elegir devuelve el nombre de la pieza activa: lo
+        // escrito a medias no puede quedar a la vista mientras se calcula con otra.
         // El clic en una sugerencia llega después del blur y la elige igual.
-        $('sim-tele-input').addEventListener('blur', function () {
-          this.value = (teleSel && teleSel.id !== '_manual') ? nombreTele(teleSel) : '';
-        });
+        function alSalir(inp, nombre) {
+          inp.addEventListener('blur', function () { inp.value = nombre(); });
+        }
+        alSalir($('sim-tele-input'), function () { return (teleSel && teleSel.id !== '_manual') ? nombreTele(teleSel) : ''; });
         BitacoraBase.montarBuscadorCatalogo({
           input: $('sim-ocular-input'), suggest: $('sim-ocular-sugg'),
           fuente: function () { return (catalogo.oculares || []).filter(function (p) { return num(p.focal_mm) > 0; }); },
           texto: nombrePieza, specs: specsOcular,
           onElegir: function (it) { ocularSel = it; $('sim-ocular-input').value = nombrePieza(it); actualizar(); }
         });
+        alSalir($('sim-ocular-input'), function () { return ocularSel ? nombrePieza(ocularSel) : ''; });
 
         // ÓPTICA AUXILIAR (opcional): Barlow, reductor, Powermate… Modifica la
         // focal efectiva del telescopio. Si no hay ninguna elegida, la simulación
-        // usa la focal del tubo tal cual. El botón "sin auxiliar" la quita.
+        // usa la focal del tubo tal cual. El botón "Quitar" solo sale con una puesta.
         // Son DOS huecos porque es corriente encadenar (Paracorr + Barlow); se
         // aplican en orden, el primero es el montado más cerca del telescopio.
         function montarAux(idInput, idSugg, idClear, poner) {
-          var inp = $(idInput);
+          var inp = $(idInput), clear = $(idClear), puesta = null;
           if (!inp) return;
+          function fijar(it) {
+            poner(puesta = it);
+            inp.value = it ? nombrePieza(it) : '';
+            if (clear) clear.hidden = !it;
+            actualizar();
+          }
           BitacoraBase.montarBuscadorCatalogo({
             input: inp, suggest: $(idSugg),
             fuente: function () { return (catalogo.auxiliares || []); },
             texto: nombrePieza, specs: specsAux,
             todosSiVacio: true,   // catálogo corto: al enfocar lista todas las opciones para elegir
-            onElegir: function (it) { poner(it); inp.value = nombrePieza(it); actualizar(); }
+            onElegir: fijar
           });
-          var clear = $(idClear);
-          if (clear) clear.addEventListener('click', function () { poner(null); inp.value = ''; actualizar(); });
+          alSalir(inp, function () { return puesta ? nombrePieza(puesta) : ''; });
+          // El botón se esconde al usarlo: con teclado (detail 0) el foco vuelve al
+          // campo; con el dedo no, que abriría el teclado del móvil.
+          if (clear) clear.addEventListener('click', function (e) { fijar(null); if (!e.detail) inp.focus(); });
         }
         montarAux('sim-aux-input', 'sim-aux-sugg', 'sim-aux-clear', function (it) { auxSel = it; });
         montarAux('sim-aux2-input', 'sim-aux2-sugg', 'sim-aux2-clear', function (it) { aux2Sel = it; });
@@ -524,8 +536,9 @@
         pintarPrestado();
         var aviso = $('sim-aviso');
         // El veredicto de resolución de una doble depende del equipo (apertura y
-        // aumento): se recalcula en cada actualización, también si falta equipo.
-        if (objetoSel && objetoSel.doble) pintarObjeto();
+        // aumento) y la ficha de una de carbono, del origen: se repintan en cada
+        // actualización, también si falta equipo.
+        if (objetoSel && (objetoSel.doble || objetoSel.carbono)) pintarObjeto();
         var lecturas = ['sim-v-aum', 'sim-v-real', 'sim-v-apar', 'sim-v-pupila', 'sim-v-brillo', 'sim-v-cielo', 'sim-v-maglim'];
         var cargando = $('sim-cargando');
         // Cada render pasa por aquí: cualquier indicador de procesado de la
@@ -573,9 +586,9 @@
         var origen = $('sim-origen').value;
         PROC = tamRender(origen);
         // La capa solo se pinta en la vista de Gaia: en las placas la galaxia ya
-        // viene en la propia imagen. Fuera de ella la casilla se apaga en gris.
+        // viene en la propia imagen. Fuera de ella el <fieldset> desactiva sus casillas.
         var grupoCapa = $('sim-capa-grupo');
-        if (grupoCapa) grupoCapa.classList.toggle('esta-off', origen !== 'canvas-2d');
+        if (grupoCapa) grupoCapa.disabled = origen !== 'canvas-2d';
 
         /* Recorte del cielo: lado = campo real, limitado por el origen. El tope de
            3° es de las PLACAS (SkyView ya enseña la costura a 4°); el Canvas-2D de
@@ -632,6 +645,12 @@
         } else {
           renderDSS(arcmin, peticion, centro);
         }
+      }
+
+      // Suma una frase al aviso sin pisar la que ya hubiera.
+      function sumarAviso(txt) {
+        var av = $('sim-aviso');
+        av.textContent = (av.textContent + ' ' + txt).trim();
       }
 
       /* Quita el indicador de carga y con él el aria-busy del contenedor: los dos
@@ -704,7 +723,8 @@
             if (!profunda && !corta) {
               if (fuente === 'skyview') {
                 cargando.textContent = 'SkyView no responde: probando con el archivo del ESO…';
-                $('sim-aviso').textContent = 'SkyView no responde: se muestra la placa del archivo del ESO, que llega ligeramente girada respecto al norte.' +
+                $('sim-aviso').textContent = ($('sim-origen').value === 'canvas-2d' ? 'Gaia y SkyView no responden' : 'SkyView no responde') +
+                  ': se muestra la placa del archivo del ESO, que llega ligeramente girada respecto al norte.' +
                   (pedido > BitacoraGaiaRender.esoMaxArcmin ? ' El ESO no sirve más de ' + (BitacoraGaiaRender.esoMaxArcmin / 60) + '°: la imagen se recorta.' : '');
                 renderDSS(pedido, peticion, centro, 'eso');
                 return;
@@ -763,7 +783,13 @@
            resuelve también cuando el parche falla (nunca rechaza), y cualquier
            render posterior lo mata al entrar en actualizar(). */
         var procesando = $('sim-procesando');
-        var pendiente = false;   // ¿ya avisó el campo denso? (alPendiente)
+        var aviso = $('sim-aviso'), avisoEquipo = aviso.textContent;   // el que puso actualizar()
+        // Con el campo a medias, el «hasta un minuto» del indicador ya no es verdad.
+        function aMedias() {
+          if (cargando.textContent.indexOf('cargando estrellas…') === 0) return;
+          cargando.textContent = 'cargando estrellas…';
+          contarSegundos(peticion, null);
+        }
         var hayDifuso = BitacoraPS1.galaxiasImagen && BitacoraPS1
           .ps1GalaxiasDelCampo(catDifuso, ra0, dec0, arcmin).length > 0;
         /* Toda la cadena (fondo → consulta → velo → magnitud límite → cúmulo →
@@ -783,36 +809,31 @@
           cumulo: (objetoSel.globular && objetoSel.cumulo) || null,
           catalogo: catDifuso,
           vivo: function () { return peticion.vivo(); }, signal: peticion.signal,
-          /* Campo denso pedido por partes: el aviso sustituye al de «hasta un
-             minuto», que ya no es verdad. Se rearranca el contador sobre el
-             texto nuevo, que si no lo pisa en el siguiente segundo. */
+          /* Campo denso pedido por partes: la explicación es un párrafo que no
+             cabe en el círculo (en el móvil salía cortado), así que va al aviso. */
           alPendiente: function (info) {
             if (!peticion.vivo()) return;
-            pendiente = true;
-            var texto = BitacoraGaiaRender.textoPendiente(info);
-            if (cargando.textContent.indexOf(texto) === 0) return;
-            cargando.textContent = texto;
-            contarSegundos(peticion, null);
+            var texto = (avisoEquipo + ' ' + BitacoraGaiaRender.textoPendiente(info)).trim();
+            if (aviso.textContent !== texto) aviso.textContent = texto;
+            aMedias();
           },
           /* Vista provisional (Avance de Gaia, ADR 0033): las brillantes ya
-             están pintadas. El aviso sigue centrado pero transparente y más
-             tenue (.provisional) para no taparlas, y dice que es parcial; el
-             del campo denso, si ya está, manda (más informativo). La completa
-             la sustituye entera y finCarga lo quita. */
+             están pintadas. El indicador sigue centrado pero transparente y más
+             tenue (.provisional) para no taparlas, y dice que es parcial. La
+             completa la sustituye entera y finCarga lo quita. */
           alAvance: function () {
             if (!peticion.vivo()) return;
             cargando.classList.remove('suave');
             cargando.classList.add('provisional');
-            if (pendiente) return;
-            cargando.textContent = 'cargando estrellas…';
-            contarSegundos(peticion, null);
+            aMedias();
           }
         }).then(function (r) {
           if (!peticion.vivo() || r.cancelada) return;
           finCarga();
           // El aviso del campo (catálogo agotado / resplandor de fondo) lo
-          // redacta el módulo; aquí solo se decide dónde pintarlo.
-          if (r.avisoCampo) $('sim-aviso').textContent = r.avisoCampo;
+          // redacta el módulo; aquí solo se decide dónde pintarlo. El de campo
+          // denso, si lo hubo, se va.
+          aviso.textContent = r.avisoCampo || avisoEquipo;
           if (procesando && hayDifuso) procesando.hidden = false;
           r.galaxias.then(function (capa) {
             // Solo esta petición apaga SU indicador: si otra más nueva ya está
@@ -827,7 +848,7 @@
                nombre para lector de pantalla. actualizar() lo borra en el
                siguiente render. */
             if (capa.aproximada) {
-              av.textContent = av.textContent ? av.textContent + ' ' + capa.aviso : capa.aviso;
+              sumarAviso(capa.aviso);
               var casi = document.createElement('span');
               casi.setAttribute('role', 'img');
               casi.setAttribute('aria-label', 'aproximado');
@@ -863,6 +884,10 @@
           cargando.classList.remove('suave', 'provisional');
           cargando.style.display = 'flex';
           cargando.textContent = 'Gaia no responde (ESA/GAVO/CDS); mostrando placa DSS…';
+          // El indicador se borra al llegar la placa y el selector sigue en
+          // «Estrellas de Gaia»: el aviso es lo único que dice qué se está viendo.
+          aviso.textContent = avisoEquipo;
+          sumarAviso('Gaia no responde: se muestra la placa del DSS.');
           renderDSS(arcmin, peticion, centro);
         });
       }
@@ -1005,7 +1030,11 @@
         gaia.then(function (estrellas) { if (!pet.vivo()) return; dibujarGaia(canvas.getContext('2d'), estrellas, ra0, dec0, arcmin, mlim, false, !!objetoSel.carbono); }).catch(function (err) {
           // El fallo de una vista vieja no pisa el aviso de la nueva (#462).
           if (!pet.vivo()) return;
-          if (BitacoraPeticionVista.clasificar(err) === 'red') { $('sim-aviso').textContent = 'No se pudo consultar Gaia: se muestra solo la imagen.'; return; }
+          if (BitacoraPeticionVista.clasificar(err) === 'red') {
+            // En la placa de respaldo ya está dicho que Gaia no responde.
+            if ($('sim-origen').value !== 'canvas-2d') sumarAviso('No se pudo consultar Gaia: se muestra solo la imagen.');
+            return;
+          }
           console.error('[Bitácora] Error al superponer Gaia sobre la placa:', err);
           $('sim-aviso').textContent = 'Error del simulador al superponer las estrellas (' +
             ((err && err.message) || err) + '): se muestra solo la imagen.';
@@ -1371,7 +1400,8 @@
             var mag = (o.mag != null) ? ('mag ≈ ' + String(o.mag).replace('.', ',')) : '';
             meta.innerHTML =
               '<span class="obj-tags">' + BitacoraBase.esc([mag, o.tipo].filter(Boolean).join('  ·  ')) + '</span>' +
-              '<span class="obj-color">Estrella de carbono: busca su intenso tono rojo-anaranjado. Se aprecia mejor en la vista «Estrellas de Gaia» (color real).</span>';
+              '<span class="obj-color">Estrella de carbono: busca su intenso tono rojo-anaranjado.' +
+              ($('sim-origen').value === 'canvas-2d' ? '' : ' Se aprecia mejor en la vista «Estrellas de Gaia» (color real).') + '</span>';
             meta.hidden = false;
           } else if (o.doble) {
             var fot = [];
@@ -1383,6 +1413,11 @@
               '<span class="obj-tags">' + BitacoraBase.esc(datos) + '</span>' +
               '<span class="obj-cats">' + insigniasDoble(o.catalogos) + insigniaAsumida(o) + '</span>' +
               '<span class="obj-resol ' + r.clase + '">' + BitacoraBase.esc(r.texto) + '</span>';
+            meta.hidden = false;
+          } else if (o.globular) {
+            meta.innerHTML = '<span class="obj-tags">' + BitacoraBase.esc([o.tipo,
+              'brillo central ' + num1(o.muV0.toFixed(1)) + ' mag/arcsec²',
+              'radio de marea ' + o.rTidal.toFixed(0) + '′'].join('  ·  ')) + '</span>';
             meta.hidden = false;
           } else {
             meta.innerHTML = '';
@@ -1437,10 +1472,15 @@
       }
       // Construye y activa el objeto libre desde los campos RA/Dec.
       function fijarObjetoLibre(nombre, tipo) {
-        var raDeg = BitacoraBase.parseRA($('sim-libre-ra').value);
-        var decDeg = BitacoraBase.parseDec($('sim-libre-dec').value);
-        if (raDeg == null || decDeg == null) { libreEstado('Introduce una RA y una Dec válidas (o busca un nombre en SIMBAD).'); return; }
-        // Un globular de Harris se pinta igual venga de su pestaña o de aquí.
+        var ra = $('sim-libre-ra').value.trim(), dec = $('sim-libre-dec').value.trim();
+        var raDeg = BitacoraBase.parseRA(ra), decDeg = BitacoraBase.parseDec(dec);
+        if (raDeg == null || decDeg == null) {
+          // En rojo solo lo escrito que no se entiende: una caja aún vacía no es un error.
+          libreEstado('Introduce una RA y una Dec válidas (o busca un nombre en SIMBAD).',
+            (ra && raDeg == null) || (dec && decDeg == null) ? 'err' : '');
+          return;
+        }
+        // Un globular de Harris se pinta igual venga del catálogo o de sus coordenadas.
         var glob = globularEn(raDeg, decDeg);
         if (glob) { libreEstado('✓ ' + glob.nombre + '  ·  AR ' + glob.ra + '  ·  Dec ' + glob.dec, 'ok'); elegirObjeto(glob); return; }
         var o = { nombre: (nombre || 'Objeto libre'), constelacion: '', ra: degAHms(raDeg), dec: degADms(decDeg), tipo: tipo || '', carbono: false, doble: false };
@@ -1462,8 +1502,8 @@
         },
         onEstado: function (estado, q) {
           if (estado === 'buscando') { libreEstado('Buscando «' + q + '»…'); }
-          else if (estado === 'nada') { libreEstado('«' + q + '» no se ha encontrado. Introduce su RA y Dec a mano.'); }
-          else { libreEstado('No se pudieron consultar las coordenadas. Introduce RA/Dec a mano.'); }
+          else if (estado === 'nada') { libreEstado('«' + q + '» no se ha encontrado. Introduce su RA y Dec a mano.', 'err'); }
+          else { libreEstado('No se pudieron consultar las coordenadas. Introduce RA/Dec a mano.', 'err'); }
         }
       });
       // Catálogo combinado (globulares + cúmulos abiertos + dobles + galaxias + nebulosas) para sugerir
@@ -1504,8 +1544,8 @@
             texto: function (o) { return o.nombre; },
             buscarPor: function (o) { return [o.nombre, o.alias, o.alt].filter(Boolean).join(' '); },
             specs: function (o) {
-              if (o.doble) return [o.constelacion, (o.sep != null ? o.sep + '″' : '')].filter(Boolean).join('  ·  ');
-              return [o.alias, o.constelacion, (o.mag != null ? 'mag ' + Number(o.mag).toFixed(1) : '')].filter(Boolean).join('  ·  ');
+              if (o.doble) return [o.constelacion, (o.sep != null ? num1(o.sep) + '″' : '')].filter(Boolean).join('  ·  ');
+              return [o.alias, o.constelacion, (o.mag != null ? 'mag ' + num1(Number(o.mag).toFixed(1)) : '')].filter(Boolean).join('  ·  ');
             },
             max: 12,
             sinResultados: 'Sin coincidencias en el catálogo local · sigue escribiendo para buscar en SIMBAD',
@@ -1521,48 +1561,57 @@
         }
       }
 
-      // Selector de objeto: pestañas (carbono / globulares [+ libre]) sobre
-      // el buscador de catálogo común. Al cambiar de pestaña se limpia el input y
-      // se listan los objetos de esa categoría; al elegir uno, se activa.
+      // Selector de objeto: pestañas (carbono [+ libre]) sobre el buscador de
+      // catálogo común. Pulsar una pestaña lleva a su campo (el de carbono se limpia
+      // y lista sus objetos); al elegir uno, se activa.
       function montarSelectorObjeto() {
         var input = $('sim-obj-input');
         if (!input) return;
         var categoria = 'carbono';
+        // Pestaña "Cualquier objeto": pública. Se puede apagar a mano con
+        // window.BITACORA_OCULAR_LIBRE = false.
+        var libreOn = (window.BITACORA_OCULAR_LIBRE !== false);
         BitacoraBase.montarBuscadorCatalogo({
           input: input, suggest: $('sim-obj-sugg'),
           fuente: function () { return CATALOGOS_OBJ[categoria] || []; },
           texto: function (o) { return o.nombre; },
-          specs: function (o) {
-            if (o.carbono) return (o.mag != null ? 'mag ' + String(o.mag).replace('.', ',') : '') || o.abrev || '';
-            if (o.globular) return 'μV₀ ' + o.muV0.toFixed(1) + '  ·  r_t ' + o.rTidal.toFixed(0) + '′';
-            return [o.constelacion, (o.mag != null ? 'mag ' + String(o.mag).replace('.', ',') : '')].filter(Boolean).join('  ·  ');
-          },
+          specs: function (o) { return o.mag != null ? 'mag ' + num1(o.mag) : (o.abrev || ''); },
           max: 40, todosSiVacio: true,
-          sinResultados: 'Sin coincidencias en esta lista · prueba otra pestaña',
+          sinResultados: 'Sin coincidencias en esta lista' + (libreOn ? ' · prueba en «Cualquier objeto»' : ''),
           onElegir: function (o) { input.value = ''; elegirObjeto(o); }
         });
-        // Pestaña "Cualquier objeto": pública. Se puede apagar a mano con
-        // window.BITACORA_OCULAR_LIBRE = false.
-        var libreOn = (window.BITACORA_OCULAR_LIBRE !== false);
         var tabLibre = $('sim-tab-libre'), panelLibre = $('sim-libre');
-        if (tabLibre) tabLibre.hidden = !libreOn;
+        // Sin ella queda una sola pestaña, que no elige nada: sobra la fila entera.
+        if (tabLibre && !libreOn) tabLibre.parentElement.hidden = true;
         if (panelLibre) panelLibre.hidden = true;
         if (libreOn) montarObjetoLibre();
         var objWrap = input.closest ? input.closest('.obj-wrap') : document.querySelector('.obj-wrap');
 
         var tabs = document.querySelectorAll('.obj-tab');
-        tabs.forEach(function (t) {
-          t.addEventListener('click', function () {
-            categoria = t.getAttribute('data-cat') || 'carbono';
-            tabs.forEach(function (x) {
-              var act = (x === t);
-              x.classList.toggle('is-activa', act);
-              x.setAttribute('aria-selected', act ? 'true' : 'false');
-            });
-            var esLibre = (categoria === 'libre');
-            if (objWrap) objWrap.hidden = esLibre;   // oculta el buscador normal en modo libre
-            if (panelLibre) panelLibre.hidden = !esLibre;
-            if (!esLibre) { input.value = ''; input.focus(); } // dispara el listado (todosSiVacio)
+        function activar(t) {
+          categoria = t.getAttribute('data-cat') || 'carbono';
+          tabs.forEach(function (x) {
+            var act = (x === t);
+            x.classList.toggle('is-activa', act);
+            x.setAttribute('aria-selected', act ? 'true' : 'false');
+            x.tabIndex = act ? 0 : -1;
+          });
+          var esLibre = (categoria === 'libre');
+          if (objWrap) objWrap.hidden = esLibre;   // oculta el buscador normal en modo libre
+          if (panelLibre) panelLibre.hidden = !esLibre;
+          if (!esLibre) input.value = '';
+          return esLibre ? $('sim-libre-nombre') : input;
+        }
+        tabs.forEach(function (t, i) {
+          t.addEventListener('click', function () { activar(t).focus(); }); // en carbono dispara el listado (todosSiVacio)
+          // Las flechas cambian de pestaña y el foco se queda en ellas (patrón «tabs» de ARIA).
+          t.addEventListener('keydown', function (e) {
+            var j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: -1 }[e.key];
+            if (j == null) return;
+            e.preventDefault();
+            var otra = tabs[(j + tabs.length) % tabs.length];
+            activar(otra);
+            otra.focus();
           });
         });
       }
