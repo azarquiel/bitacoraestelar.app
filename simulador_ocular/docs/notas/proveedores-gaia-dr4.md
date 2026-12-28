@@ -6,6 +6,8 @@ desarrollo con `curl` (sin `MAXREC`, ver §2) y consultas a `TAP_SCHEMA`. Ningú
 
 Fuente de quién sirve qué: [Gaia Partner Data Centres](https://www.cosmos.esa.int/web/gaia/data-access#PartnerDataCentres).
 
+**Actualización 2026-12-28 (#870).** GAVO ya sirve DR4 en `gaia.dr4lite` (`ra`, `dec`, `phot_g_mean_mag`, `phot_bp_mean_mag`, `phot_rp_mean_mag`; sin la marca de astrometría) y el proxy la usa. Lo que sigue sobre GAVO es lo medido el 2026-12-02.
+
 **Estado: parcial.** ESA, ARI y GAVO tienen todo. Falta CDS (VizieR y SIMBAD caídos el 2 y el 3 de
 diciembre: timeout y 404). Repetir solo CDS a partir del **2026-12-16** (ver «Cómo repetir»).
 

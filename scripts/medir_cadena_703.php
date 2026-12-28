@@ -1,6 +1,6 @@
 <?php
 /* Mide de punta a punta la cadena asíncrona de un campo denso (#703, AC4):
-   AIP o ESA (DR4) frente a GAVO (DR3), con las funciones del proxy y la red real.
+   AIP o ESA (DR4) frente a GAVO (DR3 al medir #703; DR4 desde #870), con las funciones del proxy y la red real.
    Uso: caffeinate -i -s php scripts/medir_cadena_703.php aip|esa|gavo [repeticiones]
    (en macOS, caffeinate: un reposo del Mac a mitad de corrida infla los segundos, #726)
    Con aip, la cadena nueva de producción (AIP primero, #726). Con esa o gavo,

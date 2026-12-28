@@ -131,8 +131,8 @@ elimina la fila. Detalle: [`registro/CONTEXT.md`](registro/CONTEXT.md).
 Scripts PHP sueltos, fuera del plugin, que esquivan CORS y descargan a los
 servicios públicos con caché LRU en disco (`bitacora-cache-lru.php`):
 
-- `gaia_proxy.php` — Gaia con failover: DR4 en ARI, AIP y ESA (credenciales de ESA en
-  `esa_gaia.ini`, fuera de la raíz web), DR3 en GAVO y CDS.
+- `gaia_proxy.php` — Gaia con failover: DR4 en ARI, AIP, ESA y GAVO (credenciales de ESA en
+  `esa_gaia.ini`, fuera de la raíz web), DR3 en CDS.
 - `ps1-proxy.php` — parche FITS de Pan-STARRS (ps1cutouts, STScI) para galaxias.
 - `dss-proxy.php` — placas del Digitized Sky Survey.
 
