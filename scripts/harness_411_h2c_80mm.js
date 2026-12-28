@@ -59,9 +59,9 @@ function cargar(datos) {
   return window.BITACORA_GALAXIAS;
 }
 
-var viejas = {};
-cargar(VIEJO).forEach(function (g) { viejas[g[0] + '|' + g[2]] = true; });
-var nuevas = cargar(NUEVO).filter(function (g) { return !viejas[g[0] + '|' + g[2]]; });
+var viejas = {};   // con el alias: ESO 436-45 y ESO 436-46 no tienen nombre y comparten RA
+cargar(VIEJO).forEach(function (g) { viejas[g[0] + '|' + g[1] + '|' + g[2]] = true; });
+var nuevas = cargar(NUEVO).filter(function (g) { return !viejas[g[0] + '|' + g[1] + '|' + g[2]]; });
 
 /* ── (a) margen H2c ─────────────────────────────────────────────────────── */
 var R = window.BitacoraGaiaRender, P = window.BitacoraPS1, D = +process.argv[3] || 80;
@@ -93,20 +93,21 @@ if (process.argv[3]) {
   console.log('    listón: ' + (pasa ? 'cumple' : 'NO cumple') + ' · caso malo: ' + (distingue ? 'suspende, bien' : 'APRUEBA, listón inútil'));
   process.exit(pasa && distingue ? 0 : 1);
 }
-var mejores = [], sinModelo = 0;
+var mejores = [], sinModelo = [];
 nuevas.forEach(function (g) {
   var best = null;
   AUMENTOS.forEach(function (M) { CIELOS.forEach(function (s) {
     var m = margen(g, M, s);
     if (m != null && (!best || m > best.m)) best = { m: m, M: M, sqm: s };
   }); });
-  if (!best) { sinModelo++; return; }
-  mejores.push({ nombre: g[0], magV: g[7], re: g[4], m: best.m, M: best.M, sqm: best.sqm });
+  if (!best) { sinModelo.push(g[0] || g[1]); return; }
+  mejores.push({ nombre: g[0] || g[1], magV: g[7], re: g[4], m: best.m, M: best.M, sqm: best.sqm });
 });
 mejores.sort(function (a, b) { return b.m - a.m; });
 var sobre = mejores.filter(function (x) { return x.m > 0; });
 console.log('(a) H2c con 80 mm, mejor caso de ' + AUMENTOS.length + ' aumentos × ' + CIELOS.length + ' cielos');
-console.log('    galaxias nuevas: ' + nuevas.length + ' · sin modelo: ' + sinModelo);
+console.log('    galaxias nuevas: ' + nuevas.length + ' · sin modelo: ' + sinModelo.length +
+            (sinModelo.length ? ' (' + sinModelo.slice(0, 5).join(', ') + ')' : ''));
 console.log('    sobre el umbral (margen > 0): ' + sobre.length);
 console.log('    las 8 de mayor margen:');
 mejores.slice(0, 8).forEach(function (x) {

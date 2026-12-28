@@ -136,3 +136,64 @@ C4. La batería entera contra main (342597a), los dos del mismo día. El ticket 
   Campo de Virgo: de 21 a 23 galaxias (entran IC 3303 e IC 3363) y de 15 556 306 a 15 642 530
   píxeles de parche, 1,006 veces. Cociente de tiempo esperado: 1,01, dentro de la banda nula:
   la tanda no podrá distinguirlo de 1, solo decir si pasa el tope.
+
+== Resultados, 2026-12-29, después de generar ==
+
+Catálogo: de 4541 a 5188 filas. 654 compañeras: 647 nuevas y las 7 que ya estaban por la lista.
+25 van alargadas a 0° por no tener ángulo. galaxias-datos.js pasa de 357 647 a 406 805 bytes.
+
+-- Tabla de radios y topes con el catálogo de hoy (dato, no decide) --
+  Compañeras que entrarían, en todo el cielo y al norte de −30°:
+  tope B      5′             10′            15′
+  14,5      150 / 116      316 / 239      477 / 356
+  15,0      275 / 211      630 / 465      989 / 734
+  15,5      382 / 297      865 / 654     1353 / 1018
+  La regla da 654, lo mismo que el generador por otro camino.
+
+-- C1: CUMPLE --
+  mapa/datos/galaxias.csv y galaxias-datos.js contra 342597a: 0 líneas borradas y 647 añadidas.
+  Caso malo: con las 98 compañeras que traen Ae (47 de n=1 y 51 de n=4) dentro de la mediana,
+  ni 0,49545 ni 0,39355 cambian y ninguna de las 2594 filas deducidas se movería. Así que el
+  caso malo NO lo es: dejarlas fuera de la mediana hoy no cambia nada, y C1 se apoya solo en
+  el diff, como preveía el listón.
+
+-- C2: CUMPLE --
+  Las siete siguen con la misma fila, sin rc3_incluidas.tsv, que está borrado con su rama.
+
+-- C3: CUMPLE --
+  scripts/test_galaxias_sin_bt.js recorre las 654.
+
+C5. CUMPLE. Cociente 1,047 (tope 1,10): main 9105 ms, mediana de 10; rama 9535 ms, mediana de
+    5. Control nulo de la tanda 0,978 (0,970-1,031). Carga antes de cada tirada, 3,6 a 4,0;
+    después, 4,5 como mucho. Ninguna tirada repetida, tanda completa a la primera.
+      main 9052 8952 8917 8676 10256 8917 9158 9253 9169 9187
+      rama 9466 8611 9637 9845 9535
+    Sube, como se predijo, pero más que lo esperado por los píxeles (1,01). La tanda no permite
+    decir si la diferencia es ruido o coste de las dos galaxias nuevas.
+
+C6. PARCIAL por UGC 12522, según la regla fijada antes.
+    (a) 647 nuevas: 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Signo, el predicho.
+        Caso malo: con 3 mag más, 555 de 647 pasan; el arnés sí ve galaxias de este tamaño.
+        Sin modelo, UGC 12522 (compañera de NGC 7611, V 14,85, r_e 32,8″): su perfil no llega a
+        μ 25 en ningún punto, la isofota mide 0 y la ley H2c no tiene tamaño con el que juzgar.
+        En main ya hay 9 galaxias así (Sculptor, IC 1613, Leo A...).
+    (b) 0 avisos nuevos.
+    La primera corrida contó 646: la clave del arnés (nombre y AR) confundía ESO 436-45 con
+    ESO 436-46, que no tienen nombre y comparten AR. Ahora la clave lleva el alias. ESO 436-45
+    tiene margen -0,92.
+
+C7. CUMPLE: docstring de scripts/gen_galaxias.py.
+
+C4, banco. 0 fichas piden republicarse: ninguna compañera cae dentro del campo vecino publicado
+    en las 68 fichas con vecino. Si el banco se regenerase hoy, cambiarían cinco:
+      ficha      publicada  main       rama       nueva que lo causa
+      NGC 3377   E          N 19,6′    S 13,0′    NGC 3377A, a 4,9′ del campo N y 13,0′ del S
+      NGC 4374   O          O 18,1′    N 15,8′    IC 3303, a 15,1′ del campo O
+      NGC 253    E          S 154,4′   S 153,2′   IC 1561
+      NGC 4125   S          N 58,0′    N 15,2′    NGC 4121
+      NGC 4486   E          E 24,1′    E 21,1′    NGC 4486B
+    Distancia a la difusa más cercana del campo elegido. Control: con el catálogo de main se
+    reproducen 57 de las 68 direcciones publicadas; las otras 11 ya no salían antes de este
+    cambio.
+C4, nebulosas. scripts/gen_nebulosas.py lee galaxias.csv: regenerado en una copia, nebulosas.csv
+    y nebulosas-datos.js salen idénticos.
