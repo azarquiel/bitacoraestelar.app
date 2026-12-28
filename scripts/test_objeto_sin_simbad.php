@@ -38,7 +38,8 @@ $ned = [];          // nombre => cuerpo JSON; lo que no esté da error de red
 $peticiones_ned = 0;
 $simbad = null;     // CSV que contesta SIMBAD, o null = caído
 function wp_remote_post($url, $args = []) {
-    global $simbad;
+    global $simbad, $wpdb, $antes_de_red;
+    $antes_de_red ??= array_keys($wpdb->escrito ?? []);
     return (null !== $simbad && false !== strpos($url, 'simbad')) ? ['code' => 200, 'body' => $simbad] : ['code' => 503, 'body' => ''];
 }
 function wp_remote_get($url, $args = []) {
@@ -144,6 +145,14 @@ $wpdb->filas = [$fila(3, 'PGC 24284', 'galaxia')];
 $wpdb->escrito = [];
 bitacora_objetos_reclasificar();
 eq($wpdb->escrito[3]['tipo'] ?? null, 'SB', 'PGC 24284');
+
+echo "y con SIMBAD caído hace primero lo que no usa red (puede agotar el tiempo de PHP):\n";
+$cache = []; $simbad = null; $antes_de_red = null;
+$wpdb->filas = [$fila(1, 'HD 1', 'estrella'), $fila(2, 'NGC 2775', 'galaxia')];
+$wpdb->escrito = [];
+bitacora_objetos_reclasificar();
+eq($antes_de_red, [2], 'NGC 2775, antes de preguntar por HD 1');
+eq(array_keys($wpdb->escrito), [2], 'y la estrella no empeora');
 
 echo $fallos ? "\n$fallos fallo(s)\n" : "\nTodo ok\n";
 exit($fallos ? 1 : 0);

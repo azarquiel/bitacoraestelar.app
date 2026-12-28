@@ -4402,6 +4402,8 @@ function bitacora_objetos_backfill() {
  */
 function bitacora_objetos_reclasificar() {
     global $wpdb;
+    // Antes lo que no usa red: con SIMBAD caído, el bucle puede agotar el tiempo de PHP.
+    bitacora_objetos_migrar_reserva_ongc();
     $t_obj = bitacora_nombre_tabla_objetos();
     $filas = $wpdb->get_results(
         "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('otro', '', 'desconocido', 'estrella', 'abierto', 'galaxia') ORDER BY id ASC"
