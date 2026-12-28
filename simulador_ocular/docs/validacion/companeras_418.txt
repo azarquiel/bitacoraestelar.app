@@ -71,7 +71,7 @@ C2. Las siete que hoy entran solo por rc3_incluidas.tsv (NGC 7335, 7337, 7340, 7
     (050ff00), con B de 14 o más, perdía NGC 7318B.
 C3. scripts/test_galaxias_sin_bt.js: cada compañera sale una vez en ps1GalaxiasDelCampo al
     apuntar a su anfitriona y la anfitriona no sale repetida, para todas, no una muestra. Con
-    el catálogo de hoy el test sale rojo (6 compañeras, pide más de 100).
+    el catálogo de hoy el test sale rojo (7 compañeras, pide más de 100).
 C7. El docstring de gen_galaxias.py dice radio, tope, banda, motivo y cuántas filas aporta.
 C5. Virgo: la regla de la cabecera de scripts/harness_411_virgo_tiempo.js entera (#859, #868),
     con el mismo tope de 1,10×, contra el main de hoy (342597a). Casos malos, medidos en
@@ -130,7 +130,7 @@ C4. La batería entera contra main (342597a), los dos del mismo día. El ticket 
   distancia de una galaxia del corte está cada una de las 12 rechazadas. El recuento total, no.
   Segunda revisión, sobre 1f48f76: regla y código correctos. Huecos cerrados después: C4 juzga
   la dirección publicada y dice el signo en la anfitriona, la tabla de radios se rehace, C5 se
-  anota en un commit propio, y dos cifras de C6 y de la regla 1.
+  anota antes de la primera tirada, y dos cifras de C6 y de la regla 1.
 
 -- C5, anotado antes de la primera tirada --
   Campo de Virgo: de 21 a 23 galaxias (entran IC 3303 e IC 3363) y de 15 556 306 a 15 642 530

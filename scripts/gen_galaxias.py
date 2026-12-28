@@ -14,8 +14,9 @@ El corte es el mismo con las dos: B < 14 (BT_MAX). mB es menos fiable y la fila
 no dice cuál de las dos lleva: ver el comentario de BT_MAX.
 
 El RC3 trae sin PA a algunas galaxias alargadas. Las de B 13,5 a 14 lo toman de
-HyperLEDA (mapa/datos/pa_hyperleda.tsv); si tampoco está ahí, no entran, porque
-pintarlas a 0° sería inventar la orientación. Las más brillantes siguen a 0°.
+HyperLEDA (mapa/datos/pa_hyperleda.tsv); si tampoco está ahí, el corte general no
+las coge, porque pintarlas a 0° sería inventar la orientación. Las más brillantes
+siguen a 0°, y las compañeras (abajo) también.
 
 Compañeras débiles (#418): las que se ven junto a una galaxia brillante quedan por
 debajo de cualquier corte general razonable. Una fila del RC3 que el corte general no
@@ -27,8 +28,10 @@ coge entra también si:
     del ocular, que no depende de su tamaño. Una compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
 Aporta 654 filas. Si son alargadas y no hay PA en el RC3 ni en pa_hyperleda.tsv van a
-0° (25): la regla de arriba no se les aplica porque sacaría a NGC 7340. No cuentan para la mediana de r_e/semieje.
-Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
+0° (25): la regla de arriba no se les aplica porque sacaría a NGC 7340. No cuentan
+para la mediana de r_e/semieje.
+Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25,
+más las alargadas sin PA que el corte rechaza (NGC 7318B y NGC 4410A).
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 
 Para qué: el perfil de SÉRSIC de esta fila es el PRESUPUESTO DE LUZ de la galaxia.
@@ -98,7 +101,7 @@ CRUCE_ARCSEC = 20.0
 # va de −0,33 a +0,51 (p10–p90; la consulta, en
 # simulador_ocular/docs/validacion/catalogo_mb14_859.txt).
 BT_MAX = 14.0
-# Desde aquí, una alargada (b/a por debajo de Q_EXIGE_PA) sin PA no entra.
+# Desde aquí, una alargada (b/a por debajo de Q_EXIGE_PA) sin PA no entra por el corte.
 BT_EXIGE_PA = 13.5
 Q_EXIGE_PA = 0.7
 
@@ -311,7 +314,7 @@ def main():
     filas, sin_pa, sin_datos, con_n, a_cero = [], [], 0, 0, 0
     radios = []    # por fila: (r_e medido o None, semieje, q, mag_v), sin redondear
     n_corte = 0    # las primeras n_corte filas son las del corte general
-    # (fila, ¿candidata a compañera?). El bucle le añade las que el corte rechaza.
+    # (fila, ¿candidata a compañera?). El bucle le añade las alargadas sin PA que el corte rechaza.
     pendientes = [(c, False) for c in corte] + [(c, True) for c in debiles]
     for c, companera in pendientes:
         if len(c) < 11:

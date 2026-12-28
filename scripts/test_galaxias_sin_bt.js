@@ -4,7 +4,8 @@
    gen_galaxias.py tiraba toda fila del RC3 sin BT, y con ella las Antennae
    (NGC 4038/4039, Bmag 10,91/11,0): el render de Gaia no las pintaba aunque el
    parche de PanSTARRS sí las traía. Esta prueba falla si la capa difusa vuelve
-   a no ver su campo.
+   a no ver su campo. Comprueba también que las compañeras débiles (#418) salen en
+   el campo de su anfitriona.
 
    Uso:  node scripts/test_galaxias_sin_bt.js */
 'use strict';
@@ -62,7 +63,7 @@ var fs = require('fs'), debil = { 'NGC 7318B|UGC 12100': 13.92, 'NGC 4410A|': 13
   });
 });
 function clave(g) { return g[0] + '|' + g[1]; }
-function lejos(a, b) {   // ′
+function lejos(a, b) {   // separación en ′
   var dRa = ((a[2] - b[2] + 540) % 360 - 180) * Math.cos(a[3] * Math.PI / 180);
   return Math.hypot(dRa, a[3] - b[3]) * 60;
 }
@@ -71,6 +72,7 @@ var corte = window.BITACORA_GALAXIAS.filter(function (g) { return !(clave(g) in 
 var solas = [], repetidas = [], ausentes = [];
 comp.forEach(function (g) {
   var anf = corte.slice().sort(function (a, b) { return lejos(g, a) - lejos(g, b); })[0];
+  // 10′ y un margen: el catálogo redondea la posición.
   if (lejos(g, anf) > 10.01 || g[3] <= -30 || debil[clave(g)] > 15.5) solas.push(clave(g));
   var campo = P.ps1GalaxiasDelCampo(catalogo, anf[2], anf[3], 20).map(function (x) { return x.nombre; });
   var veces = function (f) { return campo.filter(function (x) { return x === (f[0] || f[1]); }).length; };

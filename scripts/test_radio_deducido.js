@@ -29,7 +29,9 @@ function mediana(a) {
 }
 
 var rc3 = {};
-['rc3_debiles_mb.tsv', 'rc3_debiles.tsv', 'rc3_mb.tsv', 'rc3_brillantes.tsv'].forEach(function (f) {
+/* El último que trae la fila manda. rc3_mb.tsv va primero: tiene galaxias con mB < 14 y
+   BT de 14 o más, que entran como compañeras y no por el corte. */
+['rc3_mb.tsv', 'rc3_debiles_mb.tsv', 'rc3_debiles.tsv', 'rc3_brillantes.tsv'].forEach(function (f) {
   var lineas = fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'latin1').split(/\r?\n/);
   var ini = lineas.findIndex(function (l) { return l.indexOf('---') === 0; });
   lineas.slice(ini + 1).filter(function (l) { return l.trim(); }).forEach(function (l) {
