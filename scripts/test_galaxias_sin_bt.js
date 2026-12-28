@@ -26,7 +26,7 @@ var nombres = P.ps1GalaxiasDelCampo(catalogo, 180.47, -18.87, 30).map(function (
 ok(nombres.indexOf('NGC 4038') >= 0, 'NGC 4038 entra en el campo de las Antennae (' + nombres.join(', ') + ')');
 ok(nombres.indexOf('NGC 4039') >= 0, 'NGC 4039 también');
 
-// Las compañeras de NGC 7331 (mB 14,4–15,2) entran sin tope desde rc3_incluidas.tsv.
+// Las compañeras de NGC 7331 (B 14,4–15,2) entran por la regla de compañeras (#418).
 var grupo = P.ps1GalaxiasDelCampo(catalogo, 339.267, 34.4156, 30).map(function (g) { return g.nombre; });
 ['NGC 7335', 'NGC 7337', 'NGC 7340'].forEach(function (n) {
   ok(grupo.indexOf(n) >= 0, n + ' entra en el campo de NGC 7331 (' + grupo.join(', ') + ')');
@@ -45,5 +45,40 @@ ok(!fila('NGC 2623'), 'NGC 2623, alargada y sin ángulo en ninguna fuente, no en
 // #859: con mB el corte llega también a 14, y con la misma regla para las alargadas sin ángulo.
 ok((fila('NGC 931') || [])[6] === 76, 'NGC 931 (solo mB, 13,57) entra con el ángulo de HyperLEDA');
 ok(!fila('NGC 3654'), 'NGC 3654, solo mB, alargada y sin ángulo en ninguna fuente, no entra');
+// #418: una débil del RC3 (B 14 a 15,5) entra si está a 10′ o menos de una galaxia del corte general.
+var quinteto = P.ps1GalaxiasDelCampo(catalogo, 339.0, 33.965, 20).map(function (g) { return g.nombre; });
+['NGC 7317', 'NGC 7318A', 'NGC 7318B', 'NGC 7319', 'NGC 7320'].forEach(function (n) {
+  ok(quinteto.filter(function (m) { return m === n; }).length === 1, n + ' sale una vez en el Quinteto de Stephan');
+});
+/* B de cada fila, de los TSV del RC3: separa las compañeras de las del corte. */
+var fs = require('fs'), debil = {};
+['rc3_debiles.tsv', 'rc3_debiles_mb.tsv'].forEach(function (f) {
+  var l = fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'latin1').split(/\r?\n/);
+  l.slice(l.findIndex(function (x) { return x.indexOf('---') === 0; }) + 1).forEach(function (x) {
+    var c = x.split('\t'), limpia = function (t) { return (t || '').trim().split(/\s+/).join(' '); };
+    if (c.length < 12 || (f === 'rc3_debiles_mb.tsv' && c[8].trim())) return;
+    debil[limpia(c[0]) + '|' + limpia(c[1])] = +(c[8].trim() || c[11]);
+  });
+});
+function clave(g) { return g[0] + '|' + g[1]; }
+function lejos(a, b) {   // ′
+  var dRa = ((a[2] - b[2] + 540) % 360 - 180) * Math.cos(a[3] * Math.PI / 180);
+  return Math.hypot(dRa, a[3] - b[3]) * 60;
+}
+var comp = window.BITACORA_GALAXIAS.filter(function (g) { return clave(g) in debil; });
+var corte = window.BITACORA_GALAXIAS.filter(function (g) { return !(clave(g) in debil); });
+var solas = [], repetidas = [], ausentes = [];
+comp.forEach(function (g) {
+  var anf = corte.slice().sort(function (a, b) { return lejos(g, a) - lejos(g, b); })[0];
+  if (lejos(g, anf) > 10.01 || g[3] <= -30 || debil[clave(g)] < 14 || debil[clave(g)] > 15.5) solas.push(clave(g));
+  var campo = P.ps1GalaxiasDelCampo(catalogo, anf[2], anf[3], 20).map(function (x) { return x.nombre; });
+  var veces = function (f) { return campo.filter(function (x) { return x === (f[0] || f[1]); }).length; };
+  if (veces(g) !== 1) ausentes.push(clave(g));
+  // Al sur de −30° o sin caber en su parche (M31, M33), la anfitriona no la da el campo.
+  if (veces(anf) !== (anf[3] > -30 && P.ps1CabeEnParche(anf) ? 1 : 0)) repetidas.push(clave(anf));
+});
+ok(comp.length > 100 && !solas.length, comp.length + ' compañeras, todas con B 14 a 15,5, al norte de −30° y a 10′ de su anfitriona; fuera: ' + solas.length);
+ok(!ausentes.length, 'cada una sale una vez en el campo de su anfitriona; no: ' + ausentes.slice(0, 5).join(', '));
+ok(!repetidas.length, 'y la anfitriona no sale repetida; sí: ' + repetidas.slice(0, 5).join(', '));
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);

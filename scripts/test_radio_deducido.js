@@ -29,7 +29,7 @@ function mediana(a) {
 }
 
 var rc3 = {};
-['rc3_brillantes.tsv', 'rc3_mb.tsv', 'rc3_incluidas.tsv'].forEach(function (f) {
+['rc3_debiles_mb.tsv', 'rc3_debiles.tsv', 'rc3_mb.tsv', 'rc3_brillantes.tsv'].forEach(function (f) {
   var lineas = fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'latin1').split(/\r?\n/);
   var ini = lineas.findIndex(function (l) { return l.indexOf('---') === 0; });
   lineas.slice(ini + 1).filter(function (l) { return l.trim(); }).forEach(function (l) {
@@ -37,6 +37,7 @@ var rc3 = {};
     // log D25 y log Ae: diámetros en 0,1′, o sea 3″ de semieje por unidad.
     rc3[limpia(c[0]) + '|' + limpia(c[1])] = {
       semieje: Math.pow(10, num(c[5])) * 3, logAe: num(c[9]),
+      companera: f.indexOf('rc3_debiles') === 0,   // #418: no cuentan para la mediana
       q: Math.min(1, Math.max(0.1, Math.pow(10, -(num(c[6]) || 0))))
     };
   });
@@ -61,7 +62,7 @@ var medidas = { 1: [], 4: [] }, deducidas = [], sinCruce = 0;
 GAL.forEach(function (g) {
   var r = rc3[g[0] + '|' + g[1]];
   if (!r) { sinCruce++; return; }
-  if (r.logAe !== null) medidas[g[8]].push(Math.pow(10, r.logAe) * 3 / Math.sqrt(r.q) / r.semieje);
+  if (r.logAe !== null) { if (!r.companera) medidas[g[8]].push(Math.pow(10, r.logAe) * 3 / Math.sqrt(r.q) / r.semieje); }
   else deducidas.push({ g: g, r: r });
 });
 ok(sinCruce === 0 && deducidas.length > 2000 && medidas[1].length > 1000 && medidas[4].length > 500,
