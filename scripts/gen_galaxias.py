@@ -8,13 +8,12 @@ Galaxies», vía VizieR VII/155/rc3. El fichero de partida
 El RC3 deja sin BT a muchas galaxias brillantes —las Antennae (NGC 4038/4039),
 IC 5332, NGC 4696…—, y filtrar por BT las tiraba sin aviso: el render de Gaia
 no las pintaba. Para esas filas se usa mB, la magnitud fotográfica del mismo
-RC3 (mapa/datos/rc3_mb.tsv, la consulta filtrada a mB < 13,5).
+RC3 (mapa/datos/rc3_mb.tsv, la consulta filtrada a mB < 14).
 
-Hay dos cortes, los dos en B y cada uno igual al de su fichero: BT < 14
-(BT_MAX) si la galaxia tiene BT medida, y mB ≤ 13,5 (MB_MAX) si solo tiene la
-fotográfica, que es menos fiable. Ver el comentario de BT_MAX.
+El corte es el mismo con las dos: B < 14 (BT_MAX). mB es menos fiable y la fila
+no dice cuál de las dos lleva: ver el comentario de BT_MAX.
 
-El RC3 trae sin PA a algunas galaxias alargadas. Las de BT 13,5 a 14 lo toman de
+El RC3 trae sin PA a algunas galaxias alargadas. Las de B 13,5 a 14 lo toman de
 HyperLEDA (mapa/datos/pa_hyperleda.tsv); si tampoco está ahí, no entran, porque
 pintarlas a 0° sería inventar la orientación. Las más brillantes siguen a 0°.
 
@@ -84,15 +83,14 @@ FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
 CRUCE_ARCSEC = 20.0
 
 MU_ISOFOTA = 25.0        # mag/arcsec² en B: la isofota que define D25
-# Topes de magnitud, en B porque es la banda del RC3 y la de los TSV de partida,
+# Tope de magnitud, en B porque es la banda del RC3 y la de los TSV de partida,
 # cortados ya ahí. Lo que cuenta en el ocular es V: con el color de color_bv, 14
-# en B es V ≈ 13,1 (elípticas) a 13,45 (espirales tardías). BT, la medida, llega a
-# 14 (#854). mB, la fotográfica, se queda en 13,5: en las galaxias del RC3 con las
-# dos y BT entre 13,5 y 14, mB − BT va de −0,33 a +0,51 (p10–p90), y subirla
-# metería 1314 filas con ese error (RC3 VII/155, medido el 2026-12-23). Se
-# decide en #859.
+# en B es V ≈ 13,1 (elípticas) a 13,45 (espirales tardías). Vale para BT, la medida
+# (#854), y para mB, la fotográfica (#859), que se acepta tal cual: en las 505
+# galaxias del RC3 con las dos y BT entre 13,5 y 14, mB − BT tiene mediana 0,03 y
+# va de −0,33 a +0,51 (p10–p90; la consulta, en
+# simulador_ocular/docs/validacion/catalogo_mb14_859.txt).
 BT_MAX = 14.0
-MB_MAX = 13.5
 # Desde aquí, una alargada (b/a por debajo de Q_EXIGE_PA) sin PA no entra.
 BT_EXIGE_PA = 13.5
 Q_EXIGE_PA = 0.7
@@ -315,9 +313,8 @@ def main():
     medidos = lee_sersic_medido()
     pa_leda = lee_pa()
     filas, sin_pa, sin_datos, de_d25, con_n = [], [], 0, 0, 0
-    for c, tope, exige_pa in ([(c, BT_MAX, True) for c in rc3] +
-                              [(c, MB_MAX, False) for c in con_mb] +
-                              [(c, math.inf, False) for c in incluidas]):
+    for c, tope in ([(c, BT_MAX) for c in rc3 + con_mb] +
+                    [(c, math.inf) for c in incluidas]):
         if len(c) < 11:
             continue
         if tope == math.inf and any(f['nombre'] == limpia_nombre(c[0]) for f in filas):
@@ -340,7 +337,7 @@ def main():
         pa = numero(c[7])
         if pa is None:
             pa = pa_leda.get((limpia_nombre(c[0]), limpia_nombre(c[1])))
-        if pa is None and exige_pa and bt >= BT_EXIGE_PA and q < Q_EXIGE_PA:
+        if pa is None and tope < math.inf and bt >= BT_EXIGE_PA and q < Q_EXIGE_PA:
             sin_pa.append(limpia_nombre(c[0]) or limpia_nombre(c[1]))
             continue
 
