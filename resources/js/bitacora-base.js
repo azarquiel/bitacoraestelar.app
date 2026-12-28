@@ -746,8 +746,23 @@ window.BitacoraBase = (function () {
     { url: 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oI/SN?', sinCache: 'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oI/~SN?', leer: leerSesame }
   ];
 
+  /* Respaldo del plugin (OpenNGC y NED, sin SIMBAD), solo donde hay sesión de
+     WordPress. Va segundo porque contesta en el acto. Sabe menos que SIMBAD, así
+     que su «no lo tengo» no es definitivo: pasa al siguiente espejo. */
+  function espejosNombre() {
+    var propio = ruta('coordenadas');
+    if (!propio) return ESPEJOS_NOMBRE;
+    return [ESPEJOS_NOMBRE[0], { url: propio + '?q=', leer: leerCoordenadas }].concat(ESPEJOS_NOMBRE.slice(1));
+  }
+  function leerCoordenadas(txt) {
+    var d = JSON.parse(txt);
+    if (d.ra == null) throw new Error('fuera del OpenNGC y de NED');
+    return d;
+  }
+
   function resolutorNombre(opts) {
     opts = opts || {};
+    var espejos = espejosNombre();
     var espera = (opts.espera != null) ? opts.espera : 700;
     var timeout = (opts.timeout != null) ? opts.timeout : 6000;
     var puedeEscribir = opts.puedeEscribir || function () { return true; };
@@ -771,20 +786,20 @@ window.BitacoraBase = (function () {
         enVuelo = ctrl;
         corte = setTimeout(function () { ctrl.abort(); }, timeout);
         // La consulta viaja canonicalizada (aliasAbell); q sigue siendo lo escrito.
-        var espejo = ESPEJOS_NOMBRE[i];
+        var espejo = espejos[i];
         return fetch((sinCache ? espejo.sinCache : espejo.url) + encodeURIComponent(aliasAbell(q) || q), { signal: ctrl.signal })
           .then(function (r) {
             if (!r.ok) throw new Error('Sesame HTTP ' + r.status);
             return r.text();
           })
-          .then(function (t) {
+          .then(espejo.leer)
+          .then(function (d) {
             clearTimeout(corte);
-            var d = espejo.leer(t);
             return (!d && espejo.sinCache && !sinCache && mio === turno) ? pedir(i, true) : d;
           }, function (e) {
             clearTimeout(corte);
             // Si ya no somos el último nombre, no se gasta otro espejo.
-            if (mio !== turno || i + 1 >= ESPEJOS_NOMBRE.length) throw e;
+            if (mio !== turno || i + 1 >= espejos.length) throw e;
             return pedir(i + 1);
           });
       }

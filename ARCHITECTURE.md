@@ -94,14 +94,14 @@ no cambia.
 | Grupo | Rutas |
 |---|---|
 | Observaciones | `/observaciones`, `/observaciones/{id}`, `…/restaurar`, `…/ficha`, `…/ficha-datos` |
-| Objetos del mapa | `/objetos`, `/resolver`, `/datos.js`, `/sesion.js` |
+| Objetos del mapa | `/objetos`, `/resolver`, `/coordenadas`, `/datos.js`, `/sesion.js` |
 | Observadores | `/observadores`, `/observadores/{clave}/episodios` |
 | Equipo | `/equipo`, `/equipo/catalogo`, `/equipo/{telescopio\|ocular\|auxiliar}[/{id}]`, `/equipo/compartir` |
 | Bases | `/bases`, `/bases/{id}`, `…/salud`, `…/compartir` |
 | Viajes | `/viajes`, `/viajes/{id}`, `/viajes/de-la-noche`, `…/tripulacion` |
 | OAL | `/importar-oal`, `/estado-oal`, `/estado-oal-de` |
 
-`/objetos`, `/datos.js`, `/sesion.js` y `/resolver` son públicos; lo que escribe exige sesión de
+`/objetos`, `/datos.js`, `/sesion.js`, `/resolver` y `/coordenadas` son públicos; lo que escribe exige sesión de
 WordPress y solo el dueño (`usuario_id`) edita o borra.
 
 ### Base de datos

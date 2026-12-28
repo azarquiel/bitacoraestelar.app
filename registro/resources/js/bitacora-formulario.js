@@ -250,8 +250,8 @@
   // ── Autocompletado de RA/Dec desde SIMBAD (para objetos no-Messier) ──
   // El ciclo (espera, deduplicado y consulta a Sesame) vive en
   // BitacoraBase.resolutorNombre, compartido con el simulador de oculares. Va
-  // directo al CDS: ya no pasa por el endpoint /coordenadas del plugin, así que
-  // el autocompletado tampoco depende de la sesión.
+  // directo al CDS; si no contesta, pregunta a /coordenadas del plugin, que no
+  // depende de SIMBAD.
   var coordsAuto=false, coordsDe='';   // coordsDe: nombre al que pertenecen
   // ¿Podemos rellenar las cajetillas? Sí si están vacías o si las rellenamos
   // nosotros (coordsAuto); NO si el usuario ha escrito coordenadas a mano.
