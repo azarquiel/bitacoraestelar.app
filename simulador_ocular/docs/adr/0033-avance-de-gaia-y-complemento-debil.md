@@ -103,7 +103,7 @@ DR3. La frontera G = 15 solo parte bien una release: en otra, la misma estrella 
 
 Consecuencia: el proxy aún cae a DR3 (GAVO, y la cadena asíncrona de los campos densos vive en GAVO).
 En esos casos la vista es correcta pero sin el ahorro del Avance, y en un campo denso se lanzan dos
-cadenas (con y sin `desde`). Desaparece cuando la cadena pase a un proveedor DR4.
+cadenas (con y sin `desde`). Desaparece cuando la cadena pase a un proveedor DR4. _(Desde #870 GAVO sirve DR4: [ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md).)_
 _Desde #703 la cadena va a ESA DR4 con cuenta ([ADR 0014, enmienda #703](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-703-2026-12-07)): queda solo cuando cae al relevo GAVO (M6 y M7 entre los campos de control; el núcleo de M13 sí sale en DR4)._
 
 ## Enmienda #704 (2026-12-11): el umbral de la pista con histogramas DR4

@@ -25,8 +25,8 @@ diciembre: timeout y 404). Repetir solo CDS a partir del **2026-12-16** (ver «C
 | Flatiron (`flathub.flatironinstitute.org`) | Según ESA, espejo completo; **no publicado** el 8: la API de FlatHUB solo lista `gaiadr2` y `gaiadr3`. No es TAP: filtros por rango en `/<catálogo>/csv`, sin cono | — | — | — | — |
 
 Mismos nombres y unidades en ESA y ARI (comprobado en `TAP_SCHEMA.columns`): pasar de DR3 a DR4
-en ESA/ARI es cambiar `gaiadr3` por `gaiadr4`. GAVO usa hoy `gaia.dr3lite`; su equivalente DR4
-no existe aún.
+en ESA/ARI es cambiar `gaiadr3` por `gaiadr4`. GAVO usaba `gaia.dr3lite`; desde #870,
+`gaia.dr4lite`.
 
 ### Aviso para producción: ARI ya no sirve DR3
 
@@ -153,4 +153,4 @@ SIMBAD los cargue.
    añadirla a `PROV` en `scripts/sonda_respaldo_gaia_628.py` como `cds4` y repetir el paso 1 con `cds,cds4`.
 3. SIMBAD: la consulta de la sección 4, ahora en `simbad.cds.unistra.fr`.
 4. Actualizar las tablas de esta nota. #679 está completo cuando cada par proveedor × release
-   tiene mediana de 5 o consta que ese proveedor no sirve esa release (hoy: ARI sin DR3, GAVO sin DR4).
+   tiene mediana de 5 o consta que ese proveedor no sirve esa release (hoy: ARI sin DR3; de GAVO falta la mediana de DR4).
