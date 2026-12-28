@@ -1,6 +1,6 @@
 # #870 — sonda con ARI cortado (criterio 5). Regla: ADR 0042, enmienda #870.
 # RESULTADO: ninguna tanda válida de las tres permitidas. Criterio 5 sin cumplir.
-# Las consultas de GAVO en DR4 (modo `gavo`) no se han corrido: GAVO no contestó ninguna vez.
+# GAVO en DR4: las siete consultas contestan 200 (al final; no puntúa en el criterio 5).
 # Orden de cada tanda: php scripts/medir_corte_ari_870.php sonda
 # Máquina de desarrollo, caché vacía, rad=0.5 mag=19.5 desde=15. Traza: etapa/proveedor/http/ms.
 
@@ -35,6 +35,19 @@ previo	169.7	FALLO	-	sonda/ari/0/40004 sonda/esa/503/389.6 sonda/gavo/0/55003.2 
 152,137+41,283	2.1	dr4	1022	sonda/esa/200/2093.4
 201,419+58,731	130.0	FALLO	-	sonda/esa/503/303.3 sonda/gavo/0/55002.4 sonda/cds/0/8000.6 segura/gavo/0/55004.5 segura/cds/0/8001.4 async/aip/303/1681 async/aip/303/1994.7
 M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 segura/gavo/0/55002.4 segura/cds/0/8000.9 async/aip/303/5172.1 async/aip/303/2225.1
+
+## GAVO en DR4, una consulta síncrona por vía (no puntúa)
+# Orden: php scripts/medir_corte_ari_870.php gavo
+# Las de la cadena se piden aquí en síncrono: la cola asíncrona de GAVO no se prueba.
+# 2026-12-28T19:08:38+00:00 modo=gavo
+# via	http	segundos	bytes
+sonda	200	5.7	1218673
+segura	200	5.8	1220492
+fondo	200	7.5	1236
+espacial	200	3.3	2149
+cadena hist	200	2.2	29004
+cadena datos	200	3.4	122017
+cadena espacial	200	3.3	2146
 
 ## Antes del cambio, en producción (2026-12-28, ARI caído)
 # Copiado de la tabla del ticket #870; no se ha vuelto a medir aquí.

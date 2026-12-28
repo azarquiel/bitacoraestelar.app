@@ -134,6 +134,6 @@ Con ESA sana el listón no toca GAVO. Se pide aparte a GAVO una consulta de cada
 
 **Revisión del prerregistro.** Un subagente limpio revisó `b1e9178` antes de medir. Huecos cerrados: el caso malo con ARI sano (se exige la traza), los campos ya guardados en producción (medida local), el 4xx que pasaba por servidor caído, el tope de tandas y la comprobación real de GAVO. En una segunda pasada, sobre `0821930`: el 429 de ESA y qué tanda decide. El 15 sale de cifras copiadas del ticket, no medidas de nuevo.
 
-**Resultado (2026-12-28).** Tres tandas, las tres anuladas por la regla: en cada una, algún campo encontró a ESA y a GAVO caídos a la vez. El criterio 5 queda **sin cumplir** y las consultas DR4 de GAVO, sin comprobar contra el servidor. Datos en `simulador_ocular/docs/validacion/corte_ari_870.txt`.
+**Resultado (2026-12-28).** Tres tandas, las tres anuladas por la regla: en cada una, algún campo encontró a ESA y a GAVO caídos a la vez. El criterio 5 queda **sin cumplir**. Más tarde GAVO volvió y contestó 200 a las siete consultas DR4 (2,2-7,5 s); las de la cadena, en síncrono, no por su cola. Datos en `simulador_ocular/docs/validacion/corte_ari_870.txt`.
 
 Para deshacerlo: volver a subir el `gaia_proxy.php` anterior.
