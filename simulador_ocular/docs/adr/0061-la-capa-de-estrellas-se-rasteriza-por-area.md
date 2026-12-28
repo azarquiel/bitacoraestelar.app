@@ -369,22 +369,27 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
 
 - **Qué es post hoc.** Se escribe después de ver fallar L808-6. No cambia la regla, el listón ni las celdas. Cambia la
   consecuencia: la primera enmienda mandaba el glow al lienzo al primer fallo, y esta le da un segundo intento, uno solo.
-  Aceptarlo es decisión del dueño. Si no lo acepta, el glow vuelve al lienzo y #808 sigue abierto: ahí ΣF del glow falla
-  con la fase en las 30 celdas (4,3 / 11,9 / 8,2 %), y su luz depende de si el navegador usa la GPU (sin ella, entre un
-  22,6 y un 116,7 % más, `simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`).
+  Aceptarlo es decisión del dueño. No se espera a su respuesta para medir, así que decidirá con el resultado delante. Sin
+  su sí por escrito, en #808 o en la PR, no se fusiona el glow por área: vuelve al lienzo y #808 sigue abierto. Ahí ΣF del
+  glow falla con la fase en las 30 celdas (4,3 / 11,9 / 8,2 %), y su luz depende de si el navegador usa la GPU (sin ella,
+  entre un 22,6 y un 116,7 % más, `simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`).
 - **El fallo no es ruido.** Pasa del listón por 2,2 puntos y el control nulo se mueve 1,8 como mucho. Tres de las cuatro
   rondas dan más de 1,10 (1,083 / 1,125 / 1,146 / 1,127). Por eso no se toca el margen del listón.
-- **Qué cambia en el código.** El glow es blanco: sus tres canales son el mismo número, y `10f989f` lo calcula tres
-  veces. `rasterizarEstrella` pasa a calcular el flujo del glow (la única estrella con `e.stops`) en un canal y a sumarlo
-  en los tres. Se comparte el flujo, no el valor que se escribe, porque debajo puede haber una estrella de color. El
-  perfil, el alfa, el vértice, las 4×4 submuestras y la integral son los de la regla.
+- **Qué cambia en el código.** El glow es blanco: sus tres canales son el mismo número, y `10f989f` lo calcula tres veces.
+  `rasterizarEstrella` pasa a calcular el flujo del glow (la única estrella con `e.stops`) en un canal y a sumarlo en los
+  tres. Se comparte el flujo, no el valor que se escribe, porque debajo puede haber una estrella de color. El perfil, el
+  alfa, el vértice, las 4×4 submuestras y la integral son los de la regla.
+- **Qué código se mide.** El render queda fijado antes de medir: `resources/js/bitacora-gaia-render.js` es el blob
+  `b28093ed427513e1801d0504b9ffe9a3f390e59a` de git, el que leyó el revisor. Con otro fichero, esta enmienda no vale.
 - **Condición: la capa no cambia ni un bit.** Comprobado en una copia antes de escribir esto. La huella sha256 de la capa
   es la misma en doce campos enteros: los tres de L808-6, con araña y sin ella, con el color del catálogo y con un BP−RP
   puesto. Una copia mal hecha, que comparte el valor en vez del flujo, da otra huella en los cuatro de M45 con color; en
   los otros ocho no se distingue, porque ahí ningún píxel de la capa tiene color. También la rechaza el caso 6 de
-  `scripts/test_solape_flujo.js`.
-- **Previsto.** El cociente que dio `10f989f` en Chrome, por el ahorro medido en Node. Las cifras, en
-  `simulador_ocular/docs/validacion/coste_chrome_808.txt`:
+  `scripts/test_solape_flujo.js`. Las huellas y los bloques de fase pintan el glow con un solo radio, 4,41 px: un error
+  que solo salga con otro no lo ven. Lo cierra fijar el fichero, y el guardián gana dos casos: el glow cortado por el
+  borde del lienzo y el glow en otro campo aparente.
+- **Previsto.** El cociente que dio `10f989f` en Chrome, por el ahorro medido en Node; se redondea solo el producto. Las
+  cifras, en `simulador_ocular/docs/validacion/coste_chrome_808.txt`:
 
   | Campo | Araña | `10f989f`/`main` | Ahorro en Node | Previsto | Caso malo previsto |
   |---|---|---|---|---|---|
@@ -398,25 +403,40 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
   En la celda que falló se espera 0,98 como mucho: la peor ronda de Node (0,858) y el 1,8 % del control nulo. Llevar el
   ahorro de Node a Chrome es una suposición. La apoya que `10f989f` cuesta casi lo mismo en los dos: 56,4 / 62,5 / 73,3 ms
   en Node y 57,8 / 63,1 / 72,9 en Chrome, sin araña.
-- **Listón.** L808-6 tal como está: rama/`main` ≤ 1,10 en las seis celdas, sin redondear. Los otros nueve se juzgan otra
-  vez sobre el código final; lo que dio `10f989f` no vale para él.
-- **Protocolo.** Una sola tanda, con el protocolo de la primera: `main` (`git archive b184da9`), la rama y el caso malo (la
-  rama con `subRaster=8`), en ese orden, cuatro rondas, sin araña y con ella, `scripts/medir_coste_chrome.js --n 30`,
-  mediana de las cuatro medianas. Empieza con la carga de la máquina por debajo de 4 (tiene 8 núcleos) y sin otra medida
-  en marcha; se publican la carga del principio y la del final. Si Chrome se cae a mitad, no hay medida: se repite la tanda
-  entera y se dice. Una tanda completa vale, salga lo que salga.
-- **Orden.** 1) Los cuatro bloques de fase: la salida tiene que ser idéntica a los bloques 12 a 15 de
-  `simulador_ocular/docs/validacion/fase_808.txt`. Si no lo es, el cambio está mal hecho y no se mide el coste. 2) El
-  coste. 3) L808-7, con GPU y sin ella. 4) La batería completa.
+- **Listón.** L808-6 tal como está: rama/`main` ≤ 1,10 en las seis celdas, sin redondear. Decide el cociente de las dos
+  medianas, y cada una es la mediana de las cuatro medianas de ronda (la media de las dos centrales). Los cocientes por
+  mínimos y por ronda se publican y no deciden. Los otros nueve listones se juzgan otra vez sobre el código final; lo que
+  dio `10f989f` no vale para él.
+- **Protocolo.** El de la primera tanda: `main` (`git archive b184da9`), la rama y el caso malo (la rama con
+  `subRaster=8`), en ese orden, cuatro rondas, sin araña y con ella, `scripts/medir_coste_chrome.js --n 30`. Son 72 filas.
+  Empieza cuando la media de 1 minuto de `vm.loadavg` está por debajo de 4 (la máquina tiene 4 núcleos y 8 hilos) y no hay
+  otra medida en marcha. La carga solo decide cuándo se empieza: se publican la del principio y la del final, y ninguna
+  invalida la tanda. Se publica también la versión de Chrome.
+- **Qué tanda vale.** La primera que dé sus 72 filas, salga lo que salga. Si se corta antes, por lo que sea, se publica lo
+  que haya dado y se repite entera, una vez. Si se corta otra vez, L808-6 no se cumple.
+- **Orden.** 1) Un commit con el render fijado, y sobre él: las doce huellas, iguales a la columna `base` de
+  `simulador_ocular/docs/validacion/coste_chrome_808.txt`; los cuatro bloques de fase, idénticos a los bloques 12 a 15 de
+  `simulador_ocular/docs/validacion/fase_808.txt`; y la batería completa sin ningún rojo (un test que no pueda llegar a la
+  red o abrir un puerto se repite suelto, sin tocarlo). El SHA y estos resultados se confirman en otro commit antes de la
+  tanda. Si el render fijado no pasa algo de esto, no se mide el coste: el intento se acaba y el glow vuelve al lienzo. 2)
+  El coste. 3) L808-7, con GPU y sin ella. Una fila se repite una vez si Chrome no devuelve la medida; si tampoco la
+  devuelve, falla.
 - **Parada.** Si una sola de las seis celdas pasa de 1,10, se publica y se hace lo que mandaba la primera enmienda: vuelve
-  al lienzo el glow si falla sin araña, o las espigas si solo falla con ella. #808 sigue abierto y no hay tercera enmienda.
-  Si falla L808-7, vuelve al lienzo la parte que falle.
+  al lienzo el glow si falla alguna sin araña, o las espigas si solo fallan con ella. En L808-7 vuelve lo que pinta la
+  fila que falle: las espigas en las seis de una estrella con araña, el glow en las tres de glow suelto y en la de M13, y
+  las dos cosas en las dos de M45 con araña. Si después de eso una de las dos partes sigue por área, el render que resulta
+  es código nuevo: antes de fusionarlo pasa sus listones, con su propia tanda de L808-6. Si falla alguno, esa parte vuelve
+  también al lienzo y el render queda como en `main`. En todos estos casos #808 sigue abierto y no hay tercera enmienda.
 - **Puntos de `CODING_STANDARDS.md` § Prerregistros.**
   - *Caso malo rechazado.* El propio `10f989f`: con este protocolo dio 1,122. Y `subRaster=8`, con lo previsto en la tabla,
     en las cuatro celdas de M45. En las dos de M13 no se rechaza ni así: la rama cuesta ahí la cuarta parte que `main`, y
     el listón solo vería una subida de más de cuatro veces.
-  - *Potencia.* No hay parámetro que ajustar. Con el control nulo, una subida real del 13 % sobre `main` no pasa
-    (1,13 × 0,982 = 1,110). Lo previsto en la celda que falló queda a 14,7 puntos del listón.
+  - *Potencia.* No hay parámetro que ajustar. Con el ruido del control nulo, una subida real del 13 % sobre `main` no pasa
+    (1,13 × 0,982 = 1,110). Pero en la tanda de `10f989f`, `main` salió en M45 hasta un 3,7 % más lento que en el control
+    nulo, quizá porque corre detrás del caso malo, que en el control nulo pesaba la mitad. Si eso se repite, una subida
+    del 13 % puede pasar, y solo es seguro que no pasa una del 17 % (1,17 × 0,982 / 1,037 = 1,108). No se corrige: se
+    juzga el cociente tal como sale, y si una celda queda entre 1,06 y 1,10 se publica que ese sesgo puede taparla. Lo
+    previsto en la celda que falló queda a 14,7 puntos del listón, y a 11,2 sin el sesgo (0,953 × 1,037 = 0,988).
   - *Referencia no degenerada.* Cada celda se divide por `main`, medido en la misma tanda, y ninguna se juzga contra sí
     misma. Se juzgan las seis. Las dos de M13 son la misma capa, porque su estrella más brillante es de g 10,18 y la araña
     empieza en g < 10: cuentan como una medida repetida.
@@ -425,5 +445,22 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
     canales del glow no eran lo que costaba, y el intento se acaba.
   - *Alcance.* Las seis celdas de L808-6, con lienzo de 720 px y en esta máquina. En otro tamaño u otra máquina no se
     mide.
-  - *Controles y control nulo.* Los de la primera enmienda, con el mismo Chrome, los mismos campos y el mismo orden:
-    `main` frente a una copia de `main`, de 0,982 a 1,006 por celda y de 0,939 a 1,046 por ronda. No se repite.
+  - *Controles y control nulo.* Los de la primera enmienda, con el mismo Chrome (159.0.8154.113), los mismos campos y el
+    mismo orden: `main` frente a una copia de `main`, de 0,982 a 1,006 por celda y de 0,939 a 1,046 por ronda. No se
+    repite.
+- **Revisión del prerregistro.** Subagente limpio sobre `2eabe1c`: «no se puede correr todavía». Da por bueno el cambio de
+  código: la misma capa que `10f989f` en los doce campos y con otros tres radios de glow. Cerrado aquí, antes de correr
+  nada:
+  1. El código que se mide no estaba fijado, y la batería iba después de la tanda. Probó cuatro cambios mal hechos que
+     pasan los bloques de fase. Compartir el valor lo ven las huellas y el caso 6; una tabla de 8 tramos y un glow que se
+     pierde al tocar el borde, solo las huellas; el flujo total guardado por alfa, sin mirar el radio, no lo veía nada. §
+     Qué código se mide, § Condición y § Orden.
+  2. No quedaba claro qué tanda vale: § Listón, § Protocolo y § Qué tanda vale.
+  3. No quedaba claro qué parte vuelve al lienzo, ni que haya que medir lo que quede: § Parada.
+  4. La decisión del dueño no tenía plazo. El revisor pedía no lanzar la tanda sin ella, y en eso no se le sigue: medir no
+     compromete a nada, y lo que espera a su sí es la fusión. § Qué es post hoc.
+  5. Cifras: los 8 núcleos eran 4 con 8 hilos, la versión de Chrome no estaba apuntada y un producto de la tabla no
+     cuadraba si se partía de los factores redondeados.
+  6. `main` puede salir más lento por ir detrás del caso malo: § Potencia. El revisor proponía, como opcional, otro
+     control nulo con el caso malo de la rama. No se mide, porque no cambiaría ni el listón ni la decisión: la potencia se
+     declara con ese sesgo dentro.
