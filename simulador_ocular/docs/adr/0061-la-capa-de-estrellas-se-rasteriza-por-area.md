@@ -284,6 +284,11 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
   (bloque 6). Frente a la peor fase de `main`, Σ de pantalla baja hasta un 24 % en g 2, un 19 % en g 6 y un 17 %
   en g 8, y sube hasta un 7 % en g 9,5 (bloques 1 y 7). Si se quiere más marcada, el mando es
   `CFG.spikes.intensidad`, no esta regla.
+  > **Enmienda (2026-12-28, #808).** El mando es `CFG.spikes.grosor`, no `CFG.spikes.intensidad`. `alfaSpikes`
+  > (`resources/js/bitacora-gaia-render.js:2294-2297`) no pasa de 1, y con la `intensidad` de hoy, 0,8, ya vale 1
+  > en g 3,75 y en todas las más brillantes: ahí subirla no cambia nada. Subir el `grosor` tampoco acerca la cruz
+  > a la de un telescopio real: a 22× ya lleva de 1,2 a 3,1 veces su luz, con brazos de 1 mm
+  > (`simulador_ocular/docs/referencias/espigas-de-la-arana.md`).
 - **Alcance.** Queda fuera el total en pantalla de g 8 y g 9,5 con araña, 20 de las 40 celdas de espiga. Ahí el
   criterio de #808 no se cierra con cifras, sino por su segunda vía («un ADR justifica dejarlas fuera»), porque
   lo que falla es el disco. La deuda está abierta en #810, que cuenta esas celdas desde el 2026-12-28

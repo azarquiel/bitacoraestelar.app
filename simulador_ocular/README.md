@@ -819,7 +819,10 @@ secundario en los reflectores (Newton, etc.). Solo se dibuja en telescopios **co
 araña** (`OPTICA_ARANA`: Newtonian, Cassegrain, RC…); refractores y SC/Mak, que no
 tienen brazos, no lo muestran. La **longitud va como la raíz del flujo**
 (`L = longRef · 10^(0,2·(magMax − g))`, con tope `longMax`) y la **intensidad**,
-como una rampa lineal en magnitud; todo escala con el aumento.
+como una rampa lineal en magnitud, con tope en 1. El tamaño en píxeles sale del campo
+aparente y del lienzo, **no del aumento**: la cruz mide lo mismo a 22× que a 200×. La
+de un telescopio real ocupa un ángulo fijo en el cielo y se alarga con el aumento.
+Cuánta luz lleva cada una: [`espigas-de-la-arana.md`](docs/referencias/espigas-de-la-arana.md).
 
 La raíz no es arbitraria: la envolvente del sinc² del brazo (más abajo) cae como
 `1/u²`, así que la espiga se ve hasta donde esa cola supera el umbral del ojo y
