@@ -11,22 +11,23 @@ de iniciar sesión** (con sesión se desbloquea un extra: ver
 WordPress del proyecto ([bitacoraestelar.app](https://bitacoraestelar.app)) como
 un bloque HTML.
 
-> El **objeto** lo elige el usuario en un selector de pestañas: **estrellas de
-> carbono** (las ~100 del programa de la Astronomical League), **estrellas
-> dobles** (188, fusión de tres catálogos), **cúmulos globulares** (los 149 del
-> catálogo de Harris) o **cualquier objeto** (cúmulos abiertos, galaxias y
-> nebulosas del catálogo local con sugerencias, o cualquier otro nombre/RA/Dec
-> vía SIMBAD). El equipo y el cielo también los elige el usuario.
+> El **objeto** lo elige el usuario en un selector de dos pestañas: **estrellas
+> de carbono** (las ~100 del programa de la Astronomical League) o **cualquier
+> objeto** (cúmulos abiertos y globulares, estrellas dobles, galaxias y nebulosas
+> del catálogo local con sugerencias, o cualquier otro nombre/RA/Dec vía SIMBAD).
+> El equipo y el cielo también los elige el usuario.
 
 ---
 
 ## Qué hace
 
 - **Elige el objeto**: en el selector de pestañas, una **estrella de carbono** de
-  la Astronomical League, una **estrella doble**, un **cúmulo globular** o
-  **cualquier objeto** (cúmulos abiertos, galaxias y nebulosas con sugerencias
-  del catálogo local, o cualquier otro nombre/coordenadas vía SIMBAD). Al elegir
-  un globular, la vista de Gaia pinta su **halo no
+  la Astronomical League o **cualquier objeto** (cúmulos abiertos y globulares,
+  estrellas dobles, galaxias y nebulosas con sugerencias del catálogo local, o
+  cualquier otro nombre/coordenadas vía SIMBAD). La página abre con Y CVn: está
+  lejos de la Vía Láctea y su campo de Gaia llega sin pasar por la cadena de los
+  campos densos (#865). Al elegir un globular, la ficha da su brillo central y su
+  radio de marea, y la vista de Gaia pinta su **halo no
   resuelto** (perfil de King) además de las estrellas individuales del catálogo. Al
   elegir una estrella de carbono, la ficha resalta su magnitud, tipo y su característico
   **color rojo-anaranjado** (mejor visible en la vista de Gaia). Al elegir una doble, la
@@ -51,9 +52,11 @@ un bloque HTML.
     (anti-estampida, ETag/304). Las sirve **SkyView** (NASA/GSFC), que las reproyecta
     con el **norte arriba**, la misma orientación que el render de Gaia; si SkyView no
     responde se cae al **archivo del ESO** (ver *Orientación del campo*).
-  - **Estrellas de Gaia (Canvas 2D)** — posiciones y colores reales de las
-    estrellas, con brillo, tamaño y color según cada estrella, glow de las no
-    resueltas y **cruz de difracción** de la araña en los reflectores.
+  - **Estrellas de Gaia (Canvas 2D)** — la vista con la que se abre: posiciones y
+    colores reales de las estrellas, con brillo, tamaño y color según cada
+    estrella, glow de las no resueltas y **cruz de difracción** de la araña en los
+    reflectores. Si Gaia no responde se muestra la placa del DSS, y un aviso bajo
+    la imagen lo dice.
 
 ---
 
@@ -163,7 +166,9 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   21,0 mag/arcsec², más brillante que un cielo oscuro. La placa del DSS no
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
   paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
-  indicador cuenta los segundos y lo explica a partir de los 8. Después queda
+  indicador cuenta los segundos y lo explica a partir de los 8. Si el campo se
+  pide por partes, la explicación sale en el aviso bajo la imagen (`#sim-aviso`):
+  en el círculo no cabe con un ocular de campo estrecho o en el móvil. Después queda
   en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ARI y ESA fallaron caduca a 1 día) y esa
   región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
@@ -1003,10 +1008,12 @@ usuarios no autenticados, hay que permitir esa ruta.
 
 No es un control de acceso: el equipo personal (`GET bitacora/v1/equipo`) ya
 exige login **en el servidor**; en el cliente solo se decide qué se **ofrece**,
-no a qué se puede llegar. La pestaña "Cualquier objeto" (cúmulos abiertos,
-galaxias y nebulosas del catálogo local, o cualquier nombre/RA/Dec vía SIMBAD)
-es pública igual que el resto; consulta solo servicios públicos (Sesame/SIMBAD)
-y se puede apagar con `window.BITACORA_OCULAR_LIBRE = false`.
+no a qué se puede llegar. La pestaña "Cualquier objeto" (cúmulos abiertos y
+globulares, dobles, galaxias y nebulosas del catálogo local, o cualquier
+nombre/RA/Dec vía SIMBAD) es pública igual que el resto; consulta solo servicios
+públicos (Sesame/SIMBAD) y se puede apagar con
+`window.BITACORA_OCULAR_LIBRE = false`. Apagada, quedan solo las estrellas de
+carbono y la fila de pestañas se esconde.
 
 El orden "flota primero" lo fija el helper puro compartido
 `BitacoraEquipo.flotaPrimero(flota, catalogo)` (`../resources/js/bitacora-equipo.js`),
