@@ -1,0 +1,73 @@
+#418: compañeras débiles del RC3 junto a una galaxia del catálogo.
+
+== Prerregistro, 2026-12-29, ANTES de generar el catálogo con la regla ==
+
+Lo visto antes de escribir esto: la tabla de radios y topes del ticket (catálogo viejo, 2667
+filas), las 8 galaxias de mapa/datos/rc3_incluidas.tsv, y el tamaño en bytes de las dos
+descargas del RC3 de B 14 a 15,5. Ningún recuento contra el catálogo de hoy (4541 filas).
+
+-- Regla --
+Entra una fila del RC3 que no está en el catálogo si cumple todo:
+  1. B de 14 a 15,5, los dos incluidos. B es BT; si no hay BT, mB tal cual y sin marca, como
+     en #859. El corte general pide B < 14 y sus ficheros no traen el 14,00 exacto: por eso
+     aquí el 14 entra. Las que el corte general rechazó (B < 14, alargadas sin ángulo: NGC
+     2623, NGC 3654...) no vuelven por esta puerta.
+  2. A 10′ o menos, de centro a centro, de una galaxia que entra por el corte general. Una
+     compañera no trae a otras: no hay cadenas.
+  3. Dec > −30°. Más al sur ps1GalaxiasDelCampo se salta la fila: no pintaría nada y añadiría
+     el aviso de «sin imagen de cartografiado» al apuntarla.
+  4. Trae D25. El r_e mayor que D25 se descarta, como en el resto.
+Sustituye a mapa/datos/rc3_incluidas.tsv, que se borra con su rama del generador.
+
+-- Por qué estos valores --
+  Radio fijo y no relativo a la anfitriona: lo que se pinta es el campo del ocular
+  (campoReal × 60, bitacora-ocular.js), que no depende del tamaño de la galaxia apuntada. Uno
+  relativo dejaría sin compañeras a las anfitrionas pequeñas, que son la mayoría: NGC 7320
+  (D25 de unos 2′) necesitaría un suelo aparte para alcanzar a NGC 7317.
+  10′ cubre a NGC 7340 (8,1′ de NGC 7331) y es el cono que #417 ya usó. Equivale a un campo de
+  20′ centrado en la anfitriona. Con menos de 8,1′ se pierde NGC 7340; con 15′ la tabla del
+  ticket daba 676 filas en vez de 458.
+  Tope 15,5: NGC 7337 pide 15,24 o más, y el RC3 deja de ser completo hacia B 15,5.
+  En B y no en V: es la banda en la que el RC3 mide y es completo. La V de la fila sale de B
+  con un color por tipo; un tope en V cortaría por el tipo supuesto, no por una medida.
+
+-- Alargadas sin ángulo --
+  Las compañeras toman el ángulo del RC3; si no lo trae, de pa_hyperleda.tsv si está ahí; si
+  no, entran a 0°. La regla de «sin ángulo no entra» NO se les aplica: HyperLEDA (VII/237)
+  tampoco tiene el de NGC 7340 (b/a 0,676), y la regla la sacaría contra el criterio 2. Es lo
+  que ya se hacía con las de rc3_incluidas.tsv. Se publica cuántas entran alargadas a 0°.
+
+-- Mediana de r_e/semieje (#868) --
+  Las compañeras no cuentan para la mediana: solo las filas del corte general. Hoy cuentan
+  las de rc3_incluidas.tsv que traen Ae. Si al sacarlas alguna fila existente cambia, el
+  criterio 1 queda PARCIAL y se listan las filas; no se busca otra regla para evitarlo.
+
+-- Listones --
+C1. git diff de mapa/datos/galaxias.csv contra 342597a: 0 líneas borradas. Caso malo: contar a
+    las compañeras en la mediana; mueve las deducidas y tiene que dar líneas borradas (se
+    corre y se publica).
+C2. NGC 7335, 7337, 7340, 7317, 7318A y 7319, las seis que hoy entran solo por
+    rc3_incluidas.tsv, siguen dentro con la misma fila.
+C5. Virgo: la regla de la cabecera de scripts/harness_411_virgo_tiempo.js entera (#859, #868),
+    con el mismo tope de 1,10×, contra el main de hoy (342597a). Caso malo y control nulo, ya
+    medidos allí: +8 galaxias medianas dan 1,173× y suspenden siempre; +4 dan 1,111× y pasan
+    el 22 % de las veces; nula de 5 contra 10, 0,983-1,026. Signo predicho: sube (hay más
+    parches). El tope no se mueve si no pasa. Si la carga de la máquina no baja de 4, el
+    criterio queda como NO MEDIDO; no se mide con carga.
+C6. 80 mm, scripts/harness_411_h2c_80mm.js contra el main de hoy:
+    (a) 0 compañeras por encima del umbral H2c en el mejor de 9 aumentos × 3 cielos.
+        Signo predicho: margen negativo en todas. Son más débiles que las 556 del #854, donde
+        pasó una sola (NGC 5845, +0,01). Una sola por encima es criterio PARCIAL, con su nombre.
+        Caso malo, medido hoy con galaxias ya publicadas: el arnés sí ve las brillantes. Sobre
+        el umbral, de las que tienen modelo: 97 de 101 (V 8-10), 130 de 274 (V 10-11), 48 de
+        798 (V 11-12).
+    (b) 0 avisos nuevos. Caso malo, medido hoy en la misma corrida: las 65 galaxias de V 10-11
+        al sur de −30° sí hacen salir el aviso de «sin imagen de cartografiado».
+C4. La batería entera contra main, los dos del mismo día y con la misma orden: toda diferencia
+    listada con su causa. Del banco: ps1CampoVecino con los dos catálogos sobre las fichas de
+    dso/. Signo predicho: alguna ficha cambia de dirección de vecino; republicar, 0, porque
+    producción usa la dirección ya publicada en la ficha.
+
+-- Fuera del juicio --
+  La posición redondeada del RC3 (#867) y las estrellas quitadas (#869) alcanzan también a las
+  compañeras. No se miden aquí.
