@@ -15,6 +15,7 @@ global.window = {};
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js'));
+require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js'));
 var P = global.window.BitacoraPS1, GAL = global.window.BITACORA_GALAXIAS;
 
 var fallos = 0;
@@ -90,5 +91,24 @@ var fuera = GAL.filter(function (g) { return g[3] > -30 && !P.ps1CabeEnParche(g)
   .map(function (g) { return g[0]; }).sort();
 ok(fuera.join(', ') === 'NGC 224, NGC 598', 'solo M31 y M33 se quedan sin imagen por tamaño: ' + fuera.join(', '));
 
-console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
-process.exit(fallos ? 1 : 0);
+/* Con el manifiesto publicado, las tres que antes no cabían piden su imagen; M31, no. */
+var urls = [];
+P.proxyUrl = 'https://proxy-de-mentira/ps1-proxy.php';
+global.fetch = function (u) { urls.push(String(u)); return Promise.reject(new Error('sin red')); };
+function pide(n) {
+  var g = fila(n), S = 32;
+  var ctx = { canvas: { width: S, height: S },
+              createImageData: function (w, h) { return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }; },
+              putImageData: function () {} };
+  urls = [];
+  return Promise.resolve(P.ps1CapaGalaxias(new Float32Array(S * S), ctx,
+    { sqm: 21.5, pupilaSalida: 2, pupilaOjo: 7, transmision: 0.8, aumentos: 150 }, null,
+    { ra0: g[2], dec0: g[3], arcmin: 20.8, size: S, estrellas: [], catalogo: P.ps1CatalogoDifuso([g], []), apertura: 300 }))
+    .catch(function () {}).then(function () { return urls.length > 0; });
+}
+(async function () {
+  for (var n of ['IC 342', 'Draco', 'Ursa Minor']) ok(await pide(n), n + ' pide su imagen');
+  ok(!(await pide('NGC 224')), 'M31 no la pide');
+  console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
+  process.exit(fallos ? 1 : 0);
+})();

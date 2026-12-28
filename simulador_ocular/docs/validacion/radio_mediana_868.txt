@@ -1,0 +1,49 @@
+#868: radio deducido con la mediana de su tipo. Medidas del 2026-12-28.
+
+== Criterio 5: tiempo en el campo de Virgo. NO CUMPLIDO ==
+
+La regla está en la cabecera de scripts/harness_411_virgo_tiempo.js, fijada antes de la
+tanda. main es galaxias-datos.js de 2f6048e; rama, el de c4df058. Una tanda, 15 tiradas,
+ninguna repetida por carga:
+
+  ronda  lado  ms   carga de 1 min antes / después
+  1  main   8343   3,99 / 3,76
+  1  rama   9196   3,76 / 3,80
+  1  main   8019   3,80 / 3,82
+  2  main   8678   3,82 / 4,24
+  2  rama   8530   3,97 / 3,99
+  2  main   7926   3,99 / 3,91
+  3  main   8154   3,91 / 3,84
+  3  rama   8455   3,84 / 3,78
+  3  main   8227   3,78 / 3,50
+  4  main   8143   3,50 / 3,46
+  4  rama   9066   3,46 / 4,42
+  4  main   8171   3,80 / 3,69
+  5  main   8067   3,69 / 3,95
+  5  rama   9255   3,95 / 4,10
+  5  main   7898   3,94 / 4,25
+
+  Mediana de main (10): 8149 ms. Mediana de la rama (5): 9066 ms.
+  Cociente: 1,113. Tope: 1,10. NO PASA.
+  Control nulo (segundas de main entre primeras): 0,984, dentro de 0,970-1,031. La tanda
+  vale, y la regla no permite repetirla.
+  Cada tirada de la rama entre la mediana de main: 1,129 / 1,047 / 1,038 / 1,113 / 1,136;
+  tres por encima del tope y dos por debajo.
+
+Antes de la tanda se corrió el arnés una vez con el catálogo de la rama, para ver que
+arrancaba: 9785 ms, con la carga en 11,6. No entra en la cuenta.
+
+De dónde sale: entran las mismas 21 galaxias, pero cuatro crecen. Lado del parche:
+  NGC 4306  2,45' a 5,24'    NGC 4351  2,44' a 3,96'
+  NGC 4402  3,35' a 5,42'    NGC 4431  2,69' a 5,62'
+Los píxeles de todos los parches pasan de 14 494 250 a 15 556 306: un 7,3 % más. El resto
+hasta el 11,3 % no se ha explicado. El ticket medía 1,05 al proponer el cambio.
+
+== Criterio 4: IC 342, Draco y Ursa Minor con su imagen ==
+
+vistas_radio_mediana_868/*.png, 300 mm y 150x, ocular de 52°, sqm 21,5; a la izquierda sin
+imagen, como en main, y a la derecha con ella. Las reescribe:
+  NODE_USE_ENV_PROXY=1 node scripts/harness_868_vistas.js
+Se pintan con el lienzo software de Node, no en el simulador abierto en un navegador.
+IC 342: mancha tenue de 1' sin brazos. Draco y Ursa Minor: estrellas y motas sueltas, sin
+cuerpo de galaxia. El visto bueno es del dueño.
