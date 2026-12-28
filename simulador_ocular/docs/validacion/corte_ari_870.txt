@@ -1,0 +1,24 @@
+# #870 — sonda con ARI cortado (criterio 5) y GAVO en DR4. Regla: ADR 0042, enmienda #870.
+# Orden de cada tanda: php scripts/medir_corte_ari_870.php sonda
+# Máquina de desarrollo, caché vacía, rad=0.5 mag=19.5 desde=15. Traza: etapa/proveedor/http/ms.
+
+## Tanda 1 — ANULADA (M13: ESA falla al conectar y GAVO agota 55 s)
+# Dentro del sandbox: los fallos de < 1 ms son de su proxy de red, no de los servidores.
+# Corrida con la cuenta de ESA del equipo; el script ya no la usa.
+# 2026-12-28T18:38:36+00:00 modo=sonda
+# campo	segundos	release	filas	traza
+previo	110.8	FALLO	-	sonda/ari/0/0.6 sonda/esa/503/345.6 sonda/gavo/0/55003.3 sonda/cds/0/0.5 segura/gavo/0/55002.7 segura/cds/0/0.5 async/aip/0/21.8 async/aip/0/1.5 async/esa/200/116.7 async/esa/303/174.3 async/esa/303/91.2
+# corte por el campo previo: no, puesto a mano
+152,137+41,283	1.8	dr4	1022	sonda/esa/200/1799.5
+201,419+58,731	5.6	dr4	980	sonda/esa/200/5583.5
+M13	111.5	FALLO	-	sonda/esa/0/0.3 sonda/gavo/0/55002.1 sonda/cds/0/0.4 segura/gavo/0/55003.2 segura/cds/0/0.4 async/aip/0/1.5 async/aip/0/1.5 async/esa/303/1333.8 async/esa/303/125.6
+
+## Tanda 2 — ANULADA (152,137+41,283: ESA da 503 y GAVO agota 55 s)
+# Fuera del sandbox. El campo previo provoca el corte de verdad: ARI agota 40,0 s.
+# 2026-12-28T18:42:41+00:00 modo=sonda
+# campo	segundos	release	filas	traza
+previo	60.7	dr4	6752	sonda/ari/0/40002.9 sonda/esa/200/20660.6
+# corte por el campo previo: sí
+152,137+41,283	139.9	FALLO	-	sonda/esa/503/239.2 sonda/gavo/0/54992.6 sonda/cds/0/8001.3 segura/gavo/0/55002.7 segura/cds/0/8001.6 async/aip/0/8002.6 async/aip/303/3422.9 async/aip/303/2254.6
+201,419+58,731	7.8	dr4	980	sonda/esa/200/7835.8
+M13	2.8	dr4	32117	sonda/esa/200/2635.3

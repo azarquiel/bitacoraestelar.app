@@ -6,6 +6,10 @@
    Una línea TSV por campo o vía; la traza es etapa/proveedor/http/ms de cada intento. */
 $dir = sys_get_temp_dir() . '/medir_870_' . getmypid();
 putenv("BITACORA_GAIA_CACHE=$dir");
+// Sin la cuenta de ESA: si la sonda falla, gaia_fetch() lanza la cadena y dejaría trabajos en ella.
+putenv('BITACORA_ESA_INI');
+putenv("HOME=$dir");
+$_SERVER['DOCUMENT_ROOT'] = '';
 require __DIR__ . '/../simulador_ocular/gaia_proxy.php';
 @mkdir(GAIA_CACHE_DIR, 0775, true);
 
