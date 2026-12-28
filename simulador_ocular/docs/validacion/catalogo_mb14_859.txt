@@ -1,0 +1,66 @@
+#859: corte de galaxias a B 14 también para las que solo tienen mB. Medidas del 2026-12-28.
+
+== Criterio 2: control y caso malo, medidos ANTES de pintar ninguna nueva ==
+
+La regla está en la cabecera de scripts/harness_859_visibilidad.js. 300 mm, sqm 21,5,
+pupila de 7 mm, ocular de 52°, lienzo de 720 px, nueve aumentos de 48,75x a 600x; parche
+de HiPS, estrellas de Gaia DR4 de la ESA. Cuenta los píxeles con luz difusa dentro de la
+elipse de r_e y fuera de los discos de las estrellas, con el mejor de los aumentos.
+
+Control: las 414 filas con Dec > -30 que añadió el #854, es decir, las de
+galaxias-datos.js en ec614df que no están en b28a6ed^. 414 medidas, 0 sin dato. Los
+píxeles de cada una, en catalogo_mb14_859_control.tsv. Con esos dos ficheros:
+  node scripts/harness_859_visibilidad.js <b28a6ed^> <ec614df> --desde D --n N --desplaza 0,1
+
+Cuántas de las 414 se ven según el área que se exija. «Mínimo» es el de 100 juzgadas,
+f - 2,326·raíz(f(1 - f)(1/414 + 1/100)); «pasa», la probabilidad (binomial) de que 100
+galaxias como las del caso malo, una magnitud más débiles, lleguen a él:
+      área        a 0 mag         a +1 mag        mínimo     el caso malo pasa
+     50 px     392  94,7 %     364  87,9 %            89             44,48 %
+    100 px     390  94,2 %     344  83,1 %            89              6,91 %
+    200 px     383  92,5 %     317  76,6 %            86              1,39 %
+    300 px     379  91,5 %     295  71,3 %            85              0,10 %
+    400 px     375  90,6 %     252  60,9 %            84              0,00 %
+    500 px     370  89,4 %     214  51,7 %            82              0,00 %
+    600 px     362  87,4 %     178  43,0 %            79              0,00 %
+    800 px     348  84,1 %     101  24,4 %            75              0,00 %
+   1000 px     332  80,2 %       41  9,9 %            70              0,00 %
+
+Elegido: 500 px. Los mínimos con 100, 90 y 80 juzgadas son 82, 73 y 65.
+Las cuatro tandas del control, en el orden de la muestra: 89, 98 y 83 de 100 (mínimo 82)
+y 100 de 114 (mínimo 94). Pasan las cuatro. 100 al azar de las 414, sin reposición,
+suspenden el 0,26 % de las veces.
+La primera tanda, movida +0 / +0,5 / +1 / +1,5 / +2 / +2,5 mag: 89 / 79 / 51 / 7 / 2 / 0.
+Potencia (binomial), tasa real -> pasa con 100 juzgadas (con 80):
+  89,4 % -> 99 % (99)   85 % -> 84 % (86)   82 % -> 56 % (64)   79 % -> 27 % (37)
+  75 % -> 6 % (12)      70 % -> 0,5 % (1,6)   51,7 % -> 0,0 % (0,0)
+
+Cinco de las 414 se ven a +1 mag y no a 0 (A 0230+40, A 0230+33, NGC 4789A,
+Holmberg IV, A 1155-22). Causa mirada en IC 5078, que hace lo mismo a +2 mag:
+ps1AnclarACatalogo reparte la magnitud de catálogo entre todo el flujo del parche,
+también el de una estrella brillante, y la galaxia se queda con menos luz. Ya pasa en main.
+
+Lo que se miró de las nuevas antes de fijar la regla: su catálogo, no su imagen.
+Percentiles 10 / 50 / 90, Dec > -30:
+                         control (414)              nuevas (924)
+  V                12,70 / 12,99 / 13,25       12,76 / 13,00 / 13,25
+  r_e, ″            12,1 /  25,3 /  56,2         7,7 /  17,9 /  36,2
+  b/a               0,34 /  0,74 /  0,95        0,30 /  0,68 /  0,95
+  mag/″² en r_e    19,81 / 21,61 / 23,17       18,81 / 20,68 / 22,42
+A 600x, la elipse de r_e entera mide menos de 500 px en el 2,9 % del control y en el
+8,1 % de las nuevas; menos de 1000 px, en el 6,0 % y en el 17,2 %.
+
+Muestra, fijada antes de pintarla (--lista), en su orden:
+  UGC 5745, NGC 3209, UGC 5489, NGC 3625, IC 1952, UGC 1772, IC 1562, ESO 488- 27,
+  NGC 591, UGC 8360, NGC 4615, UGC 1551, NGC 605, NGC 21, NGC 3340, NGC 4980, IC 653,
+  UGC 9057, NGC 5004, UGC 183, NGC 6442, NGC 746, IC 947, A 0140+12, NGC 4599,
+  UGC 12177, NGC 2435, NGC 6085, NGC 3237, NGC 5223, UGC 6435, NGC 3524, NGC 3501,
+  NGC 7539, NGC 1422, NGC 1053, UGC 5151, NGC 7749, UGC 12515, NGC 823, UGC 10693,
+  NGC 5993, UGC 9476, UGC 11897, UGC 10020, NGC 5726, UGC 4326, NGC 3809, NGC 3016,
+  UGC 6758, NGC 2496, UGC 11635, ESO 539- 5, NGC 5250, ESO 482- 35, NGC 3171, NGC 6667,
+  NGC 5654, NGC 5772, NGC 6757, ESO 510- 9, UGC 6112, NGC 3725, UGC 6162, NGC 7231,
+  NGC 850, A 0814+21, NGC 3728, IC 1129, IC 892, NGC 5514, UGC 4902, ESO 501- 1,
+  NGC 3752, IC 2007, IC 598, NGC 2481, NGC 577, NGC 3922, UGC 3608, NGC 2870, NGC 4510,
+  NGC 585, NGC 3391, NGC 5798, NGC 3357, UGC 4869, NGC 7364, NGC 5876, NGC 4134,
+  NGC 5417, NGC 2959, NGC 3662, NGC 530, NGC 3468, NGC 2638, UGC 10200, UGC 5286,
+  NGC 4541, A 0834+51A.
