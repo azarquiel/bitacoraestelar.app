@@ -27,6 +27,12 @@ la reproduce.
 que coincide con Chrome 158 a ≤ 0,5 %) y mide el máximo |ΔΣF| lineal con la fase. Las causas no son
 aditivas: cada columna lleva quitadas también las de su izquierda.
 
+> **Enmienda (2026-12-28, #663).** Ese «≤ 0,5 %» no se cumple siempre: el disco y la aureola que pinta
+> el lienzo difieren de Chrome hasta un 1,72 % en ΣF (g 8 a f_e 40), con GPU y sin ella. La tabla de
+> abajo es del lienzo software y no se ha repetido en Chrome. La decisión no cambia: rasterizada por
+> área, la capa sale idéntica en los dos
+> (`simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt`, secciones 1 y 4).
+
 | f_e | lienzo (Chrome) | − 8 bits | − antialias 4×4 (a 16×16) | − degradado en el centro del píxel | − convexidad (área en flujo) |
 |---|---|---|---|---|---|
 | 55 | −7,84 % | −7,42 % | −7,58 % | +2,17 % | 0,00 % |
