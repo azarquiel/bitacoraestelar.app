@@ -75,8 +75,8 @@ console.log('areaKing: integral cerrada vs. numérica (trapecios):');
 });
 
 /* ── 3. El halo continuo no vuelve ───────────────────────────────────────────
-   La paridad píxel a píxel entre `globular: true` y `false` no se puede medir
-   en node (capaEstrellas necesita un <canvas> real), pero es exacta por
+   La paridad píxel a píxel entre `globular: true` y `false` no se mide
+   aquí, pero es exacta por
    construcción mientras el render no lea el flag ni exporte las funciones del
    halo. Eso sí se comprueba, y es lo que fallaría si alguien las resucita. */
 console.log('El halo continuo de King no se pinta ni se exporta:');

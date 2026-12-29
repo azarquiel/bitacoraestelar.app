@@ -13,16 +13,16 @@
      --dy  desplaza la estrella dy px al norte: fase subpíxel (#546)
      --g   por encima de la magnitud límite, la estrella solo tiene glow (#663)
      --arana  espigas de la araña; solo las llevan las de g < 10 (#663)
-     --por-lienzo  pasa también por el lienzo el disco y la aureola de las estrellas sin espigas, como
-                van los de las que las tienen: mide esa parte sola (#663)
+     --por-lienzo  pinta la capa entera en el lienzo (rasterArea: false), como antes de #664 y #808: es la
+                forma de medir el lienzo software, porque sin ella la capa ya no lo usa
      --campo  m45 (satura) o m13 (denso): un campo de Gaia real en vez de una estrella (#663)
      --ventana  semiancho de la ventana en px (10 por defecto; con --campo, todo el lienzo); con
                 aureola crecida (#666), 40; con espigas, lo que midan
      --sin-gpu  arranca Chrome con --disable-gpu. Redondea el glow de otra forma que el Chrome
                 normal, y hasta #663 se comparaba siempre así: no vale para juzgar el lienzo
 
-   Desde #664 el disco y la aureola se rasterizan en JS y salen iguales aquí y en Chrome: al lienzo
-   solo van el glow, las estrellas con espigas (enteras) y el desenfoque de adaptacionLocal. */
+   Desde #664 y #808 la capa se rasteriza entera en JS y sale igual aquí y en Chrome: al lienzo solo va
+   el desenfoque de adaptacionLocal. */
 var fs = require('fs'), path = require('path'), execFileSync = require('child_process').execFileSync;
 var L = require('./lib_lienzo_software.js');
 L.instalar();
@@ -84,7 +84,7 @@ var cf = R.ctxFotometrico(cielo);
 // 4. Comparación en la ventana.
 function media3(a) { return (a[0] + a[1] + a[2]) / 3; }
 var fondoC = media3(C.esquina), fondoN = (px[4 * (SIZE + 1)] + px[4 * (SIZE + 1) + 1] + px[4 * (SIZE + 1) + 2]) / 3;
-var s = { VC: 0, VN: 0, FC: 0, FN: 0, picoC: 0, picoN: 0, DNC: 0, DNN: 0, dnPicoC: 0, dnPicoN: 0, difV: 0, difDN: 0, nV: 0, fuera: 0 };
+var s = { VC: 0, VN: 0, FC: 0, FN: 0, picoC: 0, picoN: 0, DNC: 0, DNN: 0, dnPicoC: 0, dnPicoN: 0, difV: 0, difCanal: 0, difDN: 0, nV: 0, fuera: 0 };
 var mapaV = [], mapaDN = [];
 for (var k = 0; k < n * n; k++) {
   var x = escena.x0 + k % n, y = escena.y0 + Math.floor(k / n), i = y * SIZE + x;
@@ -95,6 +95,7 @@ for (var k = 0; k < n * n; k++) {
   s.picoC = Math.max(s.picoC, vC); s.picoN = Math.max(s.picoN, vN);
   s.DNC += eC; s.DNN += eN; s.dnPicoC = Math.max(s.dnPicoC, eC); s.dnPicoN = Math.max(s.dnPicoN, eN);
   if (vC || vN) { s.nV++; s.difV = Math.max(s.difV, Math.abs(vC - vN)); }
+  for (var c = 0; c < 3; c++) s.difCanal = Math.max(s.difCanal, Math.abs(C.capa[k][c] - capa[i * 3 + c]));
   var difDN = Math.abs(eC - eN);
   if (difDN > s.difDN) { s.difDN = difDN; s.xMax = x; s.yMax = y; }
   if (difDN > 3) s.fuera++;
@@ -107,7 +108,7 @@ function pct(a, b) { return (b ? (100 * (b / a - 1)).toFixed(2) : '—') + ' %';
 function fila5(cols) { return '| ' + cols.join(' | ') + ' |'; }
 console.log(C.navegador.replace(/^.*(HeadlessChrome\/\S+).*$/, '$1') + (sinGpu ? ' sin GPU' : ' con GPU') + ' frente a lib_lienzo_software.js; ' + (campo ? argumento('campo') : 'g ' + g) + ', D 200 mm, f_e ' + fe
   + ' mm, dy ' + dy + ' px; ventana ' + n + '×' + n + ' px desde (' + escena.x0 + ', ' + escena.y0 + ')'
-  + (glow.length || espigas.length ? '\nen el lienzo: ' + glow.length + ' con glow y ' + espigas.length + ' con espigas (hasta '
+  + (glow.length || espigas.length ? '\n' + glow.length + ' con glow y ' + espigas.length + ' con espigas (hasta '
     + Math.max.apply(null, espigas.map(function (e) { return e.L; }).concat(0)).toFixed(0) + ' px), de ' + plan.length + '; magnitud límite ' + mlim.toFixed(2) : '') + '\n');
 console.log(fila5(['marco', 'magnitud', 'Chrome', 'lienzo software', 'software − Chrome']));
 console.log(fila5(['---', '---', '---', '---', '---']));
@@ -115,6 +116,7 @@ console.log(fila5(['lineal', 'ΣV', s.VC.toFixed(0), s.VN.toFixed(0), pct(s.VC, 
 console.log(fila5(['lineal', 'ΣF/Fref', s.FC.toFixed(1), s.FN.toFixed(1), pct(s.FC, s.FN)]));
 console.log(fila5(['lineal', 'pico v', s.picoC.toFixed(0), s.picoN.toFixed(0), pct(s.picoC, s.picoN)]));
 console.log(fila5(['lineal', 'máx |Δv| por píxel (' + s.nV + ' px con señal)', '', '', s.difV.toFixed(0) + ' v']));
+console.log(fila5(['lineal', 'máx |Δv| en un canal, sin redondear', '', '', s.difCanal + ' v']));
 console.log(fila5(['pantalla', 'fondo (DN)', fondoC.toFixed(0), fondoN.toFixed(0), '']));
 console.log(fila5(['pantalla', 'Σ(DN − fondo) en la ventana', s.DNC.toFixed(0), s.DNN.toFixed(0), pct(s.DNC, s.DNN)]));
 console.log(fila5(['pantalla', 'pico − fondo', s.dnPicoC.toFixed(0), s.dnPicoN.toFixed(0), pct(s.dnPicoC, s.dnPicoN)]));

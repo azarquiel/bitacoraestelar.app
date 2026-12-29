@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 'use strict';
-/* #663: cómo redondea Chrome el producto por globalAlpha en drawImage, que es de lo que vive el
+/* #663: cómo redondea Chrome el producto por globalAlpha en drawImage, que es de lo que vivía el
    glow (1 a 11 v), y qué píxeles pinta en el borde del rectángulo. Lo decide quién compone el
    lienzo, y --disable-gpu lo cambia.
 
    Pinta los 65 536 pares (opacidad v, globalAlpha a/255) de un píxel blanco, en 'lighter' sobre
    negro opaco, con y sin GPU y con cada cruce de willReadFrequently (wRF) entre el lienzo de origen
-   y el de destino, y cuenta en cuántos falla cada regla. Producción pinta sprites sin wRF sobre una
-   capa que lo lleva (spriteGlow, spriteSpike y capaEstrellas de bitacora-gaia-render.js).
+   y el de destino, y cuenta en cuántos falla cada regla. Hasta #808 producción pintaba sprites sin wRF sobre una
+   capa que lo lleva (spriteGlow, spriteSpike y capaEstrellas de bitacora-gaia-render.js);
+   hoy, solo con rasterArea: false.
    El borde, solo en ese cruce: un sprite blanco opaco recto, como el glow, y otro girado 90°, como
    los brazos de las espigas.
    Necesita Chrome; no es un test de la batería.

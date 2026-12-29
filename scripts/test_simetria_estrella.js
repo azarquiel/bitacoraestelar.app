@@ -6,6 +6,10 @@
    ACUMULA la matriz de transformación (save/restore/translate/rotate) y anota
    dónde cae de verdad cada capa —núcleo, aureola, glow y cada uno de los
    brazos— en coordenadas del lienzo.
+   Mide dibujar(), el camino del lienzo. La cruz que se ve la pinta
+   rasterizarSpikes y la vigila test_fase_espigas_808.js: sale del vértice de
+   píxel más cercano, no del centro exacto (#808,
+   simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md).
 
    Lo que se comprueba:
      1. Núcleo y aureola son círculos concéntricos con la estrella (nada de

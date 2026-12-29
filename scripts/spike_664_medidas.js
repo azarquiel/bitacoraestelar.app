@@ -5,7 +5,7 @@
         degradado promediado 16×16, sin redondeo ni tope) y del lienzo de main.
      2. L551-2, 70/10: FWHM lineal/física por aumento, rasterizado y lienzo.
      3. g 12,5 a f_e 55: Σ de pantalla con la fase, con y sin el redondeo a 8 bits del lienzo.
-     4. Estrellas con araña, g 6: siguen por el lienzo (#808).
+     4. Estrellas con araña, g 6, por el lienzo, como iban en #664 (desde #808 no pasan por él).
    node scripts/spike_664_medidas.js > simulador_ocular/docs/validacion/spike_664.txt */
 
 var H = require('./harness_auditoria_estrellas.js');
@@ -35,4 +35,4 @@ try { console.log('sin redondeo del lienzo: ' + H.fase({ g: 12.5, fe: 55 }).P.to
 finally { Object.assign(L.opciones, antes); }
 
 console.log('\n4. Araña (fuera de alcance, #808), g 6: máx |ΔΣF| y |ΔΣ pantalla| con la fase\n');
-[55, 12].forEach(function (fe) { var r = H.fase({ g: 6, fe: fe, arana: true }); console.log('f_e ' + fe + ': ΣF ' + r.F.toFixed(1) + ' %, pantalla ' + r.P.toFixed(1) + ' %'); });
+[55, 12].forEach(function (fe) { var r = H.fase({ g: 6, fe: fe, arana: true, rasterArea: false }); console.log('f_e ' + fe + ': ΣF ' + r.F.toFixed(1) + ' %, pantalla ' + r.P.toFixed(1) + ' %'); });
