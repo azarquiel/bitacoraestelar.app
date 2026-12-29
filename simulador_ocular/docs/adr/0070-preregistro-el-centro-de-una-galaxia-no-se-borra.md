@@ -1,5 +1,5 @@
 Fecha: 2026-12-29
-Estado: medido (no concluye: fallan el control nulo y el listón), radio provisional de 3,75″ pendiente de que lo acepte el dueño
+Estado: medido (no concluye: fallan el control nulo, el listón y la validación con M104), radio provisional de 3,75″ pendiente de que lo acepte el dueño
 Ticket #869. Toca producción: `resources/js/bitacora-ps1.js`.
 
 # 0070 · Prerregistro: el centro de una galaxia no se borra al quitar estrellas
@@ -203,3 +203,30 @@ Explica el fallo; no cambia el veredicto.
 **Se elige después de ver los datos y no queda validado por este prerregistro.** Es el mayor que admite el tope de coste y el
 menor del tramo en el que ya solo fallan dos. Se escribe aquí antes de correr la validación, que no lo cambia. Adoptarlo es
 decisión del dueño del ticket: sin ella, la rama no se fusiona.
+
+### Validación con 3,75″: falla M104
+
+Una sola corrida, `valida.txt`, con el radio ya en el commit `33734bd`. **La regla no se da por buena.**
+
+| Pieza | Antes | Con 3,75″ | ¿< 5 %? |
+|---|---|---|---|
+| M104 (NGC 4594) | 78,9 % | 18,7 % | **no** |
+| M101 (NGC 5457) | 65,9 % | −7,7 % | sí |
+| M84 (NGC 4374) | 27,0 % | −1,1 % | sí |
+| Las 11 del ticket | de 8,9 a 84,9 % | de −9,9 a 0,0 % | las 11 |
+| Galaxia sintética | 43,2 % | 0,0 % | sí |
+| NGC 6888 | – | 0 píxeles distintos de 4 194 304 | idéntico |
+
+- El cociente de NGC 6888 no se mueve: 0,00 con la textura entera y 0,53 recortada, antes y después. Sigue sin cumplirse el
+  criterio del ticket, igual que antes de este cambio.
+- Con el mismo radio, en la muestra de 60 fallan 4 galaxias con 80 mm y 0 con 600 mm. Informa, no juzga.
+
+**Por qué falla M104** (posterior a los datos, `posthoc.txt`). Tiene fuentes débiles a 3,76 y 3,78″ del centro, justo fuera
+del radio. Con 4,00″ perdería −0,8 %. El radio no se retoca después de validar, y 4,00″ pasa del tope de coste (5,2 %).
+
+### Lo que decide el dueño
+
+1. **Subir a 4,00″.** M104 cumple y se cumplen todos los criterios del ticket sobre pérdida de luz. A cambio, el tope de
+   coste elegido en el prerregistro se supera por 0,2 puntos: de 1151 galaxias, unas 60 conservarían una fuente por azar.
+2. **Dejar 3,75″.** Respeta el tope y M104 se queda en el 18,7 %.
+3. **Otra regla que mire el tamaño de la máscara.** Prerregistro y muestra nuevos: estas 60 ya están vistas.

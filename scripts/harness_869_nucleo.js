@@ -26,6 +26,7 @@ var B = require('./lib_bajar_parche.js')(R), L = require('./lib_parche_produccio
 var CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 var GAL = window.BITACORA_GALAXIAS.filter(function (g) { return g[3] > PS1.decMin; });
 
+var RADIO = PS1.centroGalaxiaAs;                             // el de producción; `con(r)` lo cambia
 var AUMENTOS = 300, SQM = 21.5, POJO = 7, CENTRO = 2, LISTON = 0.05, TOPE = 0.05;
 var REJILLA = [];
 for (var q = 8; q <= 20; q++) REJILLA.push(q / 4);          // 2,00 a 5,00″ cada 0,25″
@@ -340,6 +341,26 @@ function posthoc() {
           return 'G ' + s[2].toFixed(1) + ' en ' + e.toFixed(1) + ', ' + n.toFixed(1) + ' (a ' +
             Math.hypot(e - pico[0], n - pico[1]).toFixed(1) + '″ del pico)';
         }).join('; '));
+    });
+  }).then(function () {
+    require(path.join(JS, 'dso-texturas-datos.js'));
+    var PUB = require('./lib_parche_publicado.js')(RAIZ, P, require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js')), []);
+    console.log('\nPérdida (%) en ' + CENTRO + '″ con la textura publicada, 300 mm. No elige R: ya validado con ' + RADIO.toFixed(2) + '″');
+    console.log(['nombre'].concat(REJILLA.map(function (r) { return r.toFixed(2); })).join('\t'));
+    return [['NGC 4594', 'gaia_ngc4594.csv'], ['NGC 5457', 'gaia_ngc5457.csv']].reduce(function (p, o) {
+      return p.then(function () { return PUB.fuenteProduccion(PUB.fila(o[0])); }).then(function (F) {
+        var m = montajes(F, L.galDeFila(PUB.fila(o[0])), csv(o[1]), mlimDe(300));
+        console.log([o[0]].concat(REJILLA.map(function (r) { return pct(m.con(r).L); })).join('\t'));
+      });
+    }, Promise.resolve());
+  }).then(function () { return candidatas(MUESTRA); }).then(function (cand) {
+    var gals = cand.map(L.galDeFila);          // muestra.txt no saltó ninguna: son las mismas 60
+    return Promise.all([enTandas(gals, 4, hips), campo(gals)]).then(function (r) {
+      console.log('\nOtras aperturas en la muestra de ' + cand.length + ', R = ' + RADIO.toFixed(2) + '″ (informa, no juzga)');
+      [80, 600].forEach(function (D) {
+        var mal = cand.filter(function (g, i) { return !(montajes(r[0][i], gals[i], r[1][i], mlimDe(D)).con(RADIO).L < LISTON); });
+        console.log(D + ' mm: fallan ' + mal.length + ': ' + mal.map(function (g) { return g[0]; }).join(', '));
+      });
     });
   });
 }
