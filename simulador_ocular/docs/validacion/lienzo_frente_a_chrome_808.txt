@@ -1,0 +1,47 @@
+La capa de estrellas en Chrome 159 frente a la misma capa en Node, con las espigas y el glow por área (#808, L808-7
+del ADR 0061), 2026-12-28. Render: 3bb71d6. Mac con Intel (x64) y AMD Radeon Pro 560, Chrome sin ventana (headless).
+
+Son las doce filas que quedaron fuera del listón en #663 (lienzo_frente_a_chrome_663.txt, sección 1) y dos de control:
+estrellas sin araña y sin glow, que ya iban por área. Cada fila se rehace con «node scripts/comparar_lienzo_chrome.js
+<opciones>», y con «--sin-gpu» detrás para la columna sin GPU. Las cifras son el máximo |Δv| en un canal, sin
+redondear, sobre 255. Listón: < 1e-6 en las doce, con GPU y sin ella. «#663» es lo que daba `main` con GPU.
+
+| opciones                              | px luz | con GPU (v) | sin GPU (v) | #663 (v) | listón  |
+| ------------------------------------- | ------ | ----------- | ----------- | -------- | ------- |
+| --arana --g 8 --dy 0 --ventana 20     |    116 |           0 |           0 |        1 | cumple  |
+| --arana --g 8 --dy 0.5 --ventana 20   |    116 |           0 |           0 |        1 | cumple  |
+| --arana --g 6 --dy 0 --ventana 40     |    684 |           0 |           0 |        2 | cumple  |
+| --arana --g 6 --dy 0.25 --ventana 40  |    676 |           0 |           0 |        2 | cumple  |
+| --arana --g 6 --dy 0.5 --ventana 40   |    680 |           0 |           0 |        2 | cumple  |
+| --arana --g 2 --dy 0.25 --ventana 220 |   2110 |           0 |           0 |        2 | cumple  |
+| --g 13.6 --dy 0.25                    |     76 |           0 |           0 |        1 | cumple  |
+| --g 13.6 --dy 0.5                     |     76 |           0 |           0 |        1 | cumple  |
+| --g 15 --dy 0.25                      |     76 |           0 |           0 |        1 | cumple  |
+| --campo m45 --fe 40 --arana           | 125871 |           0 |           0 |        3 | cumple  |
+| --campo m45 --fe 12 --arana           |  43804 |           0 |           0 |        3 | cumple  |
+| --campo m13 --fe 40                   |  10219 |           0 |           0 |        3 | cumple  |
+| --g 8 --dy 0.25 --ventana 20          |     38 |           0 |           0 |  control | cumple  |
+| --g 2 --dy 0.25 --ventana 40          |    526 |           0 |           0 |  control | cumple  |
+
+Fuera del listón: 0 de 12. Repetidas porque Chrome no arrancó a la primera: ninguna.
+
+En pantalla, que L808-7 no juzga: ΔΣ es la luz de la ventana en el lienzo software menos la de Chrome, y ΔDN, lo más que
+cambia un píxel. La capa ya es idéntica, así que esto se añade después: es el desenfoque de adaptacionLocal, que sigue en
+el lienzo (#863).
+
+| opciones                              | ΔΣ con GPU (%) | ΔΣ sin GPU (%) | ΔDN con GPU | ΔDN sin GPU |
+| ------------------------------------- | -------------- | -------------- | ----------- | ----------- |
+| --arana --g 8 --dy 0 --ventana 20     |          +0,42 |           0,00 |           1 |           0 |
+| --arana --g 8 --dy 0.5 --ventana 20   |           0,00 |           0,00 |           0 |           0 |
+| --arana --g 6 --dy 0 --ventana 40     |           0,00 |          −0,29 |           0 |           1 |
+| --arana --g 6 --dy 0.25 --ventana 40  |          +0,12 |          −0,10 |           1 |           1 |
+| --arana --g 6 --dy 0.5 --ventana 40   |          +0,14 |          −0,17 |           1 |           1 |
+| --arana --g 2 --dy 0.25 --ventana 220 |          +0,08 |          +0,04 |           1 |           1 |
+| --g 13.6 --dy 0.25                    |           0,00 |           0,00 |           0 |           0 |
+| --g 13.6 --dy 0.5                     |           0,00 |           0,00 |           0 |           0 |
+| --g 15 --dy 0.25                      |           0,00 |           0,00 |           0 |           0 |
+| --campo m45 --fe 40 --arana           |          −0,09 |           0,00 |           1 |           1 |
+| --campo m45 --fe 12 --arana           |          −0,05 |          −0,03 |           1 |           1 |
+| --campo m13 --fe 40                   |          −0,15 |          +0,04 |           1 |           1 |
+| --g 8 --dy 0.25 --ventana 20          |          +0,44 |           0,00 |           1 |           0 |
+| --g 2 --dy 0.25 --ventana 40          |          −0,18 |          −0,01 |           1 |           1 |

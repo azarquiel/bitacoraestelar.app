@@ -283,8 +283,8 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   Donde se agolpan (cúmulos lejanos, núcleos de galaxias) su suma forma una **mancha
   nebulosa** —p. ej. **NGC 2158** junto a M35—, y el resplandor **escala con la
   apertura**, así un tubo mayor luce más.
-  > **Techo conocido**: el dibujo usa `globalCompositeOperation = 'lighter'`
-  > (aditivo), y `alfaMin` pone un suelo de opacidad por estrella SIN conciencia de
+  > **Techo conocido**: las estrellas se suman en flujo, también las del glow, y
+  > `alfaMin` pone un suelo de opacidad por estrella SIN conciencia de
   > densidad de campo. En un campo disperso eso evita que la más débil se apague
   > del todo; pero en un campo MUY rico y profundo (miles de estrellas al límite,
   > como NGC 2158), la suma aditiva de ese suelo × recuento puede superar el
@@ -819,7 +819,10 @@ secundario en los reflectores (Newton, etc.). Solo se dibuja en telescopios **co
 araña** (`OPTICA_ARANA`: Newtonian, Cassegrain, RC…); refractores y SC/Mak, que no
 tienen brazos, no lo muestran. La **longitud va como la raíz del flujo**
 (`L = longRef · 10^(0,2·(magMax − g))`, con tope `longMax`) y la **intensidad**,
-como una rampa lineal en magnitud; todo escala con el aumento.
+como una rampa lineal en magnitud, con tope en 1. El tamaño en píxeles sale del campo
+aparente y del lienzo, **no del aumento**: la cruz mide lo mismo a 22× que a 200×. La
+de un telescopio real ocupa un ángulo fijo en el cielo y se alarga con el aumento.
+Cuánta luz lleva cada una: [`espigas-de-la-arana.md`](docs/referencias/espigas-de-la-arana.md).
 
 La raíz no es arbitraria: la envolvente del sinc² del brazo (más abajo) cae como
 `1/u²`, así que la espiga se ve hasta donde esa cola supera el umbral del ojo y
@@ -838,10 +841,11 @@ $$I(\theta) = I_0 \left( \frac{\sin\!\left(\frac{\pi a \sin\theta}{\lambda}\righ
 
 donde `a` es el grosor del brazo, `λ` la longitud de onda y `θ` el ángulo respecto
 al centro. En el render ese perfil (lóbulo central brillante + lóbulos secundarios
-decrecientes, la firma de la difracción) va **horneado en el sprite** de un brazo,
-con una gaussiana fina en el grosor; el sprite se estampa girado `brazos` veces por
-estrella. Se dibuja solo en el Canvas 2D (en las placas DSS/PanSTARRS los spikes ya
-vienen en la propia foto).
+decrecientes, la firma de la difracción) se evalúa en el centro de cada píxel del
+brazo, con una gaussiana fina en el grosor, y cada uno de los `brazos` suma su luz a
+la de la estrella. La cruz se centra en el vértice de píxel más cercano, para que no
+cambie con la posición de la estrella dentro del píxel (ADR 0061). Solo se dibuja en
+la vista sin placa: en las placas DSS/PanSTARRS los spikes ya vienen en la propia foto.
 
 La cruz se **tiñe con el color de la estrella** (la difracción es de su propia luz),
 no en blanco: así, en un reflector, la cruz de una estrella de carbono es **roja** y
