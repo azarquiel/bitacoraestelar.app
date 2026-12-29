@@ -1,0 +1,189 @@
+# #810, enmienda del ADR 0061: coste de capaEstrellas en Chrome (listón L810-4).
+
+## 1. Medida orientativa, antes del prerregistro (29-12-2026). No decide.
+
+HeadlessChrome/159.0.0.0, `node scripts/medir_coste_chrome.js --n 10`, una sola ronda por árbol, sin araña, con la máquina
+cargada (vm.loadavg de 1 min entre 9 y 13). Mediana (ms). `main` es 68934ef. «16 por píxel» es la huella en tienda calculando
+las 16 submuestras en cada píxel (versión descartada); «rejilla común», la de producción, calcula 4 por píxel y las reparte.
+
+campo | main | 16 por píxel | 16 por píxel/main | rejilla común | rejilla común/main
+M45, 200 mm, 30× | 55.3 | 58.3 | 1.054 | 51.7 | 0.935
+M45, 406 mm, 52× | 60.4 | 69.3 | 1.147 | 59.1 | 0.978
+M13, 406 mm, 52× | 67.6 | 78.5 | 1.161 | 66.0 | 0.976
+
+## 2. Control nulo de L810-4 (29-12-2026, de 18:31:31 a 18:36:07)
+
+HeadlessChrome/159.0.0.0. Mediana de cuatro rondas alternas de `node scripts/medir_coste_chrome.js --n 30 [--arana]`, en serie y en
+el orden main, copia, caso malo. `main` y `copia` son el mismo árbol, 68934ef, extraído dos veces (`--raiz <árbol>`). El caso malo es
+la rama (render ac7d060a) con `--config subRaster=16`. vm.loadavg: { 2,03 2,06 2,61 } al empezar, { 4,29 3,35 3,03 } al acabar.
+Antes hubo un intento cortado a las 18:04: Chrome abortó al arrancar (SIGABRT, causa desconocida) en la primera corrida del control
+y en la primera de la tanda, sin dar ninguna cifra. Esta es la única repetición que admite el prerregistro.
+
+araña | campo | main (ms) | copia (ms) | copia/main | caso malo (ms) | caso malo/main
+sin | M45, 200 mm, 30× | 47.7 | 48.3 | 1.012 | 165.8 | 3.476
+sin | M45, 406 mm, 52× | 51.8 | 53.2 | 1.025 | 191.6 | 3.696
+sin | M13, 406 mm, 52× | 59.8 | 60.5 | 1.011 | 188.1 | 3.145
+con | M45, 200 mm, 30× | 51.5 | 52.0 | 1.009 | 167.9 | 3.260
+con | M45, 406 mm, 52× | 54.8 | 54.7 | 0.998 | 193.8 | 3.539
+con | M13, 406 mm, 52× | 58.5 | 59.0 | 1.009 | 185.6 | 3.175
+
+Corridas (árbol | campo | estrellas | mediana | mín):
+main | M45, 200 mm, 30× | 2288 | 47.9 | 45.8
+main | M45, 406 mm, 52× | 2517 | 52.4 | 50.4
+main | M13, 406 mm, 52× | 2598 | 60.9 | 57.9
+copia | M45, 200 mm, 30× | 2288 | 49.7 | 45.4
+copia | M45, 406 mm, 52× | 2517 | 51.5 | 50.9
+copia | M13, 406 mm, 52× | 2598 | 59.3 | 58.1
+malo | M45, 200 mm, 30× | 2288 | 168.7 | 161.7
+malo | M45, 406 mm, 52× | 2517 | 195.3 | 189.5
+malo | M13, 406 mm, 52× | 2598 | 189.2 | 185.4
+main, con araña | M45, 200 mm, 30× | 2288 | 51.6 | 50.0
+main, con araña | M45, 406 mm, 52× | 2517 | 54.7 | 53.2
+main, con araña | M13, 406 mm, 52× | 2598 | 58.4 | 57.2
+copia, con araña | M45, 200 mm, 30× | 2288 | 51.1 | 49.5
+copia, con araña | M45, 406 mm, 52× | 2517 | 54.6 | 53.0
+copia, con araña | M13, 406 mm, 52× | 2598 | 59.3 | 57.4
+malo, con araña | M45, 200 mm, 30× | 2288 | 168.3 | 165.4
+malo, con araña | M45, 406 mm, 52× | 2517 | 194.1 | 191.7
+malo, con araña | M13, 406 mm, 52× | 2598 | 186.3 | 183.9
+main | M45, 200 mm, 30× | 2288 | 47.3 | 45.6
+main | M45, 406 mm, 52× | 2517 | 52.9 | 50.5
+main | M13, 406 mm, 52× | 2598 | 60.0 | 58.2
+copia | M45, 200 mm, 30× | 2288 | 49.0 | 46.0
+copia | M45, 406 mm, 52× | 2517 | 54.2 | 50.6
+copia | M13, 406 mm, 52× | 2598 | 64.9 | 58.4
+malo | M45, 200 mm, 30× | 2288 | 180.7 | 161.9
+malo | M45, 406 mm, 52× | 2517 | 192.1 | 188.2
+malo | M13, 406 mm, 52× | 2598 | 186.9 | 182.6
+main, con araña | M45, 200 mm, 30× | 2288 | 50.6 | 49.4
+main, con araña | M45, 406 mm, 52× | 2517 | 54.4 | 52.9
+main, con araña | M13, 406 mm, 52× | 2598 | 58.4 | 57.5
+copia, con araña | M45, 200 mm, 30× | 2288 | 50.8 | 49.4
+copia, con araña | M45, 406 mm, 52× | 2517 | 54.3 | 53.1
+copia, con araña | M13, 406 mm, 52× | 2598 | 58.5 | 57.7
+malo, con araña | M45, 200 mm, 30× | 2288 | 166.8 | 164.4
+malo, con araña | M45, 406 mm, 52× | 2517 | 193.4 | 190.6
+malo, con araña | M13, 406 mm, 52× | 2598 | 184.8 | 182.9
+main | M45, 200 mm, 30× | 2288 | 47.5 | 45.7
+main | M45, 406 mm, 52× | 2517 | 51.3 | 50.4
+main | M13, 406 mm, 52× | 2598 | 59.6 | 57.2
+copia | M45, 200 mm, 30× | 2288 | 47.3 | 45.6
+copia | M45, 406 mm, 52× | 2517 | 56.6 | 50.6
+copia | M13, 406 mm, 52× | 2598 | 61.6 | 58.6
+malo | M45, 200 mm, 30× | 2288 | 162.3 | 159.4
+malo | M45, 406 mm, 52× | 2517 | 191.2 | 187.6
+malo | M13, 406 mm, 52× | 2598 | 192.1 | 184.9
+main, con araña | M45, 200 mm, 30× | 2288 | 53.9 | 50.5
+main, con araña | M45, 406 mm, 52× | 2517 | 57.7 | 54.1
+main, con araña | M13, 406 mm, 52× | 2598 | 59.8 | 57.8
+copia, con araña | M45, 200 mm, 30× | 2288 | 56.2 | 50.8
+copia, con araña | M45, 406 mm, 52× | 2517 | 57.2 | 53.8
+copia, con araña | M13, 406 mm, 52× | 2598 | 62.3 | 58.1
+malo, con araña | M45, 200 mm, 30× | 2288 | 170.3 | 164.5
+malo, con araña | M45, 406 mm, 52× | 2517 | 194.1 | 191.2
+malo, con araña | M13, 406 mm, 52× | 2598 | 186.3 | 184.0
+main | M45, 200 mm, 30× | 2288 | 48.6 | 45.2
+main | M45, 406 mm, 52× | 2517 | 51.1 | 49.8
+main | M13, 406 mm, 52× | 2598 | 58.2 | 57.1
+copia | M45, 200 mm, 30× | 2288 | 47.5 | 45.2
+copia | M45, 406 mm, 52× | 2517 | 52.1 | 50.5
+copia | M13, 406 mm, 52× | 2598 | 59.0 | 57.6
+malo | M45, 200 mm, 30× | 2288 | 162.9 | 160.6
+malo | M45, 406 mm, 52× | 2517 | 190.6 | 188.4
+malo | M13, 406 mm, 52× | 2598 | 184.9 | 183.0
+main, con araña | M45, 200 mm, 30× | 2288 | 51.4 | 49.4
+main, con araña | M45, 406 mm, 52× | 2517 | 54.8 | 53.0
+main, con araña | M13, 406 mm, 52× | 2598 | 58.5 | 57.3
+copia, con araña | M45, 200 mm, 30× | 2288 | 52.8 | 49.9
+copia, con araña | M45, 406 mm, 52× | 2517 | 54.7 | 53.2
+copia, con araña | M13, 406 mm, 52× | 2598 | 58.7 | 57.3
+malo, con araña | M45, 200 mm, 30× | 2288 | 167.5 | 164.4
+malo, con araña | M45, 406 mm, 52× | 2517 | 192.4 | 190.3
+malo, con araña | M13, 406 mm, 52× | 2598 | 184.5 | 182.4
+
+## 3. L810-4 (29-12-2026, de 18:36:27 a 18:40:54). Decide.
+
+Igual que el bloque 2, con la rama (render ac7d060a) en el sitio de la copia. vm.loadavg: { 3,62 3,26 3,01 } al empezar,
+{ 5,59 4,86 3,81 } al acabar; este trabajo no tenía otra medida en marcha.
+
+araña | campo | main (ms) | rama (ms) | rama/main | caso malo (ms) | caso malo/main
+sin | M45, 200 mm, 30× | 46.7 | 44.9 | 0.962 | 163.9 | 3.510
+sin | M45, 406 mm, 52× | 51.9 | 51.5 | 0.993 | 191.8 | 3.695
+sin | M13, 406 mm, 52× | 59.5 | 59.0 | 0.992 | 186.3 | 3.128
+con | M45, 200 mm, 30× | 51.0 | 50.3 | 0.987 | 167.6 | 3.288
+con | M45, 406 mm, 52× | 54.8 | 53.1 | 0.968 | 193.3 | 3.523
+con | M13, 406 mm, 52× | 58.8 | 58.6 | 0.996 | 186.5 | 3.169
+
+Corridas (árbol | campo | estrellas | mediana | mín):
+main | M45, 200 mm, 30× | 2288 | 46.3 | 45.2
+main | M45, 406 mm, 52× | 2517 | 51.7 | 50.3
+main | M13, 406 mm, 52× | 2598 | 58.7 | 57.2
+rama | M45, 200 mm, 30× | 2288 | 44.9 | 43.6
+rama | M45, 406 mm, 52× | 2517 | 50.1 | 48.7
+rama | M13, 406 mm, 52× | 2598 | 58.1 | 57.0
+malo | M45, 200 mm, 30× | 2288 | 163.0 | 160.0
+malo | M45, 406 mm, 52× | 2517 | 193.1 | 188.0
+malo | M13, 406 mm, 52× | 2598 | 185.7 | 183.2
+main, con araña | M45, 200 mm, 30× | 2288 | 50.7 | 49.5
+main, con araña | M45, 406 mm, 52× | 2517 | 58.3 | 53.7
+main, con araña | M13, 406 mm, 52× | 2598 | 58.9 | 57.3
+rama, con araña | M45, 200 mm, 30× | 2288 | 50.3 | 48.5
+rama, con araña | M45, 406 mm, 52× | 2517 | 54.4 | 51.3
+rama, con araña | M13, 406 mm, 52× | 2598 | 59.3 | 57.2
+malo, con araña | M45, 200 mm, 30× | 2288 | 167.3 | 165.0
+malo, con araña | M45, 406 mm, 52× | 2517 | 193.6 | 190.7
+malo, con araña | M13, 406 mm, 52× | 2598 | 186.9 | 182.9
+main | M45, 200 mm, 30× | 2288 | 46.7 | 45.2
+main | M45, 406 mm, 52× | 2517 | 52.1 | 50.4
+main | M13, 406 mm, 52× | 2598 | 61.3 | 58.5
+rama | M45, 200 mm, 30× | 2288 | 44.5 | 43.7
+rama | M45, 406 mm, 52× | 2517 | 51.7 | 48.9
+rama | M13, 406 mm, 52× | 2598 | 57.8 | 56.5
+malo | M45, 200 mm, 30× | 2288 | 165.6 | 160.7
+malo | M45, 406 mm, 52× | 2517 | 190.7 | 188.9
+malo | M13, 406 mm, 52× | 2598 | 186.8 | 183.2
+main, con araña | M45, 200 mm, 30× | 2288 | 51.0 | 49.8
+main, con araña | M45, 406 mm, 52× | 2517 | 54.8 | 53.4
+main, con araña | M13, 406 mm, 52× | 2598 | 58.7 | 57.6
+rama, con araña | M45, 200 mm, 30× | 2288 | 49.5 | 48.2
+rama, con araña | M45, 406 mm, 52× | 2517 | 53.7 | 52.5
+rama, con araña | M13, 406 mm, 52× | 2598 | 58.9 | 57.6
+malo, con araña | M45, 200 mm, 30× | 2288 | 167.8 | 165.5
+malo, con araña | M45, 406 mm, 52× | 2517 | 193.3 | 191.9
+malo, con araña | M13, 406 mm, 52× | 2598 | 186.6 | 184.3
+main | M45, 200 mm, 30× | 2288 | 46.7 | 45.3
+main | M45, 406 mm, 52× | 2517 | 53.3 | 50.1
+main | M13, 406 mm, 52× | 2598 | 59.4 | 57.7
+rama | M45, 200 mm, 30× | 2288 | 44.9 | 43.6
+rama | M45, 406 mm, 52× | 2517 | 51.5 | 48.3
+rama | M13, 406 mm, 52× | 2598 | 60.8 | 57.1
+malo | M45, 200 mm, 30× | 2288 | 164.8 | 160.6
+malo | M45, 406 mm, 52× | 2517 | 192.8 | 189.8
+malo | M13, 406 mm, 52× | 2598 | 187.1 | 183.6
+main, con araña | M45, 200 mm, 30× | 2288 | 51.8 | 49.1
+main, con araña | M45, 406 mm, 52× | 2517 | 54.0 | 53.0
+main, con araña | M13, 406 mm, 52× | 2598 | 58.8 | 57.6
+rama, con araña | M45, 200 mm, 30× | 2288 | 50.3 | 47.7
+rama, con araña | M45, 406 mm, 52× | 2517 | 52.4 | 51.0
+rama, con araña | M13, 406 mm, 52× | 2598 | 57.6 | 56.3
+malo, con araña | M45, 200 mm, 30× | 2288 | 167.8 | 164.1
+malo, con araña | M45, 406 mm, 52× | 2517 | 193.2 | 189.0
+malo, con araña | M13, 406 mm, 52× | 2598 | 186.4 | 181.8
+main | M45, 200 mm, 30× | 2288 | 47.6 | 44.6
+main | M45, 406 mm, 52× | 2517 | 51.1 | 49.8
+main | M13, 406 mm, 52× | 2598 | 59.7 | 56.7
+rama | M45, 200 mm, 30× | 2288 | 47.2 | 44.1
+rama | M45, 406 mm, 52× | 2517 | 51.6 | 48.3
+rama | M13, 406 mm, 52× | 2598 | 60.0 | 56.9
+malo | M45, 200 mm, 30× | 2288 | 162.1 | 159.1
+malo | M45, 406 mm, 52× | 2517 | 188.9 | 186.4
+malo | M13, 406 mm, 52× | 2598 | 184.8 | 182.0
+main, con araña | M45, 200 mm, 30× | 2288 | 50.9 | 49.4
+main, con araña | M45, 406 mm, 52× | 2517 | 54.9 | 53.1
+main, con araña | M13, 406 mm, 52× | 2598 | 60.2 | 58.6
+rama, con araña | M45, 200 mm, 30× | 2288 | 50.3 | 48.9
+rama, con araña | M45, 406 mm, 52× | 2517 | 52.5 | 51.1
+rama, con araña | M13, 406 mm, 52× | 2598 | 58.3 | 56.6
+malo, con araña | M45, 200 mm, 30× | 2288 | 165.7 | 162.6
+malo, con araña | M45, 406 mm, 52× | 2517 | 192.1 | 189.0
+malo, con araña | M13, 406 mm, 52× | 2598 | 183.9 | 181.0

@@ -34,7 +34,7 @@ var glow = H.medir({ g: 5, fe: 55, pantalla: false }).mlim + 1;
 [
   [{ g: 2, fe: 55, arana: true }, ['F', 'cruz', 'P', 'forma']],
   [{ g: 6, fe: 12, arana: true }, ['F', 'cruz', 'P', 'forma']],
-  [{ g: 8, fe: 55, arana: true }, ['F', 'cruz', 'E', 'forma']],   // aquí el disco solo ya pasa del 2 % en pantalla (#810)
+  [{ g: 8, fe: 55, arana: true }, ['F', 'cruz', 'E', 'forma']],   // E y no P: hasta #810 el disco solo pasaba del 2 % en pantalla
   [{ g: glow, fe: 55 }, ['F', 'P', 'forma']]
 ].forEach(function (c) {
   var nombre = 'g ' + c[0].g.toFixed(1) + ' a ' + c[0].fe + ' mm' + (c[0].arana ? ' con araña' : ' (glow)');

@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1503 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa · enmienda #807 (3) (término del píxel) no aceptada · enmienda #807 (4) (banda [0,84; 1,16] con fase promediada) aceptada: L551-2 verde
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664 y #810) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1503 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa · enmienda #807 (3) (término del píxel) no aceptada · enmienda #807 (4) (banda [0,84; 1,16] con fase promediada) aceptada: L551-2 verde
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
@@ -1337,6 +1337,19 @@ misma regla, sin tocar los listones:
 
 L666-2 (Σ crece estrictamente al bajar g) sigue en verde en los tres oculares.
 El assert de ±0,001 de `scripts/test_aureola_radio.js` pasa a la columna «con #664».
+
+### Cambio de base por #810 (2026-12-29)
+
+La huella en tienda de `rasterizarEstrella` (`simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md`,
+enmienda #810) mueve otra vez Σ de pantalla, y con ella el centinela. La misma regla, sin tocar los listones:
+
+| f_e | listón | ×q con #664 | ×q con #810 | ¿pasa? |
+|---|---|---|---|---|
+| 40 | ≥ ×1,40 | ×1,457 | ×1,451 | sí |
+| 12 | ≥ ×1,37 | ×1,462 | ×1,461 | sí |
+| 2,5 | ≥ ×1,17 | ×1,232 | ×1,233 | sí |
+
+L666-2 sigue en verde en los tres oculares. El assert de ±0,001 pasa a la columna «con #810».
 
 ### Enmienda #807: L551-2 se mide promediando la fase subpíxel (prerregistro)
 

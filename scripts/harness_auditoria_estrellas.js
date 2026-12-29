@@ -119,23 +119,32 @@ function medir(op) {
   if (op.pantalla === false) return res;   // el desenfoque de adaptacionLocal es el 90 % del coste
 
   // Marco PANTALLA: DN tras pintarFot, con adaptacionLocal (sin capa difusa).
+  // op.ventana (#810): solo los N px centrales, con el desenfoque del lienzo entero. Da la misma Σ
+  // y cuesta nueve veces menos con 240; la estrella tiene que estar en el centro del campo.
+  if (op.ventana) {
+    var N = op.ventana, o = (SIZE - N) / 2, trozo = new capa.constructor(N * N * 3);
+    for (var j = 0; j < N; j++) trozo.set(capa.subarray(((j + o) * SIZE + o) * 3, ((j + o) * SIZE + o + N) * 3), j * N * 3);
+    L.opciones.blur = SIZE / N; capa = trozo; SIZE = N; x0 -= o; y0 -= o;
+  }
   var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
-  R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0);
-  var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  if (op.salida8 === false) Object.assign(L.opciones, { recorte: false, redondeo: false });   // sin los 8 bits de pintarFot
+  var px;
+  try { R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }
+  finally { Object.assign(L.opciones, antes, { blur: 1 }); }
   function dn(x, y) { var k = (y * SIZE + x) * 4; return (px[k] + px[k + 1] + px[k + 2]) / 3; }
   var esquinas = [dn(1, 1), dn(SIZE - 2, 1), dn(1, SIZE - 2), dn(SIZE - 2, SIZE - 2)].sort(function (a, b) { return a - b; });
   var fondo = (esquinas[1] + esquinas[2]) / 2;
   // Σ sobre todo el lienzo: con fondo uniforme, lejos de la estrella e = 0 exacto, así que
   // no hace falta saber hasta dónde llega adaptacionLocal. El perfil, dentro del sprite.
-  var sumaDN = 0, muestrasDN = [], rp = plan.r + 2;
+  var sumaDN = 0, nDN = 0, muestrasDN = [], rp = plan.r + 2;
   for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
     var e = dn(x, y) - fondo;
-    sumaDN += e;
+    sumaDN += e; if (e) nDN++;
     var r = Math.hypot(x + 0.5 - x0, y + 0.5 - y0);
     if (r <= rp) muestrasDN.push([r, e]);
   }
   var pan = fwhmRadial(muestrasDN);
-  res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
+  res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, n: nDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
   return res;
 }
 
@@ -232,6 +241,30 @@ function fase(op) {
   });
   return { base: base, F: F, P: P, peor: peor };
 }
+/* Lo que se vería la fase, en magnitudes (#810): la Σ de pantalla de la fase más clara entre la de la
+   más apagada, dividida por lo que cambia esa Σ con la magnitud (diferencia central de ±0,15 mag,
+   media de ocho fases). dn es la misma diferencia en DN; topeDN, tres σ del redondeo a 8 bits de los
+   n píxeles encendidos en la diferencia de dos fases: 3·√(n/6). */
+var FASES8 = REJILLA4.filter(function (d, i) { return i % 2 === (i >> 2) % 2; });
+function faseMag(op) {
+  op = Object.assign({ ventana: 240 }, op);
+  function en(d, g) { return medir(Object.assign({}, op, { dx: d[0], dy: d[1], g: g })); }
+  function media(g) { return FASES8.reduce(function (s, d) { return s + en(d, g).pantalla.suma; }, 0) / FASES8.length; }
+  var m = [[0, 0]].concat(DESPLAZAMIENTOS).map(function (d) { return en(d, op.g); });
+  var P = m.map(function (x) { return x.pantalla.suma; }), F = m.map(function (x) { return x.lineal.sumaF; });
+  function peor(l) { return l.reduce(function (a, x) { var b = 100 * (x / l[0] - 1); return Math.abs(b) > Math.abs(a) ? b : a; }, 0); }
+  var max = Math.max.apply(null, P), min = Math.min.apply(null, P), n = m[0].pantalla.n;
+  var pend = Math.log(media(op.g - 0.15) / media(op.g + 0.15)) / 0.3;   // por magnitud
+  return { F: peor(F), P: peor(P), media: P.reduce(function (a, b) { return a + b; }) / P.length, dn: max - min, n: n,
+           topeDN: 3 * Math.sqrt(n / 6), pend: pend, mag: Math.log(max / min) / pend };
+}
+// Regla de L810-1 (simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md § Enmienda #810).
+// Menos de un 1 % por 0,1 mag: la Σ no sigue a la magnitud y se juzga en DN. Sin píxeles encendidos no hay nada que juzgar: falla.
+function cumpleFase(f) {
+  var enMag = f.pend >= 0.1;
+  return { enMag: enMag, ok: f.n > 0 && (enMag ? f.mag <= 0.1 : f.dn <= f.topeDN),
+           texto: enMag ? f.mag.toFixed(3) + ' mag (≤ 0,1)' : f.dn.toFixed(1) + ' DN (≤ ' + f.topeDN.toFixed(1) + ')' };
+}
 // Causas del lienzo, quitadas una tras otra: la última fila es producción.
 var CAUSAS = [
   ['lienzo (Chrome)', { rasterArea: false }],
@@ -308,14 +341,6 @@ if (require.main === module) {
   else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
-/* #664, criterio 2 parcial (ADR 0061): celdas 'g/f_e' cuyo Σ de pantalla varía más del 2 % con la
-   fase en la rama, con su |Δ| (%) medido y congelado (fase_664.txt). Los guardianes admiten +0,1 puntos. */
-var EXCEPCIONES_PANTALLA = {
-  '10/12': 2.51, '10/9': 4.66, '10/6': 4.79, '10/2.5': 2.00,
-  '12.5/55': 4.55, '12.5/40': 2.66, '12.5/25': 2.87, '12.5/17': 2.75, '12.5/12': 3.02, '12.5/9': 2.40
-};
-function topePantalla(g, fe) { var x = EXCEPCIONES_PANTALLA[g + '/' + fe]; return x != null ? x + 0.1 : 2; }
-
 /* Flujo de la capa en cada píxel (canal verde), menos el de `sin` si se da: la
    estrella con araña menos la misma sin ella deja sola la espiga (#808). Las dos,
    medidas con conCapa. El origen es el vértice de píxel más cercano a la estrella. */
@@ -338,4 +363,4 @@ function forma(a, b) {
   return cambio / 2;
 }
 
-module.exports = { mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+module.exports = { faseMag: faseMag, cumpleFase: cumpleFase, mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
