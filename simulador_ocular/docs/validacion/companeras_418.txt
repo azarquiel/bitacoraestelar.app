@@ -291,8 +291,7 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   UGC 11415 (4°), NGC 6927 (9°) y NGC 7340 (2°).
   NGC 7318B: sin medida en NED ni en Siena; HyperLEDA 24° ± 9°. La imagen no la confirma (145°, con la
   mancha fundida con NGC 7318A). Se usa HyperLEDA, como en las demás filas de pa_hyperleda.tsv, y no
-  se saca porque ya estaba en main y la pide el listón C2. Es el único
-  que se queda sin una segunda fuente aunque la imagen no lo confirme.
+  se saca porque ya estaba en main y la pide el listón C2.
   Fuera del catálogo, cinco, ninguna de main: NGC 3799 (83° entre medidas) y MCG 3-27- 27 (57°), que
   se contradicen; NGC 4864, sin medida con b/a <= 0,8; A 0936-04B y NGC 4410A, solo con Siena y la
   imagen a 53° y 22°: están pegadas a otra galaxia.
@@ -312,24 +311,41 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
       e_PA  > 20°    6 comparadas, mediana 34,5°, 5 a más de 20°
   El error que publica HyperLEDA separa, pues, casi todas las buenas de las malas. En las 13 restantes
   1-4 no da ninguno y todas tienen e_PA de 13° o menos: se quedan con HyperLEDA. Son las menos seguras.
-  La imagen, que no entra en la regla de estas 13, está a 20° o menos en seis (NGC 1253A, MCG 5-22- 20,
+  La imagen, contra HyperLEDA, está a 20° o menos en seis (NGC 1253A, MCG 5-22- 20,
   MCG 7- 7- 78, IC 4210, NGC 6108, IC 3437) y a más en siete: MCG -2- 1- 51 (65°) y NGC 1277 (36°), con
   la mancha tocando el borde, y NGC 3997 (52°), CGCG 537- 12 (50°), MCG -5-52- 35 (38°), NGC 6264 (37°)
-  y A 0038-21 (32°).
+  y A 0038-21 (32°). La peor es MCG -2- 1- 51: HyperLEDA 72° ± 1°, 2MASS 125°, imagen 7°, y nada la
+  apoya. Se queda porque la regla la deja pasar por su error; sacarla habría sido cambiar la regla por
+  una galaxia ya vista. Sin ella serían 5182 filas y 647 compañeras.
+  Casos malos, sobre las 65 comparadas: con el ángulo de HyperLEDA girado 90° pasan el tope 2, y a 0°
+  fijo, 9. Tal cual lo pasan 58.
   Cambian ocho y no sale ninguna:
       por su error          NGC 1451 178 -> 45, NGC 1048 132 -> 104, NGC 1603 71 -> 56, NGC 67 10 -> 115,
                             NGC 5490C 51 -> 13, NGC 3152 39 -> 70
       por contradicción     NGC 4257 178 -> 73 (e_PA 6°), NGC 1449 179 -> 20 (e_PA 19°)
   La imagen da 73° en NGC 4257 y 14° en NGC 1449. NGC 1603 y NGC 5490C tienen una sola fuente y la
-  imagen las confirma (a 14° y 3°).
-  Con otro tope de 16° a 24° cambian como mucho dos: IC 102 entre 17° y 19°, NGC 1449 deja de cambiar
-  desde 21° (está a 21°) y NGC 6108 se añade desde 22°. NGC 1449 es el caso más justo.
+  imagen las confirma (a 14° y 3°). Reparos: en NGC 1603 la imagen (70°) apoya igual de bien el 71°
+  descartado, que cae solo por su error, y en NGC 3152 (imagen 14°, casi redonda) no apoya el 70° nuevo.
+  Topes justos: IC 102 y NGC 4873 están a 20° de 1-4 y no cambian; NGC 1449, a 21°, sí.
+      los topes de 2, 3 y 6 a la vez   16° igual; 17-19° añade IC 102; desde 21° NGC 1449 no cambia;
+                                       22-24° añade NGC 6108
+      solo el tope de 6                16-17° añade IC 102, MCG 5- 2- 31 y NGC 4873; 18-19°, IC 102 y
+                                       NGC 4873; desde 21° NGC 1449 no cambia
+      b/a máximo (0,8)                 0,78-0,79 añade NGC 6108; 0,81 igual; con 0,82 NGC 3152 se queda
+                                       sin ángulo y saldría; con 0,85 o con 0,75
+                                       saldría NGC 1603
   No prueba nada sobre las que llevan ángulo del RC3, que manda siempre: en el control, 1 de 37 (MCG
   6-20- 13A) estaba a 77,5°. Tampoco se tocan las ocho de main con e_PA > 20° (NGC 848, NGC 1670,
-  UGC 7678...): son del corte general y este ticket no cambia filas suyas.
+  UGC 7678...): son del corte general y este ticket no cambia filas suyas. Quedan con una regla más
+  floja que las compañeras; es deuda, y va en el informe del ticket.
   Predicción: 5183 filas y 648 compañeras, las mismas; contra 43af5fd cambian ocho filas, solo en el
   ángulo. Contra main siguen cambiando dos, NGC 7340 y NGC 7318B. Caso malo: el catálogo de 43af5fd
   tiene que fallar scripts/test_galaxias_sin_bt.js (falla, por las ocho).
+  Se repiten C1, C2, C3, C4 (nebulosas y batería entera), C6 y C7. C5 y el banco DSO no, si se comprueba
+  que ninguna de las ocho está en el campo de Virgo ni en el de una ficha: solo cambia su ángulo.
+  Un revisor sin contexto leyó f059060 antes de regenerar: recalculó las cifras y las tablas, y sus
+  huecos (casos malos, sensibilidad al b/a, topes justos, MCG -2- 1- 51) se cierran en este texto. La
+  regla no cambia.
 
 -- Listones que cambian --
   C1. Contra 342597a cambian dos filas que ya existían, y solo en el ángulo: NGC 7340 (0 -> 175) y
