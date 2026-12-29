@@ -1,7 +1,7 @@
 # Medidas del ángulo de posición de las 25 compañeras alargadas que iban a 0° y de 45 de control con ángulo en el RC3 (#418).
 # Las lee scripts/harness_418_angulos.py, que aplica la regla. Consultadas el 2026-12-29.
 # Origen: 2MASS, SDSS, UGC, ESO y los códigos sueltos salen de la tabla de diámetros de NED; Siena, de VizieR J/ApJS/269/3; RC3, de mapa/datos/rc3_debiles*.tsv.
-# «imagen»: medida propia en PanSTARRS r (hips2fits, 160 x 160 px; lado de 120″ en el control y de 8 r_e, mínimo 60″, en las 25): media de 3 x 3 px,
+# «imagen»: medida propia, con scripts/spike_418_imagen.py, en PanSTARRS r (hips2fits, 160 x 160 px; lado de 120″ en el control y de 8 r_e, mínimo 60″, en las 25): media de 3 x 3 px,
 # isofota de 3 sigma sobre el fondo del borde que contiene el centro, y eje mayor por los momentos de segundo orden de esa mancha.
 # Control: galaxias al azar (random.seed(418)) de las 297 compañeras con ángulo en el RC3 y b/a < 0,7.
 # grupo	nombre	alt	origen	PA	b/a	referencia

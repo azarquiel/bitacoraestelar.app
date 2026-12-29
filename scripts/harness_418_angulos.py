@@ -37,7 +37,8 @@ def juzga(medidas, sin=()):
     if len({x[0] for x in m}) == 1:
         imagen = next((x[1] for x in medidas if x[0] == 'imagen'), None)
         if imagen is None or dif(imagen, valor) > SEP_MAX:
-            return None, 'una sola fuente (%s) y la imagen no la confirma' % m[0][0]
+            return None, 'una sola fuente (%s) y la imagen %s' % (
+                m[0][0], 'no se pudo medir' if imagen is None else 'no la confirma')
         return valor, 'una fuente e imagen a %.0f°' % dif(imagen, valor)
     return valor, 'separación %.0f°' % sep
 

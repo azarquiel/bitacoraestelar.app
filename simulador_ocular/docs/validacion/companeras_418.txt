@@ -84,7 +84,8 @@ C5. Virgo: la regla de la cabecera de scripts/harness_411_virgo_tiempo.js entera
     la máquina no baja de 4, el criterio queda como NO MEDIDO; no se mide con carga.
 C6. 80 mm, scripts/harness_411_h2c_80mm.js contra el main de hoy:
     (a) 0 compañeras por encima del umbral H2c en el mejor de 9 aumentos × 3 cielos.
-        Signo predicho: margen negativo en todas. Salvo NGC 4410A (B 13,80), son más débiles en
+        Signo predicho: margen negativo en todas. Salvo NGC 4410A (B 13,80; ya no entra, ver la
+        enmienda del final), son más débiles en
         B que las 556 del #854, donde pasó una sola (NGC 5845, +0,01); en V se solapan entre
         13,05 y 13,45. Una por
         encima es criterio PARCIAL, con su nombre; dos o más, NO CUMPLIDO. Las «sin modelo»
@@ -256,18 +257,35 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   misma con el tope de los puntos 2 y 3 entre 16° y 22°; desde 23° entraría NGC 4410A y por debajo
   de 16° saldría IC 2458. NGC 4410A queda fuera por 2°: es el caso más justo.
   El b/a <= 0,8 sí decide: con 0,79 NGC 7340 se queda sin medida y con 0,81 NGC 4864 recupera una.
-  Lo que respalda el 0,8 es la imagen: NGC 7340 sale a 173° (2MASS, 175°) y NGC 4864 es casi redonda.
+  Lo que respalda el 0,8 es la imagen. NGC 7340 sale a 173° (2MASS, 175°). NGC 4864 la dan casi
+  redonda 2MASS, SDSS y Siena (b/a de 0,81 a 0,95); la imagen la mide alargada (130°, b/a 0,54), pero
+  esa es la dirección de otra fuente pegada a su núcleo, que cae en la misma mancha.
+  El tope de b/a no se aplica a la imagen, que solo confirma. En NGC 4410A mide 0,84; con el tope
+  tampoco entraría.
+  El punto 3 no lo respalda el control. De las 18 con una sola fuente quita cinco, todas buenas
+  (error de 0° a 10°): en cuatro no hubo mancha que medir y en NGC 93 la imagen discrepa. Y deja la
+  única mala, MCG 6-20- 13A. Es una exigencia prudente: quita de más, no de menos.
+  La imagen falla cuando hay otra galaxia o una estrella pegada. En las 25, cinco de las 15 con varias
+  fuentes que coinciden entre sí la tienen a más de 20°: NGC 2444, NGC 2825, IC 2458, A 0936-04D y
+  NGC 3214. En ellas manda lo publicado.
   El control es algo más alargado que las 25 (b/a mediana 0,417 frente a 0,525): su error es
   optimista para ellas.
-  UGC 11415 solo tiene la medida del UGC, que el control excluye; la imagen la confirma a 4°. En ella
-  y en NGC 7340 la mancha toca el borde de la imagen.
+  UGC 11415 solo tiene la medida del UGC, que el control excluye; la imagen la confirma a 4°.
+  En ella y en NGC 7340 la mancha toca el borde del recorte. Repetidas las cuatro que dependen de la
+  imagen con el recorte el doble y el triple de grande, ya sin tocarlo, siguen confirmadas:
+      galaxia        tabla   recorte   x2     x3     (ra, dec y lado del recorte)
+      NGC 7340       175     173       173    175    339.4341423 34.4100512 142
+      UGC 11415      14      18        19     18     287.7679281 73.4261874 187
+      NGC 6927       5       176       176    175    308.1591476 9.9163282 150
+      CGCG 85- 11    20      23        34     34     103.0528082 15.2365415 122
+  El control buscó Siena desde la posición del RC3 y las 25 desde la de NED.
 
 -- Qué sale para las 25 (mapa/datos/pa_ned.tsv y pa_hyperleda.tsv) --
   19 con ángulo por la regla; cuatro de ellas, con una fuente y la imagen: CGCG 85- 11 (3°),
   UGC 11415 (4°), NGC 6927 (9°) y NGC 7340 (2°).
   NGC 7318B: sin medida en NED ni en Siena; HyperLEDA 24° ± 9°. La imagen no la confirma (145°, con la
   mancha fundida con NGC 7318A). Se usa HyperLEDA, como en las demás filas de pa_hyperleda.tsv, y no
-  se saca porque ya estaba en main y la pide el criterio 2. Es el ángulo menos seguro de todos.
+  se saca porque ya estaba en main y la pide el listón C2. Es el ángulo menos seguro de todos.
   Fuera del catálogo, cinco, ninguna de main: NGC 3799 (83° entre medidas) y MCG 3-27- 27 (57°), que
   se contradicen; NGC 4864, sin medida con b/a <= 0,8; A 0936-04B y NGC 4410A, solo con Siena y la
   imagen a 53° y 22°: están pegadas a otra galaxia.
@@ -291,10 +309,12 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
 
 -- Fuera del juicio --
   Las 10 alargadas de B 13,5 a 14 que el corte general ya rechazaba (NGC 2623, NGC 3654...) no se
-  han buscado en NED: son otra lista que la de este ticket. Queda para un ticket aparte.
+  han buscado en NED: son otra lista que la de este ticket. Va en «Siguientes pasos» del informe.
 
 -- Revisión --
   Un revisor sin contexto leyó 9544263 antes de regenerar. Encontró que el punto 2 no comprueba nada
   con un solo cartografiado; el punto 3 es la respuesta, también post-hoc, y saca a A 0936-04B y
   NGC 4410A. El resto de huecos (alcance del control, control nulo medido, sensibilidad del 0,8,
   medidas sin versionar, nombres y posiciones) se cierra en este texto.
+  Leyó otra vez a7870bc: regla, tabla y predicción correctas; pidió decir qué no prueba el control del
+  punto 3 y corregir la frase de NGC 4864. Se añade arriba; la regla no cambia.
