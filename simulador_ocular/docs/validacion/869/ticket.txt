@@ -1,0 +1,96 @@
+**Tipo:** error · **Puntos:** 5 (estimación) · **Prioridad:** alta
+**Va después de:** nada. Ya pasa en producción; el #859 (PR #864) añade 169 de las 679 galaxias que pueden sufrirlo.
+**Relacionado con:** #210, que trajo la regla que lo causa. #840, que investiga por qué la imagen se apaga antes que el perfil del catálogo: este borrado entra en su candidata 4 (anclaje y recortes). #848, que hoy impide medir la costura con PanSTARRS.
+
+Como observador, quiero que las galaxias conserven su núcleo cuando el simulador quita las estrellas de la imagen, para verlas con el centro brillante, como son.
+
+## Qué pasa
+
+Al pintar una galaxia con su imagen, el simulador quita las estrellas débiles que tiene encima. Gaia cataloga el núcleo de muchas galaxias como si fuera una de esas estrellas. El simulador lo quita con ellas y rellena el hueco con la luz de alrededor.
+
+Con 300 mm a 300× y cielo 21,5:
+
+| Galaxia | Lo que Gaia ve en el centro | Luz que pierden los 2″ centrales | Brillo del centro frente a su anillo |
+|---|---|---|---|
+| M104 | G 16,2 a 1,1″ | 79 % | de 2,9 a 1,1 veces |
+| M101 | G 18,5 a 1,2″ | 66 % | de 2,9 a 1,1 veces |
+| M84 | G 19,6 a 1,4″ | 27 % | de 1,9 a 1,5 veces |
+| NGC 7332 | G 16,3 a 1,9″ | 85 % | de 3,0 a 0,9 veces |
+| NGC 605 | G 18,5 a 0,7″ | 76 % | de 5,6 a 1,2 veces |
+| NGC 5004 | G 19,2 a 0,6″ | 65 % | de 4,8 a 1,5 veces |
+
+En NGC 7332 el centro queda más oscuro que lo que lo rodea. Y la luz borrada va a parar al resto de la galaxia, porque el brillo se ajusta al del catálogo después de quitar estrellas: entre 6 y 20″ del centro sale de un 15 a un 35 % más brillante. En NGC 605 es un 31 % entre 4 y 10″.
+
+**A cuántas les pasa.** De las 3233 galaxias al norte de −30°, las que pueden tener imagen, 679 (el 21 %) tienen a 3″ o menos del centro una fuente que el simulador quita: más débil que la magnitud límite del telescopio, pero no más que G 20, que es hasta donde pide estrellas. Ninguna de las 679 tiene otra más brillante que ese límite a 5″ o menos. Por azar serían 20. De las 679, 510 ya estaban y 169 entran con el #859. El telescopio cambia poco la cuenta: 695 con 80 mm y 624 con 600 mm.
+
+**Cuánto pierden.** Se midieron 24 al azar entre las que tienen una fuente débil en el centro, aunque sea más débil que G 20. En 11 llega a G 20 y el simulador la quita: las 11 pierden luz, entre el 9 y el 85 %, con una mediana del 34 %. Las otras 13 pierden un 3 % como mucho.
+
+**Corrección al informe del #859.** Decía que el centro de NGC 3379 pierde un 13 %. No es así: el centro no pierde. Pierde entre un 14 y un 17 % el anillo de 3 a 6″, por una fuente que está a 3,9″.
+
+## Causa
+
+`ps1QuitarEstrellas` (`resources/js/bitacora-ps1.js:548`) respeta lo que cae dentro de la galaxia, con una excepción: las fuentes más débiles que la magnitud límite del telescopio (`resources/js/bitacora-ps1.js:583-584`). Un núcleo catalogado como fuente débil cae en la excepción.
+
+- La capa de estrellas tampoco lo pinta, porque corta en la misma magnitud (`resources/js/bitacora-ps1.js:2196`). El núcleo se pierde en los dos sitios.
+- El comentario de la función (`resources/js/bitacora-ps1.js:533-535`) dice que el núcleo «queda dentro sin regla aparte». Dejó de ser cierto con esa excepción (`38702d7`, #210).
+- La excepción hace falta: sin ella, en NGC 6888 se ven 30 estrellas por minuto de arco cuadrado dentro de la imagen y 1,1 fuera. No se puede quitar sin más.
+- Ningún test lo detecta. `scripts/test_quitar_estrellas.js:87-90` prueba el núcleo sin magnitud límite, y el apartado que sí la usa (`scripts/test_quitar_estrellas.js:169-180`) solo pone una estrella a 20″ del centro.
+
+## Qué se propone
+
+1. No quitar una fuente débil si está en el centro de una galaxia. Se queda en la imagen, como las brillantes.
+2. Solo en galaxias. Una nebulosa no tiene núcleo, y NGC 6888 es la que obligó a poner la excepción.
+3. Fijar midiendo, con prerregistro, hasta qué distancia algo cuenta como centro. La posición del catálogo falla unos segundos de arco; si la distancia es corta se escapan núcleos, y si es larga se quedan estrellas de verdad:
+
+| Distancia al centro | 1″ | 2″ | 3″ | 4″ | 5″ |
+|---|---|---|---|---|---|
+| Galaxias con una fuente débil | 118 | 396 | 679 | 976 | 1259 |
+| Las que saldrían por azar | 4 | 12 | 20 | 41 | 60 |
+
+4. Corregir el comentario de la función.
+
+## Criterios de aceptación
+
+- [ ] **1.** Dada la galaxia sintética de `scripts/test_quitar_estrellas.js` con una fuente de magnitud 18,5 a 1″ del centro y magnitud límite 15,5, cuando se quitan las estrellas, entonces los 2″ centrales pierden menos del 5 % de su luz (hoy, el 43 %).
+- [ ] **2.** Dadas M104, M101 y M84 con sus texturas publicadas, 300 mm a 300× y cielo 21,5, cuando se quitan las estrellas como en producción, entonces los 2″ centrales pierden menos del 5 % de su luz (hoy, el 79, el 66 y el 27 %).
+- [ ] **3.** Dadas las 11 galaxias de la muestra, cuando se mide lo mismo, entonces todas pierden menos del 5 %, o el PR explica una a una las que no.
+- [ ] **4.** Dada una estrella débil a 20″ del centro, cuando se quitan las estrellas, entonces se sigue quitando.
+- [ ] **5.** Dada NGC 6888 a 457 mm y 100×, cuando se mide la costura con `scripts/harness_costura_parche.js --viaA`, entonces el cociente entre dentro y fuera sigue entre 0,67 y 1,5. Hoy el arnés no puede bajar la imagen (#848); mientras tanto, se mide con su textura publicada.
+- [ ] **6.** Dada la batería completa (`node scripts/bateria.js`), cuando corre en la rama, entonces no hay rojos nuevos.
+
+## Fuera de alcance
+
+- Las fuentes débiles que no están en el centro, como la de NGC 3379.
+- M77, NGC 253 y NGC 3310. Su imagen ya trae el centro más oscuro que lo que lo rodea, así que no sirven para medir este fallo.
+- Las galaxias que salen apagadas porque el ajuste de brillo cuenta como suya la luz de una estrella brillante (IC 5078). Es otro fallo, en `ps1AnclarACatalogo`.
+
+## Producción
+
+Un fichero: `resources/js/bitacora-ps1.js`. Lo cargan el simulador y el formulario de registro. Las estrellas se quitan al pintar, en el navegador, así que no hay que regenerar texturas.
+
+<details>
+<summary>Las 11 galaxias de la muestra y cómo se midió</summary>
+
+| Galaxia | Fuente (G) | Distancia al centro | Luz que pierde | Centro frente a su anillo |
+|---|---|---|---|---|
+| NGC 7332 | 16,3 | 1,9″ | 85 % | de 2,95 a 0,92 |
+| UGC 1886 | 19,0 | 0,4″ | 63 % | de 3,79 a 1,32 |
+| NGC 3861 | 19,0 | 1,9″ | 58 % | de 3,65 a 1,73 |
+| NGC 4391 | 18,7 | 2,0″ | 55 % | de 2,94 a 1,41 |
+| NGC 1187 | 18,1 | 2,2″ | 52 % | de 1,32 a 1,16 |
+| NGC 5899 | 19,1 | 2,2″ | 34 % | de 1,45 a 1,19 |
+| UGC 4671 | 18,5 | 3,0″ | 34 % | de 1,37 a 1,19 |
+| NGC 5249 | 19,3 | 2,5″ | 32 % | de 1,73 a 1,40 |
+| NGC 7223 | 19,6 | 2,6″ | 23 % | de 1,55 a 1,35 |
+| NGC 7631 | 20,0 | 2,4″ | 18 % | de 1,88 a 1,61 |
+| NGC 2697 | 19,7 | 2,7″ | 9 % | de 1,26 a 1,21 |
+
+- **Montaje:** `montar(F, gal, estrellas, catalogo, mlim)` de `scripts/lib_parche_produccion.js`, una vez con la magnitud límite y otra sin ella. La pérdida es lo que baja la luz media de 0 a 2″. El anillo va de 3 a 6″.
+- **Datos:** 300 mm a 300×, cielo 21,5 (magnitud límite G 15,77) y estrellas de Gaia DR4 hasta G 20. Imágenes de HiPS; en M104, M101 y M84, las texturas publicadas.
+- **Muestra:** las 24 primeras por orden de `sha256('nucleo|' + fila)` entre las 964 que, según Gaia DR3, tienen a 3″ o menos una fuente más débil que la magnitud límite, sin tope por abajo, y ninguna más brillante a 5″ o menos. `fila` es el puesto de la galaxia en el `mapa/datos/galaxias.csv` del #859, contando desde 0. NGC 605 y NGC 5004 se eligieron a mano y no cuentan en ella.
+- **Límite de la medida:** con otra copia de Gaia DR4 (GAVO en lugar de ESA) salen las mismas pérdidas, con 1 a 5 puntos de diferencia, menos en NGC 7631, que no pierde nada: su fuente está justo en G 20.
+
+</details>
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
