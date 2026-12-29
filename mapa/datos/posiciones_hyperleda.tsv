@@ -5,7 +5,7 @@
 # UGC 4413, que HyperLEDA pone a 20″ de NED y de S4G, que coinciden; e IC 4234, que HyperLEDA da en segundos enteros por casualidad.
 # Sin posición buena: ESO 34- 11B, una pareja al sur de −30°, que no entra en el catálogo.
 # UGC 4856 y MCG 5-22- 20 no están redondeadas: el RC3 las pone a 91″ y 61″ de su sitio, la segunda donde va la primera.
-# Van todas las redondeadas de los cuatro rc3_*.tsv, también las que hoy no entran: cuáles son compañeras depende de su posición.
+# Van todas las redondeadas de los cuatro rc3_*.tsv que el generador puede usar, también las que hoy no entran: cuáles son compañeras depende de su posición.
 # nombre	alt	AR	Dec	PGC
 NGC 3223	ESO 375- 12	10 21 35.3	-34 16 02	30308
 A 0908-08	MCG -1-24- 1	09 10 49.4	-08 53 22	25886

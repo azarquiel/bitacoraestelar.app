@@ -23,7 +23,10 @@ MCG 6-20- 13A, IC 107, NGC 91, MCG 2-32-132 y NGC 67. No se tocan.
 
 == Criterio 2: contraste con una fuente que no es HyperLEDA ==
 
-SIMBAD no contestaba el 2026-12-29 (404, «currently unavailable»). Se usa NED, por número PGC.
+SIMBAD no contestaba el 2026-12-29 (404, «currently unavailable»). Se usa NED, por número PGC:
+  curl -G https://ned.ipac.caltech.edu/srs/ObjectLookup --data-urlencode 'json={"name":{"v":"PGC 54074"}}'
+El PGC de las filas de la tabla es su última columna; el de las demás, la columna PGC del RC3 en
+VizieR (VII/155). HyperLEDA, por el mismo número: VII/237, columnas RAJ2000 y DEJ2000.
 Las 91 del corte: mediana 1,6″, p90 5,6″, máximo 38,6″. Las 117 débiles: 1,2″, 3,2″ y 7,1″.
 Son las posiciones de la tabla; en NGC 5431, IC 4234 y UGC 4413 la tabla ya es NED, así que ahí
 no contrasta nada. Las tres, con otra fuente:
@@ -43,7 +46,7 @@ scripts/harness_859_visibilidad.js, píxeles a 600 aumentos:
 
 == Criterio 4: qué cambia, comparado por nombre ==
 
-5183 filas antes, 5180 ahora. 201 cambian de posición, todas de la tabla: 199 redondeadas y las
+5183 filas antes, 5181 ahora. 201 cambian de posición, todas de la tabla: 199 redondeadas y las
 dos de arriba. Las otras 9 redondeadas ya no entran.
 32 de las 201 ganan además n_medido, porque ahora el cruce de 20″ con S4G las encuentra.
 Ningún otro campo cambia en ninguna fila.
@@ -58,13 +61,15 @@ Regla de los 10′ (#418), distancia a su anfitriona antes y ahora:
             UGC 4774      NGC 2750   9,52  11,11
             UGC 6969      NGC 3992   9,25  11,01
             NGC 3868      NGC 3862   9,01  11,44
-  Entran 6  UGC 10650     NGC 6278  10,25   9,97
+  Entran 7  UGC 10650     NGC 6278  10,25   9,97
             UGC 8042      NGC 4795  10,04   9,10
             UGC 6956      NGC 4026  10,40   9,78
             UGC 7673      NGC 4514  10,75   9,75
             IC 101        NGC 522   10,83   9,90
             NGC 5209      NGC 5210  10,34   9,56
-MCG 3-30- 83 también queda a menos de 10′ (NGC 3861, 9,99), pero sigue fuera por alargada sin ángulo.
+            MCG 3-30- 83  NGC 3861  11,00   9,99
+MCG 3-30- 83 es alargada y el RC3 no trae su ángulo; con la regla del #418 lo tiene fiable. HyperLEDA
+158° ± 0, Siena 157° (b/a 0,37), 2MASS 155° (0,38) y SDSS 159°, 152,5° y 153,8° (0,39 a 0,46).
 
 == Lo que cuelga del catálogo ==
 

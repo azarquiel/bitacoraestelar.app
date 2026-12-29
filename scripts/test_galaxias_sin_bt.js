@@ -5,7 +5,7 @@
    (NGC 4038/4039, Bmag 10,91/11,0): el render de Gaia no las pintaba aunque el
    parche de PanSTARRS sí las traía. Esta prueba falla si la capa difusa vuelve
    a no ver su campo. Comprueba también que las compañeras débiles (#418) salen en
-   el campo de su anfitriona.
+   el campo de su anfitriona, y que ninguna lleva una posición redondeada (#867).
 
    Uso:  node scripts/test_galaxias_sin_bt.js */
 'use strict';
@@ -99,13 +99,13 @@ ok(!dudosas.length, 'ni a uno que HyperLEDA da con más de 20° de error; sí: '
 ok(fila('NGC 7340')[6] === 175 && fila('NGC 7318B')[6] === 24, 'NGC 7340 lleva el ángulo de NED y NGC 7318B el de HyperLEDA');
 ok(!fila('NGC 3799') && !fila('NGC 4864') && !fila('NGC 4410A') && !fila('A 0936-04B'),
   'NGC 3799 (medidas que se contradicen), NGC 4864 (casi redonda), NGC 4410A y A 0936-04B (una sola fuente sin confirmar) no entran');
-// #867: el RC3 da algunas posiciones redondeadas a 0,1 min de AR y 1′ de declinación; el generador las cambia por las de HyperLEDA.
+// #867: el RC3 da algunas posiciones redondeadas a 0,1 min de AR y 1′ de declinación; el generador las cambia por las de HyperLEDA o NED.
 function entero(x) { return Math.abs(x - Math.round(x)) < 0.002; }
 var redondeadas = window.BITACORA_GALAXIAS.filter(function (g) { return entero(g[2] / 0.025) && entero(g[3] * 60); });
 ok(!redondeadas.length, 'ninguna galaxia lleva la posición redondeada del RC3; sí, ' + redondeadas.length + ': ' + redondeadas.slice(0, 5).map(clave).join(', '));
 function grados(t) { var p = t.split(' ').map(function (x) { return Math.abs(+x); }); return (t[0] === '-' ? -1 : 1) * (p[0] + p[1] / 60 + p[2] / 3600); }
 var sitio = {}, movidas = 0, malPuestas = [];
-fs.readFileSync(path.join(__dirname, '..', 'mapa', 'datos', 'posiciones_hyperleda.tsv'), 'utf8').split('\n').forEach(function (l) {
+fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', 'posiciones_hyperleda.tsv'), 'utf8').split('\n').forEach(function (l) {
   var c = l.split('\t');
   if (l[0] !== '#' && c.length > 4) sitio[c[0] + '|' + c[1]] = [grados(c[2]) * 15, grados(c[3])];
 });
@@ -116,5 +116,8 @@ window.BITACORA_GALAXIAS.forEach(function (g) {
   if (Math.abs(g[2] - s[0]) > 1e-4 || Math.abs(g[3] - s[1]) > 1e-4) malPuestas.push(clave(g));
 });
 ok(movidas > 200 && !malPuestas.length, 'las ' + movidas + ' galaxias de posiciones_hyperleda.tsv están donde dice la tabla; no, ' + malPuestas.length + ': ' + malPuestas.slice(0, 5).join(', '));
+function porAlt(a) { return window.BITACORA_GALAXIAS.filter(function (g) { return g[1] === a; })[0]; }
+ok(['UGC 4856', 'MCG 5-22- 20'].every(function (a) { return porAlt(a) && sitio[clave(porAlt(a))]; }), 'UGC 4856 y MCG 5-22- 20, mal sin estar redondeadas, también salen de la tabla');
+ok((porAlt('MCG 3-30- 83') || [])[6] === 158, 'MCG 3-30- 83, que con su posición buena queda a 10′ de NGC 3861, entra con el ángulo de HyperLEDA');
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);

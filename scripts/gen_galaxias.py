@@ -31,12 +31,13 @@ coge entra también si:
     pierde NGC 7340, junto a NGC 7331, y con 15′ entraría casi la mitad más. Una
     compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
-Aporta 645 filas. No cuentan para la mediana de r_e/semieje.
+Aporta 646 filas. No cuentan para la mediana de r_e/semieje.
 Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 
 Posiciones (#867): el RC3 da parte de las suyas redondeadas a 0,1 min de AR y 1′ de
-declinación, a 1′ de su sitio de mediana. Esas salen de posiciones_hyperleda.tsv, por
+declinación, a 1′ de su sitio de mediana. Esas, y dos mal sin estar redondeadas
+(UGC 4856 y MCG 5-22- 20), salen de posiciones_hyperleda.tsv (HyperLEDA y siete de NED), por
 nombre, antes de decidir qué compañeras entran y antes del cruce con S4G, que van por
 posición.
 
@@ -171,7 +172,7 @@ def lee_pa():
 
 
 def lee_posiciones():
-    """{(nombre, alt): (AR, Dec)} en sexagesimal, para las que el RC3 da redondeadas."""
+    """{(nombre, alt): (AR, Dec)} en sexagesimal, de HyperLEDA o NED, para las que el RC3 da redondeadas o mal."""
     with open(SRC_POS, encoding='utf-8') as fh:
         filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
     return {(c[0], c[1]): (c[2], c[3]) for c in filas}
