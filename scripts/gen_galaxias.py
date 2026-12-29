@@ -27,7 +27,9 @@ coge entra también si:
     la banda que mide el RC3, y hasta 15,5 porque ahí deja de ser completo;
   · está a 10′ o menos (RADIO_COMPANERA_ARCMIN) de una galaxia del corte general.
     El radio es fijo, no relativo a la galaxia, porque lo que se pinta es el campo
-    del ocular, que no depende de su tamaño. Una compañera no trae a otras;
+    del ocular, que no depende de su tamaño. Y son 10′ porque con menos de 8,1′ se
+    pierde NGC 7340, junto a NGC 7331, y con 15′ entraría casi la mitad más. Una
+    compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
 Aporta 648 filas. No cuentan para la mediana de r_e/semieje.
 Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.

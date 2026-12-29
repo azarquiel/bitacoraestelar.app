@@ -1,9 +1,10 @@
-# Ángulo de posición (PA) de las compañeras débiles alargadas (b/a < 0,7) que no lo traen ni en el RC3 ni en pa_hyperleda.tsv (#418).
+# Ángulo de posición (PA) de las compañeras débiles alargadas (b/a < 0,7) que no lo traen en el RC3 ni tienen uno fiable en HyperLEDA (#418).
 # Fuentes, consultadas el 2026-12-29: la tabla de diámetros de NED (cgi-bin/nph-datasearch?search_type=Diameters&of=xml_main&objname=...),
 # que reúne las medidas publicadas de cada galaxia, y el Siena Galaxy Atlas (Moustakas+ 2023, VizieR J/ApJS/269/3).
 # Regla: cuentan las medidas ópticas e infrarrojas con b/a <= 0,8 (más redonda, el ángulo no dice nada); si dos se separan más de 20°, no hay ángulo fiable.
 # Si todas son del mismo cartografiado, la imagen de PanSTARRS tiene que confirmarlas a 20° o menos.
 # El valor es el de la medida de NED que menos dista de las otras de NED; si NED no aporta ninguna, el de Siena.
+# Las ocho últimas: HyperLEDA da un error de más de 20° o la contradice en más de 20° un ángulo que pasa esta regla.
 # Sin ángulo fiable, y por eso fuera del catálogo: NGC 3799 (se contradicen, 83°), MCG 3-27- 27 (57°), NGC 4864 (todas la dan casi redonda),
 # A 0936-04B y NGC 4410A (solo Siena, y la imagen no lo confirma: 53° y 22°).
 # Decisión y control: simulador_ocular/docs/validacion/companeras_418.txt. Medidas: angulos_ned_418.tsv, allí mismo; scripts/harness_418_angulos.py aplica la regla.
@@ -27,3 +28,11 @@ NGC 5697	UGC 9407	27	7	10	2005SDSS4.C...0000:
 NGC 6927	MCG 2-52- 16	5	0	2	20032MASX.C.......:
 NGC 7340	MCG 6-49- 52	175	0	2	20032MASX.C.......:
 NGC 7781	MCG 1-60- 47	10	2	3	20032MASX.C.......:
+NGC 1451	MCG -1-10- 33	45	2	3	20032MASX.C.......:
+NGC 1449	MCG -1-10- 32	20	2	3	20032MASX.C.......:
+NGC 1603	MCG -1-12- 19	56	0	1	2023ApJS..269....3M
+NGC 1048	MCG -2- 7- 62	104	4	9	2004SDSS2.C...0000:
+NGC 5490C	MCG 3-36- 69	13	0	1	2007SDSS6.C...0000:
+NGC 4257	MCG 1-31- 49	73	5	6	2004SDSS2.C...0000:
+NGC 3152	MCG 7-21- 18A	70	4	6	20032MASX.C.......:
+NGC 67	MCG 5- 1- 64	115	12	3	20032MASX.C.......:

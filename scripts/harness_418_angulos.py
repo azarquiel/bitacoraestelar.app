@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Aplica la regla de ángulos del #418 a las medidas guardadas y comprueba los ángulos de mapa/datos/pa_ned.tsv.
+"""Aplica la regla de ángulos del #418 a las medidas guardadas y comprueba los de mapa/datos/pa_ned.tsv y pa_hyperleda.tsv.
 
 Regla y porqué: simulador_ocular/docs/validacion/companeras_418.txt.
-Uso: python3 scripts/harness_418_angulos.py   (sin red; sale con 1 si la tabla no coincide)
+Uso: python3 scripts/harness_418_angulos.py   (sin red; sale con 1 si no coinciden)
 """
 import collections
 import os
@@ -12,6 +12,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIDAS = os.path.join(RAIZ, 'simulador_ocular', 'docs', 'validacion', 'angulos_ned_418.tsv')
 TABLA = os.path.join(RAIZ, 'mapa', 'datos', 'pa_ned.tsv')
+TABLA_LEDA = os.path.join(RAIZ, 'mapa', 'datos', 'pa_hyperleda.tsv')
 Q_MAX, SEP_MAX = 0.8, 20
 
 
@@ -45,8 +46,11 @@ def juzga(medidas, sin=()):
 
 def main():
     grupos = collections.defaultdict(lambda: collections.defaultdict(list))
-    for g, nombre, alt, origen, pa, q, _ in lee(MEDIDAS):
+    e_pa = {}
+    for g, nombre, alt, origen, pa, q, ref in lee(MEDIDAS):
         grupos[g][nombre, alt].append((origen, float(pa), float(q) if q else None))
+        if origen == 'HyperLEDA':
+            e_pa[nombre, alt] = float(ref.split()[1])
 
     errores, fuera = [], collections.Counter()
     for (nombre, _), medidas in grupos['control'].items():
@@ -67,10 +71,33 @@ def main():
         print('%-14s %-5s %s' % (nombre, '—' if valor is None else '%.0f' % valor, motivo))
         if valor is not None:
             sale[nombre if nombre != alt else '', alt] = round(valor)
+
+    # HyperLEDA manda si su error no pasa del tope y ningún ángulo fiable lo contradice.
+    leda, distan = {}, {False: [], True: []}
+    for (nombre, alt), medidas in grupos['hyperleda'].items():
+        pa, malo = medidas[0][1], e_pa[nombre, alt] > SEP_MAX
+        valor, motivo = juzga(medidas)
+        if valor is not None:
+            distan[malo].append(dif(valor, pa))
+        clave = (nombre if nombre != alt else '', alt)
+        if malo or valor is not None and dif(valor, pa) > SEP_MAX:
+            print('%-14s HyperLEDA %.0f ± %.0f → %s %s' % (
+                nombre, pa, e_pa[nombre, alt], '—' if valor is None else '%.0f' % valor, motivo))
+            if valor is not None:
+                sale[clave] = round(valor)
+        else:
+            leda[clave] = round(pa)
+    for malo, d in distan.items():
+        print('HyperLEDA con error %s %d°: %d comparadas, mediana %.1f°, a más de %d°: %d' % (
+            '>' if malo else '<=', SEP_MAX, len(d), statistics.median(d), SEP_MAX, sum(x > SEP_MAX for x in d)))
+
     tabla = {(c[0], c[1]): int(c[2]) for c in lee(TABLA)}
-    if sale != tabla:
-        print('NO COINCIDE con pa_ned.tsv:', sorted(set(sale.items()) ^ set(tabla.items())))
-    return sale != tabla
+    todas_leda = {(c[0], c[1]): int(c[2]) for c in lee(TABLA_LEDA)}
+    mal = set(sale.items()) ^ set(tabla.items())
+    mal |= set(leda.items()) - set(todas_leda.items()) | {(k, todas_leda[k]) for k in sale if k in todas_leda}
+    if mal:
+        print('NO COINCIDEN las tablas:', sorted(mal))
+    return bool(mal)
 
 
 if __name__ == '__main__':

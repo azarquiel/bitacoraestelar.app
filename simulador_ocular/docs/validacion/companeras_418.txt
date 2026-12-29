@@ -244,8 +244,11 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   4. Valor: la medida de NED que menos dista de las otras de NED; si NED no tiene ninguna, la de Siena.
   5. Una alargada (b/a < 0,7) de B >= 13,5 sin ángulo en el RC3, HyperLEDA ni esta tabla no entra,
      tampoco como compañera. Desaparece la excepción: existía por NGC 7340, y NED da su ángulo.
+  6. HyperLEDA no se libra: su ángulo no vale si su propio error (e_PA) pasa de 20°, o si el que sale
+     de 1-4 lo contradice en más de 20°. Entonces manda 1-4 y, si no da ninguno, no entra. Solo para
+     las compañeras: las filas que ya estaban en main no se tocan.
   Las medidas están en angulos_ned_418.tsv y scripts/harness_418_angulos.py aplica la regla: sale
-  con 1 si mapa/datos/pa_ned.tsv no coincide con ella.
+  con 1 si mapa/datos/pa_ned.tsv o pa_hyperleda.tsv no coinciden con ella.
 
 -- Control: 45 galaxias al azar (semilla 418) con ángulo en el RC3 y b/a < 0,7, de 297 --
   Se quitan UGC y ESO, porque el RC3 copia de ahí. 37 con ángulo, 5 con una sola fuente que la
@@ -288,7 +291,8 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   UGC 11415 (4°), NGC 6927 (9°) y NGC 7340 (2°).
   NGC 7318B: sin medida en NED ni en Siena; HyperLEDA 24° ± 9°. La imagen no la confirma (145°, con la
   mancha fundida con NGC 7318A). Se usa HyperLEDA, como en las demás filas de pa_hyperleda.tsv, y no
-  se saca porque ya estaba en main y la pide el listón C2. Es el ángulo menos seguro de todos.
+  se saca porque ya estaba en main y la pide el listón C2. Es el único
+  que se queda sin una segunda fuente aunque la imagen no lo confirme.
   Fuera del catálogo, cinco, ninguna de main: NGC 3799 (83° entre medidas) y MCG 3-27- 27 (57°), que
   se contradicen; NGC 4864, sin medida con b/a <= 0,8; A 0936-04B y NGC 4410A, solo con Siena y la
   imagen a 53° y 22°: están pegadas a otra galaxia.
@@ -297,6 +301,35 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   Siete de las 19 están en el RC3 a más de 30″ de su posición en NED: NGC 3868 (187″), MCG -2- 1- 12
   (168″), NGC 7781 (115″), MCG 1-28- 38 (101″), UGC 11415 (96″), UGC 1003 (91″) y NGC 3069 (40″). El
   ángulo es el bueno; la posición sigue siendo la del RC3 (#867).
+
+-- Punto 6: los ángulos de HyperLEDA --
+  Lo pidió la revisión de la especificación, con el catálogo ya regenerado una vez (43af5fd): a NED se
+  le exigían 20° y a HyperLEDA nada. Post-hoc, como el resto de la enmienda: se eligió después de
+  ver qué seis filas pasaban de 20° de error y qué decían de ellas NED y Siena.
+  Se consultaron las 78 compañeras que llevaban ángulo de HyperLEDA (NGC 7318B, aparte). Distancia
+  entre HyperLEDA y el ángulo de 1-4, donde 1-4 da uno:
+      e_PA <= 20°   59 comparadas, mediana 3,0°,  2 a más de 20°
+      e_PA  > 20°    6 comparadas, mediana 34,5°, 5 a más de 20°
+  El error que publica HyperLEDA separa, pues, casi todas las buenas de las malas. En las 13 restantes
+  1-4 no da ninguno y todas tienen e_PA de 13° o menos: se quedan con HyperLEDA. Son las menos seguras.
+  La imagen, que no entra en la regla de estas 13, está a 20° o menos en seis (NGC 1253A, MCG 5-22- 20,
+  MCG 7- 7- 78, IC 4210, NGC 6108, IC 3437) y a más en siete: MCG -2- 1- 51 (65°) y NGC 1277 (36°), con
+  la mancha tocando el borde, y NGC 3997 (52°), CGCG 537- 12 (50°), MCG -5-52- 35 (38°), NGC 6264 (37°)
+  y A 0038-21 (32°).
+  Cambian ocho y no sale ninguna:
+      por su error          NGC 1451 178 -> 45, NGC 1048 132 -> 104, NGC 1603 71 -> 56, NGC 67 10 -> 115,
+                            NGC 5490C 51 -> 13, NGC 3152 39 -> 70
+      por contradicción     NGC 4257 178 -> 73 (e_PA 6°), NGC 1449 179 -> 20 (e_PA 19°)
+  La imagen da 73° en NGC 4257 y 14° en NGC 1449. NGC 1603 y NGC 5490C tienen una sola fuente y la
+  imagen las confirma (a 14° y 3°).
+  Con otro tope de 16° a 24° cambian como mucho dos: IC 102 entre 17° y 19°, NGC 1449 deja de cambiar
+  desde 21° (está a 21°) y NGC 6108 se añade desde 22°. NGC 1449 es el caso más justo.
+  No prueba nada sobre las que llevan ángulo del RC3, que manda siempre: en el control, 1 de 37 (MCG
+  6-20- 13A) estaba a 77,5°. Tampoco se tocan las ocho de main con e_PA > 20° (NGC 848, NGC 1670,
+  UGC 7678...): son del corte general y este ticket no cambia filas suyas.
+  Predicción: 5183 filas y 648 compañeras, las mismas; contra 43af5fd cambian ocho filas, solo en el
+  ángulo. Contra main siguen cambiando dos, NGC 7340 y NGC 7318B. Caso malo: el catálogo de 43af5fd
+  tiene que fallar scripts/test_galaxias_sin_bt.js (falla, por las ocho).
 
 -- Listones que cambian --
   C1. Contra 342597a cambian dos filas que ya existían, y solo en el ángulo: NGC 7340 (0 -> 175) y

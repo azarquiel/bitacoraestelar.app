@@ -84,15 +84,18 @@ ok(comp.length > 100 && !solas.length, comp.length + ' compañeras, todas con B 
 ok(!ausentes.length, 'cada una sale una vez en el campo de su anfitriona; no: ' + ausentes.slice(0, 5).join(', '));
 ok(!repetidas.length, 'y la anfitriona no sale repetida; sí: ' + repetidas.slice(0, 5).join(', '));
 // Una alargada que el RC3 trae sin ángulo lo lleva de HyperLEDA o de NED, o no entra: a 0° sería inventado.
-var conAngulo = {};
+var conAngulo = {}, dudosas = [];
 ['pa_hyperleda.tsv', 'pa_ned.tsv'].forEach(function (f) {
   fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'utf8').split('\n').forEach(function (x) {
     var c = x.split('\t');
-    if (x[0] !== '#' && c.length > 2) conAngulo[c[0] + '|' + c[1]] = +c[2];
+    if (x[0] === '#' || c.length < 3) return;
+    conAngulo[c[0] + '|' + c[1]] = +c[2];
+    if (f === 'pa_hyperleda.tsv' && +c[3] > 20 && (c[0] + '|' + c[1]) in debil) dudosas.push(c[0] || c[1]);
   });
 });
 var inventadas = comp.filter(function (g) { return g[5] < 0.7 && sinAngulo[clave(g)] && conAngulo[clave(g)] !== g[6]; });
 ok(!inventadas.length, 'ninguna compañera alargada va a un ángulo inventado; sí: ' + inventadas.slice(0, 5).map(clave).join(', '));
+ok(!dudosas.length, 'ni a uno que HyperLEDA da con más de 20° de error; sí: ' + dudosas.join(', '));
 ok(fila('NGC 7340')[6] === 175 && fila('NGC 7318B')[6] === 24, 'NGC 7340 lleva el ángulo de NED y NGC 7318B el de HyperLEDA');
 ok(!fila('NGC 3799') && !fila('NGC 4864') && !fila('NGC 4410A') && !fila('A 0936-04B'),
   'NGC 3799 (medidas que se contradicen), NGC 4864 (casi redonda), NGC 4410A y A 0936-04B (una sola fuente sin confirmar) no entran');

@@ -2,8 +2,8 @@
 # Fuente: Paturel+ (2003) HyperLEDA I, VizieR VII/237, columnas PA (ángulo adoptado, equinoccio 1950)
 # y e_PA. Consulta por cono de 3′ en vizier.cfa.harvard.edu, cruzada por nombre, el 2026-12-27 (BT) y el 2026-12-28 (mB).
 # Sin PA tampoco en HyperLEDA, y por eso fuera del catálogo: A 0551+78, A 0255+05, NGC 2744, A 2022+05, A 1113+29A, NGC 2623, NGC 7594, A 1353+18, NGC 3654, UGC 8872.
-# Compañeras débiles (#418): las 78 filas anteriores a la última, alargadas de B 14 a 15,5; misma consulta, el 2026-12-29. Para las que
-# HyperLEDA no trae (NGC 7340...) o cruza con duda (A 0936-04D), ver pa_ned.tsv. La última fila es NGC 7318B, del corte general (BT 13,92).
+# Compañeras débiles (#418): las 70 filas anteriores a la última, alargadas de B 14 a 15,5; misma consulta, el 2026-12-29. Para las que
+# HyperLEDA no trae (NGC 7340...) cruza con duda (A 0936-04D) o da un ángulo poco fiable (ocho, de NGC 67 a NGC 5490C), ver pa_ned.tsv. La última fila es NGC 7318B, del corte general (BT 13,92).
 # nombre	alt	PA	e_PA	PGC
 NGC 2578	MCG -2-22- 2	80	9	23440
 A 1122-13	MCG -2-29- 27	123	7	35073
@@ -52,14 +52,11 @@ IC 1853	MCG -2- 8- 6	94	2	10595
 NGC 1355	MCG -1-10- 2	77	5	13169
 NGC 5793	MCG -3-38- 38	146	15	53550
 NGC 1253A	MCG -1- 9- 19	90	9	12053
-NGC 1451	MCG -1-10- 33	178	43	13801
 NGC 1281	MCG 7- 7- 67	62	9	12458
-NGC 1449	MCG -1-10- 32	179	19	13798
 	MCG 3-30- 51	108	2	36349
 NGC 2937	UGC 5131	16	15	27423
 NGC 4865	UGC 8100	124	8	44578
 NGC 1277	MCG 7- 7- 64	92	11	12434
-NGC 1603	MCG -1-12- 19	71	32	15424
 NGC 1601	MCG -1-12- 18	91	4	15413
 	MCG -2- 1- 51	72	1	1224
 NGC 7387	MCG 2-58- 22	45	12	69834
@@ -77,19 +74,16 @@ NGC 1192	MCG -3- 8- 65	106	4	11519
 IC 4040	MCG 5-31- 85	151	7	44789
 	MCG 5-22- 20	61	13	26004
 NGC 3820	MCG 2-30- 14	29	6	36308
-NGC 1048	MCG -2- 7- 62	132	38	10140
 NGC 1048A	MCG -2- 7- 58	180	4	10137
 	UGC 2626	106	5	12185
 NGC 3092	MCG 0-26- 8	29	1	28967
 IC 712	MCG 8-21- 63	94	1	35785
 	UGC 6090	40	8	33277
 NGC 3086	MCG 0-26- 3	146	1	28924
-NGC 5490C	MCG 3-36- 69	51	24	50584
 IC 464	CGCG 234- 87	54	9	20332
 	MCG 9-17- 9	102	1	28990
 NGC 1229	ESO 480- 33	70	11	11734
 NGC 4132	MCG 5-29- 20	24	6	38593
-NGC 4257	MCG 1-31- 49	178	6	39624
 IC 680	MCG 0-29- 12	154	4	34520
 	UGC 996	89	1	5289
 IC 3155	MCG 1-32- 3	35	8	39708
@@ -103,10 +97,8 @@ NGC 2511	MCG 2-21- 8	121	9	22549
 	UGC 2579	50	9	11896
 NGC 3093	MCG 0-26- 7	51	2	28977
 	MCG 5- 2- 31	32	2	2294
-NGC 3152	MCG 7-21- 18A	39	23	29805
 IC 3416	MCG 2-32- 91	72	1	41178
 IC 4210	MCG 5-31-148	6	10	45742
-NGC 67	MCG 5- 1- 64	10	31	1185
 	CGCG 12- 90	114	3	36903
 	MCG 9-13- 88	132	12	22169
 NGC 6108	MCG 6-36- 15	92	13	57734

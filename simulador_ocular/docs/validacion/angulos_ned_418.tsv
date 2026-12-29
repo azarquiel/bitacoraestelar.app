@@ -1,8 +1,8 @@
-# Medidas del ángulo de posición de las 25 compañeras alargadas que iban a 0° y de 45 de control con ángulo en el RC3 (#418).
+# Medidas del ángulo de posición de las 25 compañeras alargadas que iban a 0°, de las 78 que lo tomaban de HyperLEDA y de 45 de control con ángulo en el RC3 (#418).
 # Las lee scripts/harness_418_angulos.py, que aplica la regla. Consultadas el 2026-12-29.
-# Origen: 2MASS, SDSS, UGC, ESO y los códigos sueltos salen de la tabla de diámetros de NED; Siena, de VizieR J/ApJS/269/3; RC3, de mapa/datos/rc3_debiles*.tsv.
-# «imagen»: medida propia, con scripts/spike_418_imagen.py, en PanSTARRS r (hips2fits, 160 x 160 px; lado de 120″ en el control y de 8 r_e, mínimo 60″, en las 25): media de 3 x 3 px,
-# isofota de 3 sigma sobre el fondo del borde que contiene el centro, y eje mayor por los momentos de segundo orden de esa mancha.
+# Origen: 2MASS, SDSS, UGC, ESO y los códigos sueltos salen de la tabla de diámetros de NED; Siena, de VizieR J/ApJS/269/3; RC3, de mapa/datos/rc3_debiles*.tsv; HyperLEDA, de VizieR VII/237, con su error (e_PA) en la columna de referencia.
+# «imagen»: medida propia, con scripts/spike_418_imagen.py, en PanSTARRS r (hips2fits, 160 x 160 px; lado de 120″ en el control y de 8 r_e, mínimo 60″, en las demás): media de 3 x 3 px,
+# isofota de 3 sigma sobre el fondo del borde, crecida desde el píxel más brillante cerca del centro, y eje mayor por los momentos de segundo orden de esa mancha.
 # Control: galaxias al azar (random.seed(418)) de las 297 compañeras con ángulo en el RC3 y b/a < 0,7.
 # grupo	nombre	alt	origen	PA	b/a	referencia
 25	MCG -2- 1- 12	MCG -2- 1- 12	SDSS	12.0	0.65	2004SDSS2.C...0000:
@@ -492,3 +492,587 @@ control	NGC 2830	UGC 4941	SDSS	112.0	0.23	2007SDSS6.C...0000:
 control	NGC 2830	UGC 4941	SDSS	115.0	0.28	2007SDSS6.C...0000:
 control	NGC 2830	UGC 4941	SDSS	114.0	0.22	2007SDSS6.C...0000:
 control	NGC 2830	UGC 4941	imagen	112	0.22	
+hyperleda	NGC 3997	UGC 6942	HyperLEDA	142		e_PA 12
+hyperleda	NGC 3997	UGC 6942	2MASS	90.0	0.48	20032MASX.C.......:
+hyperleda	NGC 3997	UGC 6942	2MASS	90.0	0.48	20032MASX.C.......:
+hyperleda	NGC 3997	UGC 6942	Siena	126.1	0.5889	2023ApJS..269....3M
+hyperleda	NGC 3997	UGC 6942	imagen	90	0.72	
+hyperleda	MCG -3-31- 23	MCG -3-31- 23	HyperLEDA	165		e_PA 2
+hyperleda	MCG -3-31- 23	MCG -3-31- 23	2MASS	165.0	0.46	20032MASX.C.......:
+hyperleda	MCG -3-31- 23	MCG -3-31- 23	2MASS	165.0	0.46	20032MASX.C.......:
+hyperleda	MCG -3-31- 23	MCG -3-31- 23	imagen	159	0.46	
+hyperleda	IC 1853	MCG -2- 8- 6	HyperLEDA	94		e_PA 2
+hyperleda	IC 1853	MCG -2- 8- 6	2MASS	100.0	0.48	20032MASX.C.......:
+hyperleda	IC 1853	MCG -2- 8- 6	2MASS	100.0	0.48	20032MASX.C.......:
+hyperleda	IC 1853	MCG -2- 8- 6	Siena	94.1	0.3395	2023ApJS..269....3M
+hyperleda	IC 1853	MCG -2- 8- 6	imagen	92	0.31	
+hyperleda	NGC 1355	MCG -1-10- 2	HyperLEDA	77		e_PA 5
+hyperleda	NGC 1355	MCG -1-10- 2	2MASS	75.0	0.28	20032MASX.C.......:
+hyperleda	NGC 1355	MCG -1-10- 2	2MASS	75.0	0.28	20032MASX.C.......:
+hyperleda	NGC 1355	MCG -1-10- 2	Siena	77.0	0.2264	2023ApJS..269....3M
+hyperleda	NGC 1355	MCG -1-10- 2	imagen	79	0.3	toca el borde
+hyperleda	NGC 5793	MCG -3-38- 38	HyperLEDA	146		e_PA 15
+hyperleda	NGC 5793	MCG -3-38- 38	2MASS	150.0	0.42	20032MASX.C.......:
+hyperleda	NGC 5793	MCG -3-38- 38	2MASS	150.0	0.42	20032MASX.C.......:
+hyperleda	NGC 5793	MCG -3-38- 38	imagen	152	0.4	
+hyperleda	NGC 1253A	MCG -1- 9- 19	HyperLEDA	90		e_PA 9
+hyperleda	NGC 1253A	MCG -1- 9- 19	Siena	102.1	0.7722	2023ApJS..269....3M
+hyperleda	NGC 1253A	MCG -1- 9- 19	imagen	80	0.61	
+hyperleda	NGC 1451	MCG -1-10- 33	HyperLEDA	178		e_PA 43
+hyperleda	NGC 1451	MCG -1-10- 33	2MASS	45.0	0.68	20032MASX.C.......:
+hyperleda	NGC 1451	MCG -1-10- 33	2MASS	45.0	0.68	20032MASX.C.......:
+hyperleda	NGC 1451	MCG -1-10- 33	Siena	43.4	0.7924	2023ApJS..269....3M
+hyperleda	NGC 1451	MCG -1-10- 33	imagen	43	0.89	
+hyperleda	NGC 1281	MCG 7- 7- 67	HyperLEDA	62		e_PA 9
+hyperleda	NGC 1281	MCG 7- 7- 67	2MASS	65.0	0.6	20032MASX.C.......:
+hyperleda	NGC 1281	MCG 7- 7- 67	2MASS	65.0	0.6	20032MASX.C.......:
+hyperleda	NGC 1281	MCG 7- 7- 67	imagen	71	0.75	
+hyperleda	NGC 1449	MCG -1-10- 32	HyperLEDA	179		e_PA 19
+hyperleda	NGC 1449	MCG -1-10- 32	2MASS	20.0	0.6	20032MASX.C.......:
+hyperleda	NGC 1449	MCG -1-10- 32	2MASS	20.0	0.6	20032MASX.C.......:
+hyperleda	NGC 1449	MCG -1-10- 32	Siena	17.9	0.6111	2023ApJS..269....3M
+hyperleda	NGC 1449	MCG -1-10- 32	imagen	14	0.65	
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	HyperLEDA	108		e_PA 2
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	2MASS	115.0	0.64	20032MASX.C.......:
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	2MASS	115.0	0.64	20032MASX.C.......:
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	SDSS	111.0	0.56	2007SDSS6.C...0000:
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	SDSS	108.0	0.55	2007SDSS6.C...0000:
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	SDSS	108.0	0.51	2007SDSS6.C...0000:
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	Siena	106.3	0.5626	2023ApJS..269....3M
+hyperleda	MCG 3-30- 51	MCG 3-30- 51	imagen	100	0.78	
+hyperleda	NGC 2937	UGC 5131	HyperLEDA	16		e_PA 15
+hyperleda	NGC 2937	UGC 5131	2MASS	5.0	0.6	20032MASX.C.......:
+hyperleda	NGC 2937	UGC 5131	2MASS	5.0	0.6	20032MASX.C.......:
+hyperleda	NGC 2937	UGC 5131	SDSS	48.0	0.97	2004SDSS2.C...0000:
+hyperleda	NGC 2937	UGC 5131	SDSS	13.0	0.68	2004SDSS2.C...0000:
+hyperleda	NGC 2937	UGC 5131	SDSS	13.0	0.67	2004SDSS2.C...0000:
+hyperleda	NGC 2937	UGC 5131	SDSS	48.0	0.97	2007SDSS6.C...0000:
+hyperleda	NGC 2937	UGC 5131	SDSS	13.0	0.68	2007SDSS6.C...0000:
+hyperleda	NGC 2937	UGC 5131	SDSS	13.0	0.67	2007SDSS6.C...0000:
+hyperleda	NGC 2937	UGC 5131	Siena	14.4	0.6816	2023ApJS..269....3M
+hyperleda	NGC 2937	UGC 5131	imagen	30	0.89	
+hyperleda	NGC 4865	UGC 8100	HyperLEDA	124		e_PA 8
+hyperleda	NGC 4865	UGC 8100	2MASS	115.0	0.54	20032MASX.C.......:
+hyperleda	NGC 4865	UGC 8100	2MASS	115.0	0.54	20032MASX.C.......:
+hyperleda	NGC 4865	UGC 8100	SDSS	114.0	0.51	2007SDSS6.C...0000:
+hyperleda	NGC 4865	UGC 8100	SDSS	115.0	0.5	2007SDSS6.C...0000:
+hyperleda	NGC 4865	UGC 8100	SDSS	114.0	0.57	2007SDSS6.C...0000:
+hyperleda	NGC 4865	UGC 8100	Siena	114.7	0.5104	2023ApJS..269....3M
+hyperleda	NGC 4865	UGC 8100	imagen	116	0.49	
+hyperleda	NGC 1277	MCG 7- 7- 64	HyperLEDA	92		e_PA 11
+hyperleda	NGC 1277	MCG 7- 7- 64	2MASS	95.0	0.46	20032MASX.C.......:
+hyperleda	NGC 1277	MCG 7- 7- 64	2MASS	95.0	0.46	20032MASX.C.......:
+hyperleda	NGC 1277	MCG 7- 7- 64	imagen	128	0.62	toca el borde
+hyperleda	NGC 1603	MCG -1-12- 19	HyperLEDA	71		e_PA 32
+hyperleda	NGC 1603	MCG -1-12- 19	2MASS	10.0	0.84	20032MASX.C.......:
+hyperleda	NGC 1603	MCG -1-12- 19	2MASS	10.0	0.84	20032MASX.C.......:
+hyperleda	NGC 1603	MCG -1-12- 19	Siena	56.4	0.7604	2023ApJS..269....3M
+hyperleda	NGC 1603	MCG -1-12- 19	imagen	70	0.75	
+hyperleda	NGC 1601	MCG -1-12- 18	HyperLEDA	91		e_PA 4
+hyperleda	NGC 1601	MCG -1-12- 18	2MASS	90.0	0.42	20032MASX.C.......:
+hyperleda	NGC 1601	MCG -1-12- 18	2MASS	90.0	0.42	20032MASX.C.......:
+hyperleda	NGC 1601	MCG -1-12- 18	Siena	96.1	0.459	2023ApJS..269....3M
+hyperleda	NGC 1601	MCG -1-12- 18	imagen	40	0.79	toca el borde
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	HyperLEDA	72		e_PA 1
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	2MASS	125.0	0.62	20032MASX.C.......:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	2MASS	125.0	0.62	20032MASX.C.......:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	SDSS	120.0	0.83	2004SDSS2.C...0000:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	SDSS	152.0	0.82	2004SDSS2.C...0000:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	SDSS	150.0	0.93	2004SDSS2.C...0000:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	SDSS	120.0	0.83	2007SDSS6.C...0000:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	SDSS	152.0	0.82	2007SDSS6.C...0000:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	SDSS	150.0	0.93	2007SDSS6.C...0000:
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	Siena	152.5	0.8937	2023ApJS..269....3M
+hyperleda	MCG -2- 1- 51	MCG -2- 1- 51	imagen	7	0.53	toca el borde
+hyperleda	NGC 7387	MCG 2-58- 22	HyperLEDA	45		e_PA 12
+hyperleda	NGC 7387	MCG 2-58- 22	2MASS	45.0	0.62	20032MASX.C.......:
+hyperleda	NGC 7387	MCG 2-58- 22	2MASS	45.0	0.62	20032MASX.C.......:
+hyperleda	NGC 7387	MCG 2-58- 22	Siena	41.3	0.7007	2023ApJS..269....3M
+hyperleda	NGC 7387	MCG 2-58- 22	imagen	7	0.74	toca el borde
+hyperleda	NGC 3845	MCG 3-30- 74	HyperLEDA	130		e_PA 9
+hyperleda	NGC 3845	MCG 3-30- 74	2MASS	120.0	0.7	20032MASX.C.......:
+hyperleda	NGC 3845	MCG 3-30- 74	2MASS	120.0	0.7	20032MASX.C.......:
+hyperleda	NGC 3845	MCG 3-30- 74	SDSS	134.0	0.49	2007SDSS6.C...0000:
+hyperleda	NGC 3845	MCG 3-30- 74	SDSS	121.0	0.61	2007SDSS6.C...0000:
+hyperleda	NGC 3845	MCG 3-30- 74	SDSS	116.0	0.67	2007SDSS6.C...0000:
+hyperleda	NGC 3845	MCG 3-30- 74	Siena	128.1	0.5351	2023ApJS..269....3M
+hyperleda	NGC 3845	MCG 3-30- 74	imagen	138	0.49	
+hyperleda	NGC 4873	MCG 5-31- 69	HyperLEDA	120		e_PA 12
+hyperleda	NGC 4873	MCG 5-31- 69	2MASS	90.0	0.74	20032MASX.C.......:
+hyperleda	NGC 4873	MCG 5-31- 69	2MASS	90.0	0.74	20032MASX.C.......:
+hyperleda	NGC 4873	MCG 5-31- 69	SDSS	100.0	0.73	2007SDSS6.C...0000:
+hyperleda	NGC 4873	MCG 5-31- 69	SDSS	103.0	0.78	2007SDSS6.C...0000:
+hyperleda	NGC 4873	MCG 5-31- 69	SDSS	102.0	0.74	2007SDSS6.C...0000:
+hyperleda	NGC 4873	MCG 5-31- 69	Siena	83.9	0.671	2023ApJS..269....3M
+hyperleda	NGC 4873	MCG 5-31- 69	imagen	105	0.75	
+hyperleda	NGC 3857	MCG 3-30- 84	HyperLEDA	48		e_PA 10
+hyperleda	NGC 3857	MCG 3-30- 84	2MASS	40.0	0.72	20032MASX.C.......:
+hyperleda	NGC 3857	MCG 3-30- 84	2MASS	40.0	0.72	20032MASX.C.......:
+hyperleda	NGC 3857	MCG 3-30- 84	SDSS	49.0	0.64	2007SDSS6.C...0000:
+hyperleda	NGC 3857	MCG 3-30- 84	SDSS	47.0	0.73	2007SDSS6.C...0000:
+hyperleda	NGC 3857	MCG 3-30- 84	SDSS	45.0	0.72	2007SDSS6.C...0000:
+hyperleda	NGC 3857	MCG 3-30- 84	Siena	43.2	0.6038	2023ApJS..269....3M
+hyperleda	NGC 3857	MCG 3-30- 84	imagen	35	0.79	
+hyperleda	NGC 7615	MCG 1-59- 51	HyperLEDA	144		e_PA 6
+hyperleda	NGC 7615	MCG 1-59- 51	2MASS	150.0	0.48	20032MASX.C.......:
+hyperleda	NGC 7615	MCG 1-59- 51	2MASS	150.0	0.48	20032MASX.C.......:
+hyperleda	NGC 7615	MCG 1-59- 51	Siena	145.0	0.4499	2023ApJS..269....3M
+hyperleda	NGC 7615	MCG 1-59- 51	imagen	141	0.44	
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	HyperLEDA	23		e_PA 2
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	2MASS	25.0	0.2	20032MASX.C.......:
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	2MASS	25.0	0.46	20032MASX.C.......:
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	2MASS	25.0	0.2	20032MASX.C.......:
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	2MASS	25.0	0.46	20032MASX.C.......:
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	Siena	24.2	0.1916	2023ApJS..269....3M
+hyperleda	MCG -1-35- 13	MCG -1-35- 13	imagen	25	0.18	
+hyperleda	NGC 4871	MCG 5-31- 66	HyperLEDA	171		e_PA 15
+hyperleda	NGC 4871	MCG 5-31- 66	SDSS	137.0	0.82	2007SDSS6.C...0000:
+hyperleda	NGC 4871	MCG 5-31- 66	SDSS	175.0	0.71	2007SDSS6.C...0000:
+hyperleda	NGC 4871	MCG 5-31- 66	SDSS	176.0	0.66	2007SDSS6.C...0000:
+hyperleda	NGC 4871	MCG 5-31- 66	Siena	173.4	0.5772	2023ApJS..269....3M
+hyperleda	NGC 4871	MCG 5-31- 66	imagen	141	0.84	
+hyperleda	NGC 1190	MCG -3- 8- 62	HyperLEDA	98		e_PA 2
+hyperleda	NGC 1190	MCG -3- 8- 62	2MASS	100.0	0.42	20032MASX.C.......:
+hyperleda	NGC 1190	MCG -3- 8- 62	2MASS	100.0	0.42	20032MASX.C.......:
+hyperleda	NGC 1190	MCG -3- 8- 62	Siena	96.9	0.3925	2023ApJS..269....3M
+hyperleda	NGC 1190	MCG -3- 8- 62	imagen	97	0.35	toca el borde
+hyperleda	MCG 1-59- 58	MCG 1-59- 58	HyperLEDA	95		e_PA 3
+hyperleda	MCG 1-59- 58	MCG 1-59- 58	2MASS	85.0	0.48	20032MASX.C.......:
+hyperleda	MCG 1-59- 58	MCG 1-59- 58	2MASS	85.0	0.48	20032MASX.C.......:
+hyperleda	MCG 1-59- 58	MCG 1-59- 58	Siena	98.4	0.4511	2023ApJS..269....3M
+hyperleda	MCG 1-59- 58	MCG 1-59- 58	imagen	100	0.42	
+hyperleda	A 1426+27	MCG 5-34- 48	HyperLEDA	93		e_PA 8
+hyperleda	A 1426+27	MCG 5-34- 48	2MASS	95.0	0.48	20032MASX.C.......:
+hyperleda	A 1426+27	MCG 5-34- 48	2MASS	95.0	0.48	20032MASX.C.......:
+hyperleda	A 1426+27	MCG 5-34- 48	Siena	93.6	0.4232	2023ApJS..269....3M
+hyperleda	A 1426+27	MCG 5-34- 48	imagen	95	0.49	
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	HyperLEDA	41		e_PA 12
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.74	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	ESO	29.0	0.33	1989ESOLV.C...0000L
+hyperleda	MCG -5-52- 35	MCG -5-52- 35	imagen	79	0.65	
+hyperleda	NGC 1192	MCG -3- 8- 65	HyperLEDA	106		e_PA 4
+hyperleda	NGC 1192	MCG -3- 8- 65	2MASS	110.0	0.7	20032MASX.C.......:
+hyperleda	NGC 1192	MCG -3- 8- 65	2MASS	110.0	0.7	20032MASX.C.......:
+hyperleda	NGC 1192	MCG -3- 8- 65	Siena	106.9	0.5415	2023ApJS..269....3M
+hyperleda	NGC 1192	MCG -3- 8- 65	imagen	111	0.54	
+hyperleda	IC 4040	MCG 5-31- 85	HyperLEDA	151		e_PA 7
+hyperleda	IC 4040	MCG 5-31- 85	2MASS	150.0	0.44	20032MASX.C.......:
+hyperleda	IC 4040	MCG 5-31- 85	2MASS	150.0	0.44	20032MASX.C.......:
+hyperleda	IC 4040	MCG 5-31- 85	SDSS	114.0	0.98	2007SDSS6.C...0000:
+hyperleda	IC 4040	MCG 5-31- 85	SDSS	142.0	0.99	2007SDSS6.C...0000:
+hyperleda	IC 4040	MCG 5-31- 85	SDSS	108.0	1.0	2007SDSS6.C...0000:
+hyperleda	IC 4040	MCG 5-31- 85	Siena	152.1	0.3978	2023ApJS..269....3M
+hyperleda	IC 4040	MCG 5-31- 85	imagen	148	0.4	
+hyperleda	MCG 5-22- 20	MCG 5-22- 20	HyperLEDA	61		e_PA 13
+hyperleda	MCG 5-22- 20	MCG 5-22- 20	SDSS	115.0	0.28	2007SDSS6.C...0000:
+hyperleda	MCG 5-22- 20	MCG 5-22- 20	SDSS	80.0	0.65	2007SDSS6.C...0000:
+hyperleda	MCG 5-22- 20	MCG 5-22- 20	SDSS	73.0	0.63	2007SDSS6.C...0000:
+hyperleda	MCG 5-22- 20	MCG 5-22- 20	Siena	45.0	0.7047	2023ApJS..269....3M
+hyperleda	MCG 5-22- 20	MCG 5-22- 20	imagen	73	0.7	
+hyperleda	NGC 3820	MCG 2-30- 14	HyperLEDA	29		e_PA 6
+hyperleda	NGC 3820	MCG 2-30- 14	2MASS	10.0	0.86	20032MASX.C.......:
+hyperleda	NGC 3820	MCG 2-30- 14	2MASS	10.0	0.86	20032MASX.C.......:
+hyperleda	NGC 3820	MCG 2-30- 14	SDSS	16.0	0.87	2004SDSS3.C...0000:
+hyperleda	NGC 3820	MCG 2-30- 14	SDSS	21.0	0.82	2004SDSS3.C...0000:
+hyperleda	NGC 3820	MCG 2-30- 14	SDSS	23.0	0.82	2004SDSS3.C...0000:
+hyperleda	NGC 3820	MCG 2-30- 14	SDSS	16.0	0.87	2007SDSS6.C...0000:
+hyperleda	NGC 3820	MCG 2-30- 14	SDSS	21.0	0.82	2007SDSS6.C...0000:
+hyperleda	NGC 3820	MCG 2-30- 14	SDSS	23.0	0.82	2007SDSS6.C...0000:
+hyperleda	NGC 3820	MCG 2-30- 14	Siena	25.5	0.7385	2023ApJS..269....3M
+hyperleda	NGC 3820	MCG 2-30- 14	imagen	22	0.77	
+hyperleda	NGC 1048	MCG -2- 7- 62	HyperLEDA	132		e_PA 38
+hyperleda	NGC 1048	MCG -2- 7- 62	2MASS	100.0	0.44	20032MASX.C.......:
+hyperleda	NGC 1048	MCG -2- 7- 62	2MASS	100.0	0.44	20032MASX.C.......:
+hyperleda	NGC 1048	MCG -2- 7- 62	SDSS	104.0	0.4	2004SDSS2.C...0000:
+hyperleda	NGC 1048	MCG -2- 7- 62	SDSS	104.0	0.45	2004SDSS2.C...0000:
+hyperleda	NGC 1048	MCG -2- 7- 62	SDSS	103.0	0.47	2004SDSS2.C...0000:
+hyperleda	NGC 1048	MCG -2- 7- 62	SDSS	104.0	0.4	2007SDSS6.C...0000:
+hyperleda	NGC 1048	MCG -2- 7- 62	SDSS	104.0	0.45	2007SDSS6.C...0000:
+hyperleda	NGC 1048	MCG -2- 7- 62	SDSS	103.0	0.47	2007SDSS6.C...0000:
+hyperleda	NGC 1048	MCG -2- 7- 62	Siena	104.3	0.443	2023ApJS..269....3M
+hyperleda	NGC 1048	MCG -2- 7- 62	imagen	104	0.4	toca el borde
+hyperleda	NGC 1048A	MCG -2- 7- 58	HyperLEDA	180		e_PA 4
+hyperleda	NGC 1048A	MCG -2- 7- 58	2MASS	5.0	0.54	20032MASX.C.......:
+hyperleda	NGC 1048A	MCG -2- 7- 58	2MASS	5.0	0.54	20032MASX.C.......:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	178.0	0.56	2004SDSS2.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	167.0	0.9	2004SDSS2.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	178.0	0.58	2004SDSS2.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	16.0	0.62	2004SDSS2.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	177.0	0.53	2004SDSS2.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	16.0	0.68	2004SDSS2.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	167.0	0.9	2007SDSS6.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	16.0	0.62	2007SDSS6.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	SDSS	16.0	0.68	2007SDSS6.C...0000:
+hyperleda	NGC 1048A	MCG -2- 7- 58	Siena	0.9	0.535	2023ApJS..269....3M
+hyperleda	NGC 1048A	MCG -2- 7- 58	imagen	21	0.41	toca el borde
+hyperleda	UGC 2626	UGC 2626	HyperLEDA	106		e_PA 5
+hyperleda	UGC 2626	UGC 2626	UGC	108.0	0.15	1973UGC...C...0000N
+hyperleda	UGC 2626	UGC 2626	2MASS	105.0	0.54	20032MASX.C.......:
+hyperleda	UGC 2626	UGC 2626	2MASS	105.0	0.54	20032MASX.C.......:
+hyperleda	UGC 2626	UGC 2626	imagen	108	0.27	toca el borde
+hyperleda	NGC 3092	MCG 0-26- 8	HyperLEDA	29		e_PA 1
+hyperleda	NGC 3092	MCG 0-26- 8	2MASS	20.0	0.48	20032MASX.C.......:
+hyperleda	NGC 3092	MCG 0-26- 8	2MASS	20.0	0.48	20032MASX.C.......:
+hyperleda	NGC 3092	MCG 0-26- 8	SDSS	29.0	0.39	2007SDSS6.C...0000:
+hyperleda	NGC 3092	MCG 0-26- 8	SDSS	25.0	0.5	2007SDSS6.C...0000:
+hyperleda	NGC 3092	MCG 0-26- 8	SDSS	26.0	0.48	2007SDSS6.C...0000:
+hyperleda	NGC 3092	MCG 0-26- 8	Siena	28.7	0.4216	2023ApJS..269....3M
+hyperleda	NGC 3092	MCG 0-26- 8	imagen	31	0.43	
+hyperleda	IC 712	MCG 8-21- 63	HyperLEDA	94		e_PA 1
+hyperleda	IC 712	MCG 8-21- 63	2MASS	100.0	0.8	20032MASX.C.......:
+hyperleda	IC 712	MCG 8-21- 63	2MASS	100.0	0.8	20032MASX.C.......:
+hyperleda	IC 712	MCG 8-21- 63	SDSS	96.0	0.52	2004SDSS3.C...0000:
+hyperleda	IC 712	MCG 8-21- 63	SDSS	92.0	0.72	2004SDSS3.C...0000:
+hyperleda	IC 712	MCG 8-21- 63	SDSS	92.0	0.76	2004SDSS3.C...0000:
+hyperleda	IC 712	MCG 8-21- 63	SDSS	96.0	0.52	2007SDSS6.C...0000:
+hyperleda	IC 712	MCG 8-21- 63	SDSS	92.0	0.72	2007SDSS6.C...0000:
+hyperleda	IC 712	MCG 8-21- 63	SDSS	92.0	0.76	2007SDSS6.C...0000:
+hyperleda	IC 712	MCG 8-21- 63	Siena	90.7	0.7693	2023ApJS..269....3M
+hyperleda	IC 712	MCG 8-21- 63	imagen	93	0.57	
+hyperleda	UGC 6090	UGC 6090	HyperLEDA	40		e_PA 8
+hyperleda	UGC 6090	UGC 6090	UGC	54.0	0.47	1973UGC...C...0000N
+hyperleda	UGC 6090	UGC 6090	2MASS	45.0	0.6	20032MASX.C.......:
+hyperleda	UGC 6090	UGC 6090	2MASS	45.0	0.6	20032MASX.C.......:
+hyperleda	UGC 6090	UGC 6090	Siena	48.1	0.4983	2023ApJS..269....3M
+hyperleda	UGC 6090	UGC 6090	imagen	57	0.61	
+hyperleda	NGC 3086	MCG 0-26- 3	HyperLEDA	146		e_PA 1
+hyperleda	NGC 3086	MCG 0-26- 3	2MASS	155.0	0.4	20032MASX.C.......:
+hyperleda	NGC 3086	MCG 0-26- 3	2MASS	155.0	0.4	20032MASX.C.......:
+hyperleda	NGC 3086	MCG 0-26- 3	SDSS	147.0	0.38	2007SDSS6.C...0000:
+hyperleda	NGC 3086	MCG 0-26- 3	SDSS	151.0	0.45	2007SDSS6.C...0000:
+hyperleda	NGC 3086	MCG 0-26- 3	SDSS	151.0	0.42	2007SDSS6.C...0000:
+hyperleda	NGC 3086	MCG 0-26- 3	Siena	147.6	0.378	2023ApJS..269....3M
+hyperleda	NGC 3086	MCG 0-26- 3	imagen	145	0.41	
+hyperleda	NGC 5490C	MCG 3-36- 69	HyperLEDA	51		e_PA 24
+hyperleda	NGC 5490C	MCG 3-36- 69	2MASS	45.0	0.86	20032MASX.C.......:
+hyperleda	NGC 5490C	MCG 3-36- 69	2MASS	45.0	0.86	20032MASX.C.......:
+hyperleda	NGC 5490C	MCG 3-36- 69	SDSS	13.0	0.74	2007SDSS6.C...0000:
+hyperleda	NGC 5490C	MCG 3-36- 69	SDSS	101.0	0.96	2007SDSS6.C...0000:
+hyperleda	NGC 5490C	MCG 3-36- 69	SDSS	153.0	0.93	2007SDSS6.C...0000:
+hyperleda	NGC 5490C	MCG 3-36- 69	Siena	42.5	0.923	2023ApJS..269....3M
+hyperleda	NGC 5490C	MCG 3-36- 69	imagen	16	0.79	
+hyperleda	IC 464	CGCG 234- 87	HyperLEDA	54		e_PA 9
+hyperleda	IC 464	CGCG 234- 87	2MASS	70.0	0.54	20032MASX.C.......:
+hyperleda	IC 464	CGCG 234- 87	2MASS	70.0	0.54	20032MASX.C.......:
+hyperleda	IC 464	CGCG 234- 87	Siena	60.1	0.5208	2023ApJS..269....3M
+hyperleda	IC 464	CGCG 234- 87	imagen	59	0.53	
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	HyperLEDA	102		e_PA 1
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	2MASS	105.0	0.32	20032MASX.C.......:
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	2MASS	105.0	0.32	20032MASX.C.......:
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	SDSS	101.0	0.56	2004SDSS3.C...0000:
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	SDSS	99.0	0.51	2004SDSS3.C...0000:
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	SDSS	99.0	0.5	2004SDSS3.C...0000:
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	Siena	98.5	0.4347	2023ApJS..269....3M
+hyperleda	MCG 9-17- 9	MCG 9-17- 9	imagen	100	0.54	
+hyperleda	NGC 1229	ESO 480- 33	HyperLEDA	70		e_PA 11
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.69	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	ESO	81.0	0.36	1989ESOLV.C...0000L
+hyperleda	NGC 1229	ESO 480- 33	Siena	62.1	0.5695	2023ApJS..269....3M
+hyperleda	NGC 1229	ESO 480- 33	imagen	23	0.69	
+hyperleda	NGC 4132	MCG 5-29- 20	HyperLEDA	24		e_PA 6
+hyperleda	NGC 4132	MCG 5-29- 20	2MASS	20.0	0.4	20032MASX.C.......:
+hyperleda	NGC 4132	MCG 5-29- 20	2MASS	20.0	0.4	20032MASX.C.......:
+hyperleda	NGC 4132	MCG 5-29- 20	SDSS	22.0	0.39	2007SDSS6.C...0000:
+hyperleda	NGC 4132	MCG 5-29- 20	SDSS	22.0	0.45	2007SDSS6.C...0000:
+hyperleda	NGC 4132	MCG 5-29- 20	SDSS	23.0	0.37	2007SDSS6.C...0000:
+hyperleda	NGC 4132	MCG 5-29- 20	Siena	23.3	0.3662	2023ApJS..269....3M
+hyperleda	NGC 4132	MCG 5-29- 20	imagen	23	0.41	
+hyperleda	NGC 4257	MCG 1-31- 49	HyperLEDA	178		e_PA 6
+hyperleda	NGC 4257	MCG 1-31- 49	2MASS	75.0	0.34	20032MASX.C.......:
+hyperleda	NGC 4257	MCG 1-31- 49	2MASS	75.0	0.34	20032MASX.C.......:
+hyperleda	NGC 4257	MCG 1-31- 49	SDSS	73.0	0.52	2004SDSS2.C...0000:
+hyperleda	NGC 4257	MCG 1-31- 49	SDSS	70.0	0.28	2004SDSS2.C...0000:
+hyperleda	NGC 4257	MCG 1-31- 49	SDSS	70.0	0.32	2004SDSS2.C...0000:
+hyperleda	NGC 4257	MCG 1-31- 49	Siena	73.8	0.3181	2023ApJS..269....3M
+hyperleda	NGC 4257	MCG 1-31- 49	imagen	73	0.36	
+hyperleda	IC 680	MCG 0-29- 12	HyperLEDA	154		e_PA 4
+hyperleda	IC 680	MCG 0-29- 12	2MASS	145.0	0.58	20032MASX.C.......:
+hyperleda	IC 680	MCG 0-29- 12	2MASS	145.0	0.58	20032MASX.C.......:
+hyperleda	IC 680	MCG 0-29- 12	Siena	149.1	0.6365	2023ApJS..269....3M
+hyperleda	IC 680	MCG 0-29- 12	imagen	146	0.49	
+hyperleda	UGC 996	UGC 996	HyperLEDA	89		e_PA 1
+hyperleda	UGC 996	UGC 996	UGC	89.0	0.22	1973UGC...C...0000N
+hyperleda	UGC 996	UGC 996	2MASS	90.0	0.36	20032MASX.C.......:
+hyperleda	UGC 996	UGC 996	2MASS	90.0	0.36	20032MASX.C.......:
+hyperleda	UGC 996	UGC 996	Siena	86.9	0.3267	2023ApJS..269....3M
+hyperleda	UGC 996	UGC 996	imagen	88	0.36	
+hyperleda	IC 3155	MCG 1-32- 3	HyperLEDA	35		e_PA 8
+hyperleda	IC 3155	MCG 1-32- 3	2MASS	35.0	0.62	20032MASX.C.......:
+hyperleda	IC 3155	MCG 1-32- 3	2MASS	35.0	0.62	20032MASX.C.......:
+hyperleda	IC 3155	MCG 1-32- 3	SDSS	32.0	0.47	2004SDSS2.C...0000:
+hyperleda	IC 3155	MCG 1-32- 3	SDSS	36.0	0.5	2004SDSS2.C...0000:
+hyperleda	IC 3155	MCG 1-32- 3	SDSS	35.0	0.49	2004SDSS2.C...0000:
+hyperleda	IC 3155	MCG 1-32- 3	Siena	36.9	0.4981	2023ApJS..269....3M
+hyperleda	IC 3155	MCG 1-32- 3	imagen	47	0.56	toca el borde
+hyperleda	A 0038-21	ESO 540- 14	HyperLEDA	127		e_PA 11
+hyperleda	A 0038-21	ESO 540- 14	2MASS	110.0	0.72	20032MASX.C.......:
+hyperleda	A 0038-21	ESO 540- 14	2MASS	110.0	0.72	20032MASX.C.......:
+hyperleda	A 0038-21	ESO 540- 14	ESO	144.0	0.66	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	ESO	144.0	0.66	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	ESO	144.0	0.66	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	ESO	144.0	0.66	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	ESO	144.0	0.66	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	ESO	144.0	0.66	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	ESO	127.0	0.67	1989ESOLV.C...0000L
+hyperleda	A 0038-21	ESO 540- 14	Siena	136.0	0.7707	2023ApJS..269....3M
+hyperleda	A 0038-21	ESO 540- 14	imagen	159	0.7	
+hyperleda	IC 4424	MCG 1-37- 14	HyperLEDA	122		e_PA 6
+hyperleda	IC 4424	MCG 1-37- 14	2MASS	135.0	0.58	20032MASX.C.......:
+hyperleda	IC 4424	MCG 1-37- 14	2MASS	135.0	0.58	20032MASX.C.......:
+hyperleda	IC 4424	MCG 1-37- 14	SDSS	121.0	0.51	2004SDSS2.C...0000:
+hyperleda	IC 4424	MCG 1-37- 14	SDSS	121.0	0.52	2004SDSS2.C...0000:
+hyperleda	IC 4424	MCG 1-37- 14	SDSS	121.0	0.53	2004SDSS2.C...0000:
+hyperleda	IC 4424	MCG 1-37- 14	SDSS	121.0	0.51	2007SDSS6.C...0000:
+hyperleda	IC 4424	MCG 1-37- 14	SDSS	121.0	0.52	2007SDSS6.C...0000:
+hyperleda	IC 4424	MCG 1-37- 14	SDSS	121.0	0.53	2007SDSS6.C...0000:
+hyperleda	IC 4424	MCG 1-37- 14	Siena	118.2	0.4785	2023ApJS..269....3M
+hyperleda	IC 4424	MCG 1-37- 14	imagen	118	0.63	
+hyperleda	NGC 1061	MCG 5- 7- 36	HyperLEDA	29		e_PA 13
+hyperleda	NGC 1061	MCG 5- 7- 36	2MASS	35.0	0.7	20032MASX.C.......:
+hyperleda	NGC 1061	MCG 5- 7- 36	2MASS	35.0	0.7	20032MASX.C.......:
+hyperleda	NGC 1061	MCG 5- 7- 36	imagen	23	0.62	
+hyperleda	NGC 2511	MCG 2-21- 8	HyperLEDA	121		e_PA 9
+hyperleda	NGC 2511	MCG 2-21- 8	2MASS	115.0	0.56	20032MASX.C.......:
+hyperleda	NGC 2511	MCG 2-21- 8	2MASS	115.0	0.56	20032MASX.C.......:
+hyperleda	NGC 2511	MCG 2-21- 8	SDSS	129.0	0.59	2007SDSS6.C...0000:
+hyperleda	NGC 2511	MCG 2-21- 8	SDSS	120.0	0.53	2007SDSS6.C...0000:
+hyperleda	NGC 2511	MCG 2-21- 8	SDSS	120.0	0.48	2007SDSS6.C...0000:
+hyperleda	NGC 2511	MCG 2-21- 8	Siena	117.8	0.5613	2023ApJS..269....3M
+hyperleda	NGC 2511	MCG 2-21- 8	imagen	117	0.68	
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	HyperLEDA	168		e_PA 12
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	2MASS	5.0	0.88	20032MASX.C.......:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	2MASS	5.0	0.88	20032MASX.C.......:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	SDSS	176.0	0.53	2004SDSS3.C...0000:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	SDSS	3.0	0.7	2004SDSS3.C...0000:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	SDSS	5.0	0.76	2004SDSS3.C...0000:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	SDSS	176.0	0.53	2007SDSS6.C...0000:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	SDSS	3.0	0.7	2007SDSS6.C...0000:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	SDSS	5.0	0.76	2007SDSS6.C...0000:
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	Siena	8.3	0.7157	2023ApJS..269....3M
+hyperleda	MCG 7-33- 40	MCG 7-33- 40	imagen	9	0.51	
+hyperleda	MCG 7- 7- 78	MCG 7- 7- 78	HyperLEDA	136		e_PA 10
+hyperleda	MCG 7- 7- 78	MCG 7- 7- 78	2MASS	105.0	0.62	20032MASX.C.......:
+hyperleda	MCG 7- 7- 78	MCG 7- 7- 78	2MASS	105.0	0.62	20032MASX.C.......:
+hyperleda	MCG 7- 7- 78	MCG 7- 7- 78	imagen	130	0.75	
+hyperleda	UGC 6734	UGC 6734	HyperLEDA	33		e_PA 5
+hyperleda	UGC 6734	UGC 6734	UGC	33.0	0.19	1973UGC...C...0000N
+hyperleda	UGC 6734	UGC 6734	2MASS	35.0	0.32	20032MASX.C.......:
+hyperleda	UGC 6734	UGC 6734	2MASS	35.0	0.32	20032MASX.C.......:
+hyperleda	UGC 6734	UGC 6734	SDSS	33.0	0.32	2004SDSS3.C...0000:
+hyperleda	UGC 6734	UGC 6734	SDSS	30.0	0.29	2004SDSS3.C...0000:
+hyperleda	UGC 6734	UGC 6734	SDSS	30.0	0.29	2004SDSS3.C...0000:
+hyperleda	UGC 6734	UGC 6734	Siena	33.0	0.2861	2023ApJS..269....3M
+hyperleda	UGC 6734	UGC 6734	imagen	31	0.34	
+hyperleda	UGC 2579	UGC 2579	HyperLEDA	50		e_PA 9
+hyperleda	UGC 2579	UGC 2579	UGC	50.0	0.67	1973UGC...C...0000N
+hyperleda	UGC 2579	UGC 2579	2MASS	50.0	0.64	20032MASX.C.......:
+hyperleda	UGC 2579	UGC 2579	2MASS	50.0	0.64	20032MASX.C.......:
+hyperleda	UGC 2579	UGC 2579	imagen	44	0.46	
+hyperleda	NGC 3093	MCG 0-26- 7	HyperLEDA	51		e_PA 2
+hyperleda	NGC 3093	MCG 0-26- 7	2MASS	45.0	0.62	20032MASX.C.......:
+hyperleda	NGC 3093	MCG 0-26- 7	2MASS	45.0	0.62	20032MASX.C.......:
+hyperleda	NGC 3093	MCG 0-26- 7	SDSS	49.0	0.67	2007SDSS6.C...0000:
+hyperleda	NGC 3093	MCG 0-26- 7	SDSS	48.0	0.58	2007SDSS6.C...0000:
+hyperleda	NGC 3093	MCG 0-26- 7	SDSS	46.0	0.67	2007SDSS6.C...0000:
+hyperleda	NGC 3093	MCG 0-26- 7	Siena	48.3	0.571	2023ApJS..269....3M
+hyperleda	NGC 3093	MCG 0-26- 7	imagen	48	0.66	
+hyperleda	MCG 5- 2- 31	MCG 5- 2- 31	HyperLEDA	32		e_PA 2
+hyperleda	MCG 5- 2- 31	MCG 5- 2- 31	2MASS	50.0	0.62	20032MASX.C.......:
+hyperleda	MCG 5- 2- 31	MCG 5- 2- 31	2MASS	50.0	0.62	20032MASX.C.......:
+hyperleda	MCG 5- 2- 31	MCG 5- 2- 31	Siena	30.2	0.3937	2023ApJS..269....3M
+hyperleda	MCG 5- 2- 31	MCG 5- 2- 31	imagen	31	0.59	
+hyperleda	NGC 3152	MCG 7-21- 18A	HyperLEDA	39		e_PA 23
+hyperleda	NGC 3152	MCG 7-21- 18A	2MASS	70.0	0.66	20032MASX.C.......:
+hyperleda	NGC 3152	MCG 7-21- 18A	2MASS	70.0	0.66	20032MASX.C.......:
+hyperleda	NGC 3152	MCG 7-21- 18A	SDSS	29.0	0.82	2005SDSS4.C...0000:
+hyperleda	NGC 3152	MCG 7-21- 18A	SDSS	68.0	0.72	2005SDSS4.C...0000:
+hyperleda	NGC 3152	MCG 7-21- 18A	SDSS	72.0	0.57	2005SDSS4.C...0000:
+hyperleda	NGC 3152	MCG 7-21- 18A	SDSS	29.0	0.82	2007SDSS6.C...0000:
+hyperleda	NGC 3152	MCG 7-21- 18A	SDSS	68.0	0.72	2007SDSS6.C...0000:
+hyperleda	NGC 3152	MCG 7-21- 18A	SDSS	72.0	0.57	2007SDSS6.C...0000:
+hyperleda	NGC 3152	MCG 7-21- 18A	Siena	42.9	0.8553	2023ApJS..269....3M
+hyperleda	NGC 3152	MCG 7-21- 18A	imagen	15	0.94	
+hyperleda	IC 3416	MCG 2-32- 91	HyperLEDA	72		e_PA 1
+hyperleda	IC 3416	MCG 2-32- 91	SDSS	69.0	0.72	2007SDSS6.C...0000:
+hyperleda	IC 3416	MCG 2-32- 91	SDSS	71.0	0.97	2007SDSS6.C...0000:
+hyperleda	IC 3416	MCG 2-32- 91	SDSS	69.0	0.55	2007SDSS6.C...0000:
+hyperleda	IC 3416	MCG 2-32- 91	Siena	71.1	0.5625	2023ApJS..269....3M
+hyperleda	IC 3416	MCG 2-32- 91	imagen	80	0.63	
+hyperleda	IC 4210	MCG 5-31-148	HyperLEDA	6		e_PA 10
+hyperleda	IC 4210	MCG 5-31-148	2MASS	90.0	0.68	20032MASX.C.......:
+hyperleda	IC 4210	MCG 5-31-148	2MASS	90.0	0.68	20032MASX.C.......:
+hyperleda	IC 4210	MCG 5-31-148	SDSS	4.0	0.58	2007SDSS6.C...0000:
+hyperleda	IC 4210	MCG 5-31-148	SDSS	2.0	0.77	2007SDSS6.C...0000:
+hyperleda	IC 4210	MCG 5-31-148	SDSS	179.0	0.73	2007SDSS6.C...0000:
+hyperleda	IC 4210	MCG 5-31-148	Siena	3.4	0.6441	2023ApJS..269....3M
+hyperleda	IC 4210	MCG 5-31-148	imagen	13	0.81	
+hyperleda	NGC 67	MCG 5- 1- 64	HyperLEDA	10		e_PA 31
+hyperleda	NGC 67	MCG 5- 1- 64	2MASS	115.0	0.78	20032MASX.C.......:
+hyperleda	NGC 67	MCG 5- 1- 64	2MASS	115.0	0.78	20032MASX.C.......:
+hyperleda	NGC 67	MCG 5- 1- 64	Siena	102.6	0.5853	2023ApJS..269....3M
+hyperleda	NGC 67	MCG 5- 1- 64	imagen	107	0.65	
+hyperleda	CGCG 12- 90	CGCG 12- 90	HyperLEDA	114		e_PA 3
+hyperleda	CGCG 12- 90	CGCG 12- 90	2MASS	130.0	0.64	20032MASX.C.......:
+hyperleda	CGCG 12- 90	CGCG 12- 90	2MASS	130.0	0.64	20032MASX.C.......:
+hyperleda	CGCG 12- 90	CGCG 12- 90	SDSS	120.0	0.56	2004SDSS2.C...0000:
+hyperleda	CGCG 12- 90	CGCG 12- 90	SDSS	117.0	0.56	2004SDSS2.C...0000:
+hyperleda	CGCG 12- 90	CGCG 12- 90	SDSS	117.0	0.56	2004SDSS2.C...0000:
+hyperleda	CGCG 12- 90	CGCG 12- 90	Siena	117.4	0.5498	2023ApJS..269....3M
+hyperleda	CGCG 12- 90	CGCG 12- 90	imagen	125	0.55	
+hyperleda	MCG 9-13- 88	MCG 9-13- 88	HyperLEDA	132		e_PA 12
+hyperleda	MCG 9-13- 88	MCG 9-13- 88	2MASS	130.0	0.52	20032MASX.C.......:
+hyperleda	MCG 9-13- 88	MCG 9-13- 88	2MASS	130.0	0.52	20032MASX.C.......:
+hyperleda	MCG 9-13- 88	MCG 9-13- 88	Siena	132.7	0.5588	2023ApJS..269....3M
+hyperleda	MCG 9-13- 88	MCG 9-13- 88	imagen	132	0.53	
+hyperleda	NGC 6108	MCG 6-36- 15	HyperLEDA	92		e_PA 13
+hyperleda	NGC 6108	MCG 6-36- 15	2MASS	135.0	0.4	20032MASX.C.......:
+hyperleda	NGC 6108	MCG 6-36- 15	2MASS	135.0	0.4	20032MASX.C.......:
+hyperleda	NGC 6108	MCG 6-36- 15	SDSS	65.0	0.82	2004SDSS3.C...0000:
+hyperleda	NGC 6108	MCG 6-36- 15	SDSS	126.0	0.67	2004SDSS3.C...0000:
+hyperleda	NGC 6108	MCG 6-36- 15	SDSS	129.0	0.54	2004SDSS3.C...0000:
+hyperleda	NGC 6108	MCG 6-36- 15	SDSS	65.0	0.82	2007SDSS6.C...0000:
+hyperleda	NGC 6108	MCG 6-36- 15	SDSS	126.0	0.67	2007SDSS6.C...0000:
+hyperleda	NGC 6108	MCG 6-36- 15	SDSS	129.0	0.54	2007SDSS6.C...0000:
+hyperleda	NGC 6108	MCG 6-36- 15	Siena	113.5	0.7995	2023ApJS..269....3M
+hyperleda	NGC 6108	MCG 6-36- 15	imagen	83	0.95	
+hyperleda	IC 3437	CGCG 70-138	HyperLEDA	69		e_PA 2
+hyperleda	IC 3437	CGCG 70-138	2MASS	20.0	0.4	20032MASX.C.......:
+hyperleda	IC 3437	CGCG 70-138	2MASS	20.0	0.4	20032MASX.C.......:
+hyperleda	IC 3437	CGCG 70-138	SDSS	64.0	0.51	2007SDSS6.C...0000:
+hyperleda	IC 3437	CGCG 70-138	SDSS	66.0	0.61	2007SDSS6.C...0000:
+hyperleda	IC 3437	CGCG 70-138	SDSS	67.0	0.63	2007SDSS6.C...0000:
+hyperleda	IC 3437	CGCG 70-138	Siena	65.8	0.5631	2023ApJS..269....3M
+hyperleda	IC 3437	CGCG 70-138	imagen	66	0.49	
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	HyperLEDA	159		e_PA 10
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	2MASS	160.0	0.4	20032MASX.C.......:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	2MASS	160.0	0.4	20032MASX.C.......:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	SDSS	161.0	0.64	2004SDSS2.C...0000:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	SDSS	167.0	0.52	2004SDSS2.C...0000:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	SDSS	167.0	0.47	2004SDSS2.C...0000:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	SDSS	161.0	0.64	2007SDSS6.C...0000:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	SDSS	167.0	0.52	2007SDSS6.C...0000:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	SDSS	167.0	0.47	2007SDSS6.C...0000:
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	Siena	161.0	0.565	2023ApJS..269....3M
+hyperleda	MCG 1-31- 53	MCG 1-31- 53	imagen	163	0.7	
+hyperleda	NGC 1230	ESO 480- 34	HyperLEDA	110		e_PA 1
+hyperleda	NGC 1230	ESO 480- 34	2MASS	110.0	0.36	20032MASX.C.......:
+hyperleda	NGC 1230	ESO 480- 34	2MASS	110.0	0.36	20032MASX.C.......:
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.41	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	ESO	109.0	0.37	1989ESOLV.C...0000L
+hyperleda	NGC 1230	ESO 480- 34	Siena	110.1	0.3178	2023ApJS..269....3M
+hyperleda	NGC 1230	ESO 480- 34	imagen	120	0.43	
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	HyperLEDA	83		e_PA 11
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	2MASS	65.0	0.66	20032MASX.C.......:
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	2MASS	65.0	0.66	20032MASX.C.......:
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	SDSS	82.0	0.51	2007SDSS6.C...0000:
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	SDSS	67.0	0.67	2007SDSS6.C...0000:
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	SDSS	74.0	0.74	2007SDSS6.C...0000:
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	Siena	77.9	0.6071	2023ApJS..269....3M
+hyperleda	MCG 3-24- 43	MCG 3-24- 43	imagen	78	0.39	
+hyperleda	CGCG 71- 3	CGCG 71- 3	HyperLEDA	120		e_PA 13
+hyperleda	CGCG 71- 3	CGCG 71- 3	SDSS	126.0	0.66	2006SDSS5.C...0000:
+hyperleda	CGCG 71- 3	CGCG 71- 3	SDSS	135.0	0.94	2006SDSS5.C...0000:
+hyperleda	CGCG 71- 3	CGCG 71- 3	SDSS	131.0	0.73	2006SDSS5.C...0000:
+hyperleda	CGCG 71- 3	CGCG 71- 3	Siena	119.4	0.7096	2023ApJS..269....3M
+hyperleda	CGCG 71- 3	CGCG 71- 3	imagen	97	0.72	
+hyperleda	CGCG 6- 29	CGCG 6- 29	HyperLEDA	169		e_PA 4
+hyperleda	CGCG 6- 29	CGCG 6- 29	2MASS	170.0	0.6	20032MASX.C.......:
+hyperleda	CGCG 6- 29	CGCG 6- 29	2MASS	170.0	0.6	20032MASX.C.......:
+hyperleda	CGCG 6- 29	CGCG 6- 29	SDSS	175.0	0.72	2004SDSS2.C...0000:
+hyperleda	CGCG 6- 29	CGCG 6- 29	SDSS	171.0	0.66	2004SDSS2.C...0000:
+hyperleda	CGCG 6- 29	CGCG 6- 29	SDSS	169.0	0.68	2004SDSS2.C...0000:
+hyperleda	CGCG 6- 29	CGCG 6- 29	SDSS	175.0	0.72	2007SDSS6.C...0000:
+hyperleda	CGCG 6- 29	CGCG 6- 29	SDSS	171.0	0.66	2007SDSS6.C...0000:
+hyperleda	CGCG 6- 29	CGCG 6- 29	SDSS	169.0	0.68	2007SDSS6.C...0000:
+hyperleda	CGCG 6- 29	CGCG 6- 29	Siena	174.0	0.6694	2023ApJS..269....3M
+hyperleda	CGCG 6- 29	CGCG 6- 29	imagen	180	0.71	
+hyperleda	NGC 3416	MCG 7-22- 73	HyperLEDA	30		e_PA 7
+hyperleda	NGC 3416	MCG 7-22- 73	2MASS	30.0	0.4	20032MASX.C.......:
+hyperleda	NGC 3416	MCG 7-22- 73	2MASS	30.0	0.4	20032MASX.C.......:
+hyperleda	NGC 3416	MCG 7-22- 73	SDSS	28.0	0.58	2005SDSS4.C...0000:
+hyperleda	NGC 3416	MCG 7-22- 73	SDSS	36.0	0.43	2005SDSS4.C...0000:
+hyperleda	NGC 3416	MCG 7-22- 73	SDSS	37.0	0.39	2005SDSS4.C...0000:
+hyperleda	NGC 3416	MCG 7-22- 73	SDSS	28.0	0.58	2007SDSS6.C...0000:
+hyperleda	NGC 3416	MCG 7-22- 73	SDSS	36.0	0.43	2007SDSS6.C...0000:
+hyperleda	NGC 3416	MCG 7-22- 73	SDSS	37.0	0.39	2007SDSS6.C...0000:
+hyperleda	NGC 3416	MCG 7-22- 73	Siena	32.7	0.4034	2023ApJS..269....3M
+hyperleda	NGC 3416	MCG 7-22- 73	imagen	27	0.51	
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	HyperLEDA	59		e_PA 2
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	2MASS	55.0	0.82	20032MASX.C.......:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	2MASS	55.0	0.82	20032MASX.C.......:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	SDSS	60.0	0.61	2004SDSS2.C...0000:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	SDSS	54.0	0.7	2004SDSS2.C...0000:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	SDSS	52.0	0.77	2004SDSS2.C...0000:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	SDSS	60.0	0.61	2007SDSS6.C...0000:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	SDSS	54.0	0.7	2007SDSS6.C...0000:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	SDSS	52.0	0.77	2007SDSS6.C...0000:
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	Siena	59.0	0.6185	2023ApJS..269....3M
+hyperleda	MCG 0-29- 27	MCG 0-29- 27	imagen	38	0.93	
+hyperleda	NGC 6264	MCG 5-40- 9	HyperLEDA	17		e_PA 11
+hyperleda	NGC 6264	MCG 5-40- 9	2MASS	50.0	0.46	20032MASX.C.......:
+hyperleda	NGC 6264	MCG 5-40- 9	2MASS	50.0	0.46	20032MASX.C.......:
+hyperleda	NGC 6264	MCG 5-40- 9	SDSS	11.0	0.74	2006SDSS5.C...0000:
+hyperleda	NGC 6264	MCG 5-40- 9	SDSS	32.0	0.61	2006SDSS5.C...0000:
+hyperleda	NGC 6264	MCG 5-40- 9	SDSS	33.0	0.57	2006SDSS5.C...0000:
+hyperleda	NGC 6264	MCG 5-40- 9	SDSS	11.0	0.74	2007SDSS6.C...0000:
+hyperleda	NGC 6264	MCG 5-40- 9	SDSS	32.0	0.61	2007SDSS6.C...0000:
+hyperleda	NGC 6264	MCG 5-40- 9	SDSS	33.0	0.57	2007SDSS6.C...0000:
+hyperleda	NGC 6264	MCG 5-40- 9	Siena	20.2	0.6854	2023ApJS..269....3M
+hyperleda	NGC 6264	MCG 5-40- 9	imagen	160	0.92	
+hyperleda	MCG 1-59- 63	MCG 1-59- 63	HyperLEDA	78		e_PA 7
+hyperleda	MCG 1-59- 63	MCG 1-59- 63	2MASS	75.0	0.2	20032MASX.C.......:
+hyperleda	MCG 1-59- 63	MCG 1-59- 63	2MASS	75.0	0.2	20032MASX.C.......:
+hyperleda	MCG 1-59- 63	MCG 1-59- 63	Siena	76.2	0.3124	2023ApJS..269....3M
+hyperleda	MCG 1-59- 63	MCG 1-59- 63	imagen	110	0.63	
+hyperleda	IC 102	UGC 954	HyperLEDA	115		e_PA 7
+hyperleda	IC 102	UGC 954	UGC	112.0	0.3	1973UGC...C...0000N
+hyperleda	IC 102	UGC 954	2MASS	95.0	0.7	20032MASX.C.......:
+hyperleda	IC 102	UGC 954	2MASS	95.0	0.7	20032MASX.C.......:
+hyperleda	IC 102	UGC 954	Siena	104.1	0.518	2023ApJS..269....3M
+hyperleda	IC 102	UGC 954	imagen	105	0.71	
+hyperleda	CGCG 537- 12	CGCG 537- 12	HyperLEDA	38		e_PA 11
+hyperleda	CGCG 537- 12	CGCG 537- 12	2MASS	30.0	0.62	20032MASX.C.......:
+hyperleda	CGCG 537- 12	CGCG 537- 12	2MASS	30.0	0.62	20032MASX.C.......:
+hyperleda	CGCG 537- 12	CGCG 537- 12	imagen	168	0.7	
+hyperleda	IC 3432	MCG 2-32-102	HyperLEDA	55		e_PA 0
+hyperleda	IC 3432	MCG 2-32-102	2MASS	40.0	0.46	20032MASX.C.......:
+hyperleda	IC 3432	MCG 2-32-102	2MASS	40.0	0.46	20032MASX.C.......:
+hyperleda	IC 3432	MCG 2-32-102	SDSS	59.0	0.57	2006SDSS5.C...0000:
+hyperleda	IC 3432	MCG 2-32-102	SDSS	58.0	0.6	2006SDSS5.C...0000:
+hyperleda	IC 3432	MCG 2-32-102	SDSS	58.0	0.59	2006SDSS5.C...0000:
+hyperleda	IC 3432	MCG 2-32-102	SDSS	59.0	0.57	2007SDSS6.C...0000:
+hyperleda	IC 3432	MCG 2-32-102	SDSS	58.0	0.6	2007SDSS6.C...0000:
+hyperleda	IC 3432	MCG 2-32-102	SDSS	58.0	0.59	2007SDSS6.C...0000:
+hyperleda	IC 3432	MCG 2-32-102	Siena	58.1	0.5547	2023ApJS..269....3M
+hyperleda	IC 3432	MCG 2-32-102	imagen	54	0.55	
+hyperleda	IC 790	MCG 2-32- 51	HyperLEDA	93		e_PA 12
+hyperleda	IC 790	MCG 2-32- 51	2MASS	80.0	0.74	20032MASX.C.......:
+hyperleda	IC 790	MCG 2-32- 51	2MASS	80.0	0.74	20032MASX.C.......:
+hyperleda	IC 790	MCG 2-32- 51	SDSS	91.0	0.74	2004SDSS3.C...0000:
+hyperleda	IC 790	MCG 2-32- 51	SDSS	97.0	0.63	2004SDSS3.C...0000:
+hyperleda	IC 790	MCG 2-32- 51	SDSS	99.0	0.66	2004SDSS3.C...0000:
+hyperleda	IC 790	MCG 2-32- 51	SDSS	91.0	0.74	2007SDSS6.C...0000:
+hyperleda	IC 790	MCG 2-32- 51	SDSS	97.0	0.63	2007SDSS6.C...0000:
+hyperleda	IC 790	MCG 2-32- 51	SDSS	99.0	0.66	2007SDSS6.C...0000:
+hyperleda	IC 790	MCG 2-32- 51	Siena	93.8	0.6743	2023ApJS..269....3M
+hyperleda	IC 790	MCG 2-32- 51	imagen	89	0.73	
