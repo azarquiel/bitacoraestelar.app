@@ -94,6 +94,7 @@ var conAngulo = {};
 var inventadas = comp.filter(function (g) { return g[5] < 0.7 && sinAngulo[clave(g)] && conAngulo[clave(g)] !== g[6]; });
 ok(!inventadas.length, 'ninguna compañera alargada va a un ángulo inventado; sí: ' + inventadas.slice(0, 5).map(clave).join(', '));
 ok(fila('NGC 7340')[6] === 175 && fila('NGC 7318B')[6] === 24, 'NGC 7340 lleva el ángulo de NED y NGC 7318B el de HyperLEDA');
-ok(!fila('NGC 3799') && !fila('NGC 4864'), 'NGC 3799 (medidas que se contradicen) y NGC 4864 (casi redonda) no entran');
+ok(!fila('NGC 3799') && !fila('NGC 4864') && !fila('NGC 4410A') && !fila('A 0936-04B'),
+  'NGC 3799 (medidas que se contradicen), NGC 4864 (casi redonda), NGC 4410A y A 0936-04B (una sola fuente sin confirmar) no entran');
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);
