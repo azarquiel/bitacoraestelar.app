@@ -258,6 +258,12 @@ function faseMag(op) {
   return { F: peor(F), P: peor(P), media: P.reduce(function (a, b) { return a + b; }) / P.length, dn: max - min, n: n,
            topeDN: 3 * Math.sqrt(n / 6), pend: pend, mag: Math.log(max / min) / pend };
 }
+// Regla de L810-1 (ADR 0061 § Enmienda #810). Menos de un 1 % por 0,1 mag: la Σ no sigue a la magnitud y se juzga en DN.
+function cumpleFase(f) {
+  var enMag = f.pend >= 0.1;
+  return { enMag: enMag, ok: enMag ? f.mag <= 0.1 : f.dn <= f.topeDN,
+           texto: enMag ? f.mag.toFixed(3) + ' mag (≤ 0,1)' : f.dn.toFixed(1) + ' DN (≤ ' + f.topeDN.toFixed(1) + ')' };
+}
 // Causas del lienzo, quitadas una tras otra: la última fila es producción.
 var CAUSAS = [
   ['lienzo (Chrome)', { rasterArea: false }],
@@ -334,14 +340,6 @@ if (require.main === module) {
   else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
-/* #664, criterio 2 parcial (ADR 0061): celdas 'g/f_e' cuyo Σ de pantalla varía más del 2 % con la
-   fase en la rama, con su |Δ| (%) medido y congelado (fase_664.txt). Los guardianes admiten +0,1 puntos. */
-var EXCEPCIONES_PANTALLA = {
-  '10/12': 2.51, '10/9': 4.66, '10/6': 4.79, '10/2.5': 2.00,
-  '12.5/55': 4.55, '12.5/40': 2.66, '12.5/25': 2.87, '12.5/17': 2.75, '12.5/12': 3.02, '12.5/9': 2.40
-};
-function topePantalla(g, fe) { var x = EXCEPCIONES_PANTALLA[g + '/' + fe]; return x != null ? x + 0.1 : 2; }
-
 /* Flujo de la capa en cada píxel (canal verde), menos el de `sin` si se da: la
    estrella con araña menos la misma sin ella deja sola la espiga (#808). Las dos,
    medidas con conCapa. El origen es el vértice de píxel más cercano a la estrella. */
@@ -364,4 +362,4 @@ function forma(a, b) {
   return cambio / 2;
 }
 
-module.exports = { faseMag: faseMag, mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+module.exports = { faseMag: faseMag, cumpleFase: cumpleFase, mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

@@ -10,7 +10,7 @@ var H = require('./harness_auditoria_estrellas.js'), fs = require('fs');
 var EXTRAS = process.argv.filter(function (x) { return x === '--lienzo' || x === '--sin8'; });
 var CONJUNTOS = {
   ticket: [[10, 0], [12.5, 0], [8, 1], [9.5, 1]],
-  ciegas: [[7, 0], [8.5, 0], [9, 0], [10.5, 0], [11, 0], [11.5, 0], [12, 0], [7, 1], [9, 1], [10.5, 1]]
+  ciegas: [[7, 0], [8.5, 0], [9, 0], [10.5, 0], [11, 0], [11.5, 0], [12, 0], [7, 1], [8.5, 1], [9, 1]]   // con araña, g < 10: desde ahí no hay espigas
 };
 var modo = process.argv[2], k = process.argv.indexOf('--render'), ruta = k > 0 ? process.argv[k + 1] : null;
 if (!CONJUNTOS[modo] && modo !== 'celda') { console.error('uso: node scripts/spike_810_fase.js ticket|ciegas [--render ruta]'); process.exit(2); }
@@ -47,17 +47,21 @@ if (modo === 'celda') {
 
 function informe() {
   console.log('| g | f_e | araña | ΣF (%) | Σ pantalla (%) | Σ media (DN) | máx − mín (DN) | 3σ redondeo (DN) | % por 0,1 mag | mag |\n|' + ' --- |'.repeat(10));
-  var x = { juzgadas: 0, mag: 0, pct: 0, F: 0, sin: [] };
+  var x = { juzgadas: 0, mag: 0, pct: 0, F: 0, dn: 0, sin: [], porFila: {}, largo: [0, 0] };
   filas.forEach(function (f, n) {
     var c = cola[n], nombre = 'g ' + c[0] + ' / f_e ' + c[1] + (c[2] ? ' con araña' : '');
     if (f.error) { x.sin.push(nombre + ': ' + f.error); return; }
-    var juzga = f.pend >= 0.1;   // menos de un 1 % por 0,1 mag: la Σ no sigue a la magnitud y no hay equivalencia
+    var v = H.cumpleFase(f), juzga = v.enMag, fila = 'g ' + c[0] + (c[2] ? ' con araña' : '');
+    x.porFila[fila] = (x.porFila[fila] || 0) + juzga;
     console.log('| ' + [c[0], c[1], c[2] ? 'sí' : 'no', f.F.toFixed(3), f.P.toFixed(2), f.media.toFixed(0), f.dn.toFixed(1), f.topeDN.toFixed(1), (10 * f.pend).toFixed(2), juzga ? f.mag.toFixed(3) : '—'].join(' | ') + ' |');
     if (Math.abs(f.F) > 2) x.F++;
     if (Math.abs(f.P) > 2) x.pct++;
-    if (juzga) { x.juzgadas++; if (f.mag > 0.1) x.mag++; }
-    else x.sin.push(nombre + ': ' + f.dn.toFixed(1) + ' DN, tope ' + f.topeDN.toFixed(1));
+    if (juzga) { x.juzgadas++; if (!v.ok) x.mag++; if (c[1] >= 6) { x.largo[0] += !v.ok; x.largo[1]++; } }
+    else if (!v.ok) x.dn++;
+    if (!juzga) x.sin.push(nombre + ': ' + f.dn.toFixed(1) + ' DN, tope ' + f.topeDN.toFixed(1));
   });
   console.log('\n' + cola.length + ' celdas; ' + x.juzgadas + ' juzgadas en magnitudes, ' + x.mag + ' pasan de 0,1 mag; ' + x.pct + ' pasan del 2 % en pantalla; ' + x.F + ' pasan del 2 % en ΣF.');
+  console.log('Con f_e ≥ 6 pasan de 0,1 mag ' + x.largo[0] + ' de ' + x.largo[1] + '. Pasan del tope en DN: ' + x.dn + '. Juzgadas en magnitudes por fila: ' +
+    Object.keys(x.porFila).map(function (f) { return f + ', ' + x.porFila[f]; }).join('; ') + '.');
   if (x.sin.length) console.log('Sin equivalencia en magnitudes: ' + x.sin.join('; ') + '.');
 }

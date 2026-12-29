@@ -1338,6 +1338,19 @@ misma regla, sin tocar los listones:
 L666-2 (Σ crece estrictamente al bajar g) sigue en verde en los tres oculares.
 El assert de ±0,001 de `scripts/test_aureola_radio.js` pasa a la columna «con #664».
 
+### Cambio de base por #810 (2026-12-29)
+
+La huella en tienda de `rasterizarEstrella` (ADR 0061, enmienda #810) mueve otra vez Σ de pantalla, y con ella el
+centinela. La misma regla, sin tocar los listones:
+
+| f_e | listón | ×q con #664 | ×q con #810 | ¿pasa? |
+|---|---|---|---|---|
+| 40 | ≥ ×1,40 | ×1,457 | ×1,451 | sí |
+| 12 | ≥ ×1,37 | ×1,462 | ×1,461 | sí |
+| 2,5 | ≥ ×1,17 | ×1,232 | ×1,233 | sí |
+
+L666-2 sigue en verde en los tres oculares. El assert de ±0,001 pasa a la columna «con #810».
+
 ### Enmienda #807: L551-2 se mide promediando la fase subpíxel (prerregistro)
 
 Escrita después de ver el rojo de #807, y declarada **post-hoc**: aceptarla es

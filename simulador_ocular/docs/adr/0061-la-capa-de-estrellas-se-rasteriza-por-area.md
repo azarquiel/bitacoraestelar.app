@@ -85,8 +85,11 @@ por píxel vuelven las cifras de 96, pero M45 a 52× cuesta +15 % en Chrome. Con
 Por qué no baja más: `pintarFot` codifica cada píxel con una curva no lineal. Con ΣF fijo, Σ de
 pantalla depende de cómo se reparte el flujo entre píxeles, y una estrella de FWHM ~2,5 px lo reparte
 distinto en el centro de un píxel que en una esquina. Ningún pintado que conserve ΣF lo evita sin
-ensanchar la estrella. En g 12,5 / f_e 55 tampoco es el redondeo a 8 bits del lienzo: sin él la celda
-sigue en 4,55 % (`simulador_ocular/docs/validacion/spike_664.txt`, bloque 3).
+ensanchar la estrella.
+
+> **Corregido por #810.** Aquí se decía que en g 12,5 / f_e 55 no era el redondeo a 8 bits. Sí lo es: la medida de
+> `spike_664.txt` (bloque 3) quitaba el redondeo del lienzo, pero no el de la salida de `pintarFot`. La enmienda #810
+> ensancha la huella y cambia el listón de pantalla a magnitudes.
 
 ### Criterio 3: Chrome
 
@@ -153,6 +156,9 @@ píxel y el solape sumado sin callback. Con 24 tramos por píxel, M45 52× sube 
 - **`dibujar()`:** pinta directo con el lienzo, sin `capaEstrellas`; no lo toca este ADR.
 
 ## Guardián (criterio 5)
+
+> **La parte de pantalla la cambia la enmienda #810:** sin excepciones, ≤ 0,1 mag, en 50 celdas (completa) y 12 (rápida).
+> Lo que sigue es lo que se fijó en #664.
 
 `scripts/test_fase_rejilla_664.js` (LENTOS, ≈ 4 min): la rejilla entera del criterio 2.
 
@@ -566,41 +572,59 @@ accurate to ±0.1 to 0.2 mag» (Krisciunas 2001, https://arxiv.org/abs/astro-ph/
 | | qué | listón | sobre qué celdas |
 | --- | --- | --- | --- |
 | L810-1 | suma en pantalla con la fase | ≤ 0,1 mag, o el tope en DN | 100 ciegas |
-| L810-2 | ΣF con la fase | ≤ 2 % | 100 ciegas, 40 de #810 y la rejilla de #664 (g 6, 10 y 12,5) |
+| L810-2 | ΣF con la fase | ≤ 2 % | 100 ciegas, 40 de #810 y g 6 (la rejilla de #664) |
 | L810-3 | FWHM, el L551-2 de #807 (4) | 0,84 a 1,16 | las de `scripts/test_551_reparto.js` |
 | L810-4 | coste de `capaEstrellas` en Chrome | rama/`main` ≤ 1,10 | M45 200 mm 30×, M45 406 mm 52× y M13 406 mm 52×, sin araña y con ella |
 | L810-5 | baterías rápida y completa | sin rojos nuevos | todas |
 
-- **Ciegas.** g 7, 8,5, 9, 10,5, 11, 11,5 y 12 sin araña, y g 7, 9 y 10,5 con araña, por los diez oculares. No se han
-  corrido con ningún render. Las 40 de #810 eligieron la huella y el listón: se publican y las vigila la batería, pero no
+- **Ciegas.** g 7, 8,5, 9, 10,5, 11, 11,5 y 12 sin araña, y g 7, 8,5 y 9 con araña, por los diez oculares. No se han
+  corrido con ningún render. Con araña solo valen magnitudes por debajo de 10: desde ahí no hay espigas y la celda sería la
+  misma que sin araña. Las 40 de #810 eligieron la huella y el listón: se publican y las vigila la batería, pero no
   deciden.
 - **Mínimo de celdas.** Al menos 80 de las 100 se juzgan en magnitudes, y al menos 7 de las 10 de cada fila (g y araña).
-  Si no, L810-1 queda sin veredicto, que no es cumplir.
-- **Una celda que falla** hace fallar L810-1. No hay excepciones por celda.
-- **Protocolo de L810-4.** El de L808-6: cuatro rondas de `main` (68934ef), rama y caso malo, en ese orden, con
-  `--n 30`. Empieza con `vm.loadavg` de 1 min < 4 y sin otra medida en marcha. Decide el cociente de las medianas de las
-  cuatro rondas, sin redondear. Vale la primera tanda completa.
+  Si no, L810-1 queda sin veredicto.
+- **Una celda que falla**, en magnitudes o en DN, hace fallar L810-1. No hay excepciones por celda. El tope en DN está
+  calculado para dos fases y se aplica al rango de diez: es más estricto de lo que dice su σ y puede dar un rojo falso, que
+  cuenta igual como fallo.
+- **Sin veredicto no es cumplir.** Vale para el mínimo de celdas y para los casos malos de abajo: si un caso malo no se
+  rechaza lo que se pide, su listón queda sin veredicto y se trata como un fallo.
+- **Los guardianes, fijados aquí.** `test_fase_rejilla_664.js` (completa) pasa a las 50 celdas de g 6, 10 y 12,5 sin araña
+  y g 8 y 9,5 con ella, con esta regla. `test_arnes_auditoria_estrellas.js` (rápida) vigila g 8, 9,5, 10 y 12,5 en f_e 25,
+  9 y 4, y rechaza el lienzo en tres celdas. `EXCEPCIONES_PANTALLA`, la tabla de excesos en %, desaparece: con el listón de
+  #664 quedarían rojas seis celdas (g 10 en f_e 25 y 17; g 12,5 en f_e 40, 32, 25 y 2,5). Ningún otro test se toca para
+  ponerlo verde.
+- **Protocolo de L810-4.** El de L808-6: cuatro rondas de `main` (68934ef), rama (render `ac7d060a`) y caso malo, en ese
+  orden, sin araña y con ella, con `--n 30`: 72 filas. Empieza con `vm.loadavg` de 1 min < 4 y sin otra medida en marcha. Decide el cociente de las medianas de las
+  cuatro rondas, sin redondear. Vale la primera tanda completa; si se corta, se repite entera una vez, y si se corta otra
+  vez no se cumple. El ruido es el del control nulo de #808, `main` frente a su copia: 0,982 a 1,006
+  (`simulador_ocular/docs/validacion/coste_chrome_808.txt`). `main` va siempre primero, y en #808 ese orden lo encareció
+  hasta un 3,7 %: un cociente entre 1,06 y 1,10 cumple, pero se declara que el sesgo podría tapar un fallo.
 
 **Casos malos.**
 
-- **L810-1, el lienzo de antes de #664 (`--lienzo`).** En las 40 vistas pasa de 0,1 mag en 28 de 31 celdas con f_e ≥ 6 y en 3 de
-  8 con f_e < 6 (bloque 3). Listón de potencia: en las ciegas se rechaza en al menos el 75 % de las celdas juzgadas con
+- **L810-1, el lienzo de antes de #664 (`--lienzo`).** En las 40 vistas pasa de 0,1 mag en 30 de 31 celdas con f_e ≥ 6 (dos por
+  0,0002) y en 3 de 8 con f_e < 6 (bloque 3). Listón de potencia: en las ciegas se rechaza en al menos el 75 % de las celdas juzgadas con
   f_e ≥ 6.
 - **L810-1, `main`.** En las vistas pasa en 4 de 39, las cuatro con f_e 6 a 12 y g 9,5 a 10, hasta 0,155 mag (bloque 2).
-  En las ciegas se tiene que rechazar en al menos 3 celdas. Si no, el listón no distingue la rama de `main` y L810-1
-  queda sin veredicto.
-- **L810-2.** `--lienzo` pasa del 2 % en ΣF en 39 de 40 (bloque 3).
-- **L810-4, la rama con `subRaster=16`.** Son 64 submuestras por píxel. De 4 a 16 por píxel cuesta entre 6,6 y 12,5 ms en
-  la medida orientativa (`simulador_ocular/docs/validacion/coste_chrome_810.txt`, bloque 1); 60 más costarían entre 33 y
-  63 ms, o sea cocientes de 1,5 a 1,9. Tiene que pasar de 1,10 en los seis campos; donde no pase, el listón se declara
-  sin potencia. `subRaster=8` no sirve de caso malo: daría de 1,05 a 1,16.
+  En las ciegas se tiene que rechazar en magnitudes en al menos 3 celdas; un rechazo en DN no cuenta. Si no, el listón no
+  distingue la rama de `main`.
+- **L810-2.** `--lienzo` pasa del 2 % en ΣF en 39 de 40 (bloque 3). El render reescala cada estrella a su flujo, así que
+  sale 0,000 % por construcción, también en `main`: es un control de regresión, no prueba nada sobre la huella.
+- **L810-3.** Los dos de #807: 1,173 y 1,172 en 70/10 a 684× (ADR 0043). Con la huella ya está medido, 1,153 en la peor
+  (bloque 5): también es un control de regresión.
+- **L810-4, la rama con `subRaster=16`.** Son 64 submuestras por píxel. De 4 a 16 por píxel (versión
+  descartada, sin commit) cuesta entre 6,6 y 12,5 ms en la medida orientativa (`simulador_ocular/docs/validacion/coste_chrome_810.txt`, bloque 1); 60 más costarían entre 33 y
+  63 ms, o sea cocientes de 1,5 a 1,9. Tiene que pasar de 1,10 en los seis campos. `subRaster=8` no sirve de caso malo: daría de 1,05 a 1,16.
 
-**Dónde no hay potencia.** Con f_e < 6 el disco ocupa varios píxeles y hasta el lienzo antiguo cumple en 5 de 8. Ahí
-cumplir L810-1 no prueba nada sobre la huella.
+**Dónde no hay potencia.** L810-1 solo distingue la rama de `main` en f_e 6 a 12 con g cerca de 9,5 a 10. Fuera de ahí
+`main` ya cumple: en lo visto no pasa de 0,073 mag con f_e ≥ 17, de 0,088 con f_e < 6, de 0,069 en g 8 ni de 0,051 en
+g 12,5 (bloque 2). Cumplir en esas celdas solo dice que la huella no empeora nada hasta el listón. Con f_e < 6 ni siquiera
+eso prueba mucho: hasta el lienzo antiguo cumple en 5 de 8.
 
 **Predicción.** `main` falla en f_e 6 a 12 con g 8,5 a 10,5, con el máximo cerca de 0,15 mag. La rama no pasa de
-0,08 mag en ninguna. El reparto no es a favor en todas: en g 10 con f_e 25 y 17 la tienda sube la variación (hasta 0,064 mag,
-bloque 1), y en las ciegas de g 9 a 10,5 con esos oculares debe pasar lo mismo.
+0,08 mag en ninguna. No mejora en todas: en 12 de las 39 vistas la rama varía más que `main` (seis de g 12,5, dos de
+g 10, tres de g 8 y una de g 9,5), y la peor sube de 0,044 a 0,064 mag (g 10 / f_e 25). En las ciegas de g 9 a 10,5 con f_e
+25 y 17 debe pasar lo mismo.
 
 **Grados de libertad.** Se eligieron con las 40 celdas vistas: el ancho de la huella (2 px), las submuestras (2 por píxel
 y lado) y el listón de 0,1 mag, que tiene fuente externa pero se fijó después de ver las cifras. Por eso es **post hoc** y
@@ -609,10 +633,16 @@ lo acepta el dueño. Tras este commit no se ajusta nada.
 **Consecuencia que el listón no juzga.** Las estrellas suman más en pantalla que en `main`, porque la huella reparte la
 luz y la curva premia lo repartido. De los bloques 1 y 2: entre un 5 y un 14 % en g 8 a 10 (0,12 a 0,37 mag) y entre un −0,5 y un
 5,6 % en g 12,5 (0,09 mag como mucho). Es igual en todo el campo, pero las medianas ganan más que las débiles. El ΣF
-no cambia.
+no cambia. Esa subida es mayor que el listón de 0,1 mag: la acepta o la rechaza el dueño mirando el campo.
 
-**Fuera de alcance.** Espigas de g 2 y 6 y brillo difuso, que ya cumplen; techo del alpha con g ≤ 2 (#548);
+**Fuera de alcance.** Espigas de g 2 y 6 y brillo difuso, que cumplían con la huella de 1 px y ahora pasan por la tienda:
+los controla `scripts/test_fase_espigas_808.js`, dentro de L810-5; techo del alpha con g ≤ 2 (#548);
 desenfoque del lienzo (#863), que en Chrome mueve la suma hasta un 0,78 % frente a Node (#663).
+
+**Revisión.** Un subagente limpio revisó `b9aed58` antes de correr nada y encontró nueve huecos. Dos cambiaban la regla:
+una fila ciega repetía otra (g 10,5 con araña, ahora g 8,5) y faltaba decir qué pasa sin veredicto. Los otros siete eran de
+texto: guardianes, potencia, protocolo de coste, tope en DN, una cifra (28 por 30), listones verdes por construcción y
+alcance.
 
 **Si no cumple.** Si falla L810-1, L810-2 o L810-3, la huella no entra y el ADR lo dice. Si falla L810-4, no se fusiona
 sin otro prerregistro. Un rojo nuevo en L810-5 se arregla sin tocar la huella, o cuenta como fallo.

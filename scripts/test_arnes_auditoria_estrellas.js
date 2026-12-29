@@ -103,11 +103,15 @@ ok(conCapa.capa && conCapa.capa.length === 3 * H.REF.size * H.REF.size && conCap
 });
 var malo = H.fase({ g: 10, fe: 55, pantalla: false, rasterArea: false });
 ok(Math.abs(malo.F) > 2, '#664 caso malo: el lienzo de Chrome varía ' + malo.F.toFixed(2) + ' % (> 2 %, el guardián lo vería)');
-// Σ de pantalla: una celda ≤ 2 % y dos con el exceso congelado (H.EXCEPCIONES_PANTALLA). La rejilla
-// entera va en test_fase_rejilla_664.js (LENTOS).
-[[10, 55], [10, 12], [12.5, 55]].forEach(function (c) {
-  var pant = H.fase({ g: c[0], fe: c[1] }), tope = H.topePantalla(c[0], c[1]);
-  ok(Math.abs(pant.P) <= tope, '#664 g ' + c[0] + ' a f_e ' + c[1] + ': Σ de pantalla con la fase varía ' + pant.P.toFixed(2) + ' % (≤ ' + tope.toFixed(2) + ' %)');
+// #810: Σ de pantalla con la fase ≤ 0,1 mag (H.cumpleFase), una celda por magnitud y tramo de ocular. La
+// rejilla entera va en test_fase_rejilla_664.js (LENTOS). Caso malo: el lienzo de Chrome.
+[[8, true], [9.5, true], [10, false], [12.5, false]].forEach(function (c) { [25, 9, 4].forEach(function (fe) {
+  var v = H.cumpleFase(H.faseMag({ g: c[0], fe: fe, arana: c[1] }));
+  ok(v.ok, '#810 g ' + c[0] + ' a f_e ' + fe + ': Σ de pantalla con la fase varía ' + v.texto);
+}); });
+[[10, 9, false], [9.5, 9, true], [10, 25, false]].forEach(function (c) {
+  var v = H.cumpleFase(H.faseMag({ g: c[0], fe: c[1], arana: c[2], rasterArea: false }));
+  ok(!v.ok, '#810 caso malo, lienzo de Chrome en g ' + c[0] + ' a f_e ' + c[1] + ': ' + v.texto + ', el guardián lo ve');
 });
 
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));
