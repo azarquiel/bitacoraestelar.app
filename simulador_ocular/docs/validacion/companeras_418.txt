@@ -391,6 +391,15 @@ C3. CUMPLE. scripts/test_galaxias_sin_bt.js recorre las 648. Ninguna compañera 
 C4, banco. 0 fichas piden republicarse. Ninguna de las cinco que salen es la difusa más cercana de
     un campo candidato en las 68 fichas con vecino, así que la tabla de arriba no cambia.
 C4, nebulosas. nebulosas.csv y nebulosas-datos.js, idénticos.
+C4, batería. 177 tests en main y 177 en la rama, el mismo día, cada uno en su proceso y cuatro a la vez
+    (el ticket pide -j 1). Rama, 0 rojos. Main, 3 y falsos: test_adr_citas, test_adr_numeracion y
+    test_version_js_mapa necesitan git, y la copia de main no lo tenía. Quitando tiempos y rutas,
+    otros cuatro cambian de salida, ninguno en un golden:
+        test_galaxias_sin_bt               comprobaciones nuevas de este ticket
+        test_nebulosa_planetaria           recuento del catálogo difuso, 4815 a 5457 (642 más)
+        test_nebulosas_emision_reflexion   el mismo recuento
+        test_radio_deducido                radios deducidos, 2594 a 3141; medidos, 1189 y 758 a 1189 y
+                                           756, porque las compañeras no cuentan para la mediana
 C5. CUMPLE. Cociente 1,006, con tope 1,10. Campo de 21 a 23 galaxias. Medianas: main 8518 ms (10
     tiradas) y rama 8567 ms (5). Control nulo 1,003, dentro de 0,970-1,031. Carga de 3,7 a 4,0 al
     empezar y 4,1 como mucho al acabar; ninguna tirada repetida. El cociente cae dentro de la banda
