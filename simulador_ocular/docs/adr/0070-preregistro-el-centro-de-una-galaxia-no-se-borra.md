@@ -126,11 +126,11 @@ NGC 6888 o más de una de las 11, la regla no se da por buena y decide el dueño
   demasiado grande:* lo corta el final de la rejilla, no el tope de coste. Con la densidad del ticket (60 de 3233 a 5″), a 20″
   el azar solo ya alcanza al 26 % del catálogo.
 - **Potencia en todo el rango libre.** Hay potencia hasta 4,50″ y por eso R no puede pasar de ahí. Con 60 juzgadas el listón
-  rechaza con el 95 % de probabilidad un R que deje fallando al 7,7 % de las galaxias o más; con 55, al 8,3 %; con 40, al 11,3 %. Un R
-  que deje al 2 % pasa el 66 % de las veces con 60. El error va en los dos sentidos: un R algo mayor de lo necesario, o uno
-  que deja fallando hasta al 7,7 % de las galaxias. De las
-  24 del ticket, a R = 2,5″ quedarían fallando al menos UGC 4671, NGC 7223 y NGC 2697 (12,5 %): con 60 juzgadas, esa tasa
-  pasa el 0,3 % de las veces.
+  rechaza con el 95 % de probabilidad un R que deje fallando al 7,7 % de las galaxias o más; con 55, al 8,3 %; con 40, al
+  11,3 %. El caso malo de 4,50″ (11,2 %) pasa el 0,7 % de las veces con 60 juzgadas y el 5,1 % con 40. Un R que deje al 2 %
+  pasa el 66 % de las veces con 60. El error va en los dos sentidos: un R algo mayor de lo necesario, o uno que deja
+  fallando hasta al 7,7 % de las galaxias. De las 11 del ticket, a R = 2,5″ quedarían fallando al menos UGC 4671, NGC 7223
+  y NGC 2697 (27 %): con 60 juzgadas, esa tasa no pasa casi nunca (1·10⁻⁷).
 - **Referencia no degenerada.** L divide por la misma galaxia sin borrar nada, no por otra juzgada. El mínimo es 40.
 - **Grados de libertad.** Un parámetro, R, elegido con la muestra nueva y comprobado con las 14 del ticket.
 - **Forma y amplitud.** El anclaje reparte la luz del catálogo entre lo que queda, así que L mezcla lo borrado y el cambio
@@ -159,4 +159,8 @@ NGC 6888 o más de una de las 11, la regla no se da por buena y decide el dueño
 
 Un revisor con contexto limpio leyó `9bf81d0` antes de medir nada y encontró 14 huecos, tres de los que bloquean: la
 exclusión por el resultado sin comprobar la causa, la validación sin regla de parada y el extremo de 5″ sin potencia. Se
-cierran todos en este commit.
+cierran todos en `ca2f5e8`.
+
+El mismo revisor leyó `ca2f5e8`: sin huecos que bloqueen. Quedaban cuatro, cerrados antes de medir: el arnés sale con error
+si la muestra se queda corta, dos cifras de potencia corregidas y las salidas de NGC 6888 guardadas en
+`docs/validacion/869/`. El cuarto es del dueño del ticket: aceptar que el cociente de NGC 6888 no juzgue esta regla.

@@ -243,6 +243,10 @@ function muestra() {
     var j = filas.filter(function (f) { return f.juzgada; });
     function fallan(v) { return j.filter(function (f) { return !(v(f) < LISTON); }).length; }
     console.log('\nJuzgadas: ' + j.length + ' (mínimo ' + MINIMO + ')');
+    if (filas.length < MUESTRA || j.length < MINIMO) {
+      console.log('MUESTRA CORTA: no concluye. Ampliarla en el mismo orden (MUESTRA).');
+      process.exitCode = 1;
+    }
     console.log('R = 0: fallan ' + fallan(function (f) { return f.hoy.L; }) + ' juzgadas, ' +
       filas.filter(function (f) { return f.hoy.L >= LISTON; }).length + ' de las ' + filas.length);
     var elegido = null, cuenta = REJILLA.map(function (r, k) { return fallan(function (f) { return f.curva[k].L; }); });

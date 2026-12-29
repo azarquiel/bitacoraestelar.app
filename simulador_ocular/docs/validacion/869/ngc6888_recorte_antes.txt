@@ -1,0 +1,8 @@
+[vía A] NGC6888 · D 457.2 · 100× · SQM 21.2 · mlim 15.65 · escena cubre 94.1 % del parche · 3.50″/px lienzo
+  parche 12.72′ (162 arcmin²), anillo 123.1–174.0 px · Gaia de la fixture hasta g 20.0
+  dentro: Gaia 5752 · g<mlim (control) 301 · destacan en el difuso 2324 · nulo (detector a 25″ de cada fuente, 4 direcciones) 2192  = (destacan − nulo) 0.814/arcmin²
+  dentro por magnitud (destacan): {"6":1,"7":1,"9":2,"10":4,"11":3,"12":25,"13":48,"14":92,"15":115,"16":127,"17":295,"18":557,"19":1054}
+  dentro sin catalogar (picos sin Gaia a ≤2 px): 52  = 0.321/arcmin²
+  fuera : Gaia 5067 · g<mlim (sprites) 247  = 1.525/arcmin²
+  ratio dentro/fuera = 0.53  (listón 0,67–1,5): COSTURA
+  control/fuera = 1.22 (gradiente real de densidad)
