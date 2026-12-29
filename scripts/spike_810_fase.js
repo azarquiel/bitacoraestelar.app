@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-/* #810: Σ de pantalla con la fase de píxel, en % y en magnitudes (H.faseMag del arnés; ADR 0061 § Enmienda #810).
+/* #810: Σ de pantalla con la fase subpíxel, en % y en magnitudes (H.faseMag del arnés;
+   simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md § Enmienda #810).
 
    node scripts/spike_810_fase.js ticket  [--render <bitacora-gaia-render.js>]   las 40 celdas del ticket
    node scripts/spike_810_fase.js ciegas  [--render ...]                         celdas que no eligieron el listón

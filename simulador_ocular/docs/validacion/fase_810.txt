@@ -1,4 +1,4 @@
-#810 · Σ de pantalla con la fase de píxel, en % y en magnitudes. ADR 0061 § Enmienda #810. 29-12-2026.
+#810 · Σ de pantalla con la fase subpíxel, en % y en magnitudes. ADR 0061 § Enmienda #810. 29-12-2026.
 Equipo de referencia 200/1200, P 7, T 0,8, sqm 21, AFOV 68°, lienzo 720 px (Node, lib_lienzo_software).
 Diez fases: δ 0 y 0,25/0,5/0,75 px en x, y y diagonal. «Σ pantalla (%)»: máx |Δ| con signo frente a δ 0.
 «mag»: ln(máx/mín) entre fases, partido por la pendiente de la Σ con la magnitud (H.faseMag del arnés).
@@ -533,3 +533,33 @@ Con f_e ≥ 6 pasan de 0,1 mag 19 de 80. Pasan del tope en DN: 0. Juzgadas en ma
 
 100 celdas; 100 juzgadas en magnitudes, 69 pasan de 0,1 mag; 93 pasan del 2 % en pantalla; 96 pasan del 2 % en ΣF.
 Con f_e ≥ 6 pasan de 0,1 mag 63 de 80. Pasan del tope en DN: 0. Juzgadas en magnitudes por fila: g 7, 10; g 8.5, 10; g 9, 10; g 10.5, 10; g 11, 10; g 11.5, 10; g 12, 10; g 7 con araña, 10; g 8.5 con araña, 10; g 9 con araña, 10.
+
+## 9. Chrome 159 con GPU frente a Node, en la rama (render ac7d060a), en la peor celda ciega y en otra con fondo claro. Solo las cuatro fases de y. `node scripts/comparar_lienzo_chrome.js --fe FE --g G --dy DY --ventana 40`
+
+| g | f_e | δ y (px) | Σ pantalla en Chrome (DN) | Σ pantalla en Node (DN) | Node − Chrome (%) |
+| --- | --- | --- | --- | --- | --- |
+| 8.5 | 9 | 0 | 3788 | 3788 | 0.00 |
+| 8.5 | 9 | 0.25 | 3760 | 3760 | 0.00 |
+| 8.5 | 9 | 0.5 | 3734 | 3734 | 0.00 |
+| 8.5 | 9 | 0.75 | 3760 | 3760 | 0.00 |
+| 10.5 | 12 | 0 | 1644 | 1660 | 0.97 |
+| 10.5 | 12 | 0.25 | 1662 | 1670 | 0.48 |
+| 10.5 | 12 | 0.5 | 1662 | 1678 | 0.96 |
+| 10.5 | 12 | 0.75 | 1662 | 1670 | 0.48 |
+
+La capa lineal sale igual en las ocho. Rango entre las cuatro fases, máx/mín − 1: g 8,5 1,45 % en los dos; g 10,5 1,09 % en Chrome y 1,08 % en Node.
+
+10. El glow con la huella en tienda (rama) y sin ella (main), δ 0, sin araña. ΣF sale igual en las siete.
+    Cada celda: `node -e 'var m=require("./scripts/harness_auditoria_estrellas.js").medir({g:14.5,fe:25,ventana:240});
+    console.log(m.plan.aGlow!=null,m.lineal.sumaF,m.pantalla.suma)'`; main, la misma orden en un árbol de 68934ef con el
+    arnés de esta rama.
+
+| g | f_e | ΣF | Σ pantalla main (DN) | Σ pantalla rama (DN) |
+| --- | --- | --- | --- | --- |
+| 14 | 25 | 6.969 | 176 | 176 |
+| 14.5 | 25 | 4.248 | 116 | 108 |
+| 15 | 25 | 2.624 | 72 | 72 |
+| 14 | 55 | 2.284 | 28 | 28 |
+| 15.5 | 9 | 3.795 | 84 | 84 |
+| 16 | 9 | 2.349 | 48 | 48 |
+| 15 | 55 | 0.892 | 4 | 4 |

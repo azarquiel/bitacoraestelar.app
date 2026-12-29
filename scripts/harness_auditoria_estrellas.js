@@ -258,10 +258,11 @@ function faseMag(op) {
   return { F: peor(F), P: peor(P), media: P.reduce(function (a, b) { return a + b; }) / P.length, dn: max - min, n: n,
            topeDN: 3 * Math.sqrt(n / 6), pend: pend, mag: Math.log(max / min) / pend };
 }
-// Regla de L810-1 (ADR 0061 § Enmienda #810). Menos de un 1 % por 0,1 mag: la Σ no sigue a la magnitud y se juzga en DN.
+// Regla de L810-1 (simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md § Enmienda #810).
+// Menos de un 1 % por 0,1 mag: la Σ no sigue a la magnitud y se juzga en DN. Sin píxeles encendidos no hay nada que juzgar: falla.
 function cumpleFase(f) {
   var enMag = f.pend >= 0.1;
-  return { enMag: enMag, ok: enMag ? f.mag <= 0.1 : f.dn <= f.topeDN,
+  return { enMag: enMag, ok: f.n > 0 && (enMag ? f.mag <= 0.1 : f.dn <= f.topeDN),
            texto: enMag ? f.mag.toFixed(3) + ' mag (≤ 0,1)' : f.dn.toFixed(1) + ' DN (≤ ' + f.topeDN.toFixed(1) + ')' };
 }
 // Causas del lienzo, quitadas una tras otra: la última fila es producción.

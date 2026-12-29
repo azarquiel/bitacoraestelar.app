@@ -1340,8 +1340,8 @@ El assert de ±0,001 de `scripts/test_aureola_radio.js` pasa a la columna «con 
 
 ### Cambio de base por #810 (2026-12-29)
 
-La huella en tienda de `rasterizarEstrella` (ADR 0061, enmienda #810) mueve otra vez Σ de pantalla, y con ella el
-centinela. La misma regla, sin tocar los listones:
+La huella en tienda de `rasterizarEstrella` (`simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md`,
+enmienda #810) mueve otra vez Σ de pantalla, y con ella el centinela. La misma regla, sin tocar los listones:
 
 | f_e | listón | ×q con #664 | ×q con #810 | ¿pasa? |
 |---|---|---|---|---|

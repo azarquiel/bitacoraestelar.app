@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): prerregistrada, sin correr
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): ciegas medidas y cumplen, falta el coste (L810-4)
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -85,7 +85,7 @@ por píxel vuelven las cifras de 96, pero M45 a 52× cuesta +15 % en Chrome. Con
 Por qué no baja más: `pintarFot` codifica cada píxel con una curva no lineal. Con ΣF fijo, Σ de
 pantalla depende de cómo se reparte el flujo entre píxeles, y una estrella de FWHM ~2,5 px lo reparte
 distinto en el centro de un píxel que en una esquina. Ningún pintado que conserve ΣF lo evita sin
-ensanchar la estrella.
+ensanchar la estrella o moverla de su sitio.
 
 > **Corregido por #810.** Aquí se decía que en g 12,5 / f_e 55 no era el redondeo a 8 bits. Sí lo es: la medida de
 > `spike_664.txt` (bloque 3) quitaba el redondeo del lienzo, pero no el de la salida de `pintarFot`. La enmienda #810
@@ -535,7 +535,7 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
 
 ## Enmienda #810 (29-12-2026): huella en tienda y listón de pantalla en magnitudes
 
-**Estado:** prerregistro. Las 100 celdas ciegas y el coste de L810-4 no se han corrido.
+**Estado:** ciegas corridas, cumplen L810-1, L810-2 y L810-3. Falta el coste (L810-4). Lo post hoc y la subida de brillo los decide el dueño.
 
 **Qué pasa.** ΣF no depende de la fase, pero la suma en pantalla sí. En las 40 celdas de #810 (g 10 y 12,5 sin araña,
 g 8 y 9,5 con araña, diez oculares), `main` pasa del 2 % en 23 (`simulador_ocular/docs/validacion/fase_810.txt`, bloque 2).
@@ -551,8 +551,15 @@ brillo de cada estrella en flujo no cambian. Las submuestras caen en una rejilla
 calculan 4 por píxel, no 16.
 
 **Por qué no se llega al 2 %.** Con la tienda quedan 10 de 40 celdas por encima (bloque 1). Sin los 8 bits de salida
-quedarían 4 (bloque 4), pero la pantalla tiene 8 bits. Una huella más ancha no cabe: la tienda ya sube 0,015 la celda
-más justa de L551-2, de 1,138 a 1,153 con tope 1,16 (bloque 5), y otro paso igual la dejaría en 1,168.
+quedarían 4 (bloque 4), pero la pantalla tiene 8 bits. Una huella más ancha no parece caber: la tienda ya sube 0,015 la
+celda más justa de L551-2, de 1,138 a 1,153 con tope 1,16 (bloque 5), y otro paso igual la dejaría en 1,168 (extrapolado,
+no medido).
+
+**Por qué no se lleva el disco a un vértice de píxel**, como la cruz y el glow (#808). Daría 0 % en las 40 celdas: todas
+las estrellas caerían en la misma fase. Pero cada disco se movería hasta 0,5 px por eje, y la separación de una doble
+quedaría en píxeles enteros. Con 68° de campo en 720 px, un par de 1″ mide 2,21 px a 752× (0,452″/px) y 2,94 px a 1000×
+(0,340″/px), y se pintaría a 2 o 3 px: entre un −32 y un +36 % de error, distinto según dónde caiga el par. El simulador
+existe para mirar esas separaciones; una variación de brillo por debajo de 0,1 mag molesta menos.
 
 **Por qué en magnitudes.** El 2 % no vale lo mismo en todas las celdas. En g 8 a 10, 0,1 mag cambia la suma entre un
 3,5 y un 5,7 %; en g 12,5, hasta un 16,9 % (bloque 1). El observador compara magnitudes: «A visual estimate is typically
@@ -592,8 +599,8 @@ accurate to ±0.1 to 0.2 mag» (Krisciunas 2001, https://arxiv.org/abs/astro-ph/
   y g 8 y 9,5 con ella, con esta regla. `test_arnes_auditoria_estrellas.js` (rápida) vigila g 8, 9,5, 10 y 12,5 en f_e 25,
   9 y 4, y rechaza el lienzo en tres celdas. `EXCEPCIONES_PANTALLA`, la tabla de excesos en %, desaparece: con el listón de
   #664 quedarían rojas seis celdas de g 10 y 12,5 (g 10 en f_e 25 y 17; g 12,5 en f_e 40, 32, 25 y 2,5; g 6 no está en
-  `fase_810.txt`). `test_aureola_radio.js` cambia tres valores de referencia de ±0,001, no sus listones (ADR 0043, «Cambio de
-  base por #810»). Ningún otro test se toca para ponerlo verde.
+  `fase_810.txt`). `test_aureola_radio.js` cambia tres valores de referencia de ±0,001, no sus listones
+  (`simulador_ocular/docs/adr/0043-la-capa-de-estrellas-es-perceptual.md`, «Cambio de base por #810»). Ningún otro test se toca para ponerlo verde.
 - **Protocolo de L810-4.** El de L808-6: cuatro rondas de `main` (68934ef), rama (render `ac7d060a`) y caso malo, en ese
   orden, sin araña y con ella, con `--n 30`: 72 filas. Empieza con `vm.loadavg` de 1 min < 4 y sin otra medida en marcha. Decide el cociente de las medianas de las
   cuatro rondas, sin redondear. Vale la primera tanda completa; si se corta, se repite entera una vez, y si se corta otra
@@ -606,18 +613,19 @@ accurate to ±0.1 to 0.2 mag» (Krisciunas 2001, https://arxiv.org/abs/astro-ph/
 
 **Casos malos.**
 
-- **L810-1, el lienzo de antes de #664 (`--lienzo`).** En las 40 vistas pasa de 0,1 mag en 30 de 31 celdas con f_e ≥ 6 (dos por
-  0,0002) y en 3 de 8 con f_e < 6 (bloque 3). Listón de potencia: en las ciegas se rechaza en al menos el 75 % de las celdas juzgadas con
+- **L810-1, el lienzo de antes de #664 (`--lienzo`).** En las 40 vistas pasa de 0,1 mag en 30 de 31 celdas con f_e ≥ 6
+  y en 3 de 8 con f_e < 6 (bloque 3). Listón de potencia: en las ciegas se rechaza en al menos el 75 % de las celdas juzgadas con
   f_e ≥ 6.
 - **L810-1, `main`.** En las vistas pasa en 4 de 39, las cuatro con f_e 6 a 12 y g 9,5 a 10, hasta 0,155 mag (bloque 2).
   En las ciegas se tiene que rechazar en magnitudes en al menos 3 celdas; un rechazo en DN no cuenta. Si no, el listón no
   distingue la rama de `main`.
 - **L810-2.** `--lienzo` pasa del 2 % en ΣF en 39 de 40 (bloque 3). El render reescala cada estrella a su flujo, así que
   sale 0,000 % por construcción, también en `main`: es un control de regresión, no prueba nada sobre la huella.
-- **L810-3.** Los dos de #807: 1,173 y 1,172 en 70/10 a 684× (ADR 0043). Con la huella ya está medido, 1,153 en la peor
+- **L810-3.** Los dos de #807: 1,173 y 1,172 en 70/10 a 684×
+  (`simulador_ocular/docs/adr/0043-la-capa-de-estrellas-es-perceptual.md`). Con la huella ya está medido, 1,153 en la peor
   (bloque 5): también es un control de regresión.
 - **L810-4, la rama con `subRaster=16`.** Son 64 submuestras por píxel. De 4 a 16 por píxel (versión
-  descartada, sin commit) cuesta entre 6,6 y 12,5 ms en la medida orientativa (`simulador_ocular/docs/validacion/coste_chrome_810.txt`, bloque 1); 60 más costarían entre 33 y
+  descartada, sin commit: la cifra no se puede repetir) cuesta entre 6,6 y 12,5 ms en la medida orientativa (`simulador_ocular/docs/validacion/coste_chrome_810.txt`, bloque 1); 60 más costarían entre 33 y
   63 ms, o sea cocientes de 1,5 a 1,9. Tiene que pasar de 1,10 en los seis campos. `subRaster=8` no sirve de caso malo: daría de 1,05 a 1,16.
 
 **Dónde no hay potencia.** L810-1 solo distingue la rama de `main` en f_e 6 a 12 con g cerca de 9,5 a 10. Fuera de ahí
@@ -639,7 +647,7 @@ luz y la curva premia lo repartido. De los bloques 1 y 2: entre un 5 y un 14 % e
 5,6 % en g 12,5 (0,09 mag como mucho). Es igual en todo el campo, pero las medianas ganan más que las débiles. El ΣF
 no cambia. Esa subida es mayor que el listón de 0,1 mag: la acepta o la rechaza el dueño mirando el campo.
 
-**Fuera de alcance.** Espigas de g 2 y 6 y brillo difuso, que cumplían con la huella de 1 px. El disco y el brillo difuso
+**Fuera de alcance.** Espigas de g 2 y 6 y glow, que cumplían con la huella de 1 px. El disco y el glow
 pasan ahora por la tienda; la cruz no, la pinta `rasterizarSpikes`. Los controla `scripts/test_fase_espigas_808.js`, dentro de L810-5; techo del alpha con g ≤ 2 (#548);
 desenfoque del lienzo (#863), que en Chrome mueve la suma hasta un 0,78 % frente a Node (#663).
 
@@ -654,3 +662,40 @@ sobre la subida de brillo. Si la rechaza, la huella no entra, el ADR lo dice y #
 
 **Si no cumple.** Si falla L810-1, L810-2 o L810-3, la huella no entra y el ADR lo dice. Si falla L810-4, no se fusiona
 sin otro prerregistro. Un rojo nuevo en L810-5 se arregla sin tocar la huella; si no se puede, L810-5 falla y no se fusiona.
+
+### Resultado de la enmienda #810 (29-12-2026)
+
+Las ciegas se corrieron una vez, con el prerregistro cerrado en `6e68656` (`simulador_ocular/docs/validacion/fase_810.txt`,
+bloques 6 a 8).
+
+| | resultado | veredicto |
+| --- | --- | --- |
+| L810-1 | 100 de 100 juzgadas en magnitudes; ninguna pasa de 0,1 mag, máximo 0,085 (g 8,5 / f_e 9) | cumple |
+| L810-1, casos malos | `--lienzo` rechazado en 63 de 80 con f_e ≥ 6 (78,75 %, hacía falta 75); `main` en 19 (hacían falta 3) | rechazados |
+| L810-2 | ΣF ≤ 2 % en las 100 ciegas, las 40 de #810 y g 6 | cumple |
+| L810-3 | peor celda 1,153, tope 1,16 (bloque 5) | cumple |
+| L810-4 | la tanda no ha corrido: la máquina no ha bajado de carga 4 | **pendiente** |
+| L810-5 | la completa está en marcha y la rápida, sin lanzar | **pendiente** |
+
+**La predicción falló en tres puntos**, ninguno de los cuales es un listón:
+
+- `main` falla en más sitios de los previstos: 19 celdas, 13 de ellas fuera de f_e 6 a 12 con g 8,5 a 10,5. Doce son de
+  g 8,5 y 9 con f_e 17 a 40 y la otra de g 11 / f_e 6. El máximo sí sale donde se dijo: 0,157 mag en g 9 / f_e 12.
+- La rama llega a 0,085 mag, no a 0,08.
+- La rama varía más que `main` en 19 de 100, pero en ninguna de g 9 a 10,5 con f_e 25 y 17, que es donde se esperaba. La
+  peor de las 19 sube de 0,065 a 0,085 mag (g 8,5 / f_e 9).
+
+**En %, 15 de las 100 siguen por encima del 2 %** (`main`, 55). La subida de brillo frente a `main` llega en las ciegas al
+14,7 % y a 0,39 mag (g 9), algo más que en las vistas.
+
+**En Chrome** (bloque 9) la peor celda ciega sale idéntica a Node en las cuatro fases de y, y en g 10,5 / f_e 12 el rango
+entre fases es el mismo, 1,1 %, aunque la suma difiere hasta un 0,97 %. Las otras seis fases y las demás celdas no se han
+medido en Chrome.
+
+**Revisión del código, después de correr las ciegas.** No cambia ninguna regla ni ninguna cifra de los bloques 1 a 8:
+
+- `cumpleFase` daba por buena una estrella que no enciende ningún píxel (0 DN con tope 0). Ahora falla, y lo fija
+  `scripts/test_arnes_auditoria_estrellas.js`. En las 140 celdas publicadas todas las estrellas encienden píxeles.
+- Se añade arriba por qué no se lleva el disco a un vértice de píxel, y se marca como extrapolado el 1,168.
+- El glow también pasa por la tienda, aunque el ticket lo dejaba fuera. Va en un vértice, así que su fase sigue en 0 %. En
+  siete celdas de glow, la suma en pantalla es la de `main` en seis y baja de 116 a 108 DN en g 14,5 / f_e 25 (bloque 10).

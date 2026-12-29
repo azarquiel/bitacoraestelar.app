@@ -109,6 +109,7 @@ ok(Math.abs(malo.F) > 2, '#664 caso malo: el lienzo de Chrome varía ' + malo.F.
   var v = H.cumpleFase(H.faseMag({ g: c[0], fe: fe, arana: c[1] }));
   ok(v.ok, '#810 g ' + c[0] + ' a f_e ' + fe + ': Σ de pantalla con la fase varía ' + v.texto);
 }); });
+ok(!H.cumpleFase({ n: 0, pend: NaN, mag: NaN, dn: 0, topeDN: 0 }).ok, '#810 caso malo: una estrella que no enciende ningún píxel no cumple');
 [[10, 9, false], [9.5, 9, true], [10, 25, false]].forEach(function (c) {
   var v = H.cumpleFase(H.faseMag({ g: c[0], fe: c[1], arana: c[2], rasterArea: false }));
   ok(!v.ok, '#810 caso malo, lienzo de Chrome en g ' + c[0] + ' a f_e ' + c[1] + ': ' + v.texto + ', el guardián lo ve');
