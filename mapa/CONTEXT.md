@@ -18,13 +18,13 @@ Lo que separa una dirección del cielo de un sitio en el mapa: sin distancia no 
 2. **Paralaje** de SIMBAD (`basic.plx_value`), viaja gratis en la misma consulta y está cuando las medidas no: coloca a NGC 2022.
 3. **VizieR** (`B/ocl`, cúmulos abiertos de Dias), por nombre de catálogo. Cubre la familia con más huecos en SIMBAD (M11, NGC 869, NGC 457 están allí y en `mesDistance` no).
 4. **Open Astronomy Catalog** (`api.astrocats.space`), catálogo abierto de transitorios: distancia de luminosidad en Mpc de supernovas y sus restos. Coloca a **M1**, que responde como SN 1054.
-5. **NED**, por **corrimiento al rojo**: ESTIMACIÓN por ley de Hubble, no medida, y solo válida lejos (ver invariante).
+5. **NED**: de lejos (z ≥ 0,01), por **corrimiento al rojo**, ESTIMACIÓN por ley de Hubble, no medida; de cerca, la **mediana de sus distancias medidas** (`DistancesOfObject`). Coloca a NGC 4102 con SIMBAD caído.
 6. La que escriba **a mano** el observador, único recurso para lo que ninguna base de datos sabe: nebulosas difusas galácticas (NGC 2024 no tiene ni medida, ni paralaje, ni entrada en `B/ocl`, ni z).
 
 - **Fuente única de la regla:** `bitacora-distancia.php`, puro y sin WordPress; consultas de red viven en `bitacora-catalogos.php`, una por fuente y todas con caché de 30 días. Test `scripts/test_distancia_objeto.php`, que fija el parseo con respuestas reales de cada servicio.
 - **Paralaje ≤ 0 no es distancia:** ruido de medida daría valor negativo, que colocaría el objeto al lado contrario del mapa.
-- **Ley de Hubble no vale de cerca** (`BITACORA_Z_MIN_HUBBLE`, z = 0,01): velocidad propia de una galaxia dentro de su grupo es del orden de la de expansión y se come la señal. M104 tiene z = 0,00363, que por Hubble da ~51 millones de años luz cuando está a ~29. Por debajo del corte, NED se calla.
-- **De NED sale el z, no su distancia:** sus distancias independientes del corrimiento al rojo (NED-D) no las publica ninguna API —solo la web—, y su TAP (`NEDTAP.objdir`) expone cuántas hay (`n_dist`) pero no cuáles. Raspar HTML dentro del plugin no compensa.
+- **Ley de Hubble no vale de cerca** (`BITACORA_Z_MIN_HUBBLE`, z = 0,01): velocidad propia de una galaxia dentro de su grupo es del orden de la de expansión y se come la señal. M104 tiene z = 0,00363, que por Hubble da ~51 millones de años luz cuando está a ~29. Por debajo del corte se usan las distancias medidas de NED.
+- **Las medidas de NED, solo de cerca y solo de galaxias:** de lejos mandan menos que el z (NGC 7319: mediana de 7 medidas, 17 Mpc; por z, ~96), y a M 92, globular nuestro, NED le cuelga una medida de M 31 que lo pondría a 1,3 millones de años luz. Por eso `bitacora_ned_dist_al()` exige un tipo `G`, `GPair`, `GTrpl`, `GGroup` o `GClstr`.
 - **El aviso tiene que llevar a algún sitio:** cuando no se puede situar, la observación se guarda igual y el formulario **pide la distancia** (contra `POST /objetos`, que resuelve solo coordenadas, tipo y color). Antes el aviso decía «indícala a mano» y no había dónde escribirla.
 
 ## Clasificación de objeto del mapa
