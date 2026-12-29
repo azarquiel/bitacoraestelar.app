@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* Coste de capaEstrellas en campos densos (#666, criterio 6): mediana de N
-   ejecuciones en Node, con el lienzo software. No es un test: el tiempo depende
+   ejecuciones en Node (el lienzo software, solo para árboles anteriores a #808). No es un test: el tiempo depende
    de la máquina; se compara la rama con otro árbol en la MISMA máquina.
 
    node scripts/medir_coste_capa_estrellas.js [--raiz <árbol>] [--n 20] [--sub 8] [--arana] [--color]

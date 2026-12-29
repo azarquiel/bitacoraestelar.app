@@ -15,7 +15,7 @@
   R.config.rasterArea = E.rasterArea;
   var capa = R.capaEstrellas(E.filas, E.opEst, SIZE);
   function lienzo(n, op) { var c = document.createElement('canvas'); c.width = c.height = n; return c.getContext('2d', op); }
-  // Testigo de cómo redondea este Chrome el glow, con los lienzos de producción (sprite sin
+  // Testigo de cómo redondea este Chrome el glow, con los lienzos de rasterArea: false (sprite sin
   // willReadFrequently sobre una capa que lo lleva): 26 × 13/255 = 1,3 da 1 con GPU y 2 sin ella (#663).
   var sprite = lienzo(32), testigo = lienzo(32, { willReadFrequently: true });
   sprite.fillStyle = 'rgba(255,255,255,' + 26 / 255 + ')'; sprite.fillRect(0, 0, 32, 32);

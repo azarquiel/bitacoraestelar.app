@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /* Coste de capaEstrellas en Chrome headless (#664, criterio 6): la versión en
-   navegador de medir_coste_capa_estrellas.js, con el canvas de verdad y no el
-   lienzo software. Mismos tres campos. No es un test: el tiempo depende de la
-   máquina; se compara la rama con otro árbol en la MISMA máquina y la misma corrida.
+   navegador de medir_coste_capa_estrellas.js. El canvas solo cuenta en árboles
+   anteriores a #808 o con --config rasterArea=false. Mismos tres campos. No es
+   un test: el tiempo depende de la máquina; se compara la rama con otro árbol en
+   la MISMA máquina y la misma corrida.
 
    node scripts/medir_coste_chrome.js [--raiz <árbol>] [--n 20] [--arana] [--chrome /ruta/al/binario]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive` de main).

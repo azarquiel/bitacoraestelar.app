@@ -5,7 +5,7 @@
         degradado promediado 16×16, sin redondeo ni tope) y del lienzo de main.
      2. L551-2, 70/10: FWHM lineal/física por aumento, rasterizado y lienzo.
      3. g 12,5 a f_e 55: Σ de pantalla con la fase, con y sin el redondeo a 8 bits del lienzo.
-     4. Estrellas con araña, g 6, por el lienzo, como iban en #664 (desde #808 van por área).
+     4. Estrellas con araña, g 6, por el lienzo, como iban en #664 (desde #808 no pasan por él).
    node scripts/spike_664_medidas.js > simulador_ocular/docs/validacion/spike_664.txt */
 
 var H = require('./harness_auditoria_estrellas.js');

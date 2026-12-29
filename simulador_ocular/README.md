@@ -283,8 +283,8 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   Donde se agolpan (cúmulos lejanos, núcleos de galaxias) su suma forma una **mancha
   nebulosa** —p. ej. **NGC 2158** junto a M35—, y el resplandor **escala con la
   apertura**, así un tubo mayor luce más.
-  > **Techo conocido**: el dibujo usa `globalCompositeOperation = 'lighter'`
-  > (aditivo), y `alfaMin` pone un suelo de opacidad por estrella SIN conciencia de
+  > **Techo conocido**: las estrellas se suman en flujo, también las del glow, y
+  > `alfaMin` pone un suelo de opacidad por estrella SIN conciencia de
   > densidad de campo. En un campo disperso eso evita que la más débil se apague
   > del todo; pero en un campo MUY rico y profundo (miles de estrellas al límite,
   > como NGC 2158), la suma aditiva de ese suelo × recuento puede superar el

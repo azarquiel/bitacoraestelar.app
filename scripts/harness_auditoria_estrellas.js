@@ -5,7 +5,7 @@
 
    Mide UNA estrella pasando por el render de producción (ADR 0008, #544): la
    misma cadena que vistaGaia sin red ni capas difusas —capaEstrellas (planEstrellas
-   + pintarPlan + suma en flujo, #541) y pintarFot con adaptacionLocal— sobre el
+   + rasterizarEstrella + rasterizarSpikes, #664 y #808) y pintarFot con adaptacionLocal— sobre el
    lienzo software de scripts/lib_lienzo_software.js. No copia los stops del
    sprite ni la rampa del alpha: todo lo que se pinta lo decide el módulo.
 

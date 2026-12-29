@@ -5,13 +5,11 @@
    flujoDeValor. Sumar DN con 'lighter' entre dos estrellas es multiplicar sus
    flujos; la suma física es valorDeFlujo(Σ flujoDeValor(v_i)).
 
-   Node no tiene canvas, así que se usa uno falso con un buffer de píxeles de
-   verdad: cada arco o sprite suma round(255·globalAlpha) en el píxel de su
-   centro y recorta a 255, como 'lighter' en 8 bits. Es una estrella de un píxel,
-   pero la aritmética entre estrellas es la de capaEstrellas sin trampas.
+   Con CFG.rasterArea la capa no toca el lienzo (#664, #808): el canvas falso de
+   abajo solo haría falta con rasterArea: false.
 
    Lo que se comprueba:
-     1. Una estrella sola sale con el mismo valor que pinta su sprite.
+     1. Una estrella sola pinta su centro con 0 < v < 128, para que 2v no recorte.
      2. Dos estrellas iguales en el mismo punto: el centro vale
         valorDeFlujo(2·flujoDeValor(v)), no 2v (criterio 2 de #541).
      3. Dos estrellas lejos: cada una con su v, sin cruzarse.
