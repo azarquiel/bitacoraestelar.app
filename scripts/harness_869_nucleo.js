@@ -31,7 +31,10 @@ for (var q = 8; q <= 20; q++) REJILLA.push(q / 4);          // 2,00 a 5,00″ ca
 var FIN = REJILLA[REJILLA.length - 1], MUESTRA = 60, MINIMO = 40;
 var ONCE = ['NGC 7332', 'UGC 1886', 'NGC 3861', 'NGC 4391', 'NGC 1187', 'NGC 5899', 'UGC 4671', 'NGC 5249',
             'NGC 7223', 'NGC 7631', 'NGC 2697'];
-var VISTAS = ONCE.concat(['NGC 4594', 'NGC 5457', 'NGC 4374', 'NGC 605', 'NGC 5004', 'NGC 3379']);
+/* M104, M101, M84, las dos elegidas a mano en el ticket y las cinco que deja fuera de alcance. */
+var VISTAS = ONCE.concat(['NGC 4594', 'NGC 5457', 'NGC 4374', 'NGC 605', 'NGC 5004',
+                          'NGC 3379', 'NGC 1068', 'NGC 253', 'NGC 3310', 'IC 5078']);
+var R_MAX = 4.5;                                            // por encima, la curva no ha cerrado
 
 function mlimDe(D) { return R.magLimite({ apertura: D, aumentos: AUMENTOS, sqm: SQM, pupilaOjo: POJO }); }
 function sha(t) { return crypto.createHash('sha256').update(t).digest('hex'); }
@@ -104,14 +107,15 @@ function hips(gal) {
   });
 }
 
-/* Luz media de `parche.datos` entre r0 y r1 ″ del centro de la galaxia. */
-function luz(parche, r0, r1) {
+/* Luz media de `parche.datos` entre r0 y r1 ″ del centro, en los píxeles finitos de
+   `ref`. Un píxel que solo `parche` ha perdido (el anclaje corta bajo el cielo) cuenta 0. */
+function luz(parche, ref, r0, r1) {
   var a = parche.afin, s = 0, n = 0, m = Math.ceil(r1 * Math.hypot(a.xn, a.yn)) + 1;
   for (var y = Math.max(0, Math.floor(a.cy) - m); y <= Math.min(parche.alto - 1, Math.ceil(a.cy) + m); y++) {
     for (var x = Math.max(0, Math.floor(a.cx) - m); x <= Math.min(parche.ancho - 1, Math.ceil(a.cx) + m); x++) {
       var dx = x - a.cx, dy = y - a.cy, r = Math.hypot(a.ex * dx + a.ey * dy, a.nx * dx + a.ny * dy);
-      var v = parche.datos[y * parche.ancho + x];
-      if (r <= r1 && (r > r0 || r0 === 0) && v === v) { s += v; n++; }
+      var i = y * parche.ancho + x, v = parche.datos[i];
+      if (r <= r1 && (r > r0 || r0 === 0) && ref.datos[i] === ref.datos[i]) { s += v === v ? v : 0; n++; }
     }
   }
   return n ? s / n : NaN;
@@ -123,7 +127,7 @@ function montajes(F, gal, est, mlim) {
   var ref = L.montar(F, gal, est, CAT), hechos = {};
   var d = est.map(function (e) { return distAs(e[0], e[1], gal.ra, gal.dec); });
   function medida(p) {
-    return { L: 1 - luz(p, 0, CENTRO) / luz(ref, 0, CENTRO), anillo: luz(p, 6, 20) / luz(ref, 6, 20) - 1 };
+    return { L: 1 - luz(p, ref, 0, CENTRO) / luz(ref, ref, 0, CENTRO), anillo: luz(p, ref, 6, 20) / luz(ref, ref, 6, 20) - 1 };
   }
   function con(r) {
     PS1.centroGalaxiaAs = r;
@@ -131,13 +135,23 @@ function montajes(F, gal, est, mlim) {
     return hechos[k] || (hechos[k] = medida(m));
   }
   return {
-    luzRef: luz(ref, 0, CENTRO), con: con,
-    /* Control nulo: las fuentes cuya máscara toca los 2″ no se dan al montaje, o sea que
-       nadie las quita; el resto, como hoy. Lo que cambie el centro es el anclaje. */
+    luzRef: luz(ref, ref, 0, CENTRO), con: con,
+    /* ¿Tiene la galaxia su propio componente en la escena? Sin él no hay nada que proteger. */
+    propia: ref.escena.some(function (c) { return Math.hypot(c.cx - ref.afin.cx, c.cy - ref.afin.cy) < 1; }),
+    /* Control nulo: el camino de producción, pero se conserva toda fuente cuya máscara
+       toca los 2″ (se le da un G que el equipo ve). Lo que cambie el centro es el anclaje. */
     nulo: function () {
+      var quitar = P.ps1QuitarEstrellas;
       PS1.centroGalaxiaAs = 0;
-      return medida(L.montar(F, gal, est.filter(function (e, i) { return d[i] >= P.ps1RadioMascaraAs(e[2]) + CENTRO; }), CAT, mlim));
+      P.ps1QuitarEstrellas = function (datos, an, al, enPx, geo) {
+        return quitar(datos, an, al, enPx.map(function (e) {
+          return d[e.i] < e.rAs + CENTRO ? Object.assign({}, e, { g: Math.min(e.g, mlim) }) : e;
+        }), geo);
+      };
+      try { return medida(L.montar(F, gal, est, CAT, mlim)); } finally { P.ps1QuitarEstrellas = quitar; }
     },
+    /* Fuente débil de fuera del radio mayor cuya máscara llega a los 2″. */
+    lejana: est.some(function (e, i) { return e[2] > mlim && d[i] > FIN && d[i] < P.ps1RadioMascaraAs(e[2]) + CENTRO; }),
     cerca: est.map(function (e, i) { return { d: d[i], g: e[2] }; }).filter(function (e) { return e.d <= 8 && e.g > mlim; })
       .sort(function (a, b) { return a.d - b.d; })
   };
@@ -210,6 +224,7 @@ function muestra() {
         if (!r[0][i]) { sinImagen.push(cand[i][0]); continue; }
         var m = montajes(r[0][i], gals[i], r[1][i], mlim);
         if (!(m.luzRef > 0)) { sinImagen.push(cand[i][0] + ' (luz ≤ 0)'); continue; }
+        if (!m.propia) { sinImagen.push(cand[i][0] + ' (sin componente en la escena)'); continue; }
         filas.push({ g: cand[i], m: m, hoy: m.con(0), curva: REJILLA.map(m.con), nulo: m.nulo(),
                      F: r[0][i], gal: gals[i], est: r[1][i] });
       }
@@ -221,7 +236,7 @@ function muestra() {
     console.log(['nombre', 'alt', 'R=0'].concat(REJILLA.map(function (r) { return r.toFixed(2); }),
       ['nulo', 'anillo R=0', 'anillo R=5', 'juzgada', 'fuentes débiles a ≤8″ (G@″)']).join('\t'));
     filas.forEach(function (f) {
-      f.juzgada = f.curva[f.curva.length - 1].L < LISTON;
+      f.juzgada = !(f.curva[f.curva.length - 1].L >= LISTON && f.m.lejana && Math.abs(f.nulo.L) < LISTON);
       console.log([f.g[0], f.g[1], pct(f.hoy.L)].concat(f.curva.map(function (c) { return pct(c.L); }),
         [pct(f.nulo.L), pct(f.hoy.anillo), pct(f.curva[f.curva.length - 1].anillo), f.juzgada ? 'sí' : 'NO', fuentes(f.m)]).join('\t'));
     });
@@ -230,16 +245,15 @@ function muestra() {
     console.log('\nJuzgadas: ' + j.length + ' (mínimo ' + MINIMO + ')');
     console.log('R = 0: fallan ' + fallan(function (f) { return f.hoy.L; }) + ' juzgadas, ' +
       filas.filter(function (f) { return f.hoy.L >= LISTON; }).length + ' de las ' + filas.length);
-    var elegido = null;
-    REJILLA.forEach(function (r, k) {
-      var n = fallan(function (f) { return f.curva[k].L; });
-      if (elegido == null && n <= 1) elegido = r;
-      console.log('R = ' + r.toFixed(2) + ': fallan ' + n);
-    });
+    var elegido = null, cuenta = REJILLA.map(function (r, k) { return fallan(function (f) { return f.curva[k].L; }); });
+    REJILLA.forEach(function (r, k) { console.log('R = ' + r.toFixed(2) + ': fallan ' + cuenta[k]); });
+    /* El menor desde el que se cumple en toda la rejilla. */
+    for (var k = REJILLA.length - 1; k >= 0 && cuenta[k] <= 1; k--) elegido = REJILLA[k];
+    if (elegido > R_MAX) console.log('R > ' + R_MAX + '″: el listón NO se cumple, decide el dueño');
     console.log('Nulo: |L| ≥ ' + pct(LISTON) + ' % en ' + j.filter(function (f) { return Math.abs(f.nulo.L) >= LISTON; }).length);
-    console.log('Menor R con una que falle como mucho: ' + (elegido == null ? 'ninguno' : elegido.toFixed(2) + '″') +
+    console.log('Menor R desde el que falla una como mucho: ' + (elegido == null ? 'ninguno' : elegido.toFixed(2) + '″') +
       ' (falta el tope de coste, modo azar)');
-    [80, 600].forEach(function (D) {
+    [80, 600].forEach(function (D) {                  // mismos aumentos y cielo
       var ml = mlimDe(D), ms = filas.map(function (f) { return montajes(f.F, f.gal, f.est, ml); });
       console.log('Informa, ' + D + ' mm (mlim ' + ml.toFixed(2) + '): fallan ' +
         [0, elegido || FIN].map(function (r) {
