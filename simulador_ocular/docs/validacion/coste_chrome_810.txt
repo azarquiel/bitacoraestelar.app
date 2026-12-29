@@ -1,0 +1,12 @@
+# #810, enmienda del ADR 0061: coste de capaEstrellas en Chrome (listón L810-4).
+
+## 1. Medida orientativa, antes del prerregistro (29-12-2026). No decide.
+
+HeadlessChrome/159.0.0.0, `node scripts/medir_coste_chrome.js --n 10`, una sola ronda por árbol, sin araña, con la máquina
+cargada (vm.loadavg de 1 min entre 9 y 13). Mediana (ms). `main` es 68934ef. «16 por píxel» es la huella en tienda calculando
+las 16 submuestras en cada píxel (versión descartada); «rejilla común», la de producción, calcula 4 por píxel y las reparte.
+
+campo | main | 16 por píxel | 16 por píxel/main | rejilla común | rejilla común/main
+M45, 200 mm, 30× | 55.3 | 58.3 | 1.054 | 51.7 | 0.935
+M45, 406 mm, 52× | 60.4 | 69.3 | 1.147 | 59.1 | 0.978
+M13, 406 mm, 52× | 67.6 | 78.5 | 1.161 | 66.0 | 0.976
