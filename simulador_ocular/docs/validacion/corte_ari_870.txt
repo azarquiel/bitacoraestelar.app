@@ -36,6 +36,21 @@ previo	169.7	FALLO	-	sonda/ari/0/40004 sonda/esa/503/389.6 sonda/gavo/0/55003.2 
 201,419+58,731	130.0	FALLO	-	sonda/esa/503/303.3 sonda/gavo/0/55002.4 sonda/cds/0/8000.6 segura/gavo/0/55004.5 segura/cds/0/8001.4 async/aip/303/1681 async/aip/303/1994.7
 M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 segura/gavo/0/55002.4 segura/cds/0/8000.9 async/aip/303/5172.1 async/aip/303/2225.1
 
+## Serie del 2026-12-29 (#878), mismas reglas
+# Fuera del sandbox. Cada tanda arranca cuando ESA da N respuestas 200 seguidas, una cada 30 s,
+# a la consulta de la sonda en un campo que no puntúa (120 +50), sin mirar cuánto tardan.
+# N = 4 en la tanda 1; N = 10 desde la 2, fijado tras anularse la 1 y antes de lanzar la 2.
+# De 11:50 a 12:31 (hora local) ESA contestó 200 a 11 de 18 sondeos; el resto, 503.
+
+## Tanda 1 del 2026-12-29 — ANULADA (M13: ESA da 503 y GAVO da el 500 de su límite)
+# 2026-12-29T11:31:28+00:00 modo=sonda
+# campo	segundos	release	filas	traza
+previo	81.5	FALLO	-	sonda/ari/0/40003.1 sonda/esa/503/443.3 sonda/gavo/500/22779.9 segura/gavo/0/8002.3 segura/cds/0/8001.3 async/aip/405/379.5 async/gavo/303/935.1 async/gavo/303/911.5
+# corte por el campo previo: sí
+152,137+41,283	2.8	dr4	1022	sonda/esa/200/2757.5
+201,419+58,731	1.5	dr4	980	sonda/esa/200/1447.9
+M13	50.9	FALLO	-	sonda/esa/503/347.4 sonda/gavo/500/28957.8 segura/gavo/500/20478.2 async/aip/502/169.1 async/gavo/303/348 async/gavo/303/641.1
+
 ## GAVO en DR4, una consulta síncrona por vía (no puntúa)
 # Orden: php scripts/medir_corte_ari_870.php gavo
 # Las de la cadena se piden aquí en síncrono: la cola asíncrona de GAVO no se prueba.
