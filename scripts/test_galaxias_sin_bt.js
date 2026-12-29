@@ -99,5 +99,22 @@ ok(!dudosas.length, 'ni a uno que HyperLEDA da con más de 20° de error; sí: '
 ok(fila('NGC 7340')[6] === 175 && fila('NGC 7318B')[6] === 24, 'NGC 7340 lleva el ángulo de NED y NGC 7318B el de HyperLEDA');
 ok(!fila('NGC 3799') && !fila('NGC 4864') && !fila('NGC 4410A') && !fila('A 0936-04B'),
   'NGC 3799 (medidas que se contradicen), NGC 4864 (casi redonda), NGC 4410A y A 0936-04B (una sola fuente sin confirmar) no entran');
+// #867: el RC3 da algunas posiciones redondeadas a 0,1 min de AR y 1′ de declinación; el generador las cambia por las de HyperLEDA.
+function entero(x) { return Math.abs(x - Math.round(x)) < 0.002; }
+var redondeadas = window.BITACORA_GALAXIAS.filter(function (g) { return entero(g[2] / 0.025) && entero(g[3] * 60); });
+ok(!redondeadas.length, 'ninguna galaxia lleva la posición redondeada del RC3; sí, ' + redondeadas.length + ': ' + redondeadas.slice(0, 5).map(clave).join(', '));
+function grados(t) { var p = t.split(' ').map(function (x) { return Math.abs(+x); }); return (t[0] === '-' ? -1 : 1) * (p[0] + p[1] / 60 + p[2] / 3600); }
+var sitio = {}, movidas = 0, malPuestas = [];
+fs.readFileSync(path.join(__dirname, '..', 'mapa', 'datos', 'posiciones_hyperleda.tsv'), 'utf8').split('\n').forEach(function (l) {
+  var c = l.split('\t');
+  if (l[0] !== '#' && c.length > 4) sitio[c[0] + '|' + c[1]] = [grados(c[2]) * 15, grados(c[3])];
+});
+window.BITACORA_GALAXIAS.forEach(function (g) {
+  var s = sitio[clave(g)];
+  if (!s) return;
+  movidas++;
+  if (Math.abs(g[2] - s[0]) > 1e-4 || Math.abs(g[3] - s[1]) > 1e-4) malPuestas.push(clave(g));
+});
+ok(movidas > 200 && !malPuestas.length, 'las ' + movidas + ' galaxias de posiciones_hyperleda.tsv están donde dice la tabla; no, ' + malPuestas.length + ': ' + malPuestas.slice(0, 5).join(', '));
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);

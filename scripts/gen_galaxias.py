@@ -31,9 +31,14 @@ coge entra también si:
     pierde NGC 7340, junto a NGC 7331, y con 15′ entraría casi la mitad más. Una
     compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
-Aporta 648 filas. No cuentan para la mediana de r_e/semieje.
+Aporta 645 filas. No cuentan para la mediana de r_e/semieje.
 Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
+
+Posiciones (#867): el RC3 da parte de las suyas redondeadas a 0,1 min de AR y 1′ de
+declinación, a 1′ de su sitio de mediana. Esas salen de posiciones_hyperleda.tsv, por
+nombre, antes de decidir qué compañeras entran y antes del cruce con S4G, que van por
+posición.
 
 Para qué: el perfil de SÉRSIC de esta fila es el PRESUPUESTO DE LUZ de la galaxia.
 Desde la capa de imagen difusa, quien manda en la morfología es la imagen
@@ -80,6 +85,7 @@ SRC_MB = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_mb.tsv')
 SRC_DEBILES = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_debiles.tsv')
 SRC_DEBILES_MB = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_debiles_mb.tsv')
 SRC_PA = [os.path.join(RAIZ, 'mapa', 'datos', f) for f in ('pa_hyperleda.tsv', 'pa_ned.tsv')]
+SRC_POS = os.path.join(RAIZ, 'mapa', 'datos', 'posiciones_hyperleda.tsv')
 SRC_N = os.path.join(RAIZ, 'mapa', 'datos', 'sersic_s4g.tsv')
 OUT_CSV = os.path.join(RAIZ, 'mapa', 'datos', 'galaxias.csv')
 OUT_JS = os.path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js')
@@ -88,6 +94,8 @@ FUENTE = ('de Vaucouleurs+ (1991) RC3, vía VizieR VII/155/rc3 · '
           'https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=VII/155')
 FUENTE_PA = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv); '
              'NED y Moustakas+ (2023) SGA (mapa/datos/pa_ned.tsv)')
+FUENTE_POS = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237, y NED '
+              '(mapa/datos/posiciones_hyperleda.tsv)')
 FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
             'J/ApJS/219/4 · descarga: -out=Name,_RA,_DE,n,Re,q')
 
@@ -160,6 +168,13 @@ def lee_pa():
             filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
         out.update({(c[0], c[1]): float(c[2]) for c in filas})
     return out
+
+
+def lee_posiciones():
+    """{(nombre, alt): (AR, Dec)} en sexagesimal, para las que el RC3 da redondeadas."""
+    with open(SRC_POS, encoding='utf-8') as fh:
+        filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
+    return {(c[0], c[1]): (c[2], c[3]) for c in filas}
 
 
 def sersic_medido(medidos, ra, dec):
@@ -316,6 +331,7 @@ def main():
 
     medidos = lee_sersic_medido()
     pa_aparte = lee_pa()
+    posiciones = lee_posiciones()
     filas, sin_pa, sin_datos, con_n = [], [], 0, 0
     radios = []    # por fila: (r_e medido o None, semieje, q, mag_v), sin redondear
     n_corte = 0    # las primeras n_corte filas son las del corte general
@@ -323,8 +339,10 @@ def main():
         if len(c) < 11:
             continue
         bt = numero(c[8])
-        ra = sex_a_grados(c[2], True)
-        dec = sex_a_grados(c[3], False)
+        clave = (limpia_nombre(c[0]), limpia_nombre(c[1]))
+        ra_sex, dec_sex = posiciones.get(clave, c[2:4])
+        ra = sex_a_grados(ra_sex, True)
+        dec = sex_a_grados(dec_sex, False)
         log_d25 = numero(c[5])
         tope = B_MAX_COMPANERA if companera else BT_MAX
         if bt is None or bt > tope or ra is None or dec is None or log_d25 is None:
@@ -343,9 +361,9 @@ def main():
         mag_v = bt - color_bv(t)
         pa = numero(c[7])
         if pa is None:
-            pa = pa_aparte.get((limpia_nombre(c[0]), limpia_nombre(c[1])))
+            pa = pa_aparte.get(clave)
         if pa is None and bt >= BT_EXIGE_PA and q < Q_EXIGE_PA:
-            sin_pa.append(limpia_nombre(c[0]) or limpia_nombre(c[1]))
+            sin_pa.append(clave[0] or clave[1])
             continue
 
         log_ae, r_e = numero(c[9]), None
@@ -366,8 +384,8 @@ def main():
             con_n += 1
 
         filas.append({
-            'nombre': limpia_nombre(c[0]),
-            'alt': limpia_nombre(c[1]),
+            'nombre': clave[0],
+            'alt': clave[1],
             'ra_grados': round(ra, 5),
             'dec_grados': round(dec, 5),
             're_arcsec': None,    # segunda pasada: las medianas piden todas las filas
@@ -410,6 +428,7 @@ def main():
         fh.write('   Regenerar con: python3 scripts/gen_galaxias.py\n')
         fh.write('   Fuente: %s\n' % FUENTE)
         fh.write('   PA que falta en el RC3: %s\n' % FUENTE_PA)
+        fh.write('   Posiciones redondeadas en el RC3: %s\n' % FUENTE_POS)
         fh.write('   n medido: %s\n' % FUENTE_N)
         fh.write('   Campos: [nombre, alt, RA°, Dec°, r_e("), b/a, PA°, mag V, n, B/T, polvo,\n')
         fh.write('            n medido]\n')
