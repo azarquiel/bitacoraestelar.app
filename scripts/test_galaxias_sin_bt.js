@@ -52,14 +52,14 @@ var quinteto = P.ps1GalaxiasDelCampo(catalogo, 339.0, 33.965, 20).map(function (
   ok(quinteto.filter(function (m) { return m === n; }).length === 1, n + ' sale una vez en el Quinteto de Stephan');
 });
 /* B de cada fila, de los TSV del RC3: separa las compañeras de las del corte. */
-// Las dos de B < 14 son alargadas sin ángulo que el corte rechaza y que entran como compañeras.
-var fs = require('fs'), debil = { 'NGC 7318B|UGC 12100': 13.92, 'NGC 4410A|': 13.80 };
+var fs = require('fs'), debil = {}, sinAngulo = {};
 ['rc3_debiles.tsv', 'rc3_debiles_mb.tsv'].forEach(function (f) {
   var l = fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'latin1').split(/\r?\n/);
   l.slice(l.findIndex(function (x) { return x.indexOf('---') === 0; }) + 1).forEach(function (x) {
     var c = x.split('\t'), limpia = function (t) { return (t || '').trim().split(/\s+/).join(' '); };
     if (c.length < 12 || (f === 'rc3_debiles_mb.tsv' && c[8].trim())) return;
     debil[limpia(c[0]) + '|' + limpia(c[1])] = +(c[8].trim() || c[11]);
+    sinAngulo[limpia(c[0]) + '|' + limpia(c[1])] = !c[7].trim();
   });
 });
 function clave(g) { return g[0] + '|' + g[1]; }
@@ -83,5 +83,17 @@ comp.forEach(function (g) {
 ok(comp.length > 100 && !solas.length, comp.length + ' compañeras, todas con B hasta 15,5, al norte de −30° y a 10′ de su anfitriona; fuera: ' + solas.length);
 ok(!ausentes.length, 'cada una sale una vez en el campo de su anfitriona; no: ' + ausentes.slice(0, 5).join(', '));
 ok(!repetidas.length, 'y la anfitriona no sale repetida; sí: ' + repetidas.slice(0, 5).join(', '));
+// Una alargada que el RC3 trae sin ángulo lo lleva de HyperLEDA o de NED, o no entra: a 0° sería inventado.
+var conAngulo = {};
+['pa_hyperleda.tsv', 'pa_ned.tsv'].forEach(function (f) {
+  fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'utf8').split('\n').forEach(function (x) {
+    var c = x.split('\t');
+    if (x[0] !== '#' && c.length > 2) conAngulo[c[0] + '|' + c[1]] = +c[2];
+  });
+});
+var inventadas = comp.filter(function (g) { return g[5] < 0.7 && sinAngulo[clave(g)] && conAngulo[clave(g)] !== g[6]; });
+ok(!inventadas.length, 'ninguna compañera alargada va a un ángulo inventado; sí: ' + inventadas.slice(0, 5).map(clave).join(', '));
+ok(fila('NGC 7340')[6] === 175 && fila('NGC 7318B')[6] === 24, 'NGC 7340 lleva el ángulo de NED y NGC 7318B el de HyperLEDA');
+ok(!fila('NGC 3799') && !fila('NGC 4864'), 'NGC 3799 (medidas que se contradicen) y NGC 4864 (casi redonda) no entran');
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);

@@ -219,3 +219,47 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
     En main, test_consumidores_dso (sandbox) y test_nebulosas_emision_reflexion (corte de red)
     fallaron en la tanda y pasaron repetidos solos.
     test_radio_deducido corrió con el orden de lectura ya corregido (077f4b5).
+
+== Enmienda del 2026-12-29: ángulo de NED para las 25 que iban a 0° ==
+  POST-HOC. El dueño no aceptó las 25 compañeras alargadas pintadas a 0° y propuso NED. La regla de
+  abajo se eligió después de ver los ángulos de las 25 y los de las 45 de control. Sustituye a la
+  sección «Alargadas sin ángulo» y a la frase de la regla 1 sobre NGC 7318B y NGC 4410A.
+
+-- Fuente --
+  NED, tabla de diámetros por objeto (cgi-bin/nph-datasearch, search_type=Diameters, VOTable). El
+  TAP de NED no sirve: solo publica NEDTAP.objdir, sin diámetros ni ángulos. /srs/DiametersOfObject
+  y /services/ui/DiametersOfObject dan 404. Segunda fuente: Siena Galaxy Atlas 2020 (Moustakas+
+  2023, VizieR J/ApJS/269/3), a menos de 15″ de la posición de NED.
+
+-- Regla --
+  1. Cuentan las medidas ópticas o infrarrojas con b/a <= 0,8. Fuera rayos X y la copia del RC3.
+  2. Si dos medidas se separan más de 20°, el ángulo no es fiable y no se usa ninguna.
+  3. Valor: la medida de NED que menos dista del resto; si NED no tiene ninguna, la de Siena.
+  4. Una alargada (b/a < 0,7) de B >= 13,5 sin ángulo en el RC3, HyperLEDA ni esta tabla no entra,
+     tampoco como compañera. Desaparece la excepción: existía por NGC 7340, y NED da su ángulo.
+
+-- Control: 45 galaxias al azar (semilla 418) con ángulo en el RC3 y b/a < 0,7, de 297 --
+  42 pasan la regla y 3 quedan sin medida. Se quitan UGC y ESO, porque el RC3 copia de ahí.
+  Error frente al RC3: mediana 3,0°, p90 10,0°, máximo 77,5° (MCG 6-20- 13A: Siena 41° y 2MASS 40°
+  coinciden entre sí y el RC3 dice 144°).
+  Ángulo inventado (0° fijo): el error esperado de un ángulo al azar es 45° de mediana.
+
+-- Qué sale para las 25 (mapa/datos/pa_ned.tsv y pa_hyperleda.tsv) --
+  21 con ángulo por la regla; dos de ellas solo con Siena (A 0936-04B, NGC 4410A) y una con una
+  sola medida de NED (UGC 11415). En A 0936-04B la regla descarta 2MASS (30°, b/a 0,84).
+  NGC 7318B: sin medida en NED ni en Siena; HyperLEDA 24° ± 9°.
+  Fuera del catálogo, tres: NGC 3799 (83° entre medidas) y MCG 3-27- 27 (57°), que se contradicen, y
+  NGC 4864, sin medida con b/a <= 0,8: en la imagen de PanSTARRS es casi redonda. Ninguna estaba en
+  main.
+
+-- Listones que cambian --
+  C1. Contra 342597a cambian dos filas que ya existían, y solo en el ángulo: NGC 7340 (0 -> 175) y
+      NGC 7318B (0 -> 24). Es lo que pide el dueño al no aceptar las 25; el criterio 1 del ticket
+      («solo líneas añadidas») deja de cumplirse al pie de la letra. Caso malo: cualquier otra
+      línea borrada, o un cambio en otra columna de esas dos.
+  C2. Las siete siguen dentro; NGC 7340 y NGC 7318B, con el ángulo nuevo.
+  C3. Ninguna compañera alargada queda a un ángulo no medido. Caso malo: el catálogo anterior, con
+      25 a 0°, tiene que fallar el test (falla).
+  C4, C5, C6 y C7: mismos listones, medidos otra vez sobre el catálogo nuevo.
+  Predicción: 5185 filas, más las compañeras que traigan NGC 7318B y NGC 4410A al pasar de compañeras
+  a galaxias del corte (B 13,92 y 13,80). Medianas de r_e/semieje iguales: ninguna de las dos trae Ae.

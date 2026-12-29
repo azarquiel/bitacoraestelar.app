@@ -1,0 +1,29 @@
+# Ángulo de posición (PA) de las compañeras débiles alargadas (b/a < 0,7) que no lo traen ni en el RC3 ni en pa_hyperleda.tsv (#418).
+# Fuentes, consultadas el 2026-12-29: la tabla de diámetros de NED (cgi-bin/nph-datasearch?search_type=Diameters&of=xml_main&objname=...),
+# que reúne las medidas publicadas de cada galaxia, y el Siena Galaxy Atlas (Moustakas+ 2023, VizieR J/ApJS/269/3).
+# Regla: cuentan las medidas ópticas e infrarrojas con b/a <= 0,8 (más redonda, el ángulo no dice nada); si dos se separan más de 20°, no hay ángulo fiable.
+# El valor es el de la medida de NED que menos dista de las demás; si NED no aporta ninguna, el de Siena.
+# Sin ángulo fiable, y por eso fuera del catálogo: NGC 3799 (se contradicen, 83°), MCG 3-27- 27 (57°) y NGC 4864 (todas la dan casi redonda).
+# Decisión y control: simulador_ocular/docs/validacion/companeras_418.txt.
+# nombre	alt	PA	separación máxima	medidas	referencia (bibcode)
+	MCG -2- 1- 12	20	8	7	2004SDSS2.C...0000:
+	UGC 1003	120	4	4	20032MASX.C.......:
+	CGCG 85- 11	20	0	2	20032MASX.C.......:
+NGC 2444	UGC 4016	40	8	3	20032MASX.C.......:
+NGC 2825	MCG 6-21- 10	87	2	9	2005SDSS4.C...0000:
+IC 2458	MCG 11-12- 5	8	16	6	2007SDSS6.C...0000:
+A 0936-04B	MCG -1-25- 10	54	0	1	2023ApJS..269....3M
+A 0936-04D	MCG -1-25- 12	68	5	3	2003AJ....125..525J
+NGC 3069	MCG 2-26- 5	170	4	9	20032MASX.C.......:
+NGC 3151	MCG 7-21- 18	165	8	7	2005SDSS4.C...0000:
+	UGC 5588	35	5	3	20032MASX.C.......:
+NGC 3214	MCG 10-15- 71	34	7	9	2004SDSS2.C...0000:
+	MCG 1-28- 38	150	11	9	20032MASX.C.......:
+NGC 3868	MCG 3-30-104	81	7	6	2007SDSS6.C...0000:
+NGC 4410A		126	0	1	2023ApJS..269....3M
+IC 3363	CGCG 70- 88	121	12	9	2005SDSS4.C...0000:
+NGC 5697	UGC 9407	27	7	10	2005SDSS4.C...0000:
+	UGC 11415	14	0	1	1973UGC...C...0000N
+NGC 6927	MCG 2-52- 16	5	0	2	20032MASX.C.......:
+NGC 7340	MCG 6-49- 52	175	0	2	20032MASX.C.......:
+NGC 7781	MCG 1-60- 47	10	2	3	20032MASX.C.......:

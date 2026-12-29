@@ -2,8 +2,8 @@
 # Fuente: Paturel+ (2003) HyperLEDA I, VizieR VII/237, columnas PA (ángulo adoptado, equinoccio 1950)
 # y e_PA. Consulta por cono de 3′ en vizier.cfa.harvard.edu, cruzada por nombre, el 2026-12-27 (BT) y el 2026-12-28 (mB).
 # Sin PA tampoco en HyperLEDA, y por eso fuera del catálogo: A 0551+78, A 0255+05, NGC 2744, A 2022+05, A 1113+29A, NGC 2623, NGC 7594, A 1353+18, NGC 3654, UGC 8872.
-# Compañeras débiles (#418): las 78 últimas filas, alargadas de B 14 a 15,5; misma consulta, el 2026-12-29. Las que no están aquí van a 0°: HyperLEDA no da su PA (NGC 7340, NGC 4410A...)
-# o el cruce por nombre es dudoso (A 0936-04B, A 0936-04D). NGC 7318B tiene PA 24 en HyperLEDA y sigue a 0°: ponérselo cambia una fila que ya existía (#418, criterio 1).
+# Compañeras débiles (#418): las 78 últimas filas, alargadas de B 14 a 15,5; misma consulta, el 2026-12-29. Para las que HyperLEDA no trae
+# (NGC 7340, NGC 4410A...) o cruza con duda (A 0936-04B, A 0936-04D), ver pa_ned.tsv. La última fila es NGC 7318B, del corte general (BT 13,92).
 # nombre	alt	PA	e_PA	PGC
 NGC 2578	MCG -2-22- 2	80	9	23440
 A 1122-13	MCG -2-29- 27	123	7	35073
@@ -124,3 +124,4 @@ IC 102	UGC 954	115	7	5172
 	CGCG 537- 12	38	11	5796
 IC 3432	MCG 2-32-102	55	0	41320
 IC 790	MCG 2-32- 51	93	12	40713
+NGC 7318B	UGC 12100	24	9	69263
