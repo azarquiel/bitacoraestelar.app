@@ -1,0 +1,416 @@
+#418: compañeras débiles del RC3 junto a una galaxia del catálogo.
+
+== Prerregistro, 2026-12-29, ANTES de generar el catálogo con la regla ==
+
+Lo visto antes de escribir esto: la tabla de radios y topes del ticket (catálogo viejo, 2667
+filas), las 8 galaxias de mapa/datos/rc3_incluidas.tsv, y el tamaño en bytes de las dos
+descargas del RC3 de B 14 a 15,5. Ningún recuento contra el catálogo de hoy (4541 filas).
+
+-- Regla --
+Entra una fila del RC3 que no está en el catálogo si cumple todo:
+  1. B de 15,5 o menos. B es BT; si no hay BT, mB tal cual y sin marca, como en #859. No hay
+     tope por el lado brillante: con B < 14 y D25 solo quedan fuera del corte general 2 filas
+     con r_e mayor que D25, que tampoco entran por aquí (punto 4), y 12 alargadas sin ángulo.
+     De esas 12, dos cumplen el punto 2: NGC 7318B (BT 13,92, a 1,6′ de NGC 7320),
+     que ya estaba en el catálogo por rc3_incluidas.tsv, y NGC 4410A (BT 13,80, a 8,8′ de
+     NGC 4411A), que es nueva. Las otras diez (NGC 2623, NGC 3654...) siguen fuera: la más
+     cercana está a 13,3′.
+  2. A 10′ o menos, de centro a centro, de una galaxia que entra por el corte general. Una
+     compañera no trae a otras: no hay cadenas.
+  3. Dec > −30°. Más al sur ps1GalaxiasDelCampo se salta la fila: no pintaría nada y añadiría
+     el aviso de «sin imagen de cartografiado» al apuntarla.
+  4. Trae D25. El r_e mayor que D25 se descarta, como en el resto.
+Sustituye a mapa/datos/rc3_incluidas.tsv, que se borra con su rama del generador.
+
+-- Por qué estos valores --
+  Radio fijo y no relativo a la anfitriona: lo que se pinta es el campo del ocular
+  (campoReal × 60, bitacora-ocular.js), que no depende del tamaño de la galaxia apuntada. Un
+  radio de k·D25 también cubriría las conocidas (NGC 7317 pide k 1,13 y NGC 7340, 0,77), pero
+  daría a cada anfitriona pequeña un trozo de campo menor sin que el ocular lo sea. Lo que se
+  pierde: las galaxias mucho mayores que 10′. En M31 (D25 de unos 190′) una débil lejos del
+  centro no entra; M32 y NGC 205 ya están por el corte general.
+  10′ cubre a NGC 7340 (8,1′ de NGC 7331) y es el cono que #417 ya usó. Equivale a un campo de
+  20′ centrado en la anfitriona. Con menos de 8,1′ se pierde NGC 7340; con 15′ la tabla del
+  ticket daba 676 filas en vez de 458.
+  Tope 15,5: NGC 7337 pide 15,24 o más, y el RC3 deja de ser completo hacia B 15,5.
+  En B y no en V: es la banda en la que el RC3 mide y es completo. La V de la fila sale de B
+  con un color por tipo; un tope en V cortaría por el tipo supuesto, no por una medida.
+
+-- Alargadas sin ángulo (sustituida por la enmienda del final) --
+  Las compañeras toman el ángulo del RC3; si no lo trae, de pa_hyperleda.tsv, que se amplía
+  con la misma consulta que en #854 y #859 a las 102 candidatas alargadas sin ángulo en el
+  RC3 (103 con NGC 7318B): 78 lo tienen en HyperLEDA. Las demás entran a 0°. La regla de «sin
+  ángulo no entra» NO se les aplica: HyperLEDA tampoco tiene el de NGC 7340 (b/a 0,676; PGC
+  69362, columna PA vacía, consultado el 2026-12-29), y la regla la sacaría contra el
+  criterio 2. Se publica cuántas entran alargadas a 0°.
+  NGC 7318B sí lo tiene (24° ± 9°) y se deja a 0°, como hoy: ponérselo cambia una fila
+  existente. Queda como seguimiento.
+
+-- mB en esta franja --
+  mB − BT en las galaxias de rc3_debiles.tsv que traen las dos: BT 14-14,5, n 457, mediana
+  0,000 (p10 −0,360, p90 +0,510); 14,5-15, n 309, −0,040 (−0,430, +0,280); 15-15,5, n 214,
+  −0,080 (−0,570, +0,255). Sin sesgo que corregir: mB se usa tal cual.
+
+-- Mediana de r_e/semieje (#868) --
+  Las compañeras no cuentan para la mediana: solo las filas del corte general. Hoy cuentan
+  las de rc3_incluidas.tsv que traen Ae. Si al sacarlas alguna fila existente cambia, el
+  criterio 1 queda PARCIAL y se listan las filas; no se busca otra regla para evitarlo.
+
+-- Tabla de radios y topes --
+  El ticket pide medirla con el catálogo de hoy. Se rehace y se publica en «Resultados», pero
+  como dato: la regla ya está fijada arriba y no se cambia por lo que salga.
+
+-- Listones --
+C1. git diff de mapa/datos/galaxias.csv contra 342597a: 0 líneas borradas. La mediana n=1 no
+    tiene hoy compañeras y la n=4 da 0,39355 con NGC 7335 y NGC 7317 y sin ellas: signo
+    predicho, 0. Caso malo: dejar que todas las compañeras con Ae cuenten en la mediana. Se
+    publica cuántas filas existentes cambiarían de r_e. Si salen 0, el caso malo no lo es: se
+    dice, y C1 queda sostenido solo por el diff.
+C2. Las siete que hoy entran solo por rc3_incluidas.tsv (NGC 7335, 7337, 7340, 7317, 7318A,
+    7318B y 7319) siguen dentro con la misma fila. Caso malo: la primera versión de esta regla
+    (050ff00), con B de 14 o más, perdía NGC 7318B.
+C3. scripts/test_galaxias_sin_bt.js: cada compañera sale una vez en ps1GalaxiasDelCampo al
+    apuntar a su anfitriona y la anfitriona no sale repetida, para todas, no una muestra. Con
+    el catálogo de hoy el test sale rojo (7 compañeras, pide más de 100).
+C7. El docstring de gen_galaxias.py dice radio, tope, banda, motivo y cuántas filas aporta.
+C5. Virgo: la regla de la cabecera de scripts/harness_411_virgo_tiempo.js entera (#859, #868),
+    con el mismo tope de 1,10×, contra el main de hoy (342597a). Casos malos, medidos en
+    ec614df: +8 galaxias medianas dan 1,173× y suspenden siempre; +4 dan 1,111× y pasan el 22 %
+    de las veces. El #868 agrandó los parches después: +8 pesaría hoy un 17,0 % de los píxeles
+    y no un 18,4 %. La banda nula (5 contra 10, 0,983-1,026) también es de ec614df; por eso
+    cuenta el control nulo de la propia tanda (0,970-1,031). Signo predicho: sube. Cuánto: el
+    cociente de píxeles de parche entre rama y main; se anota aquí, con las galaxias del campo
+    (21 en main), en un commit anterior a la primera tirada. El tope no se mueve si no pasa. Si la carga de
+    la máquina no baja de 4, el criterio queda como NO MEDIDO; no se mide con carga.
+C6. 80 mm, scripts/harness_411_h2c_80mm.js contra el main de hoy:
+    (a) 0 compañeras por encima del umbral H2c en el mejor de 9 aumentos × 3 cielos.
+        Signo predicho: margen negativo en todas. Salvo NGC 4410A (B 13,80; ya no entra, ver la
+        enmienda del final), son más débiles en
+        B que las 556 del #854, donde pasó una sola (NGC 5845, +0,01); en V se solapan entre
+        13,05 y 13,45. Una por
+        encima es criterio PARCIAL, con su nombre; dos o más, NO CUMPLIDO. Las «sin modelo»
+        se listan y cuentan como no comprobadas: una basta para dejarlo en PARCIAL.
+        Caso malo del mismo régimen: las mismas compañeras, con su mismo r_e, 3 mag más
+        brillantes. Tiene que pasar el umbral más de la mitad; si no, el arnés no ve galaxias
+        de este tamaño y (a) es NO MEDIDO. Los controles brillantes van abajo.
+    (b) 0 avisos nuevos. Caso malo, medido hoy en la misma corrida: las 65 galaxias de V 10-11
+        al sur de −30° sí hacen salir el aviso de «sin imagen de cartografiado».
+C4. La batería entera contra main (342597a), los dos del mismo día. El ticket pide
+    `node scripts/bateria.js -j 1`; se corre cada scripts/test_*.js en su proceso, cuatro a la
+    vez, guardando su salida, y se comparan las 176 salidas línea a línea: bateria.js no guarda
+    la de los verdes. Toda diferencia queda listada con su causa. Del banco: ps1CampoVecino con
+    los dos catálogos sobre las fichas de simulador_ocular/dso/ con campo vecino. Signo
+    predicho: alguna ficha cambia de dirección; republicar, 0, porque producción usa la
+    dirección ya publicada. Pide republicar una ficha si una compañera cae dentro del campo
+    vecino publicado en ella (`vecino.ra`, `vecino.dec`, con la misma caja de ps1CampoVecino,
+    no la dirección que ganaría hoy): su cielo se midió con luz de una galaxia. Se dice
+    cuántas antes de decidir.
+    En el parche de la anfitriona, una compañera que cae dentro añade su elipse a la escena
+    (`muEscena`): signo predicho, se conservan más píxeles y nunca se borran más. Los goldens
+    que cambien tienen que ir en ese sentido.
+
+-- Controles brillantes del arnés de 80 mm, medidos el 2026-12-29 en 342597a --
+  Orden: node scripts/harness_411_h2c_80mm.js <copia de galaxias-datos.js sin las filas de esa
+  franja de V>. Así las galaxias ya publicadas hacen de «nuevas».
+    V  8-10   103 nuevas, 2 sin modelo   97 sobre el umbral   mayor: NGC 221, +0,93 dex
+    V 10-11   274 nuevas                130 sobre el umbral   mayor: Maffei I, +0,48 dex
+    V 11-12   798 nuevas                 48 sobre el umbral   mayor: NGC 5838, +0,15 dex
+  Avisos en la franja V 10-11: 65 galaxias, «sin imagen de cartografiado: PanSTARRS no cubre
+  por debajo de −30° de declinación».
+
+-- Fuera del juicio --
+  La posición redondeada del RC3 (#867) y las estrellas quitadas (#869) alcanzan también a las
+  compañeras. No se miden aquí.
+
+-- Revisión --
+  Un revisor sin contexto leyó 050ff00 antes de generar nada. Encontró que la regla sacaba a
+  NGC 7318B; la regla 1 cambia por eso, y la tabla de ángulos se amplía. El resto de huecos
+  (casos malos de C1 y C6, magnitud esperada de C5, orden de C4, C3 y C7 sin nombrar, dos
+  frases falsas sobre el radio relativo y sobre las 556) se cierra en este texto.
+  Visto entre 050ff00 y esta enmienda: qué candidatas son alargadas sin ángulo (103) y a qué
+  distancia de una galaxia del corte está cada una de las 12 rechazadas. El recuento total, no.
+  Segunda revisión, sobre 1f48f76: regla y código correctos. Huecos cerrados después: C4 juzga
+  la dirección publicada y dice el signo en la anfitriona, la tabla de radios se rehace, C5 se
+  anota antes de la primera tirada, y dos cifras de C6 y de la regla 1.
+
+-- C5, anotado antes de la primera tirada --
+  Campo de Virgo: de 21 a 23 galaxias (entran IC 3303 e IC 3363) y de 15 556 306 a 15 642 530
+  píxeles de parche, 1,006 veces. Cociente de tiempo esperado: 1,01, dentro de la banda nula:
+  la tanda no podrá distinguirlo de 1, solo decir si pasa el tope.
+
+== Resultados de la primera versión, 2026-12-29 (con 25 a 0°) ==
+
+  SUSTITUIDOS por los del final, medidos con el catálogo de la enmienda. Se conservan los que la
+  enmienda no cambia: la tabla de radios, el caso malo de C1 y las posiciones malas del RC3.
+
+Catálogo: de 4541 a 5188 filas. 654 compañeras: 647 nuevas y las 7 que ya estaban por la lista.
+25 van alargadas a 0° por no tener ángulo. galaxias-datos.js pasa de 357 647 a 406 805 bytes.
+
+-- Tabla de radios y topes con el catálogo de hoy (dato, no decide) --
+  Compañeras que entrarían, en todo el cielo y al norte de −30°:
+  tope B      5′             10′            15′
+  14,5      150 / 116      316 / 239      477 / 356
+  15,0      275 / 211      630 / 465      989 / 734
+  15,5      382 / 297      865 / 654     1353 / 1018
+  La regla da 654, lo mismo que el generador por otro camino.
+
+-- C1: CUMPLE --
+  mapa/datos/galaxias.csv y galaxias-datos.js contra 342597a: 0 líneas borradas y 647 añadidas.
+  Caso malo: con las 98 compañeras que traen Ae (47 de n=1 y 51 de n=4) dentro de la mediana,
+  ni 0,49545 ni 0,39355 cambian y ninguna de las 2594 filas deducidas se movería. Así que el
+  caso malo NO lo es: dejarlas fuera de la mediana hoy no cambia nada, y C1 se apoya solo en
+  el diff, como preveía el listón.
+
+-- C2: CUMPLE --
+  Las siete siguen con la misma fila, sin rc3_incluidas.tsv, que está borrado con su rama.
+
+-- C3: CUMPLE --
+  scripts/test_galaxias_sin_bt.js recorre las 654.
+
+C5. CUMPLE. Cociente 1,047 (tope 1,10): main 9105 ms, mediana de 10; rama 9535 ms, mediana de
+    5. Control nulo de la tanda 0,978 (0,970-1,031). Carga antes de cada tirada, 3,6 a 4,0;
+    después, 4,5 como mucho. Ninguna tirada repetida, tanda completa a la primera.
+      main 9052 8952 8917 8676 10256 8917 9158 9253 9169 9187
+      rama 9466 8611 9637 9845 9535
+    Sube, como se predijo, pero más que lo esperado por los píxeles (1,01). La tanda no permite
+    decir si la diferencia es ruido o coste de las dos galaxias nuevas.
+
+C6. PARCIAL por UGC 12522, según la regla fijada antes.
+    (a) 647 nuevas: 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Signo, el predicho.
+        Caso malo: con 3 mag más, 555 de 647 pasan; el arnés sí ve galaxias de este tamaño.
+        Sin modelo, UGC 12522 (compañera de NGC 7611, V 14,85, r_e 32,8″): su perfil no llega a
+        μ 25 en ningún punto, la isofota mide 0 y la ley H2c no tiene tamaño con el que juzgar.
+        En main ya hay 9 galaxias así (Sculptor, IC 1613, Leo A...).
+    (b) 0 avisos nuevos.
+    La primera corrida contó 646: la clave del arnés (nombre y AR) confundía ESO 436-45 con
+    ESO 436-46, que no tienen nombre y comparten AR. Ahora la clave lleva el alias. ESO 436-45
+    tiene margen -0,92.
+
+C7. CUMPLE: docstring de scripts/gen_galaxias.py.
+
+C4, banco. 0 fichas piden republicarse: ninguna compañera cae dentro del campo vecino publicado
+    en las 68 fichas con vecino. Si el banco se regenerase hoy, cambiarían cinco:
+      ficha      publicada  main       rama       nueva que lo causa
+      NGC 3377   E          N 19,6′    S 13,0′    NGC 3377A, a 4,9′ del campo N y 13,0′ del S
+      NGC 4374   O          O 18,1′    N 15,8′    IC 3303, a 15,1′ del campo O
+      NGC 253    E          S 154,4′   S 153,2′   IC 1561
+      NGC 4125   S          N 58,0′    N 15,2′    NGC 4121
+      NGC 4486   E          E 24,1′    E 21,1′    NGC 4486B
+    Distancia a la difusa más cercana del campo elegido. Control: con el catálogo de main se
+    reproducen 57 de las 68 direcciones publicadas; las otras 11 ya no salían antes de este
+    cambio.
+C4, nebulosas. scripts/gen_nebulosas.py lee galaxias.csv: regenerado en una copia, nebulosas.csv
+    y nebulosas-datos.js salen idénticos.
+
+-- Posiciones malas del RC3, vistas en la revisión del código --
+  El RC3 pone mal dos compañeras de NGC 2783 (grupo HCG 37), comparado con HyperLEDA (VII/237):
+      UGC 4856 (PGC 26012)      a 1,45′ de su sitio: cae a 6,6″ del centro de NGC 2783
+      MCG 5-22-20 (PGC 26004)   a 1,02′ de su sitio: cae donde va UGC 4856
+    UGC 4856 (V 14,35) aporta como mucho un 22 % de la luz de NGC 2783 (V 12,7), y la pone sobre
+    su núcleo. No es el redondeo de #867. No se corrige aquí: la regla usa la posición del RC3.
+    Comparadas después las 647 nuevas con NED (2026-12-29): mediana 5″, p90 79″; 121 a más de 30″, 87
+    a más de 60″ y 25 a más de 120″. Lista en posiciones_ned_418.tsv, para el #867, ya
+    sin MCG 3-27- 27, que no entra. Dos de ellas, marcadas «dudoso», pueden ser un cruce malo.
+
+C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, cada uno en su
+    proceso y cuatro a la vez: 0 rojos en los dos. Salidas comparadas línea a línea, sin contar
+    los tiempos: 171 iguales y 5 distintas, ninguna en un golden.
+      test_galaxias_sin_bt                 8 comprobaciones nuevas (Quinteto y compañeras)
+      test_radio_deducido                  deducidas 2594 → 3145; medidas de n=4, 758 → 756
+                                           (NGC 7335 y NGC 7317 ya no cuentan)
+      test_nebulosa_planetaria             catálogo difuso 4815 → 5462 filas, las 647 nuevas
+      test_nebulosas_emision_reflexion     lo mismo
+      test_halo_v7_e5                      la fecha de la corrida
+    En main, test_consumidores_dso (sandbox) y test_nebulosas_emision_reflexion (corte de red)
+    fallaron en la tanda y pasaron repetidos solos.
+    test_radio_deducido corrió con el orden de lectura ya corregido (077f4b5).
+
+== Enmienda del 2026-12-29: ángulo de NED para las 25 que iban a 0° ==
+  POST-HOC. El dueño no aceptó las 25 compañeras alargadas pintadas a 0° y propuso NED. La regla de
+  abajo se eligió después de ver los ángulos de las 25 y los de las 45 de control. Sustituye a la
+  sección «Alargadas sin ángulo» y a la frase de la regla 1 sobre NGC 7318B y NGC 4410A.
+
+-- Fuente --
+  NED, tabla de diámetros por objeto (cgi-bin/nph-datasearch, search_type=Diameters, VOTable). El
+  TAP de NED no sirve: solo publica NEDTAP.objdir, sin diámetros ni ángulos. /srs/DiametersOfObject
+  y /services/ui/DiametersOfObject dan 404. Segunda fuente: Siena Galaxy Atlas 2020 (Moustakas+
+  2023, VizieR J/ApJS/269/3), a menos de 15″ de la posición de NED.
+
+-- Regla --
+  1. Cuentan las medidas ópticas o infrarrojas con b/a <= 0,8. Fuera rayos X y la copia del RC3.
+  2. Si dos medidas se separan más de 20°, el ángulo no es fiable y no se usa ninguna.
+  3. Si todas las medidas son del mismo cartografiado, el punto 2 no comprueba nada: hace falta
+     que la imagen de PanSTARRS lo confirme a 20° o menos. Si no, el ángulo no es fiable.
+  4. Valor: la medida de NED que menos dista de las otras de NED; si NED no tiene ninguna, la de Siena.
+  5. Una alargada (b/a < 0,7) de B >= 13,5 sin ángulo en el RC3, HyperLEDA ni esta tabla no entra,
+     tampoco como compañera. Desaparece la excepción: existía por NGC 7340, y NED da su ángulo.
+  6. HyperLEDA no se libra: su ángulo no vale si su propio error (e_PA) pasa de 20°, o si el que sale
+     de 1-4 lo contradice en más de 20°. Entonces manda 1-4 y, si no da ninguno, no entra. Solo para
+     las compañeras: las filas que ya estaban en main no se tocan.
+  Las medidas están en angulos_ned_418.tsv y scripts/harness_418_angulos.py aplica la regla: sale
+  con 1 si mapa/datos/pa_ned.tsv o pa_hyperleda.tsv no coinciden con ella.
+
+-- Control: 45 galaxias al azar (semilla 418) con ángulo en el RC3 y b/a < 0,7, de 297 --
+  Se quitan UGC y ESO, porque el RC3 copia de ahí. 37 con ángulo, 5 con una sola fuente que la
+  imagen no confirma y 3 sin medida. Error frente al RC3: mediana 3,0°, p90 10,0°, máximo 77,5°
+  (MCG 6-20- 13A: Siena 41° e imagen 31° coinciden entre sí y el RC3 dice 144°).
+  Control nulo, 0° para todas: mediana 42,0°.
+  La imagen sola, donde la mancha no toca el borde y b/a <= 0,8 (27 galaxias): mediana 5°, p90 15°,
+  máximo 67° (la misma MCG 6-20- 13A).
+
+-- Qué no prueba el control --
+  El punto 2 no rechaza ninguna de las 45: su tope no queda probado ahí. En las 25, la lista es la
+  misma con el tope de los puntos 2 y 3 entre 16° y 22°; desde 23° entraría NGC 4410A y por debajo
+  de 16° saldría IC 2458. NGC 4410A queda fuera por 2°: es el caso más justo.
+  El b/a <= 0,8 sí decide: con 0,79 NGC 7340 se queda sin medida y con 0,81 NGC 4864 recupera una.
+  Lo que respalda el 0,8 es la imagen. NGC 7340 sale a 173° (2MASS, 175°). NGC 4864 la dan casi
+  redonda 2MASS, SDSS y Siena (b/a de 0,81 a 0,95); la imagen la mide alargada (130°, b/a 0,54), pero
+  esa es la dirección de otra fuente pegada a su núcleo, que cae en la misma mancha.
+  El tope de b/a no se aplica a la imagen, que solo confirma. En NGC 4410A mide 0,84; con el tope
+  tampoco entraría.
+  El punto 3 no lo respalda el control. De las 18 con una sola fuente quita cinco, todas buenas
+  (error de 0° a 10°): en cuatro no hubo mancha que medir y en NGC 93 la imagen discrepa. Y deja la
+  única mala, MCG 6-20- 13A. Es una exigencia prudente: quita de más, no de menos.
+  La imagen falla cuando hay otra galaxia o una estrella pegada. En las 25, cinco de las 15 con varias
+  fuentes que coinciden entre sí la tienen a más de 20°: NGC 2444, NGC 2825, IC 2458, A 0936-04D y
+  NGC 3214. En ellas manda lo publicado.
+  El control es algo más alargado que las 25 (b/a mediana 0,417 frente a 0,525): su error es
+  optimista para ellas.
+  UGC 11415 solo tiene la medida del UGC, que el control excluye; la imagen la confirma a 4°.
+  En ella y en NGC 7340 la mancha toca el borde del recorte. Repetidas las cuatro que dependen de la
+  imagen con el recorte el doble y el triple de grande, ya sin tocarlo, siguen confirmadas:
+      galaxia        tabla   recorte   x2     x3     (ra, dec y lado del recorte)
+      NGC 7340       175     173       173    175    339.4341423 34.4100512 142
+      UGC 11415      14      18        19     18     287.7679281 73.4261874 187
+      NGC 6927       5       176       176    175    308.1591476 9.9163282 150
+      CGCG 85- 11    20      23        34     34     103.0528082 15.2365415 122
+  El control buscó Siena desde la posición del RC3 y las 25 desde la de NED.
+
+-- Qué sale para las 25 (mapa/datos/pa_ned.tsv y pa_hyperleda.tsv) --
+  19 con ángulo por la regla; cuatro de ellas, con una fuente y la imagen: CGCG 85- 11 (3°),
+  UGC 11415 (4°), NGC 6927 (9°) y NGC 7340 (2°).
+  NGC 7318B: sin medida en NED ni en Siena; HyperLEDA 24° ± 9°. La imagen no la confirma (145°, con la
+  mancha fundida con NGC 7318A). Se usa HyperLEDA, como en las demás filas de pa_hyperleda.tsv, y no
+  se saca porque ya estaba en main y la pide el listón C2.
+  Fuera del catálogo, cinco, ninguna de main: NGC 3799 (83° entre medidas) y MCG 3-27- 27 (57°), que
+  se contradicen; NGC 4864, sin medida con b/a <= 0,8; A 0936-04B y NGC 4410A, solo con Siena y la
+  imagen a 53° y 22°: están pegadas a otra galaxia.
+  Tres se buscaron en NED con otro nombre: IC 2458 (NGC 2820A), A 0936-04B (ARP 321 NED05) y
+  A 0936-04D (ARP 321 NED03).
+  Siete de las 19 están en el RC3 a más de 30″ de su posición en NED: NGC 3868 (187″), MCG -2- 1- 12
+  (168″), NGC 7781 (115″), MCG 1-28- 38 (101″), UGC 11415 (96″), UGC 1003 (91″) y NGC 3069 (40″). El
+  ángulo es el bueno; la posición sigue siendo la del RC3 (#867).
+
+-- Punto 6: los ángulos de HyperLEDA --
+  Lo pidió la revisión de la especificación, con el catálogo ya regenerado una vez (43af5fd): a NED se
+  le exigían 20° y a HyperLEDA nada. Post-hoc, como el resto de la enmienda: se eligió después de
+  ver qué seis filas pasaban de 20° de error y qué decían de ellas NED y Siena.
+  Se consultaron las 78 compañeras que llevaban ángulo de HyperLEDA (NGC 7318B, aparte). Distancia
+  entre HyperLEDA y el ángulo de 1-4, donde 1-4 da uno:
+      e_PA <= 20°   59 comparadas, mediana 3,0°,  2 a más de 20°
+      e_PA  > 20°    6 comparadas, mediana 34,5°, 5 a más de 20°
+  El error que publica HyperLEDA separa, pues, casi todas las buenas de las malas. En las 13 restantes
+  1-4 no da ninguno y todas tienen e_PA de 13° o menos: se quedan con HyperLEDA. Son las menos seguras.
+  La imagen, contra HyperLEDA, está a 20° o menos en seis (NGC 1253A, MCG 5-22- 20,
+  MCG 7- 7- 78, IC 4210, NGC 6108, IC 3437) y a más en siete: MCG -2- 1- 51 (65°) y NGC 1277 (36°), con
+  la mancha tocando el borde, y NGC 3997 (52°), CGCG 537- 12 (50°), MCG -5-52- 35 (38°), NGC 6264 (37°)
+  y A 0038-21 (32°). La peor es MCG -2- 1- 51: HyperLEDA 72° ± 1°, 2MASS 125°, imagen 7°, y nada la
+  apoya. Se queda porque la regla la deja pasar por su error; sacarla habría sido cambiar la regla por
+  una galaxia ya vista. Sin ella serían 5182 filas y 647 compañeras.
+  Casos malos, sobre las 65 comparadas: con el ángulo de HyperLEDA girado 90° pasan el tope 2, y a 0°
+  fijo, 9. Tal cual lo pasan 58.
+  Cambian ocho y no sale ninguna:
+      por su error          NGC 1451 178 -> 45, NGC 1048 132 -> 104, NGC 1603 71 -> 56, NGC 67 10 -> 115,
+                            NGC 5490C 51 -> 13, NGC 3152 39 -> 70
+      por contradicción     NGC 4257 178 -> 73 (e_PA 6°), NGC 1449 179 -> 20 (e_PA 19°)
+  La imagen da 73° en NGC 4257 y 14° en NGC 1449. NGC 1603 y NGC 5490C tienen una sola fuente y la
+  imagen las confirma (a 14° y 3°). Reparos: en NGC 1603 la imagen (70°) apoya igual de bien el 71°
+  descartado, que cae solo por su error, y en NGC 3152 (imagen 14°, casi redonda) no apoya el 70° nuevo.
+  Topes justos: IC 102 y NGC 4873 están a 20° de 1-4 y no cambian; NGC 1449, a 21°, sí.
+      los topes de 2, 3 y 6 a la vez   16° igual; 17-19° añade IC 102; desde 21° NGC 1449 no cambia;
+                                       22-24° añade NGC 6108
+      solo el tope de 6                16-17° añade IC 102, MCG 5- 2- 31 y NGC 4873; 18-19°, IC 102 y
+                                       NGC 4873; desde 21° NGC 1449 no cambia
+      b/a máximo (0,8)                 0,78-0,79 añade NGC 6108; 0,81 igual; con 0,82 NGC 3152 se queda
+                                       sin ángulo y saldría; con 0,85 o con 0,75
+                                       saldría NGC 1603
+  No prueba nada sobre las que llevan ángulo del RC3, que manda siempre: en el control, 1 de 37 (MCG
+  6-20- 13A) estaba a 77,5°. Tampoco se tocan las ocho de main con e_PA > 20° (NGC 848, NGC 1670,
+  UGC 7678...): son del corte general y este ticket no cambia filas suyas. Quedan con una regla más
+  floja que las compañeras; es deuda, y va en el informe del ticket.
+  Predicción: 5183 filas y 648 compañeras, las mismas; contra 43af5fd cambian ocho filas, solo en el
+  ángulo. Contra main siguen cambiando dos, NGC 7340 y NGC 7318B. Caso malo: el catálogo de 43af5fd
+  tiene que fallar scripts/test_galaxias_sin_bt.js (falla, por las ocho).
+  Se repiten C1, C2, C3, C4 (nebulosas y batería entera), C6 y C7. C5 y el banco DSO no, si se comprueba
+  que ninguna de las ocho está en el campo de Virgo ni en el de una ficha: solo cambia su ángulo.
+  Un revisor sin contexto leyó f059060 antes de regenerar: recalculó las cifras y las tablas, y sus
+  huecos (casos malos, sensibilidad al b/a, topes justos, MCG -2- 1- 51) se cierran en este texto. La
+  regla no cambia.
+
+-- Listones que cambian --
+  C1. Contra 342597a cambian dos filas que ya existían, y solo en el ángulo: NGC 7340 (0 -> 175) y
+      NGC 7318B (0 -> 24). Es lo que pide el dueño al no aceptar las 25; el criterio 1 del ticket
+      («solo líneas añadidas») deja de cumplirse al pie de la letra. Caso malo: cualquier otra
+      línea borrada, o un cambio en otra columna de esas dos.
+  C2. Las siete siguen dentro; NGC 7340 y NGC 7318B, con el ángulo nuevo.
+  C3. Ninguna compañera alargada queda a un ángulo no medido. Caso malo: el catálogo anterior, con
+      25 a 0°, tiene que fallar el test (falla).
+  C4, C5, C6 y C7: mismos listones, medidos otra vez sobre el catálogo nuevo.
+  Predicción: 5183 filas y 648 compañeras (654 menos las cinco que salen y NGC 7318B, que pasa a ser
+  del corte y no trae ninguna nueva). Medianas de r_e/semieje iguales: NGC 7318B no trae Ae.
+
+-- Fuera del juicio --
+  Las 10 alargadas de B 13,5 a 14 que el corte general ya rechazaba (NGC 2623, NGC 3654...) no se
+  han buscado en NED: son otra lista que la de este ticket. Va en «Siguientes pasos» del informe.
+
+-- Revisión --
+  Un revisor sin contexto leyó 9544263 antes de regenerar. Encontró que el punto 2 no comprueba nada
+  con un solo cartografiado; el punto 3 es la respuesta, también post-hoc, y saca a A 0936-04B y
+  NGC 4410A. El resto de huecos (alcance del control, control nulo medido, sensibilidad del 0,8,
+  medidas sin versionar, nombres y posiciones) se cierra en este texto.
+  Leyó otra vez a7870bc: regla, tabla y predicción correctas; pidió decir qué no prueba el control del
+  punto 3 y corregir la frase de NGC 4864. Se añade arriba; la regla no cambia.
+
+== Resultados con el catálogo de la enmienda, 2026-12-29 ==
+
+Main de referencia: 48009a6. Catálogo: de 4541 a 5183 filas, 642 nuevas; 648 compañeras. Se generó
+dos veces: 43af5fd, con los puntos 1 a 5, y otra con el punto 6. Las dos predicciones se cumplen
+exactas: la segunda cambia ocho filas de la primera, solo en el ángulo, las ocho previstas.
+galaxias-datos.js pasa de 357 647 a 406 499 bytes.
+Con el punto 6 se repitieron C1, C2, C3, C4 (nebulosas), C6 y C7, y salen igual. C5 y el banco son
+de 43af5fd: lo que ps1GalaxiasDelCampo da en el campo de Virgo es idéntico, fila a fila, con los dos
+catálogos.
+
+C1. PARCIAL. 642 líneas añadidas, 0 filas perdidas y 2 cambiadas, solo en el ángulo: NGC 7340 (0 a
+    175) y NGC 7318B (0 a 24). La letra del criterio pide solo líneas añadidas; cambian porque el
+    dueño no aceptó los 0°. Las medianas de r_e son las de main (0,4955 y 0,3936).
+C2. CUMPLE. Las siete siguen; rc3_incluidas.tsv, borrado con su rama.
+C3. CUMPLE. scripts/test_galaxias_sin_bt.js recorre las 648. Ninguna compañera alargada lleva un
+    ángulo que no den el RC3 o una tabla; ese test caía con el catálogo anterior, y también con el
+    de 43af5fd, por las ocho del punto 6.
+C4, banco. 0 fichas piden republicarse. Ninguna de las cinco que salen es la difusa más cercana de
+    un campo candidato en las 68 fichas con vecino, así que la tabla de arriba no cambia.
+C4, nebulosas. nebulosas.csv y nebulosas-datos.js, idénticos.
+C4, batería. 177 tests en main y 177 en la rama, el mismo día, cada uno en su proceso y cuatro a la vez
+    (el ticket pide -j 1). Rama, 0 rojos. Main, 3 y falsos: test_adr_citas, test_adr_numeracion y
+    test_version_js_mapa necesitan git, y la copia de main no lo tenía. Quitando tiempos y rutas,
+    otros cuatro cambian de salida, ninguno en un golden:
+        test_galaxias_sin_bt               comprobaciones nuevas de este ticket
+        test_nebulosa_planetaria           recuento del catálogo difuso, 4815 a 5457 (642 más)
+        test_nebulosas_emision_reflexion   el mismo recuento
+        test_radio_deducido                radios deducidos, 2594 a 3141; medidos, 1189 y 758 a 1189 y
+                                           756, porque las compañeras no cuentan para la mediana
+C5. CUMPLE. Cociente 1,006, con tope 1,10. Campo de 21 a 23 galaxias. Medianas: main 8518 ms (10
+    tiradas) y rama 8567 ms (5). Control nulo 1,003, dentro de 0,970-1,031. Carga de 3,7 a 4,0 al
+    empezar y 4,1 como mucho al acabar; ninguna tirada repetida. El cociente cae dentro de la banda
+    del control: el coste añadido no se distingue de cero. Tiradas, en ms:
+        main, primeras   8435 8525 8696 8511 8507
+        rama             8567 8543 8935 8544 8682
+        main, segundas   8540 8474 8557 8846 8402
+C6. PARCIAL.
+    (a) 642 nuevas, 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Caso malo, 3 mag más: 551
+        pasan. UGC 12522 sigue sin modelo; el dueño la acepta así.
+    (b) 0 avisos nuevos.
+C7. CUMPLE.
+Posiciones del RC3 frente a NED, 642 nuevas: mediana 5″, p90 78″; 120 a más de 30″, 86 a más de 60″ y
+    25 a más de 120″.
