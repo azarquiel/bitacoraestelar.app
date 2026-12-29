@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): cumple los cinco listones, pendiente de que el dueño acepte lo post hoc y la subida de brillo
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): cumple los cinco listones, aceptada por el dueño el 29-12-2026
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -535,7 +535,8 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
 
 ## Enmienda #810 (29-12-2026): huella en tienda y listón de pantalla en magnitudes
 
-**Estado:** cumple los cinco listones. Lo post hoc y la subida de brillo los decide el dueño.
+**Estado:** cumple los cinco listones. El dueño acepta el listón de 0,1 mag y la subida de brillo (29-12-2026):
+https://github.com/azarquiel/bitacoraestelar.app/issues/810#issuecomment-8194540715.
 
 **Qué pasa.** ΣF no depende de la fase, pero la suma en pantalla sí. En las 40 celdas de #810 (g 10 y 12,5 sin araña,
 g 8 y 9,5 con araña, diez oculares), `main` pasa del 2 % en 23 (`simulador_ocular/docs/validacion/fase_810.txt`, bloque 2).
