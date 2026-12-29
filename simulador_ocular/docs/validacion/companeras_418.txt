@@ -373,15 +373,21 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
 
 == Resultados con el catálogo de la enmienda, 2026-12-29 ==
 
-Main de referencia: 48009a6. Catálogo: de 4541 a 5183 filas, 642 nuevas; 648 compañeras. La
-predicción se cumple exacta. galaxias-datos.js pasa de 357 647 a 406 501 bytes.
+Main de referencia: 48009a6. Catálogo: de 4541 a 5183 filas, 642 nuevas; 648 compañeras. Se generó
+dos veces: 43af5fd, con los puntos 1 a 5, y otra con el punto 6. Las dos predicciones se cumplen
+exactas: la segunda cambia ocho filas de la primera, solo en el ángulo, las ocho previstas.
+galaxias-datos.js pasa de 357 647 a 406 499 bytes.
+Con el punto 6 se repitieron C1, C2, C3, C4 (nebulosas), C6 y C7, y salen igual. C5 y el banco son
+de 43af5fd: lo que ps1GalaxiasDelCampo da en el campo de Virgo es idéntico, fila a fila, con los dos
+catálogos.
 
 C1. PARCIAL. 642 líneas añadidas, 0 filas perdidas y 2 cambiadas, solo en el ángulo: NGC 7340 (0 a
     175) y NGC 7318B (0 a 24). La letra del criterio pide solo líneas añadidas; cambian porque el
     dueño no aceptó los 0°. Las medianas de r_e son las de main (0,4955 y 0,3936).
 C2. CUMPLE. Las siete siguen; rc3_incluidas.tsv, borrado con su rama.
 C3. CUMPLE. scripts/test_galaxias_sin_bt.js recorre las 648. Ninguna compañera alargada lleva un
-    ángulo que no den el RC3 o una tabla; ese test caía con el catálogo anterior.
+    ángulo que no den el RC3 o una tabla; ese test caía con el catálogo anterior, y también con el
+    de 43af5fd, por las ocho del punto 6.
 C4, banco. 0 fichas piden republicarse. Ninguna de las cinco que salen es la difusa más cercana de
     un campo candidato en las 68 fichas con vecino, así que la tabla de arriba no cambia.
 C4, nebulosas. nebulosas.csv y nebulosas-datos.js, idénticos.
