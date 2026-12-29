@@ -164,3 +164,9 @@ cierran todos en `ca2f5e8`.
 El mismo revisor leyó `ca2f5e8`: sin huecos que bloqueen. Quedaban cuatro, cerrados antes de medir: el arnés sale con error
 si la muestra se queda corta, dos cifras de potencia corregidas y las salidas de NGC 6888 guardadas en
 `docs/validacion/869/`. El cuarto es del dueño del ticket: aceptar que el cociente de NGC 6888 no juzgue esta regla.
+
+## Desviaciones
+
+- **Vía del tope de coste** (2026-12-29, escrita antes de ver el resultado). El XMatch del CDS no contestó. Se consulta la
+  misma tabla, Gaia DR3, en el archivo de ESA (`gaiadr3.gaia_source`), con los mismos conos de 5″, desplazamientos y
+  límites de magnitud. No cambia la regla ni el listón.

@@ -6,7 +6,7 @@
    simulador_ocular/docs/adr/0070-preregistro-el-centro-de-una-galaxia-no-se-borra.md.
    Aquí no se decide nada: cada modo escribe una tabla y dice qué sale del ADR.
 
-   Uso:  node scripts/harness_869_nucleo.js azar      tope de coste (Gaia DR3, XMatch del CDS)
+   Uso:  node scripts/harness_869_nucleo.js azar      tope de coste (Gaia DR3)
          node scripts/harness_869_nucleo.js muestra   curva de pérdida frente al radio
          node scripts/harness_869_nucleo.js valida [dir]   M104, M101, M84, NGC 6888 y las 11 del
              ticket, con el radio de producción; [dir], otra carpeta con texturas publicadas
@@ -68,12 +68,12 @@ function distAs(ra1, dec1, ra2, dec2) {
   return Math.hypot(dra, dec1 - dec2) * 3600;
 }
 
-/* Gaia DR4 (ESA) en conos de `radio(g)` grados, en lotes. → por galaxia, [[ra, dec, G], …]. */
-function gaia(gals, radio, lote) {
+/* Gaia (ESA; DR4 salvo que se pida otra `tabla`) en conos de `radio(g)` grados, en lotes. → por galaxia, [[ra, dec, G], …]. */
+function gaia(gals, radio, lote, tabla) {
   var lotes = [];
   for (var i = 0; i < gals.length; i += lote) lotes.push(gals.slice(i, i + lote));
   return enTandas(lotes, 4, function (l) {
-    var adql = 'SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= ' +
+    var adql = 'SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM ' + (tabla || 'gaiadr4.gaia_source') + ' WHERE phot_g_mean_mag <= ' +
       PS1.mascaraProf + ' AND (' + l.map(function (g) {
         return "1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS'," + g.ra + ',' + g.dec + ',' + radio(g) + '))';
       }).join(' OR ') + ')';
@@ -161,20 +161,13 @@ function fuentes(m) { return m.cerca.map(function (e) { return e.g.toFixed(1) + 
 /* ---------- azar ---------- */
 function azar() {
   function cruce(dDec) {
-    var csv = 'i,ra_g,dec_g\n' + GAL.map(function (g, i) { return i + ',' + g[2] + ',' + (g[3] + dDec); }).join('\n');
-    return cache('xmatch|' + csv, function () {
-      return insiste(function () {
-        var f = new FormData();
-        f.append('request', 'xmatch'); f.append('distMaxArcsec', String(FIN)); f.append('RESPONSEFORMAT', 'csv');
-        f.append('cat1', new Blob([csv]), 'galaxias.csv'); f.append('colRA1', 'ra_g'); f.append('colDec1', 'dec_g');
-        f.append('cat2', 'vizier:I/355/gaiadr3');
-        return fetch('http://cdsxmatch.u-strasbg.fr/xmatch/api/v1/sync', { method: 'POST', body: f, signal: AbortSignal.timeout(120000) })
-          .then(function (r) { if (!r.ok) throw new Error('XMatch HTTP ' + r.status); return r.text(); });
-      }, 5);
-    }).then(function (t) {
-      var l = t.trim().split('\n'), c = l[0].split(','), iD = c.indexOf('angDist'), iI = c.indexOf('i'), iG = c.indexOf('Gmag');
-      if (iD < 0 || iI < 0 || iG < 0) throw new Error('XMatch: columnas ' + l[0].slice(0, 200));
-      return l.slice(1).map(function (s) { var v = s.split(','); return { d: +v[iD], i: +v[iI], g: v[iG] === '' ? NaN : +v[iG] }; });
+    var gals = GAL.map(function (g) { return { ra: g[2], dec: g[3] + dDec }; });
+    return gaia(gals, function () { return FIN / 3600; }, 200, 'gaiadr3.gaia_source').then(function (r) {
+      var out = [];
+      r.forEach(function (est, i) {
+        est.forEach(function (e) { out.push({ d: distAs(e[0], e[1], gals[i].ra, gals[i].dec), i: i, g: e[2] }); });
+      });
+      return out;
     });
   }
   var mlim = mlimDe(300);
@@ -183,7 +176,7 @@ function azar() {
     filas.forEach(function (f) { if (f.d <= r && f.g > mlim && f.g <= PS1.mascaraProf) s[f.i] = true; });
     return Object.keys(s).length;
   }
-  return enTandas([0, 10 / 60, -10 / 60], 3, cruce).then(function (c) {
+  return enTandas([0, 10 / 60, -10 / 60], 1, cruce).then(function (c) {
     console.log('Tope de coste (ADR 0070): ' + GAL.length + ' galaxias con Dec > ' + PS1.decMin + '°, Gaia DR3, mlim ' + mlim.toFixed(2));
     console.log('R\tcon fuente\t+10′\t−10′\tazar (media)\tazar/con fuente');
     var tope = null;
