@@ -206,3 +206,16 @@ C4, nebulosas. scripts/gen_nebulosas.py lee galaxias.csv: regenerado en una copi
     su núcleo. No es el redondeo de #867. No se corrige aquí: la regla usa la posición del RC3.
     Cuántas más hay no se sabe: la consulta de las 647 a SIMBAD no contestó el 2026-12-29 (CDS y
     espejo de Harvard) y VizieR no aceptó la lista.
+
+C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, cada uno en su
+    proceso y cuatro a la vez: 0 rojos en los dos. Salidas comparadas línea a línea, sin contar
+    los tiempos: 171 iguales y 5 distintas, ninguna en un golden.
+      test_galaxias_sin_bt                 8 comprobaciones nuevas (Quinteto y compañeras)
+      test_radio_deducido                  deducidas 2594 → 3145; medidas de n=4, 758 → 756
+                                           (NGC 7335 y NGC 7317 ya no cuentan)
+      test_nebulosa_planetaria             catálogo difuso 4815 → 5462 filas, las 647 nuevas
+      test_nebulosas_emision_reflexion     lo mismo
+      test_halo_v7_e5                      la fecha de la corrida
+    En main, test_consumidores_dso (sandbox) y test_nebulosas_emision_reflexion (corte de red)
+    fallaron en la tanda y pasaron repetidos solos.
+    test_radio_deducido corrió con el orden de lectura ya corregido (077f4b5).
