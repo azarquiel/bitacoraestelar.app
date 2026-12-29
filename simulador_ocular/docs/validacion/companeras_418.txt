@@ -197,3 +197,12 @@ C4, banco. 0 fichas piden republicarse: ninguna compañera cae dentro del campo 
     cambio.
 C4, nebulosas. scripts/gen_nebulosas.py lee galaxias.csv: regenerado en una copia, nebulosas.csv
     y nebulosas-datos.js salen idénticos.
+
+-- Posiciones malas del RC3, vistas en la revisión del código --
+  El RC3 pone mal dos compañeras de NGC 2783 (grupo HCG 37), comparado con HyperLEDA (VII/237):
+      UGC 4856 (PGC 26012)      a 1,45′ de su sitio: cae a 6,6″ del centro de NGC 2783
+      MCG 5-22-20 (PGC 26004)   a 1,02′ de su sitio: cae donde va UGC 4856
+    UGC 4856 (V 14,35) aporta como mucho un 22 % de la luz de NGC 2783 (V 12,7), y la pone sobre
+    su núcleo. No es el redondeo de #867. No se corrige aquí: la regla usa la posición del RC3.
+    Cuántas más hay no se sabe: la consulta de las 647 a SIMBAD no contestó el 2026-12-29 (CDS y
+    espejo de Harvard) y VizieR no aceptó la lista.
