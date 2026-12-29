@@ -48,7 +48,15 @@ scripts/harness_859_visibilidad.js, píxeles a 600 aumentos:
 
 5183 filas antes, 5181 ahora. 201 cambian de posición, todas de la tabla: 199 redondeadas y las
 dos de arriba. Las otras 9 redondeadas ya no entran.
-32 de las 201 ganan además n_medido, porque ahora el cruce de 20″ con S4G las encuentra.
+32 de las 201 ganan además n_medido, porque ahora el cruce de 20″ con S4G las encuentra. Todas
+pasan de 0 al valor de S4G:
+  A 0017+10 (1,17), A 0145-12 (1,93), A 0245+03 (1,05), A 0505-16 (2,13), UGC 4241 (6,91), UGC
+  4413 (1,16), A 0835+53 (1,14), MCG 2-22- 6 (3,48), Holmberg I (0,59), A 1020+71 (1,4), A
+  1026+70A (1,68), UGC 6157 (1,42), A 1222+70 (0,85), A 1226+43 (1,57), NGC 4512 (1,72), A
+  1230+31 (0,78), A 1241-05 (1,25), UGC 7943 (1,5), A 1246-09 (1,07), A 1247-10 (2,59), UGC 8155
+  (14,46), A 1334+07 (1,07), UGC 8877 (1,15), A 1402+09 (1,29), A 1417+09 (1,36), UGC 9310
+  (1,08), NGC 5821 (1,3), A 1522+58 (1,87), A 1547+81 (1,98), UGC 10041 (1,27), NGC 7371 (2,83),
+  NGC 7416 (2,11).
 Ningún otro campo cambia en ninguna fila.
 
 Regla de los 10′ (#418), distancia a su anfitriona antes y ahora:
