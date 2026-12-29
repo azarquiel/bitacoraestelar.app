@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): ciegas medidas y cumplen, falta el coste (L810-4)
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): cumple los cinco listones, pendiente de que el dueño acepte lo post hoc y la subida de brillo
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -535,7 +535,7 @@ L808-7 no se ha corrido. Cifras: `simulador_ocular/docs/validacion/fase_808.txt`
 
 ## Enmienda #810 (29-12-2026): huella en tienda y listón de pantalla en magnitudes
 
-**Estado:** ciegas corridas, cumplen L810-1, L810-2 y L810-3. Falta el coste (L810-4). Lo post hoc y la subida de brillo los decide el dueño.
+**Estado:** cumple los cinco listones. Lo post hoc y la subida de brillo los decide el dueño.
 
 **Qué pasa.** ΣF no depende de la fase, pero la suma en pantalla sí. En las 40 celdas de #810 (g 10 y 12,5 sin araña,
 g 8 y 9,5 con araña, diez oculares), `main` pasa del 2 % en 23 (`simulador_ocular/docs/validacion/fase_810.txt`, bloque 2).
@@ -674,19 +674,31 @@ bloques 6 a 8).
 | L810-1, casos malos | `--lienzo` rechazado en 63 de 80 con f_e ≥ 6 (78,75 %, hacía falta 75); `main` en 19 (hacían falta 3) | rechazados |
 | L810-2 | ΣF ≤ 2 % en las 100 ciegas, las 40 de #810 y g 6 | cumple |
 | L810-3 | peor celda 1,153, tope 1,16 (bloque 5) | cumple |
-| L810-4 | la tanda no ha corrido: la máquina no ha bajado de carga 4 | **pendiente** |
-| L810-5 | la completa está en marcha y la rápida, sin lanzar | **pendiente** |
+| L810-4 | rama/`main` de 0,962 a 0,996 en las seis filas, tope 1,10 (`simulador_ocular/docs/validacion/coste_chrome_810.txt`, bloque 3) | cumple |
+| L810-4, control nulo | copia/`main` de 0,998 a 1,025, dentro de 0,95 a 1,05 (bloque 2 del mismo fichero) | válido |
+| L810-4, caso malo | `subRaster=16`: de 3,13 a 3,69 en las seis filas de la tanda, hacía falta más de 1,10 | rechazado |
+| L810-5 | completa en local, 177 de 177; rápida en CI, en verde (PR #890) | cumple |
 
-**La predicción falló en tres puntos**, ninguno de los cuales es un listón:
+**La predicción falló en cuatro puntos**, ninguno de los cuales es un listón:
 
 - `main` falla en más sitios de los previstos: 19 celdas, 13 de ellas fuera de f_e 6 a 12 con g 8,5 a 10,5. Doce son de
   g 8,5 y 9 con f_e 17 a 40 y la otra de g 11 / f_e 6. El máximo sí sale donde se dijo: 0,157 mag en g 9 / f_e 12.
 - La rama llega a 0,085 mag, no a 0,08.
 - La rama varía más que `main` en 19 de 100, pero en ninguna de g 9 a 10,5 con f_e 25 y 17, que es donde se esperaba. La
   peor de las 19 sube de 0,065 a 0,085 mag (g 8,5 / f_e 9).
+- El caso malo del coste sale el doble de caro de lo escrito: de 3,13 a 3,69 veces `main`, no de 1,5 a 1,9.
 
 **En %, 15 de las 100 siguen por encima del 2 %** (`main`, 55). La subida de brillo frente a `main` llega en las ciegas al
 14,7 % y a 0,39 mag (g 9), algo más que en las vistas.
+
+**El coste se midió en la segunda tanda.** En la primera, a las 18:04, Chrome abortó al arrancar (`SIGABRT`, causa desconocida)
+en la primera corrida, igual que en su control nulo, y no dio ninguna cifra. Es la repetición única que admite el protocolo.
+Entre las dos se comprobó tres veces que Chrome arrancaba, con `main` y `--n 1`; la rama no se midió. Ningún cociente llega a
+1,06, así que el sesgo del orden no puede tapar un fallo. Un cociente por debajo de 1 no prueba que la rama sea más rápida:
+queda dentro del ruido del control nulo.
+
+**La batería completa** empezó antes del último arreglo de `cumpleFase`. `scripts/test_fase_rejilla_664.js`, que ya había
+corrido, se repitió después y sigue en verde.
 
 **En Chrome** (bloque 9) la peor celda ciega sale idéntica a Node en las cuatro fases de y, y en g 10,5 / f_e 12 el rango
 entre fases es el mismo, 1,1 %, aunque la suma difiere hasta un 0,97 %. Las otras seis fases y las demás celdas no se han
