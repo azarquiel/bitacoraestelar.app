@@ -138,7 +138,10 @@ C4. La batería entera contra main (342597a), los dos del mismo día. El ticket 
   píxeles de parche, 1,006 veces. Cociente de tiempo esperado: 1,01, dentro de la banda nula:
   la tanda no podrá distinguirlo de 1, solo decir si pasa el tope.
 
-== Resultados, 2026-12-29, después de generar ==
+== Resultados de la primera versión, 2026-12-29 (con 25 a 0°) ==
+
+  SUSTITUIDOS por los del final, medidos con el catálogo de la enmienda. Se conservan los que la
+  enmienda no cambia: la tabla de radios, el caso malo de C1 y las posiciones malas del RC3.
 
 Catálogo: de 4541 a 5188 filas. 654 compañeras: 647 nuevas y las 7 que ya estaban por la lista.
 25 van alargadas a 0° por no tener ángulo. galaxias-datos.js pasa de 357 647 a 406 805 bytes.
@@ -206,8 +209,8 @@ C4, nebulosas. scripts/gen_nebulosas.py lee galaxias.csv: regenerado en una copi
     UGC 4856 (V 14,35) aporta como mucho un 22 % de la luz de NGC 2783 (V 12,7), y la pone sobre
     su núcleo. No es el redondeo de #867. No se corrige aquí: la regla usa la posición del RC3.
     Comparadas después las 647 nuevas con NED (2026-12-29): mediana 5″, p90 79″; 121 a más de 30″, 87
-    a más de 60″ y 25 a más de 120″. Lista en posiciones_ned_418.tsv, para el #867. Dos de ellas,
-    marcadas «dudoso», pueden ser un cruce malo.
+    a más de 60″ y 25 a más de 120″. Lista en posiciones_ned_418.tsv, para el #867, ya
+    sin MCG 3-27- 27, que no entra. Dos de ellas, marcadas «dudoso», pueden ser un cruce malo.
 
 C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, cada uno en su
     proceso y cuatro a la vez: 0 rojos en los dos. Salidas comparadas línea a línea, sin contar
@@ -318,3 +321,24 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   medidas sin versionar, nombres y posiciones) se cierra en este texto.
   Leyó otra vez a7870bc: regla, tabla y predicción correctas; pidió decir qué no prueba el control del
   punto 3 y corregir la frase de NGC 4864. Se añade arriba; la regla no cambia.
+
+== Resultados con el catálogo de la enmienda, 2026-12-29 ==
+
+Main de referencia: 48009a6. Catálogo: de 4541 a 5183 filas, 642 nuevas; 648 compañeras. La
+predicción se cumple exacta. galaxias-datos.js pasa de 357 647 a 406 501 bytes.
+
+C1. PARCIAL. 642 líneas añadidas, 0 filas perdidas y 2 cambiadas, solo en el ángulo: NGC 7340 (0 a
+    175) y NGC 7318B (0 a 24). La letra del criterio pide solo líneas añadidas; cambian porque el
+    dueño no aceptó los 0°. Las medianas de r_e son las de main (0,4955 y 0,3936).
+C2. CUMPLE. Las siete siguen; rc3_incluidas.tsv, borrado con su rama.
+C3. CUMPLE. scripts/test_galaxias_sin_bt.js recorre las 648. Ninguna alargada de B 13,5 o más va a 0°
+    sin que una tabla lo diga; ese test caía con el catálogo anterior.
+C4, banco. 0 fichas piden republicarse. Ninguna de las cinco que salen es la difusa más cercana de
+    un campo candidato en las 68 fichas con vecino, así que la tabla de arriba no cambia.
+C4, nebulosas. nebulosas.csv y nebulosas-datos.js, idénticos.
+C6. (a) 642 nuevas, 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Caso malo, 3 mag más: 551
+        pasan. UGC 12522 sigue sin modelo; el dueño la acepta así.
+    (b) 0 avisos nuevos.
+C7. CUMPLE.
+Posiciones del RC3 frente a NED, 642 nuevas: mediana 5″, p90 78″; 120 a más de 30″, 86 a más de 60″ y
+    25 a más de 120″.
