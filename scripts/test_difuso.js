@@ -683,7 +683,7 @@ ok(pxConLuz < ANCHO_R * ANCHO_R * 0.25,
 // (La costura de skycells por NaN se fue al proxy: scripts/test_ps1_proxy.php.)
 
 /* Supresión de estrellas: TODAS las de la muestra de Gaia (máscara total, ficha
-   04 revisada el 11-ago-2026), salvo la fuente nuclear de la galaxia (ver
+   04 revisada el 11-ago-2026), salvo las que conserva la escena (ver
    scripts/test_quitar_estrellas.js), y con un radio que depende solo de lo
    brillante que sea la estrella, no del equipo. Sin `geo` el relleno es la
    mediana de un anillo: reparte luz pero no la conserva al dígito, suma con
@@ -803,7 +803,7 @@ ok(maxRes < FONDO * 1.15, 'quitada la estrella no queda halo (máximo ' + maxRes
   ' sobre un fondo de ' + FONDO + ')');
 ok(minRes > FONDO * 0.9, 'ni hueco (mínimo ' + minRes.toFixed(1) + ')');
 /* El núcleo ya no se protege por píxel central (nucleoPx murió): la protección
-   es por fuente nuclear con la geometría de la galaxia, y la ejercita
+   es por la escena (geo.escena) y, con mlim, por el centro de galaxia; la ejercita
    scripts/test_quitar_estrellas.js. Sin `geo`, la máscara trata el centro como
    cualquier otro píxel. */
 var dN = parcheSintetico(0);

@@ -303,7 +303,7 @@ Una galaxia no se pinta con un elipsoide analítico y ya está: se pinta con el
 **parche real del stack 3π de PS1** (banda g), que trae los brazos, el polvo y
 las regiones HII que ningún perfil de Sérsic sabe inventar. El parche llega por
 `ps1-proxy.php` (ver *Caché de los parches de PanSTARRS*) y toda la cadena vive
-en `bitacora-gaia-render.js`, en las funciones `ps1*`.
+en `bitacora-ps1.js`, en las funciones `ps1*`.
 
 La cadena, en orden:
 
@@ -314,12 +314,12 @@ La cadena, en orden:
    máscaras de M81 caían **12 px** fuera de su estrella.
 2. **`ps1QuitarEstrellas`** — quita las estrellas de Gaia del parche. Son
    estrellas de nuestra galaxia delante de la imagen: si se dejan, el simulador
-   las pinta dos veces (una del catálogo, otra de la foto). Excepción: la
-   fuente **nuclear** (su máscara cubre el centro de la galaxia,
-   dist < radio de máscara) no se toca — Gaia trae los núcleos puntuales como
-   estrellas, y quitarlos dejaba una «bola dentro de un anillo oscuro» (M104,
-   M81). La protección es por fuente; una estrella normal que pise el disco
-   nuclear se elimina igual.
+   las pinta dos veces (una del catálogo, otra de la foto). Dos excepciones, y
+   en las dos la fuente se queda en la imagen y la capa de estrellas no la
+   repinta: la que cae dentro de la elipse de un objeto de la escena y el
+   equipo alcanza a ver (G ≤ `mlim`), y la que está a `centroGalaxiaAs` ″ o
+   menos del centro de una galaxia, por débil que sea — Gaia trae los núcleos
+   como estrellas, y quitarlos dejaba M104 sin centro (#869, ADR 0070).
 3. **`ps1AnclarACatalogo`** — apaga lo que no llega a cielo + `kRuido`·σ y
    reparte el presupuesto de luz que dicta la mag V del catálogo. Tres casos,
    no dos: lo que cae **por debajo de cielo − `kAusencia`·σ** no es cielo, es

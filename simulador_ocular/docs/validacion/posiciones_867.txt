@@ -89,7 +89,8 @@ Ursa Minor se mueve 172″ y su imagen con ella. posiciones_867/UrsaMinor_300mm_
 nueva; la vieja, vistas_radio_mediana_868/UrsaMinor_300mm_150x.png. Sigue sin cuerpo de galaxia.
 Cambia una cosa: la pareja de G 10,7 y 11,7, a 11″ y 6″ del centro nuevo, cae en la zona
 protegida del núcleo y se pinta desde la imagen, más brillante que desde Gaia. Son estrellas de
-delante (paralaje 4,3 mas). Con el centro de NED pasa igual. Pendiente de que el dueño la mire.
+delante (paralaje 4,3 mas). Con el centro de NED pasa igual. El dueño
+aceptó la vista nueva en producción el 2026-12-29.
 
 == Fuera de alcance ==
 

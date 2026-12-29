@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Test de PS1_PROTECCION_SIN_MODELO (resources/js/bitacora-gaia-render.js).
+/* Test de PS1_PROTECCION_SIN_MODELO (resources/js/bitacora-ps1.js).
 
    NGC 7335 (B=14,44) quedaba fuera del catálogo (BT_MAX=14 de
    gen_galaxias.py; hoy entra como compañera): sin fila, ps1EscenaEnParche
@@ -36,6 +36,10 @@ if (escena.length) {
   // El punto proyectado debe caer fuera del centro del parche (no es la propia NGC 7331).
   var dist = Math.hypot(c.cx - f.ancho / 2, c.cy - f.alto / 2) * f.escalaAs;
   ok(dist > 150 && dist < 250, 'centro proyectado a la distancia real de NGC 7335 (″): ' + dist.toFixed(1));
+  // Su centro tampoco se borra cuando el equipo no ve la fuente que Gaia pone ahí (#869).
+  var enPx = [{ x: c.cx, y: c.cy, g: 18.5, i: 0 }, { x: c.cx + 10 / f.escalaAs, y: c.cy, g: 18.5, i: 1 }];
+  var quedan = window.BitacoraPS1.ps1FuentesEnEscena(['centro', 'a 10″'], enPx, f.afin, escena, 15.5);
+  ok(quedan.join() === 'centro', 'con mlim 15,5 se conserva la fuente débil del centro y no la de 10″: ' + quedan.join());
 }
 
 // Fuera de rango: parche lejano no la ve.
