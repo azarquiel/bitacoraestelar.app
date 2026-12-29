@@ -591,14 +591,18 @@ accurate to ±0.1 to 0.2 mag» (Krisciunas 2001, https://arxiv.org/abs/astro-ph/
 - **Los guardianes, fijados aquí.** `test_fase_rejilla_664.js` (completa) pasa a las 50 celdas de g 6, 10 y 12,5 sin araña
   y g 8 y 9,5 con ella, con esta regla. `test_arnes_auditoria_estrellas.js` (rápida) vigila g 8, 9,5, 10 y 12,5 en f_e 25,
   9 y 4, y rechaza el lienzo en tres celdas. `EXCEPCIONES_PANTALLA`, la tabla de excesos en %, desaparece: con el listón de
-  #664 quedarían rojas seis celdas (g 10 en f_e 25 y 17; g 12,5 en f_e 40, 32, 25 y 2,5). Ningún otro test se toca para
-  ponerlo verde.
+  #664 quedarían rojas seis celdas de g 10 y 12,5 (g 10 en f_e 25 y 17; g 12,5 en f_e 40, 32, 25 y 2,5; g 6 no está en
+  `fase_810.txt`). `test_aureola_radio.js` cambia tres valores de referencia de ±0,001, no sus listones (ADR 0043, «Cambio de
+  base por #810»). Ningún otro test se toca para ponerlo verde.
 - **Protocolo de L810-4.** El de L808-6: cuatro rondas de `main` (68934ef), rama (render `ac7d060a`) y caso malo, en ese
   orden, sin araña y con ella, con `--n 30`: 72 filas. Empieza con `vm.loadavg` de 1 min < 4 y sin otra medida en marcha. Decide el cociente de las medianas de las
   cuatro rondas, sin redondear. Vale la primera tanda completa; si se corta, se repite entera una vez, y si se corta otra
-  vez no se cumple. El ruido es el del control nulo de #808, `main` frente a su copia: 0,982 a 1,006
-  (`simulador_ocular/docs/validacion/coste_chrome_808.txt`). `main` va siempre primero, y en #808 ese orden lo encareció
-  hasta un 3,7 %: un cociente entre 1,06 y 1,10 cumple, pero se declara que el sesgo podría tapar un fallo.
+  vez no se cumple. `main` va siempre primero, y en #808 salió hasta un 3,7 % más caro que en el control
+  nulo, quizá por ese orden: un cociente entre 1,06 y 1,10 cumple, pero se declara que el sesgo podría tapar un fallo. Las dos
+  celdas de M13 son la misma capa (ninguna estrella de g < 10): cuentan como una medida repetida.
+- **Control nulo de L810-4.** Justo antes, otra tanda igual con una copia de `main` (68934ef) en el sitio de la rama. Si algún
+  cociente copia/`main` se sale de 0,95 a 1,05, la mitad del margen del listón, la máquina mete demasiado ruido y L810-4 queda
+  sin veredicto. El de #808 dio 0,982 a 1,006, pero con otro `main` (b184da9): orienta, no vale de control.
 
 **Casos malos.**
 
@@ -635,14 +639,18 @@ luz y la curva premia lo repartido. De los bloques 1 y 2: entre un 5 y un 14 % e
 5,6 % en g 12,5 (0,09 mag como mucho). Es igual en todo el campo, pero las medianas ganan más que las débiles. El ΣF
 no cambia. Esa subida es mayor que el listón de 0,1 mag: la acepta o la rechaza el dueño mirando el campo.
 
-**Fuera de alcance.** Espigas de g 2 y 6 y brillo difuso, que cumplían con la huella de 1 px y ahora pasan por la tienda:
-los controla `scripts/test_fase_espigas_808.js`, dentro de L810-5; techo del alpha con g ≤ 2 (#548);
+**Fuera de alcance.** Espigas de g 2 y 6 y brillo difuso, que cumplían con la huella de 1 px. El disco y el brillo difuso
+pasan ahora por la tienda; la cruz no, la pinta `rasterizarSpikes`. Los controla `scripts/test_fase_espigas_808.js`, dentro de L810-5; techo del alpha con g ≤ 2 (#548);
 desenfoque del lienzo (#863), que en Chrome mueve la suma hasta un 0,78 % frente a Node (#663).
 
 **Revisión.** Un subagente limpio revisó `b9aed58` antes de correr nada y encontró nueve huecos. Dos cambiaban la regla:
 una fila ciega repetía otra (g 10,5 con araña, ahora g 8,5) y faltaba decir qué pasa sin veredicto. Los otros siete eran de
 texto: guardianes, potencia, protocolo de coste, tope en DN, una cifra (28 por 30), listones verdes por construcción y
-alcance.
+alcance. Otro subagente limpio revisó `d7033f0`, también antes de correr nada: dio siete por cerrados y pidió el control nulo
+con este `main`, escribir qué pasa si se cumple y tres precisiones de texto. Todo está ya arriba y abajo.
+
+**Si cumple.** Con los cinco listones cumplidos, la huella se propone para fusionar y el dueño decide sobre lo que es post hoc y
+sobre la subida de brillo. Si la rechaza, la huella no entra, el ADR lo dice y #810 sigue abierto.
 
 **Si no cumple.** Si falla L810-1, L810-2 o L810-3, la huella no entra y el ADR lo dice. Si falla L810-4, no se fusiona
-sin otro prerregistro. Un rojo nuevo en L810-5 se arregla sin tocar la huella, o cuenta como fallo.
+sin otro prerregistro. Un rojo nuevo en L810-5 se arregla sin tocar la huella; si no se puede, L810-5 falla y no se fusiona.
