@@ -1,0 +1,300 @@
+#!/usr/bin/env node
+/* #869: ¿cuánta luz pierde el centro de una galaxia al quitar las estrellas que el
+   equipo no ve, y hasta qué distancia del centro hay que respetarlas?
+
+   El prerregistro (regla, muestra, listón y validación) es el ADR
+   simulador_ocular/docs/adr/0070-preregistro-el-centro-de-una-galaxia-no-se-borra.md.
+   Aquí no se decide nada: cada modo escribe una tabla y dice qué sale del ADR.
+
+   Uso:  node scripts/harness_869_nucleo.js azar      tope de coste (Gaia DR3, XMatch del CDS)
+         node scripts/harness_869_nucleo.js muestra   curva de pérdida frente al radio
+         node scripts/harness_869_nucleo.js valida [dir]   M104, M101, M84, NGC 6888 y las 11 del
+             ticket, con el radio de producción; [dir], otra carpeta con texturas publicadas
+         Red: NODE_USE_ENV_PROXY=1 dentro del sandbox. Caché: PS1_HARNESS_DIR. */
+'use strict';
+
+var fs = require('fs'), path = require('path'), crypto = require('crypto'), v8 = require('v8');
+var RAIZ = path.join(__dirname, '..'), JS = path.join(RAIZ, 'simulador_ocular', 'resources', 'js');
+global.window = {};
+require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
+require(path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js'));
+require(path.join(JS, 'galaxias-datos.js'));
+require(path.join(JS, 'nebulosas-datos.js'));
+var R = window.BitacoraGaiaRender, P = window.BitacoraPS1, PS1 = P.cfg;
+var B = require('./lib_bajar_parche.js')(R), L = require('./lib_parche_produccion.js')(R);
+var CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
+var GAL = window.BITACORA_GALAXIAS.filter(function (g) { return g[3] > PS1.decMin; });
+
+var AUMENTOS = 300, SQM = 21.5, POJO = 7, CENTRO = 2, LISTON = 0.05, TOPE = 0.05;
+var REJILLA = [];
+for (var q = 8; q <= 20; q++) REJILLA.push(q / 4);          // 2,00 a 5,00″ cada 0,25″
+var FIN = REJILLA[REJILLA.length - 1], MUESTRA = 60, MINIMO = 40;
+var ONCE = ['NGC 7332', 'UGC 1886', 'NGC 3861', 'NGC 4391', 'NGC 1187', 'NGC 5899', 'UGC 4671', 'NGC 5249',
+            'NGC 7223', 'NGC 7631', 'NGC 2697'];
+var VISTAS = ONCE.concat(['NGC 4594', 'NGC 5457', 'NGC 4374', 'NGC 605', 'NGC 5004', 'NGC 3379']);
+
+function mlimDe(D) { return R.magLimite({ apertura: D, aumentos: AUMENTOS, sqm: SQM, pupilaOjo: POJO }); }
+function sha(t) { return crypto.createHash('sha256').update(t).digest('hex'); }
+function orden(g) { return sha('869|' + g[0] + '|' + g[1]); }
+function clave(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
+function es(g, n) { return clave(g[0]) === n || clave(g[1]) === n; }
+function pct(v) { return (100 * v).toFixed(1); }
+function espera(ms) { return new Promise(function (s) { setTimeout(s, ms); }); }
+function insiste(f, quedan) {
+  return f().catch(function (e) {
+    if (quedan <= 1 || e.definitivo) throw e;
+    return espera(4000).then(function () { return insiste(f, quedan - 1); });
+  });
+}
+function cache(nombre, f) {
+  var ruta = path.join(B.dir, '869_' + sha(nombre).slice(0, 20));
+  if (fs.existsSync(ruta)) return Promise.resolve(v8.deserialize(fs.readFileSync(ruta)));
+  return f().then(function (r) { fs.writeFileSync(ruta, v8.serialize(r)); return r; });
+}
+/* `n` a la vez y en orden. */
+function enTandas(lista, n, f) {
+  var out = [], sig = 0;
+  function obrero() {
+    var i = sig++;
+    return i < lista.length ? f(lista[i], i).then(function (r) { out[i] = r; return obrero(); }) : Promise.resolve();
+  }
+  return Promise.all(Array.apply(null, Array(n)).map(obrero)).then(function () { return out; });
+}
+function distAs(ra1, dec1, ra2, dec2) {
+  var dra = ((((ra1 - ra2) + 540) % 360) - 180) * Math.cos(dec2 * Math.PI / 180);
+  return Math.hypot(dra, dec1 - dec2) * 3600;
+}
+
+/* Gaia DR4 (ESA) en conos de `radio(g)` grados, en lotes. → por galaxia, [[ra, dec, G], …]. */
+function gaia(gals, radio, lote) {
+  var lotes = [];
+  for (var i = 0; i < gals.length; i += lote) lotes.push(gals.slice(i, i + lote));
+  return enTandas(lotes, 4, function (l) {
+    var adql = 'SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= ' +
+      PS1.mascaraProf + ' AND (' + l.map(function (g) {
+        return "1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS'," + g.ra + ',' + g.dec + ',' + radio(g) + '))';
+      }).join(' OR ') + ')';
+    return cache(adql, function () {
+      return insiste(function () {
+        return fetch('https://gea.esac.esa.int/tap-server/tap/sync', { method: 'POST', signal: AbortSignal.timeout(60000),
+          body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'json', QUERY: adql }) })
+          .then(function (r) { if (!r.ok) throw new Error('Gaia HTTP ' + r.status); return r.json(); })
+          .then(function (j) { return j.data; });
+      }, 15);
+    }).then(function (filas) {
+      if (filas.length >= 175000) throw new Error('consulta de Gaia truncada');
+      return l.map(function (g) {
+        var id = {};                                 // dos galaxias vecinas traen la estrella dos veces
+        return filas.filter(function (e) {
+          return distAs(e[0], e[1], g.ra, g.dec) <= radio(g) * 3600 && !id[e.join()] && (id[e.join()] = true);
+        }).sort(function (a, b) { return a[2] - b[2]; });
+      });
+    });
+  }).then(function (r) { return [].concat.apply([], r); });
+}
+function campo(gals) { return gaia(gals, function (g) { return g.ladoArcmin * 0.75 / 60; }, 10); }  // gen_fixtures_gaia.js
+
+/* Recorte de HiPS, el de producción (#849); null si HiPS no cubre el campo. */
+function hips(gal) {
+  return cache(['hips', gal.ra, gal.dec, gal.ladoArcmin, PS1.banda].join('|'), function () {
+    return insiste(function () {
+      return B._interno.bajarHips(gal.ra, gal.dec, gal.ladoArcmin, P.ps1SalidaParche(gal.ladoArcmin), PS1.banda, true)
+        .catch(function (e) { if (e.message === 'HiPS no cubre ese campo') return null; throw e; });
+    }, 6);
+  });
+}
+
+/* Luz media de `parche.datos` entre r0 y r1 ″ del centro de la galaxia. */
+function luz(parche, r0, r1) {
+  var a = parche.afin, s = 0, n = 0, m = Math.ceil(r1 * Math.hypot(a.xn, a.yn)) + 1;
+  for (var y = Math.max(0, Math.floor(a.cy) - m); y <= Math.min(parche.alto - 1, Math.ceil(a.cy) + m); y++) {
+    for (var x = Math.max(0, Math.floor(a.cx) - m); x <= Math.min(parche.ancho - 1, Math.ceil(a.cx) + m); x++) {
+      var dx = x - a.cx, dy = y - a.cy, r = Math.hypot(a.ex * dx + a.ey * dy, a.nx * dx + a.ny * dy);
+      var v = parche.datos[y * parche.ancho + x];
+      if (r <= r1 && (r > r0 || r0 === 0) && v === v) { s += v; n++; }
+    }
+  }
+  return n ? s / n : NaN;
+}
+
+/* Montajes de una galaxia. `con(r)` monta con el radio r; dos radios que conservan
+   las mismas fuentes dan el mismo parche, así que se monta una vez por grupo. */
+function montajes(F, gal, est, mlim) {
+  var ref = L.montar(F, gal, est, CAT), hechos = {};
+  var d = est.map(function (e) { return distAs(e[0], e[1], gal.ra, gal.dec); });
+  function medida(p) {
+    return { L: 1 - luz(p, 0, CENTRO) / luz(ref, 0, CENTRO), anillo: luz(p, 6, 20) / luz(ref, 6, 20) - 1 };
+  }
+  function con(r) {
+    PS1.centroGalaxiaAs = r;
+    var m = L.montar(F, gal, est, CAT, mlim), k = m.enEscena.map(function (e) { return e.join(); }).join(';');
+    return hechos[k] || (hechos[k] = medida(m));
+  }
+  return {
+    luzRef: luz(ref, 0, CENTRO), con: con,
+    /* Control nulo: las fuentes cuya máscara toca los 2″ no se dan al montaje, o sea que
+       nadie las quita; el resto, como hoy. Lo que cambie el centro es el anclaje. */
+    nulo: function () {
+      PS1.centroGalaxiaAs = 0;
+      return medida(L.montar(F, gal, est.filter(function (e, i) { return d[i] >= P.ps1RadioMascaraAs(e[2]) + CENTRO; }), CAT, mlim));
+    },
+    cerca: est.map(function (e, i) { return { d: d[i], g: e[2] }; }).filter(function (e) { return e.d <= 8 && e.g > mlim; })
+      .sort(function (a, b) { return a.d - b.d; })
+  };
+}
+function fuentes(m) { return m.cerca.map(function (e) { return e.g.toFixed(1) + '@' + e.d.toFixed(2); }).join(' ') || '-'; }
+
+/* ---------- azar ---------- */
+function azar() {
+  function cruce(dDec) {
+    var csv = 'i,ra_g,dec_g\n' + GAL.map(function (g, i) { return i + ',' + g[2] + ',' + (g[3] + dDec); }).join('\n');
+    return cache('xmatch|' + csv, function () {
+      return insiste(function () {
+        var f = new FormData();
+        f.append('request', 'xmatch'); f.append('distMaxArcsec', String(FIN)); f.append('RESPONSEFORMAT', 'csv');
+        f.append('cat1', new Blob([csv]), 'galaxias.csv'); f.append('colRA1', 'ra_g'); f.append('colDec1', 'dec_g');
+        f.append('cat2', 'vizier:I/355/gaiadr3');
+        return fetch('http://cdsxmatch.u-strasbg.fr/xmatch/api/v1/sync', { method: 'POST', body: f, signal: AbortSignal.timeout(120000) })
+          .then(function (r) { if (!r.ok) throw new Error('XMatch HTTP ' + r.status); return r.text(); });
+      }, 5);
+    }).then(function (t) {
+      var l = t.trim().split('\n'), c = l[0].split(','), iD = c.indexOf('angDist'), iI = c.indexOf('i'), iG = c.indexOf('Gmag');
+      if (iD < 0 || iI < 0 || iG < 0) throw new Error('XMatch: columnas ' + l[0].slice(0, 200));
+      return l.slice(1).map(function (s) { var v = s.split(','); return { d: +v[iD], i: +v[iI], g: v[iG] === '' ? NaN : +v[iG] }; });
+    });
+  }
+  var mlim = mlimDe(300);
+  function cuenta(filas, r) {
+    var s = {};
+    filas.forEach(function (f) { if (f.d <= r && f.g > mlim && f.g <= PS1.mascaraProf) s[f.i] = true; });
+    return Object.keys(s).length;
+  }
+  return enTandas([0, 10 / 60, -10 / 60], 3, cruce).then(function (c) {
+    console.log('Tope de coste (ADR 0070): ' + GAL.length + ' galaxias con Dec > ' + PS1.decMin + '°, Gaia DR3, mlim ' + mlim.toFixed(2));
+    console.log('R\tcon fuente\t+10′\t−10′\tazar (media)\tazar/con fuente');
+    var tope = null;
+    REJILLA.forEach(function (r) {
+      var n = cuenta(c[0], r), a = cuenta(c[1], r), b = cuenta(c[2], r), f = (a + b) / 2 / n;
+      if (f <= TOPE) tope = r;                       // el mayor que lo cumple
+      console.log([r.toFixed(2), n, a, b, (a + b) / 2, pct(f) + ' %'].join('\t'));
+    });
+    console.log('Mayor R con azar/con fuente ≤ ' + pct(TOPE) + ' %: ' + (tope == null ? 'ninguno' : tope.toFixed(2) + '″'));
+  });
+}
+
+/* ---------- muestra ---------- */
+function candidatas(n) {
+  var mlim = mlimDe(300), out = [];
+  var cola = GAL.filter(function (g) { return !VISTAS.some(function (v) { return es(g, v); }); })
+    .sort(function (a, b) { return orden(a) < orden(b) ? -1 : 1; });
+  function tanda(i) {
+    if (out.length >= n || i >= cola.length) return Promise.resolve(out.slice(0, n));
+    var filas = cola.slice(i, i + 200), gals = filas.map(L.galDeFila);
+    return gaia(gals, function () { return FIN / 3600; }, 50).then(function (r) {
+      r.forEach(function (e, k) {
+        if (e.some(function (s) { return s[2] > mlim; }) && !e.some(function (s) { return s[2] <= mlim; })) out.push(filas[k]);
+      });
+      return tanda(i + 200);
+    });
+  }
+  return tanda(0);
+}
+
+function muestra() {
+  var mlim = mlimDe(300), filas = [], sinImagen = [];
+  /* Sobran candidatas para reponer las que HiPS no cubre. */
+  return candidatas(MUESTRA + 20).then(function (cand) {
+    var gals = cand.map(L.galDeFila);
+    return Promise.all([enTandas(gals, 4, hips), campo(gals)]).then(function (r) {
+      for (var i = 0; i < cand.length && filas.length < MUESTRA; i++) {
+        if (!r[0][i]) { sinImagen.push(cand[i][0]); continue; }
+        var m = montajes(r[0][i], gals[i], r[1][i], mlim);
+        if (!(m.luzRef > 0)) { sinImagen.push(cand[i][0] + ' (luz ≤ 0)'); continue; }
+        filas.push({ g: cand[i], m: m, hoy: m.con(0), curva: REJILLA.map(m.con), nulo: m.nulo(),
+                     F: r[0][i], gal: gals[i], est: r[1][i] });
+      }
+    });
+  }).then(function () {
+    console.log('Curva (ADR 0070): 300 mm, ' + AUMENTOS + '×, SQM ' + SQM + ', mlim ' + mlim.toFixed(2) +
+      '. Pérdida de luz (%) en ' + CENTRO + '″; anillo 6-20″, cambio (%) frente a la referencia.');
+    console.log('Medidas: ' + filas.length + '. Saltadas: ' + (sinImagen.join(', ') || 'ninguna'));
+    console.log(['nombre', 'alt', 'R=0'].concat(REJILLA.map(function (r) { return r.toFixed(2); }),
+      ['nulo', 'anillo R=0', 'anillo R=5', 'juzgada', 'fuentes débiles a ≤8″ (G@″)']).join('\t'));
+    filas.forEach(function (f) {
+      f.juzgada = f.curva[f.curva.length - 1].L < LISTON;
+      console.log([f.g[0], f.g[1], pct(f.hoy.L)].concat(f.curva.map(function (c) { return pct(c.L); }),
+        [pct(f.nulo.L), pct(f.hoy.anillo), pct(f.curva[f.curva.length - 1].anillo), f.juzgada ? 'sí' : 'NO', fuentes(f.m)]).join('\t'));
+    });
+    var j = filas.filter(function (f) { return f.juzgada; });
+    function fallan(v) { return j.filter(function (f) { return !(v(f) < LISTON); }).length; }
+    console.log('\nJuzgadas: ' + j.length + ' (mínimo ' + MINIMO + ')');
+    console.log('R = 0: fallan ' + fallan(function (f) { return f.hoy.L; }) + ' juzgadas, ' +
+      filas.filter(function (f) { return f.hoy.L >= LISTON; }).length + ' de las ' + filas.length);
+    var elegido = null;
+    REJILLA.forEach(function (r, k) {
+      var n = fallan(function (f) { return f.curva[k].L; });
+      if (elegido == null && n <= 1) elegido = r;
+      console.log('R = ' + r.toFixed(2) + ': fallan ' + n);
+    });
+    console.log('Nulo: |L| ≥ ' + pct(LISTON) + ' % en ' + j.filter(function (f) { return Math.abs(f.nulo.L) >= LISTON; }).length);
+    console.log('Menor R con una que falle como mucho: ' + (elegido == null ? 'ninguno' : elegido.toFixed(2) + '″') +
+      ' (falta el tope de coste, modo azar)');
+    [80, 600].forEach(function (D) {
+      var ml = mlimDe(D), ms = filas.map(function (f) { return montajes(f.F, f.gal, f.est, ml); });
+      console.log('Informa, ' + D + ' mm (mlim ' + ml.toFixed(2) + '): fallan ' +
+        [0, elegido || FIN].map(function (r) {
+          return ms.filter(function (m) { return m.con(r).L >= LISTON; }).length + ' con R = ' + r.toFixed(2);
+        }).join(', ') + ' de ' + filas.length);
+    });
+  });
+}
+
+/* ---------- valida ---------- */
+function csv(f) {
+  return fs.readFileSync(path.join(__dirname, 'fixtures', 'gaia', f), 'utf8').trim().split('\n').slice(1)
+    .map(function (l) { return l.split(',').map(Number); });
+}
+function valida(dir) {
+  require(path.join(JS, 'dso-texturas-datos.js'));     // el lado publicado, como en producción
+  var P16 = require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
+  var PUB = require('./lib_parche_publicado.js')(RAIZ, P, P16, dir ? [dir] : []);
+  var radio = PS1.centroGalaxiaAs, mlim = mlimDe(300);
+  function linea(nombre, F, gal, est) {
+    var m = montajes(F, gal, est, mlim), hoy = m.con(0), n = m.con(radio);
+    console.log([nombre, pct(hoy.L), pct(n.L), pct(hoy.anillo), pct(n.anillo), n.L < LISTON ? 'cumple' : 'NO CUMPLE', fuentes(m)].join('\t'));
+  }
+  function publicado(nombre) {
+    var f = PUB.fila(nombre);
+    return PUB.fuenteProduccion(f).then(function (F) { return { F: F, gal: L.galDeFila(f) }; });
+  }
+  console.log('Validación (ADR 0070): R = ' + radio.toFixed(2) + '″, 300 mm, ' + AUMENTOS + '×, SQM ' + SQM + ', mlim ' + mlim.toFixed(2));
+  console.log('nombre\tpérdida R=0 (%)\tpérdida (%)\tanillo 6-20″ R=0 (%)\tanillo (%)\t¿<5 %?\tfuentes débiles a ≤8″ (G@″)');
+  return [['NGC 4594', 'gaia_ngc4594.csv'], ['NGC 5457', 'gaia_ngc5457.csv'], ['NGC 4374', 'gaia_ngc4374.csv']]
+    .reduce(function (p, o) {
+      return p.then(function () { return publicado(o[0]); }).then(function (x) { linea(o[0] + ' (textura)', x.F, x.gal, csv(o[1])); });
+    }, Promise.resolve())
+    .then(function () {
+      var filas = ONCE.map(function (n) {
+        var f = GAL.filter(function (g) { return es(g, n); })[0];
+        if (!f) throw new Error('no está en el catálogo: ' + n);
+        return f;
+      }), gals = filas.map(L.galDeFila);
+      return Promise.all([enTandas(gals, 4, hips), campo(gals)]).then(function (r) {
+        filas.forEach(function (f, i) { linea(ONCE[i], r[0][i], gals[i], r[1][i]); });
+      });
+    })
+    .then(function () { return publicado('NGC6888'); })
+    .then(function (x) {
+      var est = csv('gaia_ngc6888.csv'), ml = R.magLimite({ apertura: 457.2, aumentos: 100, sqm: 21.2 });
+      var a, b, n = 0;
+      PS1.centroGalaxiaAs = 0; a = L.montar(x.F, x.gal, est, CAT, ml);
+      PS1.centroGalaxiaAs = radio; b = L.montar(x.F, x.gal, est, CAT, ml);
+      for (var i = 0; i < a.datos.length; i++) if (!Object.is(a.datos[i], b.datos[i])) n++;
+      console.log('NGC 6888: píxeles distintos ' + n + ' de ' + a.datos.length + '; fuentes conservadas ' +
+        a.enEscena.length + ' y ' + b.enEscena.length);
+    });
+}
+
+var modos = { azar: azar, muestra: muestra, valida: valida }, modo = modos[process.argv[2]];
+if (!modo) { console.error('modo: azar, muestra o valida'); process.exit(2); }
+modo(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });
