@@ -29,7 +29,7 @@ coge entra también si:
     El radio es fijo, no relativo a la galaxia, porque lo que se pinta es el campo
     del ocular, que no depende de su tamaño. Una compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
-Aporta @@ filas. No cuentan para la mediana de r_e/semieje.
+Aporta 648 filas. No cuentan para la mediana de r_e/semieje.
 Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 
