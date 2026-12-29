@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* El lienzo software de scripts/lib_lienzo_software.js rasteriza lo que usa el
-   pintado de estrellas (#544): degradado radial, 'lighter', globalAlpha,
+   pintado de estrellas por el lienzo (#544; desde #808, dibujar() y rasterArea: false): degradado radial, 'lighter', globalAlpha,
    drawImage escalado y girado, source-in, put/getImageData y filter blur.
 
    Cada caso compara contra una integral o una propiedad analítica, no contra lo
