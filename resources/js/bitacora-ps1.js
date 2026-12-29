@@ -94,7 +94,7 @@
     rellenoPlanoMaxAs: 40, // ″: hasta este radio la máscara se rellena con el fondo local; por encima se deja al cielo (ver ps1QuitarEstrellas)
     mordidaCobMin: 0.6,    // fracción de la elipse de una compacta tapada por discos anchos a partir de la cual la mordida manda (ver ps1CoberturaMordida)
     muEscena: 25,          // mag/arcsec²: isofota que delimita la escena difusa protegida (ver ps1EscenaEnParche)
-    centroGalaxiaAs: 3.75,    // ″: hasta esta distancia del centro de una galaxia, una fuente que el equipo no ve se queda en la imagen (ver ps1EnCentroDeGalaxia)
+    centroGalaxiaAs: 4,       // ″: hasta esta distancia del centro de una galaxia, una fuente que el equipo no ve se queda en la imagen (ver ps1EnCentroDeGalaxia)
     realceMax: 2,          // techo del realce perceptual de la niebla y el velo mientras haya parche; la imagen no pasa por él (ADR 0069)
     kRuido: 1.5,           // σ del borde por debajo de las cuales no hay galaxia (ver ps1AnclarACatalogo)
     /* σ por debajo del CIELO a partir de las cuales el píxel no es ruido sino

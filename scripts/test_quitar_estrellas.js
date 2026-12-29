@@ -213,6 +213,11 @@ var pComp = perdida(escGal[1], nucleoEn(escGal[1].cx, escGal[1].cy, 1), geoGal);
 ok(pComp < 0.05, 'y el centro de la compañera tampoco: pierde ' + (100 * pComp).toFixed(1) + ' %');
 ok(window.BitacoraPS1.ps1FuentesEnEscena([[10, 0, 18.5]], [nucleoEn(CX, CY, 1)], afin, escGal, 15.5).length === 1,
   'la capa de estrellas no la pinta otra vez: la conserva el parche');
+// El radio es de 4″: lo aceptó el dueño (ADR 0070). M104 tiene fuentes a 3,76 y 3,78″.
+function conserva(d) {
+  return window.BitacoraPS1.ps1FuentesEnEscena([[10, 0, 18.5]], [nucleoEn(CX, CY, d)], afin, escGal, 15.5).length === 1;
+}
+ok(conserva(3.9) && !conserva(4.1), 'el centro llega a 4″: a 3,9″ se conserva y a 4,1″ no');
 // Lo que no es el centro se sigue quitando, también en la escena de una galaxia.
 var outLejos = window.BitacoraPS1.ps1QuitarEstrellas(CON_DEBIL, N, N, [DENTRO], geoGal);
 ok(outLejos[jDebil] !== CON_DEBIL[jDebil], 'a 20″ del centro, la estrella débil se sigue quitando');

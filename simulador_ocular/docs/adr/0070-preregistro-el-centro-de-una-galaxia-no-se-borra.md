@@ -1,5 +1,5 @@
 Fecha: 2026-12-29
-Estado: medido (no concluye: fallan el control nulo, el listón y la validación con M104), radio provisional de 3,75″ pendiente de que lo acepte el dueño
+Estado: medido (no concluye: fallan el control nulo, el listón y la validación con M104), radio de 4,00″ **aceptado por el dueño** el 2026-12-29, sin validar con galaxias nuevas
 Ticket #869. Toca producción: `resources/js/bitacora-ps1.js`.
 
 # 0070 · Prerregistro: el centro de una galaxia no se borra al quitar estrellas
@@ -245,3 +245,12 @@ El radio:
 
 Y aparte, **el criterio de NGC 6888**: aceptar que su cociente no juzgue esta regla. Ya no se cumplía antes del cambio y la
 imagen sale idéntica.
+
+### Decisión del dueño (2026-12-29)
+
+- **Radio: 4,00″** (opción 1). Es el que lleva producción. Se eligió por M104 y después de validar, así que ninguna galaxia
+  nueva lo confirma. Con él fallan las mismas dos de las 60: NGC 4026 (25,3 %) y NGC 2470 (36,2 %).
+- **NGC 6888:** vale como prueba que su imagen salga idéntica. Su cociente no juzga esta regla.
+
+`scripts/harness_869_nucleo.js` sigue en 3,75″ para reproducir `valida.txt` y `posthoc.txt`; con 4,00″, `valida <dir> 4`.
+`scripts/test_quitar_estrellas.js` fija el radio.

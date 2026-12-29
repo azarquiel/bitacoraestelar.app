@@ -9,8 +9,8 @@
    Uso:  node scripts/harness_869_nucleo.js papel     potencias y galaxias sin componente (sin red)
          node scripts/harness_869_nucleo.js azar      tope de coste (Gaia DR3)
          node scripts/harness_869_nucleo.js muestra   curva de pérdida frente al radio
-         node scripts/harness_869_nucleo.js valida [dir]   M104, M101, M84, NGC 6888 y las 11 del
-             ticket, con el radio de producción; [dir], otra carpeta con texturas publicadas
+         node scripts/harness_869_nucleo.js valida [dir] [radio]   M104, M101, M84, NGC 6888 y las 11
+             del ticket; [dir], otra carpeta con texturas publicadas; [radio] en ″, por defecto 3,75
          node scripts/harness_869_nucleo.js posthoc   descuenta el control nulo a muestra.txt
          Red: NODE_USE_ENV_PROXY=1 dentro del sandbox. Caché: PS1_HARNESS_DIR. */
 'use strict';
@@ -27,7 +27,7 @@ var B = require('./lib_bajar_parche.js')(R), L = require('./lib_parche_produccio
 var CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 var GAL = window.BITACORA_GALAXIAS.filter(function (g) { return g[3] > PS1.decMin; });
 
-var RADIO = PS1.centroGalaxiaAs;                             // el de producción; `con(r)` y `nulo()` cambian PS1.centroGalaxiaAs, no este
+var RADIO = 3.75;                                            // el de la validación (`33734bd`); producción lleva 4″ por decisión del dueño
 var AUMENTOS = 300, SQM = 21.5, POJO = 7, CENTRO = 2, LISTON = 0.05, TOPE = 0.05;
 var REJILLA = [];
 for (var q = 8; q <= 20; q++) REJILLA.push(q / 4);          // 2,00 a 5,00″ cada 0,25″
@@ -272,7 +272,7 @@ function valida(dir, otro) {
   require(path.join(JS, 'dso-texturas-datos.js'));     // el lado publicado, como en producción
   var P16 = require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
   var PUB = require('./lib_parche_publicado.js')(RAIZ, P, P16, dir ? [dir] : []);
-  var radio = +otro || PS1.centroGalaxiaAs, mlim = mlimDe(300);
+  var radio = +otro || RADIO, mlim = mlimDe(300);
   function linea(nombre, F, gal, est) {
     var m = montajes(F, gal, est, mlim), hoy = m.con(0), n = m.con(radio);
     console.log([nombre, pct(hoy.L), pct(n.L), pct(hoy.anillo), pct(n.anillo), n.L < LISTON ? 'cumple' : 'NO CUMPLE', fuentes(m)].join('\t'));

@@ -325,7 +325,7 @@ Etiqueta explícita de catálogo (Type del OpenNGC: `PN`, `HII`, `SNR`, `RfN`…
   anillo inmediato, y vuelve a la capa de estrellas como niebla sub-mlim.
   Excepción: la que está en el centro de una galaxia (`centroGalaxiaAs`) se
   queda en la imagen, porque Gaia cataloga muchos núcleos como estrellas
-  débiles (#869, ADR 0070, radio pendiente del dueño).
+  débiles (#869, ADR 0070).
   Fuera del recorte los sprites ya se cortaban en `mlim`; sin esta regla una
   nebulosa que llena el parche mostraba 5,5 veces más estrellas dentro que
   fuera (NGC 6888, `docs/notas/costura-parche-nebulosas.md`). Sin `mlim`
