@@ -94,6 +94,7 @@
     rellenoPlanoMaxAs: 40, // ″: hasta este radio la máscara se rellena con el fondo local; por encima se deja al cielo (ver ps1QuitarEstrellas)
     mordidaCobMin: 0.6,    // fracción de la elipse de una compacta tapada por discos anchos a partir de la cual la mordida manda (ver ps1CoberturaMordida)
     muEscena: 25,          // mag/arcsec²: isofota que delimita la escena difusa protegida (ver ps1EscenaEnParche)
+    centroGalaxiaAs: 4,       // ″: hasta esta distancia del centro de una galaxia, una fuente que el equipo no ve se queda en la imagen (ver ps1EnCentroDeGalaxia)
     realceMax: 2,          // techo del realce perceptual de la niebla y el velo mientras haya parche; la imagen no pasa por él (ADR 0069)
     kRuido: 1.5,           // σ del borde por debajo de las cuales no hay galaxia (ver ps1AnclarACatalogo)
     /* σ por debajo del CIELO a partir de las cuales el píxel no es ruido sino
@@ -530,11 +531,12 @@
        fuente que cae dentro de cualquiera de ellas se conserva ENTERA. No se
        pregunta si la estrella «pertenece» físicamente al objeto —eso no se
        puede saber desde aquí—, solo si está proyectada dentro de la escena.
-       La protección nuclear de antes (dist < rAs) es el caso particular
-       trivial: el núcleo está a radio elíptico ~0 de su propia elipse, así que
-       queda dentro sin regla aparte; y el núcleo de una COMPAÑERA catalogada
-       (NGC 5195 sobre el parche de M51) queda protegido por SU elipse, sin
-       condiciones por nombre de objeto. La decisión es por fuente y
+       Con `geo.mlim`, dentro de la escena se quita además lo que el equipo no
+       ve, salvo en el centro de una galaxia: Gaia cataloga muchos núcleos como
+       estrellas débiles, y sin esa excepción se borraba el núcleo (ADR 0070,
+       ps1EnCentroDeGalaxia). Vale igual para el de una COMPAÑERA catalogada
+       (NGC 5195 sobre el parche de M51), sin condiciones por nombre de
+       objeto. La decisión es por fuente y
        determinista: radio elíptico ≤ r25, en ″ del cielo, a cualquier
        resolución.
      — el relleno estrecho deja de ser plano: mediana por banda de ISOFOTA
@@ -578,9 +580,10 @@
            recorte, niebla sub-mlim (ADR 0022), y dentro no puede ser un punto
            brillante solo porque la imagen la traiga. Medido en NGC 6888 a 457
            mm · 100× (harness_costura_parche.js): 30 estrellas/arcmin² dentro
-           del parche contra 1,1 fuera, o sea la costura de #210. Sin `mlim`
-           (tests sintéticos, golden) todo se conserva como antes. */
-        if (!(geo.mlim > 0) || !(e.g > geo.mlim)) { huecos.push(e); continue; }
+           del parche contra 1,1 fuera, o sea la costura de #210. El centro de
+           una galaxia no es una estrella y se queda (#869). Sin `mlim` (tests
+           sintéticos, golden) todo se conserva como antes. */
+        if (!(geo.mlim > 0) || !(e.g > geo.mlim) || ps1EnCentroDeGalaxia(escena, a, e.x, e.y)) { huecos.push(e); continue; }
         e.debil = true;   // se rellena con su anillo local, no con la isofota del objeto
       }
       quitar.push(e);
@@ -2183,17 +2186,28 @@
     return false;
   }
 
+  /* ¿Está el punto en el centro de alguna galaxia de la escena? Distancia
+     circular en ″ del cielo, no radio elíptico: lo que se mide es el error de
+     posición entre los dos catálogos, que no sigue la elipse (ADR 0070). */
+  function ps1EnCentroDeGalaxia(escena, a, x, y) {
+    return escena.some(function (c) {
+      var dx = x - c.cx, dy = y - c.cy;
+      return c.galaxia && Math.hypot(a.ex * dx + a.ey * dy, a.nx * dx + a.ny * dy) <= PS1.centroGalaxiaAs;
+    });
+  }
+
   /* Filas de `estrellas` que el parche CONSERVA por caer dentro de la escena:
-     el mismo veredicto que ps1QuitarEstrellas (misma ps1FuenteEnEscena, mismas
-     posiciones enPx), calculado una sola vez. Cada fuente Gaia tiene un único
-     propietario visual: si el parche la conserva, la capa de estrellas no debe
-     pintarla otra vez encima (ver ps1CapaGalaxias). */
+     el mismo veredicto que ps1QuitarEstrellas (mismas ps1FuenteEnEscena y
+     ps1EnCentroDeGalaxia, mismas posiciones enPx), calculado una sola vez.
+     Cada fuente Gaia tiene un único propietario visual: si el parche la
+     conserva, la capa de estrellas no debe pintarla otra vez encima (ver
+     ps1CapaGalaxias). */
   function ps1FuentesEnEscena(estrellas, enPx, afin, escena, mlim) {
     var out = [];
     if (!escena || !escena.length) return out;
     for (var i = 0; i < enPx.length; i++) {
       var e = enPx[i];
-      if (mlim > 0 && e.g > mlim) continue;   // el parche ya no la conserva (ver ps1QuitarEstrellas)
+      if (mlim > 0 && e.g > mlim && !ps1EnCentroDeGalaxia(escena, afin, e.x, e.y)) continue;   // el parche ya no la conserva (ver ps1QuitarEstrellas)
       if (ps1FuenteEnEscena(escena, afin, e.x, e.y)) out.push(estrellas[e.i]);
     }
     return out;
@@ -2349,7 +2363,8 @@
         // que una máscara ancha que muerda la elipse fuerza el perfil
         // (ps1MascaraMuerdeEscena). En una isofota de galaxia no: sus reglas
         // de fusión están medidas aparte y no se cambian desde aquí.
-        compacta: borde
+        compacta: borde,
+        galaxia: !g.clase      // su centro no se borra (ps1EnCentroDeGalaxia)
       });
     }
     for (var k = 0; k < PS1_PROTECCION_SIN_MODELO.length; k++) {
@@ -2360,7 +2375,7 @@
       var paR2 = (pr[5] || 0) * Math.PI / 180;
       out.push({
         cx: p2[0], cy: p2[1], cos: Math.cos(paR2), sin: Math.sin(paR2),
-        ba: (pr[4] > 0 && pr[4] <= 1) ? pr[4] : 1, r25As: r25b
+        ba: (pr[4] > 0 && pr[4] <= 1) ? pr[4] : 1, r25As: r25b, galaxia: true
       });
     }
     return out;

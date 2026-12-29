@@ -102,3 +102,7 @@ node scripts/harness_costura_parche.js --viaA     # producción (sale 0 si pasa 
 node scripts/harness_costura_parche.js --viaB 2   # vía B emulada, franja de 2′
 node scripts/harness_costura_parche.js --viaA --png   # vuelca .scratch/costura/
 ```
+
+El 0,82 se midió con el parche de 12,728′. Desde que el ADR 0034 lo agrandó a
+19,092′ el listón ya no se cumple (medido el 2026-12-29, pendiente en #567):
+`--viaA --publicado` da 0,00, y 0,53 con `--lado 12.728`.

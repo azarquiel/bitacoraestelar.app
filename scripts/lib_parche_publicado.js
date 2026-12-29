@@ -108,6 +108,17 @@ module.exports = function (RAIZ, PS1, P16, dirs) {
     });
   }
 
+  /* `fuente` con los tres campos del sidecar que producción pasa al anclaje
+     (ps1ParcheDesdeTextura): para montar el parche como lo ve el usuario. */
+  function fuenteProduccion(f) {
+    return fuente(f).then(function (F) {
+      if (!F) throw new Error(f[0] + ': sin textura publicada en disco');
+      var vec = PS1.ps1CieloDeSidecar(F.side) || {};
+      F.cieloVecino = vec.cielo; F.sigmaVecino = vec.sigma; F.ladoApertura = PS1.ps1LadoApertura(F.side);
+      return F;
+    });
+  }
+
   /* Las estrellas de Gaia del campo, de los fixtures que ya existen: en Cygnus,
      NGC 6888 tiene tantas que «píxeles por encima del cielo» sin quitarlas mide
      sobre todo el campo estelar, no la nebulosa. Sin fixture no se inventa: se
@@ -127,6 +138,6 @@ module.exports = function (RAIZ, PS1, P16, dirs) {
     });
   }
 
-  return { fila: fila, parche: parche, sidecar: sidecar, fuente: fuente, estrellas: estrellas,
+  return { fila: fila, parche: parche, sidecar: sidecar, fuente: fuente, fuenteProduccion: fuenteProduccion, estrellas: estrellas,
            clave: BANCO.clave, FIXTURES: FIXTURES, DIRS: DIRS };
 };
