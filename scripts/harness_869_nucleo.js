@@ -6,7 +6,8 @@
    simulador_ocular/docs/adr/0070-preregistro-el-centro-de-una-galaxia-no-se-borra.md.
    Aquí no se decide nada: cada modo escribe una tabla y dice qué sale del ADR.
 
-   Uso:  node scripts/harness_869_nucleo.js azar      tope de coste (Gaia DR3)
+   Uso:  node scripts/harness_869_nucleo.js papel     potencias y galaxias sin componente (sin red)
+         node scripts/harness_869_nucleo.js azar      tope de coste (Gaia DR3)
          node scripts/harness_869_nucleo.js muestra   curva de pérdida frente al radio
          node scripts/harness_869_nucleo.js valida [dir]   M104, M101, M84, NGC 6888 y las 11 del
              ticket, con el radio de producción; [dir], otra carpeta con texturas publicadas
@@ -26,7 +27,7 @@ var B = require('./lib_bajar_parche.js')(R), L = require('./lib_parche_produccio
 var CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 var GAL = window.BITACORA_GALAXIAS.filter(function (g) { return g[3] > PS1.decMin; });
 
-var RADIO = PS1.centroGalaxiaAs;                             // el de producción; `con(r)` lo cambia
+var RADIO = PS1.centroGalaxiaAs;                             // el de producción; `con(r)` y `nulo()` cambian PS1.centroGalaxiaAs, no este
 var AUMENTOS = 300, SQM = 21.5, POJO = 7, CENTRO = 2, LISTON = 0.05, TOPE = 0.05;
 var REJILLA = [];
 for (var q = 8; q <= 20; q++) REJILLA.push(q / 4);          // 2,00 a 5,00″ cada 0,25″
@@ -267,11 +268,11 @@ function csv(f) {
   return fs.readFileSync(path.join(__dirname, 'fixtures', 'gaia', f), 'utf8').trim().split('\n').slice(1)
     .map(function (l) { return l.split(',').map(Number); });
 }
-function valida(dir) {
+function valida(dir, otro) {
   require(path.join(JS, 'dso-texturas-datos.js'));     // el lado publicado, como en producción
   var P16 = require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
   var PUB = require('./lib_parche_publicado.js')(RAIZ, P, P16, dir ? [dir] : []);
-  var radio = PS1.centroGalaxiaAs, mlim = mlimDe(300);
+  var radio = +otro || PS1.centroGalaxiaAs, mlim = mlimDe(300);
   function linea(nombre, F, gal, est) {
     var m = montajes(F, gal, est, mlim), hoy = m.con(0), n = m.con(radio);
     console.log([nombre, pct(hoy.L), pct(n.L), pct(hoy.anillo), pct(n.anillo), n.L < LISTON ? 'cumple' : 'NO CUMPLE', fuentes(m)].join('\t'));
@@ -280,7 +281,7 @@ function valida(dir) {
     var f = PUB.fila(nombre);
     return PUB.fuenteProduccion(f).then(function (F) { return { F: F, gal: L.galDeFila(f) }; });
   }
-  console.log('Validación (ADR 0070): R = ' + radio.toFixed(2) + '″, 300 mm, ' + AUMENTOS + '×, SQM ' + SQM + ', mlim ' + mlim.toFixed(2));
+  console.log((otro ? 'Post-hoc, no valida' : 'Validación') + ' (ADR 0070): R = ' + radio.toFixed(2) + '″, 300 mm, ' + AUMENTOS + '×, SQM ' + SQM + ', mlim ' + mlim.toFixed(2));
   console.log('nombre\tpérdida R=0 (%)\tpérdida (%)\tanillo 6-20″ R=0 (%)\tanillo (%)\t¿<5 %?\tfuentes débiles a ≤8″ (G@″)');
   return [['NGC 4594', 'gaia_ngc4594.csv'], ['NGC 5457', 'gaia_ngc5457.csv'], ['NGC 4374', 'gaia_ngc4374.csv']]
     .reduce(function (p, o) {
@@ -306,6 +307,38 @@ function valida(dir) {
       console.log('NGC 6888: píxeles distintos ' + n + ' de ' + a.datos.length + '; fuentes conservadas ' +
         a.enEscena.length + ' y ' + b.enEscena.length);
     });
+}
+
+/* ---------- papel ---------- */
+/* Cifras del prerregistro que salen de una cuenta y no de una medida. */
+function papel() {
+  function pasa(n, p) { return Math.pow(1 - p, n) + n * p * Math.pow(1 - p, n - 1); }   // P(fallan 0 o 1 de n)
+  console.log('Probabilidad de que falle una o ninguna de n juzgadas');
+  console.log('tasa\tn = 60\tn = 55\tn = 40');
+  [0.02, 0.056, 0.112, 0.27, 0.46].forEach(function (p) {
+    console.log([pct(p) + ' %'].concat([60, 55, 40].map(function (n) { return pasa(n, p).toExponential(1); })).join('\t'));
+  });
+  [60, 55, 40].forEach(function (n) {
+    var p = 0;
+    while (pasa(n, p) > 0.05) p += 1e-4;
+    console.log('n = ' + n + ': rechaza el 95 % de las veces una tasa de ' + pct(p) + ' % o más');
+  });
+  console.log('Azar a 20″ con la densidad del ticket (60 de 3233 a 5″): ' + pct(1 - Math.exp(-60 / 3233 * 16)) + ' % del catálogo');
+  var sinCampo = [], sin = GAL.filter(function (g) {
+    var gal;
+    try { gal = L.galDeFila(g); } catch (e) { sinCampo.push(g[0] || g[1]); return false; }
+    var f = { ancho: 1024, alto: 1024, escalaAs: gal.ladoArcmin * 60 / 1024 };
+    f.afin = P.ps1AfinParche(f, gal);
+    var a = f.afin;
+    return !P.ps1EscenaEnParche(f, gal, P.ps1GalaxiasDelCampo(CAT, gal.ra, gal.dec, gal.ladoArcmin)).some(function (c) {
+      var dx = c.cx - a.cx, dy = c.cy - a.cy;
+      return c.galaxia && Math.hypot(a.ex * dx + a.ey * dy, a.nx * dx + a.ny * dy) < 1;
+    });
+  });
+  console.log('Galaxias sin componente propio en la escena: ' + sin.length + ' de ' + GAL.length + ': ' +
+    sin.map(function (g) { return g[0] || g[1]; }).join(', '));
+  console.log('Galaxias sin campo propio (galDeFila): ' + (sinCampo.join(', ') || 'ninguna'));
+  return Promise.resolve();
 }
 
 /* ---------- posthoc ---------- */
@@ -365,6 +398,6 @@ function posthoc() {
   });
 }
 
-var modos = { azar: azar, muestra: muestra, valida: valida, posthoc: posthoc }, modo = modos[process.argv[2]];
-if (!modo) { console.error('modo: azar, muestra, valida o posthoc'); process.exit(2); }
-modo(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });
+var modos = { azar: azar, muestra: muestra, valida: valida, posthoc: posthoc, papel: papel }, modo = modos[process.argv[2]];
+if (!modo) { console.error('modo: papel, azar, muestra, valida o posthoc'); process.exit(2); }
+modo(process.argv[3], process.argv[4]).catch(function (e) { console.error(e); process.exit(1); });

@@ -10,12 +10,13 @@ Ticket #869. Toca producción: `resources/js/bitacora-ps1.js`.
 la magnitud límite, `mlim`), también dentro del objeto. Esa regla llegó con #210 por NGC 6888. Gaia cataloga además el
 núcleo de muchas galaxias como si fuera una estrella, y entonces la regla borra el núcleo.
 
-Las cifras de este apartado son del ticket #869. Sus guiones no se conservan, así que aquí se citan y se vuelven a medir
-con `scripts/harness_869_nucleo.js`, que escribe en `simulador_ocular/docs/validacion/869/`:
+Las cifras de este apartado son del ticket #869 (copia en `simulador_ocular/docs/validacion/869/ticket.txt`). Sus guiones no
+se conservan, así que aquí se citan y se vuelven a medir con `scripts/harness_869_nucleo.js`, que escribe en esa carpeta:
 
 - A 300 mm, 300× y SQM 21,5 (mlim 15,77), los 2″ centrales pierden el 79 % de su luz en M104, el 66 % en M101 y el 27 %
   en M84.
-- De 24 galaxias con una fuente débil a 3″ o menos, 11 pierden entre el 9 y el 85 %; las otras 13, un 3 % como mucho.
+- De 24 galaxias con una fuente débil en el centro, aunque sea más débil que G 20, 11 llegan a G 20 y pierden entre el 9 y el
+  85 %; las otras 13, un 3 % como mucho.
 - Galaxias de las 3233 del catálogo de entonces con una fuente débil (mlim < G ≤ 20) dentro de cada distancia, y las que
   la tendrían por azar:
 
@@ -170,6 +171,9 @@ si la muestra se queda corta, dos cifras de potencia corregidas y las salidas de
 - **Vía del tope de coste** (2026-12-29, escrita antes de ver el resultado). El XMatch del CDS no contestó. Se consulta la
   misma tabla, Gaia DR3, en el archivo de ESA (`gaiadr3.gaia_source`), con los mismos conos de 5″, desplazamientos y
   límites de magnitud. No cambia la regla ni el listón.
+- **Origen de las cifras de papel** (después de medir, por la revisión de código). Las potencias y las 9 galaxias sin
+  componente se calcularon sin guion. Ahora salen de `scripts/harness_869_nucleo.js papel` (`papel.txt`) y coinciden, salvo
+  una: el caso malo de 4,50″ con 40 juzgadas pasa el 5,2 % de las veces, no el 5,1 %. Se juzgaron 60, así que no afecta.
 
 ## Resultado
 
@@ -187,6 +191,11 @@ Medido el 2026-12-29. Salidas en `simulador_ocular/docs/validacion/869/`: `azar.
 - **Listón de luz: falla.** Solo 5,00″ deja una, y el prerregistro no admite más de 4,50″ porque ahí no hay potencia.
 - **Tope de coste: corta en 3,75″.** El prerregistro decía que no se esperaba que recortara.
 - **Predicciones.** Con R = 0 fallan 37 (predicho, entre 35 y 58): se cumple. R entre 3,00 y 4,50″: no se cumple.
+- **Signo predicho: se cumple a medias.** L > 0 con R = 0, sí. «L no sube al crecer R», no: sube más de un punto entre dos
+  radios seguidos en 17 de 60. En tres la pérdida crece de verdad antes de desaparecer: NGC 2275 (de 48,4 a 82,5 %; −5,9 %
+  desde 3,75″), ESO 489-35 (de 66,4 a 77,6 %; 0,0 % desde 2,25″) y NGC 3185 (de 53,2 a 56,8 %; −1,0 % desde 3,25″). La causa
+  no se ha medido. Conservar solo una parte de las fuentes del centro puede ser peor que no conservar ninguna.
+- **Anillo de 6 a 20″.** Vuelve hacia la referencia en 56 de 60 y se aleja en 4, 3,6 puntos como mucho.
 
 ### Análisis posterior a los datos
 
@@ -226,7 +235,13 @@ del radio. Con 4,00″ perdería −0,8 %. El radio no se retoca después de val
 
 ### Lo que decide el dueño
 
-1. **Subir a 4,00″.** M104 cumple y se cumplen todos los criterios del ticket sobre pérdida de luz. A cambio, el tope de
-   coste elegido en el prerregistro se supera por 0,2 puntos: de 1151 galaxias, unas 60 conservarían una fuente por azar.
+El radio:
+
+1. **Subir a 4,00″.** Cumplen las 14 galaxias del ticket, M104 con −0,8 % (`posthoc_4.00.txt`, medido después de validar). A
+   cambio, el tope de coste elegido en el prerregistro se supera por 0,2 puntos: de 1151 galaxias, unas 60 conservarían una
+   fuente por azar.
 2. **Dejar 3,75″.** Respeta el tope y M104 se queda en el 18,7 %.
 3. **Otra regla que mire el tamaño de la máscara.** Prerregistro y muestra nuevos: estas 60 ya están vistas.
+
+Y aparte, **el criterio de NGC 6888**: aceptar que su cociente no juzgue esta regla. Ya no se cumplía antes del cambio y la
+imagen sale idéntica.

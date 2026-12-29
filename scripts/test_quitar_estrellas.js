@@ -82,11 +82,11 @@ var outB = window.BitacoraPS1.ps1QuitarEstrellas(GAL, N, N, [DENTRO], geo);
 var iguales = true;
 for (var i = 0; i < GAL.length; i++) if (outB[i] !== GAL[i]) { iguales = false; break; }
 ok(iguales, 'a 20″ el parche sale intacto: la estrella proyectada dentro no se toca');
-// El núcleo es el caso trivial de la misma regla: radio elíptico ~0.
+// Sin mlim, el núcleo es el caso trivial de la misma regla: radio elíptico ~0. Con mlim, apartado I.
 var NUC = { x: CX + 2, y: CY, rPx: 6, rAs: 6, g: 16 };
 var outNuc = window.BitacoraPS1.ps1QuitarEstrellas(GAL, N, N, [NUC], geo);
 var jNuc = Math.round(NUC.y) * N + Math.round(NUC.x);
-ok(outNuc[jNuc] === GAL[jNuc], 'el núcleo se conserva por estar dentro, no por regla nuclear aparte');
+ok(outNuc[jNuc] === GAL[jNuc], 'sin mlim, el núcleo se conserva por estar dentro de la elipse');
 
 console.log('C) núcleo de un componente secundario: lo protege SU elipse');
 /* Compañera catalogada a 40″ al norte del centro, como NGC 5195 sobre el
