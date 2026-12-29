@@ -10,6 +10,7 @@
          node scripts/harness_869_nucleo.js muestra   curva de pérdida frente al radio
          node scripts/harness_869_nucleo.js valida [dir]   M104, M101, M84, NGC 6888 y las 11 del
              ticket, con el radio de producción; [dir], otra carpeta con texturas publicadas
+         node scripts/harness_869_nucleo.js posthoc   descuenta el control nulo a muestra.txt
          Red: NODE_USE_ENV_PROXY=1 dentro del sandbox. Caché: PS1_HARNESS_DIR. */
 'use strict';
 
@@ -306,6 +307,43 @@ function valida(dir) {
     });
 }
 
-var modos = { azar: azar, muestra: muestra, valida: valida }, modo = modos[process.argv[2]];
-if (!modo) { console.error('modo: azar, muestra o valida'); process.exit(2); }
+/* ---------- posthoc ---------- */
+/* Escrito DESPUÉS de ver la curva: no elige R, explica por qué no concluye. */
+function posthoc() {
+  var t = fs.readFileSync(path.join(RAIZ, 'simulador_ocular', 'docs', 'validacion', '869', 'muestra.txt'), 'utf8')
+    .split('\n').map(function (l) { return l.split('\t'); });
+  var cab = t.filter(function (l) { return l[0] === 'nombre'; })[0], iN = cab.indexOf('nulo');
+  var filas = t.filter(function (l) { return l.length === cab.length && l !== cab; });
+  var nulos = filas.map(function (l) { return +l[iN]; });
+  console.log('Post-hoc (ADR 0070), sobre muestra.txt: ' + filas.length + ' galaxias. Nulo de ' +
+    Math.min.apply(null, nulos) + ' a ' + Math.max.apply(null, nulos) + ' %');
+  console.log('R\tfallan (prerregistrado)\tfallan descontando el nulo\tcuáles');
+  cab.slice(2, iN).forEach(function (r, k) {
+    var mal = filas.filter(function (l, i) { return (1 - l[2 + k] / 100) / (1 - nulos[i] / 100) <= 1 - LISTON; });
+    console.log([r, filas.filter(function (l) { return +l[2 + k] >= 100 * LISTON; }).length, mal.length,
+      mal.length <= 3 ? mal.map(function (l) { return l[0]; }).join(', ') : ''].join('\t'));
+  });
+  var gals = ['NGC 4026', 'NGC 2470'].map(function (n) {
+    return L.galDeFila(GAL.filter(function (g) { return es(g, n); })[0]);
+  });
+  return Promise.all([enTandas(gals, 2, hips), gaia(gals, function () { return 8 / 3600; }, 10)]).then(function (r) {
+    console.log('\nPico de la imagen a ≤8″ del centro del catálogo, y fuentes de Gaia (este, norte en ″)');
+    gals.forEach(function (gal, i) {
+      var F = r[0][i], a = P.ps1AfinParche(F, gal), max = -Infinity, pico;
+      F.datos.forEach(function (v, k) {
+        var dx = k % F.ancho - a.cx, dy = Math.floor(k / F.ancho) - a.cy, e = a.ex * dx + a.ey * dy, n = a.nx * dx + a.ny * dy;
+        if (v > max && Math.hypot(e, n) <= 8) { max = v; pico = [e, n]; }
+      });
+      console.log(['NGC 4026', 'NGC 2470'][i] + ': pico en ' + pico[0].toFixed(1) + ', ' + pico[1].toFixed(1) + '. ' +
+        r[1][i].map(function (s) {
+          var e = (s[0] - gal.ra) * Math.cos(gal.dec * Math.PI / 180) * 3600, n = (s[1] - gal.dec) * 3600;
+          return 'G ' + s[2].toFixed(1) + ' en ' + e.toFixed(1) + ', ' + n.toFixed(1) + ' (a ' +
+            Math.hypot(e - pico[0], n - pico[1]).toFixed(1) + '″ del pico)';
+        }).join('; '));
+    });
+  });
+}
+
+var modos = { azar: azar, muestra: muestra, valida: valida, posthoc: posthoc }, modo = modos[process.argv[2]];
+if (!modo) { console.error('modo: azar, muestra, valida o posthoc'); process.exit(2); }
 modo(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });

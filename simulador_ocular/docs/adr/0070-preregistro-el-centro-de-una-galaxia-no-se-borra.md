@@ -1,5 +1,5 @@
 Fecha: 2026-12-29
-Estado: prerregistro, sin correr
+Estado: medido (no concluye: fallan el control nulo y el listón), radio provisional de 3,75″ pendiente de que lo acepte el dueño
 Ticket #869. Toca producción: `resources/js/bitacora-ps1.js`.
 
 # 0070 · Prerregistro: el centro de una galaxia no se borra al quitar estrellas
@@ -170,3 +170,36 @@ si la muestra se queda corta, dos cifras de potencia corregidas y las salidas de
 - **Vía del tope de coste** (2026-12-29, escrita antes de ver el resultado). El XMatch del CDS no contestó. Se consulta la
   misma tabla, Gaia DR3, en el archivo de ESA (`gaiadr3.gaia_source`), con los mismos conos de 5″, desplazamientos y
   límites de magnitud. No cambia la regla ni el listón.
+
+## Resultado
+
+Medido el 2026-12-29. Salidas en `simulador_ocular/docs/validacion/869/`: `azar.txt`, `muestra.txt` y `posthoc.txt`.
+
+**La corrida no concluye y ningún R cumple las dos reglas.** Las 60 galaxias se miden y se juzgan; no se salta ninguna.
+
+| R | 0 (hoy) | 2,00″ | 3,00″ | 3,50″ | 3,75″ | 4,00″ | 4,50″ | 4,75″ | 5,00″ |
+|---|---|---|---|---|---|---|---|---|---|
+| fallan de 60 (una como mucho) | 37 | 21 | 12 | 7 | 2 | 2 | 2 | 2 | 1 |
+| azar / con fuente (5 % como mucho) | – | 3,7 % | 4,2 % | 4,7 % | 4,9 % | 5,2 % | 5,7 % | 5,7 % | 5,9 % |
+
+- **Control nulo: falla.** |L nulo| llega al 5 % en 14 galaxias y solo se admitía una. Va siempre en el mismo sentido (de 0 a
+  −17,8 %): el anclaje sube el centro. No inventa pérdidas, pero puede taparlas.
+- **Listón de luz: falla.** Solo 5,00″ deja una, y el prerregistro no admite más de 4,50″ porque ahí no hay potencia.
+- **Tope de coste: corta en 3,75″.** El prerregistro decía que no se esperaba que recortara.
+- **Predicciones.** Con R = 0 fallan 37 (predicho, entre 35 y 58): se cumple. R entre 3,00 y 4,50″: no se cumple.
+
+### Análisis posterior a los datos
+
+Explica el fallo; no cambia el veredicto.
+
+- Descontando a cada galaxia su control nulo, con 3,75″ fallan las mismas dos, y con R = 0, 38.
+- **NGC 4026** pierde el 25,3 %. La fuente de G 16,2 está a 4,9″ del centro del catálogo y a 0,3″ del pico de la imagen: es
+  el núcleo, y el centro de la fila está desplazado.
+- **NGC 2470** pierde el 44,4 %. Tiene una fuente de G 16,1 a 6,1″, en el pico de la imagen, y otra de G 19,2 a 3,8″. La
+  máscara de la primera (más de 6,5″) llega a los 2″ centrales. No se excluye como lejana porque su nulo es −7,0 %.
+
+### Radio provisional: 3,75″
+
+**Se elige después de ver los datos y no queda validado por este prerregistro.** Es el mayor que admite el tope de coste y el
+menor del tramo en el que ya solo fallan dos. Se escribe aquí antes de correr la validación, que no lo cambia. Adoptarlo es
+decisión del dueño del ticket: sin ella, la rama no se fusiona.

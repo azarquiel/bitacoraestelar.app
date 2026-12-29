@@ -1,0 +1,20 @@
+Post-hoc (ADR 0070), sobre muestra.txt: 60 galaxias. Nulo de -17.8 a 0 %
+R	fallan (prerregistrado)	fallan descontando el nulo	cuáles
+R=0	37	38	
+2.00	21	22	
+2.25	17	18	
+2.50	15	16	
+2.75	12	13	
+3.00	12	13	
+3.25	9	10	
+3.50	7	8	
+3.75	2	2	NGC 4026, NGC 2470
+4.00	2	2	NGC 4026, NGC 2470
+4.25	2	2	NGC 4026, NGC 2470
+4.50	2	3	NGC 622, NGC 4026, NGC 2470
+4.75	2	3	NGC 622, NGC 4026, NGC 2470
+5.00	1	2	NGC 622, NGC 2470
+
+Pico de la imagen a ≤8″ del centro del catálogo, y fuentes de Gaia (este, norte en ″)
+NGC 4026: pico en -4.7, -0.7. G 16.2 en -4.8, -1.0 (a 0.3″ del pico); G 19.7 en -3.8, -2.9 (a 2.4″ del pico)
+NGC 2470: pico en -6.2, 0.2. G 16.1 en -6.1, -0.0 (a 0.3″ del pico); G 19.2 en 3.7, 1.1 (a 9.9″ del pico)

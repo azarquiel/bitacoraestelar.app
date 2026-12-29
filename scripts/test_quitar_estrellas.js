@@ -8,12 +8,11 @@
    de Gaia proyectada dentro de cualquiera de ellas se conserva entera; el
    resto se elimina y se rellena por isofotas elípticas, como siempre.
 
-   La protección nuclear por fuente (dist < rAs) de la versión anterior murió
-   como regla aparte: era el caso trivial de «el núcleo está dentro de su
-   propia elipse», y como excepción independiente dejaba el núcleo de una
-   compañera catalogada (NGC 5195 sobre el parche de M51) convertido en un
-   punto negro. Aquí se vigila que la compañera quede protegida por SU elipse,
-   sin condiciones por nombre de objeto. Sin `geo`, el trato de siempre
+   Con `geo.mlim`, dentro de la escena se quita también lo que el equipo no ve
+   (H, #210), salvo en el centro de una galaxia (I, #869): Gaia cataloga muchos
+   núcleos como estrellas débiles. Vale para el objeto y para una compañera
+   catalogada (NGC 5195 sobre el parche de M51), sin condiciones por nombre de
+   objeto y sin tocar las nebulosas. Sin `geo`, el trato de siempre
    (sin protección, relleno plano). nucleoPx murió: aquí se vigila que no
    vuelva.
 
@@ -188,6 +187,39 @@ ok(outH3[jDebil] === CON_DEBIL[jDebil], 'con mlim 19 la g=18 sí se ve: se conse
 var enPxH = [{ x: DENTRO.x, y: DENTRO.y, rPx: 3, rAs: 3, g: 18, i: 0 }];
 ok(window.BitacoraPS1.ps1FuentesEnEscena([[10, 0, 18]], enPxH, afin, [COMP]).length === 1, 'sin mlim la capa la excluye (la pinta el parche)');
 ok(window.BitacoraPS1.ps1FuentesEnEscena([[10, 0, 18]], enPxH, afin, [COMP], 15.5).length === 0, 'con mlim 15,5 no la excluye: el parche ya no la conserva');
+
+console.log('I) el centro de una galaxia no se borra aunque Gaia lo catalogue como estrella débil (#869, ADR 0070)');
+/* Gaia da el núcleo de muchas galaxias como una fuente puntual. Con la regla de
+   H se borraba: M104 perdía el 79 % de la luz de sus 2″ centrales. */
+function luzCentro(d, cx, cy) {
+  var s = 0, n = 0;
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++)
+    if (Math.hypot(x - cx, y - cy) * ESC <= 2) { s += d[y * N + x]; n++; }
+  return s / n;
+}
+function nucleoEn(cx, cy, d) { return { x: cx + d / ESC, y: cy, rPx: 6, rAs: 6, g: 18.5, i: 0 }; }
+var escGal = window.BitacoraPS1.ps1EscenaEnParche(f, gal, campo);
+var DOS = Float32Array.from(GAL);                           // GAL más el bulbo de la compañera
+for (y = 0; y < N; y++) for (x = 0; x < N; x++)
+  DOS[y * N + x] += 2000 * Math.exp(-Math.hypot(x - escGal[1].cx, y - escGal[1].cy) * ESC / 5);
+function perdida(c, e, g) {
+  var out = window.BitacoraPS1.ps1QuitarEstrellas(DOS, N, N, [e], g);
+  return 1 - luzCentro(out, c.cx, c.cy) / luzCentro(DOS, c.cx, c.cy);
+}
+var geoGal = { afin: afin, ba: BA, pa: PA, escena: escGal, mlim: 15.5 };
+var pNuc = perdida(escGal[0], nucleoEn(CX, CY, 1), geoGal);
+ok(pNuc < 0.05, 'fuente de G 18,5 a 1″ con mlim 15,5: los 2″ centrales pierden ' + (100 * pNuc).toFixed(1) + ' % (< 5 %)');
+var pComp = perdida(escGal[1], nucleoEn(escGal[1].cx, escGal[1].cy, 1), geoGal);
+ok(pComp < 0.05, 'y el centro de la compañera tampoco: pierde ' + (100 * pComp).toFixed(1) + ' %');
+ok(window.BitacoraPS1.ps1FuentesEnEscena([[10, 0, 18.5]], [nucleoEn(CX, CY, 1)], afin, escGal, 15.5).length === 1,
+  'la capa de estrellas no la pinta otra vez: la conserva el parche');
+// Lo que no es el centro se sigue quitando, también en la escena de una galaxia.
+var outLejos = window.BitacoraPS1.ps1QuitarEstrellas(CON_DEBIL, N, N, [DENTRO], geoGal);
+ok(outLejos[jDebil] !== CON_DEBIL[jDebil], 'a 20″ del centro, la estrella débil se sigue quitando');
+// Solo galaxias: una estrella en el centro de una nebulosa es una estrella.
+var escNeb = window.BitacoraPS1.ps1EscenaEnParche(f, gal, [Object.assign({}, campo[0], { clase: 'EmN' })]);
+var pNeb = perdida(escNeb[0], nucleoEn(CX, CY, 1), Object.assign({}, geoGal, { escena: escNeb }));
+ok(pNeb > 0.05, 'en el centro de una nebulosa se sigue quitando (' + (100 * pNeb).toFixed(1) + ' %)');
 
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\ntodo ok');
 process.exit(fallos ? 1 : 0);
