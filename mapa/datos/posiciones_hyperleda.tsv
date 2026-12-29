@@ -2,7 +2,7 @@
 # Fuente: Paturel+ (2003) HyperLEDA I, VizieR VII/237, columnas RAJ2000 y DEJ2000 (J2000; a 0,1 s y 1″). Consulta por número PGC
 # en vizier.cfa.harvard.edu, con el PGC que el RC3 da a cada galaxia (VII/155), el 2026-12-29.
 # De NED (ObjectLookup por PGC, el 2026-12-29) y no de HyperLEDA: las que HyperLEDA no trae (NGC 5431, IC 2620, UGC 5846, UGC 37, NGC 7647);
-# UGC 4413, que HyperLEDA pone a 20″ de NED y de S4G, que coinciden; e IC 4234, que HyperLEDA da en segundos enteros por casualidad.
+# UGC 4413, que HyperLEDA pone a 20″ de NED y de S4G, que coinciden; e IC 4234, que HyperLEDA da en minuto entero por casualidad.
 # Sin posición buena: ESO 34- 11B, una pareja al sur de −30°, que no entra en el catálogo.
 # UGC 4856 y MCG 5-22- 20 no están redondeadas: el RC3 las pone a 91″ y 61″ de su sitio, la segunda donde va la primera.
 # Van todas las redondeadas de los cuatro rc3_*.tsv que el generador puede usar, también las que hoy no entran: cuáles son compañeras depende de su posición.
