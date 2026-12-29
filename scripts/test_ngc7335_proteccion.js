@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Test de PS1_PROTECCION_SIN_MODELO (resources/js/bitacora-gaia-render.js).
+/* Test de PS1_PROTECCION_SIN_MODELO (resources/js/bitacora-ps1.js).
 
    NGC 7335 (B=14,44) quedaba fuera del catálogo (BT_MAX=14 de
    gen_galaxias.py; hoy entra como compañera): sin fila, ps1EscenaEnParche

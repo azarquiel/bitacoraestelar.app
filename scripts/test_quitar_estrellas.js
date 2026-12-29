@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Test de regresión de la protección de escena de ps1QuitarEstrellas
-   (resources/js/bitacora-gaia-render.js).
+   (resources/js/bitacora-ps1.js).
 
    La regla: solo se elimina lo que queda FUERA de la escena difusa que se está
    reproduciendo. `geo.escena` es la unión de elipses isofotales (μ=muEscena)

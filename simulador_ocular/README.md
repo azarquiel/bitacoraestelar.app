@@ -303,7 +303,7 @@ Una galaxia no se pinta con un elipsoide analítico y ya está: se pinta con el
 **parche real del stack 3π de PS1** (banda g), que trae los brazos, el polvo y
 las regiones HII que ningún perfil de Sérsic sabe inventar. El parche llega por
 `ps1-proxy.php` (ver *Caché de los parches de PanSTARRS*) y toda la cadena vive
-en `bitacora-gaia-render.js`, en las funciones `ps1*`.
+en `bitacora-ps1.js`, en las funciones `ps1*`.
 
 La cadena, en orden:
 
