@@ -56,6 +56,9 @@ perfil continuo del sprite (disco + aureola, los mismos stops que el lienzo: `pe
 (`CFG.topeCapa`). En #664 el glow (g > mlim) y las estrellas con araña seguían por el lienzo; desde la
 enmienda #808 (abajo) tampoco pasan por él.
 
+> **Cambiado por #810.** Las 4×4 submuestras cubren ahora una huella de 2×2 px con peso en tienda, no el píxel
+> solo (§ Enmienda #810).
+
 `CFG.rasterArea = false` vuelve al lienzo; solo es para diagnóstico y para el caso malo del guardián.
 
 Descartado: **reescalar cada estrella del lienzo a su ΣF continuo** (un factor por estrella). Da ΣF

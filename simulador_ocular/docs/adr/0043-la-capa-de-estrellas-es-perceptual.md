@@ -1,5 +1,5 @@
 Fecha: 2026-12-01
-Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1503 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa · enmienda #807 (3) (término del píxel) no aceptada · enmienda #807 (4) (banda [0,84; 1,16] con fase promediada) aceptada: L551-2 verde
+Estado: aceptado (decisión) · prerregistro de #551 enmendado tras #547 · #666 abierto · enmienda #751 (suelo por magnitud 30 / 6,8, prerregistro) · base de L666-1 cambiada por 0061 (#664 y #810) · enmienda #807 (fase promediada) prerregistrada y no aceptada: 1,1503 > 1,15 · enmienda #807 (2) (8×8 submuestras) no aceptada: el submuestreo no es la causa · enmienda #807 (3) (término del píxel) no aceptada · enmienda #807 (4) (banda [0,84; 1,16] con fase promediada) aceptada: L551-2 verde
 Enmienda a: 0030 (la guarda de pintado deja de aplicarse a la capa de estrellas, ver P4)
 
 # La capa de estrellas es perceptual: el brillo es margen, el tamaño es convención, el aumento solo reparte
