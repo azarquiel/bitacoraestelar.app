@@ -36,10 +36,10 @@ function is_wp_error($x) { return $x instanceof WP_Error; }
 // ── Red y caché de mentira ──────────────────────────────────────────────────
 $respuestas = [];   // cola: lo que devuelve cada wp_remote_* en orden
 $peticiones = 0;
-$pedidas = [];      // [host, timeout] de cada wp_remote_post, en orden
+$pedidas = [];      // [host, timeout, consulta o URL] de cada petición, en orden
 $cache = [];        // clave => [valor, ttl]
 function wp_remote_post($url, $args = []) { global $respuestas, $peticiones, $pedidas; $peticiones++; $pedidas[] = [parse_url($url, PHP_URL_HOST), $args['timeout'] ?? null, $args['body']['query'] ?? '']; return array_shift($respuestas); }
-function wp_remote_get($url, $args = [])  { global $respuestas, $peticiones; $peticiones++; return array_shift($respuestas); }
+function wp_remote_get($url, $args = [])  { global $respuestas, $peticiones, $pedidas; $peticiones++; $pedidas[] = [parse_url($url, PHP_URL_HOST), $args['timeout'] ?? null, $url]; return array_shift($respuestas); }
 function wp_remote_retrieve_response_code($r) { return is_array($r) ? $r['code'] : ''; }
 function wp_remote_retrieve_body($r) { return is_array($r) ? $r['body'] : ''; }
 function add_query_arg($k, $v, $url) { return $url . '?' . $k . '=' . $v; }
@@ -60,12 +60,20 @@ function eq($a, $b, string $et): void {
 function es_fallo_corto(?array $c): bool { return $c !== null && $c[0] === 'fallo' && $c[1] <= HOUR_IN_SECONDS; }
 function es_nulo_un_dia(?array $c): bool { return $c !== null && $c[0] === 'nulo' && $c[1] === DAY_IN_SECONDS; }
 
+/** Respuestas de NED con la forma de las reales: el objeto y sus distancias medidas. */
+function ned($tipo, $z): array { return http(200, json_encode(['Preferred' => ['Position' => ['RA' => 181.596, 'Dec' => 52.711], 'ObjType' => ['Value' => $tipo], 'Redshift' => ['Value' => $z]]])); }
+function votable(array $mpc): string {
+    $filas = implode('', array_map(fn($d) => "<TR><TD>1</TD><TD/><TD>$d</TD></TR>", $mpc));
+    return '<?xml version="1.0"?><VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3"><RESOURCE><TABLE><FIELD ID="row"/><FIELD ID="dist_mod_err"/><FIELD ID="distance" unit="Mpc"/><DATA><TABLEDATA>' . $filas . '</TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>';
+}
+
 // Cada consulta con caché propia: [nombre, llamada, cuerpo 200 que dice «no está»].
 $consultas = [
     ['bitacora_simbad',         fn() => bitacora_simbad('M 999'),            "ra,dec\n"],
     ['bitacora_vizier_dist_al', fn() => bitacora_vizier_dist_al('NGC 2024'), "Dist\n"],
     ['bitacora_oac_dist_al',    fn() => bitacora_oac_dist_al('M 999'),       '{}'],
     ['bitacora_ned_dist_al',    fn() => bitacora_ned_dist_al('M 999'),       '{}'],
+    ['bitacora_ned_medidas_al', fn() => bitacora_ned_medidas_al('M 999'),    votable([])],
     ['bitacora_gaia_bprp',      fn() => bitacora_gaia_bprp('123'),           "bprp\n"],
 ];
 
@@ -191,6 +199,24 @@ $r = bitacora_completar_objeto('NGC 7000', null, 314.7, 44.3);
 eq($r instanceof WP_Error, true, 'no revienta: devuelve un error de «sin distancia» para el aviso manual');
 $r = bitacora_completar_objeto('NGC 7000', 2600, 314.7, 44.3);
 eq(is_array($r) && $r['dist_al'] === 2600.0, true, 'con la distancia a mano, el objeto se coloca igual');
+
+// Diciembre de 2026: SIMBAD caído y NGC 4102 (z = 0,0026) sin distancia. Es
+// demasiado cercana para la ley de Hubble, pero NED publica 24 medidas.
+echo "bitacora_ned_dist_al · de cerca, las medidas; de lejos, el corrimiento al rojo:\n";
+$ngc4102 = [15.6, 16, 16.3, 16.4, 17, 17.4, 17.9, 17.9, 18, 18.1, 18.2, 18.5, 19, 19.1, 20.2, 20.6, 20.8, 21.4, 21.4, 26.6, 28.8, 29.1, 16.9, 17.3]; // las reales, 2026-12-29
+preparar([http(404), new WP_Error(), ned('G', 0.0026198), new WP_Error(), http(200, '{}'), http(200, votable($ngc4102))]);
+$r = bitacora_completar_objeto('NGC 4102');
+eq(is_array($r) ? $r['dist_al'] : $r, 59198040.0, 'NGC 4102 con SIMBAD caído: 18,15 Mpc, la mediana de NED');
+eq(end($pedidas)[2], 'https://ned.ipac.caltech.edu/NED::API/DistancesOfObject?TARGET=NGC%204102', 'preguntado al recurso que existe');
+preparar([ned('GPair', 0.002), http(200, votable([7.935]))]);
+eq(bitacora_ned_dist_al('M 51'), 25880796.0, 'M 51 es «GPair» para NED: también vale');
+// NED le cuelga a M 92, globular nuestro a 27.000 al, una medida de M 31.
+preparar([ned('*Cl', -0.0004), http(200, votable([0.813, 0.0095]))]);
+eq(bitacora_ned_dist_al('M 92'), null, 'M 92 no es una galaxia: no se coloca a 1,3 millones de al');
+eq($peticiones, 1, 'y ni se piden sus medidas');
+// NGC 7319: 7 medidas con mediana 17,3 Mpc, y por su z está a ~96.
+preparar([ned('G', 0.022507), http(200, votable([17.3]))]);
+eq(bitacora_ned_dist_al('NGC 7319'), bitacora_distancia_por_redshift(0.022507), 'NGC 7319, lejana: manda el corrimiento al rojo');
 
 echo $fallos ? "\n$fallos FALLOS\n" : "\nTodo bien.\n";
 exit($fallos ? 1 : 0);

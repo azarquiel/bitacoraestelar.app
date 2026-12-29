@@ -226,9 +226,10 @@ parte de las nebulosas y cúmulos galácticos. Se prueba, por este orden:
 4. el **Open Astronomy Catalog**, el catálogo abierto de los transitorios, que
    sabe la distancia de las supernovas y sus restos (M1, la Cangrejo, se coloca
    por ahí: responde como SN 1054);
-5. **NED**, por **corrimiento al rojo** y solo para lo lejano (a partir de
-   z = 0,01): es una estimación por la ley de Hubble, no una medida, y de cerca
-   la velocidad propia de la galaxia la estropea;
+5. **NED**: para lo lejano (a partir de z = 0,01), una estimación por
+   **corrimiento al rojo** con la ley de Hubble; de cerca la velocidad propia de
+   la galaxia la estropea, y se usa la **mediana de las distancias medidas** que
+   NED recopila (así se coloca NGC 4102);
 6. la que **escriba el observador**, para lo que no sabe ninguna base de datos.
 
 Cuando no hay ninguna, la observación se guarda igual y el formulario avisa y

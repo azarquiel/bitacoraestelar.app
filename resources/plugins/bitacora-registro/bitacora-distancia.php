@@ -16,8 +16,9 @@
  *   3. VizieR (B/ocl, catálogo de cúmulos abiertos de Dias).
  *   4. El OPEN ASTRONOMY CATALOG, que sabe la distancia de los transitorios y
  *      sus restos (M1, la Cangrejo, sale de ahí como SN 1054).
- *   5. NED, por CORRIMIENTO AL ROJO y solo si es lo bastante grande: es una
- *      estimación, no una medida, y solo vale lejos (ver la función).
+ *   5. NED: de lejos, una estimación por CORRIMIENTO AL ROJO; de cerca, donde
+ *      esa no vale, la mediana de las distancias MEDIDAS que tiene recopiladas
+ *      (NGC 4102). Ver bitacora_ned_dist_al().
  *   6. La que escriba a mano el observador, único recurso para lo que ninguna
  *      base de datos sabe (las nebulosas difusas galácticas, como NGC 2024).
  *
@@ -178,6 +179,35 @@ function bitacora_oac_dist_al_desde_json( $cuerpo ) {
             if ( is_numeric( $v ) ) {
                 $medidas_al[] = floatval( $v ) * BITACORA_AL_POR_MPC;
             }
+        }
+    }
+    return bitacora_distancia_al( $medidas_al );
+}
+
+/**
+ * Mediana en años luz de las distancias medidas (independientes del corrimiento
+ * al rojo) que lee del VOTable de NED (servicio DistancesOfObject), o null si no
+ * hay ninguna. NED contesta siempre en XML y da las distancias en megapársecs.
+ */
+function bitacora_ned_medidas_desde_votable( $cuerpo ) {
+    $doc = new DOMDocument();
+    if ( '' === trim( (string) $cuerpo ) || ! $doc->loadXML( $cuerpo, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING ) ) {
+        return null;
+    }
+    $columna = null;
+    foreach ( $doc->getElementsByTagName( 'FIELD' ) as $i => $campo ) {
+        if ( 'distance' === $campo->getAttribute( 'ID' ) ) {
+            $columna = $i;
+        }
+    }
+    if ( null === $columna ) {
+        return null;
+    }
+    $medidas_al = array();
+    foreach ( $doc->getElementsByTagName( 'TR' ) as $fila ) {
+        $celda = $fila->getElementsByTagName( 'TD' )->item( $columna );
+        if ( $celda && is_numeric( $celda->textContent ) ) {
+            $medidas_al[] = floatval( $celda->textContent ) * BITACORA_AL_POR_MPC;
         }
     }
     return bitacora_distancia_al( $medidas_al );
