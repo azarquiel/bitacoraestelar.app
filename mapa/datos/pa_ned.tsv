@@ -3,7 +3,7 @@
 # que reúne las medidas publicadas de cada galaxia, y el Siena Galaxy Atlas (Moustakas+ 2023, VizieR J/ApJS/269/3).
 # Regla: cuentan las medidas ópticas e infrarrojas con b/a <= 0,8 (más redonda, el ángulo no dice nada); si dos se separan más de 20°, no hay ángulo fiable.
 # Si todas son del mismo cartografiado, la imagen de PanSTARRS tiene que confirmarlas a 20° o menos.
-# El valor es el de la medida de NED que menos dista de las demás; si NED no aporta ninguna, el de Siena.
+# El valor es el de la medida de NED que menos dista de las otras de NED; si NED no aporta ninguna, el de Siena.
 # Sin ángulo fiable, y por eso fuera del catálogo: NGC 3799 (se contradicen, 83°), MCG 3-27- 27 (57°), NGC 4864 (todas la dan casi redonda),
 # A 0936-04B y NGC 4410A (solo Siena, y la imagen no lo confirma: 53° y 22°).
 # Decisión y control: simulador_ocular/docs/validacion/companeras_418.txt. Medidas: angulos_ned_418.tsv, allí mismo; scripts/harness_418_angulos.py aplica la regla.

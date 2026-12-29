@@ -241,7 +241,7 @@ C4, batería. CUMPLE. 176 tests en main (342597a) y en la rama, el mismo día, c
   2. Si dos medidas se separan más de 20°, el ángulo no es fiable y no se usa ninguna.
   3. Si todas las medidas son del mismo cartografiado, el punto 2 no comprueba nada: hace falta
      que la imagen de PanSTARRS lo confirme a 20° o menos. Si no, el ángulo no es fiable.
-  4. Valor: la medida de NED que menos dista del resto; si NED no tiene ninguna, la de Siena.
+  4. Valor: la medida de NED que menos dista de las otras de NED; si NED no tiene ninguna, la de Siena.
   5. Una alargada (b/a < 0,7) de B >= 13,5 sin ángulo en el RC3, HyperLEDA ni esta tabla no entra,
      tampoco como compañera. Desaparece la excepción: existía por NGC 7340, y NED da su ángulo.
   Las medidas están en angulos_ned_418.tsv y scripts/harness_418_angulos.py aplica la regla: sale
@@ -331,8 +331,8 @@ C1. PARCIAL. 642 líneas añadidas, 0 filas perdidas y 2 cambiadas, solo en el �
     175) y NGC 7318B (0 a 24). La letra del criterio pide solo líneas añadidas; cambian porque el
     dueño no aceptó los 0°. Las medianas de r_e son las de main (0,4955 y 0,3936).
 C2. CUMPLE. Las siete siguen; rc3_incluidas.tsv, borrado con su rama.
-C3. CUMPLE. scripts/test_galaxias_sin_bt.js recorre las 648. Ninguna alargada de B 13,5 o más va a 0°
-    sin que una tabla lo diga; ese test caía con el catálogo anterior.
+C3. CUMPLE. scripts/test_galaxias_sin_bt.js recorre las 648. Ninguna compañera alargada lleva un
+    ángulo que no den el RC3 o una tabla; ese test caía con el catálogo anterior.
 C4, banco. 0 fichas piden republicarse. Ninguna de las cinco que salen es la difusa más cercana de
     un campo candidato en las 68 fichas con vecino, así que la tabla de arriba no cambia.
 C4, nebulosas. nebulosas.csv y nebulosas-datos.js, idénticos.
@@ -343,7 +343,8 @@ C5. CUMPLE. Cociente 1,006, con tope 1,10. Campo de 21 a 23 galaxias. Medianas: 
         main, primeras   8435 8525 8696 8511 8507
         rama             8567 8543 8935 8544 8682
         main, segundas   8540 8474 8557 8846 8402
-C6. (a) 642 nuevas, 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Caso malo, 3 mag más: 551
+C6. PARCIAL.
+    (a) 642 nuevas, 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Caso malo, 3 mag más: 551
         pasan. UGC 12522 sigue sin modelo; el dueño la acepta así.
     (b) 0 avisos nuevos.
 C7. CUMPLE.

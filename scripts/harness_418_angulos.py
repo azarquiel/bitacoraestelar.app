@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Aplica la regla de ángulos del #418 a las medidas guardadas y comprueba mapa/datos/pa_ned.tsv.
+"""Aplica la regla de ángulos del #418 a las medidas guardadas y comprueba los ángulos de mapa/datos/pa_ned.tsv.
 
 Regla y porqué: simulador_ocular/docs/validacion/companeras_418.txt.
 Uso: python3 scripts/harness_418_angulos.py   (sin red; sale con 1 si la tabla no coincide)

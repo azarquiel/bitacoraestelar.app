@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Ángulo de posición de una galaxia medido en su imagen de PanSTARRS r (#418).
 
-Media de 3 x 3 px, isofota de 3 sigma sobre el fondo del borde que contiene el centro, y eje mayor
-por los momentos de segundo orden de esa mancha. Si la galaxia está pegada a otra, la mancha las
-junta y el ángulo no vale. Resultados: simulador_ocular/docs/validacion/angulos_ned_418.tsv.
+Media de 3 x 3 px, isofota de 3 sigma sobre el fondo del borde, crecida desde el píxel más brillante a
+8 px o menos del centro en cada eje, y eje mayor por los momentos de segundo orden de esa mancha. Si la
+galaxia está pegada a otra, la mancha las junta, o es la de la otra, y el ángulo no vale. Resultados: simulador_ocular/docs/validacion/angulos_ned_418.tsv.
 Uso: python3 scripts/spike_418_imagen.py <ra °> <dec °> <lado ″>
 """
 import math

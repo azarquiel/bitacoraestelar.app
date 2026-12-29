@@ -382,8 +382,8 @@ def main():
             n_corte = len(filas)
 
     # r_e / semieje mayor típico de cada clase, medido en las que traen Ae (#868).
-    # Sin las compañeras: con ellas, cada una que entrara movería el radio deducido
-    # de todas las demás.
+    # Sin las compañeras: con ellas, el radio deducido de las demás dependería de
+    # cuáles entran.
     medianas = {n: median(r_e / a for f, (r_e, a, _, _) in zip(filas[:n_corte], radios)
                           if r_e is not None and f['sersic_n'] == n)
                 for n in (1.0, 4.0)}
