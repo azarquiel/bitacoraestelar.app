@@ -41,7 +41,8 @@ M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 s
 ## Serie del 2026-12-29 (#878), mismas reglas
 # Fuera del sandbox. Cada tanda arranca cuando ESA da N respuestas 200 seguidas, una cada 30 s,
 # a la consulta de la sonda en un campo que no puntúa (120 +50), sin mirar cuánto tardan.
-# N = 4 en la tanda 1; N = 10 desde la 2, fijado tras anularse la 1 y antes de lanzar la 2.
+# N = 4 en la tanda 1 (se anotó en git después de lanzarla); N = 10 desde la 2, fijado tras
+# anularse la 1 y antes de lanzar la 2.
 # De 11:50 a 12:31 (hora local) ESA contestó 200 a 11 de 18 sondeos; el resto, 503.
 # De 12:34 a 20:33, 200 en 52 de 142 (racha máxima 6): la tanda 2 no arrancó en esas 8 h.
 # En racha se sondea cada 30 s y tras un fallo cada 5 min, así que la cuenta favorece a ESA.
@@ -53,10 +54,13 @@ M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 s
 # cerrarse la sesión que la llevaba y se reanudó a las 14:38: de ese hueco no hay datos.
 # De 14:39 a 18:51, 200 en 4 de 13 (racha máxima 3): el equipo se durmió casi todo el rato.
 # A las 23:58 el dueño pide «una última prueba»: la tanda 2 arranca con el primer 200 de ESA
-# (N = 1, lo que pide el #878), no con diez. Escrito antes de lanzarla. Es la última de la serie:
-# si se anula, no hay tanda 3.
+# (N = 1), no con diez. Escrito antes de lanzarla. Es la última de la serie: si se anula, no hay
+# tanda 3. El #878 pide medir con ESA estable, y un solo 200 no lo demuestra.
+# A las 23:59 el primer sondeo da 200. Total de la espera: 200 en 187 de 453; los otros 266, 503.
 
-## Tanda 1 del 2026-12-29 — ANULADA (M13: ESA da 503 y GAVO da el 500 de su límite)
+## Tanda 1 del 2026-12-29 — ANULADA (M13: ESA da 503 y GAVO da 500)
+# Es anulada y no suspensa: la regla cuenta el 5xx como servidor caído. El 303 de GAVO del final
+# solo dice que aceptó el trabajo de la cadena; no trae estrellas.
 # 2026-12-29T11:31:28+00:00 modo=sonda
 # campo	segundos	release	filas	traza
 previo	81.5	FALLO	-	sonda/ari/0/40003.1 sonda/esa/503/443.3 sonda/gavo/500/22779.9 segura/gavo/0/8002.3 segura/cds/0/8001.3 async/aip/405/379.5 async/gavo/303/935.1 async/gavo/303/911.5
@@ -67,7 +71,8 @@ M13	50.9	FALLO	-	sonda/esa/503/347.4 sonda/gavo/500/28957.8 segura/gavo/500/2047
 
 ## Tanda 2 del 2026-12-30 — VÁLIDA, CUMPLE
 # Lanzada con el primer 200 de ESA (7,7 s). El campo previo no puntúa: ESA le dio 503 y GAVO no
-# conectó en la sonda, y llegó por la segura de GAVO. A los tres campos los sirvió ESA.
+# conectó en la sonda, y llegó por la segura de GAVO. O sea, ESA seguía fallando a ratos.
+# A los tres campos los sirvió ESA.
 # 2026-12-30T22:59:35+00:00 modo=sonda
 # campo	segundos	release	filas	traza
 previo	88.5	dr4	6752	sonda/ari/0/40002.7 sonda/esa/503/292 sonda/gavo/0/8003 sonda/cds/0/8000.6 segura/gavo/200/10243.2 fondo/gavo/200/16013.3 espacial/gavo/200/5848
