@@ -593,6 +593,16 @@ Git LFS, no descargar de producción.
 > fallo mudo que se temía —un sidecar sin `bytes` desaparecido del total— tiene
 > ahora su propia línea en el informe y su comprobación en el test.
 
+> **Enmienda (2026-12-30, #903).** A las once golden se suman **dos texturas**,
+> NGC 205 y NGC 2023 (9,8 MB entre las dos, `auditoria.bytes` de sus sidecars),
+> listadas en `DE_TEST` de `scripts/lib_banco_dso.js`. El motivo es el mismo que
+> el de las golden: `test_psf_produccion.js`, `test_ps1_nan_ausencia.js` y
+> `test_nebulosas_emision_reflexion.js` bajaban esas imágenes en cada PR, y con
+> PS1 caído el primero salía verde sin medir nada (#904). No entran en
+> `test_golden_difusas.js`. Republicar cualquiera de las dos obliga a refrescar
+> su copia en `scripts/fixtures/dso/`, igual que con las golden; si no,
+> `test_dso_texturas.js` y los tests que la leen se ponen rojos.
+
 **Corolario ~~vigente~~ SUPERADO por #258: la tabla de Volumen del informe es la de los golden, no la de la
 tirada.** `escribirInforme` mide los PNG del disco con `statSync`, así que suma
 los once que están en git y nada más: 17,5 MB, reproducibles en cualquier máquina

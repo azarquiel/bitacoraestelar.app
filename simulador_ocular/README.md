@@ -639,10 +639,10 @@ Los de la resolución y la PSF van aparte, porque necesitan parches de verdad:
 |---|---|---|
 | `test_resolucion_ps1.js` | Que `escalaAs` es de **adquisición** y no de render (ni el lienzo ni los aumentos la mueven), que remuestrear conserva el brillo superficial y que el pico deja de subir al llegar a nativo | no: los números medidos están clavados |
 | `test_psf_parche.js` | La física de `θ_add` sola, contra la MTF analítica | no |
-| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 80 ≠ 914 (ADR 0024, enmienda de #672), y el pintado entero de `ps1PintarParche` | sí, la primera vez (deja los parches en `$TMPDIR/bitacora-ps1-harness`) |
+| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 80 ≠ 914 (ADR 0024, enmienda de #672), y el pintado entero de `ps1PintarParche` | no: texturas de `scripts/fixtures/dso/` |
 | `harness_decision_psf_resolucion.js` | El experimento que decidió el 1024: cuatro configuraciones × cuatro objetos × cuatro aperturas × cinco seeings | sí |
 | `test_bilineal_parche.js` | El paso al lienzo por bilineal: conserva flujo, no inventa resolución, no crece frente al vecino | no |
-| `test_ps1_nan_ausencia.js` | La semántica de ausencia: sobresustraído y NaN del stack se rellenan con el perfil exacto, el píxel válido ancla bit a bit igual, el peso no cambia, y M51/NGC 205 de verdad (foso fuera, sin halo artificial, sin puntos nuevos) | sí, la primera vez |
+| `test_ps1_nan_ausencia.js` | La semántica de ausencia: sobresustraído y NaN del stack se rellenan con el perfil exacto, el píxel válido ancla bit a bit igual, el peso no cambia, y M51/NGC 205 de verdad, a 1024 px (foso fuera, sin halo artificial, sin puntos nuevos) | no: texturas de `scripts/fixtures/dso/` |
 | `test_h2c_invariancias.js` | La ley H2c: activa por defecto, invariancias A–F (plateau, mismo θapp mismo factor, pendiente de Ricco, suelo de seeing, sin PSF) y la vía C_MAG intacta con `FOT.H2C = null` | no |
 | `campo_h2c.js` | No es test: contrasta el umbral contra observaciones reales (`simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv`); con él se validó K = 2.0 | no |
 
@@ -1156,7 +1156,8 @@ node scripts/gen_dso_texturas.js --solo "NGC 5194"                        # → 
 node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
 ```
 
-Las texturas del banco golden van en `scripts/fixtures/dso/` (en git) porque son
+Las texturas del banco golden, y las de NGC 205 y NGC 2023 (`DE_TEST` en
+`scripts/lib_banco_dso.js`), van en `scripts/fixtures/dso/` (en git) porque son
 la entrada de los tests; el resto queda en `simulador_ocular/dso/`, donde git
 solo ignora los PNG. El generador no borra la versión anterior de un objeto
 (ni con `--solo` ni con `--banco`): antes de commitear, en cada uno de los dos
