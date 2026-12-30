@@ -641,6 +641,26 @@ casos.push(function () {
   });
 });
 
+/* 18 ─ #857: el repintado de PS1 recibe la escala con la que se juzga la niebla. */
+casos.push(function () {
+  console.log('18. El repintado de PS1 juzga la niebla con su escala (#857)');
+  var P = window.BitacoraPS1, original = P.ps1CapaGalaxias, th = [];
+  P.ps1CapaGalaxias = function (difuso, ctx, cielo, capa, o) { th.push(o.thNiebla); return Promise.resolve({ aviso: '' }); };
+  MUNDO = null; R.reiniciarAvance(null);
+  function mira(g) {
+    RA += 10;
+    var filas = [];
+    for (var i = 0; i < 400; i++) filas.push([RA + 0.1 * Math.cos(i) * (i / 400), 5 + 0.1 * Math.sin(i) * (i / 400), g, 0.8]);
+    RESPUESTA = { data: filas, fondo: null };
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5 }));
+  }
+  return mira(18).then(function () { return mira(8); }).then(function () {
+    P.ps1CapaGalaxias = original;
+    ok(th[0] > 0, 'con niebla llega su escala (' + th[0] + ' arcmin)');
+    ok(th[1] > 0 && th[1] < th[0], 'sin niebla llega el suelo de esa escala, más pequeño (' + th[1] + ')');
+  });
+});
+
 (function corre(i) {
   if (i >= casos.length) {
     console.log(fallos ? ('\n' + fallos + ' fallo(s)') : '\nTodo en orden');

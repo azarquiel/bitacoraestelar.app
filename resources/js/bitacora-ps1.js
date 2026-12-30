@@ -2547,7 +2547,9 @@
      pendiente —el formulario la espera para subir la imagen ya completa— y
      nunca rechaza: sin imagen, la vista es la de antes de esta capa.
 
-     `o`: {ra0, dec0, arcmin, size, estrellas, catalogo, vivo, signal}. `signal`
+     `o`: {ra0, dec0, arcmin, size, estrellas, catalogo, vivo, signal, thNiebla}.
+     `thNiebla` es la escala de juicio de la niebla o del velo que haya debajo, en
+     arcmin: sin ella, el repintado los juzga con otro umbral (#857). `signal`
      corta la descarga del parche si la vista queda superada. `vivo` es el
      testigo de que la petición sigue siendo la actual (el observador puede haber
      cambiado de campo mientras el parche viajaba). */
@@ -2611,7 +2613,7 @@
           ra0: o.ra0, dec0: o.dec0, arcmin: o.arcmin, size: o.size, cielo: cieloParche,
           apertura: o.apertura
         });
-        R().pintarFot(difuso, ctx, cieloParche, capaSinExcluidas());
+        R().pintarFot(difuso, ctx, cieloParche, capaSinExcluidas(), o.thNiebla);
         if (esLaApuntada && ps1EsAproximada(gal.nombre)) aproximadaPintada = true;
       }).catch(function () { /* una galaxia que falla no tumba el campo entero */ });
     })).then(function () {
