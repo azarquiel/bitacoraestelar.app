@@ -138,7 +138,8 @@ del catálogo mala. Cerrado también aquí, todavía sin consultar nada.
   Tampoco se tocan los ángulos del RC3 ni los de las compañeras del #418.
 
 == ENMIENDA, 2026-12-30, POST-HOC: con qué nombre se pregunta por NGC 7594 ==
-Pendiente de que la acepte el dueño del ticket. Escrita después de ver las medidas, y cambia el resultado.
+ACEPTADA por el dueño el 2026-12-30, sabiendo que la imagen de PanSTARRS da 126° y no 80°. Escrita después de ver las
+medidas, y cambia el resultado.
   Qué decía la regla: NED por número PGC, nunca por nombre; si cae a más de 30″ de la posición del catálogo, buscar la
   causa, y si el PGC es de otro objeto, corregirlo y repetir. La enmienda es una excepción a «nunca por nombre».
   Qué pasó: por PGC 70992, NED da «UGC 12485 NOTES02», una entrada de notas a 13″. No llega a los 30″, así que la
@@ -180,7 +181,7 @@ Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: la
       NGC 3654       fuera        45     —     entra: UGC, 2MASS y Siena, a 18°
       UGC 8872       fuera        35     —     entra: 2MASS y SDSS, a 2°
       A 1353+18      fuera       121     —     entra: SDSS y Siena, a 3°
-      NGC 7594       fuera        80     —     entra: 2MASS y Siena, a 5° (por la enmienda, sin aceptar)
+      NGC 7594       fuera        80     —     entra: 2MASS y Siena, a 5° (por la enmienda)
       A 0551+78      fuera      fuera    —     UGC y 2MASS se contradicen, 46°
       A 0255+05      fuera      fuera    —     ninguna medida en NED ni en Siena
       A 2022+05      fuera      fuera    —     ninguna medida con b/a <= 0,8 (2MASS, 0,82)
