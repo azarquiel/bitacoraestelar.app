@@ -234,8 +234,10 @@
        el techo de 27 de la Ec. 5 (A/B: SB_FONDO_NULO = null y
        SB_SUELO_PINTADO = 27). No toca Cmin ni H2c (ADR 0001). */
     SB_FONDO_NULO: 25.08,
-    /* Luz ambiente que refleja la pantalla, en fracción de su blanco: el «viewing
-       flare» del 1 % del sRGB (https://www.w3.org/Graphics/Color/sRGB.html). */
+    /* Luz ambiente que refleja la pantalla, en fracción de su blanco. El 1 % es el «viewing
+       flare» de la propuesta de sRGB de 1996 (https://www.w3.org/Graphics/Color/sRGB.html).
+       La norma IEC 61966-2-1 da menos: 0,2 cd/m² sobre 80, el 0,25 %. Por qué sigue en
+       0,01: ADR 0069, «Enmienda». */
     REFLEJO_PANTALLA: 0.01,
     // Ganancia del lado OSCURO en la adaptación local (relativa a REALCE, el lado
     // brillante). 1 = simétrico → las siluetas oscuras recortan contra el fondo.
