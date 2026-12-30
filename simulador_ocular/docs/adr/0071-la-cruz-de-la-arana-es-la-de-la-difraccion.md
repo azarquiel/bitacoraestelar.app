@@ -205,14 +205,15 @@ mínimos de la difracción.
 - **La regla nueva.** En cada píxel y canal con cruz se calcula primero `n`, el nivel de hoy sin la cruz: la estrella con la luz
   difusa que tenga debajo. Con `V` la conversión de luz a nivel sobre el cielo pintado y `V⁻¹` su inversa, el nivel final es
   `V(V⁻¹(n) + S(difusa + cruz) − S(difusa))`. `S` es la luz pintada de una luz extensa, con la pérdida por la pupila de salida de la
-  decisión 2. Se suma ese incremento y no `S(cruz)`, la cruz sola sobre el cielo, porque `S` no es lineal. Con los dos cielos iguales da lo
-  mismo que hoy; fuera del disco, a 1 nivel como mucho. Donde no hay cruz, la cuenta no se toca, y L882-5 lo sigue juzgando byte a byte.
+  decisión 2, y «difusa» es toda la que haya debajo: niebla, globular y parche de PS1. Se suma ese incremento y no `S(cruz)`, la cruz
+  sola sobre el cielo, porque `S` no es lineal. Con los dos cielos iguales da lo mismo que hoy; fuera del disco, a 1 nivel como mucho.
+  Donde no hay cruz, la cuenta no se toca, y L882-5 lo sigue juzgando byte a byte.
 - **Descartado: sumar los niveles de la cruz y de la estrella.** Tampoco oscurece, pero la escala de niveles es logarítmica y la
   cruz saldría más viva sobre la estrella que la suma de las dos luces: se separa de ella entre 58 y 109 niveles.
 
 | Listón | Regla | Celdas | Predicción | Caso malo y su valor |
 |---|---|---|---|---|
-| L882-8 | en pantalla y dentro del disco: **a)** encender la araña no quita más de 6 niveles a ningún píxel; **b)** el disco con cruz está a 1 nivel como mucho del que da la regla escrita aparte en el arnés, canal a canal; **c)** fuera del disco y con luz difusa de 18 mag/arcsec² debajo, la espiga está a 1 nivel como mucho de la luz difusa más la cruz | a y b, doce: g 2 en 200 mm a 22, 30, 48, 100, 171, 200, 300 y 400×; g 4 a 200×; g 2 con 100 mm a 200×; g 2 con BP−RP 2 a 200×; g 2 a 200× con lienzo de 1440 px. c, dos: g 2 en 200 mm a 100 y 200× | a: de −1 a −6; b: 0; c: 0 | la cruz debajo de la estrella (el render de `c320eda`): *a* rechaza siete celdas (de −7 a −60) y *b* ocho (de 2 a 59; a 171× solo la caza *b*, con 2). Sumar niveles: *b* rechaza las doce, de 58 a 109. Sumar la cruz sola sobre el cielo: *c* rechaza las dos, 7 y 8 |
+| L882-8 | en pantalla y dentro del disco: **a)** encender la araña no quita más de 6 niveles a ningún píxel; **b)** el disco con cruz está a 1 nivel como mucho del que da la regla escrita aparte en el arnés, canal a canal; **c)** fuera del disco y con luz difusa de 18 mag/arcsec² debajo, la espiga está a 1 nivel como mucho de la luz difusa más la cruz | a y b, doce: g 2 en 200 mm a 22, 30, 48, 100, 171, 200, 300 y 400×; g 4 a 200×; g 2 con 100 mm a 200×; g 2 con BP−RP 2 a 200×; g 2 a 200× con lienzo de 1440 px. c, dos: g 2 en 200 mm a 100 y 200× | a: de −1 a −6; b: 0; c: 0 | la cruz debajo de la estrella (el render de `c320eda`): *a* rechaza siete celdas (de −7 a −60) y *b* ocho (de 2 a 59; a 171× solo la caza *b*, con 2). Sumar niveles: *b* rechaza las doce, de 58 a 109. Sumar la cruz sola sobre el cielo: *c* la rechaza a 100×, con 7 |
 
 - **De dónde sale el 6.** De la celda de 100×, donde los dos cielos son iguales y la regla nueva no cambia nada: ahí la cruz ya
   quita 6 niveles. Con la cruz de `24db396` eran 3. Lo causa `adaptacionLocal`, que oscurece el entorno de lo que brilla. Se declara y no se
@@ -222,8 +223,9 @@ mínimos de la difracción.
   de las doce celdas: g 2 en 200 mm a 22, 30, 48, 100, 200, 300 y 400×, g 4 a 200× y 100 mm a 200×. En ellas *a* no predice nada: comprueba
   que el render hace lo escrito. Sin ver quedaban 171×, la roja y la de 1440 px. Lo que juzga la regla es *b*, contra el arnés.
 - **Potencia.** *b* juzga la regla y *a* lo que ve el usuario, con la media de los tres canales. *a* sola no rechaza sumar niveles en
-  diez de las doce celdas. A 100× o menos, *b* no distingue la regla nueva de la de `c320eda`, porque ahí son la misma. El arnés comparte
-  con el render las conversiones entre luz y nivel, `ctxFotometrico` y `adaptacionLocal`: un error en ellas no se vería.
+  diez de las doce celdas. A 100× o menos, *b* no distingue la regla nueva de la de `c320eda`, porque ahí son la misma. *c* tampoco las
+  distingue, porque las dos dan 0: solo caza la lectura mala, y solo a 100×, porque a 200× esa lectura mezcla la resta de los dos cielos
+  (#892). El arnés comparte con el render las conversiones entre luz y nivel, `ctxFotometrico` y `adaptacionLocal`: un error en ellas no se vería.
 - **Grados de libertad.** Uno: cómo se suma la cruz, elegido entre dos tras medir las dos en una copia. La descartada allí sumaba niveles solo
   donde los dos cielos se separan; no es la de la tabla, que los suma siempre. Se eligió la suma de luces porque es la
   que coincide con la cuenta de hoy cuando los dos cielos son iguales.
@@ -235,4 +237,5 @@ mínimos de la difracción.
   cambia la pantalla sin araña, contra el criterio 5. Quedan dos formas de sumar luz extensa y estrella: deuda #892.
 - **Revisión antes de correr.** Un revisor limpio leyó `7ae61c5` y encontró cinco huecos: la regla admitía dos lecturas, faltaba la issue
   de deuda, no se decían las nueve celdas ya vistas, la razón del salto era de otra variante y no se declaraba el cambio del arnés en
-  L882-6. Los cinco se cierran aquí. Se añade la parte *c*; *a*, *b* y sus celdas no cambian.
+  L882-6. Los cinco se cierran aquí. Se añade la parte *c*; *a*, *b* y sus celdas no cambian. El mismo revisor leyó `69a9f80`, dio los
+  cinco por cerrados y encontró uno más: el caso malo de *c* a 200× medía otro defecto. Se quita esa cifra; la regla no cambia.
