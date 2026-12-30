@@ -11,7 +11,7 @@ const PNG=require(R0+'/scripts/lib_png.js'),R=window.BitacoraGaiaRender,P=window
 const B=require(R0+'/scripts/lib_bajar_parche.js')(R),L=require(R0+'/scripts/lib_parche_produccion.js')(R);
 const S=720,D=300,AFOV=52,SQM=21.5,arcmin=AFOV*60/M;
 async function gaia(g){const r=Math.max(g.ladoArcmin,arcmin)*0.75/60,q=`SELECT TOP 200000 ra, dec, phot_g_mean_mag, bp_rp FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= ${P.cfg.mascaraProf} AND 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',${g.ra},${g.dec},${r}))`;
- for(let i=0;;i++){try{const r=await fetch('https://gea.esac.esa.int/tap-server/tap/sync',{method:'POST',signal:AbortSignal.timeout(60000),body:new URLSearchParams({REQUEST:'doQuery',LANG:'ADQL',FORMAT:'json',QUERY:q})});if(!r.ok)throw new Error('HTTP '+r.status);return (await r.json()).data}catch(e){if(i>8)throw e;await new Promise(s=>setTimeout(s,4000))}}}
+ for(let i=0;;i++){try{const r=await fetch('https://gea.esac.esa.int/tap-server/tap/sync',{method:'POST',signal:AbortSignal.timeout(60000),body:new URLSearchParams({REQUEST:'doQuery',LANG:'ADQL',FORMAT:'json',QUERY:q})});if(!r.ok)throw new Error('HTTP '+r.status);const d=(await r.json()).data;if(d.length>=200000)throw new Error('Gaia recortada');return d}catch(e){if(i>8)throw e;await new Promise(s=>setTimeout(s,4000))}}}
 (async()=>{for(const n of NOMBRES){
  const busca=c=>c.find(g=>g[0]===n||g[1]===n),fn=busca(NUEVO),fv=busca(ANTES),g=L.galDeFila(fn);
  const est=(await gaia(g)).sort((a,b)=>a[2]-b[2]);

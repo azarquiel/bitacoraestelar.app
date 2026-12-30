@@ -8,7 +8,7 @@
 # Las ocho últimas del #418 (de NGC 1451 a NGC 67): HyperLEDA da un error de más de 20° o la contradice en más de 20° un ángulo que pasa esta regla.
 # Compañeras sin ángulo fiable, y por eso fuera del catálogo: NGC 3799 (se contradicen, 83°), MCG 3-27- 27 (57°), NGC 4864 (todas la dan casi redonda),
 # A 0936-04B y NGC 4410A (solo Siena, y la imagen no lo confirma: 53° y 22°).
-# Del corte general sin ángulo fiable: A 1300-17 y A 0327-04 se quedan con el de HyperLEDA (pa_hyperleda.tsv); cinco no entran (lista, allí).
+# Del corte general sin ángulo fiable: A 1300-17 y A 0327-04 se quedan con el de HyperLEDA (pa_hyperleda.tsv); cinco no entran (lista, allí). A NGC 7594 se le pregunta a NED como MCG 2-59- 22: por su PGC salen solo notas (enmienda en angulos_886.txt).
 # Decisión y control: simulador_ocular/docs/validacion/companeras_418.txt y angulos_886.txt. Medidas: angulos_ned_418.tsv y angulos_886.tsv, allí mismo; scripts/harness_418_angulos.py aplica la regla.
 # nombre	alt	PA	separación máxima	medidas	referencia (bibcode)
 	MCG -2- 1- 12	20	8	7	2004SDSS2.C...0000:

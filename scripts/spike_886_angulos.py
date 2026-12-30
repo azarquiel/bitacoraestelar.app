@@ -1,11 +1,12 @@
 """Medidas de NED, Siena y PanSTARRS de las dieciocho del #886, en el formato de angulos_886.tsv.
 
   python3 scripts/spike_886_angulos.py <salida.tsv> [nombre...]
+  python3 scripts/spike_886_angulos.py --identidad    qué objeto da NED por PGC y por los otros nombres, y a cuántos ″
 
 Sin nombres, las dieciocho. La fila de HyperLEDA no la escribe: sale de pa_hyperleda.tsv. NED va en serie y
 despacio, porque corta por ritmo; Siena y la imagen, en paralelo. Cada respuesta queda en $TMPDIR/spike_886/.
 """
-import sys, os, json, time, subprocess, hashlib, urllib.parse, math, xml.etree.ElementTree as ET
+import sys, os, re, json, time, subprocess, hashlib, urllib.parse, math, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 import spike_418_imagen as im
 # grupo, nombre, alt, PGC con el que se pregunta a NED, ra, dec, lado del recorte (″)
@@ -67,8 +68,9 @@ def tablas(b):
 def ned_diam(n):
     b=get('https://ned.ipac.caltech.edu/cgi-bin/nph-datasearch?'+urllib.parse.urlencode({'search_type':'Diameters','of':'xml_main','objname':n}),True)
     out=[]; fuera=[]
-    for c,filas in tablas(b):
-        if 'NED Position Angle' not in c: continue
+    T=[t for t in tablas(b) if 'NED Position Angle' in t[0]]
+    if not T: raise RuntimeError('NED contesta sin la columna del ángulo: '+n)
+    for c,filas in T:
         i={k:c.index(k) for k in ('Refcode','NED Frequency','NED Axis Ratio','NED Position Angle','Frequency targeted')}
         for f in filas:
             pa,q,fr=f[i['NED Position Angle']],f[i['NED Axis Ratio']],f[i['NED Frequency']]
@@ -88,7 +90,10 @@ def siena(ra,dec,pgc):
     for l in L[3:]:
         f=l.split('\t')
         if f[c.index('PGC')].strip()!=pgc: continue    # a 12,9″ de A 0255+05 está el otro núcleo de NGC 1128
-        if f[ip].strip(): out.append(('Siena(copia LEDA)' if not f[sm].strip() or float(f[sm])<=0 or (float(f[ip])==float(f[lp] or -1) and float(f[iq])==float(f[lq] or -1)) else 'Siena',float(f[ip]),f[iq].strip(),'2023ApJS..269....3M',float(f[0])))
+        if not f[ip].strip(): continue
+        copia=not f[sm].strip() or float(f[sm])<=0 or (float(f[ip])==float(f[lp] or -1) and float(f[iq])==float(f[lq] or -1))
+        # la copia va sin b/a: así el arnés no la cuenta como medida
+        out.append(('Siena',float(f[ip]),*(('','copia de HyperLEDA') if copia else (f[iq].strip(),'2023ApJS..269....3M')),float(f[0])))
     return sorted(out,key=lambda x:x[-1])[:1]
 def imagen(ra,dec,lado):
     return im.angulo(*im.lee_fits(get(im.URL.format(ra,dec,lado/3600,im.N,im.N))))
@@ -100,21 +105,28 @@ def una(l):
     g,n,a,obj,ra,dec,lado=l
     obj=EN_NED.get(obj,obj)
     pref,nra,ndec=ned_pos(obj)
-    if nra is None: return l,None,'NED no la resuelve',[],[],[],None
+    if nra is None: raise RuntimeError('NED no resuelve '+obj)
     filas,fuera=ned_diam(obj)
     return l,pref,sep(float(ra),float(dec),nra,ndec),(nra,ndec),filas,fuera
+def identidad():
+    for l in LISTA.split('\n'):
+        g,n,a,obj,ra,dec,lado=l.split('\t')
+        for x in dict.fromkeys((obj,EN_NED.get(obj,obj),n,a)):
+            m=re.match(r'MCG +([+-]?\d+)- *(\d+)- *(\d+)$',x)
+            pref,nra,ndec=ned_pos('MCG %+03d-%02d-%03d'%tuple(map(int,m.groups())) if m else x)
+            print(n,'|',x,'->',pref,'' if nra is None else '%.1f″'%sep(float(ra),float(dec),nra,ndec),flush=True)
 def main(sal,*nombres):
     L=[l.split('\t') for l in LISTA.split('\n')]
     L=[l for l in L if not nombres or l[1] in nombres or l[2] in nombres]
     N=[una(l) for l in L]
     with ThreadPoolExecutor(4) as ex:
-        S=list(ex.map(lambda r: siena(*r[3],r[0][3].split()[1]) if r[1] else [],N))
+        S=list(ex.map(lambda r: siena(*r[3],r[0][3].split()[1]),N))
         I=list(ex.map(lambda r: imagen(*r[3],float(r[0][6])),N))
     with open(sal,'w') as f:
         for r,s,i in zip(N,S,I):
             g,n,a=r[0][:3]
-            print('#',n or a,'| NED:',r[1],'| a %s"'%(r[2] if isinstance(r[2],str) else '%.1f'%r[2]),'| fuera:',r[5])
+            print('#',n or a,'| NED:',r[1],'| a %.1f"'%r[2],'| fuera:',r[5],'' if i else '| la imagen no da ángulo')
             for x in r[4]: f.write('\t'.join([g,n,a,x[0],'%.1f'%x[1],x[2],x[3]])+'\n')
             for x in s: f.write('\t'.join([g,n,a,x[0],'%.1f'%x[1],x[2],x[3]])+'\n')
             if i: f.write('\t'.join([g,n,a,'imagen',str(i[0]),str(i[1]),'toca el borde' if i[3] else ''])+'\n')
-if __name__=='__main__': main(*sys.argv[1:])
+if __name__=='__main__': identidad() if sys.argv[1:]==['--identidad'] else main(*sys.argv[1:])

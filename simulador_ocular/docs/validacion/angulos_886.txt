@@ -137,12 +137,27 @@ del catálogo mala. Cerrado también aquí, todavía sin consultar nada.
   contrastan: el ticket solo pide las de e_PA > 20°. En el #418, de 59 así comparadas, 2 distaban más de 20°.
   Tampoco se tocan los ángulos del RC3 ni los de las compañeras del #418.
 
+== ENMIENDA, 2026-12-30, POST-HOC: con qué nombre se pregunta por NGC 7594 ==
+Pendiente de que la acepte el dueño del ticket. Escrita después de ver las medidas, y cambia el resultado.
+  Qué decía la regla: NED por número PGC; si cae a más de 30″ de la posición del catálogo, buscar la causa, y si el PGC
+  es de otro objeto, corregirlo y repetir.
+  Qué pasó: por PGC 70992, NED da «UGC 12485 NOTES02», una entrada de notas sin medidas, a 13″. No llega a los 30″,
+  así que la regla no mandaba mirar. Pero no es la galaxia: NED la tiene como IC 5306, a 1,2″, y a ese objeto lleva
+  MCG 2-59- 22, que es el otro nombre de NGC 7594 en el RC3. «NGC 7594» en NED es IC 1478, a 192″.
+  Las distancias las da scripts/spike_886_angulos.py --identidad.
+  Qué cambia: en NGC 7594 se pregunta por MCG 2-59- 22. No se mueve ningún tope.
+  Con la enmienda: 2MASS 80° y Siena 85°, a 5°. Entra con 80°, y con ella su compañera IC 1478.
+  Sin ella: solo Siena, y la imagen (126°) no la confirma. No entran ni NGC 7594 ni IC 1478: 10 de 18 y 5185 filas.
+  Para deshacerla: quitar NGC 7594 de mapa/datos/pa_ned.tsv y de scripts/test_galaxias_sin_bt.js, su medida de 2MASS de
+  angulos_886.tsv, y correr scripts/gen_galaxias.py.
+
 == RESULTADOS, 2026-12-30 ==
 Medidas: angulos_886.tsv. Las juzga scripts/harness_418_angulos.py, que sale con 0. Medido después de 7614a67,
 sin cambiar la regla. NED, Siena y PanSTARRS contestaron para las dieciocho.
 Corregido el mismo día, antes de publicar: NED estuvo horas entre 503 y páginas de error con código 200 («We can't start
 the database search program»), y la primera pasada leyó cuatro de esas páginas como «sin medida»: NGC 7594, A 1353+18,
 NGC 1670 y NGC 3654. Repetidas, las cuatro tienen medida. scripts/spike_886_angulos.py ya no acepta esas páginas.
+Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: las 76 filas salen idénticas.
 
 -- Qué ángulo queda --
       galaxia        hoy        ahora   giro   por qué
@@ -200,10 +215,8 @@ NGC 1670 y NGC 3654. Repetidas, las cuatro tienen medida. scripts/spike_886_angu
   es el bueno (HyperLEDA y NED coinciden) y la mala es la posición del RC3: se siguió con la de NED. El medidor imprime
   todo junto, así que su ángulo ya se había visto al buscar la causa; no influye, porque todas sus medidas tienen
   b/a > 0,8.
-  NGC 7594: NED da ese nombre a IC 1478, a 192″. Por PGC 70992 sale una entrada de notas sin medidas («UGC 12485 NOTES02»,
-  a 13″); la galaxia está en NED como IC 5306, MCG +02-59-022, a 1,2″ de la posición de HyperLEDA de PGC 70992. Se tomó
-  esa. Decidido después de ver que por PGC no había medidas, y sí cambia el resultado: con la entrada de notas quedaba
-  solo Siena, sin confirmar, y no entraba. En las otras diecisiete, el PGC y el otro nombre llevan al mismo objeto.
+  NGC 7594 no se preguntó por su PGC: es la enmienda de arriba. En las otras diecisiete, el PGC y el otro nombre
+  llevan al mismo objeto de NED (scripts/spike_886_angulos.py --identidad).
 
 -- Catálogo contra main 24db396 --
   5181 filas antes, 5187 ahora. Entran las cinco de arriba e IC 1478, compañera de NGC 7594 (30°, del RC3), como se
@@ -217,10 +230,11 @@ NGC 1670 y NGC 3654. Repetidas, las cuatro tienen medida. scripts/spike_886_angu
 -- Qué se ve --
   Las seis que entran se ven con 300 mm y cielo de 21,5. Píxeles sobre el umbral a 600 aumentos: NGC 7594 803,
   A 1353+18 848, IC 1478 900, NGC 2623 1322, UGC 8872 3036 y NGC 3654 3768
-  (scripts/harness_859_visibilidad.js <galaxias-datos.js de main> <el nuevo>).
+  (scripts/harness_859_visibilidad.js <galaxias-datos.js de 24db396> <el de 36d0e3d>).
   Los seis giros no se notan: la forma la pone la imagen de PanSTARRS, y el ángulo del catálogo solo entra en
   la máscara, el anclaje y el halo. Pintadas con el ángulo viejo y el nuevo a 200 aumentos, y las dos que más
-  giran también a 600, ningún píxel cambia más de 1 nivel de 255 (scripts/spike_886_vistas.js).
+  giran también a 600, ningún píxel cambia más de 1 nivel de 255
+  (scripts/spike_886_vistas.js <galaxias-datos.js de 24db396> 200 <nombre>..., con el catálogo de 36d0e3d).
 
 -- Deuda --
   A 1300-17 y A 0327-04 siguen con un ángulo de HyperLEDA de error mayor de 20°: #893.
