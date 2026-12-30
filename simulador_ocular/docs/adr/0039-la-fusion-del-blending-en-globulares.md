@@ -237,7 +237,8 @@ mueven):
   completitud `c(m, r)` para m > 18) cuadre con el catálogo de M13. Cubre el
   criterio 3 y la conservación.
 - #591: que el arnés mida con `m_res(x, y)` y que la condición del fondo se
-  vuelva a prerregistrar.
+  vuelva a prerregistrar. **Hecho en §0 quinquies: pasa** (guion aparte, sobre
+  DR4).
 
 ## Atribución de los fallos del modelo (#590, spike, 2026-11-20)
 
@@ -2960,6 +2961,28 @@ regla y el listón no cambian. Huecos cerrados antes de medir:
 5. T casi no vigila de 2 a 8 r_h. Declarado.
 6. La «Regla del veredicto» de §0 bis seguía pidiendo el p95. Anotada.
 
+**Resultado (2026-12-31, `fondo_local_591.txt`): PASA.** Un solo intento, con el
+guion y la regla de `7920656`.
+
+| qué | M13 con DR4 | listón | juguete sano |
+|---|---|---|---|
+| pasadas hasta quedarse quieto, desde +∞ y desde −∞ | 3 y 3 | menos de 60 | mediana 4 y 4 |
+| T en 0,5-8 r_h | 0,1870 % | ≤ 0,30 % | mediana 0,08 %, p95 0,3179 % |
+| T del control, parar en 2 pasadas | 0,3785 % | > 0,30 % | mediana 1,52 % |
+
+- El signo sale como se predijo: ninguna estrella que solo vea −∞, y la luz que
+  cambia de lado está en 0,5-1 r_h (0,1501 %) y 1-2 r_h (0,0368 %). Más allá, 0.
+- T es más del doble de la mediana del juguete, y queda dentro de lo que dan los
+  campos sanos. No se lee como apelotonamiento.
+- **El control pasa por poco.** M13 se queda quieto antes que el modelo, así que
+  parar en 2 pasadas estropea menos. La regla puede decidir, pero en M13 caza
+  peor el parar antes de tiempo que en el juguete. Que nada cambie se comprueba
+  aparte.
+- Informativo: si cada estrella contara su propia luz, T sería 0,4461 %.
+- Con esto el fondo local deja de ser una de las condiciones pendientes. El
+  veredicto de §0 bis sigue en «no se puede todavía» por el criterio 3 y la
+  conservación, que son de #590.
+
 ## Resultados (2026-11-16)
 
 Salida completa: `node scripts/harness_fusion_blending.js --banda G` (M13, 467 mm, 173×,
@@ -3305,7 +3328,7 @@ ADR 0012 tal como está.
 **5. Quitar anillos no mueve listones.** Siguen vigentes los de §0 ter
 (conservación, |q − 1| ≤ 2σ), §0 quater (criterio 3, |R2v − 1| ≤ 2σ, solo
 anillos con potencia), el criterio 2 y el fondo local (p95 ≤ 0,1; **sustituido
-por §0 quinquies, #591**). Esta
+por §0 quinquies, #591, que pasó el 2026-12-31**). Esta
 sección cambia el **alcance** de la implementación, no la regla.
 
 **Candidato apuntado, sin decidir: suelo sistemático en σ.** Los σ de §0 ter
