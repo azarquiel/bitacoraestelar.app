@@ -18,7 +18,7 @@
    corto es lo que evita acabar esperando a que arranque el más gordo.
 
      node scripts/bateria.js              toda la batería
-     node scripts/bateria.js --rapida     salta los lentos (los de LENTOS)
+     node scripts/bateria.js --rapida     salta los lentos (los de LENTOS) y cierra la red
      node scripts/bateria.js --solo grano corre los que casen con el texto
      node scripts/bateria.js -j 4         otra concurrencia */
 'use strict';
@@ -49,6 +49,14 @@ var LENTOS = [
   'test_harness_halo_v7.js',           //  33 s
   'test_grano_malla.js'                //  31 s
 ];
+/* --rapida es lo que corre cada PR: con la red abierta, su duración y su color
+   dependían de servidores ajenos (#903). El test que salga a la red falla con
+   ERR_ACCESS_DENIED; lo que necesite va a scripts/fixtures/.
+   shortcut: solo cierra la red de node; un `curl` lanzado por un test se escapa,
+   subir a un contenedor sin red si alguno lo hace. */
+var SIN_RED = ['--permission', '--allow-fs-read=*', '--allow-fs-write=*', '--allow-child-process',
+               '--allow-worker', '--disable-warning=SecurityWarning'];
+var CON_SERVIDOR_LOCAL = ['test_consumidores_dso.js'];   // levanta el suyo en 127.0.0.1
 /* Fallos ESPERADOS: rojos conocidos, cada uno con su ticket. No es una tapadera
    —el test sigue corriendo y su salida sigue saliendo— es la LÍNEA BASE: sin
    ella, cuatro rojos de fondo hacen que el quinto, el que sí acaba de romper
@@ -109,7 +117,8 @@ function lanzar() {
 function correr(f) {
   vivos++;
   var t0 = Date.now(), trozos = [];
-  var p = spawn(process.execPath, [path.join(DIR, f)], { cwd: path.dirname(DIR) });
+  var permisos = !rapida ? [] : CON_SERVIDOR_LOCAL.indexOf(f) >= 0 ? SIN_RED.concat('--allow-net') : SIN_RED;
+  var p = spawn(process.execPath, permisos.concat(path.join(DIR, f)), { cwd: path.dirname(DIR) });
   p.stdout.on('data', function (c) { trozos.push(c); });
   p.stderr.on('data', function (c) { trozos.push(c); });
   p.on('close', function (codigo) {

@@ -68,8 +68,8 @@ jobs:
       # se quedó sin proyecto sin que nada avisara). Misma versión que el tsc local.
       - name: Tipos JS (tsc)
         run: npx -y -p typescript@7.0.2 tsc -p jsconfig.json
-      # --rapida salta los 13 tests de más de 30 s (ver LENTOS en bateria.js):
-      # esos siguen siendo cosa de lanzarlos a mano antes de dar una rama por buena.
+      # --rapida cierra la red y salta los tests de más de 30 s (LENTOS en bateria.js): los
+      # lentos siguen siendo cosa de lanzarlos a mano antes de dar una rama por buena.
       - run: node scripts/bateria.js --rapida
 
   iso-audit:
