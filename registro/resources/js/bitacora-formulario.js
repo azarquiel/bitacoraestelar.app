@@ -1433,7 +1433,7 @@
       spin:ov.querySelector('.sim-gen-spin'), usar:ov.querySelector('.sim-gen-usar'),
       info:ov.querySelector('.sim-gen-info'), badge:ov.querySelector('.sim-gen-badge'),
       origen:ov.querySelector('.sim-gen-origen'), sqm:ov.querySelector('.sim-gen-sqm'),
-      marca:ov.querySelector('.sim-gen-marca'),
+      marca:ov.querySelector('.sim-gen-marca'), penumbra:ov.querySelector('.sim-gen-penumbra'),
       marcaPunta:ov.querySelector('.sim-gen-marca .punta'),
       marcaSep:ov.querySelector('.sim-gen-marca .sep')
     };
@@ -1516,7 +1516,7 @@
     _simPasoX=_simPasoY=0;
     ov.querySelector('.sim-gen-sqm').value = d.sqm;   // parte del cielo de la observación
     // La ventana se reutiliza: el aviso se vuelve a poner para que salga siempre plegado.
-    if(window.BitacoraPenumbra) ov.querySelector('.sim-gen-penumbra').innerHTML=BitacoraPenumbra.html();
+    if(window.BitacoraPenumbra) _simNodos.penumbra.innerHTML=BitacoraPenumbra.html();
     ov.style.display='flex';
     pintarSim();
   }
