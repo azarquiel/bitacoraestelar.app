@@ -1,0 +1,11 @@
+# Fuera del grafo de graphify: extraerlos gasta tokens y no aportan relaciones.
+# Volcados de cifras de los arneses de validación (los .md sí entran).
+simulador_ocular/docs/validacion/**/*.txt
+
+# Imágenes: graphify lanza un agente por cada una.
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
