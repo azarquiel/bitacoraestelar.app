@@ -228,8 +228,8 @@ Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: la
 
 -- Catálogo contra main 24db396 --
   5181 filas antes, 5187 ahora (5185 sin la enmienda). Entran las cinco de arriba e IC 1478, compañera de NGC 7594
-  (30°, del RC3), como se esperaba; las compañeras pasan de 646 a 647. Cambia solo el ángulo de las seis de arriba. No sale ninguna. Medianas
-  de r_e/semieje iguales.
+  (30°, del RC3), como se esperaba; las compañeras pasan de 646 a 647. Cambia solo el ángulo de las seis de
+  arriba. No sale ninguna. Medianas de r_e/semieje iguales.
   Sigue sin haber alargadas de B 13,5 o más con un ángulo que no dé ninguna tabla (scripts/test_galaxias_sin_bt.js).
   Banco DSO: ninguna de las dieciocho cae en el parche ni en el campo vecino publicado de las 68 fichas; la más
   cercana queda a 131′ (scripts/spike_886_banco.py). No hay que republicar ninguna.
@@ -244,5 +244,8 @@ Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: la
   giran también a 600, ningún píxel cambia más de 1 nivel de 255
   (scripts/spike_886_vistas.js <galaxias-datos.js de 24db396> 200 <nombre>..., con el catálogo de 36d0e3d).
 
--- Deuda --
-  A 1300-17 y A 0327-04 siguen con un ángulo de HyperLEDA de error mayor de 20°: #893.
+-- Las dos que se quedan con HyperLEDA: ACEPTADO por el dueño el 2026-12-30 (#893) --
+  A 1300-17 (104 ± 22) y A 0327-04 (89 ± 33) llevan un ángulo de error mayor de 20° y ninguna otra fuente da uno
+  que pase la regla. El dueño lo acepta como definitivo, con estos datos delante: en A 1300-17 la imagen da 117°,
+  a 13°; en A 0327-04 Siena da 106°, a 17°, y la imagen 135°, a 46°. La regla no cambia: es una decisión sobre
+  estas dos galaxias, tomada después de ver las medidas. Si sale otra medida publicada, se vuelve a mirar.

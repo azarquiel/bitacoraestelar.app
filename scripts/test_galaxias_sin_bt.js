@@ -90,7 +90,7 @@ ok(comp.length > 100 && !solas.length, comp.length + ' compañeras, todas con B 
 ok(!ausentes.length, 'cada una sale una vez en el campo de su anfitriona; no: ' + ausentes.slice(0, 5).join(', '));
 ok(!repetidas.length, 'y la anfitriona no sale repetida; sí: ' + repetidas.slice(0, 5).join(', '));
 // Una alargada de B 13,5 o más que el RC3 trae sin ángulo lo lleva de HyperLEDA o de NED, o no entra: a 0° sería inventado.
-// shortcut: estas dos llevan un ángulo de HyperLEDA con más de 20° de error, hasta que otra fuente dé uno fiable (#893).
+// Estas dos llevan un ángulo de HyperLEDA con más de 20° de error: aceptado por el dueño el 2026-12-30 (#893, angulos_886.txt).
 var SIN_OTRA_FUENTE = ['A 1300-17', 'A 0327-04'];
 var conAngulo = {}, dudosas = [];
 ['pa_hyperleda.tsv', 'pa_ned.tsv'].forEach(function (f) {
