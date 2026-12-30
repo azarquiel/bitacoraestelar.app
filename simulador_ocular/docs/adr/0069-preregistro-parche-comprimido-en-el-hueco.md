@@ -2,6 +2,7 @@ Fecha: 2026-12-24
 Estado: medido (cumple todos los listones en los 20 objetos de la reserva), pendiente del juicio del dueño en producción; enmienda post hoc del 30-12-2026 sobre la procedencia del 0,01, sin cambiar la ley
 Ticket #856. Toca producción: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (cómo se pinta el parche de PS1) y sustituye las propuestas no adoptadas de `0067-preregistro-parche-conserva-contraste-en-pantalla.md` y `0068-preregistro-parche-sin-sombra-del-realce.md`
+Nota (2026-12-30): la deuda #857 que cita este ADR está cerrada. Las dos leyes se quedan, con el criterio de `0072-el-reflejo-solo-se-compensa-donde-la-pantalla-de-la-norma-lo-pide.md`; el realce sigue en #899 y el borrado de estrellas y nudos en nebulosas, en #898.
 
 # 0069 · Prerregistro: el parche de PS1 conserva el contraste, y lo que no cabe en la pantalla se comprime
 
