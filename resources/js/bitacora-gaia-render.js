@@ -723,9 +723,7 @@
       var luzDifusa = difuso;
       if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) difuso = sobreCielo(difuso, Fp);
       for (var ch = 0; ch < canales; ch++) {
-        // La cruz de la araña es luz extensa: entra con el difuso y pierde con la pupila de salida, sin umbral ni realce (ADR 0071).
-        var fondo = cruz && cruz[i * 3 + ch] > 0 ? sobreCielo(luzDifusa + cruz[i * 3 + ch] * c.Fref, Fp) : difuso;
-        var F = fondo;
+        var F = difuso;
         if (estrellas) {
           var v = estrellas[i * 3 + ch];
           /* BUG (contaminación lumínica): v ya es un valor de pantalla (el
@@ -752,10 +750,17 @@
         /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
            FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
            valorDeFlujo(F, Fcielo) de siempre. */
-        salida[ch][i] = c.nivelFondo + (c.FcieloEstrella === c.FcieloPintado
+        var nivel = c.FcieloEstrella === c.FcieloPintado
           ? valorDeFlujo(F, c.FcieloPintado, c.rango)
-          : valorDeFlujo(fondo, c.FcieloPintado, c.rango)
-            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(fondo, c.FcieloEstrella, c.rango));
+          : valorDeFlujo(difuso, c.FcieloPintado, c.rango)
+            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(difuso, c.FcieloEstrella, c.rango);
+        /* La cruz de la araña es luz extensa: pierde con la pupila de salida, sin umbral ni realce. Se suma a la luz
+           ya pintada, no debajo de la estrella: debajo, con dos cielos, oscurecía el disco (ADR 0071, L882-8). */
+        if (cruz && cruz[i * 3 + ch] > 0) {
+          nivel = valorDeFlujo(flujoDeValor(nivel, c.FcieloPintado, c.rango)
+            + sobreCielo(luzDifusa + cruz[i * 3 + ch] * c.Fref, Fp) - difuso, c.FcieloPintado, c.rango);
+        }
+        salida[ch][i] = c.nivelFondo + nivel;
       }
     }
     var im = ctx.createImageData(SIZE, SIZE), k, j;
