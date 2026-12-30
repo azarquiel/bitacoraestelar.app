@@ -7,7 +7,11 @@
    Tres trozos independientes, a la vez (minuto y medio):
    for p in 1 2 3; do node scripts/spike_591_juguete.js --parte $p > $TMPDIR/j591_$p.txt & done; wait
    cat $TMPDIR/j591_[123].txt > simulador_ocular/docs/validacion/juguete_591.txt
-   Sin --parte corre los tres seguidos; --campos N cambia los 200 campos. */
+   Sin --parte corre los tres seguidos; --campos N cambia los 200 campos.
+
+   --dr4: la mezcla que trae la web con DR4 (ADR 0066) en vez de todo lo débil liso. Por debajo de
+   mCutGeneracion salen también las estrellas que la completitud de DR4 deja pasar hasta G 20 y el velo es
+   solo lo que falta. Salida aparte: simulador_ocular/docs/validacion/juguete_591_dr4.txt */
 'use strict';
 global.window = {};
 global.document = undefined;
@@ -15,11 +19,13 @@ require('../resources/js/bitacora-gaia-render.js');
 require('../resources/js/lf-globulares-datos.js');
 require('../simulador_ocular/resources/js/globulares-datos.js');
 require('../resources/js/bitacora-cumulos.js');
+require('../resources/js/bitacora-cumulos-m10.js');
 var FL = require('./fondo_local.js');
 var R = global.window.BitacoraGaiaRender, C = global.window.BitacoraCumulos;
 function arg(n, d) { var i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : d; }
 var CAMPOS = arg('campos', 200), D = 467, MAG = 173, SQM = 21, TOPE = 60, PARTE = arg('parte', 0);
-function toca(p) { return !PARTE || PARTE === p; }
+var DR4 = process.argv.indexOf('--dr4') > 0 || require.main !== module, GTOPE = 20;   // gmax del banco DR4
+function toca(p) { return require.main === module && (!PARTE || PARTE === p); }
 
 var e = global.window.BITACORA_GLOBULARES.filter(function (f) { return f[0] === 'NGC 6205'; })[0];
 var CUM = { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7],
@@ -45,21 +51,48 @@ for (var j = 0; j < NP; j++) cdf[j + 1] = cdf[j] + 2 * Math.PI * h * (pob.sigma(
 var DENTRO = cdf[NP];
 function radio(u) { u *= DENTRO; var a = 0, b = NP; while (b - a > 1) { var c = (a + b) >> 1; if (cdf[c] <= u) a = c; else b = c; }
   return (a + (u - cdf[a]) / (cdf[b] - cdf[a] || 1)) * h; }
-function velo(r) { return pob.sigma(r) * pob.velo(r, 1, function () { return 0; }, MCUT); }
+// Con DR4, c y el velo van tabulados en la rejilla de la CDF (0,2″) e interpolados: exactos, cada estrella recorre toda la LF.
+function enRejilla(f) {
+  var t = new Float64Array(NP + 1); for (var j = 0; j <= NP; j++) t[j] = f(j * h);
+  return function (r) { var j = Math.min(NP - 1, Math.floor(r / h)); return t[j] + (r / h - j) * (t[j + 1] - t[j]); };
+}
+var cBin = {}, falta = null;
+function cDr4(m, r) { return pob.completitud(m, r, GTOPE, 'dr4'); }
+function c(m, r) { return (cBin[m] = cBin[m] || enRejilla(function (q) { return cDr4(m, q); }))(r); }
+function velo(r) {
+  if (!DR4) return pob.sigma(r) * pob.velo(r, 1, function () { return 0; }, MCUT);
+  falta = falta || enRejilla(function (q) { return pob.velo(q, 1, cDr4, MCUT); });
+  return pob.sigma(r) * falta(r);
+}
 function estrella(x, y, m) { var r = Math.hypot(x, y); return { x: x, y: y, r: r, m: m, F: flujo(m), velo: velo(r) }; }
 function campo(sem) {
   var z = azar(sem), S = [], mk = pob.magnitudes, paso = mk[1] - mk[0];
-  for (var k = 0; k < mk.length && mk[k] <= MCUT; k++) {
+  for (var k = 0; k < mk.length && (DR4 || mk[k] <= MCUT); k++) {
+    if (mk[k] > MCUT + 3) break;   // G 20 queda a menos de 3 mag de V 18: más allá c = 0
     var esp = pob.estrellasPorBin[k] * DENTRO, n = Math.floor(esp) + (z() < esp % 1 ? 1 : 0);
-    while (n--) { var r = radio(z()), t = 2 * Math.PI * z(); S.push(estrella(r * Math.cos(t), r * Math.sin(t), mk[k] + (z() - 0.5) * paso)); }
+    while (n--) { var r = radio(z()), t = 2 * Math.PI * z();
+      if (mk[k] > MCUT && z() >= c(mk[k], r)) continue;
+      S.push(estrella(r * Math.cos(t), r * Math.sin(t), mk[k] + (z() - 0.5) * paso)); }
   }
-  return S;
+  return DR4 ? preparar(S) : S;
+}
+// La luz de V ≤ 18 en 0,5-8 r_h, el denominador de T, se cuenta antes de apartar las que nunca se ven.
+function preparar(S) {
+  var Q = FL.apartar(S, mRes(0), RADIO);
+  Q.luz = S.reduce(function (l, s) { return l + (anillo(s) >= 3 && s.m <= MCUT ? s.F : 0); }, 0);
+  return Q;
 }
 function dos(S, extra, v) {
   v = v || FL.vecinas(S, RADIO);
   return [Infinity, -Infinity].map(function (a) {
     return FL.fondoLocal(S, Object.assign({ radio: RADIO, mRes: mRes, arranque: a, vecinas: v, pasadas: TOPE }, extra));
   });
+}
+/* T: luz que cambia de lado entre arranques, sobre la luz de V ≤ 18 en 0,5-8 r_h. */
+function T(S, extra, v) {
+  var d = dos(S, extra, v), dif = 0, tot = 0;
+  S.forEach(function (s, n) { if (anillo(s) >= 3) { tot += s.F; if (d[0].vista[n] !== d[1].vista[n]) dif += s.F; } });
+  return dif / (S.luz || tot);
 }
 function cuantil(v, q) { v = v.slice().sort(function (a, b) { return a - b; }); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : NaN; }
 function pct(x, n) { return (100 * x / n).toFixed(1) + ' %'; }
@@ -89,6 +122,7 @@ function resumen(titulo, extra) {
 
 if (toca(1)) {
 console.log('# Campo de juguete del #591 — M13 del MODELO, sin filas de Gaia');
+if (DR4) console.log('Mezcla de DR4: estrellas sueltas hasta G 20 con su completitud; liso, solo lo que falta (V > ' + MCUT + ')');
 console.log('D ' + D + ' mm, ' + MAG + '×, SQM ' + SQM + '; apertura circular de diámetro θ_R/M = ' + L.toFixed(2) + '″; ' + CAMPOS + ' campos, semillas 1000 en adelante');
 var ant = -Infinity, mono = true;
 for (var I = 30 * FC; I > 1e-4 * FC; I *= 0.99) { var mm = mRes(I); if (mm < ant) mono = false; ant = mm; }
@@ -134,13 +168,7 @@ for (i = 0; i < CAMPOS; i++) {
 PS.forEach(function (p, k) { console.log(String(p).padEnd(8) + '| ' + pct(mal[k], CAMPOS).padEnd(10) + '| ' + (100 * luzMal[k] / CAMPOS).toFixed(4) + ' %'); });
 }
 if (toca(3)) {
-/* Alternativa a la igualdad exacta: T = luz que cambia de lado entre arranques, sobre la luz de 0,5-8 r_h.
-   El listón es el p95 de campos sanos (semillas 1000…); falsos suspensos y potencia, en otros campos (50000…). */
-function T(S, extra, v) {
-  var d = dos(S, extra, v), dif = 0, tot = 0;
-  S.forEach(function (s, n) { if (anillo(s) >= 3) { tot += s.F; if (d[0].vista[n] !== d[1].vista[n]) dif += s.F; } });
-  return dif / tot;
-}
+/* Alternativa a la igualdad exacta: T. El listón es el p95 de campos sanos (semillas 1000…); falsos suspensos y potencia, en otros campos (50000…). */
 var CASOS = [['sano (falso suspenso)', {}], ['cuenta su propia luz', { conPropia: true }], ['para en 1 pasada', { pasadas: 1 }], ['para en 2 pasadas', { pasadas: 2 }],
   ['para en 3 pasadas', { pasadas: 3 }], ['para en 4 pasadas', { pasadas: 4 }], ['para en 5 pasadas', { pasadas: 5 }]];
 var sano = [], Ts = CASOS.map(function () { return []; });
@@ -149,11 +177,14 @@ for (i = 0; i < CAMPOS; i++) {
   S = campo(50000 + i); var vec = FL.vecinas(S, RADIO);
   CASOS.forEach(function (c, k) { Ts[k].push(T(S, c[1], vec)); });
 }
-var liston = cuantil(sano, .95);
+var liston = DR4 ? 0.003 : cuantil(sano, .95);   // con DR4, el que aceptó el dueño: no se vuelve a elegir
 console.log('\n## Alternativa: T, luz que cambia de lado en 0,5-8 r_h');
-console.log('Listón = p95 de los campos sanos: ' + (100 * liston).toFixed(4) + ' % (mediana ' + (100 * cuantil(sano, .5)).toFixed(4) + ' %, máx ' + (100 * Math.max.apply(null, sano)).toFixed(4) + ' %)');
+console.log((DR4 ? 'Listón: 0,30 %, fijado antes. p95 de los campos sanos: ' : 'Listón = p95 de los campos sanos: ') + (100 * cuantil(sano, .95)).toFixed(4) + ' % (mediana ' + (100 * cuantil(sano, .5)).toFixed(4) + ' %, máx ' + (100 * Math.max.apply(null, sano)).toFixed(4) + ' %)');
 console.log('caso, en campos nuevos | suspende | T mediana');
 CASOS.forEach(function (c, k) {
   console.log(c[0].padEnd(23) + '| ' + pct(Ts[k].filter(function (x) { return x > liston; }).length, CAMPOS).padEnd(9) + '| ' + (100 * cuantil(Ts[k], .5)).toFixed(4) + ' %');
 });
 }
+
+module.exports = { FL: FL, R: R, CUM: CUM, cielo: cielo, D: D, rh: rh, RADIO: RADIO, RMAX: RMAX, MCUT: MCUT, ANILLOS: ANILLOS, TOPE: TOPE,
+                   mRes: mRes, estrella: estrella, preparar: preparar, anillo: anillo, dos: dos, T: T, cuantil: cuantil };

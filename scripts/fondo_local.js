@@ -4,8 +4,8 @@
    la pone quien llama, leída de producción (ADR 0008). */
 'use strict';
 
-/* Vecinas a ≤ radio de cada estrella, sin ella misma. */
-function vecinas(estrellas, radio) {
+/* Vecinas a ≤ radio de cada estrella, sin ella misma. Con `solo`, únicamente las de las estrellas que lo cumplen. */
+function vecinas(estrellas, radio, solo) {
   var celdas = new Map(), r2 = radio * radio;
   function k(i, j) { return i + ',' + j; }
   estrellas.forEach(function (s, n) {
@@ -14,6 +14,7 @@ function vecinas(estrellas, radio) {
     celdas.get(c).push(n);
   });
   return estrellas.map(function (s, n) {
+    if (solo && !solo(s)) return [];
     var i = Math.floor(s.x / radio), j = Math.floor(s.y / radio), v = [];
     for (var a = i - 1; a <= i + 1; a++) for (var b = j - 1; b <= j + 1; b++)
       (celdas.get(k(a, b)) || []).forEach(function (q) {
@@ -49,4 +50,18 @@ function fondoLocal(estrellas, o) {
   return { vista: vista, mRes: mRes, pasadas: Infinity, cambian: cambian };
 }
 
-module.exports = { vecinas: vecinas, fondoLocal: fondoLocal };
+/* Las más débiles que mMax (el límite sobre cielo limpio) no se ven con ningún fondo: se apartan y su luz
+   pasa al velo de las demás. Mismo resultado que iterarlas, con la lista corta. Devuelve copias. */
+function apartar(estrellas, mMax, radio) {
+  var quedan = estrellas.filter(function (s) { return s.m <= mMax; }), area = Math.PI * radio * radio;
+  var v = vecinas(estrellas, radio, function (s) { return s.m <= mMax; }), k = 0;
+  estrellas.forEach(function (s, n) {
+    if (s.m > mMax) return;
+    var luz = 0;
+    v[n].forEach(function (q) { if (estrellas[q].m > mMax) luz += estrellas[q].F; });
+    quedan[k++] = Object.assign({}, s, { velo: s.velo + luz / area });
+  });
+  return quedan;
+}
+
+module.exports = { vecinas: vecinas, fondoLocal: fondoLocal, apartar: apartar };
