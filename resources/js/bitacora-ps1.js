@@ -848,11 +848,12 @@
   }
 
   /* Radio (″, sobre el SEMIEJE MAYOR) al que una componente cae a un brillo
-     superficial dado. 0 si ni en el centro llega. */
+     superficial dado. 0 si ni en el centro llega: ahí brilla Ie·e^b, y con eso
+     x > 0. Comparar Ie daba 0 a galaxias tenues que sí llegan (#896). */
   function ps1RadioIsofota(c, mu) {
     var I = Math.pow(10, -0.4 * mu);
-    if (!(c.Ie > I)) return 0;
-    return c.re * Math.pow(1 + Math.log(c.Ie / I) / c.b, c.n);
+    var x = 1 + Math.log(c.Ie / I) / c.b;
+    return x > 0 ? c.re * Math.pow(x, c.n) : 0;
   }
 
   /* Componentes del modelo de una galaxia: cada una con su I_e (flujo por
@@ -864,14 +865,13 @@
     if (!(re > 0) || !(gal.magV > 0)) return [];
     var Ftot = Math.pow(10, -0.4 * gal.magV);
     var bt = (gal.bt >= 0 && gal.bt <= 1) ? gal.bt : 0;
-    var Ihalo = Math.pow(10, -0.4 * PS1.muHalo), out = [];
+    var out = [];
     function comp(frac, reC, nC, qC) {
       if (!(frac > 0)) return;
       var Ie = Ftot * frac / (reC * reC * ps1FactorLuz(nC) * qC);
-      if (!(Ie > Ihalo)) return;                       // ni en el centro llega al umbral
       var c = { Ie: Ie, re: reC, n: nC, b: ps1BSersic(nC), q: qC };
       c.rMax = ps1RadioIsofota(c, PS1.muHalo);
-      out.push(c);
+      if (c.rMax > 0) out.push(c);                     // 0: ni en el centro llega al umbral
     }
     comp(1 - bt, re, (gal.n > 0.1) ? gal.n : 1, q);
     comp(bt, re * PS1_RE_BULBO, 4, Math.max(q, PS1_Q_BULBO_MIN));

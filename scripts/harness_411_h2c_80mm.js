@@ -6,19 +6,6 @@
        y θint = ps1ThetaIntArcmin. >0 ⇒ «se empieza a pintar». Se barre lo que
        un 80 mm puede hacer: aumentos de 13x (pupila 6,2 mm) a 160x (2×D) y
        cielos de sqm 21,0 a 22,0; por galaxia se queda el MEJOR caso.
-       #887, regla fijada ANTES de medir ninguna: la galaxia que no llega a
-       25 mag/″² en ningún punto no tiene isofota, así que ni θint ni brillo
-       medio. Se juzga con lo que le aplica el simulador, ctxFotometrico con
-       θint = 0 (la ley de contraste anterior, solo de los aumentos), y C_obj es
-       el brillo CENTRAL de su modelo, el más alto que tiene: el simulador
-       compara punto a punto con ese umbral, y así el error cae del lado de
-       avisar de más. Es una aproximación: a estas galaxias el simulador les
-       pinta solo la foto de PS1 (ps1HaloActivo), que puede tener grumos más
-       brillantes que el modelo. Si alguna sale visible, ticket aparte.
-       Enmienda POST HOC (2026-12-30), que no cambia la cuenta ni a quién se
-       aplica: sí llegan a 25 mag/″². El tamaño 0 es un fallo de
-       ps1RadioIsofota (#896). Y ese margen NO dice que se vean: es el pico del bulbo
-       supuesto. Detalle en simulador_ocular/docs/validacion/tenues_887.txt.
    (b) Ningún aviso nuevo. Se apunta ps1CapaGalaxias a cada galaxia nueva con
        el catálogo viejo y con el nuevo, sin red (manifiesto vacío, proxy que
        devuelve un FITS sintético), y se comparan los avisos.
@@ -26,8 +13,7 @@
    (c) #854: ¿se ven las nuevas con 200 y 300 mm? Prerregistro, fijado ANTES de
        medir ningún margen de la muestra nueva con 200 o 300 mm:
        · Muestra: TODAS las filas nuevas con Dec > −30° (PS1 no cubre el resto).
-         Sin elegir; las que no tienen modelo cuentan como no vistas. Las de
-         isofota de tamaño 0 siguen contando así aquí (#887).
+         Sin elegir; las que no tienen modelo cuentan como no vistas.
        · Condiciones: sqm 21,5 y el mejor de los 9 aumentos, los de (a) escalados
          por D/80 para barrer las mismas pupilas de salida (6,2 a 0,5 mm).
        · «Se ve» = margen H2c > 0, el mismo de (a). Es el umbral del modelo, no
@@ -79,22 +65,14 @@ var nuevas = cargar(NUEVO).filter(function (g) { return !viejas[g[0] + '|' + g[1
 
 /* ── (a) margen H2c ─────────────────────────────────────────────────────── */
 var R = window.BitacoraGaiaRender, P = window.BitacoraPS1, D = +process.argv[3] || 80;
-function galDe(g, masDebil) {
-  return { reArcsec: g[4], ba: g[5], pa: g[6], magV: g[7] + (masDebil || 0), n: g[8], bt: g[9] };
-}
 function margen(g, M, sqm, masDebil) {
-  var gal = galDe(g, masDebil);
+  var gal = { reArcsec: g[4], ba: g[5], pa: g[6], magV: g[7] + (masDebil || 0), n: g[8], bt: g[9] };
   var comps = P.ps1ComponentesSersic(gal);
-  var mu = P.ps1MedidasHalo(gal, comps).muProm;
+  var med = P.ps1MedidasHalo(gal, comps);
   var th = P.ps1ThetaIntArcmin(comps, gal.ba);
-  if (!(th > 0)) {
-    if (process.argv[3]) return null;   // (c), por su prerregistro
-    // shortcut: el brillo central no mide si se ve (caso malo, 5 de 10); retirar con el #896
-    mu = -2.5 * Math.log10(P.ps1FlujoModelo(comps, gal.pa, 0, 0));
-  }
-  if (!isFinite(mu)) return null;
+  if (!(th > 0) || !isFinite(med.muProm)) return null;
   var ctx = R.ctxFotometrico({ pupilaSalida: D / M, pupilaOjo: 7, sqm: sqm, aumentos: M }, th);
-  return Math.log10(Math.pow(10, -0.4 * (mu - sqm)) / ctx.Cmin);
+  return Math.log10(Math.pow(10, -0.4 * (med.muProm - sqm)) / ctx.Cmin);
 }
 var AUMENTOS = [13, 20, 30, 40, 60, 80, 100, 120, 160], CIELOS = [21.0, 21.5, 22.0];
 
@@ -123,25 +101,19 @@ nuevas.forEach(function (g) {
     if (m != null && (!best || m > best.m)) best = { m: m, M: M, sqm: s };
   }); });
   if (!best) { sinModelo.push(g[0] || g[1]); return; }
-  var tenue = !(P.ps1ThetaIntArcmin(P.ps1ComponentesSersic(galDe(g)), g[5]) > 0);
-  mejores.push({ nombre: g[0] || g[1], magV: g[7], re: g[4], m: best.m, M: best.M, sqm: best.sqm, tenue: tenue });
+  mejores.push({ nombre: g[0] || g[1], magV: g[7], re: g[4], m: best.m, M: best.M, sqm: best.sqm });
 });
 mejores.sort(function (a, b) { return b.m - a.m; });
 var sobre = mejores.filter(function (x) { return x.m > 0; });
-var tenues = mejores.filter(function (x) { return x.tenue; });
 console.log('(a) H2c con 80 mm, mejor caso de ' + AUMENTOS.length + ' aumentos × ' + CIELOS.length + ' cielos');
 console.log('    galaxias nuevas: ' + nuevas.length + ' · sin modelo: ' + sinModelo.length +
             (sinModelo.length ? ' (' + sinModelo.slice(0, 5).join(', ') + ')' : ''));
-console.log('    sobre el umbral (margen > 0): ' + sobre.length +
-            (tenues.length ? ' (' + sobre.filter(function (x) { return x.tenue; }).length + ' por su brillo central)' : ''));
-function fila(x) {
+console.log('    sobre el umbral (margen > 0): ' + sobre.length);
+console.log('    las 8 de mayor margen:');
+mejores.slice(0, 8).forEach(function (x) {
   console.log('      ' + x.nombre + '  V ' + x.magV + '  r_e ' + x.re + '″  margen ' +
               (x.m >= 0 ? '+' : '') + x.m.toFixed(2) + ' dex  (' + x.M + 'x, sqm ' + x.sqm + ')');
-}
-console.log('    las 8 de mayor margen:');
-mejores.filter(function (x) { return !x.tenue; }).slice(0, 8).forEach(fila);
-if (tenues.length) console.log('    las de isofota de tamaño 0, por su brillo central (#887): ' + tenues.length);
-tenues.forEach(fila);
+});
 
 /* Caso malo del #418: las mismas, 3 mag más brillantes. Si no pasan más de la mitad, el
    arnés no ve galaxias de este tamaño y el recuento de arriba no dice nada. */

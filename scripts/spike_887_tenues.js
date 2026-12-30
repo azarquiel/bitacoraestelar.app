@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* #887, diagnóstico POST HOC (no vota): por qué las galaxias con isofota de tamaño 0 salen
    tan por encima del umbral en harness_411_h2c_80mm.js, y qué daría el simulador si
-   ps1RadioIsofota hiciera lo que dice su comentario («0 si ni en el centro llega»; hoy da 0
-   en cuanto el brillo EN r_e no llega). r25Real es esa misma cuenta con la guarda en el centro.
+   ps1RadioIsofota hiciera lo que dice su comentario («0 si ni en el centro llega»; daba 0
+   en cuanto el brillo EN r_e no llegaba). r25Real es esa misma cuenta con la guarda en el centro.
+   Desde el #896 el simulador ya la hace así: para repetir las cifras, commit 39b3155.
    Condiciones: las 27 de (a) del arnés, 80 mm; se queda el mejor caso.
 
    node scripts/spike_887_tenues.js [galaxias-datos.js]

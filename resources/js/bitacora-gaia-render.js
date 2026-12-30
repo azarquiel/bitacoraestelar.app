@@ -139,9 +139,11 @@
        de H2c debería crecer con el fondo — repo demasiado estricto en cielo malo,
        demasiado laxo en cielo bueno.
        Ver simulador_ocular/docs/referencias/crumey-2014-umbral-de-contraste.md. */
-    /* LEY HISTÓRICA C_MAG — hoy VÍA MUERTA: solo corre si H2C se apaga a mano
-       (H2C = null), y se conserva únicamente como regresión histórica. En
-       producción manda H2c (ver H2C más abajo). El razonamiento original:
+    /* LEY HISTÓRICA C_MAG: corre cuando ctxFotometrico no recibe tamaño. En
+       producción son las placas y los fondos sin niebla (pintarFot sin θ) y
+       nivelFondo, que no mira Cmin. Ningún objeto del catálogo llega ya sin
+       tamaño (#896): a ellos los juzga H2c (ver H2C más abajo). Con H2C = null
+       vuelve a mandar en todo, solo para regresión. El razonamiento original:
 
        Dependencia del umbral de contraste con el TAMAÑO APARENTE del objeto.
        Sin esto, el umbral solo dependía del brillo del fondo, y entonces cambiar
