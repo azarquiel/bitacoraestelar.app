@@ -1,9 +1,9 @@
 Fecha: 2026-12-30
-Estado: prerregistro, sin medir
+Estado: medido (cumple los siete listones), pendiente del juicio del dueño en producción
 Ticket #882. Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0043-la-capa-de-estrellas-es-perceptual.md` (P4: la cruz de la araña deja de contar como luz de la capa de estrellas al pasar a pantalla)
 
-# 0071 · Prerregistro: la cruz de la araña es la de la difracción
+# 0071 · La cruz de la araña es la de la difracción
 
 ## Contexto
 
@@ -157,8 +157,29 @@ Las hizo un subagente limpio, antes de pintar nada con la ley nueva. La cuarta d
 - `scripts/test_fase_espigas_808.js`: el caso malo de la fase con araña deja de ser el lienzo y pasa a ser la cruz sin anclar;
   la § 3 compara con la ley en vez de con el lienzo, a ±3 niveles; la § 4 cambia sus cifras fijas por las de la ley, a ±1 %.
   Esas cifras salen de la fórmula escrita aparte en `scripts/test_cruz_882.js`, no del render. Los listones no cambian.
-- `scripts/test_dobles_spikes.js`: § 1, la cruz de una doble es la suma exacta de las de sus dos componentes sueltas. § 3, al doblar el
+  Tras ver el primer resultado, la § 3 pasó del ocular de 55 mm al de 12 (de 22 a 100×) y compara con la V de la estrella: a 22× la cruz roja de fuera del
+  disco solo llega a 9 niveles de rojo y no alcanza los 10 que pide el test. En las dos celdas la diferencia con la ley es de 0,00 niveles.
+- `scripts/test_dobles_spikes.js`: § 1, la cruz de una doble es la suma de las de sus dos componentes sueltas, a una millonésima del pico (redondeo de Float32). § 3, al doblar el
   aumento (48 y 96×, g 2) el primer mínimo pasa de 16,5 a 32,5 px (±1); la ley anterior lo deja donde estaba. § 4, entre g 2 y g 4,5, a
   48×, el primer mínimo no se mueve (±1 px) y la luz se multiplica por 10 (±5 %); la ley anterior lo mueve ×3,16.
 - `scripts/test_simetria_estrella.js`: las cuatro espigas iguales se comprueban en la capa, no en las llamadas al lienzo.
 - El arnés suma `capa.cruz` a la capa en el marco lineal, para que esos tests sigan midiendo la cruz.
+
+## Resultado
+
+Medido el 2026-12-30 con el render de `00a097f`. Cumple los siete listones sin cambiar ninguna constante. Las cifras están en
+`cruz_882_despues.txt` y `coste_chrome_882.txt`.
+
+| Listón | Medido | |
+|---|---|---|
+| L882-1 | de −0,17 a +0,34 px en las seis | cumple |
+| L882-2 | de 0,908 a 0,996 en las veintisiete | cumple |
+| L882-3 | `scripts/test_fase_espigas_808.js` en verde | cumple |
+| L882-4 | capa, de 0,974 a 1,017; capa y `pintarFot`, de 1,039 a 1,071; copia, de 0,992 a 1,007; sin corte, de 1,79 a 2,64. Una sola tanda | cumple |
+| L882-5 | las siete huellas idénticas | cumple |
+| L882-6 | g 2: 9, 19, 40, 85 y 120 px; g 8: 0 a los cinco aumentos; a 0 niveles de la ley en las diez celdas y en las dos de color y cielo | cumple |
+| L882-7 | 1,275 | cumple |
+
+En Chrome, por `vistaGaia` (`cruz_882.png`), la cruz de g 2 es tenue a 22×, se alarga con el aumento y a 200× se ve claramente; la de
+g 8 no se ve a ninguno. A 22, 30 y 48× la de g 2 queda más corta que antes, y a 100 y 200×, más larga y más viva. A 48× se ve a trozos: son los
+mínimos de la difracción.

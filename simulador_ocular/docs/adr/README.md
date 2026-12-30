@@ -30,7 +30,7 @@ Estado: `aceptada` si no se indica otra cosa. Tipo: **decisión** (fija cómo es
 | [0030 · El 27 de ADR-0010 eran dos cantidades físicas y una guarda](0030-el-27-de-adr-0010-eran-dos-cantidades.md) | decisión | enmendada por 0043 |
 | [0018 · El brillo de una estrella es umbral, no contraste](0018-el-brillo-de-una-estrella-es-umbral-no-contraste.md) | decisión | |
 | [0019 · La pendiente del alpha de estrella va separada del rango de la cadena](0019-la-pendiente-del-alpha-de-estrella-va-separada-del-rango-de-la-cadena.md) | decisión | |
-| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551, #666 y #690; enmienda 0030; base de L666-1 cambiada por 0061; L551-2 con banda [0,84; 1,16] por #807; P4 enmendada por 0071 para la cruz de la araña (prerregistro) |
+| [0043 · La capa de estrellas es perceptual](0043-la-capa-de-estrellas-es-perceptual.md) | decisión y prerregistro | cierra #550; listones de #551, #666 y #690; enmienda 0030; base de L666-1 cambiada por 0061; L551-2 con banda [0,84; 1,16] por #807; P4 enmendada por 0071 para la cruz de la araña |
 
 ## Modelo de cúmulos y globulares
 
@@ -115,7 +115,7 @@ Parche, cielo y anclaje:
 | [0068 · El parche de PS1 conserva el contraste y el realce no le hace sombra](0068-preregistro-parche-sin-sombra-del-realce.md) | prerregistro y medida | #856, **no se adopta**: cumple todo en los 14 objetos reservados menos el quemado de NGC 6543 (3,3 % a 200 mm y 7,1 % a 400; tope 2 %). Propuesta: suma el reflejo de 0,01 de sRGB al flujo del parche y, con parche en el campo, el realce de detalle no toca la luz de la imagen y en el resto solo aclara |
 | [0069 · El parche de PS1 conserva el contraste, y lo que no cabe en la pantalla se comprime](0069-preregistro-parche-comprimido-en-el-hueco.md) | prerregistro y medida | #856, **cumple todo** en los 20 objetos reservados; pendiente del juicio del dueño en producción: la ley del 0068 con la luz del parche comprimida en el hueco que queda hasta el blanco (Reinhard et al. 2002, ec. 3), para no quemar los compactos; el realce de detalle vuelve a aclarar la imagen y no la oscurece. A 5 mm el núcleo se apaga |
 | [0070 · El centro de una galaxia no se borra al quitar estrellas](0070-preregistro-el-centro-de-una-galaxia-no-se-borra.md) | prerregistro y medida | #869, **no concluye** (fallan el control nulo, el listón de luz y la validación con M104); radio de 4,00″ aceptado por el dueño el 2026-12-29, sin validar con galaxias nuevas: una fuente que el equipo no ve a esa distancia o menos del centro de una galaxia se queda en la imagen. Con la regla anterior fallan 37 de 60 galaxias; con 4,00″, 2 |
-| [0071 · La cruz de la araña es la de la difracción](0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md) | prerregistro | #882, sin medir: la cruz mide lo mismo en el cielo (primer mínimo a 114″) y crece con el aumento; brazo de 1 mm y secundario de 0,25 D, constantes; en pantalla es luz extensa: enmienda 0043 (P4) |
+| [0071 · La cruz de la araña es la de la difracción](0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md) | medido | #882, cumple los siete listones, pendiente del dueño en producción: la cruz mide lo mismo en el cielo (primer mínimo a 114″) y crece con el aumento; brazo de 1 mm y secundario de 0,25 D, constantes; en pantalla es luz extensa: enmienda 0043 (P4) |
 
 ## Un ADR nuevo
 
