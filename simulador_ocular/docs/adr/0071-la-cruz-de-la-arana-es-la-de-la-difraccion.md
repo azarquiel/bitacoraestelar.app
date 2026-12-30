@@ -33,14 +33,15 @@ Los mínimos son los de la tabla «Hoy» del ticket, medidos allí con otro guio
   un vértice de píxel (#808) y ocupa `m = max(1, SIZE / 720)` filas a cada lado, la última con la fracción que le toque: con
   720 px, las dos filas que tocan el vértice. El píxel `i` de una espiga lleva en cada fila, en cielos de SQM 21 por píxel,
   `10^(0,4·(21 − g)) / px² · fracción / 2 · paso / (2·m) · sinc²((i + 0,5) · paso)`, con el sinc² promediado en una banda de
-  100 nm. Se evalúa una vez por píxel, en su centro.
+  100 nm. Se evalúa una vez por píxel, en su centro. `g` es la magnitud con la que el plan pinta la estrella, la V de `magVGaia`: SQM
+  es un brillo en V. Sin color en el catálogo es la G; con BP−RP 2, una G de 2,00 es una V de 2,75.
 - **Por qué el ancho sigue al lienzo.** El simulador pinta Gaia hasta en 1440 px (`PROC_MAX_GAIA`). Con dos filas fijas, la cruz
   sería allí la mitad de ancha y el doble de viva, y la de g 8 se vería a 100× (`cruz_882_grande.txt`).
 - **Fracción:** `8·w / (π·(Def + d))`. `Def = min(D, pupila del ojo · aumentos)` es el espejo cuya luz llega al ojo.
 - **Grosor del brazo: 1 mm, constante.** Los brazos comerciales van de 0,5 a 2 mm y la ficha del equipo no lo guarda.
   **Secundario: `d` = 0,25 · D**; entre 0,20 y 0,33 la luz va de 1,05 a 0,93 veces la elegida (`cruz_882_prediccion.txt`).
   **`λ`** = 555 nm, el máximo de la visión diurna.
-- **Corte: 0,02 cielos por píxel.** La espiga acaba donde su envolvente baja de ahí. En pantalla son entre 0,36 niveles (22×) y 0,02 (200×).
+- **Corte: 0,02 cielos por píxel.** La espiga acaba donde su envolvente en `i · paso` baja de ahí. En pantalla son entre 0,36 niveles (22×) y 0,02 (200×).
   Sustituye a la magnitud máxima, al largo de referencia, al tope de largo, a la intensidad y a los lóbulos. No se ajusta con
   los datos. Al quitar la magnitud máxima, también llevan cruz estrellas de g 10 o más; a esa magnitud no se ve (abajo, g 11).
 
@@ -54,23 +55,26 @@ es parte del disco, que el ticket deja fuera (#810).
   alguna estrella la lleva.
 - **`pintarFot`** la suma a la luminancia del cielo y del difuso, en los píxeles donde hay cruz, canal a canal. Le aplica el mismo
   oscurecimiento por pupila de salida y la misma transmisión que al cielo. **No le aplica ni umbral de visibilidad ni realce.** La
-  niebla, el globular y el parche de PS1 de esos píxeles se tratan igual que sin cruz. No hay constante nueva.
+  niebla, el globular y el parche de PS1 de esos píxeles conservan su umbral y su realce. Lo único que cambia es el hueco que les queda
+  hasta el blanco, porque la cruz ya ocupa parte; solo se nota cerca del blanco. No hay constante nueva.
+- **Las unidades** son siempre cielos de SQM 21 (`Fref`), no el cielo de la escena: con un cielo contaminado, la estrella manda la misma luz.
 - **El color** se aplica a la luz, no al nivel: el canal `c` lleva la luz de la ley por el color de la estrella en ese canal,
-  descodificado de sRGB. El canal más vivo lleva la luz de la ley. Teñir el nivel exageraría el color de una cruz viva, porque el
-  nivel es logarítmico.
+  descodificado de sRGB. El canal más vivo lleva la luz de la ley. Es el tinte de la estrella; el color propio de la difracción, que cambia
+  a lo largo de la espiga, queda fuera de alcance en el ticket.
 
 **3. Una sola ley.** Se borra la cruz por el lienzo (`perfilSpike`, `dibujarSpikes` y sus sprites). En producción no la pinta
 nadie: las dos llamadas a `dibujar()`, en `renderPlaca` y en `dibujarGaia` de `bitacora-ocular.js`, llegan con `conGlow: false`.
 Con `rasterArea: false` (diagnóstico) la cruz sale por el mismo código nuevo.
 
-**4. La pupila del ojo** pasa de `vistaGaia` a la capa de estrellas (`opEstrellas`), que hoy no la recibe. El repintado de PS1
-usa ese mismo objeto. Sin ella, 7 mm.
+**4. La pupila del ojo y los aumentos** pasan de `vistaGaia` a la capa de estrellas (`opEstrellas`), que hoy no los recibe. El
+repintado de PS1 usa ese mismo objeto. Sin pupila, 7 mm. Sin aumentos, `afov · 60 / arcmin`; ese valor es falso cuando el campo se
+recorta a 6° (`GAIA_MAX_ARCMIN`), y por eso `vistaGaia` pasa los del ocular.
 
 ### Alternativas descartadas en el papel
 
 - **Subir `intensidad` o `grosor`:** la cruz seguiría sin crecer con el aumento.
 - **Pintar la cruz como luz puntual, con las estrellas.** Era la propuesta de la primera versión (`5fb69a1`). La fórmula predice que
-  la de g 8 se vería a 100 y 200× (16 y 44 px por espiga) y la de g 7 a 200× con 54 px, contra el criterio 6 del ticket. Se cambió al ver esa
+  la de g 8 se vería a 100 y 200× (17 y 44 px por espiga) y la de g 7 a 200× (64 px), contra el criterio 6 del ticket. Se cambió al ver esa
   predicción, antes de pintar nada con la ley nueva; el umbral de 5 niveles y 5 píxeles es el mismo.
 - **Dos filas fijas con cualquier lienzo:** a 1440 px y 100×, la cruz de g 8 se vería (9,5 px).
 - **Guardar el grosor en la ficha del equipo:** fuera de alcance en el ticket.
@@ -79,7 +83,7 @@ usa ese mismo objeto. Sin ella, 7 mm.
 
 Mide `scripts/test_cruz_882.js`, con el arnés de la auditoría. La cruz es la estrella con araña menos la misma sin ella. Las
 predicciones salen de la fórmula (`cruz_882_prediccion.txt`); las de pantalla la pasan por el `pintarFot` de `24db396` como luz
-difusa. Se juzga con estrellas blancas centradas; el color, con una roja (L882-6).
+difusa. Se juzga con estrellas blancas centradas y SQM 21; el color, con una roja, y las unidades, con SQM 18 (L882-6).
 
 | Listón | Regla | Celdas | Predicción | Caso malo y su valor |
 |---|---|---|---|---|
@@ -88,15 +92,16 @@ difusa. Se juzga con estrellas blancas centradas; el color, con una roja (L882-6
 | L882-3 | con la fase, ≤ 2 % (`scripts/test_fase_espigas_808.js`) | las del test | 0 en la cruz | la cruz sin anclar al vértice: forma de 25,1 a 26,1 % |
 | L882-4 | `capaEstrellas` en Chrome ≤ 1,10 × `24db396`, con araña; y también la suma de `capaEstrellas` y `pintarFot` | M45 200 mm 30×, M45 406 mm 52×, M13 406 mm 52×: las tres | ≤ 1,10, sin más cálculo; el caso malo tampoco tiene cifra previa | la rama sin corte (`--config spikes.corte=1e-9`): cada estrella lleva una cruz hasta el borde, más de 1,10 en las tres |
 | L882-5 | sin araña, la capa y la pantalla son idénticas byte a byte a las de `24db396` | g 2, 6 y 8, M45 (dos equipos), M13 y M45 con luz difusa, máscara y parche: las siete de `cruz_882_huella.txt` | idénticas | M45 a 30× con araña, sin difuso y con él: distinta |
-| L882-6 | en pantalla, la cruz se ve si añade 5 niveles o más en 5 píxeles o más de la espiga, fuera del disco. **a)** La de g 2 se ve a los cinco aumentos y tiene al menos el triple de esos píxeles a 200× que a 22×; la de g 8 no se ve a ninguno. **b)** Píxel a píxel, la espiga está a 1 nivel como mucho de la que da la ley por el `pintarFot` de `24db396`. **c)** Con 1440 px, la de g 8 no se ve. **d)** La de una estrella roja (BP−RP 2) tiene 10 niveles o más de rojo que de azul en su punto más vivo | a y b: g 2 y 8 a 22, 30, 48, 100 y 200×, las diez; c: g 8 a 48 y 100×; d: g 2 a 100× | a: ver abajo; b: 0; c: 0 px; d: 120 | a: la ley de `24db396`, 65 px a 22× y 63 a 200×, y la cruz puntual, g 8 visible a 100 y 200×; b: la ley con un 5 % más o menos de luz, 4 niveles; c: dos filas fijas, 9,5 px a 100×; d: la cruz gris, 0 |
-| L882-7 | la pupila del ojo llega por `vistaGaia`: con 5 mm la cruz lleva 1,27 ± 0,03 veces la luz que con 7, y el repintado de PS1 recibe la misma (`scripts/test_vista_gaia.js`, caso 17) | g 2, 200 mm a 22× | 1,27, de (154 + 50) / (110 + 50) | sin pasarla: 1 |
+| L882-6 | en pantalla, la cruz se ve si añade 5 niveles o más en 5 píxeles o más de la espiga, fuera del disco. **a)** La de g 2 se ve a los cinco aumentos y tiene al menos el triple de esos píxeles a 200× que a 22×; la de g 8 no se ve a ninguno. **b)** Píxel a píxel, la espiga está a 1 nivel como mucho de la que da la ley por el `pintarFot` de `24db396`. **c)** Con 1440 px, la de g 8 no se ve. **d)** Lo mismo que en b, y canal a canal, con un cielo de SQM 18 y con una estrella roja (BP−RP 2) | a y b: g 2 y 8 a 22, 30, 48, 100 y 200×, las diez; c: g 8 a 48 y 100×; d: g 2 a 100×, las dos | a: ver abajo; b: 0; c: 0 px; d: 0 | a: la ley de `24db396`, 65 px a 22× y 63 a 200×, y la cruz puntual, g 8 visible a 100 y 200×; b: la ley con un 5 % más o menos de luz, 4 niveles; c: dos filas fijas, 9,5 px a 100×; d: con SQM 18, la cruz en unidades del cielo de la escena, 183 niveles; con la roja, la cruz gris, 76, el color sin descodificar, 28, y la G en vez de la V, 38 |
+| L882-7 | la pupila del ojo llega por `vistaGaia`: con 5 mm la cruz lleva 1,27 ± 0,03 veces la luz que con 7, y el repintado de PS1 recibe la misma pupila y los aumentos (`scripts/test_vista_gaia.js`, caso 17) | g 2, 200 mm a 22×, en un campo de 30′ que no es el de ese ocular | 1,27, de (154 + 50) / (110 + 50) | sin pasar la pupila, o con los aumentos deducidos del campo: 1 |
 
 - **Potencia.** De los grosores entre 0,30 y 3,00 mm, de 0,01 en 0,01, L882-1 solo deja pasar de 1,00 a 1,02 mm, y L882-2 de
   0,89 a 1,20 mm. L882-1 juzga la forma y no depende de la luz; L882-2 juzga la amplitud. En L882-4, dos copias del mismo árbol
   dieron entre 0,998 y 1,009 en #810 (`coste_chrome_810.txt`): un 10 % se distingue.
 - **Potencia de L882-6.** La parte *a* sola deja pasar cualquier cruz con entre 0,7 y 1,5 veces la luz de la ley; rechaza 0,5 y 2. La
-  parte *b* rechaza ya un 5 %.
-- **Origen del umbral.** Los 5 niveles, los 5 píxeles, el triple de L882-6 y los 10 niveles de rojo son convenciones puestas a mano, sin
+  parte *b* rechaza ya un 5 %. La parte *d* calcula el nivel de cada canal con `ctxFotometrico` y lo mete por el `pintarFot` de
+  `24db396`; con la estrella blanca da lo mismo que la luz difusa gris, 0 niveles de diferencia (control, en `cruz_882_prediccion.txt`).
+- **Origen del umbral.** Los 5 niveles, los 5 píxeles y el triple de L882-6 son convenciones puestas a mano, sin
   medida con observadores. La cruz de g 8 llega a 4 niveles a 48 y 100×: queda a uno del umbral. Lo que se ve de verdad lo dice la
   revisión en el navegador.
 - **Margen que gasta el corte.** Quita como mucho un 9,2 % de la luz (g 8 a 22×), dentro del 20 % de L882-2.
