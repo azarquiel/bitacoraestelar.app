@@ -1,0 +1,37 @@
+Luz G 12-18 por anillo / perfil de Trager 1995, normalizada a 30-60″ (1 = como Trager).
+«Hubble» es la referencia del ADR 0066: lleva las brillantes de DR3 que a Hubble le faltan.
+
+cúmulo    fuente               0-5″  5-10″ 10-20″ 20-30″
+ngc0104   Hubble               1.01   0.99   1.12   1.18
+ngc0104   Hubble sin sat.      1.03   0.92   1.06   1.12
+ngc0104   Gaia DR4             1.13   1.08   1.22   1.23
+ngc2808   Hubble               1.12   1.35   1.02   0.97
+ngc2808   Hubble sin sat.      1.15   0.95   0.88   0.88
+ngc2808   Gaia DR4             1.22   1.23   1.01   0.95
+ngc5272   Hubble               2.34   0.95   1.18   1.21
+ngc5272   Hubble sin sat.      0.44   0.84   1.17   1.22
+ngc5272   Gaia DR4             1.63   1.11   1.29   1.24
+ngc6205   Hubble               1.63   0.97   1.44   1.10
+ngc6205   Hubble sin sat.      1.66   0.92   1.42   1.12
+ngc6205   Gaia DR4             1.71   1.00   1.47   1.13
+ngc6752   Hubble               1.79   1.08   1.09   0.91
+ngc6752   Hubble sin sat.      1.63   0.90   1.10   0.92
+ngc6752   Gaia DR4             1.94   1.17   1.18   0.93
+ngc7078   Hubble               1.25   1.21   1.13   0.92
+ngc7078   Hubble sin sat.      0.78   0.96   1.07   0.93
+ngc7078   Gaia DR4             1.05   1.42   1.20   1.00
+ngc7089   Hubble               2.22   1.21   1.06   1.01
+ngc7089   Hubble sin sat.      0.75   1.05   1.01   1.01
+ngc7089   Gaia DR4             1.17   1.22   1.16   1.04
+
+Estrellas de Hubble con G 12-15 a ≤ 10″. Sin confirmar: ninguna fila DR4 a ≤ 0,4″ con |ΔG| ≤ 0,5.
+Δ(V−I): mediana frente a las de igual G a 30-100″ (negativo = más azul).
+
+cúmulo      total  sin confirmar  saturadas  Δ(V−I) sin conf.  Δ(V−I) confirm.
+ngc0104         79             11           5             -0.01             -0.00
+ngc2808         67             19          16             -0.37              0.00
+ngc5272         15              3           3             -0.06             -0.04
+ngc6205         10              1           0              0.22              0.02
+ngc6752         40              1           1             -0.75              0.01
+ngc7078         57             20          18             -0.52             -0.02
+ngc7089         46             27          24             -0.53             -0.00
