@@ -30,13 +30,17 @@ async function gaia(g){const r=Math.max(g.ladoArcmin,...montajes.map(m=>AFOV*60/
   return c.getImageData(0,0,S,S).data};
  const cambia=(a,b)=>{let k=0,mx=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(Math.hypot(x-S/2,y-S/2)<S/2){let m=0;for(let c=0;c<3;c++)m=Math.max(m,Math.abs(a[(y*S+x)*4+c]-b[(y*S+x)*4+c]));if(m>3)k++;mx=Math.max(mx,m)}return k+' (max '+mx+')'};
  const pa=monta(ANTES),pn=monta(P),luz=p=>p.enEscena.length+(p.enEscena.length?' (la más brillante, '+Math.min(...p.enEscena.map(e=>e[2])).toFixed(1)+')':'');
+ // Luz de la galaxia, nueva entre vieja, píxel a píxel: baja si una estrella se queda en la foto, porque el
+ // parche entero se ancla a la magnitud del catálogo (ps1AnclarACatalogo).
+ const luces=Array.from(pn.datos,(v,i)=>v/pa.datos[i]).filter(v=>v>0&&isFinite(v)).sort((a,b)=>a-b);
  // U: la foto y las estrellas de antes con solo el tamaño nuevo, para separar el umbral de las estrellas.
- // «la galaxia pinta»: contra el mismo cielo sin ella
- const A=pinta(ANTES,pa,pa.enEscena),U=pinta(P,Object.assign({},pa,{thetaIntArcmin:pn.thetaIntArcmin}),pa.enEscena),N=pinta(P,pn,pn.enEscena);
+ // «la galaxia pinta»: contra el mismo cielo sin ella. «ahora» sale de U y no de N, donde contarían como
+ // galaxia las estrellas que se quedan en la foto.
+ const A=pinta(ANTES,pa,pa.enEscena),U=pinta(P,Object.assign({},pa,{thetaIntArcmin:pn.thetaIntArcmin}),pa.enEscena),N=pinta(P,pn,pn.enEscena),sola=pinta(P,null,pa.enEscena);
  console.log([n,D+'mm',M+'x','th '+(pa.thetaIntArcmin||0).toFixed(2)+'->'+(pn.thetaIntArcmin||0).toFixed(2),
-  '| la galaxia pinta: antes '+cambia(pinta(P,null,pa.enEscena),A)+', ahora '+cambia(pinta(P,null,pn.enEscena),N),
+  '| la galaxia pinta: antes '+cambia(sola,A)+', ahora '+cambia(sola,U),
   '| antes->ahora '+cambia(A,N)+': por el umbral '+cambia(A,U)+', por las estrellas '+cambia(U,N),
-  '| estrellas que se quedan en la foto: '+luz(pa)+' -> '+luz(pn)+', límite '+mlim.toFixed(1)].join(' '));
+  '| estrellas que se quedan en la foto: '+luz(pa)+' -> '+luz(pn)+', límite '+mlim.toFixed(1),'| luz de la galaxia ×'+luces[luces.length>>1].toFixed(3)].join(' '));
  const W=2*S+10,rgb=Buffer.alloc(W*S*3,128);
  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x-S/2,y-S/2)<S/2;for(let c=0;c<3;c++){const i=(y*S+x)*4+c;rgb[(y*W+x)*3+c]=d?A[i]:0;rgb[(y*W+x+S+10)*3+c]=d?N[i]:0}}
  PNG.escribir(path.join(SALIDA,'v_'+n.replace(/ /g,'')+'_'+D+'_'+M+'.png'),rgb,W,S);

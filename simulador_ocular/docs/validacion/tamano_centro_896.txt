@@ -43,6 +43,8 @@ simulador (tenues_887.txt).
 El arnés da lo mismo: node scripts/harness_411_h2c_80mm.js <galaxias-datos.js sin las diez> dice
 «galaxias nuevas: 10 · sin modelo: 0 · sobre el umbral: 1». Lista solo las 8 de mayor margen; las
 otras dos salen repitiéndolo con un catálogo al que le falten solo ellas.
+Su caso malo suspende: con 3 mag más de brillo pasan 5 de 10, y la regla del #418 pide más de la mitad.
+Con estas diez el recuento no prueba que las demás no se vean; valen los márgenes de la tabla.
 
 == Las otras 201: el margen baja ==
 
@@ -76,27 +78,41 @@ NODE_USE_ENV_PROXY=1 node scripts/spike_896_vistas.js <bitacora-ps1.js de ae59fb
     80x30,300x60,300x120 <carpeta de PNG> <nombre>...
 
 La misma foto de PS1 y las mismas estrellas de Gaia DR4 con las dos versiones. Lienzo de 720 px, sqm
-21,5, ocular de 52°. Píxeles que se separan más de 3 niveles de 255 del mismo cielo sin la galaxia:
+21,5, ocular de 52°. Píxeles que se separan más de 3 niveles de 255 del mismo cielo sin la galaxia, con el
+tamaño viejo y con el nuevo, y sin contar las estrellas que se quedan en la foto. La última columna es
+aparte: por cuánto se multiplica la luz de la galaxia al quedarse esas estrellas (300 mm, 120x).
 
-                  80 mm, 30x      300 mm, 60x      300 mm, 120x     estrellas que pasan a la foto
-    IC 1613       185 ->  67      1386 -> 528      6536 -> 1544     6, la más brillante de mag 10,8
-    Leo A          10 ->   2        76 ->  62       416 ->  160     1, de 15,1
-    A 1230+31       4 ->   1        41 ->  31       205 ->   93     1, de 19,3
-    A 0245+03       2 ->   0        24 ->   7       162 ->   27     0
-    A 0738+40       2 ->   0        21 ->   8       158 ->   25     0
-    A 0739+16       0 ->   0        27 ->  12       144 ->   41     1, de 13,3
-    Holmberg I      1 ->   0        18 ->  12       105 ->   45     0
-    UGCA 105        2 ->   0         8 ->   4        78 ->   14     1, de 16,4
-    A 1155+51       0 ->   0         8 ->   0        51 ->    0     0
+                  80 mm, 30x      300 mm, 60x      300 mm, 120x     estrellas en la foto            luz
+    IC 1613       185 -> 223      1386 -> 1734     6536 -> 5145     6, la más brillante de G 10,8   ×0,34
+    Leo A          10 ->   2        76 ->  62       416 ->  189     1, de 15,1                      ×0,86
+    A 1230+31       4 ->   1        41 ->  31       205 ->   90     1, de 19,3                      ×1,00
+    A 0245+03       2 ->   0        24 ->   7       162 ->   27     0                               ×1,00
+    A 0738+40       2 ->   0        21 ->   9       158 ->   28     0                               ×0,985
+    A 0739+16       0 ->   0        27 ->   6       144 ->   19     1, de 13,3                      ×0,48
+    Holmberg I      1 ->   0        18 ->  12       105 ->   45     0                               ×1,00
+    UGCA 105        2 ->   0         8 ->   2        78 ->    5     1, de 16,4                      ×0,95
+    A 1155+51       0 ->   0         8 ->   0        51 ->    0     0                               ×1,00
 
-Dos cosas cambian:
+El 0,985 de A 0738+40, sin estrella en la foto, será del relleno (leído en el código, no medido): dentro de la isofota el hueco de una
+estrella débil se rellena con el cielo de su alrededor y no con la isofota de la galaxia.
 
-1. El umbral de contraste. Con la ley H2c las nueve salen más apagadas. La niebla de puntos de IC 1613
-   a 300 mm y 120x casi desaparece, y A 1155+51 deja de pintarse. Este cambio solo no pasa de 19 niveles.
+Tres cosas cambian:
+
+1. El umbral de contraste. Con la ley H2c ocho de las nueve se atenúan, y A 1155+51 deja de pintarse.
+   IC 1613, la más grande, gana con 30x y 60x y pierde con 120x. Este cambio solo no pasa de 19 niveles.
 2. Las estrellas de delante. Dentro de la isofota de 25 la foto manda: la estrella se queda en ella y el
    catálogo no la repite. Con tamaño 0 no había isofota y las pintaba todas el catálogo. Ahora estas
    nueve siguen la misma regla que el resto. En IC 1613, Leo A, A 0739+16 y UGCA 105 se nota: la
    estrella sale más pequeña y más blanca que sus vecinas de brillo parecido, hasta 208 niveles de
-   diferencia en IC 1613. No es de este arreglo: le pasa a cualquier galaxia con estrellas delante.
+   diferencia en IC 1613.
+3. La luz de la galaxia, por culpa de esas estrellas. El parche entero se ancla a la magnitud del
+   catálogo (ps1AnclarACatalogo), así que la luz de una estrella que se queda en él se le quita a la
+   galaxia. IC 1613 queda al 34 % (con 80 mm y 30x, al 40 %: solo se queda la de G 10,8) y A 0739+16 al
+   48 %. Es lo que borra la niebla de puntos de IC 1613 a 300 mm y 120x, no el umbral. El fallo es
+   anterior: le pasa a cualquier galaxia con una estrella brillante delante. El tamaño nuevo lo lleva a
+   estas.
+
+Una primera versión de esta tabla contaba como galaxia las estrellas de la foto (IC 1613 a 120x, 1544) y
+atribuía al umbral lo que es del punto 3. Lo vio la revisión del ticket.
 
 No medido: qué se ve en el ocular en las otras 201 que crecen.
