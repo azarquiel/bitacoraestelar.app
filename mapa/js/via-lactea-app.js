@@ -2239,7 +2239,7 @@
       'align-items:baseline;justify-content:space-between;flex-wrap:wrap;">' + fecha + naveHtml + '</div>';
   }
 
-  // La línea «Imagen simulada · Mejor en penumbra…», solo si la entrada lleva
+  // La línea «Simulación · comprueba tu pantalla», solo si la entrada lleva
   // alguna imagen simulada (#908). Sin `entry`, o sin el módulo, no hay línea.
   function renderPenumbra(entry) {
     if (!fichaPenumbra) return;
