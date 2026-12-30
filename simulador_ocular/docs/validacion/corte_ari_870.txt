@@ -47,6 +47,8 @@ M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 s
 # De 20:38 a 08:41 del 2026-12-30, 200 en 88 de 222 (racha máxima 6); la tanda 2 sigue sin gastar.
 # Las tres esperas juntas: 200 en 151 de 382, el resto 503. Tras un 200, el sondeo de 30 s después
 # da otro 200 en 69 de 150: a ese ritmo diez seguidos no salen por azar, solo si ESA se recupera.
+# El 2026-12-30, de 08:43 a 11:06, 200 en 31 de 57 (racha máxima 5). La espera se cortó ahí al
+# cerrarse la sesión que la llevaba y se reanudó a las 14:38: de ese hueco no hay datos.
 
 ## Tanda 1 del 2026-12-29 — ANULADA (M13: ESA da 503 y GAVO da el 500 de su límite)
 # 2026-12-29T11:31:28+00:00 modo=sonda
