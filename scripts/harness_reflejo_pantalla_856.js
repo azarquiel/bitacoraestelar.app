@@ -46,8 +46,8 @@ function nums(s) { return String(s).split(',').map(Number); }
 
 var AFOV = 52, POJO = 7;
 /* Umbral de visibilidad EN PANTALLA: contraste contra el fondo del lienzo, con
-   el reflejo del visor sumado a los dos. 0,06 y 1 % (sRGB, «encoding viewing
-   flare»): ADR 0067. */
+   el reflejo del visor sumado a los dos. 0,06 y 1 % (propuesta de sRGB de 1996,
+   «encoding viewing flare»; la norma da el 0,25 %): ADR 0067 y enmienda del 0069. */
 var REFLEJO_JUICIO = +arg('juicio', 0.01), C_PANTALLA = +arg('contraste', 0.06);
 /* ADR 0068, segundo juez de L1: un píxel está enseñado si pasa del fondo en 1, 2, 3 o
    4 DN (el L0 del ADR 0059 pide 2). No comparte el reflejo de 0,01 con la ley. */
