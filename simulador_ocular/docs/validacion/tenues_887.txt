@@ -1,5 +1,9 @@
 #887: las galaxias que la prueba de 80 mm dejaba «sin modelo».
 
+Nota del 2026-12-31 (#896): el fallo de tamaño que se describe abajo está corregido, y la regla del
+brillo central y su enmienda ya no están en el arnés. Para repetir estas cifras, commit 39b3155. Las
+de después, en tamano_centro_896.txt.
+
 Medido el 2026-12-30 con el catálogo de main 3d6a196 (5187 filas). La regla se fijó en el commit
 4a0fbfb, antes de medir ninguna. La cuenta no ha cambiado después; el texto lleva debajo una enmienda
 post hoc, en la cabecera de scripts/harness_411_h2c_80mm.js.
