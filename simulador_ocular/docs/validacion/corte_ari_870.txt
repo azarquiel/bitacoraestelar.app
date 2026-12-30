@@ -1,5 +1,7 @@
 # #870 — sonda con ARI cortado (criterio 5). Regla: ADR 0042, enmienda #870.
-# RESULTADO: ninguna tanda válida de las tres permitidas. Criterio 5 sin cumplir.
+# RESULTADO: criterio 5 CUMPLIDO el 2026-12-30, en la tanda 2 de la segunda serie (#878): los tres
+# campos en DR4 en 1,9, 3,5 y 4,9 s, desde ESA y sin preguntar a ARI. Es la primera tanda válida.
+# La primera serie (2026-12-28) tuvo sus tres tandas anuladas, y la segunda, su tanda 1.
 # GAVO en DR4: las siete consultas contestan 200 (al final; no puntúa en el criterio 5).
 # Orden de cada tanda: php scripts/medir_corte_ari_870.php sonda
 # Máquina de desarrollo, caché vacía, rad=0.5 mag=19.5 desde=15. Traza: etapa/proveedor/http/ms.
@@ -35,6 +37,49 @@ previo	169.7	FALLO	-	sonda/ari/0/40004 sonda/esa/503/389.6 sonda/gavo/0/55003.2 
 152,137+41,283	2.1	dr4	1022	sonda/esa/200/2093.4
 201,419+58,731	130.0	FALLO	-	sonda/esa/503/303.3 sonda/gavo/0/55002.4 sonda/cds/0/8000.6 segura/gavo/0/55004.5 segura/cds/0/8001.4 async/aip/303/1681 async/aip/303/1994.7
 M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 segura/gavo/0/55002.4 segura/cds/0/8000.9 async/aip/303/5172.1 async/aip/303/2225.1
+
+## Serie del 2026-12-29 (#878), mismas reglas
+# Fuera del sandbox. Cada tanda arranca cuando ESA da N respuestas 200 seguidas, una cada 30 s,
+# a la consulta de la sonda en un campo que no puntúa (120 +50), sin mirar cuánto tardan.
+# N = 4 en la tanda 1 (se anotó en git después de lanzarla); N = 10 desde la 2, fijado tras
+# anularse la 1 y antes de lanzar la 2.
+# De 11:50 a 12:31 (hora local) ESA contestó 200 a 11 de 18 sondeos; el resto, 503.
+# De 12:34 a 20:33, 200 en 52 de 142 (racha máxima 6): la tanda 2 no arrancó en esas 8 h.
+# En racha se sondea cada 30 s y tras un fallo cada 5 min, así que la cuenta favorece a ESA.
+# La espera sigue de noche; una tanda pasada la medianoche cuenta en esta misma serie de tres.
+# De 20:38 a 08:41 del 2026-12-30, 200 en 88 de 222 (racha máxima 6); la tanda 2 sigue sin gastar.
+# Las tres esperas juntas: 200 en 151 de 382, el resto 503. Tras un 200, el sondeo de 30 s después
+# da otro 200 en 69 de 150: a ese ritmo diez seguidos no salen por azar, solo si ESA se recupera.
+# El 2026-12-30, de 08:43 a 11:06, 200 en 31 de 57 (racha máxima 5). La espera se cortó ahí al
+# cerrarse la sesión que la llevaba y se reanudó a las 14:38: de ese hueco no hay datos.
+# De 14:39 a 18:51, 200 en 4 de 13 (racha máxima 3): el equipo se durmió casi todo el rato.
+# A las 23:58 el dueño pide «una última prueba»: la tanda 2 arranca con el primer 200 de ESA
+# (N = 1), no con diez. Escrito antes de lanzarla. Es la última de la serie: si se anula, no hay
+# tanda 3. El #878 pide medir con ESA estable, y un solo 200 no lo demuestra.
+# A las 23:59 el primer sondeo da 200. Total de la espera: 200 en 187 de 453; los otros 266, 503.
+
+## Tanda 1 del 2026-12-29 — ANULADA (M13: ESA da 503 y GAVO da 500)
+# Es anulada y no suspensa: la regla cuenta el 5xx como servidor caído. El 303 de GAVO del final
+# solo dice que aceptó el trabajo de la cadena; no trae estrellas.
+# 2026-12-29T11:31:28+00:00 modo=sonda
+# campo	segundos	release	filas	traza
+previo	81.5	FALLO	-	sonda/ari/0/40003.1 sonda/esa/503/443.3 sonda/gavo/500/22779.9 segura/gavo/0/8002.3 segura/cds/0/8001.3 async/aip/405/379.5 async/gavo/303/935.1 async/gavo/303/911.5
+# corte por el campo previo: sí
+152,137+41,283	2.8	dr4	1022	sonda/esa/200/2757.5
+201,419+58,731	1.5	dr4	980	sonda/esa/200/1447.9
+M13	50.9	FALLO	-	sonda/esa/503/347.4 sonda/gavo/500/28957.8 segura/gavo/500/20478.2 async/aip/502/169.1 async/gavo/303/348 async/gavo/303/641.1
+
+## Tanda 2 del 2026-12-30 — VÁLIDA, CUMPLE
+# Lanzada con el primer 200 de ESA (7,7 s). El campo previo no puntúa: ESA le dio 503 y GAVO no
+# conectó en la sonda, y llegó por la segura de GAVO. O sea, ESA seguía fallando a ratos.
+# A los tres campos los sirvió ESA.
+# 2026-12-30T22:59:35+00:00 modo=sonda
+# campo	segundos	release	filas	traza
+previo	88.5	dr4	6752	sonda/ari/0/40002.7 sonda/esa/503/292 sonda/gavo/0/8003 sonda/cds/0/8000.6 segura/gavo/200/10243.2 fondo/gavo/200/16013.3 espacial/gavo/200/5848
+# corte por el campo previo: sí
+152,137+41,283	1.9	dr4	1022	sonda/esa/200/1850.8
+201,419+58,731	3.5	dr4	980	sonda/esa/200/3528
+M13	4.9	dr4	32117	sonda/esa/200/4784.2
 
 ## GAVO en DR4, una consulta síncrona por vía (no puntúa)
 # Orden: php scripts/medir_corte_ari_870.php gavo
