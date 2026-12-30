@@ -4,9 +4,10 @@
 
    Uso:  node scripts/spike_857_reflejo.js globular M13|M5 [ley]
          node scripts/spike_857_reflejo.js difuso [ley]        (niebla y velo)
-         node scripts/spike_857_reflejo.js caida [ley]         (glow solo, razón de #780)
+         node scripts/spike_857_reflejo.js caida [ley] [lineal]   (glow solo, razón de #780)
    ley: `servida` (por defecto) o un número: el reflejo de la ley del ADR 0069, aplicada a todo el
-   difuso y no solo a la imagen de PS1.
+   difuso y no solo a la imagen de PS1. `lineal` le quita la compresión hasta el blanco (enHueco) y
+   deja solo el reflejo.
 
    Exigible: globular, contraste real ≥ 0,09 dentro de r_p; niebla y velo, contraste real > Cmin.
    Enseñado: (lin(con) − lin(sin)) / (lin(sin) + reflejo) ≥ 0,06, el juez del ADR 0069. */
@@ -15,10 +16,11 @@ var fs = require('fs'), path = require('path'), Module = require('module');
 var RAIZ = path.join(__dirname, '..'), RENDER = path.join(RAIZ, 'resources/js/bitacora-gaia-render.js');
 var modo = process.argv[2], nombre = modo === 'globular' ? process.argv[3] : null;
 var LEY = process.argv[modo === 'globular' ? 4 : 3] || 'servida';
+var LINEAL = process.argv[4] === 'lineal';
 var PANTALLAS = [0.0025, 0.01, 0.05, 0.07], EXIGIBLE = 0.09, C_PANTALLA = 0.06;
 if (['globular', 'difuso', 'caida'].indexOf(modo) < 0 || (modo === 'globular' && !/^M(13|5)$/.test(nombre)) ||
-    (LEY !== 'servida' && !(+LEY >= 0))) {
-  console.error('uso: globular M13|M5 [ley] | difuso [ley] | caida [ley]');
+    (LEY !== 'servida' && !(+LEY >= 0)) || (LINEAL && (modo !== 'caida' || LEY === 'servida'))) {
+  console.error('uso: globular M13|M5 [ley] | difuso [ley] | caida [ley] [lineal]');
   process.exit(2);
 }
 
@@ -32,6 +34,7 @@ Module._extensions['.js'] = function (m, f) {
   if (f !== RENDER || LEY === 'servida') return deSerie(m, f);
   var s = fs.readFileSync(f, 'utf8'), base = '      var base = (c.Fcielo + F) * c.dim * c.T / blanco;';
   s = cambia(s, base, '      Fp += F; F = 0;\n' + base);
+  if (LINEAL) s = cambia(s, 'function enHueco(luz, hueco) { return hueco > 0 ? luz * hueco / (hueco + luz) : 0; }', 'function enHueco(luz) { return luz; }');
   m._compile(cambia(s, 'REFLEJO_PANTALLA: 0.01', 'REFLEJO_PANTALLA: ' + LEY), f);
 };
 // Carga un arnés cortado en `hasta` y con otros `exports`: sus funciones, sin su corrida.
@@ -118,7 +121,7 @@ function difuso() {
   });
 }
 
-console.log('Ley: ' + LEY + '. Enseña: con la pantalla reflejando ' + PANTALLAS.map(function (r) { return coma(100 * r, 2); }).join(' / ') + ' % de su blanco.\n');
+console.log('Ley: ' + LEY + (LINEAL ? ', sin comprimir' : '') + '. Enseña: con la pantalla reflejando ' + PANTALLAS.map(function (r) { return coma(100 * r, 2); }).join(' / ') + ' % de su blanco.\n');
 if (modo === 'caida') {
   process.argv = [process.argv[0], 'harness', '--celdas', 'M13:200,M13:400,M5:200,M5:400'];
   require('./harness_halo_ab_779.js');

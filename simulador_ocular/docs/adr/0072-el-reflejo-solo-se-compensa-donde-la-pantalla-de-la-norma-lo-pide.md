@@ -1,5 +1,6 @@
 Fecha: 2026-12-30
 Estado: aceptado por el dueño el 2026-12-30, con el criterio elegido **post hoc**
+Corregido el 2026-12-30, al cerrar el #857: la tabla del globular separa reflejo y compresión. La decisión no cambia.
 Ticket #857 (nace de #856, épica #590). No cambia ningún píxel de producción.
 Aclara: `0007-una-sola-capa-fisica-por-investigacion.md`, y cómo lo citan los ADR 0057, 0059, 0064 y 0071.
 
@@ -49,8 +50,18 @@ a 2 mm o a 1 mm de pupila de salida menos del 70 % de lo que enseña a 5 mm.**
   | Ley | M13, 200 mm | M13, 400 mm | M5, 200 mm | M5, 400 mm |
   |---|---|---|---|---|
   | La servida, sin compensar | 0,158 | 0,144 | 0,180 | 0,168 |
-  | Compensada con 0,0025 | 0,547 | 0,530 | 0,593 | 0,586 |
-  | Compensada con 0,01 | 0,767 | 0,765 | 0,807 | 0,816 |
+  | Ley del 0069 con 0,0025 | 0,547 | 0,530 | 0,593 | 0,586 |
+  | Ley del 0069 con 0,01 | 0,767 | 0,765 | 0,807 | 0,816 |
+  | Solo el reflejo de 0,0025, sin comprimir | 0,461 | 0,446 | 0,548 | 0,500 |
+  | Solo el reflejo de 0,01, sin comprimir | 0,725 | 0,631 | 0,935 | 0,841 |
+
+  La ley del ADR 0069 lleva dos cosas: el reflejo y la compresión de lo que no cabe hasta el blanco. La compresión sube
+  la razón, porque baja más el glow de 5 mm. Con 0,0025 y sin comprimir, el tope lo pasa solo M5 a 200 mm, pero el
+  listón del ADR 0057 sigue sin cumplirse: pasan 2 de 4 parejas y pide 3 (en M13 a 400 mm y M5 a 200 mm falla la forma
+  del brillo con estrellas, L1). Con 0,01, el valor de producción, no pasa ninguna.
+
+  La compresión solo hace falta donde se suma el reflejo: es lo que evita que un objeto compacto se queme al subirlo
+  (ADR 0069). Una capa sin compensar no la necesita, así que las dos van juntas y las decide el mismo criterio.
 
 - **El velo pierde a 1 mm con la pantalla al 1 %** lo poco que tiene visible: el 0,8 % de los píxeles en M24 y menos del
   0,05 % en M7, a 40×.
@@ -58,7 +69,8 @@ a 2 mm o a 1 mm de pupila de salida menos del 70 % de lo que enseña a 5 mm.**
   tiene ningún píxel visible, y NGC 7789 no lo tiene en ninguna celda: ahí no hay nada que juzgar. Compensarla pintaría
   12,37 DN donde el modelo del ojo no ve nada (M11, 200 mm, 1 mm), en lugar de 0,71.
 
-No hay evidencia de defecto en la niebla ni en el velo con las cuatro escenas medidas. Eso no demuestra que no lo haya.
+No hay evidencia de defecto en la niebla ni en el velo con lo medido: solo M11 a 200 mm, M7 y M24 tienen algo visible a 5 mm
+y también a 2 o 1 mm. Eso no demuestra que no lo haya.
 
 ### Por qué hay dos reflejos
 
@@ -73,7 +85,7 @@ No hay evidencia de defecto en la niebla ni en el velo con las cuatro escenas me
 Con 0,25 % cumplen 3 de 8 (NGC 3031, NGC 4594 y NGC 1952). Aun así se compensa en todos los objetos:
 
 - Compensar por objeto pondría dos leyes en la misma vista cuando hay dos galaxias, y un salto entre objetos parecidos
-  por unas centésimas: NGC 7635 se queda en 0,70 por redondeo y suspende.
+  por unas centésimas: NGC 7635 suspende a 200 mm con un 0,70 que lo es solo por redondeo (a 400 mm, 0,69).
 - La ley del ADR 0069 se midió y se aceptó entera, con sus 20 objetos reservados.
 - Al globular no se le aplica otra vara: pasa porque cumplen sus cuatro parejas, no la mayoría.
 
@@ -90,7 +102,8 @@ y estrella (#892) porque más luz da menos nivel.
 
 ## Alternativas descartadas
 
-- **Compensar todas las capas.** Rompe el tope del #780 en las cuatro parejas con los dos reflejos probados.
+- **Compensar todas las capas.** Con la ley del ADR 0069 rompe el tope del #780 en las cuatro parejas, con 0,0025 y con
+  0,01. Sin comprimir y con 0,0025 lo rompe una, y el listón del ADR 0057 queda en 2 de 4.
 - **Quitar la compensación a la imagen de PS1.** Vuelve el defecto del #856: 0 de 8 con la pantalla al 1 %.
 - **Juzgar con el 1 %.** El globular pediría una compensación que su propio listón prohíbe. Los dos no caben a la vez.
 - **Justificarlo por tipo de objeto.** No dice qué hacer con una capa nueva.
