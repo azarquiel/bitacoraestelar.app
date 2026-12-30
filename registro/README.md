@@ -754,6 +754,7 @@ bitacora-bases.js
 bitacora-viajes.js
 bitacora-astro.js
 bitacora-equipo.js
+bitacora-penumbra.js
 bitacora-ficha.js
 bitacora-importar-oal.js
 bitacora-oal-motor.js
@@ -769,7 +770,7 @@ plantilla-oal.html
 > sirve por FTP y así el enlace de descarga no depende de nada más.
 
 Y, para el botón *Generar con el simulador*, los del simulador de ocular:
-`bitacora-gaia-render.js`, `bitacora-gaia-color.js`, `bitacora-penumbra.js` y sus catálogos
+`bitacora-gaia-render.js`, `bitacora-gaia-color.js` y sus catálogos
 (`galaxias-datos.js`, `globulares-datos.js`, `nebulosas-datos.js`,
 `estrellas-carbono-datos.js`).
 
@@ -778,6 +779,9 @@ En `registrar-observacion-wordpress.html` esos ficheros van inertes
 `bitacora-formulario.js` (`cargarSimulador`) los inyecta, en el orden del HTML,
 al pasar el ratón o el foco por *Generar con el simulador*. Un fichero nuevo
 del simulador se añade ahí con `data-sim-src`, no con `defer`.
+
+`bitacora-penumbra.js` (el aviso del pie de esa ventana) sí va con `defer`: el
+lote es todo o nada y, si el aviso falta, *Generar* tiene que abrir igual.
 
 > WordPress **no permite** subir `.js` desde la biblioteca de medios.
 
