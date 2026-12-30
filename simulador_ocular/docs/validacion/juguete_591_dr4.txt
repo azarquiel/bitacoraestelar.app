@@ -59,3 +59,18 @@ para en 2 pasadas      | 100.0 %  | 1.5239 %
 para en 3 pasadas      | 67.0 %   | 0.4048 %
 para en 4 pasadas      | 20.0 %   | 0.1495 %
 para en 5 pasadas      | 9.0 %    | 0.0911 %
+
+## Caso malo 4: parejas que se tapan, plantadas a 1 r_h en campos sanos, medidas con T
+Luz de una pareja, sobre la de V ≤ 18 en 0,5-8 r_h: mediana 0.0516 %
+parejas | suspende | T mediana
+0       | 7.0 %    | 0.0825 %
+1       | 10.5 %   | 0.1352 %
+2       | 17.5 %   | 0.1884 %
+3       | 28.0 %   | 0.2444 %
+5       | 62.5 %   | 0.3500 %
+8       | 100.0 %  | 0.5166 %
+
+## Campo sano con los huecos de DR4: las V ≤ 18 que su completitud no ve no están ni como estrella ni como velo
+caso | suspende | T mediana
+sano              | 10.5 %   | 0.0904 %
+para en 2 pasadas | 100.0 %  | 1.5573 %

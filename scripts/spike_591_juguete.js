@@ -11,7 +11,8 @@
 
    --dr4: la mezcla que trae la web con DR4 (ADR 0066) en vez de todo lo débil liso. Por debajo de
    mCutGeneracion salen también las estrellas que la completitud de DR4 deja pasar hasta G 20 y el velo es
-   solo lo que falta. Salida aparte: simulador_ocular/docs/validacion/juguete_591_dr4.txt */
+   solo lo que falta. Salida aparte: simulador_ocular/docs/validacion/juguete_591_dr4.txt, con dos trozos más,
+   --parte 4 (parejas que se tapan, medidas con T) y --parte 5 (campo sano con los huecos de DR4 en V ≤ 18). */
 'use strict';
 global.window = {};
 global.document = undefined;
@@ -65,13 +66,13 @@ function velo(r) {
   return pob.sigma(r) * falta(r);
 }
 function estrella(x, y, m) { var r = Math.hypot(x, y); return { x: x, y: y, r: r, m: m, F: flujo(m), velo: velo(r) }; }
-function campo(sem) {
+function campo(sem, huecos) {
   var z = azar(sem), S = [], mk = pob.magnitudes, paso = mk[1] - mk[0];
   for (var k = 0; k < mk.length && (DR4 || mk[k] <= MCUT); k++) {
     if (mk[k] > MCUT + 3) break;   // G 20 queda a menos de 3 mag de V 18: más allá c = 0
     var esp = pob.estrellasPorBin[k] * DENTRO, n = Math.floor(esp) + (z() < esp % 1 ? 1 : 0);
     while (n--) { var r = radio(z()), t = 2 * Math.PI * z();
-      if (mk[k] > MCUT && z() >= c(mk[k], r)) continue;
+      if ((mk[k] > MCUT || huecos) && z() >= c(mk[k], r)) continue;
       S.push(estrella(r * Math.cos(t), r * Math.sin(t), mk[k] + (z() - 0.5) * paso)); }
   }
   return DR4 ? preparar(S) : S;
@@ -93,6 +94,17 @@ function T(S, extra, v) {
   var d = dos(S, extra, v), dif = 0, tot = 0;
   S.forEach(function (s, n) { if (anillo(s) >= 3) { tot += s.F; if (d[0].vista[n] !== d[1].vista[n]) dif += s.F; } });
   return dif / (S.luz || tot);
+}
+/* Dos vecinas a 1 r_h y ángulo t, cada una en mitad de la banda en la que solo se ve si se ve la otra. */
+var AREA = Math.PI * RADIO * RADIO;
+function pareja(S, vista, t) {
+  var ux = Math.cos(t), uy = Math.sin(t);
+  var P = [estrella(rh * ux, rh * uy, 0), estrella(rh * ux + RADIO / 2 * ux, rh * uy + RADIO / 2 * uy, 0)], fondo = P.map(function (s) {
+    return s.velo + S.reduce(function (l, q, k) { return l + (!vista[k] && Math.hypot(q.x - s.x, q.y - s.y) <= RADIO ? q.F : 0); }, 0) / AREA; });
+  P.forEach(function (s, k) { s.m = mRes(fondo[k]); s.F = flujo(s.m); });
+  for (var it = 0; it < 5; it++) P.forEach(function (s, k) {
+    s.m = (mRes(fondo[k]) + mRes(fondo[k] + P[1 - k].F / AREA)) / 2; s.F = flujo(s.m); });
+  return P;
 }
 function cuantil(v, q) { v = v.slice().sort(function (a, b) { return a - b; }); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : NaN; }
 function pct(x, n) { return (100 * x / n).toFixed(1) + ' %'; }
@@ -138,16 +150,9 @@ resumen('La ley: fondo centrado, sin la propia estrella (campo sano)', {});
 resumen('Caso malo 1: cada estrella cuenta en su propio fondo', { conPropia: true });
 }
 if (toca(2)) {
-// Caso malo 2: en un campo sano, dos vecinas a 1 r_h, cada una en mitad de la banda en la que solo se ve si se ve la otra.
-var AREA = Math.PI * RADIO * RADIO, cazadas = 0;
+var cazadas = 0;
 for (var i = 0; i < CAMPOS; i++) {
-  var S = campo(1000 + i), base = dos(S, {})[0], n = S.length;
-  var P = [estrella(rh, 0, 0), estrella(rh, RADIO / 2, 0)], fondo = P.map(function (s) {
-    return s.velo + S.reduce(function (l, q, k) { return l + (!base.vista[k] && Math.hypot(q.x - s.x, q.y - s.y) <= RADIO ? q.F : 0); }, 0) / AREA; });
-  P.forEach(function (s, k) { s.m = mRes(fondo[k]); s.F = flujo(s.m); });
-  for (var it = 0; it < 5; it++) P.forEach(function (s, k) {
-    s.m = (mRes(fondo[k]) + mRes(fondo[k] + P[1 - k].F / AREA)) / 2; s.F = flujo(s.m); });
-  var d = dos(S.concat(P), {});
+  var S = campo(1000 + i), n = S.length, d = dos(S.concat(pareja(S, dos(S, {})[0].vista, 0)), {});
   if (d[0].vista[n] !== d[1].vista[n] && d[0].vista[n + 1] !== d[1].vista[n + 1]) cazadas++;
 }
 console.log('\n## Caso malo 2: pareja plantada a 1 r_h, cada una en mitad de su banda dudosa');
@@ -184,6 +189,29 @@ console.log('caso, en campos nuevos | suspende | T mediana');
 CASOS.forEach(function (c, k) {
   console.log(c[0].padEnd(23) + '| ' + pct(Ts[k].filter(function (x) { return x > liston; }).length, CAMPOS).padEnd(9) + '| ' + (100 * cuantil(Ts[k], .5)).toFixed(4) + ' %');
 });
+}
+if (DR4 && toca(4)) {
+var NS = [0, 1, 2, 3, 5, 8], Tp = NS.map(function () { return []; }), pesa = [];
+for (i = 0; i < CAMPOS; i++) {
+  S = campo(50000 + i); var vis = dos(S, {})[0].vista, PP = [];
+  for (var q = 0; q < 8; q++) PP.push(pareja(S, vis, q * Math.PI / 4));   // a 45°: ninguna pareja entra en la apertura de otra
+  NS.forEach(function (n, k) {
+    var X = S.concat.apply(S, PP.slice(0, n)); X.luz = S.luz;
+    Tp[k].push(T(X, {}));
+  });
+  pesa.push((PP[0][0].F + PP[0][1].F) / S.luz);
+}
+console.log('\n## Caso malo 4: parejas que se tapan, plantadas a 1 r_h en campos sanos, medidas con T');
+console.log('Luz de una pareja, sobre la de V ≤ 18 en 0,5-8 r_h: mediana ' + (100 * cuantil(pesa, .5)).toFixed(4) + ' %');
+console.log('parejas | suspende | T mediana');
+NS.forEach(function (n, k) { console.log(String(n).padEnd(8) + '| ' + pct(Tp[k].filter(function (x) { return x > 0.003; }).length, CAMPOS).padEnd(9) + '| ' + (100 * cuantil(Tp[k], .5)).toFixed(4) + ' %'); });
+}
+if (DR4 && toca(5)) {
+var Th = [[], []];
+for (i = 0; i < CAMPOS; i++) { S = campo(50000 + i, true); vec = FL.vecinas(S, RADIO); Th[0].push(T(S, {}, vec)); Th[1].push(T(S, { pasadas: 2 }, vec)); }
+console.log('\n## Campo sano con los huecos de DR4: las V ≤ 18 que su completitud no ve no están ni como estrella ni como velo');
+console.log('caso | suspende | T mediana');
+['sano', 'para en 2 pasadas'].forEach(function (n, k) { console.log(n.padEnd(18) + '| ' + pct(Th[k].filter(function (x) { return x > 0.003; }).length, CAMPOS).padEnd(9) + '| ' + (100 * cuantil(Th[k], .5)).toFixed(4) + ' %'); });
 }
 
 module.exports = { FL: FL, R: R, CUM: CUM, cielo: cielo, D: D, rh: rh, RADIO: RADIO, RMAX: RMAX, MCUT: MCUT, ANILLOS: ANILLOS, TOPE: TOPE,

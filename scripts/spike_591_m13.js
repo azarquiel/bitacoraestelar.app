@@ -25,6 +25,7 @@ function leerBanco(b) {
 /* Las filas que elige la web, por pintarCumulo: mlim −99 y aCrowd = 2 dejan pasar todo lo que la regla deja (scripts/test_regla_842.js). */
 function deLaWeb(filas) {
   filas.release = 'dr4';
+  filas.forEach(function (f) { f.release = 'dr4'; });   // como marcarRelease() de la web: magVGaia y el color estimado miran la fila
   C.poblacionCacheada(J.CUM, 0).aCrowd = function () { return 2; };
   return R.pintarCumulo(new Float32Array(16 * 16), J.CUM, { ra0: J.CUM.ra, dec0: J.CUM.dec + 1, arcmin: 20, size: 16,
     apertura: J.D, estrellas: filas, realization: 0, mlim: -99, cielo: J.cielo }).estrellas;
@@ -32,6 +33,7 @@ function deLaWeb(filas) {
 function estrellas(filas) {
   var cos0 = Math.cos(J.CUM.dec * Math.PI / 180);
   return deLaWeb(filas).filter(function (f) { return !R.esCampo(f); }).map(function (f) {
+    if (f.release !== 'dr4' || f[3] == null || !isFinite(R.magVGaia(f))) throw new Error('fila sin marca de DR4, sin color o sin V: no es la V de la web');
     return [((f[0] - J.CUM.ra + 540) % 360 - 180) * cos0 * 3600, (f[1] - J.CUM.dec) * 3600, R.magVGaia(f)];
   }).filter(function (p) { return Math.hypot(p[0], p[1]) <= J.RMAX; }).map(function (p) { return J.estrella(p[0], p[1], p[2]); });
 }
@@ -41,7 +43,6 @@ var ip = process.argv.indexOf('--prueba'), b = fs.readFileSync(ip > 0 ? process.
 if (ip < 0 && crypto.createHash('sha256').update(b).digest('hex') !== SHA) throw new Error('el banco no es el del prerregistro');
 var filas = leerBanco(b), S = J.preparar(estrellas(filas)), v = J.FL.vecinas(S, J.RADIO), d = J.dos(S, {}, v), dif = new Float64Array(7), dm = 0;
 S.forEach(function (s, n) {
-  if (!isFinite(s.m)) throw new Error('estrella sin V');
   if (d[1].vista[n] && !d[0].vista[n]) throw new Error('signo imposible: −∞ ve una estrella que +∞ no ve; es un error del código');
   if (d[0].vista[n] !== d[1].vista[n]) { dif[J.anillo(s)] += s.F; if (J.anillo(s) >= 3) dm = Math.max(dm, d[0].mRes[n] - d[1].mRes[n]); }
 });

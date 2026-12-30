@@ -171,7 +171,8 @@ de §0, escala `θ_R/M`). Con las sintéticas, la luz no resuelta las incluye.
 
 **Regla del veredicto.** «Sí» exige las cuatro cosas: criterio 2, criterio 3
 en todos los anillos con potencia (si no hubiera ninguno con potencia, el
-criterio 3 cuenta como no pasado), conservación contra el modelo y p95 ≤ 0,1.
+criterio 3 cuenta como no pasado), conservación contra el modelo y p95 ≤ 0,1
+(**esta última, sustituida por el fondo local de §0 quinquies, #591**).
 Cualquier fallo da **«no se puede todavía»**. Ningún listón se mueve después
 de medir.
 
@@ -2821,7 +2822,8 @@ r ≥ 0,5 r_h y la regla «cualquier fallo da "no se puede todavía"» no cambia
   no estorba al «sí».
 - Las dos corridas del campo de juguete, `juguete_591.txt` y
   `juguete_591_dr4.txt`: 200 campos sorteados del modelo de M13, sin filas de
-  Gaia.
+  Gaia. Las parejas que se tapan medidas con T y el campo con huecos se añadieron
+  tras la revisión; el listón no se movió al verlas.
 - La primera condición que aceptó el dueño, «los arranques +∞ y −∞ dan el mismo
   reparto», suspendía el 54 % de los campos sanos. Se cambió por la de abajo
   **después** de verlo: el listón es post-hoc respecto al juguete, no respecto
@@ -2845,7 +2847,10 @@ pasadas). Código: `scripts/fondo_local.js`. Se apartan de la letra del AC1 de
 #591 (celdas fijas y N = 5), por lo dicho arriba y por la tabla de abajo.
 
 **Con qué datos.** M13, 467 mm, 173×, SQM 21, y las filas de Gaia DR4 que dibuja
-la web (ADR 0066): miembros con G, sin repetidas a ≤ 0,2″, ninguna inventada.
+la web (ADR 0066): miembros con G, sin repetidas a ≤ 0,2″, ninguna inventada. La
+V sale con la relación de color de DR4, y la fila sin BP−RP lleva el color
+estimado de la web; si a una le falta la marca de DR4, el color o la V, el guion
+se para.
 Velo, `(1 − c)` de DR4 solo para V > 18. Banco `NGC_6205.bin` con sha256
 `bb369a48…c8255`; con otro, el guion se para.
 
@@ -2877,10 +2882,23 @@ dieron el listón):
 | parar en 3 pasadas | 67,0 % | 0,40 % |
 | parar en 4 pasadas | 20,0 % | 0,15 % |
 | parar en 5 pasadas | 9,0 % | 0,09 % |
+| 1 pareja que se tapa, plantada a 1 r_h | 10,5 % | 0,14 % |
+| 2 parejas | 17,5 % | 0,19 % |
+| 3 parejas | 28,0 % | 0,24 % |
+| 5 parejas | 62,5 % | 0,35 % |
+| 8 parejas | 100 % | 0,52 % |
+| sano, con los huecos de DR4 en V ≤ 18 | 10,5 % | 0,09 % |
+
+Una pareja que se tapa son dos vecinas en las que cada una solo se ve si se ve la
+otra: el caso con dos soluciones, que es lo que la condición busca. Cada pareja
+lleva el 0,05 % de la luz. **PASA no quiere decir «solución única»**: la regla
+tolera unas pocas parejas, y con 5 aún aprueba el 37,5 % de los campos. Quiere
+decir «no más ambiguo que un campo sano del modelo».
 
 T no caza parar en 4 o 5 pasadas. De eso se ocupa la otra mitad de la condición,
 que ninguna estrella cambie, y que se comprueba directamente. La falsa alarma va
-en la dirección conservadora: un falso «no pasa» no aprueba nada.
+en la dirección conservadora: un falso «no pasa» no aprueba nada. Son 14 campos
+de 200: con ese número, entre el 4 y el 11 % (intervalo binomial del 95 %).
 
 **El listón.** 0,30 % es el p95 de los campos sanos de `juguete_591.txt`
 (0,3011 %), que dejaba lisa toda la luz de V > 18. Con la mezcla de DR4 el p95
@@ -2889,13 +2907,29 @@ sale 0,3179 %. No se mueve: el dueño aceptó 0,30 %, y el nuevo es más blando.
 **Signo predicho.** `m_res` no baja nunca al oscurecer el fondo, así que +∞ ve
 siempre todo lo que ve −∞ (0 excepciones en 200 campos). Al revés es un error
 del código, y el guion se para. Si M13 se parece al modelo, PASA (93 %), con T
-cerca de 0,08 % y casi toda en 0,5-1 r_h. Si M13 está más apelotonado que el
-modelo, T sube y puede dar NO PASA.
+cerca de 0,08 % y casi toda en 0,5-1 r_h. La predicción es floja: M13 no sigue
+la LF del modelo en esas magnitudes (medido en ≤2 r_h con DR3, #615: ×0,743,
+×1,261 y ×0,840 por rango). Si M13 está más apelotonado que el modelo, T debería
+subir, pero esto no se ha medido: un PASA no descarta apelotonamiento y un NO
+PASA no lo demuestra.
+
+**Grados de libertad y forma.** No aplican: no se ajusta ningún parámetro y T no
+dice medir una forma.
 
 **Límites declarados.**
 
-- La condición prueba que la cuenta está bien hecha, no que el ojo vea ese
-  fondo. El 0,30 % sale del modelo, no de una medida del ojo.
+- La condición prueba que el resultado casi no depende de por dónde se empiece.
+  No prueba que el fondo sea el correcto: un error común a los dos arranques (el
+  radio del círculo, el velo) apenas mueve T. Tampoco prueba que el ojo lo vea:
+  el 0,30 % sale del modelo, no de una medida del ojo.
+- «Se quedan quietos» no se espera que falle: la cuenta va siempre en el mismo
+  sentido y en el juguete acabó en 8 pasadas o menos. Está para que nadie pare
+  antes de tiempo, no como prueba sobre M13. Lo que puede suspender es T.
+- El control solo puede cambiar un PASA por un «no se puede decidir»: parar
+  antes deja T igual o mayor.
+- En la práctica T vigila 0,5-1 r_h. De 2 a 8 r_h cambia de lado menos del
+  0,01 % de la luz del anillo en los campos sanos: un defecto que solo estuviera
+  ahí tendría que ser enorme para llegar a 0,30 %. El guion imprime T por anillo.
 - Las otras tres condiciones se miden sobre DR3 con sintéticas
   (`harness_fusion_blending.js`), y esta sobre DR4. El arnés no se adapta: sus
   salidas publicadas se rehacen con la regla de DR3. #590 decidirá con qué
@@ -2907,9 +2941,24 @@ modelo, T sube y puede dar NO PASA.
   radio con el ADR 0012 ya lo declaró #657, y esto no toca producción.
 
 **Guion.** `node scripts/spike_591_m13.js` mide y aplica la regla. Nadie lo
-decide a mano. El arnés sigue imprimiendo el p95, ya solo informativo.
+decide a mano. El arnés sigue imprimiendo el p95, ya solo informativo. Las
+cuatro condiciones no las junta ningún guion: tres las da el arnés y esta el
+suyo, y el «sí» exige las dos salidas. Juntarlas es de #590, que repite el
+veredicto.
 
-**Revisión del prerregistro.** Pendiente.
+**Revisión del prerregistro.** Un revisor con contexto limpio leyó `3d4b6bd`. La
+regla y el listón no cambian. Huecos cerrados antes de medir:
+
+1. El guion marcaba como DR4 la lista y no cada fila, así que la V no era la de
+   la web (V = G sin color, y la relación de EDR3 con él). Corregido, y el guion
+   se para si vuelve a pasar.
+2. Faltaba el caso con dos soluciones medido con T. Está en la tabla.
+3. «Prueba que la cuenta está bien hecha» era demasiado. Reescrito, con las
+   partes que no se espera que fallen.
+4. El juguete no llevaba los huecos de DR4 en V ≤ 18 (está en la tabla), y la
+   predicción no decía que la LF de M13 no cuadra con el modelo.
+5. T casi no vigila de 2 a 8 r_h. Declarado.
+6. La «Regla del veredicto» de §0 bis seguía pidiendo el p95. Anotada.
 
 ## Resultados (2026-11-16)
 

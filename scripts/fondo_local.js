@@ -1,6 +1,6 @@
 /* Fondo local por estrella (#591, ADR 0039 pregunta 5): cada estrella se juzga contra el cielo más la
    luz NO vista que tiene alrededor, sin contar la suya. Qué luz no se ve depende de ese mismo juicio:
-   es un punto fijo. Lo comparten el juguete (scripts/spike_591_juguete.js) y el arnés; la ley del límite
+   es un punto fijo. Lo comparten el juguete (scripts/spike_591_juguete.js) y la medida (scripts/spike_591_m13.js); la ley del límite
    la pone quien llama, leída de producción (ADR 0008). */
 'use strict';
 
