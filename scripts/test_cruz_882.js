@@ -125,11 +125,12 @@ function malas6(c) {
 var CELDAS8 = celdas([2], FES).concat([{ g: 2, fe: 7 }, { g: 4, fe: 6 }, { g: 2, fe: 4 }, { g: 2, fe: 3 }, { g: 2, fe: 5, D: 100, f: 1000 }, { g: 2, fe: 6, bprp: 2 }, { g: 2, fe: 6, size: 1440 }]);
 function pasa8(p) { return p.caida >= -6; }
 /* L882-8c: con luz difusa debajo (18 mag/arcsec²), la espiga fuera del disco es la de esa luz más la de la cruz. Devuelve lo
-   que se separa de ella el render y la lectura mala: sumar la luz que la cruz daría sola sobre el cielo. */
+   que se separa de ella el render y la lectura mala: sumar la luz que la cruz daría sola sobre el cielo. La mala solo vale
+   con los dos cielos iguales: con más aumento se le suma la resta de los dos cielos (#892). */
 var CELDAS8C = [{ g: 2, fe: 12, base: 18 }, { g: 2, fe: 6, base: 18 }];
 function sobreDifusa(op) {
   var ley = pantallaLey(op, null, 'difusa');
-  return [pantalla(op), pantallaLey(op)].map(function (p) { return difieren(p, ley); });
+  return (separados(modelo(op, 1).M) ? [pantalla(op)] : [pantalla(op), pantallaLey(op)]).map(function (p) { return difieren(p, ley); });
 }
 // La cruz que pinta el render, en flujo.
 function cruzRender(op) {
@@ -265,7 +266,7 @@ function disco() {
   console.log('\nCon luz difusa uniforme de 18 mag/arcsec² debajo, fuera del disco: niveles que se separa la espiga de la luz difusa más la cruz.');
   CELDAS8C.forEach(function (op) {
     var d = sobreDifusa(op);
-    console.log('  g 2 a ' + t(modelo(op, 1).M, 0) + '×: render, ' + t(d[0], 0) + '; la cruz sola sobre el cielo, ' + t(d[1], 0));
+    console.log('  g 2 a ' + t(modelo(op, 1).M, 0) + '×: render, ' + t(d[0], 0) + (d.length > 1 ? '; la cruz sola sobre el cielo, ' + t(d[1], 0) : ''));
   });
   var M = 100;
   while (!separados(M)) M += 0.1;
@@ -364,7 +365,7 @@ function test() {
   ok(malos.nivel.some(function (m) { return m[1] > 1; }), 'sumar los niveles en vez de la luz se rechaza');
   var debajo = CELDAS8C.map(sobreDifusa);
   ok(debajo.every(function (d) { return d[0] <= 1; }), 'con luz difusa debajo, la espiga es la de las dos luces, a 1 nivel como mucho: ' + debajo.map(function (d) { return t(d[0], 0); }).join(', '));
-  ok(debajo.some(function (d) { return d[1] > 1; }), 'sumar la cruz sola sobre el cielo se rechaza: ' + debajo.map(function (d) { return t(d[1], 0); }).join(', '));
+  ok(debajo[0][1] > 1, 'sumar la cruz sola sobre el cielo se rechaza a 100×: ' + t(debajo[0][1], 0));
 
   console.log('5. Sin araña no cambia nada: ni la capa ni la pantalla (L882-5)');
   var antes = require('fs').readFileSync(__dirname + '/../simulador_ocular/docs/validacion/cruz_882_huella.txt', 'utf8').trim().split('\n').slice(-7);

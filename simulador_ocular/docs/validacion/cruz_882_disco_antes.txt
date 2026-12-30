@@ -21,7 +21,7 @@ Vieja: la cruz de 24db396, puntual.
 
 Con luz difusa uniforme de 18 mag/arcsec² debajo, fuera del disco: niveles que se separa la espiga de la luz difusa más la cruz.
   g 2 a 100×: render, 0; la cruz sola sobre el cielo, 7
-  g 2 a 200×: render, 0; la cruz sola sobre el cielo, 8
+  g 2 a 200×: render, 0
 
 Con 200 mm, 7 mm de pupila y SQM 21, el cielo de la estrella y el pintado se separan a partir de 167.3×.
 
