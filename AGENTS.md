@@ -5,7 +5,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 
 ## Comandos
 
-- Tests Frontend (Node): `node scripts/bateria.js --rapida` (lo que corre CI); `node scripts/bateria.js` incluye los lentos; un test suelto: `node scripts/test_<nombre>.js`.
+- Tests Frontend (Node): `node scripts/bateria.js --rapida` (lo que corre CI); `node scripts/bateria.js` incluye los lentos; `--rapida` cierra la red: un test que necesite una imagen o una respuesta la lee de `scripts/fixtures/`; un test suelto: `node scripts/test_<nombre>.js`.
 - Tests Backend (PHP): `for f in scripts/test_*.php; do php "$f" || echo "FALLA $f"; done`; sintaxis con `php -l`.
 - Hook de pre-commit (sintaxis de lo preparado: JS, PHP, Python; citas de un ADR preparado): `.githooks/pre-commit`; se activa una vez por clon con `git config core.hooksPath .githooks`.
 - Datos (Python): un generador por catálogo, `python3 scripts/gen_<catálogo>.py`. No hay generador global.

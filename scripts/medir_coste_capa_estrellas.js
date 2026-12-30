@@ -7,7 +7,7 @@
    node scripts/medir_coste_capa_estrellas.js [--raiz <árbol>] [--n 20] [--sub 8] [--arana] [--color]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive`
              de main); por defecto, este.
-     --arana  con espigas en las estrellas de g < 10 (#808).
+     --arana  con la cruz de la araña (#808, #882).
      --color  con un BP−RP puesto, de −0,2 a 3: el catálogo de M45 no lo trae. En
               M13 ningún píxel de la capa sale en color, ni con esto (#808).
 

@@ -7,7 +7,10 @@ el ticket?
 ## Veredicto
 
 **Tiene sentido. El #808 no introduce ningún error y, por la física, el ticket se puede
-cerrar.** Queda un error anterior, el del aumento, que tiene su ticket, #882.
+cerrar.** Quedaba un error anterior, el del aumento, que se arregló en #882.
+
+> En toda la nota, «antes» y «ahora» son antes y después del #808. Desde #882 la cruz es otra
+> ([ADR 0071](../adr/0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md)).
 
 - La araña solo desvía la luz que tapan sus brazos: del 0,5 al 2,5 % de la estrella en un
   Newton de 200 mm, igual para todas las magnitudes.
@@ -38,7 +41,10 @@ ahora, de ×1,8 a ×0,5.
 2. **La cruz se centra siempre en un vértice de píxel**, casi la posición más tenue de las de
    antes. Esto es una convención, y a 22× es la que más se acerca a lo real.
 
-### Lo que sigue mal, y ya lo estaba antes
+### Lo que seguía mal, y se arregla en #882
+
+Esto describe el render de antes de #882. La cruz nueva está en el
+[ADR 0071](../adr/0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md).
 
 1. **Error: la cruz no crece con el aumento.** Tiene los mismos píxeles a 22× que a 200×,
    porque `escalaEstrellas` solo mira el campo aparente y el lienzo. El README decía «todo
@@ -53,7 +59,7 @@ ahora, de ×1,8 a ×0,5.
    antes (apartado 5), pero en la 8 ya solo pone 3 niveles de 255 fuera del disco. Y a la estrella
    no se le resta la luz que va a la cruz: 0,06 mag como mucho.
 
-Fijar la espiga en ángulo de cielo arreglaría los dos primeros: es el ticket #882. La frase del
+Fijar la espiga en ángulo de cielo arregla los dos primeros: es el ticket #882. La frase del
 README ya está corregida. Subir `intensidad` o `grosor` no es el arreglo: a 22× alejaría la cruz
 de lo real.
 
@@ -209,7 +215,8 @@ de 4 mm, da el 4,04 % de la luz en la cruz. Esos brazos tapan el 4,07 %.
 
 **Lo pintado.** La cruz es la estrella con araña menos la misma sin ella, en luz (`flujoDeValor`).
 Esto da las 16 posiciones de magnitud 6 a 22× (153 a 665 % antes, 3,9 % ahora). Se ejecuta con
-`node` desde la raíz del repo:
+`node` desde la raíz del repo en el commit 24db396; desde #882 las dos filas dan 1,2 %, porque la
+cruz ya no pasa por el lienzo:
 
 ```js
 const H = require("./scripts/harness_auditoria_estrellas.js");

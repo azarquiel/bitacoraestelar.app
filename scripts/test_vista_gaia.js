@@ -618,6 +618,49 @@ casos.push(function () {
   });
 });
 
+/* 17 ─ #882: la pupila del ojo llega a la capa de estrellas y al repintado de PS1.
+   A 22×, con 200 mm, el ojo recorta el espejo: a 110 mm con una pupila de 5 mm y a 154 con una de 7. */
+casos.push(function () {
+  console.log('17. La cruz de la araña usa la pupila del ojo del observador (#882)');
+  var P = window.BitacoraPS1, original = P.ps1CapaGalaxias, luces = [], ops = [];
+  P.ps1CapaGalaxias = function (difuso, ctx, cielo, capa, o) {
+    luces.push(capa.cruz ? capa.cruz.reduce(function (s, v) { return s + v; }, 0) : 0); ops.push(o.opEstrellas);
+    return Promise.resolve({ aviso: '' });
+  };
+  MUNDO = null; R.reiniciarAvance(null);   // vuelve a mandar RESPUESTA, sin Avance
+  function mira(pupila) {
+    RA += 10;
+    RESPUESTA = { data: [[RA, 5, 2, 0.5]], fondo: null };   // en el centro del campo
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5, aumentos: 22, pupilaSalida: 200 / 22, pupilaOjo: pupila }));
+  }
+  return mira(5).then(function () { return mira(7); }).then(function () {
+    P.ps1CapaGalaxias = original;
+    var razon = luces[0] / luces[1];
+    ok(Math.abs(razon - 1.27) <= 0.03, 'con 5 mm la cruz lleva 1,27 veces la luz que con 7 (' + razon.toFixed(3) + ')');
+    ok(ops[0].pupilaOjo === 5 && ops[1].pupilaOjo === 7 && ops[0].aumentos === 22, 'el repintado de PS1 recibe la misma pupila y los aumentos, no los deducidos del campo');
+  });
+});
+
+/* 18 ─ #857: el repintado de PS1 recibe la escala con la que se juzga la niebla. */
+casos.push(function () {
+  console.log('18. El repintado de PS1 juzga la niebla con su escala (#857)');
+  var P = window.BitacoraPS1, original = P.ps1CapaGalaxias, th = [];
+  P.ps1CapaGalaxias = function (difuso, ctx, cielo, capa, o) { th.push(o.thNiebla); return Promise.resolve({ aviso: '' }); };
+  MUNDO = null; R.reiniciarAvance(null);
+  function mira(g) {
+    RA += 10;
+    var filas = [];
+    for (var i = 0; i < 400; i++) filas.push([RA + 0.1 * Math.cos(i) * (i / 400), 5 + 0.1 * Math.sin(i) * (i / 400), g, 0.8]);
+    RESPUESTA = { data: filas, fondo: null };
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5 }));
+  }
+  return mira(18).then(function () { return mira(8); }).then(function () {
+    P.ps1CapaGalaxias = original;
+    ok(th[0] > 0, 'con niebla llega su escala (' + th[0] + ' arcmin)');
+    ok(th[1] > 0 && th[1] < th[0], 'sin niebla llega el suelo de esa escala, más pequeño (' + th[1] + ')');
+  });
+});
+
 (function corre(i) {
   if (i >= casos.length) {
     console.log(fallos ? ('\n' + fallos + ' fallo(s)') : '\nTodo en orden');
