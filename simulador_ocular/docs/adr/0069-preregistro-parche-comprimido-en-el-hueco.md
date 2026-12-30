@@ -696,7 +696,8 @@ dueño» (las estrellas y los huecos). La ley y los umbrales, no.
   `simulador_ocular/docs/adr/0067-preregistro-parche-conserva-contraste-en-pantalla.md` y
   `simulador_ocular/docs/adr/0068-preregistro-parche-sin-sombra-del-realce.md`.
 - **La norma ya se ha leído**, en su edición BS EN 61966-2-1:2000, que se declara idéntica a IEC 61966-2-1:1999 con la
-  enmienda de 2003. La corrección de 2014 (COR1) no se ha leído.
+  enmienda de 2003. La corrección de 2014 (COR1) no se ha leído. Sus cifras y fórmulas están resumidas en
+  `simulador_ocular/docs/notas/norma-srgb-iec-61966-2-1.md`.
 
   | Fuente | Reflejo | Fracción del blanco (80 cd/m²) |
   |---|---|---|
