@@ -3,6 +3,10 @@
 == PRERREGISTRO, 2026-12-30 ==
 Escrito antes de consultar ningún ángulo de las dieciocho en NED, en Siena ni en su imagen. Catálogo de
 partida: main 24db396, 5181 filas, 646 de ellas compañeras débiles.
+Lo revisó un agente sin contexto previo sobre da8edf7. Marcó seis huecos, cerrados aquí antes de consultar
+nada: el caso malo era el de otro punto de la regla; la rama del punto 4 quedaba abierta; faltaba decir qué
+es «mismo cartografiado»; quedaban sin decidir el empate, NED a más de 30″ y el servicio caído; faltaban en
+el alcance las de e_PA <= 20°; y la tabla de «luz» era de área.
 
 -- Qué se juzga --
   Ocho entran hoy con un ángulo de HyperLEDA de error declarado (e_PA) mayor de 20°. Diez no entran:
@@ -33,12 +37,19 @@ partida: main 24db396, 5181 filas, 646 de ellas compañeras débiles.
 -- Regla --
   La del #418 (companeras_418.txt, enmienda del 2026-12-29), puntos 1 a 4, sin cambiar un tope:
   b/a <= 0,8, 20° entre medidas, y 20° entre la imagen y la fuente cuando solo hay una.
-  Dos precisiones que no mueven ningún tope:
+  Cuatro precisiones que no mueven ningún tope:
   a) «Óptica o infrarroja» es una frecuencia de 3e11 a 3e15 Hz (0,1 a 1000 µm) en la tabla de NED.
   b) Una fila de Siena cuyo ángulo es copia de HyperLEDA no es una medida, igual que no lo es la copia
      del RC3 en NED. VizieR lo avisa: la columna PA de J/ApJS/269/3 es «equivalent to PA-LEDA if the
      ellipse moments could not be measured». Es copia si PA y b/a son los de PA-LEDA y b/a-LEDA, o si
-     falta SMA-Moment. Sin esto, HyperLEDA se confirmaría a sí misma.
+     falta SMA-Moment. Sin esto, HyperLEDA se confirmaría a sí misma. Es una exclusión que el #418 no
+     tenía. Allí hay ocho galaxias con Siena a 0,6° o menos de HyperLEDA, posibles copias: sin esa fila de
+     Siena ninguna cambia de ángulo en el catálogo, porque las ocho llevan el de HyperLEDA.
+  c) 2MASS y el 2MASS Large Galaxy Atlas (2003AJ....125..525J) son el mismo cartografiado: si solo están
+     ellos, la imagen tiene que confirmar. En las galaxias del #418 no cambia ningún veredicto.
+  d) Si dos medidas de NED empatan en el punto 4 (con dos, siempre), vale la primera en el orden de la
+     tabla de diámetros de NED, que es el orden en que se guardan.
+  Las medidas se guardan en angulos_886.tsv, aquí mismo, y las juzga scripts/harness_418_angulos.py.
   Las ocho con ángulo de 1-4 llevan ese ángulo, esté o no a más de 20° del de hoy, y salen de
   pa_hyperleda.tsv (punto 6 del #418: con e_PA > 20° manda 1-4).
 
@@ -47,29 +58,33 @@ partida: main 24db396, 5181 filas, 646 de ellas compañeras débiles.
   Por qué, con lo medido sin mirar ningún ángulo nuevo (generador simulado sin ajustar r_e):
     * El de HyperLEDA es una medida con error, no un ángulo inventado. Inventado es el que no da
       ninguna tabla: los 0° que quitó el #418.
-    * Girarla mal cuesta menos que quitarla. Luz de la elipse de media luz que queda fuera de sitio si el
-      ángulo falla en su propio e_PA, en 34,5° (la mediana del #418 con e_PA > 20°) y en 90°, en %.
-      Quitarla pierde el 100.
-          A 1300-17 55 67 81    NGC 848 10 15 26        MCG 0-12- 51 11 14 24   A 0327-04 15 15 26
+    * Girarla mal cuesta menos que quitarla. Área de su elipse que queda fuera de sitio si el ángulo falla
+      en su propio e_PA, en 34,5° (la mediana del #418 con e_PA > 20°) y en 90°, en %. Quitarla pierde el
+      100. Es área, no luz: la luz se concentra en el centro y se descoloca menos. Con E(f) =
+      atan2(sen f, q cos f), q = b/a del RC3 y giro t: 1 - (2/pi) (E(90° + t/2) - E(t/2)).
+          A 1300-17 55 67 80    NGC 848 10 15 26        MCG 0-12- 51 11 14 24   A 0327-04 15 15 26
           A 1237-09 16 15 26    NGC 1670 19 28 44       MCG 0-36- 18 13 16 27   UGC 7678 13 13 23
     * Quitar no se queda en las ocho. MCG 0-12- 51 se lleva a su compañera MCG 0-12- 54, y sin las ocho
-      la mediana de r_e/semieje de los discos baja de 0,4955 a 0,4926 y cambian 2314 radios.
+      la mediana de r_e/semieje de los discos baja de 0,4955 a 0,4926 y cambian 2314 radios. Eso pasa
+      solo si salen a la vez A 1300-17, A 0327-04 y A 1237-09, las tres con Ae; con una o dos, ninguno.
     * El ticket pide que ninguna falte solo porque no se encontró su ángulo.
-  La peor es A 1300-17: es de canto (b/a 0,155) y puede quedar con más de la mitad de su luz fuera de
-  sitio. Se queda igual. Un corte por b/a sería un umbral nuevo con una sola galaxia a un lado.
-  LA OTRA RAMA, por si el dueño la prefiere: quitar las que no tengan ángulo, como con las compañeras.
-  Las filas que saldrían son las que la sección de resultados marque «HyperLEDA», más MCG 0-12- 54 si
-  sale MCG 0-12- 51. Elegirla después no sería post-hoc: queda descrita aquí.
+  La peor es A 1300-17: es de canto (b/a 0,155) y puede quedar con más de la mitad de su elipse fuera
+  de sitio. Se queda igual. Un corte por b/a sería un umbral nuevo con una sola galaxia a un lado.
+  LA OTRA RAMA, descartada: quitar las que no tengan ángulo, como con las compañeras. Saldrían las que la
+  sección de resultados marque «HyperLEDA», más MCG 0-12- 54 si sale MCG 0-12- 51. Cambiar a ella después
+  de la búsqueda exige una enmienda declarada post-hoc y aceptada por el dueño.
   Quedan dos reglas para la misma duda: una compañera con e_PA > 20° sin ángulo no entra; una del corte
   general, sí. Ningún ADR pide una sola. Si alguna de las ocho acaba en HyperLEDA, se abre una issue
   deuda-tecnica con sus nombres. Si no acaba ninguna, no hay deuda que abrir.
 
 -- Cómo se busca --
   NED por número PGC, nunca por nombre: en el #867 el nombre llevó a otra galaxia en diez casos. Si la
-  posición de NED cae a más de 30″ de la del catálogo, se para y se busca la causa antes de leer el ángulo.
+  posición de NED cae a más de 30″ de la del catálogo, se para y se busca la causa antes de leer el ángulo:
+  si el PGC es de otro objeto, se corrige y se repite; si no se aclara, cuenta como «sin ángulo fiable».
   Siena, a menos de 15″ de la posición de NED. La imagen, centrada en la posición de NED.
   Una caída del servicio no es «sin medida»: el 503 de NED y la respuesta 200 de VizieR con «no
-  connection» se repiten hasta que contesten. Sin respuesta no hay veredicto.
+  connection» se repiten hasta que contesten. Si un servicio no llega a contestar, la fila se queda como
+  está hoy, se dice en los resultados y el criterio 1 del ticket no se da por cumplido.
   Las que dependan de la imagen se repiten con el recorte x2 y x3. El veredicto es el del recorte de la
   tabla; los otros dos se publican y, si lo contradicen, se dice, pero no lo cambian.
   Comprobación de la búsqueda: con cinco galaxias del #418 (NGC 3997, UGC 1003, NGC 2825, UGC 11415 y
@@ -91,11 +106,23 @@ partida: main 24db396, 5181 filas, 646 de ellas compañeras débiles.
   20° la mayoría de las que tengan ángulo.
 
 -- Qué rechaza y qué no --
-  Caso malo: un ángulo girado 90°. En el #418, girar el de HyperLEDA 90° pasaba el tope en 2 de 65 y
-  0° fijo en 9 de 65. Es el mismo tope.
+  Caso malo: un cartografiado con el ángulo girado. Con las galaxias del #418 que tienen ángulo fiable,
+  girar uno cada vez y contar cuántas siguen teniendo ángulo (lo imprime scripts/harness_418_angulos.py):
+      giro   con varios cartografiados (punto 2)   con uno y la imagen (punto 3)
+      25°            49 de 486                             10 de 48
+      30°            18 de 486                              6 de 48
+      35°             7 de 486                              0 de 48
+      40° y 90°       0 de 486                              0 de 48
+  Potencia: rechaza siempre un error de 40° o más; por debajo deja pasar algunos, y de 20° o menos no ve
+  ninguno, que es el tope.
   El control del #418 son 45 compañeras de B 14 a 15,5 con b/a < 0,7: error mediano 3,0°, p90 10,0°,
   contra 42,0° del nulo a 0°. Las dieciocho son más brillantes y mayores, y alguna es una fusión (NGC 2623)
   o una irregular (A 1353+18). De esas el control no dice nada: la regla se les aplica porque lo pide el
   ticket, sin una cifra de error propia. En una fusión el ángulo depende de hasta dónde llega la isofota.
   No hay parámetro ajustado, celda de referencia ni forma frente a amplitud que separar: la regla llega
   fijada del #418.
+
+-- Qué queda fuera --
+  Las del corte general con ángulo de HyperLEDA y e_PA <= 20° (34 filas de pa_hyperleda.tsv) no se
+  contrastan: el ticket solo pide las de e_PA > 20°. En el #418, de 59 así comparadas, 2 distaban más de 20°.
+  Tampoco se tocan los ángulos del RC3 ni los de las compañeras del #418.
