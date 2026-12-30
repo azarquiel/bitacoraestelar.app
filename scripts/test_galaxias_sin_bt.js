@@ -42,6 +42,7 @@ var leo = P.ps1GalaxiasDelCampo(catalogo, 154.5235, 21.8323, 30).map(function (g
 function fila(n) { return window.BITACORA_GALAXIAS.filter(function (g) { return g[0] === n; })[0]; }
 ok(fila('NGC 3187')[6] === 96, 'NGC 3187 lleva el ángulo de HyperLEDA, no 0°');
 ok((fila('NGC 2623') || [])[6] === 50, 'NGC 2623, sin ángulo en HyperLEDA, entra con el de Siena (#886)');
+ok(window.BITACORA_GALAXIAS.some(function (g) { return g[1] === 'UGC 8872' && g[6] === 35; }), 'UGC 8872, sin ángulo en HyperLEDA, entra con el de NED (#886)');
 ok(!fila('NGC 2744'), 'NGC 2744, alargada y sin ángulo fiable en ninguna fuente, no entra');
 
 // #859: con mB el corte llega también a 14, y con la misma regla para las alargadas sin ángulo.

@@ -1,5 +1,8 @@
 # Medidas del ángulo de posición de las dieciocho alargadas del corte general que lo tenían dudoso o no lo tenían (#886).
 # Las lee scripts/harness_418_angulos.py, que aplica la regla. Mismo formato y mismas fuentes que angulos_ned_418.tsv.
+# Fuentes consultadas para las dieciocho; sin fila es que contestaron sin medida:
+#   NED, ninguna óptica ni infrarroja con ángulo: A 0255+05, NGC 2744, NGC 7594, A 1353+18, NGC 1670, NGC 3654.
+#   Siena, no está: A 1300-17, A 0551+78, A 0255+05, A 2022+05.
 # grupo	nombre	alt	origen	PA	b/a	referencia
 886	A 1300-17	MCG -3-33- 30	HyperLEDA	104		e_PA 22
 886	A 1300-17	MCG -3-33- 30	2003AJ...	90.0	1.00	2003AJ....125..525J
@@ -19,7 +22,6 @@
 886	A 0551+78	UGC 3373	2MASS	55.0	0.70	20032MASX.C.......:
 886	A 0551+78	UGC 3373	2MASS	55.0	0.70	20032MASX.C.......:
 886	A 0551+78	UGC 3373	imagen	94	0.55	
-886	A 0255+05	MCG 1- 8- 27	Siena	0.7	0.8123	2023ApJS..269....3M
 886	A 0255+05	MCG 1- 8- 27	imagen	33	0.72	
 886	A 0327-04	MCG -1- 9- 43	HyperLEDA	89		e_PA 33
 886	A 0327-04	MCG -1- 9- 43	2MASS	60.0	0.98	20032MASX.C.......:

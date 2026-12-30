@@ -155,12 +155,15 @@ sin cambiar la regla. NED, Siena y PanSTARRS contestaron para las dieciocho (NED
       NGC 3654       fuera        36     —     entra: solo Siena; la imagen lo confirma, a 10°
       UGC 8872       fuera        35     —     entra: 2MASS y SDSS, a 2°
       A 0551+78      fuera      fuera    —     UGC y 2MASS se contradicen, 46°
-      A 0255+05      fuera      fuera    —     ninguna medida con b/a <= 0,8 (Siena, 0,81)
+      A 0255+05      fuera      fuera    —     ninguna medida en NED ni en Siena
       A 2022+05      fuera      fuera    —     ninguna medida con b/a <= 0,8 (2MASS, 0,82)
       A 1113+29A     fuera      fuera    —     ninguna medida con b/a <= 0,8 (la menor, 0,81)
       NGC 2744       fuera      fuera    —     solo Siena, y la imagen no lo confirma (30°)
       NGC 7594       fuera      fuera    —     solo Siena, y la imagen no lo confirma (45°)
       A 1353+18      fuera      fuera    —     solo Siena, y la imagen no lo confirma (33°)
+  A 0255+05 es uno de los dos núcleos de NGC 1128 (PGC 11188). A 12,9″ de su posición de NED, dentro de los 15″ de
+  la regla, Siena tiene el otro (PGC 11189, b/a 0,81): es otra galaxia y no se apunta. Con ella saldría lo mismo.
+  Qué fuentes no tienen medida de cada una: cabecera de angulos_886.tsv.
   Ninguna fila de Siena resultó copia de HyperLEDA. Fuera por no ser ópticas, dos medidas de Chandra de NGC 2623.
 
 -- Contra lo que se esperaba: fallan dos predicciones --
