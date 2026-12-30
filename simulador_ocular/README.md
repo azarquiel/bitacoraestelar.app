@@ -796,9 +796,10 @@ no a un ajuste visual:
   `scripts/test_glow_luminancia_780.js`, `scripts/test_placa_ley_contraste_799.js`; arneses:
   `scripts/harness_ley_difusa_786.js`, `scripts/harness_niebla_velo_799.js`.
 - **La imagen de PS1 conserva su contraste (ADR 0069, #856)**: se suma como luminancia, igual
-  que el glow, más el 1 % de luz que refleja la pantalla (`FOT.REFLEJO_PANTALLA`, sRGB) por su
-  contraste con el cielo. Sin ese término, al cerrar la pupila de salida el objeto se perdía en
-  el negro de la pantalla. Lo que se suma se comprime en el hueco que queda hasta el blanco
+  que el glow, más el 1 % de luz que refleja la pantalla (`FOT.REFLEJO_PANTALLA`) por su
+  contraste con el cielo. Ese 1 % es de la propuesta de sRGB de 1996; la norma IEC 61966-2-1 da
+  el 0,25 % (enmienda del ADR 0069). Sin ese término, al cerrar la pupila de salida el objeto se
+  perdía en el negro de la pantalla. Lo que se suma se comprime en el hueco que queda hasta el blanco
   (`enHueco`, Reinhard et al. 2002), para que un objeto compacto no se queme. No pasa por el
   realce perceptual. Test: `scripts/test_parche_contraste_856.js`; arnés:
   `scripts/harness_reflejo_pantalla_856.js`.

@@ -273,3 +273,10 @@ veredicto_d400_reserva69_0069.txt
   node ../../../../scripts/spike_856_veredicto.js reserva69_d400_hoy_0069.txt reserva69_d400_ley_0069.txt 20
 veredicto_d400_reserva69_hoy_0069.txt
   node ../../../../scripts/spike_856_veredicto.js reserva69_d400_hoy_0069.txt reserva69_d400_hoy_0069.txt
+
+La enmienda del 30-12-2026, sobre la procedencia del reflejo de 0,01:
+
+deriv_d200_ley_reflejo_0.0025_juicio_0.0025_0069.txt
+  node scripts/spike_856_casos.js simple+:0.0025 --conjunto derivacion --d 200 --juicio 0.0025
+factor_reflejo_0069.txt
+  node scripts/spike_856_factor_reflejo.js
