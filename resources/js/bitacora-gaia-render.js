@@ -3994,6 +3994,7 @@
         catalogo: o.catalogo || null,
         apertura: o.apertura,   // la PSF del parche va como 1/D, igual que el disco de Airy
         mlim: mlim,             // profundidad del grano del parche dentro de la escena (#210)
+        thNiebla: thNiebla,     // el repintado juzga la niebla con la misma escala (#857)
         vivo: vivo, signal: o.signal
       });
       return { estrellas: estrellas, estrellasDibujo: estrellasDibujo, mlim: mlim,

@@ -45,7 +45,7 @@ var ANCHA = '((marcado || perceptual) && difuso > 0)', SOLO = '(marcado && difus
 var VARIANTES = {
   hoy: [[ANCHA, SOLO]],
   ley: [[SOLO, ANCHA]],
-  doble: [[SOLO, ANCHA], ['(c.Fcielo + difuso) * c.dim', '(c.Fcielo + difuso * c.dim) * c.dim']],
+  doble: [[SOLO, ANCHA], ['(c.Fcielo + F) * c.dim', '(c.Fcielo + F * c.dim) * c.dim']],
   contraste: [[ANCHA, SOLO], [REALCE, REALCE + ' * (marcado ? 1 : c.dim)']],
   mascara: [[ANCHA, SOLO],
             ['var marcado = (t >= 0);', 'if (t < 0 && perceptual) t = 1;\n      var marcado = (t >= 0);']],
@@ -61,7 +61,7 @@ function cargar(ley) {
     if (n === 1) src = src.replace(r[0], r[1]);
     else if (src.split(r[1]).length !== 2) throw new Error('reemplazo que no encaja: ' + r[0]);
   });
-  if (src.split('(c.Fcielo + difuso').length !== 2) throw new Error('la rama de luminancia cambió de forma');
+  if (src.split('(c.Fcielo + F').length !== 2) throw new Error('la rama de luminancia cambió de forma');
   var f = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'h799-')), 'render.js');
   fs.writeFileSync(f, src);
   require(f);
