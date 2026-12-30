@@ -104,6 +104,28 @@ eq(bitacora_ned_redshift_desde_json('{"Preferred": {"Name": "NGC 2022", "Redshif
 eq(bitacora_ned_redshift_desde_json('{"Preferred": {"Name": "X"}}'), null, 'sin bloque de z');
 eq(bitacora_ned_redshift_desde_json(''), null, 'respuesta vacía');
 
+echo "bitacora_ned_medidas_desde_votable · distancias medidas de NED:\n";
+// NGC 4102, recorte de la respuesta del 29 de diciembre de 2026 (3 de sus 24
+// medidas). La celda vacía de antes de la distancia es real: la columna se
+// cuenta con los huecos.
+$votable = '<?xml version="1.0" encoding="UTF-8"?>
+<VOTABLE version="1.5" xmlns="http://www.ivoa.net/xml/VOTable/v1.3"><RESOURCE type="results"><TABLE ID="distances" name="DistancesOfObject" nrows="3">
+<PARAM name="QUERY_STATUS" datatype="char" arraysize="*" value="OK"/>
+<FIELD ID="row" name="No." datatype="int"/><FIELD ID="dist_mod" name="(m-M)" datatype="double" unit="mag"/><FIELD ID="dist_mod_err" name="err(m-M)" datatype="double" unit="mag"/><FIELD ID="distance" name="Distance" ucd="pos.distance" datatype="double" unit="Mpc"/><FIELD ID="method" name="Method" datatype="char" arraysize="*"/>
+<DATA><TABLEDATA>
+<TR><TD>1</TD><TD>30.97</TD><TD/><TD>15.6</TD><TD>Tully-Fisher</TD></TR>
+<TR><TD>2</TD><TD>31.01</TD><TD>0.12</TD><TD>16</TD><TD>Tully-Fisher</TD></TR>
+<TR><TD>5</TD><TD>31.15</TD><TD>0.4</TD><TD>17</TD><TD>Tully-Fisher</TD></TR>
+</TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>';
+eq(bitacora_ned_medidas_desde_votable($votable), 52185600.0, 'la mediana de las medidas, 16 Mpc, en años luz');
+eq(bitacora_ned_medidas_desde_votable(preg_replace('/<TR>.*<\/TR>/s', '', $votable)), null, 'objeto sin ninguna medida (NGC 2024)');
+eq(bitacora_ned_medidas_desde_votable('<?xml version="1.0" encoding="UTF-8"?>
+<VOTABLE version="1.5" xmlns="http://www.ivoa.net/xml/VOTable/v1.3"><RESOURCE type="results"><PARAM name="QUERY_STATUS" datatype=\'char\' arraysize=\'*\' value="ERROR"><DESCRIPTION>
+GeneralFault: Service could not complete request; Failed to resolve input object name (6)
+</DESCRIPTION></PARAM></RESOURCE></VOTABLE>'), null, 'nombre que NED no conoce');
+eq(bitacora_ned_medidas_desde_votable('<html>Page unavailable<br></html>'), null, 'una página de error no es una distancia');
+eq(bitacora_ned_medidas_desde_votable(''), null, 'respuesta vacía');
+
 echo "bitacora_distancia_por_redshift · solo de lejos:\n";
 eq(bitacora_distancia_por_redshift(0.0215), 300325232.0, 'NGC 4889, en el cúmulo de Coma');
 eq(bitacora_distancia_por_redshift(0.158338994), 2211776517.0, '3C 273, el cuásar');

@@ -428,23 +428,59 @@ function bitacora_oac_dist_al( $identificador ) {
 }
 
 /**
- * Distancia en años luz estimada a partir del corrimiento al rojo que da NED
- * (NASA/IPAC Extragalactic Database), o null. Se cachea 30 días.
+ * Distancia en años luz según NED (NASA/IPAC Extragalactic Database), o null.
  *
- * NED es la referencia de lo extragaláctico y su servicio ObjectLookup resuelve
- * el nombre y devuelve el z en un JSON pequeño. Lo que NO devuelve por ninguna
- * vía automática son sus distancias independientes del corrimiento al rojo (la
- * compilación NED-D): eso solo está en la página web, y raspar HTML dentro del
- * plugin sería tan frágil como inútil el día que cambien la plantilla.
+ * De lejos sale del corrimiento al rojo, por la ley de Hubble. De cerca esa ley
+ * no vale (bitacora_distancia_por_redshift explica por qué) y se usan las
+ * distancias medidas que NED recopila. En ese orden y no al revés: NGC 7319 está
+ * a ~96 Mpc por su z y la mediana de sus 7 medidas da 17.
  *
- * Así que de NED sale el z, y del z sale una ESTIMACIÓN por la ley de Hubble,
- * que es la última fuente de la escalera y solo se acepta lejos
- * (bitacora_distancia_por_redshift explica por qué). A los objetos galácticos
- * NED les devuelve z nulo, así que no estorban.
+ * Las medidas solo se aceptan de galaxias y sus agrupaciones. A M 92, cúmulo
+ * globular nuestro, NED le cuelga una de M 31 y saldría a 1,3 millones de años luz.
  */
 function bitacora_ned_dist_al( $identificador ) {
     $ned = bitacora_ned_objeto( $identificador );
-    return $ned ? bitacora_distancia_por_redshift( $ned['z'] ) : null;
+    if ( ! $ned ) {
+        return null;
+    }
+    $al = bitacora_distancia_por_redshift( $ned['z'] );
+    if ( null === $al && in_array( $ned['otype'], array( 'G', 'GPair', 'GTrpl', 'GGroup', 'GClstr' ), true ) ) {
+        $al = bitacora_ned_medidas_al( $identificador );
+    }
+    return $al;
+}
+
+/**
+ * Mediana en años luz de las distancias medidas que NED recopila de un objeto
+ * (servicio DistancesOfObject de https://ned.ipac.caltech.edu/Docs::API/), o
+ * null. Se cachea 30 días.
+ */
+function bitacora_ned_medidas_al( $identificador ) {
+    $id = trim( (string) $identificador );
+    if ( '' === $id ) {
+        return null;
+    }
+    // No «bitacora_ned_dist_»: esa clave la usó hasta la 1.42 la estimación por z.
+    $cache_key = 'bitacora_ned_medidas_' . md5( strtolower( $id ) );
+    $cache = get_transient( $cache_key );
+    if ( false !== $cache ) {
+        return is_numeric( $cache ) ? floatval( $cache ) : null; // 'nulo' o 'fallo'
+    }
+
+    $respuesta = wp_remote_get(
+        add_query_arg( 'TARGET', rawurlencode( $id ), 'https://ned.ipac.caltech.edu/NED::API/DistancesOfObject' ),
+        array( 'timeout' => 8 )
+    );
+    if ( ! is_wp_error( $respuesta ) && 200 === wp_remote_retrieve_response_code( $respuesta ) ) {
+        $al = bitacora_ned_medidas_desde_votable( wp_remote_retrieve_body( $respuesta ) );
+        if ( null !== $al ) {
+            set_transient( $cache_key, (string) $al, 30 * DAY_IN_SECONDS );
+            return $al;
+        }
+    }
+
+    bitacora_cachear_ausencia( $cache_key, bitacora_fallo_de_red( $respuesta ) );
+    return null;
 }
 
 /**

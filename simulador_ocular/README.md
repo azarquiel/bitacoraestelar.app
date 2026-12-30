@@ -72,7 +72,7 @@ un bloque HTML.
 | `resources/js/estrellas-carbono-datos.js` | Catálogo de estrellas de carbono (`window.BITACORA_CARBONO`), generado del CSV | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-brillantes-datos.js` | **Las estrellas que Gaia DR3 no trae** (`window.BITACORA_ESTRELLAS_BRILLANTES`): catálogo hermano de Gaia con las 108 estrellas que su detector satura, generado por `scripts/gen_hipparcos.py`. Lo cargan **el simulador y el formulario de registro**: si se sube a uno, hay que subirlo al otro | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-dobles-datos.js` | Catálogo unificado de estrellas dobles (`window.BITACORA_DOBLES`), generado de los CSV | Servidor, por FTP a `…/uploads/bitacora/` |
-| `resources/js/galaxias-datos.js` | Catálogo de galaxias (`window.BITACORA_GALAXIAS`), con r_e, b/a, PA, n y mag V: es el presupuesto de luz al que se ancla el parche de PS1. Generado por `scripts/gen_galaxias.py` desde el RC3 (`mapa/datos/rc3_*.tsv`), S4G para n (`sersic_s4g.tsv`) y HyperLEDA para el ángulo que les falta a algunas alargadas de B 13,5 a 14 (`pa_hyperleda.tsv`; si tampoco está ahí, no entran). Las demás sin ángulo van a 0°. No editar a mano | Servidor, por FTP a `…/uploads/bitacora/` |
+| `resources/js/galaxias-datos.js` | Catálogo de galaxias (`window.BITACORA_GALAXIAS`), con r_e, b/a, PA, n y mag V: es el presupuesto de luz al que se ancla el parche de PS1. Generado por `scripts/gen_galaxias.py` desde el RC3 (`mapa/datos/rc3_*.tsv`), S4G para n (`sersic_s4g.tsv`) y HyperLEDA, NED y el Siena Galaxy Atlas para el ángulo que les falta a algunas alargadas (`pa_hyperleda.tsv` y `pa_ned.tsv`; sin ángulo fiable en ninguna, las de B 13,5 o más no entran). Las demás sin ángulo van a 0°. Las posiciones que el RC3 da redondeadas a 0,1 min de AR y 1′, y dos mal sin estar redondeadas, salen de `posiciones_hyperleda.tsv`, de HyperLEDA o NED (#867). Además del corte general (B < 14) entran las compañeras débiles, que el corte no coge: B de hasta 15,5, a 10′ o menos de una galaxia del corte y al norte de −30° (#418). No editar a mano | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/css/bitacora-ocular.css` | Estilos del módulo | Servidor, por FTP a `…/uploads/bitacora/` |
 | `dss-proxy.php` | Proxy de placas del DSS con caché en disco acotada, de dos fuentes (`fuente=eso` y `fuente=skyview`) | Servidor, junto al JS/CSS |
 | `ps1-proxy.php` | Proxy de `ps1cutouts` (STScI) con caché en disco: entrega el parche de una galaxia ya cosido de sus skycells (capa de galaxias desde imagen real) | Servidor, junto al JS/CSS |
@@ -303,7 +303,7 @@ Una galaxia no se pinta con un elipsoide analítico y ya está: se pinta con el
 **parche real del stack 3π de PS1** (banda g), que trae los brazos, el polvo y
 las regiones HII que ningún perfil de Sérsic sabe inventar. El parche llega por
 `ps1-proxy.php` (ver *Caché de los parches de PanSTARRS*) y toda la cadena vive
-en `bitacora-gaia-render.js`, en las funciones `ps1*`.
+en `bitacora-ps1.js`, en las funciones `ps1*`.
 
 La cadena, en orden:
 
@@ -314,12 +314,12 @@ La cadena, en orden:
    máscaras de M81 caían **12 px** fuera de su estrella.
 2. **`ps1QuitarEstrellas`** — quita las estrellas de Gaia del parche. Son
    estrellas de nuestra galaxia delante de la imagen: si se dejan, el simulador
-   las pinta dos veces (una del catálogo, otra de la foto). Excepción: la
-   fuente **nuclear** (su máscara cubre el centro de la galaxia,
-   dist < radio de máscara) no se toca — Gaia trae los núcleos puntuales como
-   estrellas, y quitarlos dejaba una «bola dentro de un anillo oscuro» (M104,
-   M81). La protección es por fuente; una estrella normal que pise el disco
-   nuclear se elimina igual.
+   las pinta dos veces (una del catálogo, otra de la foto). Dos excepciones, y
+   en las dos la fuente se queda en la imagen y la capa de estrellas no la
+   repinta: la que cae dentro de la elipse de un objeto de la escena y el
+   equipo alcanza a ver (G ≤ `mlim`), y la que está a `centroGalaxiaAs` ″ o
+   menos del centro de una galaxia, por débil que sea — Gaia trae los núcleos
+   como estrellas, y quitarlos dejaba M104 sin centro (#869, ADR 0070).
 3. **`ps1AnclarACatalogo`** — apaga lo que no llega a cielo + `kRuido`·σ y
    reparte el presupuesto de luz que dicta la mag V del catálogo. Tres casos,
    no dos: lo que cae **por debajo de cielo − `kAusencia`·σ** no es cielo, es

@@ -13,17 +13,33 @@ RC3 (mapa/datos/rc3_mb.tsv, la consulta filtrada a mB < 14).
 El corte es el mismo con las dos: B < 14 (BT_MAX). mB es menos fiable y la fila
 no dice cuál de las dos lleva: ver el comentario de BT_MAX.
 
-El RC3 trae sin PA a algunas galaxias alargadas. Las de B 13,5 a 14 lo toman de
-HyperLEDA (mapa/datos/pa_hyperleda.tsv); si tampoco está ahí, no entran, porque
-pintarlas a 0° sería inventar la orientación. Las más brillantes siguen a 0°.
+El RC3 trae sin PA a algunas galaxias alargadas. Las de B 13,5 o más, compañeras
+(abajo) incluidas, lo toman de HyperLEDA (mapa/datos/pa_hyperleda.tsv) o de NED y el
+Siena Galaxy Atlas (mapa/datos/pa_ned.tsv, #418); sin ángulo fiable en ninguna no
+entran, porque pintarlas a 0° sería inventar la orientación. NED y Siena solo se han
+consultado para las que están junto a otra galaxia (abajo), no para todo el corte
+general. Las más brillantes siguen a 0°.
 
-Compañeras demasiado débiles para el corte pero que se ven junto a su galaxia
-brillante con equipo real: entran sin tope de magnitud desde
-mapa/datos/rc3_incluidas.tsv, la misma consulta que rc3_mb.tsv en un cono de
-10′ alrededor de NGC 7331 (NGC 7335, 7337 y 7340), más el Quinteto de Stephan
-(NGC 7317, 7318A, 7318B y 7319, BT 13,9–14,6), de un cono de 4′ alrededor de
-NGC 7320 servido por el espejo vizier.cfa.harvard.edu. Con BT si lo hay; si no,
-mB. Las que ya estén en el catálogo (NGC 7331, NGC 7320) no se repiten.
+Compañeras débiles (#418): las que se ven junto a una galaxia brillante quedan por
+debajo de cualquier corte general razonable. Una fila del RC3 que el corte general no
+coge entra también si:
+  · su B es 15,5 o menos (B_MAX_COMPANERA). BT si lo hay; si no, mB. En B porque es
+    la banda que mide el RC3, y hasta 15,5 porque ahí deja de ser completo;
+  · está a 10′ o menos (RADIO_COMPANERA_ARCMIN) de una galaxia del corte general.
+    El radio es fijo, no relativo a la galaxia, porque lo que se pinta es el campo
+    del ocular, que no depende de su tamaño. Y son 10′ porque con menos de 8,1′ se
+    pierde NGC 7340, junto a NGC 7331, y con 15′ entraría casi la mitad más. Una
+    compañera no trae a otras;
+  · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
+Aporta 646 filas. No cuentan para la mediana de r_e/semieje.
+Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
+Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
+
+Posiciones (#867): el RC3 da parte de las suyas redondeadas a 0,1 min de AR y 1′ de
+declinación, a 1′ de su sitio de mediana. Esas, y dos mal sin estar redondeadas
+(UGC 4856 y MCG 5-22- 20), salen de posiciones_hyperleda.tsv (HyperLEDA y siete de NED), por
+nombre, antes de decidir qué compañeras entran y antes del cruce con S4G, que van por
+posición.
 
 Para qué: el perfil de SÉRSIC de esta fila es el PRESUPUESTO DE LUZ de la galaxia.
 Desde la capa de imagen difusa, quien manda en la morfología es la imagen
@@ -45,7 +61,7 @@ De RC3 salen los cuatro parámetros que definen el perfil:
   · r_e  — radio efectivo (semieje mayor que encierra la mitad de la luz).
            De 'Ae' (apertura efectiva) cuando está; si no, se DEDUCE: el
            semieje mayor (D25/2) por la mediana de r_e/semieje de las galaxias de
-           su tipo que sí tienen Ae. Así entran objetos sin Ae como Centaurus A.
+           su tipo que sí tienen Ae, sin las compañeras. Así entran objetos sin Ae como Centaurus A.
   · b/a  — razón de ejes, de log R25.
   · PA   — ángulo de posición del eje mayor.
   · n    — índice de Sérsic, del tipo morfológico T: 4 (de Vaucouleurs) para
@@ -67,15 +83,20 @@ from statistics import median
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_brillantes.tsv')
 SRC_MB = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_mb.tsv')
-SRC_INCLUIDAS = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_incluidas.tsv')
-SRC_PA = os.path.join(RAIZ, 'mapa', 'datos', 'pa_hyperleda.tsv')
+SRC_DEBILES = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_debiles.tsv')
+SRC_DEBILES_MB = os.path.join(RAIZ, 'mapa', 'datos', 'rc3_debiles_mb.tsv')
+SRC_PA = [os.path.join(RAIZ, 'mapa', 'datos', f) for f in ('pa_hyperleda.tsv', 'pa_ned.tsv')]
+SRC_POS = os.path.join(RAIZ, 'mapa', 'datos', 'posiciones_hyperleda.tsv')
 SRC_N = os.path.join(RAIZ, 'mapa', 'datos', 'sersic_s4g.tsv')
 OUT_CSV = os.path.join(RAIZ, 'mapa', 'datos', 'galaxias.csv')
 OUT_JS = os.path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js')
 
 FUENTE = ('de Vaucouleurs+ (1991) RC3, vía VizieR VII/155/rc3 · '
           'https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=VII/155')
-FUENTE_PA = 'Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv)'
+FUENTE_PA = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv); '
+             'NED y Moustakas+ (2023) SGA (mapa/datos/pa_ned.tsv)')
+FUENTE_POS = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237, y NED '
+              '(mapa/datos/posiciones_hyperleda.tsv)')
 FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
             'J/ApJS/219/4 · descarga: -out=Name,_RA,_DE,n,Re,q')
 
@@ -94,6 +115,12 @@ BT_MAX = 14.0
 # Desde aquí, una alargada (b/a por debajo de Q_EXIGE_PA) sin PA no entra.
 BT_EXIGE_PA = 13.5
 Q_EXIGE_PA = 0.7
+
+# Compañeras (#418): hasta esta B, a este radio o menos de una galaxia del corte
+# general, y al norte del límite de PanSTARRS (PS1.decMin en bitacora-ps1.js).
+B_MAX_COMPANERA = 15.5
+RADIO_COMPANERA_ARCMIN = 10.0
+DEC_MIN_COMPANERA = -30.0
 
 # Color B−V típico por tipo morfológico, para pasar de la magnitud B del RC3 a
 # la banda visual. Aproximación deliberada: RC3 no trae V para todas.
@@ -135,10 +162,20 @@ def lee_sersic_medido():
 
 
 def lee_pa():
-    """{(nombre, alt): PA°} de HyperLEDA, para las que el RC3 trae sin PA."""
-    with open(SRC_PA, encoding='utf-8') as fh:
+    """{(nombre, alt): PA°} de HyperLEDA y NED, para las que el RC3 trae sin PA."""
+    out = {}
+    for ruta in SRC_PA:
+        with open(ruta, encoding='utf-8') as fh:
+            filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
+        out.update({(c[0], c[1]): float(c[2]) for c in filas})
+    return out
+
+
+def lee_posiciones():
+    """{(nombre, alt): (AR, Dec)} en sexagesimal, de HyperLEDA o NED, para las que el RC3 da redondeadas o mal."""
+    with open(SRC_POS, encoding='utf-8') as fh:
         filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
-    return {(c[0], c[1]): float(c[2]) for c in filas}
+    return {(c[0], c[1]): (c[2], c[3]) for c in filas}
 
 
 def sersic_medido(medidos, ra, dec):
@@ -276,32 +313,44 @@ def lee_tsv(ruta):
     return [l.split('\t') for l in lineas[inicio + 1:] if l.strip()]
 
 
+def lee_mb(ruta):
+    """Las filas sin BT de una consulta por mB, con mB en el sitio de BT."""
+    return [c[:8] + [c[11]] + c[9:11] for c in lee_tsv(ruta)
+            if len(c) >= 12 and numero(c[8]) is None]
+
+
+def hay_cerca(ra, dec, filas, radio_arcmin):
+    radio, cos_d = radio_arcmin / 60, math.cos(math.radians(dec))
+    return any(abs(f['dec_grados'] - dec) <= radio and
+               math.hypot(((f['ra_grados'] - ra + 180) % 360 - 180) * cos_d,
+                          f['dec_grados'] - dec) <= radio for f in filas)
+
+
 def main():
-    # Las mismas 11 columnas en las dos consultas; rc3_mb.tsv añade mB al final
-    # y solo aporta las filas sin BT (las que tienen ya vienen de SRC).
-    rc3 = lee_tsv(SRC)
-    con_mb = [c[:8] + [c[11]] + c[9:11] for c in lee_tsv(SRC_MB)
-              if len(c) >= 12 and numero(c[8]) is None]
-    # Las compañeras, sin tope: BT, o mB si no hay.
-    incluidas = [c[:8] + [c[8] if numero(c[8]) is not None else c[11]] + c[9:11]
-                 for c in lee_tsv(SRC_INCLUIDAS) if len(c) >= 12]
+    corte = lee_tsv(SRC) + lee_mb(SRC_MB)
+    debiles = lee_tsv(SRC_DEBILES) + lee_mb(SRC_DEBILES_MB)
 
     medidos = lee_sersic_medido()
-    pa_leda = lee_pa()
+    pa_aparte = lee_pa()
+    posiciones = lee_posiciones()
     filas, sin_pa, sin_datos, con_n = [], [], 0, 0
     radios = []    # por fila: (r_e medido o None, semieje, q, mag_v), sin redondear
-    for c, tope in ([(c, BT_MAX) for c in rc3 + con_mb] +
-                    [(c, math.inf) for c in incluidas]):
+    n_corte = 0    # las primeras n_corte filas son las del corte general
+    for c, companera in [(c, False) for c in corte] + [(c, True) for c in debiles]:
         if len(c) < 11:
             continue
-        if tope == math.inf and any(f['nombre'] == limpia_nombre(c[0]) for f in filas):
-            continue
         bt = numero(c[8])
-        ra = sex_a_grados(c[2], True)
-        dec = sex_a_grados(c[3], False)
+        clave = (limpia_nombre(c[0]), limpia_nombre(c[1]))
+        ra_sex, dec_sex = posiciones.get(clave, c[2:4])
+        ra = sex_a_grados(ra_sex, True)
+        dec = sex_a_grados(dec_sex, False)
         log_d25 = numero(c[5])
+        tope = B_MAX_COMPANERA if companera else BT_MAX
         if bt is None or bt > tope or ra is None or dec is None or log_d25 is None:
             sin_datos += 1
+            continue
+        if companera and (dec <= DEC_MIN_COMPANERA or
+                          not hay_cerca(ra, dec, filas[:n_corte], RADIO_COMPANERA_ARCMIN)):
             continue
 
         t = numero(c[4])
@@ -313,9 +362,9 @@ def main():
         mag_v = bt - color_bv(t)
         pa = numero(c[7])
         if pa is None:
-            pa = pa_leda.get((limpia_nombre(c[0]), limpia_nombre(c[1])))
-        if pa is None and tope < math.inf and bt >= BT_EXIGE_PA and q < Q_EXIGE_PA:
-            sin_pa.append(limpia_nombre(c[0]) or limpia_nombre(c[1]))
+            pa = pa_aparte.get(clave)
+        if pa is None and bt >= BT_EXIGE_PA and q < Q_EXIGE_PA:
+            sin_pa.append(clave[0] or clave[1])
             continue
 
         log_ae, r_e = numero(c[9]), None
@@ -336,8 +385,8 @@ def main():
             con_n += 1
 
         filas.append({
-            'nombre': limpia_nombre(c[0]),
-            'alt': limpia_nombre(c[1]),
+            'nombre': clave[0],
+            'alt': clave[1],
             'ra_grados': round(ra, 5),
             'dec_grados': round(dec, 5),
             're_arcsec': None,    # segunda pasada: las medianas piden todas las filas
@@ -350,9 +399,13 @@ def main():
             'n_medido': round(n_medido, 2),
         })
         radios.append((r_e, d25_arcsec / 2, q, mag_v))
+        if not companera:
+            n_corte = len(filas)
 
     # r_e / semieje mayor típico de cada clase, medido en las que traen Ae (#868).
-    medianas = {n: median(r_e / a for f, (r_e, a, _, _) in zip(filas, radios)
+    # Sin las compañeras: con ellas, el radio deducido de las demás dependería de
+    # cuáles entran.
+    medianas = {n: median(r_e / a for f, (r_e, a, _, _) in zip(filas[:n_corte], radios)
                           if r_e is not None and f['sersic_n'] == n)
                 for n in (1.0, 4.0)}
     for f, (r_e, a, q, mag_v) in zip(filas, radios):
@@ -363,9 +416,7 @@ def main():
         # de su luz donde el catálogo dice.
         f['re_arcsec'] = round(ajustar_re_disco(r_e, f['sersic_n'], f['frac_bulbo'], mag_v, q), 2)
 
-    # Una compañera de rc3_incluidas.tsv puede haber entrado después sin PA.
-    dentro = {f['nombre'] or f['alt'] for f in filas}
-    sin_pa = [n for n in sin_pa if n not in dentro]
+    n_companeras = len(filas) - n_corte
     filas.sort(key=lambda f: f['ra_grados'])
 
     with open(OUT_CSV, 'w', encoding='utf-8', newline='') as fh:
@@ -378,6 +429,7 @@ def main():
         fh.write('   Regenerar con: python3 scripts/gen_galaxias.py\n')
         fh.write('   Fuente: %s\n' % FUENTE)
         fh.write('   PA que falta en el RC3: %s\n' % FUENTE_PA)
+        fh.write('   Posiciones redondeadas en el RC3: %s\n' % FUENTE_POS)
         fh.write('   n medido: %s\n' % FUENTE_N)
         fh.write('   Campos: [nombre, alt, RA°, Dec°, r_e("), b/a, PA°, mag V, n, B/T, polvo,\n')
         fh.write('            n medido]\n')
@@ -396,6 +448,7 @@ def main():
 
     print('galaxias: %d  (r_e deducido con la mediana de su tipo en %d; descartadas %d; n medido en %d)'
           % (len(filas), sum(r[0] is None for r in radios), sin_datos, con_n))
+    print('compañeras: %d' % n_companeras)
     print('r_e / semieje mayor: %.4f espirales e irregulares, %.4f elípticas y lenticulares'
           % (medianas[1.0], medianas[4.0]))
     print('fuera por alargadas sin PA: %s' % ', '.join(sin_pa))

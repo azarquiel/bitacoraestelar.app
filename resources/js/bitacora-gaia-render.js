@@ -884,7 +884,7 @@
     // capaEstrellas sin lienzo: disco y aureola por área (#664); glow y espigas, centrados en un
     // vértice de píxel (#808). false: todo por el lienzo, como antes (diagnóstico).
     rasterArea: true,
-    // Submuestras por lado de rasterizarEstrella (#807, ADR 0043 § Enmienda #807 (2)).
+    // Submuestras por lado de la huella de 2×2 px de rasterizarEstrella; par (#807, ADR 0043 § Enmienda #807 (2); huella, #810).
     subRaster: 4,
     // Tope de valor de capa de rasterizarEstrella: el de 'lighter' en un lienzo de 8 bits. Infinity solo para diagnóstico (#546).
     topeCapa: 255,
@@ -3753,10 +3753,13 @@
      del píxel y antialiasa el borde por cobertura: el ΣF y la forma cambiaban
      con la fase subpíxel (hasta −8 % de ΣF y −10 % en pantalla a medio píxel).
      Aquí cada píxel es la media del flujo en 4×4 submuestras (CFG.subRaster por
-     lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
-     submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
-     ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
-  var bufTab = new Float64Array(0), bufF = new Float64Array(0);   // reusados entre estrellas (coste, #664)
+     lado) de una huella de 2×2 px con peso en tienda, 1 en el centro del píxel y
+     0 en el centro de los vecinos. Con la huella de 1 px el núcleo salía más o
+     menos picudo según la fase y pintarFot, que no es lineal, lo convertía en
+     hasta un 6 % de brillo en pantalla (#810). F(ρ) va tabulada en NTAB tramos
+     por estrella, nada de pow por submuestra, y el total se lleva a
+     flujoContinuo: ΣF no depende de la fase ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
+  var bufTab = new Float64Array(0), bufF = new Float64Array(0), bufFila = new Float64Array(0);   // reusados entre estrellas (coste, #664)
   // Suma el flujo F al valor de capa out[q]: solo un píxel ya ocupado paga el pow (coste, #664).
   function sumarFlujo(out, q, F, rango) {
     var prev = out[q];
@@ -3773,51 +3776,41 @@
       valorEstrella(e, st, cen, i * paso, v);
       for (var ch = 0; ch < NC; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
     }
-    var x0 = Math.max(0, Math.floor(e.x - R)), x1 = Math.min(SIZE, Math.ceil(e.x + R));
-    var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
+    var x0 = Math.max(0, Math.floor(e.x - R - 0.5)), x1 = Math.min(SIZE, Math.ceil(e.x + R + 0.5));
+    var y0 = Math.max(0, Math.floor(e.y - R - 0.5)), y1 = Math.min(SIZE, Math.ceil(e.y + R + 0.5));
     var w = x1 - x0, h = y1 - y0;
     if (w <= 0 || h <= 0) return;
     if (bufF.length < w * h * 3) bufF = new Float64Array(w * h * 3);
-    var F = bufF.fill(0, 0, w * h * 3), SUB = CFG.subRaster, S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB, ip = 1 / paso, Rn2 = e.Rtot * e.Rtot;
-    var off = new Float64Array(SUB);
-    for (var s = 0; s < SUB; s++) off[s] = (s + 0.5) / SUB;
-    for (var yy = 0; yy < h; yy++) {
-      var py = y0 + yy - e.y, ny = Math.max(0, py, -py - 1);   // distancia de la fila al centro, por el lado cercano
-      for (var xx = 0; xx < w; xx++) {
-        var px = x0 + xx - e.x, nx = Math.max(0, px, -px - 1);
-        if (nx * nx + ny * ny >= R2) continue;   // píxel entero fuera del disco
-        var p = (yy * w + xx) * 3, a0 = 0, a1 = 0, a2 = 0;
-        var fx = Math.max(px * px, (px + 1) * (px + 1)), fy = Math.max(py * py, (py + 1) * (py + 1));
-        if (nx * nx + ny * ny >= Rn2 && fx + fy < R2) {
-          // Píxel entero en la aureola, fuera del disco: perfil suave, basta el centro (coste, #664).
-          var u0 = Math.sqrt((px + 0.5) * (px + 0.5) + (py + 0.5) * (py + 0.5)) * ip, k0 = u0 | 0, f0 = u0 - k0, t0 = k0 * 3;
-          F[p] = tab[t0] + f0 * (tab[t0 + 3] - tab[t0]);
-          F[p + 1] = tab[t0 + 1] + f0 * (tab[t0 + 4] - tab[t0 + 1]);
-          F[p + 2] = tab[t0 + 2] + f0 * (tab[t0 + 5] - tab[t0 + 2]);
-          S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
-          continue;
-        }
-        for (var sy = 0; sy < SUB; sy++) {
-          var dy = py + off[sy], dy2 = dy * dy;
-          for (var sx = 0; sx < SUB; sx++) {
-            var dx = px + off[sx], d2 = dx * dx + dy2;
-            if (d2 >= R2) continue;
-            var u = Math.sqrt(d2) * ip, k = u | 0, f = u - k, t = k * 3;
-            a0 += tab[t] + f * (tab[t + 3] - tab[t]);
-            if (NC === 1) continue;
-            a1 += tab[t + 1] + f * (tab[t + 4] - tab[t + 1]);
-            a2 += tab[t + 2] + f * (tab[t + 5] - tab[t + 2]);
-          }
-        }
-        F[p] = a0 / n2; F[p + 1] = a1 / n2; F[p + 2] = a2 / n2;
-        S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
+    if (bufFila.length < (w + 2) * 3) bufFila = new Float64Array((w + 2) * 3);
+    var F = bufF.fill(0, 0, w * h * 3), B = bufFila, S = [0, 0, 0], R2 = R * R, ip = 1 / paso, p;
+    // M submuestras por píxel y lado, en una rejilla común: cada una se calcula una vez y se reparte
+    // entre los 2×2 píxeles cuya huella la cubre, con el peso de la tienda (coste, #810).
+    var M = CFG.subRaster / 2, xs = x0 - 0.5 - e.x, ys = y0 - 0.5 - e.y;
+    for (var j = 0; j < (h + 1) * M; j++) {
+      var cy = j / M | 0, dy = ys + (j + 0.5) / M, ty = (j + 0.5) / M - cy, c2 = R2 - dy * dy;
+      if (c2 <= 0) continue;
+      var c = Math.sqrt(c2), i0 = Math.max(0, Math.ceil((-c - xs) * M - 0.5)), i1 = Math.min((w + 1) * M - 1, Math.floor((c - xs) * M - 0.5));
+      B.fill(0, 0, (w + 2) * 3);
+      for (i = i0; i <= i1; i++) {
+        var cx = i / M | 0, dx = xs + (i + 0.5) / M, tx = (i + 0.5) / M - cx, b = cx * 3;   // B[b]: píxel cx − 1; B[b + 3]: píxel cx
+        var u = Math.sqrt(dx * dx + dy * dy) * ip, k = u | 0, f = u - k, t = k * 3, g = tab[t] + f * (tab[t + 3] - tab[t]);
+        B[b] += (1 - tx) * g; B[b + 3] += tx * g;
+        if (NC === 1) continue;
+        g = tab[t + 1] + f * (tab[t + 4] - tab[t + 1]); B[b + 1] += (1 - tx) * g; B[b + 4] += tx * g;
+        g = tab[t + 2] + f * (tab[t + 5] - tab[t + 2]); B[b + 2] += (1 - tx) * g; B[b + 5] += tx * g;
+      }
+      for (var fila = cy - 1; fila <= cy; fila++) {
+        if (fila < 0 || fila >= h) continue;
+        var wy = (fila === cy ? ty : 1 - ty) / (M * M);
+        for (i = 0, p = fila * w * 3; i < w * 3; i++, p++) F[p] += wy * B[i + 3];
       }
     }
+    for (p = 0; p < w * h * 3; p += 3) { S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2]; }
     // Recortada por el borde del lienzo: sin escala (su ΣF continuo no cabe entero).
-    var dentro = e.x - R >= 0 && e.y - R >= 0 && e.x + R <= SIZE && e.y + R <= SIZE;
+    var dentro = e.x - R >= 0.5 && e.y - R >= 0.5 && e.x + R <= SIZE - 0.5 && e.y + R <= SIZE - 0.5;
     var T = dentro ? flujoContinuo(e, rango, st, cen) : S;
     var e0 = S[0] > 0 ? T[0] / S[0] : 0, e1 = S[1] > 0 ? T[1] / S[1] : 0, e2 = S[2] > 0 ? T[2] / S[2] : 0;
-    for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
       p = (yy * w + xx) * 3;
       var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
       if (NC === 1) {   // común es el flujo, no el valor: debajo puede haber una estrella de color

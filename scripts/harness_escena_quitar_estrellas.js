@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* HARNESS: validación con parches reales de la protección de ESCENA de
-   ps1QuitarEstrellas (la regla de producción desde ago-2026).
+   ps1QuitarEstrellas sin `mlim` (la regla de ago-2026). Producción pasa `mlim`
+   y quita además lo que el equipo no ve (#210), salvo en el centro de una
+   galaxia (#869).
 
    Regla: solo se elimina la fuente de Gaia que queda FUERA de la escena
    difusa que se está reproduciendo (unión de elipses isofotales μ=muEscena de
