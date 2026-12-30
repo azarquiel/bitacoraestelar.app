@@ -268,6 +268,11 @@ function disco() {
     var d = sobreDifusa(op);
     console.log('  g 2 a ' + t(modelo(op, 1).M, 0) + '×: render, ' + t(d[0], 0) + (d.length > 1 ? '; la cruz sola sobre el cielo, ' + t(d[1], 0) : ''));
   });
+  console.log('\nMás brillante que las celdas de L882-8 (sin listón): caída con la cruz del render y con la de 24db396, puntual.');
+  [12, 6].forEach(function (fe) {
+    var op = { g: 0, fe: fe };
+    console.log('  g 0 a ' + t(modelo(op, 1).M, 0) + '×: render, ' + t(pantalla(op).caida, 0) + '; vieja, ' + t(pantalla(op, cruzVieja(0), 'puntual').caida, 0));
+  });
   var M = 100;
   while (!separados(M)) M += 0.1;
   console.log('\nCon 200 mm, 7 mm de pupila y SQM 21, el cielo de la estrella y el pintado se separan a partir de ' + t(M, 1) + '×.');

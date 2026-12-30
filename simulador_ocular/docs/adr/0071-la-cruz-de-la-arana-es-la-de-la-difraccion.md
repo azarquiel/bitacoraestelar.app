@@ -218,7 +218,8 @@ mínimos de la difracción.
 - **De dónde sale el 6.** De la celda de 100×, donde los dos cielos son iguales y la regla nueva no cambia nada: ahí la cruz ya
   quita 6 niveles. Con la cruz de `24db396` eran 3. Lo causa `adaptacionLocal`, que oscurece el entorno de lo que brilla. Se declara y no se
   arregla aquí. El 6 es una cifra vista antes de fijarla y vale solo para estas doce celdas: con estrellas más brillantes que g 2 la
-  caída será mayor.
+  caída será mayor (*medida después, sin listón: g 0 pierde 11 niveles a 100 y a 200×, y 2 con la cruz de `24db396`,
+  `cruz_882_disco_despues.txt`*).
 - **Qué se había visto ya.** Antes de escribir esto, la regla nueva se probó en una copia del render en memoria. Se vio la caída de nueve
   de las doce celdas: g 2 en 200 mm a 22, 30, 48, 100, 200, 300 y 400×, g 4 a 200× y 100 mm a 200×. En ellas *a* no predice nada: comprueba
   que el render hace lo escrito. Sin ver quedaban 171×, la roja y la de 1440 px. Lo que juzga la regla es *b*, contra el arnés.
@@ -248,7 +249,7 @@ Medido el 2026-12-30 con el render de `92018e0`. Cumple L882-8 y siguen cumplien
 | Listón | Medido | |
 |---|---|---|
 | L882-8 | a: quita de 1 a 6 niveles (a 200×, 5 donde antes 12; a 400×, 3 donde antes 57; en 100 mm a 200×, 3 donde antes 60); b: 0 en las doce; c: 0 en las dos | cumple |
-| L882-1, 2, 3, 5, 6 y 7 | las mismas cifras de «Resultado» | cumplen |
+| L882-1, 2, 3, 5, 6 y 7 | las mismas cifras de «Resultado»; 3, 5 y 7 las dan `scripts/test_fase_espigas_808.js`, las huellas de `scripts/test_cruz_882.js` y el caso 17 de `scripts/test_vista_gaia.js` | cumplen |
 | L882-4 | capa, de 0,960 a 1,027; capa y `pintarFot`, de 1,054 a 1,098; copia, de 0,990 a 0,996; sin corte, de 1,75 a 3,02. Segunda tanda | cumple |
 
 - La primera tanda de coste no valió: la copia salió a 0,886 en una celda, con carga ajena en la máquina. Se repitió una vez, como manda «Coste».

@@ -23,6 +23,10 @@ Con luz difusa uniforme de 18 mag/arcsec² debajo, fuera del disco: niveles que 
   g 2 a 100×: render, 0; la cruz sola sobre el cielo, 7
   g 2 a 200×: render, 0
 
+Más brillante que las celdas de L882-8 (sin listón): caída con la cruz del render y con la de 24db396, puntual.
+  g 0 a 100×: render, -11; vieja, -2
+  g 0 a 200×: render, -11; vieja, -2
+
 Con 200 mm, 7 mm de pupila y SQM 21, el cielo de la estrella y el pintado se separan a partir de 167.3×.
 
 Sin araña: niveles que una luz difusa uniforme debajo de g 2 (200 mm) quita al píxel del disco que más pierde, sin umbral ni realce.
