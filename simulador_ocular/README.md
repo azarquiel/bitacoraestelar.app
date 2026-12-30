@@ -828,14 +828,14 @@ $$ F \cdot \frac{f}{2} \cdot \frac{w}{\lambda} \cdot \mathrm{sinc}^2\!\left(\fra
 `F` es la luz de la estrella; `θ`, la distancia a ella en el cielo; `λ`, 555 nm, con el patrón
 promediado en 100 nm; `f`, la parte de la luz que va a la cruz entera; `d`, el secundario, 0,25 `D`.
 Si la pupila de salida no cabe en el ojo, `D` es la parte del espejo que el ojo aprovecha. El primer
-mínimo cae siempre a 114″: 16 px del centro a 48× y 67 a 200×, en un lienzo de 720 px. Una estrella más
+mínimo cae siempre a 114″: 16 px del centro a 48× y 67 a 200×, con 68° de campo aparente y un lienzo de 720 px. Una estrella más
 brillante no tiene una cruz de otra forma, sino más luz en la misma, y por eso se ve hasta más lejos. No
 hay magnitud a partir de la cual deje de haber cruz: se pinta mientras aporte `CFG.spikes.corte`.
 
 En la capa de estrellas la cruz va aparte, en `capa.cruz`, en luz. Es **luz extensa**: `pintarFot` la
 suma a la luz ya pintada, estrella incluida, y pierde brillo con la pupila de salida, como una nebulosa, cosa que las estrellas no
-hacen (ADR 0043, P4). Por eso la de una estrella de magnitud 2 se ve a todos los aumentos y la de una
-de magnitud 8 a ninguno. La cruz se centra en el vértice de píxel más cercano, para que no cambie con la
+hacen (ADR 0043, P4). Con 200 mm y un cielo de SQM 21, la de una estrella de magnitud 2 se ve de 22 a 200× y
+la de una de magnitud 8 a ninguno de esos aumentos. La cruz se centra en el vértice de píxel más cercano, para que no cambie con la
 posición de la estrella dentro del píxel (ADR 0061), y tiene un ancho de dos píxeles en un lienzo de 720.
 Solo se dibuja en la vista sin placa: en las placas DSS/PanSTARRS ya viene en la propia foto.
 

@@ -27,8 +27,8 @@
        lo que cubre el rectángulo;
      · shortcut: ese desenfoque no cumple el listón (≤ 0,5 %, ≤ 3 DN); si un
        arnés juzga por debajo, medirlo en Chrome (#863). Con rasterArea: false
-       tampoco lo cumplen el glow (hasta el 10,5 % de la Σ de pantalla de uno
-       suelto y el 0,9 % de la de M13) ni las espigas (5 DN en M45).
+       tampoco lo cumple el glow (hasta el 10,5 % de la Σ de pantalla de uno
+       suelto y el 0,9 % de la de M13). Las espigas ya no pasan por aquí (#882).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin

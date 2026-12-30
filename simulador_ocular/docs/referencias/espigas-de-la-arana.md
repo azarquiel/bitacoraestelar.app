@@ -7,7 +7,10 @@ el ticket?
 ## Veredicto
 
 **Tiene sentido. El #808 no introduce ningún error y, por la física, el ticket se puede
-cerrar.** Queda un error anterior, el del aumento, que tiene su ticket, #882.
+cerrar.** Quedaba un error anterior, el del aumento, que se arregló en #882.
+
+> En toda la nota, «antes» y «ahora» son antes y después del #808. Desde #882 la cruz es otra
+> ([ADR 0071](../adr/0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md)).
 
 - La araña solo desvía la luz que tapan sus brazos: del 0,5 al 2,5 % de la estrella en un
   Newton de 200 mm, igual para todas las magnitudes.
@@ -212,7 +215,8 @@ de 4 mm, da el 4,04 % de la luz en la cruz. Esos brazos tapan el 4,07 %.
 
 **Lo pintado.** La cruz es la estrella con araña menos la misma sin ella, en luz (`flujoDeValor`).
 Esto da las 16 posiciones de magnitud 6 a 22× (153 a 665 % antes, 3,9 % ahora). Se ejecuta con
-`node` desde la raíz del repo:
+`node` desde la raíz del repo en el commit 24db396; desde #882 las dos filas dan 1,2 %, porque la
+cruz ya no pasa por el lienzo:
 
 ```js
 const H = require("./scripts/harness_auditoria_estrellas.js");
