@@ -167,6 +167,7 @@ fija con él.
 
 **Fondo local.** p95 |Δm_res| **≤ 0,1** en cada anillo con celdas (pregunta 5
 de §0, escala `θ_R/M`). Con las sintéticas, la luz no resuelta las incluye.
+**Sustituido por §0 quinquies (#591)** antes de medir el fondo local.
 
 **Regla del veredicto.** «Sí» exige las cuatro cosas: criterio 2, criterio 3
 en todos los anillos con potencia (si no hubiera ninguno con potencia, el
@@ -2807,6 +2808,109 @@ después de medir. Desde aquí, la salida sin flags difiere de
 `fusion_blending_577.txt` en el bloque de conservación (§0 ter), en los dos
 bloques del criterio 3 y en la etiqueta del veredicto.
 
+## 0 quinquies. Quinto prerregistro: el fondo local queda bien definido (#591, 2026-12-31, escrito ANTES de medir sobre M13)
+
+Sustituye **solo** la condición del fondo local de §0 bis (p95 |Δm_res| ≤ 0,1).
+El criterio 2, el criterio 3 (§0 quater), la conservación (§0 ter), el dominio
+r ≥ 0,5 r_h y la regla «cualquier fallo da "no se puede todavía"» no cambian.
+
+**Lo que ya se había visto al escribir esto** (ADR 0005, se declara):
+
+- Los p95 de las 14 salidas guardadas: de 0,094 a 0,121 en 0,5-1 r_h. Con
+  `main` la condición vieja **pasa** (0,094). Se retira una condición que hoy
+  no estorba al «sí».
+- Las dos corridas del campo de juguete, `juguete_591.txt` y
+  `juguete_591_dr4.txt`: 200 campos sorteados del modelo de M13, sin filas de
+  Gaia.
+- La primera condición que aceptó el dueño, «los arranques +∞ y −∞ dan el mismo
+  reparto», suspendía el 54 % de los campos sanos. Se cambió por la de abajo
+  **después** de verlo: el listón es post-hoc respecto al juguete, no respecto
+  a M13. Lo aceptó el dueño.
+- Con filas de M13 no se ha corrido la ley de abajo. El guion se probó con un
+  banco inventado.
+
+**Por qué cambia.** El 0,1 mag no tiene ancla, ni caso malo, ni potencia, y el
+veredicto dependía de qué modelo de completitud se midiera. La condición
+preguntaba si basta el radial. La literatura contesta que para juzgar una
+estrella el fondo es local, centrado en ella y sin su propia luz (Anderson et
+al. 2008, §5.5; Stetson 1987, §III.B; citas en
+`simulador_ocular/docs/referencias/fondo-local-en-campos-densos.md`). Queda por
+saber si ese fondo está bien definido, porque depende de su propio resultado.
+
+**La ley.** Para cada estrella, el fondo es el cielo, más el velo en su radio,
+más la luz de las estrellas **no vistas** a ≤ θ_R/(2M) de ella, sin contarse a
+sí misma, repartida en el área del círculo. Se ve si `m ≤ m_res(fondo)`, con el
+`magLimite` de producción. Se repite hasta que ninguna estrella cambia (tope 60
+pasadas). Código: `scripts/fondo_local.js`. Se apartan de la letra del AC1 de
+#591 (celdas fijas y N = 5), por lo dicho arriba y por la tabla de abajo.
+
+**Con qué datos.** M13, 467 mm, 173×, SQM 21, y las filas de Gaia DR4 que dibuja
+la web (ADR 0066): miembros con G, sin repetidas a ≤ 0,2″, ninguna inventada.
+Velo, `(1 − c)` de DR4 solo para V > 18. Banco `NGC_6205.bin` con sha256
+`bb369a48…c8255`; con otro, el guion se para.
+
+**Qué se mide.** Se itera desde los dos extremos, +∞ (todo se ve) y −∞ (nada se
+ve). T es la luz de las estrellas que acaban vistas en uno y no en el otro,
+entre la luz de las de V ≤ 18, en 0,5-8 r_h.
+
+**Veredicto**, en este orden:
+
+| salida | condición |
+|---|---|
+| NO SE PUEDE DECIDIR | el control (parar en 2 pasadas, en el mismo campo) no da T > 0,30 % |
+| PASA | los dos arranques se quedan quietos antes de 60 pasadas **y** T ≤ 0,30 % |
+| NO PASA | lo demás |
+
+«No se puede decidir» cuenta como no pasado. Un solo intento. Si el guion se
+para antes de imprimir T, se arregla solo lo que impide correr. Si no pasa, su
+«no» se anota como límite declarado («Alcance y regla de parada», punto 3).
+
+**Qué rechaza la regla** (`juguete_591_dr4.txt`, campos distintos de los que
+dieron el listón):
+
+| caso | suspende | T mediana |
+|---|---|---|
+| sano: la ley, sin defecto | 7,0 % (falsa alarma) | 0,08 % |
+| cada estrella cuenta su propia luz | 94,0 % | 0,60 % |
+| parar en 1 pasada | 100 % | 7,62 % |
+| parar en 2 pasadas | 100 % | 1,52 % |
+| parar en 3 pasadas | 67,0 % | 0,40 % |
+| parar en 4 pasadas | 20,0 % | 0,15 % |
+| parar en 5 pasadas | 9,0 % | 0,09 % |
+
+T no caza parar en 4 o 5 pasadas. De eso se ocupa la otra mitad de la condición,
+que ninguna estrella cambie, y que se comprueba directamente. La falsa alarma va
+en la dirección conservadora: un falso «no pasa» no aprueba nada.
+
+**El listón.** 0,30 % es el p95 de los campos sanos de `juguete_591.txt`
+(0,3011 %), que dejaba lisa toda la luz de V > 18. Con la mezcla de DR4 el p95
+sale 0,3179 %. No se mueve: el dueño aceptó 0,30 %, y el nuevo es más blando.
+
+**Signo predicho.** `m_res` no baja nunca al oscurecer el fondo, así que +∞ ve
+siempre todo lo que ve −∞ (0 excepciones en 200 campos). Al revés es un error
+del código, y el guion se para. Si M13 se parece al modelo, PASA (93 %), con T
+cerca de 0,08 % y casi toda en 0,5-1 r_h. Si M13 está más apelotonado que el
+modelo, T sube y puede dar NO PASA.
+
+**Límites declarados.**
+
+- La condición prueba que la cuenta está bien hecha, no que el ojo vea ese
+  fondo. El 0,30 % sale del modelo, no de una medida del ojo.
+- Las otras tres condiciones se miden sobre DR3 con sintéticas
+  (`harness_fusion_blending.js`), y esta sobre DR4. El arnés no se adapta: sus
+  salidas publicadas se rehacen con la regla de DR3. #590 decidirá con qué
+  catálogo se repite el veredicto.
+- Las estrellas de V ≤ 18 que le faltan a DR4 en el núcleo no están ni como
+  estrella ni como velo (ADR 0066).
+- «Se ve» es `m ≤ m_res`, no el umbral sobre la imagen sumada de la respuesta 2.
+- Un solo cúmulo y un solo equipo. No deja dos leyes nuevas: el reparto por
+  radio con el ADR 0012 ya lo declaró #657, y esto no toca producción.
+
+**Guion.** `node scripts/spike_591_m13.js` mide y aplica la regla. Nadie lo
+decide a mano. El arnés sigue imprimiendo el p95, ya solo informativo.
+
+**Revisión del prerregistro.** Pendiente.
+
 ## Resultados (2026-11-16)
 
 Salida completa: `node scripts/harness_fusion_blending.js --banda G` (M13, 467 mm, 173×,
@@ -2988,6 +3092,9 @@ integración del ojo, `θ_R/M` (Riccò, ya calibrada en H2c), no `θ_sep`. El
 punto fijo del ADR 0012 (B) (N = 5 desde `m_res = +∞`) se conserva como
 esquema numérico; lo que cambia es su dominio, que pasa de anillos a celdas de
 `θ_R/M`. Límite: el anillo 0,25-0,5 r_h no tiene celdas a esta escala.
+**Enmendada por §0 quinquies (#591):** la razón pasa a ser la literatura, no el
+0,111; la celda pasa a ser una apertura centrada en cada estrella, sin su propia
+luz; y las pasadas siguen hasta que ninguna estrella cambia.
 
 **6. Los ríos oscuros.** No hay fuente primaria que diga positivamente que son
 fluctuación de la distribución de estrellas. Lo que se encontró es divulgación
@@ -3148,7 +3255,8 @@ ADR 0012 tal como está.
 
 **5. Quitar anillos no mueve listones.** Siguen vigentes los de §0 ter
 (conservación, |q − 1| ≤ 2σ), §0 quater (criterio 3, |R2v − 1| ≤ 2σ, solo
-anillos con potencia), el criterio 2 y el fondo local (p95 ≤ 0,1). Esta
+anillos con potencia), el criterio 2 y el fondo local (p95 ≤ 0,1; **sustituido
+por §0 quinquies, #591**). Esta
 sección cambia el **alcance** de la implementación, no la regla.
 
 **Candidato apuntado, sin decidir: suelo sistemático en σ.** Los σ de §0 ter
@@ -3501,7 +3609,9 @@ Si se implementa (b):
 - **`Δmag`** (`CFG.dmagCrowd`) sale.
 - **`aCrowd` y `θ_sep` como ley** salen para el catálogo. `θ_sep` sobrevive
   solo como tamaño de celda de los tests.
-- **(B)** se conserva como esquema numérico (N = 5), con dominio local `θ_R/M`.
+- **(B)** se conserva como esquema numérico, con dominio local `θ_R/M`. El
+  número de pasadas deja de ser 5: se repite hasta que ninguna estrella cambia
+  (§0 quinquies).
 - **El reparto `(1−a)·F` al velo** sale. El velo lleva `(1 − c)`, no `(1 − a)`.
 
 ## Parámetros
@@ -3521,8 +3631,9 @@ Si se implementa (b):
 | corte de la consulta `G_c` en `completitud(m, r, G_c)` (#594) | entra en el velo, **no** en las sintéticas | lo pedido: `magQ` en producción (`estrellas.corte`), G ≤ 18,50 en el fixture; G − V del color sintético del bin (Riello et al. 2021). Ver «Corte de la consulta» |
 | G→V con BP−RP | entra (prerrequisito) | Gaia EDR3, doc. CU5, tabla 5.7 (σ = 0,03 mag) |
 | `mCutGeneracion = 18` como corte de `V1`/`V2` | entra en el velo | el existente de `CFG` (profundidad de la realización sintética); ancla no revisada aquí |
-| `pasadasPuntoFijo = 5` | se queda | ADR 0012 (B), medido en `punto_fijo.md`; con dominio local está sin volver a medir |
-| listón de la pregunta 5 (p95 < 0,1 mag) | solo del spike | sin ancla: prerregistrado como umbral de decisión, no entra en el modelo |
+| `pasadasPuntoFijo = 5` | se queda para el fondo radial; con el local, sale | ADR 0012 (B), medido en `punto_fijo.md`. Con el fondo local, 5 pasadas dejan alguna estrella por cambiar en el 11 % de los campos de juguete (`juguete_591_dr4.txt`): se repite hasta que ninguna cambia, con tope 60 |
+| listón de la pregunta 5 (p95 < 0,1 mag) | **sale** (§0 quinquies) | sin ancla; queda como dato informativo |
+| listón de T (0,30 %) | solo del spike (§0 quinquies) | p95 de 200 campos sanos del modelo (`juguete_591.txt`); no mide el ojo y no entra en el modelo |
 | PSF gaussiana FWHM 0,84 θ (micro-casos) | solo del spike | razón FWHM/radio del primer anillo de Airy (1,03/1,22); atajo declarado |
 
 Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
@@ -3559,7 +3670,8 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
   #577: las sintéticas entran en la suma y `V1`/`V2` llevan solo
   `m_k > mCutGeneracion`. Con `--banda G` las sintéticas siguen en V.
 - La decisión de la pregunta 5 («local») descansa en un solo anillo (0,111
-  contra 0,1). El anillo 0,25-0,5 r_h no tiene celdas a esa escala.
+  contra 0,1). El anillo 0,25-0,5 r_h no tiene celdas a esa escala. Desde
+  §0 quinquies la razón es la literatura, no ese anillo.
 - La pregunta 6 se cierra por eliminación del polvo, no con una fuente
   positiva.
 - El FoF es código nuevo. El bucle de `harness_crowding_k.js:99` pregunta, para
