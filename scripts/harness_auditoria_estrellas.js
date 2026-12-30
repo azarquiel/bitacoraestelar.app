@@ -74,7 +74,7 @@ function medir(op) {
   var cielo = { pupilaSalida: d, pupilaOjo: P, sqm: sqm, transmision: T, aumentos: M, perceptual: true };
   var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: T, sqm: sqm, pupilaOjo: P });
   var opEst = { ra: RA0, dec: DEC0, arcmin: arcmin, mlim: mlim, afov: afov, apertura: D,
-                conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana };
+                conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana, pupilaOjo: P };
   var dec = DEC0 + (op.r || 0) * arcmin / 120;   // fracción del radio del campo, hacia el norte
   // dx, dy: desplazamiento en px de lienzo (+x este→derecha, +y abajo), para la fase subpíxel (#664).
   var escv = SIZE / (arcmin / 60);
@@ -129,7 +129,16 @@ function medir(op) {
   var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
   if (op.salida8 === false) Object.assign(L.opciones, { recorte: false, redondeo: false });   // sin los 8 bits de pintarFot
   var px;
-  try { R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }
+  // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida.
+  var difuso = new Float32Array(SIZE * SIZE);
+  if (op.cruz) {
+    cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
+    Object.keys(op.cruz).forEach(function (k) {
+      var c = k.split(','), x = Math.round(x0) + +c[0], y = Math.round(y0) + +c[1], q = y * SIZE + x;
+      if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+    });
+  }
+  try { R.pintarFot(difuso, ctx, cielo, capa, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }
   finally { Object.assign(L.opciones, antes, { blur: 1 }); }
   function dn(x, y) { var k = (y * SIZE + x) * 4; return (px[k] + px[k + 1] + px[k + 2]) / 3; }
   var esquinas = [dn(1, 1), dn(SIZE - 2, 1), dn(1, SIZE - 2), dn(SIZE - 2, SIZE - 2)].sort(function (a, b) { return a - b; });

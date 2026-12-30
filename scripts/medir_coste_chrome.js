@@ -8,7 +8,7 @@
 
    node scripts/medir_coste_chrome.js [--raiz <árbol>] [--n 20] [--arana] [--chrome /ruta/al/binario]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive` de main).
-     --config clave=valor  cambia R.config antes de medir (p. ej. rasterArea=false para separar el coste del raster).
+     --config clave=valor  cambia R.config antes de medir (p. ej. rasterArea=false para separar el coste del raster, o spikes.corte=1e-9).
      --arana  con espigas en las estrellas de g < 10 (#808).
 
    Escribe una página temporal en .tmp/ (con los campos dentro, para no depender
@@ -38,7 +38,7 @@ var CAMPOS = [
 // La página solo cronometra: planEstrellas y capaEstrellas son las de producción (ADR 0008).
 function pagina() {
   var R = window.BitacoraGaiaRender, SIZE = 720, AFOV = 68, filas = [];
-  CONF.forEach(function (kv) { R.config[kv[0]] = kv[1]; });
+  CONF.forEach(function (kv) { var k = kv[0].split('.'), c = R.config; while (k.length > 1) c = c[k.shift()]; c[k[0]] = kv[1]; });
   CAMPOS.forEach(function (c) {
     var D = c[4], M = c[5];
     var op = { ra: c[2], dec: c[3], arcmin: AFOV * 60 / M, afov: AFOV, apertura: D, conGlow: true, carbono: false, carbonoMag: null,
@@ -47,8 +47,13 @@ function pagina() {
     R.capaEstrellas(c[1], op, SIZE);   // calentamiento
     var t = [];
     for (var k = 0; k < N; k++) { var t0 = performance.now(); R.capaEstrellas(c[1], op, SIZE); t.push(performance.now() - t0); }
-    t.sort(function (a, b) { return a - b; });
-    filas.push([c[0], plan.length, t[N >> 1].toFixed(1), t[0].toFixed(1)]);
+    // El paso a pantalla también, que es donde entra la luz de la cruz (#882).
+    var capa = R.capaEstrellas(c[1], op, SIZE), ctx = document.createElement('canvas').getContext('2d'), p = [];
+    ctx.canvas.width = ctx.canvas.height = SIZE;
+    var cielo = { pupilaSalida: D / M, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos: M, perceptual: true };
+    for (k = 0; k < N; k++) { t0 = performance.now(); R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0); p.push(performance.now() - t0); }
+    [t, p].forEach(function (a) { a.sort(function (x, y) { return x - y; }); });
+    filas.push([c[0], plan.length, t[N >> 1].toFixed(1), t[0].toFixed(1), p[N >> 1].toFixed(1)]);
   });
   document.getElementById('out').textContent = JSON.stringify({ ua: navigator.userAgent, filas: filas });
 }
@@ -66,6 +71,6 @@ var m = /<pre id="out">(\{[\s\S]*?\})<\/pre>/.exec(dom);
 if (!m) throw new Error('Chrome no devolvió la medida (¿error de JS en la página?)');
 var C = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
 console.log(C.ua.match(/HeadlessChrome\/[\d.]+/)[0] + '; árbol: ' + (path.relative(RAIZ, raiz) || '.') + (CONF.length ? '; config ' + JSON.stringify(CONF) : '') + (ARANA ? '; con araña' : '') + '; mediana de ' + N + ' ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)\n');
-console.log('| campo | estrellas en el plan | mediana (ms) | mín (ms) |');
-console.log('| --- | --- | --- | --- |');
+console.log('| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |');
+console.log('| --- | --- | --- | --- | --- |');
 C.filas.forEach(function (f) { console.log('| ' + f.join(' | ') + ' |'); });
