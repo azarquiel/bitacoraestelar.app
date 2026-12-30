@@ -49,6 +49,15 @@ var LENTOS = [
   'test_harness_halo_v7.js',           //  33 s
   'test_grano_malla.js'                //  31 s
 ];
+/* Los más largos de --rapida, medidos en CI con -j 4 (#903). Van delante: por
+   orden alfabético, el de rotura arrancaba el último y corría solo 64 s. */
+var ORDEN = LENTOS.concat([
+  'test_arnes_auditoria_estrellas.js', //  75 s
+  'test_veredicto_rotura_nucleo.js',   //  69 s
+  'test_cruz_882.js',                  //  62 s
+  'test_atribucion_615.js',            //  34 s
+  'test_criterio_recuento.js'          //  31 s
+]);
 /* --rapida es lo que corre cada PR: con la red abierta, su duración y su color
    dependían de servidores ajenos (#903). El test que salga a la red falla con
    ERR_ACCESS_DENIED; lo que necesite va a scripts/fixtures/.
@@ -92,7 +101,7 @@ var ficheros = fs.readdirSync(DIR)
   .filter(function (f) { return !solo || f.indexOf(solo) >= 0; })
   // Los lentos primero, y entre ellos por el orden en que están medidos.
   .sort(function (a, b) {
-    var ia = LENTOS.indexOf(a), ib = LENTOS.indexOf(b);
+    var ia = ORDEN.indexOf(a), ib = ORDEN.indexOf(b);
     if (ia < 0) ia = Infinity;
     if (ib < 0) ib = Infinity;
     return ia - ib || a.localeCompare(b);
