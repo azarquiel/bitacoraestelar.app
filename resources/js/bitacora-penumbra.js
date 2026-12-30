@@ -28,13 +28,15 @@
   // pierde el primero.
   var FONDO = 4, CUADRADOS = [7, 12, 20];
 
+  // `list-item` porque el tema de WordPress pone los summary en bloque y se lleva
+  // el triángulo; los cuadrados encogen sin deformarse donde el tema deja 134 px.
   var ESTILO = '<style>' +
     '.mw-penumbra{max-width:100%;font-size:12.5px;line-height:1.5;text-align:left;color:var(--tinta-tenue,#9fb6c9)}' +
-    '.mw-penumbra summary{padding:4px 0;cursor:pointer}' +
+    '.mw-penumbra summary{display:list-item;padding:4px 0;cursor:pointer}' +
     '.mw-penumbra summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     '.mw-penumbra p{max-width:52ch;margin:4px 0 8px;font-size:inherit;color:inherit}' +
-    '.mw-penumbra-prueba{display:flex;gap:16px;width:max-content;margin:0 0 8px;padding:16px;forced-color-adjust:none}' +
-    '.mw-penumbra-prueba span{width:48px;height:48px}' +
+    '.mw-penumbra-prueba{display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:100%;margin:0 0 8px;padding:12px;forced-color-adjust:none}' +
+    '.mw-penumbra-prueba span{width:48px;aspect-ratio:1}' +
     '</style>';
 
   function gris(v) { return 'style="background:rgb(' + v + ',' + v + ',' + v + ')"'; }

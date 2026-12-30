@@ -769,7 +769,7 @@ plantilla-oal.html
 > sirve por FTP y así el enlace de descarga no depende de nada más.
 
 Y, para el botón *Generar con el simulador*, los del simulador de ocular:
-`bitacora-gaia-render.js`, `bitacora-gaia-color.js` y sus catálogos
+`bitacora-gaia-render.js`, `bitacora-gaia-color.js`, `bitacora-penumbra.js` y sus catálogos
 (`galaxias-datos.js`, `globulares-datos.js`, `nebulosas-datos.js`,
 `estrellas-carbono-datos.js`).
 

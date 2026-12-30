@@ -25,6 +25,9 @@ ok(h.indexOf('Imagen simulada') < 0, 'en el simulador y el registro no dice «Im
 ok(h.indexOf('Mira estas imágenes en penumbra y sin luces que se reflejen en la pantalla. Con la sala iluminada se pierde lo más tenue.') > 0, 'al abrir, el consejo');
 ok(h.indexOf('Deberías distinguir los tres cuadrados. Si falta alguno, baja la luz de la sala o sube el brillo de la pantalla.') > 0, 'y cómo leer la prueba');
 
+// El tema de WordPress pone `summary { display: block }` y con eso se pierde el triángulo.
+ok(/\.mw-penumbra summary\{display:list-item/.test(h), 'conserva el triángulo con el tema de WordPress');
+
 console.log('\n— 2. Los grises —');
 var grises = (h.match(/background:rgb\((\d+),\1,\1\)/g) || []).map(function (s) { return +s.match(/\d+/)[0]; });
 ok(grises.join() === '4,7,12,20', 'fondo 4 y cuadrados 7, 12 y 20 (' + grises.join() + ')');
