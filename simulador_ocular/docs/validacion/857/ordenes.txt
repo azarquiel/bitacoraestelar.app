@@ -1,0 +1,14 @@
+Órdenes que escriben los ficheros de esta carpeta, desde la raíz del repo (ADR 0072, #857).
+
+globular_servida.txt
+  node scripts/spike_857_reflejo.js globular M13; node scripts/spike_857_reflejo.js globular M5
+difuso_servida.txt
+  node scripts/spike_857_reflejo.js difuso
+difuso_ley_0.01.txt
+  node scripts/spike_857_reflejo.js difuso 0.01
+caida_servida.txt, caida_ley_0.0025.txt, caida_ley_0.01.txt
+  node scripts/spike_857_reflejo.js caida [0.0025|0.01]
+parche_sin_reflejo_d<D>_juicio_<J>.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --pedestal 0.2 --d <D> --juicio <J>
+parche_ley_0069_d200_juicio_0.07.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --juicio 0.07

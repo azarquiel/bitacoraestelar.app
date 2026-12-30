@@ -720,8 +720,9 @@
          así cae con la pupila de salida como en la retina. Se devuelve a flujo
          equivalente para que la suma con las estrellas siga la cadena de ADR 0043
          (P4). ADR 0057 (#780), ADR 0059 (#786), ADR 0064 (#799).
-         shortcut: las placas (sin perceptual) siguen la ley de contraste (dos leyes,
-         ADR 0007); unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
+         Solo la imagen de PS1 compensa el reflejo de la pantalla: ADR 0072 (#857).
+         shortcut: las placas (sin perceptual) siguen la ley de contraste;
+         unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
       var luzDifusa = difuso;
       if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) difuso = sobreCielo(difuso, Fp);
       for (var ch = 0; ch < canales; ch++) {

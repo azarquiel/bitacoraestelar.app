@@ -1,6 +1,7 @@
 Fecha: 2026-12-14
 Estado: aceptado y medido (forma arreglada 4/4; ciego: entero preferido 4/4)
 Ticket #780 (hijo de #779, épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
+Nota (2026-12-30): donde este ADR cita el 0007 contra tener dos leyes, vale `0072-el-reflejo-solo-se-compensa-donde-la-pantalla-de-la-norma-lo-pide.md` (#857).
 
 # 0057 · El glow del globular se pinta como luminancia, igual que el cielo
 

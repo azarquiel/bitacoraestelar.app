@@ -45,7 +45,7 @@ demuestra.
   historia. Si la historia deja algo fuera (un rango, un régimen), el
   conjunto sobre el que se juzga también lo deja fuera, por escrito. En
   #634, el sesgo A suspendió por celdas G > 19 que la historia no tocaba.
-  Si el alcance deja dos leyes donde un ADR pide una (p. ej. ADR 0007), la
+  Si el alcance deja dos leyes donde un ADR pide una, la
   issue de deuda (`deuda-tecnica`) se abre al escribir el prerregistro, y el
   ADR la cita. En #780 la ley nueva cubrió solo el globular y la deuda (#786)
   no nació hasta el cierre.
