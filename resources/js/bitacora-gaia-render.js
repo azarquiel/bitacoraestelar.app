@@ -888,8 +888,8 @@
     // `mlim` (que ya integra apertura, aumentos, transmisión y cielo) en vez de
     // ser una magnitud absoluta.
     margenColorMag: 4.5, tinteNucleo: 0.8,
-    // capaEstrellas sin lienzo: disco y aureola por área (#664); glow y espigas, centrados en un
-    // vértice de píxel (#808). false: todo por el lienzo, como antes (diagnóstico).
+    // capaEstrellas sin lienzo: disco y aureola por área (#664); glow, centrado en un vértice de
+    // píxel (#808). false: los tres por el lienzo, como antes (diagnóstico). La cruz nunca va por él.
     rasterArea: true,
     // Submuestras por lado de la huella de 2×2 px de rasterizarEstrella; par (#807, ADR 0043 § Enmienda #807 (2); huella, #810).
     subRaster: 4,
@@ -3411,7 +3411,7 @@
 
   /* ── Dibujo de las estrellas (tamaño = ctx.canvas.width, cuadrado) ──
      planEstrellas decide QUÉ se pinta y dónde: una entrada por estrella con su
-     centro, `r` (radio del sprite más grande: glow, aureola, disco o espigas) y
+     centro, `r` (radio de lo más grande sin la cruz: glow, aureola o disco) y
      lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
      no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
      lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */

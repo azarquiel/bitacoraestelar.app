@@ -8,7 +8,7 @@
    negro opaco, con y sin GPU y con cada cruce de willReadFrequently (wRF) entre el lienzo de origen
    y el de destino, y cuenta en cuántos falla cada regla. Hasta #808 producción pintaba sprites sin wRF sobre una
    capa que lo lleva (spriteGlow, spriteSpike y capaEstrellas de bitacora-gaia-render.js);
-   hoy, solo con rasterArea: false.
+   hoy, solo el glow con rasterArea: false (spriteSpike se borró en #882).
    El borde, solo en ese cruce: un sprite blanco opaco recto, como el glow, y otro girado 90°, como
    los brazos de las espigas.
    Necesita Chrome; no es un test de la batería.

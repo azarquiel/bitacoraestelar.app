@@ -1,5 +1,5 @@
 Fecha: 2026-12-17
-Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): cumple los cinco listones, aceptada por el dueño el 29-12-2026
+Estado: medido; pendiente del juicio del dueño en producción · enmienda #808 (las espigas y el glow dejan el lienzo): medida, falla L808-6 (coste) · segunda enmienda #808 (post hoc): cumple los diez listones, aceptada por el dueño el 29-12-2026 · enmienda #810 (huella en tienda y listón de pantalla en magnitudes): cumple los cinco listones, aceptada por el dueño el 29-12-2026 · la luz, el largo y el ancho de las espigas, enmendados por `0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md` (#882)
 Ticket #664 (US-9, épica #543; sale de #546). Toca producción: `resources/js/bitacora-gaia-render.js`.
 
 # 0061 · La capa de estrellas se rasteriza por área, no con el lienzo
@@ -204,8 +204,8 @@ y 2, 136 y 2 v con δ = 0,5. Como F(v) es exponencial, ΣF cambia más del 2 % e
     0 ≤ u ≤ 1 y |t| ≤ 1 − 1e-9 (el margen es para que los cuatro brazos cuenten las mismas filas), y la cruz se
     recorta en el borde del lienzo. Conserva el perfil, el largo, el grosor, el alfa y el color de hoy
     (`spriteSpike`, `largoSpikes`, `dibujarSpikes`), sin redondear a 8 bits. Cada brazo suma en flujo, como otra
-    fuente (#541), también donde se pisan. *Desde #882 la luz, el largo y el ancho de la cruz son los del ADR 0071;
-    de esta regla queda dónde se centra y que se evalúa en el centro del píxel.*
+    fuente (#541), también donde se pisan. *Desde #882 la luz, el largo y el ancho de la cruz son los de
+    `0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md`; de esta regla queda dónde se centra y que se evalúa en el centro del píxel.*
   - *Glow.* `rasterizarEstrella` con el perfil del sprite de glow, como si fuera un disco: 4×4 submuestras
     por píxel y ΣF llevada a la integral continua. Es blanco, con el alfa de hoy (como mucho 1), y se centra
     en el vértice más cercano.
@@ -653,7 +653,7 @@ luz y la curva premia lo repartido. De los bloques 1 y 2: entre un 5 y un 14 % e
 no cambia. Esa subida es mayor que el listón de 0,1 mag: la acepta o la rechaza el dueño mirando el campo.
 
 **Fuera de alcance.** Espigas de g 2 y 6 y glow, que cumplían con la huella de 1 px. El disco y el glow
-pasan ahora por la tienda; la cruz no, la pinta `rasterizarSpikes` (desde #882, `rasterizarCruz`, ADR 0071). Los controla `scripts/test_fase_espigas_808.js`, dentro de L810-5; techo del alpha con g ≤ 2 (#548);
+pasan ahora por la tienda; la cruz no, la pinta `rasterizarSpikes` (desde #882, `rasterizarCruz`: `0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md`). Los controla `scripts/test_fase_espigas_808.js`, dentro de L810-5; techo del alpha con g ≤ 2 (#548);
 desenfoque del lienzo (#863), que en Chrome mueve la suma hasta un 0,78 % frente a Node (#663).
 
 **Revisión.** Un subagente limpio revisó `b9aed58` antes de correr nada y encontró nueve huecos. Dos cambiaban la regla:

@@ -1,7 +1,7 @@
 Fecha: 2026-12-30
 Estado: medido (cumple los siete listones), pendiente del juicio del dueño en producción
 Ticket #882. Toca producción: `resources/js/bitacora-gaia-render.js`.
-Enmienda a: `0043-la-capa-de-estrellas-es-perceptual.md` (P4: la cruz de la araña deja de contar como luz de la capa de estrellas al pasar a pantalla)
+Enmienda a: `0043-la-capa-de-estrellas-es-perceptual.md` (P4: la cruz de la araña deja de contar como luz de la capa de estrellas al pasar a pantalla) y `0061-la-capa-de-estrellas-se-rasteriza-por-area.md` (enmienda #808: la luz, el largo y el ancho de las espigas; dónde se centran no cambia)
 
 # 0071 · La cruz de la araña es la de la difracción
 
@@ -114,7 +114,7 @@ difusa. Se juzga con estrellas blancas centradas y SQM 21; el color, con una roj
 - **Grados de libertad.** Una elección: luz extensa o puntual, hecha al ver la predicción de L882-6 con la fórmula y antes de pintar nada.
   Grosor, secundario, longitud de onda, corte y ancho quedan fijados aquí y no se ajustan con los datos.
 - **Alcance.** Cuatro brazos rectos, luz media de la banda visual, y solo la capa de estrellas de Gaia. No quedan dos leyes,
-  así que no hay deuda con el ADR 0007.
+  así que no hay deuda con `0007-una-sola-capa-fisica-por-investigacion.md`.
 - **Para cerrar, además:** `node scripts/bateria.js --rapida` sin rojos nuevos, con este test dentro, y la revisión en el navegador
   del criterio 6 (200 mm con araña, g 2 y g 8, de 22× a 200×).
 
@@ -178,7 +178,10 @@ Medido el 2026-12-30 con el render de `00a097f`. Cumple los siete listones sin c
 | L882-4 | capa, de 0,974 a 1,017; capa y `pintarFot`, de 1,039 a 1,071; copia, de 0,992 a 1,007; sin corte, de 1,79 a 2,64. Una sola tanda | cumple |
 | L882-5 | las siete huellas idénticas | cumple |
 | L882-6 | g 2: 9, 19, 40, 85 y 120 px; g 8: 0 a los cinco aumentos; a 0 niveles de la ley en las diez celdas y en las dos de color y cielo | cumple |
-| L882-7 | 1,275 | cumple |
+| L882-7 | 1,275 (la imprime `scripts/test_vista_gaia.js`, caso 17) | cumple |
+
+El caso malo de L882-4 se fijó sin calcular antes su valor, contra lo que pide `CODING_STANDARDS.md`. Medido después, se rechaza en las tres
+celdas.
 
 En Chrome, por `vistaGaia` (`cruz_882.png`), la cruz de g 2 es tenue a 22×, se alarga con el aumento y a 200× se ve claramente; la de
 g 8 no se ve a ninguno. A 22, 30 y 48× la de g 2 queda más corta que antes, y a 100 y 200×, más larga y más viva. A 48× se ve a trozos: son los
