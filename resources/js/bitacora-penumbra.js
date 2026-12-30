@@ -33,6 +33,7 @@
   var ESTILO = '<style>' +
     '.mw-penumbra{max-width:100%;font-size:12.5px;line-height:1.5;text-align:left;color:var(--tinta-tenue,#9fb6c9)}' +
     '.mw-penumbra summary{display:list-item;padding:4px 0;cursor:pointer}' +
+    '.mw-penumbra summary:hover{text-decoration:underline}' +
     '.mw-penumbra summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     '.mw-penumbra p{max-width:52ch;margin:4px 0 8px;font-size:inherit;color:inherit}' +
     '.mw-penumbra-prueba{display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:100%;margin:0 0 8px;padding:12px;forced-color-adjust:none}' +

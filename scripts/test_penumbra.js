@@ -27,6 +27,8 @@ ok(h.indexOf('Deberías distinguir los tres cuadrados. Si falta alguno, baja la 
 
 // El tema de WordPress pone `summary { display: block }` y con eso se pierde el triángulo.
 ok(/\.mw-penumbra summary\{display:list-item/.test(h), 'conserva el triángulo con el tema de WordPress');
+ok(/summary:hover\{text-decoration:underline\}/.test(h) && /summary:focus-visible\{outline:2px solid/.test(h),
+  'responde al ratón y el foco del teclado se ve');
 
 console.log('\n— 2. Los grises —');
 var grises = (h.match(/background:rgb\((\d+),\1,\1\)/g) || []).map(function (s) { return +s.match(/\d+/)[0]; });
