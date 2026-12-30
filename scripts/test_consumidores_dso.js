@@ -51,7 +51,7 @@ PAGINAS.forEach(function (p) {
   console.log('registro, simulador perezoso:');
   ok(!/gaia-render|gaia-color|bitacora-ps1|png16|cumulos|galaxias|nebulosas|globulares|brillantes|texturas/.test(arranque),
      'ningún fichero del simulador se carga al arrancar');
-  ok((html.match(/data-sim-src=/g) || []).length === 11, 'las 11 etiquetas del simulador van inertes');
+  ok((html.match(/data-sim-src=/g) || []).length === 12, 'las 12 etiquetas del simulador van inertes');
   ok(html.indexOf('bitacora-gaia-color.js') < html.indexOf('bitacora-gaia-render.js'), 'gaia-color va antes que gaia-render');
   ok(/script\[data-sim-src\]/.test(js) && /s\.async\s*=\s*false/.test(js), 'el formulario los inyecta en orden (async=false)');
   ok(/if\(!_simListo \|\| !window\.BitacoraGaiaRender\)/.test(js), 'el modal espera al lote entero, no solo a gaia-render');

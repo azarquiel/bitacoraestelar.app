@@ -1982,6 +1982,7 @@
   var fichaCoords = document.getElementById('ficha-coords');
   var fichaCloseBtn = document.getElementById('ficha-close');
   var fichaImgTitle = document.getElementById('ficha-img-title');
+  var fichaPenumbra = document.getElementById('ficha-penumbra');
   var fichaButtons = document.getElementById('ficha-buttons');
   var fichaText = document.getElementById('ficha-text');
   var fichaAnexos = document.getElementById('ficha-anexos');
@@ -2238,9 +2239,18 @@
       'align-items:baseline;justify-content:space-between;flex-wrap:wrap;">' + fecha + naveHtml + '</div>';
   }
 
+  // La línea «Imagen simulada · Mejor en penumbra…», solo si la entrada lleva
+  // alguna imagen simulada (#908). Sin `entry`, o sin el módulo, no hay línea.
+  function renderPenumbra(entry) {
+    if (!fichaPenumbra) return;
+    fichaPenumbra.innerHTML = (entry && window.BitacoraPenumbra) ? BitacoraPenumbra.deEntrada(entry) : '';
+    fichaPenumbra.style.display = fichaPenumbra.innerHTML ? '' : 'none';
+  }
+
   function selectFichaEntry(f, idx) {
     fichaCurrent = idx;
     var entry = f.entries[idx];
+    renderPenumbra(entry);
     if (!entry) { fichaImgTitle.style.display = 'none'; fichaText.innerHTML = barraEstelar(f); return; }
     if (entry.img) {
       fichaImgTitle.textContent = entry.titulo + ' (' + entry.boton + ')';
