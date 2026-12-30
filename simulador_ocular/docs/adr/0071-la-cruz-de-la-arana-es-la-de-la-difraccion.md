@@ -2,6 +2,7 @@ Fecha: 2026-12-30
 Estado: medido (cumple los ocho listones; L882-8, dentro del disco, es de una enmienda post hoc del 30-12-2026); pendiente del juicio del dueño en producción
 Ticket #882. Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0043-la-capa-de-estrellas-es-perceptual.md` (P4: la cruz de la araña deja de contar como luz de la capa de estrellas al pasar a pantalla) y `0061-la-capa-de-estrellas-se-rasteriza-por-area.md` (enmienda #808: la luz, el largo y el ancho de las espigas; dónde se centran no cambia)
+Nota (2026-12-30): donde este ADR cita el 0007 contra tener dos leyes, vale `0072-el-reflejo-solo-se-compensa-donde-la-pantalla-de-la-norma-lo-pide.md` (#857).
 
 # 0071 · La cruz de la araña es la de la difracción
 
