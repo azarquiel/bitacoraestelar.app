@@ -124,6 +124,13 @@ function malas6(c) {
    (más de 167× con 7 mm de pupila), más aumento, otra magnitud, otro espejo, una estrella roja y el lienzo de 1440. */
 var CELDAS8 = celdas([2], FES).concat([{ g: 2, fe: 7 }, { g: 4, fe: 6 }, { g: 2, fe: 4 }, { g: 2, fe: 3 }, { g: 2, fe: 5, D: 100, f: 1000 }, { g: 2, fe: 6, bprp: 2 }, { g: 2, fe: 6, size: 1440 }]);
 function pasa8(p) { return p.caida >= -6; }
+/* L882-8c: con luz difusa debajo (18 mag/arcsec²), la espiga fuera del disco es la de esa luz más la de la cruz. Devuelve lo
+   que se separa de ella el render y la lectura mala: sumar la luz que la cruz daría sola sobre el cielo. */
+var CELDAS8C = [{ g: 2, fe: 12, base: 18 }, { g: 2, fe: 6, base: 18 }];
+function sobreDifusa(op) {
+  var ley = pantallaLey(op, null, 'difusa');
+  return [pantalla(op), pantallaLey(op)].map(function (p) { return difieren(p, ley); });
+}
 // La cruz que pinta el render, en flujo.
 function cruzRender(op) {
   var o = Object.assign({ conCapa: true, pantalla: false }, op);
@@ -210,8 +217,10 @@ function prediccion() {
     var p = pantallaLey(c[0]), i = 3 * Math.floor(p.perfil.indexOf(Math.max.apply(null, p.perfil)) / 3);
     console.log('  ' + c[1] + ': ' + p.perfil.slice(i, i + 3).map(function (v) { return t(v, 0); }).join(', ') + '. ' + malas6(c).map(function (m) { return m[0] + ', ' + t(m[1], 0); }).join('; '));
   });
-  var blanca = { g: 2, fe: 12 };
-  console.log('Control: la estrella blanca a 100×, sumada a la capa, se separa fuera del disco de la misma como luz difusa por pintarFot ' + t(difieren(pantallaLey(blanca), pantallaLey(blanca, null, 'difusa')), 0) + ' niveles.');
+  console.log('Control: la estrella blanca a 100 y 200×, sumada a la capa, se separa fuera del disco de la misma como luz difusa por pintarFot ' + [12, 6].map(function (fe) {
+    var blanca = { g: 2, fe: fe };
+    return t(difieren(pantallaLey(blanca), pantallaLey(blanca, null, 'difusa')), 0);
+  }).join(' y ') + ' niveles.');
 }
 // Niveles que añade en pantalla una luz extensa F (cielos), lejos de la estrella y sin los 8 bits.
 function nivelExtenso(F, fe) {
@@ -232,6 +241,17 @@ function grande() {
   });
 }
 
+function cielo(M, sqm) {
+  return R.ctxFotometrico({ pupilaSalida: H.REF.D / M, pupilaOjo: H.REF.P, sqm: sqm || H.REF.sqm, transmision: H.REF.T, aumentos: M, perceptual: true });
+}
+function separados(M) { var c = cielo(M); return c.FcieloEstrella !== c.FcieloPintado; }
+// Lo que la resta de los dos cielos de pintarFot, sin adaptacionLocal, quita a un píxel de la capa por la luz difusa de debajo.
+function resta(v, M, base, m) {
+  var c = cielo(M), C = c.FcieloPintado, E = c.FcieloEstrella, F = R.flujoDeValor(v, 1, m.rango) * m.Fref;
+  var n = cielo(M, -2.5 * Math.log10(c.Fcielo + Math.pow(10, 0.4 * (21 - base)) * m.Fref)).nivelFondo - c.nivelFondo, dif = R.flujoDeValor(n, C, m.rango);
+  var antes = c.nivelFondo + R.valorDeFlujo(F, E, m.rango);
+  return Math.min(255, antes + n - R.valorDeFlujo(dif, E, m.rango) + R.valorDeFlujo(F + dif, E, m.rango) - R.valorDeFlujo(F, E, m.rango)) - Math.min(255, antes);
+}
 function disco() {
   console.log('Dentro del disco: los niveles que la cruz quita al píxel que más pierde, y lo que cada suma se separa de la ley, canal a canal.');
   console.log('Ley: la luz de la cruz se suma a la que ya pinta la estrella. Debajo: entra con la luz difusa, debajo de la estrella. Niveles: se suman los niveles.');
@@ -241,6 +261,26 @@ function disco() {
     var p = pantalla(op), ley = pantallaLey(op), d = pantallaLey(op, null, 'difusa'), n = pantallaLey(op, null, 'nivel');
     fila([equipo(op) + (op.bprp ? ', BP−RP ' + op.bprp : ''), op.g, t(modelo(op, 1).M, 0), t(p.caida, 0), t(difieren(p, ley, 'disco'), 0), t(ley.caida, 0),
       t(d.caida, 0), t(difieren(d, ley, 'disco'), 0), t(n.caida, 0), t(difieren(n, ley, 'disco'), 0), t(pantalla(op, cruzVieja(op.g), 'puntual').caida, 0)]);
+  });
+  console.log('\nCon luz difusa uniforme de 18 mag/arcsec² debajo, fuera del disco: niveles que se separa la espiga de la luz difusa más la cruz.');
+  CELDAS8C.forEach(function (op) {
+    var d = sobreDifusa(op);
+    console.log('  g 2 a ' + t(modelo(op, 1).M, 0) + '×: render, ' + t(d[0], 0) + '; la cruz sola sobre el cielo, ' + t(d[1], 0));
+  });
+  var M = 100;
+  while (!separados(M)) M += 0.1;
+  console.log('\nCon 200 mm, 7 mm de pupila y SQM 21, el cielo de la estrella y el pintado se separan a partir de ' + t(M, 1) + '×.');
+  console.log('\nSin araña: niveles que una luz difusa uniforme debajo de g 2 (200 mm) quita al píxel del disco que más pierde, sin umbral ni realce.');
+  console.log('Entre paréntesis, lo que quita solo la resta de los dos cielos, sin adaptacionLocal.');
+  cabecera(['mag/arcsec²', '100×', '200×', '400×']);
+  [18, 19, 20].forEach(function (base) {
+    fila([base].concat([12, 6, 3].map(function (fe) {
+      var o = { g: 2, fe: fe, conCapa: true, ventana: VENTANA }, m = VENTANA / 2, peor = 0;
+      var con = H.medir(Object.assign({ base: base }, o)), sin = H.medir(Object.assign({ base: 40 }, o)), b = Math.ceil(sin.plan.Rtot) + 1;
+      for (var y = m - b; y < m + b; y++) for (var x = m - b; x < m + b; x++) peor = Math.min(peor, con.pantalla.dn(x, y) - sin.pantalla.dn(x, y));
+      var sola = sin.capa.reduce(function (p, v) { return v > 0 ? Math.min(p, resta(v, sin.M, base, sin)) : p; }, 0);
+      return t(peor, 0) + ' (' + t(sola, 1) + ')';
+    })));
   });
 }
 
@@ -322,6 +362,9 @@ function test() {
   });
   ok(!malos.difusa.every(function (m) { return m[0]; }), 'la cruz debajo de la estrella, con la luz difusa, se rechaza');
   ok(malos.nivel.some(function (m) { return m[1] > 1; }), 'sumar los niveles en vez de la luz se rechaza');
+  var debajo = CELDAS8C.map(sobreDifusa);
+  ok(debajo.every(function (d) { return d[0] <= 1; }), 'con luz difusa debajo, la espiga es la de las dos luces, a 1 nivel como mucho: ' + debajo.map(function (d) { return t(d[0], 0); }).join(', '));
+  ok(debajo.some(function (d) { return d[1] > 1; }), 'sumar la cruz sola sobre el cielo se rechaza: ' + debajo.map(function (d) { return t(d[1], 0); }).join(', '));
 
   console.log('5. Sin araña no cambia nada: ni la capa ni la pantalla (L882-5)');
   var antes = require('fs').readFileSync(__dirname + '/../simulador_ocular/docs/validacion/cruz_882_huella.txt', 'utf8').trim().split('\n').slice(-7);

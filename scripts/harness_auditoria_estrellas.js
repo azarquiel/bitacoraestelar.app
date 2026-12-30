@@ -141,6 +141,7 @@ function medir(op) {
   // op.color (la luz de cada canal, de 0 a 1) teñida. Su luz se suma a la que ya pinta la estrella, sobre el cielo pintado, y la
   // capa lleva el nivel que da esa suma. Casos malos: op.puntual, la suma a la estrella y no pierde brillo; op.nivel suma los dos
   // niveles en vez de las dos luces; op.difusa la mete como luz difusa gris, debajo de la estrella.
+  // op.base: luz difusa uniforme debajo de todo, en mag/arcsec², marcada para que entre sin umbral ni realce.
   var E = cf.FcieloEstrella, C = cf.FcieloPintado, difuso = new Float32Array(SIZE * SIZE);
   function conCruz(v, F) {
     if (op.puntual) return R.valorDeFlujo(R.flujoDeValor(v, 1, rango) + F, 1, rango);
@@ -149,13 +150,14 @@ function medir(op) {
     n = op.nivel ? n + R.valorDeFlujo(luz, C, rango) : R.valorDeFlujo(R.flujoDeValor(n, C, rango) + luz, C, rango);
     return R.valorDeFlujo(R.flujoDeValor(n, E, rango) / Fref, 1, rango);
   }
-  if (op.cruz && op.difusa) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
-  else if (op.cruz) capaFot = Float64Array.from(capaFot);
+  if (op.base != null) difuso.fill(Math.pow(10, 0.4 * (21 - op.base)) * Fref);
+  if (op.base != null || (op.cruz && op.difusa)) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(op.base != null ? 1 : -1);
+  if (op.cruz && !op.difusa) capaFot = Float64Array.from(capaFot);
   if (op.cruz) {
     Object.keys(op.cruz).forEach(function (k) {
       var c = k.split(','), x = Math.round(x0) + +c[0], y = Math.round(y0) + +c[1], q = y * SIZE + x;
       if (!(x >= 0 && y >= 0 && x < SIZE && y < SIZE)) return;
-      if (op.difusa) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+      if (op.difusa) { difuso[q] += op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
       else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = conCruz(capaFot[q * 3 + ch], op.cruz[k] * (op.color ? op.color[ch] : 1));
     });
   }
