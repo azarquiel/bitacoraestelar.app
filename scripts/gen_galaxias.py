@@ -16,9 +16,10 @@ no dice cuál de las dos lleva: ver el comentario de BT_MAX.
 El RC3 trae sin PA a algunas galaxias alargadas. Las de B 13,5 o más, compañeras
 (abajo) incluidas, lo toman de HyperLEDA (mapa/datos/pa_hyperleda.tsv) o de NED y el
 Siena Galaxy Atlas (mapa/datos/pa_ned.tsv, #418); sin ángulo fiable en ninguna no
-entran, porque pintarlas a 0° sería inventar la orientación. NED y Siena solo se han
-consultado para las que están junto a otra galaxia (abajo), no para todo el corte
-general. Las más brillantes siguen a 0°.
+entran, porque pintarlas a 0° sería inventar la orientación. Si HyperLEDA da más de 20°
+de error, manda NED o Siena; si no tienen ángulo fiable, una del corte general se queda
+con el de HyperLEDA y una compañera no entra (#886,
+simulador_ocular/docs/validacion/angulos_886.txt). Las más brillantes siguen a 0°.
 
 Compañeras débiles (#418): las que se ven junto a una galaxia brillante quedan por
 debajo de cualquier corte general razonable. Una fila del RC3 que el corte general no
@@ -31,7 +32,7 @@ coge entra también si:
     pierde NGC 7340, junto a NGC 7331, y con 15′ entraría casi la mitad más. Una
     compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
-Aporta 646 filas. No cuentan para la mediana de r_e/semieje.
+Aporta 647 filas. No cuentan para la mediana de r_e/semieje.
 Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 

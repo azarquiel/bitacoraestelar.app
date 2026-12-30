@@ -1,13 +1,15 @@
-# Ángulo de posición (PA) de las compañeras débiles alargadas (b/a < 0,7) que no lo traen en el RC3 ni tienen uno fiable en HyperLEDA (#418).
-# Fuentes, consultadas el 2026-12-29: la tabla de diámetros de NED (cgi-bin/nph-datasearch?search_type=Diameters&of=xml_main&objname=...),
+# Ángulo de posición (PA) de las galaxias alargadas (b/a < 0,7) que no lo traen en el RC3 ni tienen uno fiable en HyperLEDA:
+# compañeras débiles (#418) y, en las once últimas filas, corte general de B 13,5 a 14 (#886).
+# Fuentes, consultadas el 2026-12-29 (#418) y el 2026-12-30 (#886): la tabla de diámetros de NED (cgi-bin/nph-datasearch?search_type=Diameters&of=xml_main&objname=...),
 # que reúne las medidas publicadas de cada galaxia, y el Siena Galaxy Atlas (Moustakas+ 2023, VizieR J/ApJS/269/3).
 # Regla: cuentan las medidas ópticas e infrarrojas con b/a <= 0,8 (más redonda, el ángulo no dice nada); si dos se separan más de 20°, no hay ángulo fiable.
 # Si todas son del mismo cartografiado, la imagen de PanSTARRS tiene que confirmarlas a 20° o menos.
 # El valor es el de la medida de NED que menos dista de las otras de NED; si NED no aporta ninguna, el de Siena.
-# Las ocho últimas: HyperLEDA da un error de más de 20° o la contradice en más de 20° un ángulo que pasa esta regla.
-# Sin ángulo fiable, y por eso fuera del catálogo: NGC 3799 (se contradicen, 83°), MCG 3-27- 27 (57°), NGC 4864 (todas la dan casi redonda),
+# Las ocho últimas del #418 (de NGC 1451 a NGC 67): HyperLEDA da un error de más de 20° o la contradice en más de 20° un ángulo que pasa esta regla.
+# Compañeras sin ángulo fiable, y por eso fuera del catálogo: NGC 3799 (se contradicen, 83°), MCG 3-27- 27 (57°), NGC 4864 (todas la dan casi redonda),
 # A 0936-04B y NGC 4410A (solo Siena, y la imagen no lo confirma: 53° y 22°).
-# Decisión y control: simulador_ocular/docs/validacion/companeras_418.txt. Medidas: angulos_ned_418.tsv, allí mismo; scripts/harness_418_angulos.py aplica la regla.
+# Del corte general sin ángulo fiable: A 1300-17 y A 0327-04 se quedan con el de HyperLEDA (pa_hyperleda.tsv); cinco no entran (lista, allí). A NGC 7594 se le pregunta a NED como MCG 2-59- 22: por su PGC salen solo notas (enmienda en angulos_886.txt).
+# Decisión y control: simulador_ocular/docs/validacion/companeras_418.txt y angulos_886.txt. Medidas: angulos_ned_418.tsv y angulos_886.tsv, allí mismo; scripts/harness_418_angulos.py aplica la regla.
 # nombre	alt	PA	separación máxima	medidas	referencia (bibcode)
 	MCG -2- 1- 12	20	8	7	2004SDSS2.C...0000:
 	UGC 1003	120	4	4	20032MASX.C.......:
@@ -36,3 +38,14 @@ NGC 5490C	MCG 3-36- 69	13	0	1	2007SDSS6.C...0000:
 NGC 4257	MCG 1-31- 49	73	5	6	2004SDSS2.C...0000:
 NGC 3152	MCG 7-21- 18A	70	4	6	20032MASX.C.......:
 NGC 67	MCG 5- 1- 64	115	12	3	20032MASX.C.......:
+NGC 848	MCG -2- 6- 36	140	8	3	20032MASX.C.......:
+	MCG 0-12- 51	125	4	3	20032MASX.C.......:
+A 1237-09	MCG -1-32- 35	25	13	3	20032MASX.C.......:
+NGC 2623	UGC 4509	50	0	1	2023ApJS..269....3M
+NGC 7594	MCG 2-59- 22	80	5	3	20032MASX.C.......:
+A 1353+18	UGC 8839	121	3	3	2007SDSS6.C...0000:
+NGC 1670	MCG 0-13- 16	60	2	3	20032MASX.C.......:
+NGC 3654	UGC 6407	45	18	4	20032MASX.C.......:
+	MCG 0-36- 18	160	10	3	20032MASX.C.......:
+	UGC 7678	83	6	6	2006SDSS5.C...0000:
+	UGC 8872	35	2	4	20032MASX.C.......:
