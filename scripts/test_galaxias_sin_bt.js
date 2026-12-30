@@ -43,13 +43,13 @@ function fila(n) { return window.BITACORA_GALAXIAS.filter(function (g) { return 
 ok(fila('NGC 3187')[6] === 96, 'NGC 3187 lleva el ángulo de HyperLEDA, no 0°');
 ok((fila('NGC 2623') || [])[6] === 50, 'NGC 2623, sin ángulo en HyperLEDA, entra con el de Siena (#886)');
 ok(window.BITACORA_GALAXIAS.some(function (g) { return g[1] === 'UGC 8872' && g[6] === 35; }), 'UGC 8872, sin ángulo en HyperLEDA, entra con el de NED (#886)');
+ok((fila('NGC 7594') || [])[6] === 80, 'NGC 7594 entra con el de NED, que la llama IC 5306 (#886)');
 ok(!fila('NGC 2744'), 'NGC 2744, alargada y sin ángulo fiable en ninguna fuente, no entra');
 
 // #859: con mB el corte llega también a 14, y con la misma regla para las alargadas sin ángulo.
 ok((fila('NGC 931') || [])[6] === 76, 'NGC 931 (solo mB, 13,57) entra con el ángulo de HyperLEDA');
 ok((fila('NGC 3654') || [])[6] === 45, 'NGC 3654 (solo mB), sin ángulo en HyperLEDA, entra con el de NED (#886)');
 ok((fila('A 1353+18') || [])[6] === 121, 'A 1353+18 (solo mB), sin ángulo en HyperLEDA, entra con el de NED (#886)');
-ok((fila('NGC 7594') || [])[6] === 80, 'NGC 7594 (solo mB) entra con el de NED, que la llama IC 5306 (#886)');
 // #418: una débil del RC3 (B hasta 15,5) entra si está a 10′ o menos de una galaxia del corte general.
 var quinteto = P.ps1GalaxiasDelCampo(catalogo, 339.0, 33.965, 20).map(function (g) { return g.nombre; });
 ['NGC 7317', 'NGC 7318A', 'NGC 7318B', 'NGC 7319', 'NGC 7320'].forEach(function (n) {
