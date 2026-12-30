@@ -101,6 +101,7 @@ difusa. Se juzga con estrellas blancas centradas y SQM 21; el color, con una roj
 - **Potencia de L882-6.** La parte *a* sola deja pasar cualquier cruz con entre 0,7 y 1,5 veces la luz de la ley; rechaza 0,5 y 2. La
   parte *b* rechaza ya un 5 %. La parte *d* calcula el nivel de cada canal con `ctxFotometrico` y lo mete por el `pintarFot` de
   `24db396`; con la estrella blanca da lo mismo que la luz difusa gris, 0 niveles de diferencia (control, en `cruz_882_prediccion.txt`).
+  Desde la enmienda, *b* y *d* suman la cruz a la capa; fuera del disco da lo mismo, 0 niveles a 100 y 200× (mismo control).
 - **Origen del umbral.** Los 5 niveles, los 5 píxeles y el triple de L882-6 son convenciones puestas a mano, sin
   medida con observadores. La cruz de g 8 llega a 4 niveles a 48 y 100×: queda a uno del umbral. Lo que se ve de verdad lo dice la
   revisión en el navegador.
@@ -113,8 +114,9 @@ difusa. Se juzga con estrellas blancas centradas y SQM 21; el color, con una roj
 - **Referencia no degenerada.** Ningún listón de la cruz divide por una celda medida: el modelo sale de la fórmula.
 - **Grados de libertad.** Una elección: luz extensa o puntual, hecha al ver la predicción de L882-6 con la fórmula y antes de pintar nada.
   Grosor, secundario, longitud de onda, corte y ancho quedan fijados aquí y no se ajustan con los datos.
-- **Alcance.** Cuatro brazos rectos, luz media de la banda visual, y solo la capa de estrellas de Gaia. No quedan dos leyes,
-  así que no hay deuda con `0007-una-sola-capa-fisica-por-investigacion.md`.
+- **Alcance.** Cuatro brazos rectos, luz media de la banda visual, y solo la capa de estrellas de Gaia. La ley de la cruz
+  es una sola. Desde la enmienda del 30-12-2026 sí quedan dos formas de sumar luz extensa a una estrella, contra
+  `0007-una-sola-capa-fisica-por-investigacion.md`: la deuda es la #892.
 - **Para cerrar, además:** `node scripts/bateria.js --rapida` sin rojos nuevos, con este test dentro, y la revisión en el navegador
   del criterio 6 (200 mm con araña, g 2 y g 8, de 22× a 200×).
 
@@ -190,36 +192,47 @@ mínimos de la difracción.
 ## Enmienda (30-12-2026, post hoc): la cruz no oscurece el disco de su estrella
 
 - **Qué es post hoc.** Se escribe después de medir y de que la revisión del código encontrara el fallo. Ninguno de los siete listones
-  mira dentro del disco. No cambia la ley de la cruz, ninguna constante, ni la regla o las celdas de L882-1 a L882-7. Añade un listón,
-  L882-8, y cambia cómo se suma la cruz donde ya hay estrella. Aceptarlo es decisión del dueño.
+  mira dentro del disco. No cambia la ley de la cruz, ninguna constante, ni la regla o las celdas de L882-1 a L882-7. Sí cambia cómo
+  calcula el arnés la ley con la que comparan L882-6 *b* y *d*: antes entraba como luz difusa y ahora se suma a la capa (0 niveles de
+  diferencia a 100 y 200×). Añade un listón, L882-8, y cambia cómo se suma la cruz donde ya hay estrella. Atar el disco al criterio 6 del
+  ticket, que no lo nombra, es decisión de este ADR. Aceptarlo es decisión del dueño.
 - **El fallo.** Con el render de `c320eda`, a 200× en 200 mm, encender la araña quita 12 niveles a un píxel del disco de g 2; a 400×,
   57, y en 100 mm a 200×, 60 (`simulador_ocular/docs/validacion/cruz_882_disco_antes.txt`). La cruz es luz: no puede oscurecer.
 - **La causa.** P4 del ADR `simulador_ocular/docs/adr/0043-la-capa-de-estrellas-es-perceptual.md` usa dos cielos: el que se pinta y el
-  que ve la estrella. Con 200 mm y pupila de 7 mm se separan a partir de unos 167×. Lo que añade la estrella se calcula sobre la luz
+  que ve la estrella. Con 200 mm y pupila de 7 mm se separan a partir de 167,3×. Lo que añade la estrella se calcula sobre la luz
   difusa con la curva del segundo, y la decisión 2 metía la cruz en esa luz difusa. En el disco, casi blanco, lo que se resta por la cruz
   es más de lo que ella suma.
-- **La regla nueva.** En cada píxel y canal con cruz se calcula primero el nivel de la estrella como si no hubiera cruz. Ese nivel se
-  pasa a luz sobre el cielo pintado, se le suma la luz de la cruz (ya oscurecida por la pupila de salida, como en la decisión 2), y el
-  total se convierte a nivel. Con los dos cielos iguales da lo mismo que hoy. Fuera del disco, también. Donde no hay cruz, la cuenta no
-  se toca, y L882-5 lo sigue juzgando byte a byte.
+- **La regla nueva.** En cada píxel y canal con cruz se calcula primero `n`, el nivel de hoy sin la cruz: la estrella con la luz
+  difusa que tenga debajo. Con `V` la conversión de luz a nivel sobre el cielo pintado y `V⁻¹` su inversa, el nivel final es
+  `V(V⁻¹(n) + S(difusa + cruz) − S(difusa))`. `S` es la luz pintada de una luz extensa, con la pérdida por la pupila de salida de la
+  decisión 2. Se suma ese incremento y no `S(cruz)`, la cruz sola sobre el cielo, porque `S` no es lineal. Con los dos cielos iguales da lo
+  mismo que hoy; fuera del disco, a 1 nivel como mucho. Donde no hay cruz, la cuenta no se toca, y L882-5 lo sigue juzgando byte a byte.
 - **Descartado: sumar los niveles de la cruz y de la estrella.** Tampoco oscurece, pero la escala de niveles es logarítmica y la
-  cruz saldría más viva sobre la estrella que la suma de las dos luces: se separa de ella entre 58 y 109 niveles. Además daría un salto
-  en el aumento donde se separan los dos cielos.
+  cruz saldría más viva sobre la estrella que la suma de las dos luces: se separa de ella entre 58 y 109 niveles.
 
 | Listón | Regla | Celdas | Predicción | Caso malo y su valor |
 |---|---|---|---|---|
-| L882-8 | en pantalla y dentro del disco: **a)** encender la araña no quita más de 6 niveles a ningún píxel; **b)** el disco con cruz está a 1 nivel como mucho del que da la regla escrita aparte en el arnés, canal a canal | doce: g 2 en 200 mm a 22, 30, 48, 100, 171, 200, 300 y 400×; g 4 a 200×; g 2 con 100 mm a 200×; g 2 con BP−RP 2 a 200×; g 2 a 200× con lienzo de 1440 px | a: de −1 a −6; b: 0 | la cruz debajo de la estrella (el render de `c320eda`): *a* rechaza siete celdas (de −7 a −60) y *b* ocho (de 2 a 59; a 171× solo la caza *b*, con 2). Sumar niveles: *b* rechaza las doce, de 58 a 109 |
+| L882-8 | en pantalla y dentro del disco: **a)** encender la araña no quita más de 6 niveles a ningún píxel; **b)** el disco con cruz está a 1 nivel como mucho del que da la regla escrita aparte en el arnés, canal a canal; **c)** fuera del disco y con luz difusa de 18 mag/arcsec² debajo, la espiga está a 1 nivel como mucho de la luz difusa más la cruz | a y b, doce: g 2 en 200 mm a 22, 30, 48, 100, 171, 200, 300 y 400×; g 4 a 200×; g 2 con 100 mm a 200×; g 2 con BP−RP 2 a 200×; g 2 a 200× con lienzo de 1440 px. c, dos: g 2 en 200 mm a 100 y 200× | a: de −1 a −6; b: 0; c: 0 | la cruz debajo de la estrella (el render de `c320eda`): *a* rechaza siete celdas (de −7 a −60) y *b* ocho (de 2 a 59; a 171× solo la caza *b*, con 2). Sumar niveles: *b* rechaza las doce, de 58 a 109. Sumar la cruz sola sobre el cielo: *c* rechaza las dos, 7 y 8 |
 
 - **De dónde sale el 6.** De la celda de 100×, donde los dos cielos son iguales y la regla nueva no cambia nada: ahí la cruz ya
   quita 6 niveles. Con la cruz de `24db396` eran 3. Lo causa `adaptacionLocal`, que oscurece el entorno de lo que brilla. Se declara y no se
-  arregla aquí. El 6 es una cifra vista antes de fijarla, así que *a* no tiene margen ni mérito predictivo en esa celda; las que
-  juzgan la regla son las de más de 167×, con predicción de −2 a −5.
-- **Potencia.** *b* juzga la regla y *a* lo que ve el usuario. *a* sola no rechaza sumar niveles en diez de las doce celdas. A 100× o menos, *b* no
-  distingue la regla nueva de la de `c320eda`, porque ahí son la misma.
-- **Grados de libertad.** Uno: cómo se suma la cruz, elegido entre dos tras medir las dos en una copia. Se eligió la suma de luces porque es la
+  arregla aquí. El 6 es una cifra vista antes de fijarla y vale solo para estas doce celdas: con estrellas más brillantes que g 2 la
+  caída será mayor.
+- **Qué se había visto ya.** Antes de escribir esto, la regla nueva se probó en una copia del render en memoria. Se vio la caída de nueve
+  de las doce celdas: g 2 en 200 mm a 22, 30, 48, 100, 200, 300 y 400×, g 4 a 200× y 100 mm a 200×. En ellas *a* no predice nada: comprueba
+  que el render hace lo escrito. Sin ver quedaban 171×, la roja y la de 1440 px. Lo que juzga la regla es *b*, contra el arnés.
+- **Potencia.** *b* juzga la regla y *a* lo que ve el usuario, con la media de los tres canales. *a* sola no rechaza sumar niveles en
+  diez de las doce celdas. A 100× o menos, *b* no distingue la regla nueva de la de `c320eda`, porque ahí son la misma. El arnés comparte
+  con el render las conversiones entre luz y nivel, `ctxFotometrico` y `adaptacionLocal`: un error en ellas no se vería.
+- **Grados de libertad.** Uno: cómo se suma la cruz, elegido entre dos tras medir las dos en una copia. La descartada allí sumaba niveles solo
+  donde los dos cielos se separan; no es la de la tabla, que los suma siempre. Se eligió la suma de luces porque es la
   que coincide con la cuenta de hoy cuando los dos cielos son iguales.
 - **Se vuelve a medir con el render nuevo:** L882-1 a L882-7 enteros, L882-4 con otras cuatro rondas en Chrome (cambia `pintarFot`) y las mismas
   reglas, la batería completa y la revisión en el navegador a 200×.
 - **Si falla L882-8**, el criterio 6 del ticket queda no cumplido y decide el dueño.
-- **Fuera de alcance.** La niebla, el globular y el parche de PS1 debajo de una estrella viva pasan por la misma resta. No se ha medido si la
-  oscurecen, y arreglarlo cambiaría la pantalla sin araña.
+- **Fuera de alcance.** La niebla, el globular y el parche de PS1 debajo de una estrella viva pasan por la misma resta y también la
+  oscurecen: con luz difusa uniforme de 18 mag/arcsec², 4,0 niveles a 200× y 11,6 a 400× (`cruz_882_disco_antes.txt`, sin araña). Arreglarlo
+  cambia la pantalla sin araña, contra el criterio 5. Quedan dos formas de sumar luz extensa y estrella: deuda #892.
+- **Revisión antes de correr.** Un revisor limpio leyó `7ae61c5` y encontró cinco huecos: la regla admitía dos lecturas, faltaba la issue
+  de deuda, no se decían las nueve celdas ya vistas, la razón del salto era de otra variante y no se declaraba el cambio del arnés en
+  L882-6. Los cinco se cierran aquí. Se añade la parte *c*; *a*, *b* y sus celdas no cambian.
