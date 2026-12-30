@@ -34,6 +34,7 @@ Lo específico de Claude va en `CLAUDE.md`.
 ### Integraciones y Datos Externos
 - Formato de entrada/salida para observaciones: Open Astronomy Log (OAL) en XML.
 - APIs Astronómicas consultadas: SIMBAD, VizieR, Gaia, NED, Open Astronomy Catalog y Pan-STARRS (PS1 para imágenes).
+- NED saturado contesta 503 o un 200 con un VOTable `name="Error"`: no se apunta como «sin medida», se repite, por turnos entre objetos. Si repite siempre `Unknown error`, puede que el objeto no tenga medidas o que el nombre lleve a otra entrada: compruébalo con otro nombre (#886).
 - Límite de PS1 para el brillo de objetos extensos: `simulador_ocular/CLAUDE.md`.
 - Credenciales de ESA (cadena DR4 de `simulador_ocular/gaia_proxy.php`): `esa_gaia.ini` con `usuario=` y `clave=`, creado a mano en el servidor fuera de la raíz web (directorio padre de `DOCUMENT_ROOT`, `~/.config/bitacora/` o la ruta de `BITACORA_ESA_INI`). Nunca en el repo ni en la raíz web. Sin él, la cadena va de AIP DR4 (sin cuenta, #726) a GAVO DR4 (#870), sin pasar por ESA.
 
