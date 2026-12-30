@@ -72,7 +72,7 @@ un bloque HTML.
 | `resources/js/estrellas-carbono-datos.js` | Catálogo de estrellas de carbono (`window.BITACORA_CARBONO`), generado del CSV | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-brillantes-datos.js` | **Las estrellas que Gaia DR3 no trae** (`window.BITACORA_ESTRELLAS_BRILLANTES`): catálogo hermano de Gaia con las 108 estrellas que su detector satura, generado por `scripts/gen_hipparcos.py`. Lo cargan **el simulador y el formulario de registro**: si se sube a uno, hay que subirlo al otro | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-dobles-datos.js` | Catálogo unificado de estrellas dobles (`window.BITACORA_DOBLES`), generado de los CSV | Servidor, por FTP a `…/uploads/bitacora/` |
-| `resources/js/galaxias-datos.js` | Catálogo de galaxias (`window.BITACORA_GALAXIAS`), con r_e, b/a, PA, n y mag V: es el presupuesto de luz al que se ancla el parche de PS1. Generado por `scripts/gen_galaxias.py` desde el RC3 (`mapa/datos/rc3_*.tsv`), S4G para n (`sersic_s4g.tsv`) y HyperLEDA, NED y el Siena Galaxy Atlas para el ángulo que les falta a algunas alargadas (`pa_hyperleda.tsv` y `pa_ned.tsv`; sin ángulo fiable en ninguna, las de B 13,5 o más no entran). Las demás sin ángulo van a 0°. Las posiciones que el RC3 da redondeadas a 0,1 min de AR y 1′, y dos mal sin estar redondeadas, salen de `posiciones_hyperleda.tsv`, de HyperLEDA o NED (#867). Además del corte general (B < 14) entran las compañeras débiles, que el corte no coge: B de hasta 15,5, a 10′ o menos de una galaxia del corte y al norte de −30° (#418). No editar a mano | Servidor, por FTP a `…/uploads/bitacora/` |
+| `resources/js/galaxias-datos.js` | Catálogo de galaxias (`window.BITACORA_GALAXIAS`), con r_e, b/a, PA, n y mag V: es el presupuesto de luz al que se ancla el parche de PS1. Generado por `scripts/gen_galaxias.py` desde el RC3 (`mapa/datos/rc3_*.tsv`), S4G para n (`sersic_s4g.tsv`) y HyperLEDA, NED y el Siena Galaxy Atlas para el ángulo que les falta a algunas alargadas (`pa_hyperleda.tsv` y `pa_ned.tsv`; sin ángulo fiable en ninguna, las de B 13,5 o más no entran, salvo A 1300-17 y A 0327-04, que llevan el de HyperLEDA con más de 20° de error). Las demás sin ángulo van a 0°. Las posiciones que el RC3 da redondeadas a 0,1 min de AR y 1′, y dos mal sin estar redondeadas, salen de `posiciones_hyperleda.tsv`, de HyperLEDA o NED (#867). Además del corte general (B < 14) entran las compañeras débiles, que el corte no coge: B de hasta 15,5, a 10′ o menos de una galaxia del corte y al norte de −30° (#418). No editar a mano | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/css/bitacora-ocular.css` | Estilos del módulo | Servidor, por FTP a `…/uploads/bitacora/` |
 | `dss-proxy.php` | Proxy de placas del DSS con caché en disco acotada, de dos fuentes (`fuente=eso` y `fuente=skyview`) | Servidor, junto al JS/CSS |
 | `ps1-proxy.php` | Proxy de `ps1cutouts` (STScI) con caché en disco: entrega el parche de una galaxia ya cosido de sus skycells (capa de galaxias desde imagen real) | Servidor, junto al JS/CSS |
@@ -817,41 +817,34 @@ no a un ajuste visual:
 Las estrellas **brillantes** lucen el destello en cruz que produce la **araña** del
 secundario en los reflectores (Newton, etc.). Solo se dibuja en telescopios **con
 araña** (`OPTICA_ARANA`: Newtonian, Cassegrain, RC…); refractores y SC/Mak, que no
-tienen brazos, no lo muestran. La **longitud va como la raíz del flujo**
-(`L = longRef · 10^(0,2·(magMax − g))`, con tope `longMax`) y la **intensidad**,
-como una rampa lineal en magnitud, con tope en 1. El tamaño en píxeles sale del campo
-aparente y del lienzo, **no del aumento**: la cruz mide lo mismo a 22× que a 200×. La
-de un telescopio real ocupa un ángulo fijo en el cielo y se alarga con el aumento.
-Cuánta luz lleva cada una: [`espigas-de-la-arana.md`](docs/referencias/espigas-de-la-arana.md).
+tienen brazos, no lo muestran.
 
-La raíz no es arbitraria: la envolvente del sinc² del brazo (más abajo) cae como
-`1/u²`, así que la espiga se ve hasta donde esa cola supera el umbral del ojo y
-multiplicar el flujo por 10 la alarga **√10**, no 10. Antes era una rampa lineal
-en magnitud (`longMag`), que repartía plano y dejaba a las dos o tres estrellas
-de verdad brillantes del campo con una cruz apenas mayor que la de una mediana.
-`longRef` (px de brazo justo en `magMax`) está anclado a que la cruz de una mag
-3,1 pase de 9 radios de su propio disco: aguja larga y fina, no cuatro tocones.
-Lo miden las secciones 3 y 4 de `scripts/test_dobles_spikes.js`.
+La cruz ocupa un **ángulo fijo en el cielo**, así que en el ocular se alarga y se aviva con el
+aumento, como en el telescopio. Cada espiga lleva la luz de una rendija de 1 mm (`w`), el patrón
+de la lámina que la produce:
 
-Cada brazo de la araña es un obstáculo fino: por el **principio de Babinet**
-difracta como una **rendija**, de modo que la intensidad **a lo largo del brazo**
-sigue el patrón de una sola rendija (perfil sinc²):
+$$ F \cdot \frac{f}{2} \cdot \frac{w}{\lambda} \cdot \mathrm{sinc}^2\!\left(\frac{w\,\theta}{\lambda}\right), \qquad f = \frac{8\,w}{\pi\,(D + d)} $$
 
-$$I(\theta) = I_0 \left( \frac{\sin\!\left(\frac{\pi a \sin\theta}{\lambda}\right)}{\frac{\pi a \sin\theta}{\lambda}} \right)^{2}$$
+`F` es la luz de la estrella; `θ`, la distancia a ella en el cielo; `λ`, 555 nm, con el patrón
+promediado en 100 nm; `f`, la parte de la luz que va a la cruz entera; `d`, el secundario, 0,25 `D`.
+Si la pupila de salida no cabe en el ojo, `D` es la parte del espejo que el ojo aprovecha. El primer
+mínimo cae siempre a 114″: 16 px del centro a 48× y 67 a 200×, con 68° de campo aparente y un lienzo de 720 px. Una estrella más
+brillante no tiene una cruz de otra forma, sino más luz en la misma, y por eso se ve hasta más lejos. No
+hay magnitud a partir de la cual deje de haber cruz: se pinta mientras aporte `CFG.spikes.corte`.
 
-donde `a` es el grosor del brazo, `λ` la longitud de onda y `θ` el ángulo respecto
-al centro. En el render ese perfil (lóbulo central brillante + lóbulos secundarios
-decrecientes, la firma de la difracción) se evalúa en el centro de cada píxel del
-brazo, con una gaussiana fina en el grosor, y cada uno de los `brazos` suma su luz a
-la de la estrella. La cruz se centra en el vértice de píxel más cercano, para que no
-cambie con la posición de la estrella dentro del píxel (ADR 0061). Solo se dibuja en
-la vista sin placa: en las placas DSS/PanSTARRS los spikes ya vienen en la propia foto.
+En la capa de estrellas la cruz va aparte, en `capa.cruz`, en luz. Es **luz extensa**: `pintarFot` la
+suma a la luz ya pintada, estrella incluida, y pierde brillo con la pupila de salida, como una nebulosa, cosa que las estrellas no
+hacen (ADR 0043, P4). Con 200 mm y un cielo de SQM 21, la de una estrella de magnitud 2 se ve de 22 a 200× y
+la de una de magnitud 8 a ninguno de esos aumentos. La cruz se centra en el vértice de píxel más cercano, para que no cambie con la
+posición de la estrella dentro del píxel (ADR 0061), y tiene un ancho de dos píxeles en un lienzo de 720.
+Solo se dibuja en la vista sin placa: en las placas DSS/PanSTARRS ya viene en la propia foto.
 
-La cruz se **tiñe con el color de la estrella** (la difracción es de su propia luz),
-no en blanco: así, en un reflector, la cruz de una estrella de carbono es **roja** y
-**no lava el color del núcleo a blanco** —el problema que se ve al comparar un reflector
-(con araña) con un refractor/APO (sin ella)—. Además, el arranque del brazo se atenúa
-(no se apila sobre el núcleo coloreado), que la estrella tapa.
+La cruz se **tiñe con el color de la estrella** (la difracción es de su propia luz), no en blanco: en un
+reflector, la cruz de una estrella de carbono es **roja**.
+
+Decisión, listones y medidas: [ADR 0071](docs/adr/0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md).
+Cuánta luz lleva en la realidad: [`espigas-de-la-arana.md`](docs/referencias/espigas-de-la-arana.md).
+Tests: `scripts/test_cruz_882.js` y `scripts/test_dobles_spikes.js`.
 
 ### Estrellas dobles
 
@@ -973,7 +966,7 @@ la lógica:
 | `GAIA_CFG` (= `BitacoraGaiaRender.config`) | Render de Gaia: **halo de estrella** (`blur` = tope para estrellas brillantes, `blurMin` = suelo al límite de detección — ver `blurEstrella(g, apertura)`); **halo de cúmulo globular** (`globular.rangoMag` = margen de la amortiguación cerca de estrellas resueltas, `globular.magResta`/`globular.restaMaxFrac` = profundidad fija y tope de la resta de luz ya resuelta — ver *Halo de los cúmulos globulares* más arriba); **color** (`margenColorMag` = margen bajo `mlim` al que aparece el color — ver `magColorEfectivo`; `tinteNucleo`; `carbono` con `bprpOffset`/`bprpMin` del realce rojo del objeto de carbono; `gamma` con `global` on/off y `hasta`/`desvanece`, la banda donde la gamma se desvanece hacia el rojo); **tamaño** (`radioSuelo`/`radioSueloMag`/`radioSueloExp`/`radioSueloMax`, más `margenSuelo`/`radioSueloMin` para el recorte del suelo en dobles — ver `radioEstrella()`); **brillo/alpha, relativo al equipo** (`brillo`, `alfaMin` — ver el techo conocido en *Glow de estrellas no resueltas* —, `rangoBrillo` = rango de la cadena, `magBlanco` = pendiente del pintado, ADR 0019); **escala con el aumento** (`escalaMagAfov`, `escalaMagMax`); **aureola** (`aureolaRadio`, `aureolaAlfaK`, `aureolaAlfaMax`, `aureolaAperturaRef`, `aureolaUmbral` — ver `alfaAureola()` y `radioAureola()`, que hace crecer el radio pasado el tope de alfa, #666); y el **glow** de no resueltas (`glowIntensidad`, `glowRadio`). Todo probado sin navegador en `scripts/test_estrella_fisica.js` y `scripts/test_blur_color_absoluto.js`. |
 | `PS1` (= `BitacoraGaiaRender.ps1`) | Capa de galaxias desde imagen: **adquisición** (`escalaObjetivoAs` = 0,5″/px, `salidaMin`/`salidaMax` = 128/2048 px: los parámetros de `ps1SalidaParche(lado)`, que decide el tamaño del recorte objeto a objeto — leer antes *La resolución del recorte*; `salida` = los 1024 px fijos de la fase 1, que ya no mandan en producción y solo pinan los arneses y los cinco tests que miden otras leyes sobre un FITS ya descargado; `banda`, `seeingAs` = 1,1″ del stack, `ladoFactor`/`ladoMin`/`ladoMax` = campo del parche, `fracMin` = puerta de cobertura); **máscara de estrellas** (`mascaraMaxAs` = 60″, `rellenoPlanoMaxAs` = 40″ — **si tocas estos, mide antes**); **mezcla E** (`mezclaCajaAs`, `mezclaW0`); **halo** (`haloMenorMin`, `haloMuFijo`, `muHalo`, `deltaPlena`, `realceMax`). |
 | `GAIA_COLOR` | Tabla `[BP–RP, R, G, B]` que fija el color por índice. Nodos anclados a los códigos físicos de Harre &amp; Heller (spec2col); el extremo rojo, a un espectro de estrella de carbono. |
-| `GAIA_CFG.spikes` | Cruz de difracción: `magMax` (umbral de brillo), `brazos` (nº de puntas), `angulo` (`0` = `+`, `45` = `×`), `longRef`/`longMax` (longitud, ley √flujo), `grosor`, `lobulos` (lóbulos sinc²), `intensidad`. |
+| `GAIA_CFG.spikes` | Cruz de difracción de la araña: `brazo` (grosor de la lámina, 1 mm), `secundario` (0,25 del espejo), `lambda` (555 nm) y `corte` (0,02 cielos de SQM 21 por píxel: hasta dónde se pinta). |
 | `OPTICA_ARANA` | Qué tipos ópticos tienen araña (→ muestran spikes). El telescopio manual lo hereda de la opción "Reflector / Newton" (`data-arana` en el HTML). |
 | `FOT` | Curvas de la fotometría: brillo del objeto y del fondo de cielo. Incluye `H2C` (ley del umbral por tamaño aparente, activa por defecto; `null` = vía histórica C_MAG, solo regresión), `H2C_DEFECTO` (`THETA_R_A/B` de Blackwell, `SEEING_AS` = 2″ fijo) y `NIEBLA_GANANCIA_ESTETICA` (**parche estético** de la niebla de los abiertos, 1,5 por defecto; 1 = fotometría limpia — ver *Niebla sub-límite de los cúmulos abiertos*). |
 | `TRANSMISION_TELE` / `TRANSMISION_OPTICA` | Transmisión por defecto y por tipo óptico. |

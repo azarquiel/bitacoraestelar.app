@@ -1,0 +1,300 @@
+# #882, ADR 0071, enmienda L882-8: coste de capaEstrellas y de pintarFot en Chrome con el arreglo del disco (listón L882-4).
+
+HeadlessChrome/159.0.0.0, 30-12-2026. Mismo protocolo que `coste_chrome_882.txt`: cuatro rondas alternas de
+`node scripts/medir_coste_chrome.js --n 30 --arana`, en serie y en el orden main, copia, rama, caso malo. `main` y `copia` son 24db396; la rama es
+92018e0; el caso malo es la rama con `--config spikes.corte=1e-9`. Mediana de las cuatro rondas (ms).
+
+Primera tanda, de 3:51 a 3:57: NO VALE. El control nulo sale a 0,886 en M45 200 mm (capa+pintarFot), fuera de 0,95-1,05. vm.loadavg al acabar, 12,2:
+había carga ajena en la máquina. Se repite una vez, como manda el ADR.
+
+campo | medida | main | copia | rama | caso malo | copia/main | rama/main | caso malo/main | rondas
+M45, 200 mm, 30× | capa | 51.7 | 51.0 | 49.7 | 117.1 | 0.986 | 0.961 | 2.265 | 4
+M45, 200 mm, 30× | capa+pintarFot | 136.3 | 120.8 | 128.3 | 348.9 | 0.886 | 0.941 | 2.559 | 4
+M45, 406 mm, 52× | capa | 55.1 | 54.0 | 54.5 | 136.5 | 0.979 | 0.988 | 2.477 | 4
+M45, 406 mm, 52× | capa+pintarFot | 126.3 | 124.8 | 137.3 | 379.5 | 0.989 | 1.087 | 3.006 | 4
+M13, 406 mm, 52× | capa | 59.7 | 59.2 | 61.7 | 106.2 | 0.992 | 1.034 | 1.779 | 4
+M13, 406 mm, 52× | capa+pintarFot | 108.4 | 107.8 | 114.5 | 219.2 | 0.994 | 1.057 | 2.022 | 4
+
+Segunda tanda, de 3:57 a 4:02: VALE. Control nulo, 0,990-0,996. La carga era 10,1 al empezar y 4,8 al acabar (tras cada ronda, en las corridas).
+Resultado: capaEstrellas, la medida del criterio 4 del ticket, 0,960-1,027 veces main. La suma con pintarFot, 1,054-1,098: cumple el listón de 1,10
+por dos milésimas en M45 406 mm, menos que lo que se mueve el control nulo. Caso malo, 1,75-3,02: se rechaza.
+
+campo | medida | main | copia | rama | caso malo | copia/main | rama/main | caso malo/main | rondas
+M45, 200 mm, 30× | capa | 50.5 | 50.1 | 48.5 | 112.2 | 0.992 | 0.960 | 2.222 | 4
+M45, 200 mm, 30× | capa+pintarFot | 119.4 | 118.9 | 125.9 | 344.1 | 0.996 | 1.054 | 2.882 | 4
+M45, 406 mm, 52× | capa | 53.9 | 53.3 | 54.4 | 131.6 | 0.990 | 1.010 | 2.445 | 4
+M45, 406 mm, 52× | capa+pintarFot | 124.1 | 123.4 | 136.3 | 374.1 | 0.995 | 1.098 | 3.016 | 4
+M13, 406 mm, 52× | capa | 59.2 | 58.6 | 60.8 | 103.7 | 0.990 | 1.027 | 1.752 | 4
+M13, 406 mm, 52× | capa+pintarFot | 107.0 | 106.1 | 114.0 | 215.7 | 0.991 | 1.065 | 2.016 | 4
+
+## Corridas de la primera tanda
+
+inicio 03:51
+== ronda 1 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 67.0 | 54.8 | 84.1 |
+| M45, 406 mm, 52× | 2517 | 76.0 | 56.0 | 95.1 |
+| M13, 406 mm, 52× | 2598 | 82.9 | 61.4 | 58.9 |
+== ronda 1 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 74.3 | 54.7 | 97.1 |
+| M45, 406 mm, 52× | 2517 | 84.7 | 57.4 | 100.0 |
+| M13, 406 mm, 52× | 2598 | 74.5 | 61.5 | 62.2 |
+== ronda 1 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 59.0 | 51.4 | 106.4 |
+| M45, 406 mm, 52× | 2517 | 75.4 | 57.0 | 98.1 |
+| M13, 406 mm, 52× | 2598 | 75.0 | 63.3 | 64.4 |
+== ronda 1 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 152.5 | 120.0 | 379.5 |
+| M45, 406 mm, 52× | 2517 | 184.2 | 139.9 | 371.6 |
+| M13, 406 mm, 52× | 2598 | 110.4 | 104.5 | 129.2 |
+== ronda 2 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 51.8 | 50.8 | 69.7 |
+| M45, 406 mm, 52× | 2517 | 54.2 | 52.2 | 70.4 |
+| M13, 406 mm, 52× | 2598 | 59.3 | 57.0 | 47.8 |
+== ronda 2 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 51.0 | 49.3 | 71.3 |
+| M45, 406 mm, 52× | 2517 | 53.3 | 52.1 | 70.5 |
+| M13, 406 mm, 52× | 2598 | 58.5 | 56.8 | 47.3 |
+== ronda 2 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 48.4 | 47.0 | 77.3 |
+| M45, 406 mm, 52× | 2517 | 54.3 | 52.9 | 80.8 |
+| M13, 406 mm, 52× | 2598 | 61.7 | 59.3 | 52.4 |
+== ronda 2 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 114.8 | 108.6 | 229.6 |
+| M45, 406 mm, 52× | 2517 | 139.0 | 135.8 | 245.9 |
+| M13, 406 mm, 52× | 2598 | 109.0 | 104.8 | 113.7 |
+== ronda 3 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 51.6 | 49.3 | 100.7 |
+| M45, 406 mm, 52× | 2517 | 56.0 | 53.2 | 71.9 |
+| M13, 406 mm, 52× | 2598 | 60.1 | 58.7 | 49.6 |
+== ronda 3 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 51.0 | 49.4 | 68.2 |
+| M45, 406 mm, 52× | 2517 | 53.9 | 52.6 | 71.3 |
+| M13, 406 mm, 52× | 2598 | 59.6 | 57.8 | 49.0 |
+== ronda 3 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.5 | 47.8 | 78.9 |
+| M45, 406 mm, 52× | 2517 | 54.6 | 53.3 | 84.2 |
+| M13, 406 mm, 52× | 2598 | 61.7 | 60.4 | 53.3 |
+== ronda 3 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 119.4 | 114.7 | 230.8 |
+| M45, 406 mm, 52× | 2517 | 134.0 | 129.3 | 239.7 |
+| M13, 406 mm, 52× | 2598 | 103.4 | 101.3 | 112.2 |
+== ronda 4 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 51.1 | 49.0 | 67.7 |
+| M45, 406 mm, 52× | 2517 | 53.7 | 52.0 | 70.0 |
+| M13, 406 mm, 52× | 2598 | 58.5 | 57.2 | 47.6 |
+== ronda 4 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.5 | 49.0 | 68.4 |
+| M45, 406 mm, 52× | 2517 | 54.0 | 52.7 | 70.5 |
+| M13, 406 mm, 52× | 2598 | 58.8 | 57.4 | 48.1 |
+== ronda 4 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 48.9 | 47.1 | 78.3 |
+| M45, 406 mm, 52× | 2517 | 53.7 | 52.5 | 82.0 |
+| M13, 406 mm, 52× | 2598 | 59.9 | 58.7 | 52.1 |
+== ronda 4 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 114.6 | 108.0 | 232.9 |
+| M45, 406 mm, 52× | 2517 | 133.0 | 129.7 | 241.2 |
+| M13, 406 mm, 52× | 2598 | 103.4 | 101.2 | 112.0 |
+fin 03:57
+ 3:57  up 6 days, 14:04, 4 users, load averages: 12,20 14,36 13,81
+
+## Corridas de la segunda tanda
+
+inicio 03:57
+{ 10,07 13,60 13,55 }
+== ronda 1 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 51.8 | 49.1 | 67.7 |
+| M45, 406 mm, 52× | 2517 | 54.0 | 52.0 | 71.1 |
+| M13, 406 mm, 52× | 2598 | 59.5 | 57.3 | 48.1 |
+== ronda 1 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 49.9 | 48.9 | 67.1 |
+| M45, 406 mm, 52× | 2517 | 53.1 | 52.2 | 69.5 |
+| M13, 406 mm, 52× | 2598 | 58.5 | 56.9 | 47.4 |
+== ronda 1 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 49.3 | 47.9 | 78.0 |
+| M45, 406 mm, 52× | 2517 | 54.8 | 53.4 | 82.0 |
+| M13, 406 mm, 52× | 2598 | 62.0 | 60.9 | 52.6 |
+== ronda 1 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 111.2 | 109.2 | 228.2 |
+| M45, 406 mm, 52× | 2517 | 133.6 | 129.5 | 242.7 |
+| M13, 406 mm, 52× | 2598 | 103.9 | 101.8 | 111.7 |
+carga tras la ronda 1: { 6,30 11,83 12,89 }
+== ronda 2 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.4 | 49.1 | 69.0 |
+| M45, 406 mm, 52× | 2517 | 54.5 | 52.6 | 69.9 |
+| M13, 406 mm, 52× | 2598 | 58.5 | 57.2 | 47.6 |
+== ronda 2 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 49.7 | 48.2 | 70.9 |
+| M45, 406 mm, 52× | 2517 | 53.5 | 51.7 | 72.8 |
+| M13, 406 mm, 52× | 2598 | 58.7 | 57.5 | 47.5 |
+== ronda 2 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 48.5 | 46.8 | 77.3 |
+| M45, 406 mm, 52× | 2517 | 54.0 | 52.4 | 82.1 |
+| M13, 406 mm, 52× | 2598 | 59.3 | 58.1 | 53.1 |
+== ronda 2 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 112.6 | 109.0 | 233.0 |
+| M45, 406 mm, 52× | 2517 | 131.2 | 128.4 | 241.3 |
+| M13, 406 mm, 52× | 2598 | 105.4 | 102.3 | 111.0 |
+carga tras la ronda 2: { 4,89 10,28 12,22 }
+== ronda 3 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.6 | 48.7 | 67.2 |
+| M45, 406 mm, 52× | 2517 | 53.7 | 52.9 | 70.0 |
+| M13, 406 mm, 52× | 2598 | 60.4 | 57.7 | 47.9 |
+== ronda 3 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.5 | 48.9 | 68.8 |
+| M45, 406 mm, 52× | 2517 | 53.7 | 51.7 | 70.0 |
+| M13, 406 mm, 52× | 2598 | 58.7 | 57.5 | 48.0 |
+== ronda 3 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 48.4 | 47.4 | 76.7 |
+| M45, 406 mm, 52× | 2517 | 54.5 | 53.3 | 81.9 |
+| M13, 406 mm, 52× | 2598 | 61.1 | 59.6 | 53.2 |
+== ronda 3 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 112.0 | 109.2 | 232.5 |
+| M45, 406 mm, 52× | 2517 | 131.6 | 127.0 | 240.5 |
+| M13, 406 mm, 52× | 2598 | 103.5 | 100.6 | 112.3 |
+carga tras la ronda 3: { 4,41 9,05 11,60 }
+== ronda 4 main
+HeadlessChrome/159.0.0.0; árbol: .tmp/main; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.4 | 49.1 | 69.0 |
+| M45, 406 mm, 52× | 2517 | 53.3 | 51.6 | 69.8 |
+| M13, 406 mm, 52× | 2598 | 58.9 | 57.2 | 47.5 |
+== ronda 4 copia
+HeadlessChrome/159.0.0.0; árbol: .tmp/copia; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 50.3 | 48.3 | 68.3 |
+| M45, 406 mm, 52× | 2517 | 53.1 | 52.2 | 70.0 |
+| M13, 406 mm, 52× | 2598 | 57.8 | 57.1 | 47.3 |
+== ronda 4 rama
+HeadlessChrome/159.0.0.0; árbol: .; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 48.5 | 47.3 | 77.5 |
+| M45, 406 mm, 52× | 2517 | 54.3 | 52.5 | 81.5 |
+| M13, 406 mm, 52× | 2598 | 60.5 | 59.7 | 53.1 |
+== ronda 4 malo
+HeadlessChrome/159.0.0.0; árbol: .; config [["spikes.corte",1e-9]]; con araña; mediana de 30 ejecuciones de capaEstrellas (canvas 720 px, AFOV 68°)
+
+| campo | estrellas en el plan | mediana (ms) | mín (ms) | mediana de pintarFot (ms) |
+| --- | --- | --- | --- | --- |
+| M45, 200 mm, 30× | 2288 | 112.4 | 109.6 | 231.4 |
+| M45, 406 mm, 52× | 2517 | 131.7 | 127.5 | 244.0 |
+| M13, 406 mm, 52× | 2598 | 103.5 | 101.1 | 111.9 |
+carga tras la ronda 4: { 4,83 8,20 11,08 }
+fin 04:02

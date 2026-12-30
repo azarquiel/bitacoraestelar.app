@@ -85,7 +85,7 @@ function negro(ctx) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.widt
   ok(t.ctx.getImageData(0, 0, 1, 1).data[0] === 255, 'restore() deja la transformación identidad');
 })();
 
-// 6. source-in tiñe respetando el alpha del destino (spriteSpikeColor).
+// 6. source-in tiñe respetando el alpha del destino (spriteSpikeColor, hasta #882).
 (function () {
   var t = lienzo(2), im = t.ctx.createImageData(2, 1);
   im.data.set([255, 255, 255, 128, 255, 255, 255, 0]);

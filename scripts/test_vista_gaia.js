@@ -618,6 +618,29 @@ casos.push(function () {
   });
 });
 
+/* 17 ─ #882: la pupila del ojo llega a la capa de estrellas y al repintado de PS1.
+   A 22×, con 200 mm, el ojo recorta el espejo: a 110 mm con una pupila de 5 mm y a 154 con una de 7. */
+casos.push(function () {
+  console.log('17. La cruz de la araña usa la pupila del ojo del observador (#882)');
+  var P = window.BitacoraPS1, original = P.ps1CapaGalaxias, luces = [], ops = [];
+  P.ps1CapaGalaxias = function (difuso, ctx, cielo, capa, o) {
+    luces.push(capa.cruz ? capa.cruz.reduce(function (s, v) { return s + v; }, 0) : 0); ops.push(o.opEstrellas);
+    return Promise.resolve({ aviso: '' });
+  };
+  MUNDO = null; R.reiniciarAvance(null);   // vuelve a mandar RESPUESTA, sin Avance
+  function mira(pupila) {
+    RA += 10;
+    RESPUESTA = { data: [[RA, 5, 2, 0.5]], fondo: null };   // en el centro del campo
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5, aumentos: 22, pupilaSalida: 200 / 22, pupilaOjo: pupila }));
+  }
+  return mira(5).then(function () { return mira(7); }).then(function () {
+    P.ps1CapaGalaxias = original;
+    var razon = luces[0] / luces[1];
+    ok(Math.abs(razon - 1.27) <= 0.03, 'con 5 mm la cruz lleva 1,27 veces la luz que con 7 (' + razon.toFixed(3) + ')');
+    ok(ops[0].pupilaOjo === 5 && ops[1].pupilaOjo === 7 && ops[0].aumentos === 22, 'el repintado de PS1 recibe la misma pupila y los aumentos, no los deducidos del campo');
+  });
+});
+
 (function corre(i) {
   if (i >= casos.length) {
     console.log(fallos ? ('\n' + fallos + ' fallo(s)') : '\nTodo en orden');
