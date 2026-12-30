@@ -32,7 +32,7 @@ coge entra también si:
     pierde NGC 7340, junto a NGC 7331, y con 15′ entraría casi la mitad más. Una
     compañera no trae a otras;
   · está al norte de −30°: más al sur no hay imagen de PanSTARRS.
-Aporta 646 filas. No cuentan para la mediana de r_e/semieje.
+Aporta 647 filas. No cuentan para la mediana de r_e/semieje.
 Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con D25.
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 
