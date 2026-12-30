@@ -1,4 +1,4 @@
-# Cruz de la araña con la ley de 00a097f (#882, ADR 0071). Orden: node scripts/test_cruz_882.js --tabla
+# Cruz de la araña con la ley de 00a097f; con 92018e0 (enmienda L882-8) la tabla sale igual (#882, ADR 0071). Orden: node scripts/test_cruz_882.js --tabla
 
 Cruz medida (con araña menos sin ella). Marco lineal, en cielos por píxel; las tres últimas, marco pantalla.
 Pantalla: niveles que la espiga derecha añade fuera del disco, y píxeles (hasta 180) en que añade 5 o más.
@@ -37,10 +37,12 @@ Pantalla: niveles que la espiga derecha añade fuera del disco, y píxeles (hast
 
 HeadlessChrome/159.0.0.0, 30-12-2026. `vistaGaia` con una sola estrella blanca en el centro, 200 mm f/6, SQM 21, pupila de 7 mm, AFOV 68°,
 lienzo de 720 px. Píxeles de la espiga derecha, desde el centro de la estrella y por tanto con la zona del disco, en que la vista con araña
-lleva 5 niveles o más que sin ella; entre paréntesis, la diferencia mayor. Captura de la rama: `cruz_882.png` (arriba g 2, abajo g 8).
+lleva 5 niveles o más que sin ella; entre paréntesis, la diferencia mayor. Captura de 92018e0: `cruz_882.png` (arriba g 2, abajo g 8).
 
 estrella | árbol | 22× | 30× | 48× | 100× | 200×
 g 2 | 24db396 | 73 (84) | 72 (83) | 72 (83) | 72 (83) | 71 (82)
 g 2 | 00a097f | 19 (26) | 27 (60) | 48 (118) | 84 (136) | 120 (116)
+g 2 | 92018e0 | 19 (26) | 27 (61) | 48 (118) | 84 (136) | 121 (116)
 g 8 | 24db396 | 2 (7) | 1 (7) | 1 (7) | 1 (6) | 1 (5)
 g 8 | 00a097f | 0 (2) | 0 (3) | 0 (4) | 0 (3) | 0 (1)
+g 8 | 92018e0 | 0 (2) | 0 (3) | 0 (4) | 0 (3) | 0 (1)

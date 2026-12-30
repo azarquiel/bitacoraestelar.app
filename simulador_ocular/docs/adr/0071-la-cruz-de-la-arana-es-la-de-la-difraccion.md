@@ -1,5 +1,5 @@
 Fecha: 2026-12-30
-Estado: medido con `00a097f` (cumple L882-1 a L882-7); enmienda post hoc del 30-12-2026 (L882-8, dentro del disco) sin medir; pendiente del juicio del dueño en producción
+Estado: medido (cumple los ocho listones; L882-8, dentro del disco, es de una enmienda post hoc del 30-12-2026); pendiente del juicio del dueño en producción
 Ticket #882. Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0043-la-capa-de-estrellas-es-perceptual.md` (P4: la cruz de la araña deja de contar como luz de la capa de estrellas al pasar a pantalla) y `0061-la-capa-de-estrellas-se-rasteriza-por-area.md` (enmienda #808: la luz, el largo y el ancho de las espigas; dónde se centran no cambia)
 
@@ -53,7 +53,7 @@ es parte del disco, que el ticket deja fuera (#810).
 
 - **La capa** guarda la luz entera de la cruz aparte de los discos: `capa.cruz`, en cielos de SQM 21 y por canal. Solo existe si
   alguna estrella la lleva.
-- **`pintarFot`** la suma a la luminancia del cielo y del difuso, en los píxeles donde hay cruz, canal a canal. Le aplica el mismo
+- **`pintarFot`** la suma a la luminancia del cielo y del difuso (*y, desde la enmienda L882-8, a la de la estrella*), en los píxeles donde hay cruz, canal a canal. Le aplica el mismo
   oscurecimiento por pupila de salida y la misma transmisión que al cielo. **No le aplica ni umbral de visibilidad ni realce.** La
   niebla, el globular y el parche de PS1 de esos píxeles conservan su umbral y su realce. Lo único que cambia es el hueco que les queda
   hasta el blanco, porque la cruz ya ocupa parte: se nota más cuanto más viva es la cruz. No hay constante nueva.
@@ -239,3 +239,19 @@ mínimos de la difracción.
   de deuda, no se decían las nueve celdas ya vistas, la razón del salto era de otra variante y no se declaraba el cambio del arnés en
   L882-6. Los cinco se cierran aquí. Se añade la parte *c*; *a*, *b* y sus celdas no cambian. El mismo revisor leyó `69a9f80`, dio los
   cinco por cerrados y encontró uno más: el caso malo de *c* a 200× medía otro defecto. Se quita esa cifra; la regla no cambia.
+
+### Resultado de la enmienda
+
+Medido el 2026-12-30 con el render de `92018e0`. Cumple L882-8 y siguen cumpliendo los otros siete. Las cifras están en
+`cruz_882_disco_despues.txt`, `cruz_882_despues.txt` y `coste_chrome_882_disco.txt`.
+
+| Listón | Medido | |
+|---|---|---|
+| L882-8 | a: quita de 1 a 6 niveles (a 200×, 5 donde antes 12; a 400×, 3 donde antes 57; en 100 mm a 200×, 3 donde antes 60); b: 0 en las doce; c: 0 en las dos | cumple |
+| L882-1, 2, 3, 5, 6 y 7 | las mismas cifras de «Resultado» | cumplen |
+| L882-4 | capa, de 0,960 a 1,027; capa y `pintarFot`, de 1,054 a 1,098; copia, de 0,990 a 0,996; sin corte, de 1,75 a 3,02. Segunda tanda | cumple |
+
+- La primera tanda de coste no valió: la copia salió a 0,886 en una celda, con carga ajena en la máquina. Se repitió una vez, como manda «Coste».
+- El 1,098 (M45, 406 mm, 52×) cumple por dos milésimas, menos de lo que se mueve la copia: ahí el listón está al límite. Es la suma con
+  `pintarFot`; `capaEstrellas`, que es lo que pide el criterio 4 del ticket, queda en 1,010 en esa celda.
+- En Chrome, por `vistaGaia`, la cruz de g 2 da 19, 27, 48, 84 y 121 px de 22 a 200×, y la de g 8, 0 (`cruz_882.png`).

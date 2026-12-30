@@ -1,0 +1,35 @@
+# Dentro del disco, con el render de 92018e0, después de la enmienda del ADR 0071 (#882). Orden: node scripts/test_cruz_882.js --disco
+
+Dentro del disco: los niveles que la cruz quita al píxel que más pierde, y lo que cada suma se separa de la ley, canal a canal.
+Ley: la luz de la cruz se suma a la que ya pinta la estrella. Debajo: entra con la luz difusa, debajo de la estrella. Niveles: se suman los niveles.
+Vieja: la cruz de 24db396, puntual.
+
+| equipo | g | M | render: caída | render: separación | ley: caída | debajo: caída | debajo: separación | niveles: caída | niveles: separación | vieja: caída |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 200 mm, pupila 7 | 2 | 22 | -1 | 0 | -1 | -1 | 0 | -3 | 73 | -3 |
+| 200 mm, pupila 7 | 2 | 30 | -2 | 0 | -2 | -2 | 0 | -3 | 72 | -2 |
+| 200 mm, pupila 7 | 2 | 48 | -4 | 0 | -4 | -4 | 0 | -6 | 61 | -2 |
+| 200 mm, pupila 7 | 2 | 100 | -6 | 0 | -6 | -6 | 0 | -7 | 75 | -3 |
+| 200 mm, pupila 7 | 2 | 200 | -5 | 0 | -5 | -12 | 11 | -6 | 102 | -2 |
+| 200 mm, pupila 7 | 2 | 171 | -5 | 0 | -5 | -5 | 2 | -6 | 98 | -2 |
+| 200 mm, pupila 7 | 4 | 200 | -2 | 0 | -2 | -12 | 11 | -3 | 58 | -2 |
+| 200 mm, pupila 7 | 2 | 300 | -3 | 0 | -3 | -41 | 39 | -6 | 103 | -2 |
+| 200 mm, pupila 7 | 2 | 400 | -3 | 0 | -3 | -57 | 57 | -6 | 98 | -2 |
+| 100 mm, pupila 7 | 2 | 200 | -3 | 0 | -3 | -60 | 59 | -5 | 96 | -2 |
+| 200 mm, pupila 7, BP−RP 2 | 2 | 200 | -2 | 0 | -2 | -4 | 73 | -4 | 88 | -2 |
+| 200 mm, pupila 7, lienzo 1440 | 2 | 200 | -5 | 0 | -5 | -14 | 12 | -7 | 109 | -2 |
+
+Con luz difusa uniforme de 18 mag/arcsec² debajo, fuera del disco: niveles que se separa la espiga de la luz difusa más la cruz.
+  g 2 a 100×: render, 0; la cruz sola sobre el cielo, 7
+  g 2 a 200×: render, 0
+
+Con 200 mm, 7 mm de pupila y SQM 21, el cielo de la estrella y el pintado se separan a partir de 167.3×.
+
+Sin araña: niveles que una luz difusa uniforme debajo de g 2 (200 mm) quita al píxel del disco que más pierde, sin umbral ni realce.
+Entre paréntesis, lo que quita solo la resta de los dos cielos, sin adaptacionLocal.
+
+| mag/arcsec² | 100× | 200× | 400× |
+| --- | --- | --- | --- |
+| 18 | -13 (0.0) | -10 (-4.0) | -16 (-11.6) |
+| 19 | -7 (0.0) | -5 (-2.0) | -8 (-5.5) |
+| 20 | -3 (0.0) | -3 (-0.9) | -4 (-2.4) |

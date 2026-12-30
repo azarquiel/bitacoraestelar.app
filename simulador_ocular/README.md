@@ -833,7 +833,7 @@ brillante no tiene una cruz de otra forma, sino más luz en la misma, y por eso 
 hay magnitud a partir de la cual deje de haber cruz: se pinta mientras aporte `CFG.spikes.corte`.
 
 En la capa de estrellas la cruz va aparte, en `capa.cruz`, en luz. Es **luz extensa**: `pintarFot` la
-suma al fondo y pierde brillo con la pupila de salida, como una nebulosa, cosa que las estrellas no
+suma a la luz ya pintada, estrella incluida, y pierde brillo con la pupila de salida, como una nebulosa, cosa que las estrellas no
 hacen (ADR 0043, P4). Por eso la de una estrella de magnitud 2 se ve a todos los aumentos y la de una
 de magnitud 8 a ninguno. La cruz se centra en el vértice de píxel más cercano, para que no cambie con la
 posición de la estrella dentro del píxel (ADR 0061), y tiene un ancho de dos píxeles en un lienzo de 720.
