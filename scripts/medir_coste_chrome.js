@@ -9,7 +9,7 @@
    node scripts/medir_coste_chrome.js [--raiz <árbol>] [--n 20] [--arana] [--chrome /ruta/al/binario]
      --raiz  directorio con resources/js de otro árbol (p. ej. un `git archive` de main).
      --config clave=valor  cambia R.config antes de medir (p. ej. rasterArea=false para separar el coste del raster, o spikes.corte=1e-9).
-     --arana  con espigas en las estrellas de g < 10 (#808).
+     --arana  con la cruz de la araña (#808, #882).
 
    Escribe una página temporal en .tmp/ (con los campos dentro, para no depender
    de fetch sobre file://), la abre con --dump-dom y lee la tabla de <pre id="out">. */

@@ -5,7 +5,7 @@
 
    Mide UNA estrella pasando por el render de producción (ADR 0008, #544): la
    misma cadena que vistaGaia sin red ni capas difusas —capaEstrellas (planEstrellas
-   + rasterizarEstrella + rasterizarSpikes, #664 y #808) y pintarFot con adaptacionLocal— sobre el
+   + rasterizarEstrella + rasterizarCruz, #664 y #882) y pintarFot con adaptacionLocal— sobre el
    lienzo software de scripts/lib_lienzo_software.js. No copia los stops del
    sprite ni la rampa del alpha: todo lo que se pinta lo decide el módulo.
 
@@ -114,7 +114,7 @@ function medir(op) {
   var minPx = afov * 60 / SIZE;   // minutos de arco aparentes por píxel de lienzo
   var res = {
     fe: op.fe, g: op.g, M: M, d: d, arcmin: arcmin, mlim: mlim, SBe: cf.SBe, x: x0, y: y0,
-    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, L: plan.L, aGlow: plan.aGlow, r: plan.r, col: plan.col },
+    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, col: plan.col, aGlow: plan.aGlow, r: plan.r, col: plan.col },
     lineal: { picoV: picoV, sumaV: sumaV, sumaF: sumaF / Fref, fwhmPx: lin.fwhm, fwhmAp: lin.fwhm * minPx, n: muestrasF.length },
     pantalla: null
   };

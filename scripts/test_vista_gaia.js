@@ -627,10 +627,11 @@ casos.push(function () {
     luces.push(capa.cruz ? capa.cruz.reduce(function (s, v) { return s + v; }, 0) : 0); ops.push(o.opEstrellas);
     return Promise.resolve({ aviso: '' });
   };
+  MUNDO = null; R.reiniciarAvance(null);   // vuelve a mandar RESPUESTA, sin Avance
   function mira(pupila) {
     RA += 10;
-    RESPUESTA = { data: [estrella(2)], fondo: null };
-    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, aumentos: 22, pupilaSalida: 200 / 22, pupilaOjo: pupila }));
+    RESPUESTA = { data: [[RA, 5, 2, 0.5]], fondo: null };   // en el centro del campo
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5, aumentos: 22, pupilaSalida: 200 / 22, pupilaOjo: pupila }));
   }
   return mira(5).then(function () { return mira(7); }).then(function () {
     P.ps1CapaGalaxias = original;

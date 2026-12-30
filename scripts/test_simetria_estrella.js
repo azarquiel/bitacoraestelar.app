@@ -4,23 +4,15 @@
    El observador ve el halo "más grande por un lado" y sospecha de la cruz de
    difracción. Aquí se mide, no se opina: un contexto de Canvas falso que
    ACUMULA la matriz de transformación (save/restore/translate/rotate) y anota
-   dónde cae de verdad cada capa —núcleo, aureola, glow y cada uno de los
-   brazos— en coordenadas del lienzo.
-   Mide dibujar(), el camino del lienzo. La cruz que se ve la pinta
-   rasterizarSpikes y la vigila test_fase_espigas_808.js: sale del vértice de
-   píxel más cercano, no del centro exacto (#808,
-   simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md).
+   dónde cae de verdad cada capa —núcleo, aureola y glow— en coordenadas del
+   lienzo. La cruz se mide en la capa de estrellas (capa.cruz): sale del vértice
+   de píxel más cercano, no del centro exacto (#808), y aquí la estrella está en uno.
 
    Lo que se comprueba:
      1. Núcleo y aureola son círculos concéntricos con la estrella (nada de
         centros desplazados entre capas).
-     2. Cada brazo de la araña ARRANCA en el centro exacto de la estrella.
-     3. Los brazos son iguales entre sí y están equiespaciados: el conjunto es
-        invariante al girarlo un paso, así que no puede alargar el halo por un
-        lado.
-     4. El sprite del brazo es simétrico respecto a su propio eje: si el perfil
-        transversal no lo fuera, los cuatro brazos saldrían descentrados en el
-        mismo sentido de giro y la cruz quedaría en molinete.
+     2. Las cuatro espigas de la araña salen del centro y son iguales entre sí y
+        a su reflejo, así que no pueden alargar el halo por un lado.
 
    Sin dependencias:  node scripts/test_simetria_estrella.js */
 'use strict';
@@ -35,7 +27,6 @@ function casi(a, b, tol, etiqueta) {
 }
 
 /* ── Canvas falso con matriz de transformación ─────────────────────────────── */
-var SPRITES = [];          // ImageData de cada putImageData (el brazo, entre otros)
 function ctxConMatriz(el) {
   var m = [1, 0, 0, 1, 0, 0], pila = [];
   var reg = { arcos: [], imagenes: [], gradientes: [] };
@@ -61,7 +52,6 @@ function ctxConMatriz(el) {
     },
     createImageData: function (w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; },
     getImageData: function (x, y, w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; },
-    putImageData: function (im) { SPRITES.push(im); },
     beginPath: function () {},
     fill: function () {},
     fillRect: function () {},
@@ -71,9 +61,7 @@ function ctxConMatriz(el) {
     drawImage: function (img, dx, dy, dw, dh) {
       if (dw == null) return;
       reg.imagenes.push({
-        // Los dos extremos del EJE del sprite: mitad del borde de arranque y
-        // mitad del borde final. Es lo que hay que mirar para saber de dónde
-        // sale un brazo y hacia dónde va.
+        // Los dos extremos del eje horizontal del sprite.
         arranque: punto(dx, dy + dh / 2), final: punto(dx + dw, dy + dh / 2),
         w: dw, h: dh, alpha: estado.globalAlpha
       });
@@ -101,7 +89,6 @@ global.document = {
 require('../resources/js/bitacora-gaia-color.js');
 require('../resources/js/bitacora-gaia-render.js');
 var R = global.window.BitacoraGaiaRender;
-var CFG = R.config;
 
 /* ── Una sola estrella brillante, centrada, con araña ──────────────────────── */
 var SIZE = 720;
@@ -109,10 +96,11 @@ var lienzo = { width: SIZE, height: SIZE };
 var ctx = ctxConMatriz(lienzo);
 lienzo.getContext = function () { return ctx; };
 var RA0 = 100, DEC0 = 20;
-R.dibujar(ctx, [[RA0, DEC0, 2.0, 0.5]], {
+var estrella = [[RA0, DEC0, 2.0, 0.5]], opciones = {
   ra: RA0, dec: DEC0, arcmin: 45, mlim: 13, apertura: 200, afov: 100,
   arana: true, conGlow: true
-});
+};
+R.dibujar(ctx, estrella, opciones);
 var reg = ctx._reg;
 var CX = SIZE / 2, CY = SIZE / 2;
 
@@ -125,64 +113,20 @@ reg.arcos.forEach(function (a, i) {
     'capa ' + i + ': el gradiente es radial concéntrico, no desplazado');
 });
 
-console.log('\n2. Cada brazo de la araña arranca en el centro de la estrella');
-var brazos = reg.imagenes.filter(function (im) { return im.w > im.h; });
-ok(brazos.length === CFG.spikes.brazos,
-  'se dibujan los ' + CFG.spikes.brazos + ' brazos configurados (' + brazos.length + ')');
-brazos.forEach(function (b, i) {
-  casi(b.arranque[0], CX, 1e-9, 'brazo ' + i + ': arranque X en el centro');
-  casi(b.arranque[1], CY, 1e-9, 'brazo ' + i + ': arranque Y en el centro');
-});
-
-console.log('\n3. Los brazos son iguales y equiespaciados (el conjunto no alarga un lado)');
-var largos = brazos.map(function (b) { return b.w; });
-var grosores = brazos.map(function (b) { return b.h; });
-ok(Math.max.apply(null, largos) - Math.min.apply(null, largos) < 1e-9,
-  'todos los brazos miden lo mismo (' + largos[0].toFixed(2) + ' px)');
-ok(Math.max.apply(null, grosores) - Math.min.apply(null, grosores) < 1e-9,
-  'todos los brazos tienen el mismo grosor (' + grosores[0].toFixed(2) + ' px)');
-var angulos = brazos.map(function (b) {
-  return Math.atan2(b.final[1] - CY, b.final[0] - CX) * 180 / Math.PI;
-}).map(function (a) { return (a + 360) % 360; }).sort(function (a, b) { return a - b; });
-var paso = 360 / CFG.spikes.brazos;
-for (var k = 1; k < angulos.length; k++) {
-  casi(angulos[k] - angulos[k - 1], paso, 1e-6,
-    'separación entre brazos consecutivos = ' + paso + '°');
+console.log('\n2. Las cuatro espigas salen del centro de la estrella y son iguales');
+var cruz = R.capaEstrellas(estrella, opciones, SIZE).cruz || new Float32Array(SIZE * SIZE * 3);
+function luz(x, y) { return cruz[(y * SIZE + x) * 3]; }
+var total = 0, giro = 0, reflejo = 0;
+for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
+  total += luz(x, y);
+  giro = Math.max(giro, Math.abs(luz(x, y) - luz(SIZE - 1 - y, x)));
+  reflejo = Math.max(reflejo, Math.abs(luz(x, y) - luz(SIZE - 1 - x, y)));
 }
-// Suma vectorial de las puntas: si un lado se alargara, no daría cero.
-var sx = 0, sy = 0;
-brazos.forEach(function (b) { sx += b.final[0] - CX; sy += b.final[1] - CY; });
-casi(Math.sqrt(sx * sx + sy * sy), 0, 1e-6,
-  'las puntas se cancelan entre sí: el conjunto no tira hacia ningún lado');
+ok([[0, 0], [-1, 0], [0, -1], [-1, -1]].every(function (d) { return luz(CX + d[0], CY + d[1]) > 0; }), 'los cuatro píxeles que tocan el centro llevan luz de la cruz');
+ok(total > 0 && giro === 0, 'al girar la cruz un cuarto de vuelta no cambia ningún píxel (peor ' + giro + ')');
+ok(total > 0 && reflejo === 0, 'y al reflejarla, tampoco (peor ' + reflejo + ')');
 
-console.log('\n4. El sprite del brazo es simétrico respecto a su propio eje');
-/* El perfil transversal se hornea en el sprite (gaussiana en el grosor). Si la
-   fila y y su reflejo no valen lo mismo, el brazo va descentrado respecto al
-   eje sobre el que se estampa: los cuatro salen desviados en el mismo sentido
-   de giro y la cruz queda en molinete. */
-var sprite = SPRITES.filter(function (im) { return im.width > im.height; }).pop();
-ok(!!sprite, 'se capturó el sprite del brazo (' + (sprite ? sprite.width + '×' + sprite.height : '—') + ')');
-if (sprite) {
-  var W = sprite.width, H = sprite.height, peorFila = 0, peorY = -1;
-  var col = Math.round(W * 0.3);            // dentro del lóbulo central
-  for (var y = 0; y < H; y++) {
-    var a1 = sprite.data[(y * W + col) * 4 + 3];
-    var a2 = sprite.data[((H - 1 - y) * W + col) * 4 + 3];
-    if (Math.abs(a1 - a2) > peorFila) { peorFila = Math.abs(a1 - a2); peorY = y; }
-  }
-  ok(peorFila === 0,
-    'perfil transversal simétrico: mayor diferencia entre la fila y su reflejo = ' +
-    peorFila + '/255' + (peorY >= 0 ? ' (fila ' + peorY + ')' : ''));
-  // Y el centro de masa transversal cae en el eje geométrico del sprite.
-  var suma = 0, momento = 0;
-  for (var y2 = 0; y2 < H; y2++) {
-    var a = sprite.data[(y2 * W + col) * 4 + 3];
-    suma += a; momento += a * (y2 + 0.5);
-  }
-  casi(momento / suma, H / 2, 1e-6, 'el centro de masa del brazo cae en el eje del sprite');
-}
-
-console.log('\n5. El glow de las que no llegan al límite también es redondo y centrado');
+console.log('\n3. El glow de las que no llegan al límite también es redondo y centrado');
 /* Es la capa que se ve como "halo" alrededor de las tenues: un sprite cuadrado
    con gradiente radial, estampado por su esquina. Si el gradiente no cayera en
    el centro geométrico del sprite, o el radio no llegara igual a los cuatro

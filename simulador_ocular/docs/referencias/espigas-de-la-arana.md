@@ -38,7 +38,10 @@ ahora, de ×1,8 a ×0,5.
 2. **La cruz se centra siempre en un vértice de píxel**, casi la posición más tenue de las de
    antes. Esto es una convención, y a 22× es la que más se acerca a lo real.
 
-### Lo que sigue mal, y ya lo estaba antes
+### Lo que seguía mal, y se arregla en #882
+
+Esto describe el render de antes de #882. La cruz nueva está en el
+[ADR 0071](../adr/0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md).
 
 1. **Error: la cruz no crece con el aumento.** Tiene los mismos píxeles a 22× que a 200×,
    porque `escalaEstrellas` solo mira el campo aparente y el lienzo. El README decía «todo
@@ -53,7 +56,7 @@ ahora, de ×1,8 a ×0,5.
    antes (apartado 5), pero en la 8 ya solo pone 3 niveles de 255 fuera del disco. Y a la estrella
    no se le resta la luz que va a la cruz: 0,06 mag como mucho.
 
-Fijar la espiga en ángulo de cielo arreglaría los dos primeros: es el ticket #882. La frase del
+Fijar la espiga en ángulo de cielo arregla los dos primeros: es el ticket #882. La frase del
 README ya está corregida. Subir `intensidad` o `grosor` no es el arreglo: a 22× alejaría la cruz
 de lo real.
 
