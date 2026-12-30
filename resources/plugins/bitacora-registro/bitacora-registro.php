@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bitácora Registro
  * Description: Almacena observaciones astronómicas en una tabla propia (SQL estándar, portable). Expone un endpoint REST protegido por sesión de WordPress.
- * Version:     1.44.0
+ * Version:     1.45.0
  * Author:      Israel Pérez de Tudela Vázquez
  * License:     GPL-2.0-or-later
  *
@@ -3100,10 +3100,11 @@ function bitacora_datos_publico_js() {
                     $principales[] = array( 'archivo' => $im->imagen_url, 'etiqueta' => $im->etiqueta, 'origen' => $origen_im );
                 }
             }
-            // img: null | 'archivo' | [ {archivo, etiqueta} ] (con imgMode:'tabs')
+            // img: null | 'archivo' | [ {archivo, etiqueta, origen} ] (con imgMode:'tabs').
+            // 'archivo' es siempre subida: la simulada va en lista para llevar su origen (#908).
             $img = null;
             $img_mode = '';
-            if ( 1 === count( $principales ) && '' === $principales[0]['etiqueta'] ) {
+            if ( 1 === count( $principales ) && '' === $principales[0]['etiqueta'] && 'simulada' !== $principales[0]['origen'] ) {
                 $img = $principales[0]['archivo'];
             } elseif ( count( $principales ) >= 1 ) {
                 $img = $principales;

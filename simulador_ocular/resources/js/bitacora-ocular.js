@@ -1620,6 +1620,7 @@
       // Selector Bortle enlazado al SQM (widget compartido): elegir clase fija el SQM
       // y dispara 'change' → actualizar.
       if (window.BitacoraBase && $('sim-bortle') && $('sim-sqm')) BitacoraBase.montarCielo($('sim-bortle'), $('sim-sqm'));
+      if (window.BitacoraPenumbra && $('sim-penumbra')) $('sim-penumbra').innerHTML = BitacoraPenumbra.html();
       ['sim-pupila-ojo', 'sim-sqm'].forEach(function (id) { $(id).addEventListener('change', actualizar); });
       $('sim-origen').addEventListener('change', function () { corsFallo = false; actualizar(); });
       /* Casilla de la capa de galaxias: gobierna la OPCIÓN del módulo compartido,

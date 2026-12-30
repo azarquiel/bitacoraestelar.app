@@ -152,7 +152,8 @@ la fuente de la verdad: hay dependencias entre ellos (`via-lactea-viaje.js` ante
 que las capas que lo usan, `bitacora-gaia-color.js` antes que el vecindario…).
 
 Aparte, `datos-publico.php` va a `/wp-content/uploads/bitacora/`: sin él, el
-mapa no recibe datos.
+mapa no recibe datos. Y `bitacora-penumbra.js` (de `resources/js/`), a la misma
+carpeta: sin él, la ficha de una imagen simulada sale sin el aviso de penumbra.
 
 > WordPress **no permite** subir archivos `.js` desde la biblioteca de medios.
 > Hay que hacerlo por FTP.
@@ -546,6 +547,10 @@ imgMode: 'tabs',
 Las imágenes con nombre relativo (`m27_98x.webp`) se resuelven contra
 `/bitacora-mapa/images/<objeto>/`; las que son una URL absoluta (subidas desde
 el formulario) se usan tal cual.
+
+Cada imagen de la lista y cada anexo llevan además `origen` (`subida` o
+`simulada`). Una imagen simulada va siempre en lista, aunque sea la única de la
+entrada; si hay alguna, la ficha enseña el aviso de penumbra.
 
 ### Los viajes
 
