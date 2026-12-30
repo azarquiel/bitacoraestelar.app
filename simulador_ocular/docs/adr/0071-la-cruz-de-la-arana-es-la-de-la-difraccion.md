@@ -41,7 +41,7 @@ Los mínimos son los de la tabla «Hoy» del ticket, medidos allí con otro guio
 - **Grosor del brazo: 1 mm, constante.** Los brazos comerciales van de 0,5 a 2 mm y la ficha del equipo no lo guarda.
   **Secundario: `d` = 0,25 · D**; entre 0,20 y 0,33 la luz va de 1,05 a 0,93 veces la elegida (`cruz_882_prediccion.txt`).
   **`λ`** = 555 nm, el máximo de la visión diurna.
-- **Corte: 0,02 cielos por píxel.** La espiga acaba donde su envolvente en `i · paso` baja de ahí. En pantalla son entre 0,36 niveles (22×) y 0,02 (200×).
+- **Corte: 0,02 cielos por píxel.** La espiga acaba donde su envolvente en `i · paso` baja de ahí; el primer píxel, solo si su luz lo pasa. En pantalla son entre 0,36 niveles (22×) y 0,02 (200×).
   Sustituye a la magnitud máxima, al largo de referencia, al tope de largo, a la intensidad y a los lóbulos. No se ajusta con
   los datos. Al quitar la magnitud máxima, también llevan cruz estrellas de g 10 o más; a esa magnitud no se ve (abajo, g 11).
 
@@ -56,7 +56,7 @@ es parte del disco, que el ticket deja fuera (#810).
 - **`pintarFot`** la suma a la luminancia del cielo y del difuso, en los píxeles donde hay cruz, canal a canal. Le aplica el mismo
   oscurecimiento por pupila de salida y la misma transmisión que al cielo. **No le aplica ni umbral de visibilidad ni realce.** La
   niebla, el globular y el parche de PS1 de esos píxeles conservan su umbral y su realce. Lo único que cambia es el hueco que les queda
-  hasta el blanco, porque la cruz ya ocupa parte; solo se nota cerca del blanco. No hay constante nueva.
+  hasta el blanco, porque la cruz ya ocupa parte: se nota más cuanto más viva es la cruz. No hay constante nueva.
 - **Las unidades** son siempre cielos de SQM 21 (`Fref`), no el cielo de la escena: con un cielo contaminado, la estrella manda la misma luz.
 - **El color** se aplica a la luz, no al nivel: el canal `c` lleva la luz de la ley por el color de la estrella en ese canal,
   descodificado de sRGB. El canal más vivo lleva la luz de la ley. Es el tinte de la estrella; el color propio de la difracción, que cambia
@@ -140,6 +140,17 @@ Ningún listón juzga esa diferencia.
 
 Si con el render de verdad se ve la cruz de g 8, no se alarga la de g 2 o hace falta otra ley, se vuelve a la cruz puntual de la primera
 versión (`5fb69a1`), el criterio 6 del ticket queda no cumplido y decide el dueño.
+
+### Revisiones antes de correr
+
+Las hizo un subagente limpio, antes de pintar nada con la ley nueva. La cuarta dio el visto bueno.
+
+1. `5fb69a1`: la cruz puntual enseñaba la de g 8, contra el criterio 6 del ticket. Pasó a luz extensa.
+2. `0c4ff99`: faltaban el lienzo de 1440 px, cómo entra la cruz en `pintarFot`, el color, quién juzga L882-5 y la pupila (L882-7), y
+   L882-6 casi no rechazaba la ley vieja.
+3. `7a4aa2a`: faltaban juzgar las unidades (SQM 18) y pasar los aumentos; el listón del color no distinguía los errores que debía cazar; no
+   decía que `g` es la V, y había cifras mal copiadas.
+4. `77bb245`: se puede correr. Se precisaron dos frases, el primer píxel del corte y el hueco del parche de PS1.
 
 ### Cambios en los tests que fijaban la ley anterior
 
