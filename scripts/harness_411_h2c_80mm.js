@@ -6,14 +6,19 @@
        y θint = ps1ThetaIntArcmin. >0 ⇒ «se empieza a pintar». Se barre lo que
        un 80 mm puede hacer: aumentos de 13x (pupila 6,2 mm) a 160x (2×D) y
        cielos de sqm 21,0 a 22,0; por galaxia se queda el MEJOR caso.
-       #887, regla fijada ANTES de medir ninguna (4a0fbfb): la galaxia a la que
-       el simulador da una isofota de tamaño 0 no tiene θint ni brillo medio. Se
-       juzga con lo que le aplica el simulador, ctxFotometrico con θint = 0 (la
-       ley de contraste anterior, solo de los aumentos), y C_obj es el brillo
-       CENTRAL de su modelo, el más alto que tiene.
-       Medido después: ese margen NO dice que se vean. Es el pico del bulbo
-       supuesto (3 % de la luz), y el tamaño 0 es un fallo de ps1RadioIsofota,
-       no una galaxia sin isofota: simulador_ocular/docs/validacion/tenues_887.txt.
+       #887, regla fijada ANTES de medir ninguna: la galaxia que no llega a
+       25 mag/″² en ningún punto no tiene isofota, así que ni θint ni brillo
+       medio. Se juzga con lo que le aplica el simulador, ctxFotometrico con
+       θint = 0 (la ley de contraste anterior, solo de los aumentos), y C_obj es
+       el brillo CENTRAL de su modelo, el más alto que tiene: el simulador
+       compara punto a punto con ese umbral, y así el error cae del lado de
+       avisar de más. Es una aproximación: a estas galaxias el simulador les
+       pinta solo la foto de PS1 (ps1HaloActivo), que puede tener grumos más
+       brillantes que el modelo. Si alguna sale visible, ticket aparte.
+       Enmienda POST HOC (2026-12-30), que no cambia la cuenta ni a quién se
+       aplica: sí llegan a 25 mag/″². El tamaño 0 es un fallo de
+       ps1RadioIsofota. Y ese margen NO dice que se vean: es el pico del bulbo
+       supuesto. Detalle en simulador_ocular/docs/validacion/tenues_887.txt.
    (b) Ningún aviso nuevo. Se apunta ps1CapaGalaxias a cada galaxia nueva con
        el catálogo viejo y con el nuevo, sin red (manifiesto vacío, proxy que
        devuelve un FITS sintético), y se comparan los avisos.
