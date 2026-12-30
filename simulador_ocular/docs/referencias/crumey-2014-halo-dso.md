@@ -261,7 +261,8 @@ Dos consecuencias concretas, medibles:
 - **Espectro:** nebulosas de emisión excluidas (radiancia muy distinta de cuerpo
   negro); el cielo contaminado tampoco es cuerpo negro.
 - **Glare:** una estrella brillante cerca puede hacer invisible un objetivo
-  tenue (Adrian 1989); no lo desarrolla.
+  tenue (Adrian 1989); no lo desarrolla. La fórmula está en
+  [`wyszecki-stiles-1982.md`](wyszecki-stiles-1982.md) (#902).
 - **Estructura interna:** la rampa, los interbrazos, las depresiones —nada de
   eso está en Blackwell, y por tanto nada en Crumey. Su ley es de *mancha* que
   termina en un cruce, no de textura.
