@@ -49,6 +49,10 @@ M13	142.9	FALLO	-	sonda/esa/503/9447.1 sonda/gavo/0/55003.3 sonda/cds/0/8000.8 s
 # da otro 200 en 69 de 150: a ese ritmo diez seguidos no salen por azar, solo si ESA se recupera.
 # El 2026-12-30, de 08:43 a 11:06, 200 en 31 de 57 (racha máxima 5). La espera se cortó ahí al
 # cerrarse la sesión que la llevaba y se reanudó a las 14:38: de ese hueco no hay datos.
+# De 14:39 a 18:51, 200 en 4 de 13 (racha máxima 3): el equipo se durmió casi todo el rato.
+# A las 23:58 el dueño pide «una última prueba»: la tanda 2 arranca con el primer 200 de ESA
+# (N = 1, lo que pide el #878), no con diez. Escrito antes de lanzarla. Es la última de la serie:
+# si se anula, no hay tanda 3.
 
 ## Tanda 1 del 2026-12-29 — ANULADA (M13: ESA da 503 y GAVO da el 500 de su límite)
 # 2026-12-29T11:31:28+00:00 modo=sonda
