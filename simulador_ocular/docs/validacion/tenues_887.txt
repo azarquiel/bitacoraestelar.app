@@ -1,0 +1,86 @@
+#887: las galaxias que la prueba de 80 mm dejaba «sin modelo».
+
+Medido el 2026-12-30 con el catálogo de main 3d6a196 (5187 filas). La regla se fijó en el commit
+4a0fbfb, antes de medir ninguna, y no se ha tocado después.
+
+En claro: la prueba ya las juzga a las diez y las diez salen por encima del umbral, pero eso NO
+quiere decir que se vean con 80 mm. El margen es el del pico del bulbo que el catálogo les supone.
+Lo que hay debajo es un fallo del simulador, que les da tamaño 0 sin que lo tengan: va en ticket
+aparte y aquí no se corrige.
+
+== Regla ==
+
+Se juzgan con lo que les aplica el simulador: ctxFotometrico con θint = 0, que usa la ley de
+contraste anterior, solo de los aumentos. Contra ese umbral se pone el brillo CENTRAL de su modelo,
+el punto más alto. Las demás se siguen juzgando por el brillo medio dentro de la isofota de 25.
+Son dos medidas distintas: un margen de esta lista no se compara con uno de las otras.
+
+== Resultado: criterios 1 y 2 ==
+
+0 sin modelo, también con el catálogo entero como nuevo (5187 juzgadas). Las diez, con 80 mm y el
+mejor de 9 aumentos × 3 cielos. Al norte de −30° son nueve, todas menos Sculptor, que PS1 no cubre.
+
+      Sculptor  V 9.7  r_e 791.14″  margen +2.70 dex  (13x, sqm 22)
+      IC 1613  V 9.33  r_e 418.26″  margen +2.35 dex  (13x, sqm 22)
+      Leo A  V 12.37  r_e 130.75″  margen +2.31 dex  (13x, sqm 22)
+      UGCA 105  V 13.35  r_e 83.45″  margen +2.29 dex  (13x, sqm 22)
+      A 0738+40  V 13.35  r_e 67.83″  margen +2.28 dex  (13x, sqm 22)
+      A 1155+51  V 14.37  r_e 46.93″  margen +2.21 dex  (13x, sqm 22)
+      Holmberg I  V 12.45  r_e 123.44″  margen +2.20 dex  (13x, sqm 22)
+      A 1230+31  V 12.45  r_e 133.8″  margen +2.20 dex  (13x, sqm 22)
+      A 0739+16  V 13.05  r_e 90.46″  margen +2.16 dex  (13x, sqm 22)
+      A 0245+03  V 13.05  r_e 90.46″  margen +2.14 dex  (13x, sqm 22)
+
+    Caso malo, las mismas 3 mag más brillantes: 5 de 10 pasan, menos que sin tocarlas. Con ese brillo
+    las diez tienen ya isofota, así que se juzgan por su brillo medio, mucho más bajo que el del pico.
+    Las dos medidas no empalman: otra razón para no leer estos márgenes como visibilidad.
+
+== Criterio 3: UGC 12522 ==
+
+Ya no está en el catálogo: salió con el #867, a 10,42′ de NGC 7611. Medida con el catálogo en el que
+sí estaba (106eebc): V 14,85, r_e 32,84″, margen +2,34 dex a 13x y sqm 22, por su brillo central.
+Consta también en companeras_418.txt.
+
+== Criterio 4: las 641 del #418 no cambian ==
+
+Catálogo de 106eebc contra el de 48009a6, 642 nuevas. Volcados los 27 márgenes de cada una a
+precisión completa con el arnés de main y con el de la rama: la única línea distinta es la de
+UGC 12522, que pasa de no tener margen a tenerlo. El resumen repite 0 sobre el umbral entre las
+otras 641, NGC 6964 a -0,40 dex y 551 de 642 en el caso malo.
+(c), con 200 y 300 mm, sale idéntico byte a byte con los dos arneses, con ese par de catálogos y con
+el catálogo de 5181 filas entero: allí siguen contando como no vistas, por el prerregistro del #854.
+
+== Diagnóstico, POST HOC: no vota ==
+
+`node scripts/spike_887_tenues.js`
+
+nombre · μ del modelo a 0, 5, 15, 30 y 60″ del centro · r25 real · margen (dex) con el brillo central,
+con el centro del disco solo, y con la ley H2c y el tamaño real
+  Sculptor    16.79  20.29  21.38  22.22  23.16   150″   +2.70   -0.65   +0.32
+  IC 1613     17.68  21.55  22.44  22.92  23.30   409″   +2.35   +0.13   -0.03
+  A 0245+03   18.20  23.27  23.89  24.29  24.95    63″   +2.14   -0.08   -0.75
+  UGCA 105    17.82  22.95  23.56  23.97  24.67    75″   +2.29   +0.07   -0.85
+  A 0738+40   17.85  23.10  23.69  24.16  25.00    60″   +2.28   +0.06   -0.85
+  A 0739+16   18.15  23.22  23.84  24.24  24.90    65″   +2.16   -0.06   -0.76
+  Holmberg I  18.05  22.90  23.58  23.95  24.44    96″   +2.20   -0.02   -0.63
+  Leo A       17.77  22.58  23.27  23.64  24.11   121″   +2.31   +0.09   -0.63
+  A 1155+51   18.02  23.48  24.09  24.72  25.89    37″   +2.21   -0.01   -1.08
+  A 1230+31   18.05  22.84  23.54  23.90  24.37   104″   +2.20   -0.02   -0.63
+
+Filas del catálogo con modelo: 5187. Su θint crece con la guarda en el centro: 211 (10 pasan de 0 a tener tamaño; en las otras 201, mediana ×1.04 y máximo ×2.18).
+
+Qué dice:
+- El ticket parte de que ningún punto de estas galaxias llega a 25 mag/″². No es así: todas lo
+  pasan, y el radio al que caen a 25 va de 37″ a 409″. ps1RadioIsofota (resources/js/bitacora-ps1.js)
+  devuelve 0 si el brillo EN r_e no llega; su comentario dice «ni en el centro».
+- Los +2,1 a +2,7 dex son del bulbo. En las nueve que no son Sculptor lleva el 3 % de la luz, y no es
+  una medida: lo pone gen_galaxias.py por tipo morfológico (irregulares). A 5″ del centro el
+  modelo ya ha caído entre 3,9 y 5,5 mag.
+- Con el disco solo quedan a ±0,13 dex del umbral, salvo Sculptor (-0,65).
+- Con la ley H2c y su tamaño real, nueve quedan por debajo del umbral, de -0,03 (IC 1613) a -1,08, y
+  Sculptor pasa, +0,32. Esta columna usa el mismo brillo medio y la misma ley que el resto del
+  catálogo, así que es la que se puede comparar con las demás.
+- El fallo no es solo de las diez: otras 201 galaxias tienen hoy un tamaño menor que el suyo.
+
+Lo que esto no dice: qué se ve en el ocular simulado. Ahí se pinta la foto de PS1 y no este modelo,
+y ninguna de estas cifras la mira.

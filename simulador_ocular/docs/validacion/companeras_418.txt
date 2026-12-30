@@ -410,6 +410,9 @@ C5. CUMPLE. Cociente 1,006, con tope 1,10. Campo de 21 a 23 galaxias. Medianas: 
 C6. PARCIAL.
     (a) 642 nuevas, 0 sobre el umbral. La mayor es NGC 6964, -0,40 dex. Caso malo, 3 mag más: 551
         pasan. UGC 12522 sigue sin modelo; el dueño la acepta así.
+        Añadido el 2026-12-30 (#887): la prueba ya la juzga, por el brillo central de su modelo, y da
+        +2,34 dex (13x, sqm 22). No es una compañera que se vea: es el pico del bulbo supuesto. Con la
+        ley H2c y su tamaño real, -1,21. Salió del catálogo con el #867. Detalle en tenues_887.txt.
     (b) 0 avisos nuevos.
 C7. CUMPLE.
 Posiciones del RC3 frente a NED, 642 nuevas: mediana 5″, p90 78″; 120 a más de 30″, 86 a más de 60″ y
