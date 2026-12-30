@@ -111,5 +111,7 @@ a ninguno. Diferencia: la mayor, en niveles, entre esa cruz y la de la ley en la
 | 2 | no | 58.0 |
 | 4 | no | 124.0 |
 
-Color en pantalla, rojo menos azul en el píxel más vivo de la espiga, estrella de g 2 y BP−RP 2 (listón, 10 o más; gris, 0):
-  22×: 14; 30×: 40; 48×: 39; 100×: 120; 200×: 112
+Otro cielo y una estrella roja: niveles sobre el fondo de cada canal en el píxel más vivo de la espiga, y lo que se separa de la ley cada caso malo (listón, 1).
+  g 2 a 100× con SQM 18: 101, 101, 101. la cruz en unidades del cielo de la escena, 183
+  g 2 y BP−RP 2 a 100×: 82, 50, 21. la cruz gris, 76; el color sin descodificar, 28; la G en vez de la V, 38
+Control: la estrella blanca a 100×, teñida de blanco canal a canal, se separa de la luz extensa gris 0 niveles.

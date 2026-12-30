@@ -74,7 +74,7 @@ function medir(op) {
   var cielo = { pupilaSalida: d, pupilaOjo: P, sqm: sqm, transmision: T, aumentos: M, perceptual: true };
   var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: T, sqm: sqm, pupilaOjo: P });
   var opEst = { ra: RA0, dec: DEC0, arcmin: arcmin, mlim: mlim, afov: afov, apertura: D,
-                conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana, pupilaOjo: P };
+                conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana, pupilaOjo: P, aumentos: M };
   var dec = DEC0 + (op.r || 0) * arcmin / 120;   // fracción del radio del campo, hacia el norte
   // dx, dy: desplazamiento en px de lienzo (+x este→derecha, +y abajo), para la fase subpíxel (#664).
   var escv = SIZE / (arcmin / 60);
@@ -114,7 +114,7 @@ function medir(op) {
   var minPx = afov * 60 / SIZE;   // minutos de arco aparentes por píxel de lienzo
   var res = {
     fe: op.fe, g: op.g, M: M, d: d, arcmin: arcmin, mlim: mlim, SBe: cf.SBe, x: x0, y: y0,
-    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, L: plan.L, aGlow: plan.aGlow, r: plan.r },
+    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, L: plan.L, aGlow: plan.aGlow, r: plan.r, col: plan.col },
     lineal: { picoV: picoV, sumaV: sumaV, sumaF: sumaF / Fref, fwhmPx: lin.fwhm, fwhmAp: lin.fwhm * minPx, n: muestrasF.length },
     pantalla: null
   };
@@ -138,16 +138,22 @@ function medir(op) {
   if (op.salida8 === false) Object.assign(L.opciones, { recorte: false, redondeo: false });   // sin los 8 bits de pintarFot
   var px;
   // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida;
-  // con op.puntual, sumado a la capa de estrellas, que no lo pierde.
+  // con op.puntual, sumado a la capa de estrellas, que no lo pierde. Con op.color (la luz de cada canal, de 0 a 1) entra teñida:
+  // la luz extensa de pintarFot es gris, así que cada canal lleva a la capa el nivel que tendría un cielo con esa luz de más.
+  function extensa(F) {
+    var nivel = R.ctxFotometrico(Object.assign({}, cielo, { sqm: -2.5 * Math.log10(cf.Fcielo + F * Fref) })).nivelFondo;
+    return R.flujoDeValor(nivel - cf.nivelFondo, cf.FcieloPintado, rango) / Fref;
+  }
   var difuso = new Float32Array(SIZE * SIZE);
-  if (op.cruz && op.puntual) capaFot = Float32Array.from(capaFot);
+  var porCapa = op.puntual || op.color;
+  if (op.cruz && porCapa) capaFot = Float32Array.from(capaFot);
   else if (op.cruz) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
   if (op.cruz) {
     Object.keys(op.cruz).forEach(function (k) {
       var c = k.split(','), x = Math.round(x0) + +c[0], y = Math.round(y0) + +c[1], q = y * SIZE + x;
       if (!(x >= 0 && y >= 0 && x < SIZE && y < SIZE)) return;
-      if (!op.puntual) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
-      else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = R.valorDeFlujo(R.flujoDeValor(capaFot[q * 3 + ch], 1, rango) + op.cruz[k], 1, rango);
+      if (!porCapa) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+      else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = R.valorDeFlujo(R.flujoDeValor(capaFot[q * 3 + ch], 1, rango) + (op.color ? extensa(op.cruz[k] * op.color[ch]) : op.cruz[k]), 1, rango);
     });
   }
   try { R.pintarFot(difuso, ctx, cielo, capaFot, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }

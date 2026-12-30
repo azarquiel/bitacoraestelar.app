@@ -70,38 +70,49 @@ function pasa1(op, mapa) { return Math.abs(errorMinimo(op, mapa)) <= 1; }
 function pasa2(op, mapa) { return Math.abs(luz(op, mapa) - 1) <= 0.2; }
 /* L882-6: lo que la espiga derecha añade en pantalla fuera del disco. pico, en niveles; largo, los píxeles con
    5 o más, hasta 180, en píxeles de un lienzo de 720. Se ve si son 5 o más. Con cruz (un mapa), esa en vez de la
-   del render, como luz extensa o, con puntual, como la de las estrellas. perfil: lo que añade cada píxel; color:
-   rojo menos azul en el más vivo. */
+   del render, como luz extensa o, con puntual, como la de las estrellas; con color, teñida. perfil: lo que añade
+   cada canal de cada píxel. */
 var SIN = {};
-function pantalla(op, cruz, puntual) {
+function pantalla(op, cruz, puntual, color) {
   var e = escala(op), o = Object.assign({ conCapa: true, ventana: VENTANA * e }, op), clave = JSON.stringify(o), m = VENTANA / 2 * e;
-  var sin = SIN[clave] || (SIN[clave] = H.medir(o)), r = { pico: 0, largo: 0, color: 0, perfil: [] };
-  var con = H.medir(Object.assign(cruz ? { cruz: cruz, puntual: puntual } : { arana: true }, o));
-  r.borde = Math.ceil(Math.max(sin.plan.Rtot, sin.plan.Ra)) + 1;
+  var sin = SIN[clave] || (SIN[clave] = H.medir(o)), r = { pico: 0, largo: 0, perfil: [] };
+  var con = H.medir(Object.assign(cruz ? { cruz: cruz, puntual: puntual, color: color } : { arana: true }, o));
+  r.borde = Math.ceil(Math.max(sin.plan.Rtot, sin.plan.Ra)) + 1; r.col = sin.plan.col;
   for (var i = r.borde; i < m; i++) {
     var d = con.pantalla.dn(m + i, m) - sin.pantalla.dn(m + i, m);
-    if (d > r.pico) { r.pico = d; r.color = con.pantalla.canal(m + i, m, 0) - con.pantalla.canal(m + i, m, 2); }
+    if (d > r.pico) r.pico = d;
     if (d >= 5) r.largo += 1 / e;
-    r.perfil.push(d);
+    for (var ch = 0; ch < 3; ch++) r.perfil.push(con.pantalla.canal(m + i, m, ch) - sin.pantalla.canal(m + i, m, ch));
   }
   r.seVe = r.largo >= 5;
   return r;
 }
-// La mayor diferencia, píxel a píxel, entre dos perfiles de pantalla.
+// La mayor diferencia, canal a canal de cada píxel, entre dos perfiles de pantalla.
 function difieren(a, b) { return Math.max.apply(null, a.perfil.map(function (v, i) { return Math.abs(v - b.perfil[i]); })); }
 // La regla de L882-6 sobre las pantallas de g 2 y de g 8, en el orden de FES.
 function pasa6(g2, g8) {
   return g2.every(function (p) { return p.seVe; }) && g2[4].largo >= 3 * g2[0].largo && g8.every(function (p) { return !p.seVe; });
 }
 function por(mapa, k) { var b = {}; Object.keys(mapa).forEach(function (q) { b[q] = mapa[q] * k; }); return b; }
-/* El color que dará la ley en pantalla, rojo menos azul en el píxel más vivo: cada canal, con la luz de la cruz por
-   la del color de la estrella en ese canal. Son tres pasadas grises, así que el realce va por canal y no por la media. */
-function colorLey(op) {
-  var col = R.planEstrellas([[56.75, 24.117, op.g, op.bprp]], { ra: 56.75, dec: 24.117, arcmin: 60, mlim: 12, afov: 68, apertura: 200, conGlow: true, arana: false }, 720)[0].col;
-  var luces = [0, 2].map(function (ch) { var c = col[ch] / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
-  var rojo = pantalla(op, por(cruzLey(op), luces[0])).perfil, azul = pantalla(op, por(cruzLey(op), luces[1])).perfil;
-  var i = rojo.indexOf(Math.max.apply(null, rojo));
-  return rojo[i] - azul[i];
+/* La pantalla de la ley: la magnitud es la V, que es la del plan, y cada canal lleva la luz del color de la estrella.
+   mala: un caso malo, que cambia la magnitud (g), el color (0-1 por canal) o la luz (k). */
+function luzSRGB(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+function pantallaLey(op, mala) {
+  var c = Object.assign({ g: R.magVGaia([0, 0, op.g, op.bprp]), k: 1, color: op.bprp && pantalla(op, {}).col.map(luzSRGB) }, mala);
+  return pantalla(op, por(cruzLey(Object.assign({}, op, { g: c.g })), c.k), false, c.color);
+}
+// L882-6b, fuera de la estrella blanca con SQM 21: otro cielo y una estrella roja, con sus casos malos.
+var OTRAS6 = [
+  [{ g: 2, fe: 12, sqm: 18 }, 'g 2 a 100× con SQM 18', { 'la cruz en unidades del cielo de la escena': { k: Math.pow(10, 0.4 * 3) } }],
+  [{ g: 2, fe: 12, bprp: 2 }, 'g 2 y BP−RP 2 a 100×', { 'la cruz gris': { color: null }, 'el color sin descodificar': 'col', 'la G en vez de la V': { g: 2 } }]
+];
+// Lo que separa de la ley, en niveles, cada caso malo de una de esas celdas.
+function malas6(c) {
+  var ley = pantallaLey(c[0]);
+  return Object.keys(c[2]).map(function (n) {
+    var m = c[2][n] === 'col' ? { color: ley.col.map(function (v) { return v / 255; }) } : c[2][n];
+    return [n, difieren(pantallaLey(c[0], m), ley)];
+  });
 }
 // La cruz que pinta el render, en flujo.
 function cruzRender(op) {
@@ -184,8 +195,13 @@ function prediccion() {
     fila([k, pasa6(q.slice(0, 5), q.slice(5)) ? 'sí' : 'no', t(Math.max.apply(null, q.map(function (p, i) { return difieren(p, ley[i]); })), 1)]);
   });
 
-  console.log('\nColor en pantalla, rojo menos azul en el píxel más vivo de la espiga, estrella de g 2 y BP−RP 2 (listón, 10 o más; gris, 0):');
-  console.log('  ' + FES.map(function (fe) { return t(H.REF.f / fe, 0) + '×: ' + t(colorLey({ g: 2, fe: fe, bprp: 2 }), 0); }).join('; '));
+  console.log('\nOtro cielo y una estrella roja: niveles sobre el fondo de cada canal en el píxel más vivo de la espiga, y lo que se separa de la ley cada caso malo (listón, 1).');
+  OTRAS6.forEach(function (c) {
+    var p = pantallaLey(c[0]), i = 3 * Math.floor(p.perfil.indexOf(Math.max.apply(null, p.perfil)) / 3);
+    console.log('  ' + c[1] + ': ' + p.perfil.slice(i, i + 3).map(function (v) { return t(v, 0); }).join(', ') + '. ' + malas6(c).map(function (m) { return m[0] + ', ' + t(m[1], 0); }).join('; '));
+  });
+  var blanca = { g: 2, fe: 12 };
+  console.log('Control: la estrella blanca a 100×, teñida de blanco canal a canal, se separa de la luz extensa gris ' + t(difieren(pantallaLey(blanca, { color: [1, 1, 1] }), pantallaLey(blanca)), 0) + ' niveles.');
 }
 // Niveles que añade en pantalla una luz extensa F (cielos), lejos de la estrella y sin los 8 bits.
 function nivelExtenso(F, fe) {
@@ -260,6 +276,7 @@ function test() {
   ok(pasa6(g2, g8), 'píxeles con 5 niveles o más, g 2: ' + largos(g2) + '; g 8: ' + largos(g8));
   var ley = fila5(2).concat(fila5(8)), dif = g2.concat(g8).map(function (p, i) { return difieren(p, ley[i]); });
   ok(Math.max.apply(null, dif) <= 1, 'la pantalla es la de la ley, a 1 nivel como mucho: ' + dif.map(function (d) { return t(d, 1); }).join(', '));
+  ok([0.95, 1.05].every(function (k) { return fila5(2, k).some(function (p, i) { return difieren(p, ley[i]) > 1; }); }), 'con un 5 % más o menos de luz se rechaza');
   function puntuales(g, ley) { return FES.map(function (fe) { return pantalla({ g: g, fe: fe }, ley({ g: g, fe: fe }), true); }); }
   function vieja(op) { return cruzVieja(op.g); }
   ok(!pasa6(puntuales(2, vieja), puntuales(8, vieja)), 'la ley de antes de #882 se rechaza');
@@ -268,8 +285,11 @@ function test() {
     var op = { g: 8, fe: fe, size: 1440 }, p = pantalla(op), dos = pantalla(op, cruzLey(Object.assign({ dosFilas: true }, op)));
     ok(!p.seVe && (fe !== 12 || dos.seVe), 'lienzo de 1440, g 8 a ' + t(modelo(op, 1).M, 0) + '×: ' + p.largo + ' px; con dos filas fijas, ' + dos.largo + (dos.seVe ? ', se rechaza' : ''));
   });
-  var roja = { g: 2, fe: 12, bprp: 2 }, gris = pantalla(roja, cruzLey(roja));
-  ok(pantalla(roja).color >= 10 && gris.color < 10, 'la cruz de una estrella roja sale roja: ' + t(pantalla(roja).color, 0) + ' niveles de rojo menos azul; gris, ' + t(gris.color, 0) + ', se rechaza');
+  OTRAS6.forEach(function (c) {
+    var d = difieren(pantalla(c[0]), pantallaLey(c[0]));
+    ok(d <= 1, c[1] + ', la de la ley, a 1 nivel como mucho en cada canal: ' + t(d, 1));
+    malas6(c).forEach(function (m) { ok(m[1] > 1, m[0] + ' se rechaza: ' + t(m[1], 0)); });
+  });
 
   console.log('4. Sin araña no cambia nada: ni la capa ni la pantalla (L882-5)');
   var antes = require('fs').readFileSync(__dirname + '/../simulador_ocular/docs/validacion/cruz_882_huella.txt', 'utf8').trim().split('\n').slice(-7);

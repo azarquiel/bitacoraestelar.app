@@ -636,7 +636,7 @@ casos.push(function () {
     P.ps1CapaGalaxias = original;
     var razon = luces[0] / luces[1];
     ok(Math.abs(razon - 1.27) <= 0.03, 'con 5 mm la cruz lleva 1,27 veces la luz que con 7 (' + razon.toFixed(3) + ')');
-    ok(ops[0].pupilaOjo === 5 && ops[1].pupilaOjo === 7, 'el repintado de PS1 recibe la misma pupila');
+    ok(ops[0].pupilaOjo === 5 && ops[1].pupilaOjo === 7 && ops[0].aumentos === 22, 'el repintado de PS1 recibe la misma pupila y los aumentos, no los deducidos del campo');
   });
 });
 
