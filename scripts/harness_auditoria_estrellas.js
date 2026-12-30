@@ -137,23 +137,26 @@ function medir(op) {
   var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
   if (op.salida8 === false) Object.assign(L.opciones, { recorte: false, redondeo: false });   // sin los 8 bits de pintarFot
   var px;
-  // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida;
-  // con op.puntual, sumado a la capa de estrellas, que no lo pierde. Con op.color (la luz de cada canal, de 0 a 1) entra teñida:
-  // la luz extensa de pintarFot es gris, así que cada canal lleva a la capa el nivel que tendría un cielo con esa luz de más.
-  function extensa(F) {
-    var nivel = R.ctxFotometrico(Object.assign({}, cielo, { sqm: -2.5 * Math.log10(cf.Fcielo + F * Fref) })).nivelFondo;
-    return R.flujoDeValor(nivel - cf.nivelFondo, cf.FcieloPintado, rango) / Fref;
+  // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida, con
+  // op.color (la luz de cada canal, de 0 a 1) teñida. Su luz se suma a la que ya pinta la estrella, sobre el cielo pintado, y la
+  // capa lleva el nivel que da esa suma. Casos malos: op.puntual, la suma a la estrella y no pierde brillo; op.nivel suma los dos
+  // niveles en vez de las dos luces; op.difusa la mete como luz difusa gris, debajo de la estrella.
+  var E = cf.FcieloEstrella, C = cf.FcieloPintado, difuso = new Float32Array(SIZE * SIZE);
+  function conCruz(v, F) {
+    if (op.puntual) return R.valorDeFlujo(R.flujoDeValor(v, 1, rango) + F, 1, rango);
+    var luz = R.flujoDeValor(R.ctxFotometrico(Object.assign({}, cielo, { sqm: -2.5 * Math.log10(cf.Fcielo + F * Fref) })).nivelFondo - cf.nivelFondo, C, rango);
+    var n = R.valorDeFlujo(R.flujoDeValor(v, 1, rango) * Fref, E, rango);
+    n = op.nivel ? n + R.valorDeFlujo(luz, C, rango) : R.valorDeFlujo(R.flujoDeValor(n, C, rango) + luz, C, rango);
+    return R.valorDeFlujo(R.flujoDeValor(n, E, rango) / Fref, 1, rango);
   }
-  var difuso = new Float32Array(SIZE * SIZE);
-  var porCapa = op.puntual || op.color;
-  if (op.cruz && porCapa) capaFot = Float32Array.from(capaFot);
-  else if (op.cruz) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
+  if (op.cruz && op.difusa) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
+  else if (op.cruz) capaFot = Float64Array.from(capaFot);
   if (op.cruz) {
     Object.keys(op.cruz).forEach(function (k) {
       var c = k.split(','), x = Math.round(x0) + +c[0], y = Math.round(y0) + +c[1], q = y * SIZE + x;
       if (!(x >= 0 && y >= 0 && x < SIZE && y < SIZE)) return;
-      if (!porCapa) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
-      else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = R.valorDeFlujo(R.flujoDeValor(capaFot[q * 3 + ch], 1, rango) + (op.color ? extensa(op.cruz[k] * op.color[ch]) : op.cruz[k]), 1, rango);
+      if (op.difusa) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+      else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = conCruz(capaFot[q * 3 + ch], op.cruz[k] * (op.color ? op.color[ch] : 1));
     });
   }
   try { R.pintarFot(difuso, ctx, cielo, capaFot, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }

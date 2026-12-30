@@ -1,0 +1,20 @@
+# Dentro del disco, con el render de c320eda, antes de la enmienda del ADR 0071 (#882). Orden: node scripts/test_cruz_882.js --disco
+
+Dentro del disco: los niveles que la cruz quita al píxel que más pierde, y lo que cada suma se separa de la ley, canal a canal.
+Ley: la luz de la cruz se suma a la que ya pinta la estrella. Debajo: entra con la luz difusa, debajo de la estrella. Niveles: se suman los niveles.
+Vieja: la cruz de 24db396, puntual.
+
+| equipo | g | M | render: caída | render: separación | ley: caída | debajo: caída | debajo: separación | niveles: caída | niveles: separación | vieja: caída |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 200 mm, pupila 7 | 2 | 22 | -1 | 0 | -1 | -1 | 0 | -3 | 73 | -3 |
+| 200 mm, pupila 7 | 2 | 30 | -2 | 0 | -2 | -2 | 0 | -3 | 72 | -2 |
+| 200 mm, pupila 7 | 2 | 48 | -4 | 0 | -4 | -4 | 0 | -6 | 61 | -2 |
+| 200 mm, pupila 7 | 2 | 100 | -6 | 0 | -6 | -6 | 0 | -7 | 75 | -3 |
+| 200 mm, pupila 7 | 2 | 200 | -12 | 11 | -5 | -12 | 11 | -6 | 102 | -2 |
+| 200 mm, pupila 7 | 2 | 171 | -5 | 2 | -5 | -5 | 2 | -6 | 98 | -2 |
+| 200 mm, pupila 7 | 4 | 200 | -12 | 11 | -2 | -12 | 11 | -3 | 58 | -2 |
+| 200 mm, pupila 7 | 2 | 300 | -41 | 39 | -3 | -41 | 39 | -6 | 103 | -2 |
+| 200 mm, pupila 7 | 2 | 400 | -57 | 57 | -3 | -57 | 57 | -6 | 98 | -2 |
+| 100 mm, pupila 7 | 2 | 200 | -60 | 59 | -3 | -60 | 59 | -5 | 96 | -2 |
+| 200 mm, pupila 7, BP−RP 2 | 2 | 200 | -7 | 11 | -2 | -4 | 73 | -4 | 88 | -2 |
+| 200 mm, pupila 7, lienzo 1440 | 2 | 200 | -14 | 12 | -5 | -14 | 12 | -7 | 109 | -2 |
