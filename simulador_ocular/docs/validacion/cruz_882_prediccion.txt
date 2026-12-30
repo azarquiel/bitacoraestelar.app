@@ -1,0 +1,117 @@
+# Predicción de la ley nueva y casos malos, sin la cruz del render (#882). Orden: node scripts/test_cruz_882.js --prediccion
+
+Sin la cruz del render. Luz de cada cruz entre la del modelo (brazo de 1 mm, espejo recortado por la pupila) y su primer mínimo.
+Casos malos: la ley de 24db396, brazo de 2 mm, y el modelo con el espejo en 200 mm, con la pupila en 7 mm o sin recorte de pupila.
+
+| equipo | g | M | nueva: luz | nueva: mínimo (″) | error (px) | vieja: luz | vieja: mínimo (″) | error (px) | 2 mm: luz | D fija: luz | pupila fija: luz | sin recorte: luz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 200 mm, pupila 7 | 2 | 22 | 0.995 | 117 | 0.15 | 1.191 | 1644 | 98.15 | 1.995 | 0.995 | 0.995 | 0.806 |
+| 200 mm, pupila 7 | 2 | 30 | 0.995 | 119 | 0.40 | 0.777 | 1196 | 95.40 | 1.995 | 0.995 | 0.995 | 0.995 |
+| 200 mm, pupila 7 | 2 | 48 | 0.995 | 117 | 0.34 | 0.304 | 747 | 89.34 | 1.995 | 0.995 | 0.995 | 0.995 |
+| 200 mm, pupila 7 | 2 | 100 | 0.991 | 114 | -0.17 | 0.070 | 359 | 71.83 | 1.991 | 0.991 | 0.991 | 0.991 |
+| 200 mm, pupila 7 | 2 | 200 | 0.981 | 115 | 0.16 | 0.017 | 179 | 38.16 | 1.981 | 0.981 | 0.981 | 0.981 |
+| 200 mm, pupila 7 | 6 | 22 | 0.966 | 117 | 0.15 | 3.085 | 257 | 9.15 | 1.966 | 0.966 | 0.966 | 0.782 |
+| 200 mm, pupila 7 | 6 | 30 | 0.967 | 119 | 0.40 | 2.012 | 187 | 6.40 | 1.968 | 0.967 | 0.967 | 0.967 |
+| 200 mm, pupila 7 | 6 | 48 | 0.975 | 117 | 0.34 | 0.786 | 117 | 0.34 | 1.975 | 0.975 | 0.975 | 0.975 |
+| 200 mm, pupila 7 | 6 | 100 | 0.982 | 114 | -0.17 | 0.181 | 56 | -17.17 | 1.982 | 0.982 | 0.982 | 0.982 |
+| 200 mm, pupila 7 | 6 | 200 | 0.981 | 115 | 0.16 | 0.045 | 28 | -50.84 | 1.981 | 0.981 | 0.981 | 0.981 |
+| 200 mm, pupila 7 | 8 | 22 | 0.908 | 117 | 0.15 | 2.785 | 101 | -0.85 | 1.916 | 0.908 | 0.908 | 0.733 |
+| 200 mm, pupila 7 | 8 | 30 | 0.913 | 119 | 0.40 | 1.816 | 74 | -3.60 | 1.922 | 0.913 | 0.913 | 0.913 |
+| 200 mm, pupila 7 | 8 | 48 | 0.939 | 117 | 0.34 | 0.710 | 46 | -9.66 | 1.935 | 0.939 | 0.939 | 0.939 |
+| 200 mm, pupila 7 | 8 | 100 | 0.954 | 114 | -0.17 | 0.163 | 22 | -27.17 | 1.956 | 0.954 | 0.954 | 0.954 |
+| 200 mm, pupila 7 | 8 | 200 | 0.968 | 115 | 0.16 | 0.041 | 11 | -60.84 | 1.969 | 0.968 | 0.968 | 0.968 |
+| 406 mm, pupila 7 | 2 | 52 | 0.995 | 114 | -0.01 | 0.482 | 690 | 87.99 | 1.995 | 1.853 | 0.995 | 0.912 |
+| 406 mm, pupila 7 | 6 | 52 | 0.967 | 114 | -0.01 | 1.247 | 108 | -1.01 | 1.967 | 1.816 | 0.967 | 0.886 |
+| 406 mm, pupila 7 | 8 | 52 | 0.911 | 114 | -0.01 | 1.126 | 43 | -11.01 | 1.919 | 1.754 | 0.911 | 0.832 |
+| 100 mm, pupila 7 | 2 | 30 | 0.996 | 119 | 0.40 | 0.388 | 1196 | 95.40 | 1.996 | 0.497 | 0.996 | 0.996 |
+| 100 mm, pupila 7 | 6 | 30 | 0.978 | 119 | 0.40 | 1.006 | 187 | 6.40 | 1.978 | 0.484 | 0.978 | 0.978 |
+| 100 mm, pupila 7 | 8 | 30 | 0.947 | 119 | 0.40 | 0.908 | 74 | -3.60 | 1.943 | 0.456 | 0.947 | 0.947 |
+| 200 mm, pupila 5 | 2 | 22 | 0.995 | 117 | 0.15 | 0.935 | 1644 | 98.15 | 1.995 | 0.995 | 0.781 | 0.633 |
+| 200 mm, pupila 5 | 6 | 22 | 0.970 | 117 | 0.15 | 2.421 | 257 | 9.15 | 1.970 | 0.970 | 0.758 | 0.614 |
+| 200 mm, pupila 5 | 8 | 22 | 0.919 | 117 | 0.15 | 2.185 | 101 | -0.85 | 1.929 | 0.919 | 0.713 | 0.575 |
+| 200 mm, pupila 7, lienzo 1440 | 2 | 100 | 0.991 | 115 | 0.16 | 0.017 | 179 | 38.16 | 1.991 | 0.991 | 0.991 | 0.991 |
+| 200 mm, pupila 7, lienzo 1440 | 6 | 100 | 0.982 | 115 | 0.16 | 0.045 | 28 | -50.84 | 1.982 | 0.982 | 0.982 | 0.982 |
+| 200 mm, pupila 7, lienzo 1440 | 8 | 100 | 0.954 | 115 | 0.16 | 0.041 | 11 | -60.84 | 1.956 | 0.954 | 0.954 | 0.954 |
+
+Potencia: grosores de brazo, de 0,30 a 3,00 mm de 0,01 en 0,01, que pasan cada listón en todas sus celdas.
+  L882-1: 3 grosores, de 1 a 1.02 mm
+  L882-2: 32 grosores, de 0.89 a 1.2 mm
+
+Fase: forma (%) entre la cruz en un vértice y la misma movida medio píxel en diagonal, sin anclarla (caso malo; listón, 2 %).
+  g 2 a 55 mm: 26.1
+  g 6 a 12 mm: 25.1
+  g 8 a 55 mm: 25.9
+
+El corte, 0.02 cielos por píxel, son 0.48 niveles de 255 en el marco lineal; en pantalla, los que añade la luz extensa:
+  22×: 0.36; 30×: 0.35; 48×: 0.23; 100×: 0.07; 200×: 0.02
+Con el secundario en 0,20 y 0,33 veces el espejo, la luz es la de 0,25 por:
+  22×: 1.052 y 0.927
+  200×: 1.042 y 0.940
+
+Pantalla, por el pintarFot de producción: niveles que añade la espiga derecha fuera del disco (pico) y píxeles con 5 o más (hasta 180).
+Extensa: la cruz entra como luz difusa, la que pierde brillo con la pupila de salida. Puntual: como las estrellas, sin perderlo.
+Vieja: la ley de 24db396, puntual.
+
+| g | M | extensa: pico (DN) | extensa: px | ¿se ve? | puntual: pico (DN) | puntual: px | ¿se ve? | vieja: pico (DN) | vieja: px | ¿se ve? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 22 | 14.0 | 9 | sí | 16.0 | 11 | sí | 83.0 | 65 | sí |
+| 2 | 30 | 40.0 | 19 | sí | 41.0 | 27 | sí | 83.0 | 65 | sí |
+| 2 | 48 | 41.0 | 40 | sí | 59.0 | 79 | sí | 84.0 | 66 | sí |
+| 2 | 100 | 137.0 | 85 | sí | 162.0 | 166 | sí | 84.0 | 67 | sí |
+| 2 | 200 | 123.0 | 120 | sí | 201.0 | 164 | sí | 83.0 | 63 | sí |
+| 5 | 22 | 1.0 | 0 | no | 1.0 | 0 | no | 16.0 | 5 | sí |
+| 5 | 30 | 3.0 | 0 | no | 5.0 | 1 | no | 16.0 | 5 | sí |
+| 5 | 48 | 4.0 | 0 | no | 8.0 | 8 | sí | 16.0 | 6 | sí |
+| 5 | 100 | 22.0 | 12 | sí | 71.0 | 52 | sí | 17.0 | 6 | sí |
+| 5 | 200 | 20.0 | 31 | sí | 109.0 | 137 | sí | 16.0 | 5 | sí |
+| 6 | 22 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 6 | 30 | 1.0 | 0 | no | 2.0 | 0 | no | 1.0 | 0 | no |
+| 6 | 48 | 2.0 | 0 | no | 3.0 | 0 | no | 1.0 | 0 | no |
+| 6 | 100 | 11.0 | 8 | sí | 45.0 | 29 | sí | 1.0 | 0 | no |
+| 6 | 200 | 9.0 | 19 | sí | 80.0 | 87 | sí | 1.0 | 0 | no |
+| 7 | 22 | 1.0 | 0 | no | 1.0 | 0 | no | 11.0 | 2 | no |
+| 7 | 30 | 4.0 | 0 | no | 5.0 | 1 | no | 11.0 | 2 | no |
+| 7 | 48 | 8.0 | 4 | no | 15.0 | 6 | sí | 11.0 | 2 | no |
+| 7 | 100 | 8.0 | 11 | sí | 35.0 | 21 | sí | 11.0 | 2 | no |
+| 7 | 200 | 4.0 | 0 | no | 54.0 | 64 | sí | 6.0 | 1 | no |
+| 8 | 22 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 8 | 30 | 2.0 | 0 | no | 2.0 | 0 | no | 0.0 | 0 | no |
+| 8 | 48 | 4.0 | 0 | no | 7.0 | 3 | no | 1.0 | 0 | no |
+| 8 | 100 | 4.0 | 0 | no | 16.0 | 17 | sí | 1.0 | 0 | no |
+| 8 | 200 | 2.0 | 0 | no | 30.0 | 44 | sí | 0.0 | 0 | no |
+| 11 | 22 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 30 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 48 | 1.0 | 0 | no | 1.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 100 | 1.0 | 0 | no | 2.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 200 | 0.0 | 0 | no | 3.0 | 0 | no | 0.0 | 0 | no |
+
+Extensa: la magnitud más débil cuya cruz se ve, de 0,5 en 0,5. Entre paréntesis, la del ojo (§ 5 de la nota, ±1 mag).
+  22×: 2.0 (4.5)
+  30×: 3.0 (4.9)
+  48×: 4.5 (5.1)
+  100×: 7.5 (5.7)
+  200×: 6.5 (6.2)
+
+Potencia de L882-6: la luz de la ley por un factor. Regla: g 2 se ve a los cinco aumentos y con 3 veces más píxeles a 200× que a 22×, y g 8
+a ninguno. Diferencia: la mayor, en niveles, entre esa cruz y la de la ley en las diez celdas (listón, 1).
+
+| factor | ¿pasa la regla? | diferencia (DN) |
+| --- | --- | --- |
+| 0.25 | no | 76.0 |
+| 0.5 | no | 44.0 |
+| 0.7 | sí | 24.0 |
+| 0.8 | sí | 15.0 |
+| 0.9 | sí | 7.0 |
+| 0.95 | sí | 4.0 |
+| 1 | sí | 0.0 |
+| 1.05 | sí | 4.0 |
+| 1.1 | sí | 7.0 |
+| 1.2 | sí | 14.0 |
+| 1.5 | sí | 32.0 |
+| 2 | no | 58.0 |
+| 4 | no | 124.0 |
+
+Otro cielo y una estrella roja: niveles sobre el fondo de cada canal en el píxel más vivo de la espiga, y lo que se separa de la ley cada caso malo (listón, 1).
+  g 2 a 100× con SQM 18: 101, 101, 101. la cruz en unidades del cielo de la escena, 183
+  g 2 y BP−RP 2 a 100×: 82, 50, 21. la cruz gris, 76; el color sin descodificar, 28; la G en vez de la V, 38
+Control: la estrella blanca a 100 y 200×, sumada a la capa, se separa fuera del disco de la misma como luz difusa por pintarFot 0 y 0 niveles.

@@ -66,7 +66,7 @@ Para la estrella de carbono del campo se desplaza el BP–RP efectivo hacia el r
 
 Núcleo, aureola de dispersión y spikes de difracción se tiñen con el color de la propia estrella. Un elemento blanco superpuesto en modo aditivo lavaría el color a blanco justo en las estrellas donde más se aprecia.
 
-- `rasterizarEstrella()`, `rasterizarSpikes()`; por el lienzo, `dibujarEstrellaColor()`, `dibujarAureola()`, `dibujarSpikes()`
+- `rasterizarEstrella()`, `rasterizarCruz()`; por el lienzo, `dibujarEstrellaColor()` y `dibujarAureola()`
 
 ## 12. El núcleo se aclara de forma controlada
 

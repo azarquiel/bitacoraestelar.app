@@ -1,0 +1,48 @@
+# Cruz de la araña con la ley de 00a097f; con 92018e0 (enmienda L882-8) la tabla sale igual (#882, ADR 0071). Orden: node scripts/test_cruz_882.js --tabla
+
+Cruz medida (con araña menos sin ella). Marco lineal, en cielos por píxel; las tres últimas, marco pantalla.
+Pantalla: niveles que la espiga derecha añade fuera del disco, y píxeles (hasta 180) en que añade 5 o más.
+
+| equipo | g | M | ″/px | mínimo (″) | error (px) | luz / modelo | pantalla, pico (DN) | pantalla, px ≥ 5 DN | ¿se ve? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 200 mm, pupila 7 | 2 | 22 | 15.58 | 117 | 0.15 | 0.995 | 14.0 | 9 | sí |
+| 200 mm, pupila 7 | 2 | 30 | 11.33 | 119 | 0.40 | 0.995 | 40.0 | 19 | sí |
+| 200 mm, pupila 7 | 2 | 48 | 7.08 | 117 | 0.34 | 0.995 | 41.0 | 40 | sí |
+| 200 mm, pupila 7 | 2 | 100 | 3.40 | 114 | -0.17 | 0.991 | 137.0 | 85 | sí |
+| 200 mm, pupila 7 | 2 | 200 | 1.70 | 115 | 0.16 | 0.981 | 123.0 | 120 | sí |
+| 200 mm, pupila 7 | 6 | 22 | 15.58 | 117 | 0.15 | 0.966 | 0.0 | 0 | no |
+| 200 mm, pupila 7 | 6 | 30 | 11.33 | 119 | 0.40 | 0.967 | 1.0 | 0 | no |
+| 200 mm, pupila 7 | 6 | 48 | 7.08 | 117 | 0.34 | 0.975 | 2.0 | 0 | no |
+| 200 mm, pupila 7 | 6 | 100 | 3.40 | 114 | -0.17 | 0.982 | 11.0 | 8 | sí |
+| 200 mm, pupila 7 | 6 | 200 | 1.70 | 115 | 0.16 | 0.981 | 9.0 | 19 | sí |
+| 200 mm, pupila 7 | 8 | 22 | 15.58 | 117 | 0.15 | 0.908 | 0.0 | 0 | no |
+| 200 mm, pupila 7 | 8 | 30 | 11.33 | 119 | 0.40 | 0.913 | 2.0 | 0 | no |
+| 200 mm, pupila 7 | 8 | 48 | 7.08 | 117 | 0.34 | 0.939 | 4.0 | 0 | no |
+| 200 mm, pupila 7 | 8 | 100 | 3.40 | 114 | -0.17 | 0.954 | 4.0 | 0 | no |
+| 200 mm, pupila 7 | 8 | 200 | 1.70 | 115 | 0.16 | 0.968 | 2.0 | 0 | no |
+| 406 mm, pupila 7 | 2 | 52 | 6.54 | 114 | -0.01 | 0.995 | 44.0 | 31 | sí |
+| 406 mm, pupila 7 | 6 | 52 | 6.54 | 114 | -0.01 | 0.967 | 1.0 | 0 | no |
+| 406 mm, pupila 7 | 8 | 52 | 6.54 | 114 | -0.01 | 0.911 | 0.0 | 0 | no |
+| 100 mm, pupila 7 | 2 | 30 | 11.33 | 119 | 0.40 | 0.996 | 36.0 | 25 | sí |
+| 100 mm, pupila 7 | 6 | 30 | 11.33 | 119 | 0.40 | 0.978 | 10.0 | 2 | no |
+| 100 mm, pupila 7 | 8 | 30 | 11.33 | 119 | 0.40 | 0.947 | 3.0 | 0 | no |
+| 200 mm, pupila 5 | 2 | 22 | 15.58 | 117 | 0.15 | 0.995 | 17.0 | 11 | sí |
+| 200 mm, pupila 5 | 6 | 22 | 15.58 | 117 | 0.15 | 0.970 | 0.0 | 0 | no |
+| 200 mm, pupila 5 | 8 | 22 | 15.58 | 117 | 0.15 | 0.919 | 0.0 | 0 | no |
+| 200 mm, pupila 7, lienzo 1440 | 2 | 100 | 1.70 | 115 | 0.16 | 0.991 | 142.0 | 85.5 | sí |
+| 200 mm, pupila 7, lienzo 1440 | 6 | 100 | 1.70 | 115 | 0.16 | 0.982 | 12.0 | 9 | sí |
+| 200 mm, pupila 7, lienzo 1440 | 8 | 100 | 1.70 | 115 | 0.16 | 0.954 | 4.0 | 0 | no |
+
+## Revisión en Chrome (criterio 6 del ticket)
+
+HeadlessChrome/159.0.0.0, 30-12-2026. `vistaGaia` con una sola estrella blanca en el centro, 200 mm f/6, SQM 21, pupila de 7 mm, AFOV 68°,
+lienzo de 720 px. Píxeles de la espiga derecha, desde el centro de la estrella y por tanto con la zona del disco, en que la vista con araña
+lleva 5 niveles o más que sin ella; entre paréntesis, la diferencia mayor. Captura de 92018e0: `cruz_882.png` (arriba g 2, abajo g 8).
+
+estrella | árbol | 22× | 30× | 48× | 100× | 200×
+g 2 | 24db396 | 73 (84) | 72 (83) | 72 (83) | 72 (83) | 71 (82)
+g 2 | 00a097f | 19 (26) | 27 (60) | 48 (118) | 84 (136) | 120 (116)
+g 2 | 92018e0 | 19 (26) | 27 (61) | 48 (118) | 84 (136) | 121 (116)
+g 8 | 24db396 | 2 (7) | 1 (7) | 1 (7) | 1 (6) | 1 (5)
+g 8 | 00a097f | 0 (2) | 0 (3) | 0 (4) | 0 (3) | 0 (1)
+g 8 | 92018e0 | 0 (2) | 0 (3) | 0 (4) | 0 (3) | 0 (1)
