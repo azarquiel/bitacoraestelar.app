@@ -29,6 +29,9 @@ Casos malos: la ley de 24db396, brazo de 2 mm, y el modelo con el espejo en 200 
 | 200 mm, pupila 5 | 2 | 22 | 0.995 | 117 | 0.15 | 0.935 | 1644 | 98.15 | 1.995 | 0.995 | 0.781 | 0.633 |
 | 200 mm, pupila 5 | 6 | 22 | 0.970 | 117 | 0.15 | 2.421 | 257 | 9.15 | 1.970 | 0.970 | 0.758 | 0.614 |
 | 200 mm, pupila 5 | 8 | 22 | 0.919 | 117 | 0.15 | 2.185 | 101 | -0.85 | 1.929 | 0.919 | 0.713 | 0.575 |
+| 200 mm, pupila 7, lienzo 1440 | 2 | 100 | 0.991 | 115 | 0.16 | 0.017 | 179 | 38.16 | 1.991 | 0.991 | 0.991 | 0.991 |
+| 200 mm, pupila 7, lienzo 1440 | 6 | 100 | 0.982 | 115 | 0.16 | 0.045 | 28 | -50.84 | 1.982 | 0.982 | 0.982 | 0.982 |
+| 200 mm, pupila 7, lienzo 1440 | 8 | 100 | 0.954 | 115 | 0.16 | 0.041 | 11 | -60.84 | 1.956 | 0.954 | 0.954 | 0.954 |
 
 Potencia: grosores de brazo, de 0,30 a 3,00 mm de 0,01 en 0,01, que pasan cada listón en todas sus celdas.
   L882-1: 3 grosores, de 1 a 1.02 mm
@@ -39,47 +42,48 @@ Fase: forma (%) entre la cruz en un vértice y la misma movida medio píxel en d
   g 6 a 12 mm: 25.1
   g 8 a 55 mm: 25.9
 
-El corte, 0.02 cielos por píxel, son 0.48 niveles de 255.
+El corte, 0.02 cielos por píxel, son 0.48 niveles de 255 en el marco lineal; en pantalla, los que añade la luz extensa:
+  22×: 0.36; 30×: 0.35; 48×: 0.23; 100×: 0.07; 200×: 0.02
 Con el secundario en 0,20 y 0,33 veces el espejo, la luz es la de 0,25 por:
   22×: 1.052 y 0.927
   200×: 1.042 y 0.940
 
 Pantalla, por el pintarFot de producción: niveles que añade la espiga derecha fuera del disco (pico) y píxeles con 5 o más (hasta 180).
-Extensa: la cruz entra como luz difusa, la que pierde brillo con la pupila de salida. Puntual: como las estrellas, sin perderlo
-(v de la fórmula, sin el realce de adaptacionLocal, que solo suma: es un mínimo).
+Extensa: la cruz entra como luz difusa, la que pierde brillo con la pupila de salida. Puntual: como las estrellas, sin perderlo.
+Vieja: la ley de 24db396, puntual.
 
-| g | M | extensa: pico (DN) | extensa: px | ¿se ve? | puntual: v junto al disco | puntual: px | ¿se ve? |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 22 | 14.0 | 9 | sí | 4.1 | 11 | sí |
-| 2 | 30 | 40.0 | 19 | sí | 36.2 | 25 | sí |
-| 2 | 48 | 41.0 | 40 | sí | 25.2 | 66 | sí |
-| 2 | 100 | 137.0 | 85 | sí | 118.3 | 166 | sí |
-| 2 | 200 | 123.0 | 120 | sí | 145.8 | 164 | sí |
-| 5 | 22 | 1.0 | 0 | no | 0.3 | 0 | no |
-| 5 | 30 | 3.0 | 0 | no | 4.8 | 0 | no |
-| 5 | 48 | 4.0 | 0 | no | 2.7 | 6 | sí |
-| 5 | 100 | 22.0 | 12 | sí | 54.2 | 40 | sí |
-| 5 | 200 | 20.0 | 31 | sí | 81.2 | 135 | sí |
-| 6 | 22 | 0.0 | 0 | no | 0.1 | 0 | no |
-| 6 | 30 | 1.0 | 0 | no | 2.0 | 0 | no |
-| 6 | 48 | 2.0 | 0 | no | 1.1 | 0 | no |
-| 6 | 100 | 11.0 | 8 | sí | 35.6 | 24 | sí |
-| 6 | 200 | 9.0 | 19 | sí | 60.3 | 85 | sí |
-| 7 | 22 | 1.0 | 0 | no | 1.5 | 0 | no |
-| 7 | 30 | 4.0 | 0 | no | 5.6 | 1 | no |
-| 7 | 48 | 8.0 | 4 | no | 14.7 | 6 | sí |
-| 7 | 100 | 8.0 | 11 | sí | 29.4 | 20 | sí |
-| 7 | 200 | 4.0 | 0 | no | 43.4 | 54 | sí |
-| 8 | 22 | 0.0 | 0 | no | 0.6 | 0 | no |
-| 8 | 30 | 2.0 | 0 | no | 2.4 | 0 | no |
-| 8 | 48 | 4.0 | 0 | no | 6.9 | 2 | no |
-| 8 | 100 | 4.0 | 0 | no | 16.1 | 16 | sí |
-| 8 | 200 | 2.0 | 0 | no | 26.7 | 44 | sí |
-| 11 | 22 | 0.0 | 0 | no | 0.0 | 0 | no |
-| 11 | 30 | 0.0 | 0 | no | 0.0 | 0 | no |
-| 11 | 48 | 1.0 | 0 | no | 0.6 | 0 | no |
-| 11 | 100 | 1.0 | 0 | no | 1.4 | 0 | no |
-| 11 | 200 | 0.0 | 0 | no | 2.9 | 0 | no |
+| g | M | extensa: pico (DN) | extensa: px | ¿se ve? | puntual: pico (DN) | puntual: px | ¿se ve? | vieja: pico (DN) | vieja: px | ¿se ve? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 22 | 14.0 | 9 | sí | 16.0 | 11 | sí | 83.0 | 65 | sí |
+| 2 | 30 | 40.0 | 19 | sí | 41.0 | 27 | sí | 83.0 | 65 | sí |
+| 2 | 48 | 41.0 | 40 | sí | 59.0 | 79 | sí | 84.0 | 66 | sí |
+| 2 | 100 | 137.0 | 85 | sí | 162.0 | 166 | sí | 84.0 | 67 | sí |
+| 2 | 200 | 123.0 | 120 | sí | 201.0 | 164 | sí | 83.0 | 63 | sí |
+| 5 | 22 | 1.0 | 0 | no | 1.0 | 0 | no | 16.0 | 5 | sí |
+| 5 | 30 | 3.0 | 0 | no | 5.0 | 1 | no | 16.0 | 5 | sí |
+| 5 | 48 | 4.0 | 0 | no | 8.0 | 8 | sí | 16.0 | 6 | sí |
+| 5 | 100 | 22.0 | 12 | sí | 71.0 | 52 | sí | 17.0 | 6 | sí |
+| 5 | 200 | 20.0 | 31 | sí | 109.0 | 137 | sí | 16.0 | 5 | sí |
+| 6 | 22 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 6 | 30 | 1.0 | 0 | no | 2.0 | 0 | no | 1.0 | 0 | no |
+| 6 | 48 | 2.0 | 0 | no | 3.0 | 0 | no | 1.0 | 0 | no |
+| 6 | 100 | 11.0 | 8 | sí | 45.0 | 29 | sí | 1.0 | 0 | no |
+| 6 | 200 | 9.0 | 19 | sí | 80.0 | 87 | sí | 1.0 | 0 | no |
+| 7 | 22 | 1.0 | 0 | no | 1.0 | 0 | no | 11.0 | 2 | no |
+| 7 | 30 | 4.0 | 0 | no | 5.0 | 1 | no | 11.0 | 2 | no |
+| 7 | 48 | 8.0 | 4 | no | 15.0 | 6 | sí | 11.0 | 2 | no |
+| 7 | 100 | 8.0 | 11 | sí | 35.0 | 21 | sí | 11.0 | 2 | no |
+| 7 | 200 | 4.0 | 0 | no | 54.0 | 64 | sí | 6.0 | 1 | no |
+| 8 | 22 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 8 | 30 | 2.0 | 0 | no | 2.0 | 0 | no | 0.0 | 0 | no |
+| 8 | 48 | 4.0 | 0 | no | 7.0 | 3 | no | 1.0 | 0 | no |
+| 8 | 100 | 4.0 | 0 | no | 16.0 | 17 | sí | 1.0 | 0 | no |
+| 8 | 200 | 2.0 | 0 | no | 30.0 | 44 | sí | 0.0 | 0 | no |
+| 11 | 22 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 30 | 0.0 | 0 | no | 0.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 48 | 1.0 | 0 | no | 1.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 100 | 1.0 | 0 | no | 2.0 | 0 | no | 0.0 | 0 | no |
+| 11 | 200 | 0.0 | 0 | no | 3.0 | 0 | no | 0.0 | 0 | no |
 
 Extensa: la magnitud más débil cuya cruz se ve, de 0,5 en 0,5. Entre paréntesis, la del ojo (§ 5 de la nota, ±1 mag).
   22×: 2.0 (4.5)
@@ -87,3 +91,25 @@ Extensa: la magnitud más débil cuya cruz se ve, de 0,5 en 0,5. Entre paréntes
   48×: 4.5 (5.1)
   100×: 7.5 (5.7)
   200×: 6.5 (6.2)
+
+Potencia de L882-6: la luz de la ley por un factor. Regla: g 2 se ve a los cinco aumentos y con 3 veces más píxeles a 200× que a 22×, y g 8
+a ninguno. Diferencia: la mayor, en niveles, entre esa cruz y la de la ley en las diez celdas (listón, 1).
+
+| factor | ¿pasa la regla? | diferencia (DN) |
+| --- | --- | --- |
+| 0.25 | no | 76.0 |
+| 0.5 | no | 44.0 |
+| 0.7 | sí | 24.0 |
+| 0.8 | sí | 15.0 |
+| 0.9 | sí | 7.0 |
+| 0.95 | sí | 4.0 |
+| 1 | sí | 0.0 |
+| 1.05 | sí | 4.0 |
+| 1.1 | sí | 7.0 |
+| 1.2 | sí | 14.0 |
+| 1.5 | sí | 32.0 |
+| 2 | no | 58.0 |
+| 4 | no | 124.0 |
+
+Color en pantalla, rojo menos azul en el píxel más vivo de la espiga, estrella de g 2 y BP−RP 2 (listón, 10 o más; gris, 0):
+  22×: 14; 30×: 40; 48×: 39; 100×: 120; 200×: 112

@@ -7,6 +7,7 @@
      node scripts/test_cruz_882.js                → el test
      node scripts/test_cruz_882.js --tabla        → lo que mide el render, celda a celda
      node scripts/test_cruz_882.js --prediccion   → lo que dará la ley, sin la cruz del render
+     node scripts/test_cruz_882.js --grande       → la ley en el lienzo de 1440 px
      node scripts/test_cruz_882.js --huella       → SHA-1 de la capa y de la pantalla sin araña */
 'use strict';
 var H = require('./harness_auditoria_estrellas.js');
@@ -14,8 +15,8 @@ var R = global.window.BitacoraGaiaRender;
 var FES = [55, 40, 25, 12, 6], GS = [2, 6, 8];   // 22, 30, 48, 100 y 200×
 var RANGO = 11.5, SEP = 555e-6 * 206264.806;     // SEP: primer mínimo con un brazo de 1 mm, en segundos de arco
 var CORTE = 0.02, VENTANA = 360;
-// Fuera del equipo de referencia: otra apertura y otra pupila del ojo.
-var OTROS = [{ D: 406, f: 2080, fe: 40 }, { D: 100, f: 600, fe: 20 }, { P: 5, fe: 55 }];
+// Fuera del equipo de referencia: otra apertura, otra pupila del ojo y el lienzo mayor de producción (PROC_MAX_GAIA).
+var OTROS = [{ D: 406, f: 2080, fe: 40 }, { D: 100, f: 600, fe: 20 }, { P: 5, fe: 55 }, { size: 1440, fe: 12 }];
 
 /* La cruz de una rendija en la celda op (la del arnés): su luz entera, en cielos por píxel. */
 function modelo(op, w) {
@@ -25,9 +26,14 @@ function modelo(op, w) {
 }
 function valor(F) { return 255 * 2.5 * Math.log10(1 + F) / RANGO; }
 function suma(mapa, x, y, F) { var k = x + ',' + y; mapa[k] = (mapa[k] || 0) + F; }
-function cuatro(mapa, i, F) {
-  [0, -1].forEach(function (fila) { suma(mapa, i, fila, F); suma(mapa, -1 - i, fila, F); suma(mapa, fila, i, F); suma(mapa, fila, -1 - i, F); });
+// m: filas a cada lado del eje, 1 con 720 px y más con un lienzo mayor; la última puede ir a medias. F, la luz de las m juntas.
+function cuatro(mapa, i, F, m) {
+  for (var j = 0; j < (m || 1); j++) {
+    var f = F * Math.min(1, (m || 1) - j) / (m || 1);
+    [j, -1 - j].forEach(function (fila) { suma(mapa, i, fila, f); suma(mapa, -1 - i, fila, f); suma(mapa, fila, i, f); suma(mapa, fila, -1 - i, f); });
+  }
 }
+function escala(op) { return Math.max(1, (op.size || H.REF.size) / 720); }
 
 /* Las dos cruces, píxel a píxel y sin el render. La vieja es la de 24db396 (largo por brillo, sin
    aumento); la nueva, la ley del ADR 0071 con su corte. Sirven de predicción y de caso malo. */
@@ -40,10 +46,10 @@ function cruzVieja(g) {
   return mapa;
 }
 function cruzLey(op, w) {
-  var m = modelo(op, w || 1), paso = m.px * (w || 1) / SEP, mapa = {}, pico = m.luz * paso / 4;
+  var m = modelo(op, w || 1), paso = m.px * (w || 1) / SEP, mapa = {}, filas = escala(op), pico = m.luz * paso / 4 / filas;
   for (var i = 0; i < (op.size || H.REF.size) / 2 && (i === 0 ? pico > CORTE : i < Math.sqrt(pico / CORTE) / Math.PI / paso); i++) {
     var a = 2 * Math.PI * (i + 0.5) * paso, b = a * 50 / 555;
-    cuatro(mapa, i, pico * 2 * (1 - Math.cos(a) * Math.sin(b) / b) / (a * a));
+    cuatro(mapa, i, filas * pico * 2 * (1 - Math.cos(a) * Math.sin(b) / b) / (a * a), op.dosFilas ? 1 : filas);
   }
   return mapa;
 }
@@ -62,18 +68,40 @@ function errorMinimo(op, mapa) { return H.primerMinimo(mapa) - SEP / modelo(op, 
 function luz(op, mapa) { return H.sumaMapa(mapa) / modelo(op, 1).luz; }
 function pasa1(op, mapa) { return Math.abs(errorMinimo(op, mapa)) <= 1; }
 function pasa2(op, mapa) { return Math.abs(luz(op, mapa) - 1) <= 0.2; }
-/* L882-6: lo que la espiga derecha añade en pantalla fuera del disco. pico, en niveles; largo, los
-   píxeles con 5 o más, hasta 180. Se ve si son 5 o más. Con cruz (un mapa), esa en vez de la del render. */
-function pantalla(op, cruz) {
-  var o = Object.assign({ conCapa: true, ventana: VENTANA }, op), sin = H.medir(o), m = VENTANA / 2, r = { pico: 0, largo: 0 };
-  var con = H.medir(Object.assign(cruz ? { cruz: cruz } : { arana: true }, o));
+/* L882-6: lo que la espiga derecha añade en pantalla fuera del disco. pico, en niveles; largo, los píxeles con
+   5 o más, hasta 180, en píxeles de un lienzo de 720. Se ve si son 5 o más. Con cruz (un mapa), esa en vez de la
+   del render, como luz extensa o, con puntual, como la de las estrellas. perfil: lo que añade cada píxel; color:
+   rojo menos azul en el más vivo. */
+var SIN = {};
+function pantalla(op, cruz, puntual) {
+  var e = escala(op), o = Object.assign({ conCapa: true, ventana: VENTANA * e }, op), clave = JSON.stringify(o), m = VENTANA / 2 * e;
+  var sin = SIN[clave] || (SIN[clave] = H.medir(o)), r = { pico: 0, largo: 0, color: 0, perfil: [] };
+  var con = H.medir(Object.assign(cruz ? { cruz: cruz, puntual: puntual } : { arana: true }, o));
   r.borde = Math.ceil(Math.max(sin.plan.Rtot, sin.plan.Ra)) + 1;
   for (var i = r.borde; i < m; i++) {
-    var e = con.pantalla.dn(m + i, m) - sin.pantalla.dn(m + i, m);
-    r.pico = Math.max(r.pico, e); if (e >= 5) r.largo++;
+    var d = con.pantalla.dn(m + i, m) - sin.pantalla.dn(m + i, m);
+    if (d > r.pico) { r.pico = d; r.color = con.pantalla.canal(m + i, m, 0) - con.pantalla.canal(m + i, m, 2); }
+    if (d >= 5) r.largo += 1 / e;
+    r.perfil.push(d);
   }
   r.seVe = r.largo >= 5;
   return r;
+}
+// La mayor diferencia, píxel a píxel, entre dos perfiles de pantalla.
+function difieren(a, b) { return Math.max.apply(null, a.perfil.map(function (v, i) { return Math.abs(v - b.perfil[i]); })); }
+// La regla de L882-6 sobre las pantallas de g 2 y de g 8, en el orden de FES.
+function pasa6(g2, g8) {
+  return g2.every(function (p) { return p.seVe; }) && g2[4].largo >= 3 * g2[0].largo && g8.every(function (p) { return !p.seVe; });
+}
+function por(mapa, k) { var b = {}; Object.keys(mapa).forEach(function (q) { b[q] = mapa[q] * k; }); return b; }
+/* El color que dará la ley en pantalla, rojo menos azul en el píxel más vivo: cada canal, con la luz de la cruz por
+   la del color de la estrella en ese canal. Son tres pasadas grises, así que el realce va por canal y no por la media. */
+function colorLey(op) {
+  var col = R.planEstrellas([[56.75, 24.117, op.g, op.bprp]], { ra: 56.75, dec: 24.117, arcmin: 60, mlim: 12, afov: 68, apertura: 200, conGlow: true, arana: false }, 720)[0].col;
+  var luces = [0, 2].map(function (ch) { var c = col[ch] / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+  var rojo = pantalla(op, por(cruzLey(op), luces[0])).perfil, azul = pantalla(op, por(cruzLey(op), luces[1])).perfil;
+  var i = rojo.indexOf(Math.max.apply(null, rojo));
+  return rojo[i] - azul[i];
 }
 // La cruz que pinta el render, en flujo.
 function cruzRender(op) {
@@ -88,7 +116,7 @@ function cabecera(c) { console.log(''); fila(c); fila(c.map(function () { return
 function celdas(gs, fes) { return [].concat.apply([], gs.map(function (g) { return fes.map(function (fe) { return { g: g, fe: fe }; }); })); }
 var CELDAS1 = celdas([2, 6], [25, 12, 6]), CELDAS2 = celdas(GS, FES);
 var CELDAS2B = [].concat.apply([], OTROS.map(function (o) { return GS.map(function (g) { return Object.assign({ g: g }, o); }); }));
-function equipo(op) { return (op.D || H.REF.D) + ' mm, pupila ' + (op.P || H.REF.P); }
+function equipo(op) { return (op.D || H.REF.D) + ' mm, pupila ' + (op.P || H.REF.P) + (op.size ? ', lienzo ' + op.size : ''); }
 
 function tabla() {
   console.log('Cruz medida (con araña menos sin ella). Marco lineal, en cielos por píxel; las tres últimas, marco pantalla.');
@@ -124,7 +152,8 @@ function prediccion() {
     console.log('  g ' + c[0] + ' a ' + c[1] + ' mm: ' + t(100 * H.forma(a, sinAnclar(a)), 1));
   });
 
-  console.log('\nEl corte, ' + CORTE + ' cielos por píxel, son ' + t(valor(CORTE), 2) + ' niveles de 255.');
+  console.log('\nEl corte, ' + CORTE + ' cielos por píxel, son ' + t(valor(CORTE), 2) + ' niveles de 255 en el marco lineal; en pantalla, los que añade la luz extensa:');
+  console.log('  ' + FES.map(function (fe) { return t(H.REF.f / fe, 0) + '×: ' + t(nivelExtenso(CORTE, fe), 2); }).join('; '));
   console.log('Con el secundario en 0,20 y 0,33 veces el espejo, la luz es la de 0,25 por:');
   [22, 200].forEach(function (M) {
     var ojo = Math.min(200, 7 * M);
@@ -132,13 +161,12 @@ function prediccion() {
   });
 
   console.log('\nPantalla, por el pintarFot de producción: niveles que añade la espiga derecha fuera del disco (pico) y píxeles con 5 o más (hasta 180).');
-  console.log('Extensa: la cruz entra como luz difusa, la que pierde brillo con la pupila de salida. Puntual: como las estrellas, sin perderlo');
-  console.log('(v de la fórmula, sin el realce de adaptacionLocal, que solo suma: es un mínimo).');
-  cabecera(['g', 'M', 'extensa: pico (DN)', 'extensa: px', '¿se ve?', 'puntual: v junto al disco', 'puntual: px', '¿se ve?']);
+  console.log('Extensa: la cruz entra como luz difusa, la que pierde brillo con la pupila de salida. Puntual: como las estrellas, sin perderlo.');
+  console.log('Vieja: la ley de 24db396, puntual.');
+  cabecera(['g', 'M', 'extensa: pico (DN)', 'extensa: px', '¿se ve?', 'puntual: pico (DN)', 'puntual: px', '¿se ve?', 'vieja: pico (DN)', 'vieja: px', '¿se ve?']);
   celdas([2, 5, 6, 7, 8, 11], FES).forEach(function (op) {
-    var n = cruzLey(op), p = pantalla(op, n), largo = 0;
-    for (var i = p.borde; i < 180; i++) if (valor(n[i + ',0'] || 0) >= 5) largo++;
-    fila([op.g, t(modelo(op, 1).M, 0), t(p.pico, 1), p.largo, p.seVe ? 'sí' : 'no', t(valor(n[p.borde + ',0'] || 0), 1), largo, largo >= 5 ? 'sí' : 'no']);
+    var n = cruzLey(op), p = [pantalla(op, n), pantalla(op, n, true), pantalla(op, cruzVieja(op.g), true)];
+    fila([].concat.apply([op.g, t(modelo(op, 1).M, 0)], p.map(function (q) { return [t(q.pico, 1), q.largo, q.seVe ? 'sí' : 'no']; })));
   });
   console.log('\nExtensa: la magnitud más débil cuya cruz se ve, de 0,5 en 0,5. Entre paréntesis, la del ojo (§ 5 de la nota, ±1 mag).');
   FES.forEach(function (fe, k) {
@@ -146,9 +174,40 @@ function prediccion() {
     for (var g = 2; g <= 8.5; g += 0.5) if (pantalla({ g: g, fe: fe }, cruzLey({ g: g, fe: fe })).seVe) ult = g;
     console.log('  ' + t(H.REF.f / fe, 0) + '×: ' + t(ult, 1) + ' (' + [4.5, 4.9, 5.1, 5.7, 6.2][k] + ')');
   });
+
+  console.log('\nPotencia de L882-6: la luz de la ley por un factor. Regla: g 2 se ve a los cinco aumentos y con 3 veces más píxeles a 200× que a 22×, y g 8');
+  console.log('a ninguno. Diferencia: la mayor, en niveles, entre esa cruz y la de la ley en las diez celdas (listón, 1).');
+  cabecera(['factor', '¿pasa la regla?', 'diferencia (DN)']);
+  var ley = fila5(2).concat(fila5(8));
+  [0.25, 0.5, 0.7, 0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.2, 1.5, 2, 4].forEach(function (k) {
+    var q = fila5(2, k).concat(fila5(8, k));
+    fila([k, pasa6(q.slice(0, 5), q.slice(5)) ? 'sí' : 'no', t(Math.max.apply(null, q.map(function (p, i) { return difieren(p, ley[i]); })), 1)]);
+  });
+
+  console.log('\nColor en pantalla, rojo menos azul en el píxel más vivo de la espiga, estrella de g 2 y BP−RP 2 (listón, 10 o más; gris, 0):');
+  console.log('  ' + FES.map(function (fe) { return t(H.REF.f / fe, 0) + '×: ' + t(colorLey({ g: 2, fe: fe, bprp: 2 }), 0); }).join('; '));
+}
+// Niveles que añade en pantalla una luz extensa F (cielos), lejos de la estrella y sin los 8 bits.
+function nivelExtenso(F, fe) {
+  var o = { g: 8, fe: fe, conCapa: true, salida8: false, ventana: VENTANA }, m = VENTANA / 2;
+  return H.medir(Object.assign({ cruz: { '100,100': F } }, o)).pantalla.dn(m + 100, m + 100) - H.medir(o).pantalla.dn(m + 100, m + 100);
+}
+// Las cinco pantallas de la ley para una magnitud, con su luz por k.
+function fila5(g, k) { return FES.map(function (fe) { return pantalla({ g: g, fe: fe }, por(cruzLey({ g: g, fe: fe }), k || 1)); }); }
+// Lienzo de 1440 px, el mayor de producción: la espiga ensancha con el lienzo o se queda en dos filas (caso malo).
+function grande() {
+  console.log('Lienzo de 1440 px: pantalla de la ley con el ancho escalado al lienzo y con las dos filas fijas (caso malo). Píxeles, de un lienzo de 720.');
+  cabecera(['g', 'M', 'escalado: pico (DN)', 'escalado: px', '¿se ve?', 'dos filas: pico (DN)', 'dos filas: px', '¿se ve?']);
+  celdas([2, 8], FES).forEach(function (op) {
+    op.size = 1440;
+    fila([].concat.apply([op.g, t(modelo(op, 1).M, 0)], [false, true].map(function (dos) {
+      var p = pantalla(op, cruzLey(Object.assign({ dosFilas: dos }, op))); return [t(p.pico, 1), p.largo, p.seVe ? 'sí' : 'no'];
+    })));
+  });
 }
 
-function huella() {
+/* SHA-1 de la capa y de la pantalla en siete celdas; la última lleva luz difusa, máscara y parche, que pintarFot trata aparte. */
+function huellas(arana) {
   var fs = require('fs'), path = require('path'), L = require('./lib_lienzo_software.js');
   function sha(a) { return require('crypto').createHash('sha1').update(Buffer.from(a.buffer, a.byteOffset, a.byteLength)).digest('hex'); }
   function csv(f) {
@@ -156,18 +215,28 @@ function huella() {
     var ig = cab.indexOf('phot_g_mean_mag') >= 0 ? cab.indexOf('phot_g_mean_mag') : cab.indexOf('g'), ib = cab.indexOf('bp_rp');
     return l.map(function (s) { var c = s.split(','); return [+c[0], +c[1], +c[ig], ib >= 0 && c[ib] !== '' ? +c[ib] : null]; });
   }
-  console.log('Sin araña: SHA-1 de la capa de estrellas y de los píxeles de pantalla.\n');
   var m45 = csv('scripts/fixtures/gaia/niebla_m45.csv'), m13 = csv('simulador_ocular/docs/validacion/m13_gaia_dr3.csv');
-  [['g 2 a 22×', [[56.75, 24.117, 2, null]], 56.75, 24.117, 200, 22], ['g 6 a 48×', [[56.75, 24.117, 6, null]], 56.75, 24.117, 200, 48], ['g 8 a 200×', [[56.75, 24.117, 8, null]], 56.75, 24.117, 200, 200],
-   ['M45, 200 mm, 30×', m45, 56.75, 24.117, 200, 30], ['M45, 406 mm, 52×', m45, 56.75, 24.117, 406, 52], ['M13, 406 mm, 52×', m13, 250.4234, 36.4613, 406, 52]].forEach(function (c) {
+  return [['g 2 a 22×', [[56.75, 24.117, 2, null]], 56.75, 24.117, 200, 22], ['g 6 a 48×', [[56.75, 24.117, 6, null]], 56.75, 24.117, 200, 48], ['g 8 a 200×', [[56.75, 24.117, 8, null]], 56.75, 24.117, 200, 200],
+   ['M45, 200 mm, 30×', m45, 56.75, 24.117, 200, 30], ['M45, 406 mm, 52×', m45, 56.75, 24.117, 406, 52], ['M13, 406 mm, 52×', m13, 250.4234, 36.4613, 406, 52], ['M45, 200 mm, 30×, con difuso', m45, 56.75, 24.117, 200, 30, true]].map(function (c) {
     var D = c[4], M = c[5], cielo = { pupilaSalida: D / M, pupilaOjo: 7, sqm: 21, transmision: 0.8, aumentos: M, perceptual: true };
     var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: 0.8, sqm: 21, pupilaOjo: 7 });
-    var capa = R.capaEstrellas(c[1], { ra: c[2], dec: c[3], arcmin: 68 * 60 / M, mlim: mlim, afov: 68, apertura: D, conGlow: true, carbono: false, carbonoMag: null, arana: false, pupilaOjo: 7 }, 720);
+    var capa = R.capaEstrellas(c[1], { ra: c[2], dec: c[3], arcmin: 68 * 60 / M, mlim: mlim, afov: 68, apertura: D, conGlow: true, carbono: false, carbonoMag: null, arana: !!arana, pupilaOjo: 7 }, 720);
     var ctx = L.crearLienzo(720, 720).getContext('2d');
-    R.pintarFot(new Float32Array(720 * 720), ctx, cielo, capa, 0);
-    console.log(c[0] + ': capa ' + sha(capa) + ', pantalla ' + sha(ctx.getImageData(0, 0, 720, 720).data));
+    var difuso = new Float32Array(720 * 720);
+    if (c[6]) {   // una mancha: la mitad derecha, marcada a media visibilidad; el tercio de arriba, con parche
+      cielo.difusoMask = new Float32Array(720 * 720).fill(-1); cielo.difusoParche = new Float32Array(720 * 720);
+      for (var i = 0; i < 720 * 720; i++) {
+        var x = i % 720 - 360, y = Math.floor(i / 720) - 360;
+        difuso[i] = 0.5 * Math.pow(10, -0.4 * 21) * Math.exp(-(x * x + y * y) / 3e4);
+        if (x > 0) cielo.difusoMask[i] = 0.5;
+        if (y < -120) cielo.difusoParche[i] = difuso[i] / 2;
+      }
+    }
+    R.pintarFot(difuso, ctx, cielo, capa, 0);
+    return c[0] + ': capa ' + sha(capa) + ', pantalla ' + sha(ctx.getImageData(0, 0, 720, 720).data);
   });
 }
+function huella() { console.log('Sin araña: SHA-1 de la capa de estrellas y de los píxeles de pantalla.\n\n' + huellas(false).join('\n')); }
 
 function test() {
   var fallos = 0;
@@ -188,10 +257,27 @@ function test() {
   console.log('3. En pantalla, la cruz de magnitud 2 se ve y se alarga con el aumento; la de magnitud 8 no se ve (L882-6)');
   var g2 = FES.map(function (fe) { return pantalla({ g: 2, fe: fe }); }), g8 = FES.map(function (fe) { return pantalla({ g: 8, fe: fe }); });
   function largos(a) { return a.map(function (p) { return p.largo; }).join(', '); }
-  ok(g2.every(function (p) { return p.seVe; }) && g2[4].largo > g2[0].largo, 'g 2, píxeles con 5 niveles o más: ' + largos(g2));
-  ok(g8.every(function (p) { return !p.seVe; }), 'g 8: ' + largos(g8));
+  ok(pasa6(g2, g8), 'píxeles con 5 niveles o más, g 2: ' + largos(g2) + '; g 8: ' + largos(g8));
+  var ley = fila5(2).concat(fila5(8)), dif = g2.concat(g8).map(function (p, i) { return difieren(p, ley[i]); });
+  ok(Math.max.apply(null, dif) <= 1, 'la pantalla es la de la ley, a 1 nivel como mucho: ' + dif.map(function (d) { return t(d, 1); }).join(', '));
+  function puntuales(g, ley) { return FES.map(function (fe) { return pantalla({ g: g, fe: fe }, ley({ g: g, fe: fe }), true); }); }
+  function vieja(op) { return cruzVieja(op.g); }
+  ok(!pasa6(puntuales(2, vieja), puntuales(8, vieja)), 'la ley de antes de #882 se rechaza');
+  ok(!pasa6(puntuales(2, cruzLey), puntuales(8, cruzLey)), 'la cruz sin perder brillo con la pupila de salida se rechaza');
+  [25, 12].forEach(function (fe) {
+    var op = { g: 8, fe: fe, size: 1440 }, p = pantalla(op), dos = pantalla(op, cruzLey(Object.assign({ dosFilas: true }, op)));
+    ok(!p.seVe && (fe !== 12 || dos.seVe), 'lienzo de 1440, g 8 a ' + t(modelo(op, 1).M, 0) + '×: ' + p.largo + ' px; con dos filas fijas, ' + dos.largo + (dos.seVe ? ', se rechaza' : ''));
+  });
+  var roja = { g: 2, fe: 12, bprp: 2 }, gris = pantalla(roja, cruzLey(roja));
+  ok(pantalla(roja).color >= 10 && gris.color < 10, 'la cruz de una estrella roja sale roja: ' + t(pantalla(roja).color, 0) + ' niveles de rojo menos azul; gris, ' + t(gris.color, 0) + ', se rechaza');
+
+  console.log('4. Sin araña no cambia nada: ni la capa ni la pantalla (L882-5)');
+  var antes = require('fs').readFileSync(__dirname + '/../simulador_ocular/docs/validacion/cruz_882_huella.txt', 'utf8').trim().split('\n').slice(-7);
+  var sin = huellas(false), con = huellas(true);
+  sin.forEach(function (h, i) { ok(h === antes[i], h.split(':')[0]); });
+  ok(con[3] !== antes[3] && con[6] !== antes[6], 'con araña, las dos de M45 a 30× cambian: se rechazan');
 
   console.log(fallos ? '\n✗ ' + fallos + ' fallo(s).' : '\n✓ Todo correcto.');
   process.exit(fallos ? 1 : 0);
 }
-if (require.main === module) ({ '--tabla': tabla, '--prediccion': prediccion, '--huella': huella }[process.argv[2]] || test)();
+if (require.main === module) ({ '--tabla': tabla, '--prediccion': prediccion, '--huella': huella, '--grande': grande }[process.argv[2]] || test)();

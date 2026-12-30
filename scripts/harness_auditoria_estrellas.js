@@ -96,6 +96,9 @@ function medir(op) {
   R.config.topeCapa = op.recorte !== false ? 255 : Infinity;   // el rasterizado por área (#664) lleva su propio tope
   try { capa = R.capaEstrellas([fila], opEst, SIZE); }
   finally { Object.assign(L.opciones, antes); R.config.rasterArea = rasterAntes; R.config.topeCapa = 255; }
+  // La cruz viaja aparte (capa.cruz, #882): en el marco lineal se suma a los discos; pintarFot recibe la capa tal cual.
+  var capaFot = capa, cruz = capa.cruz;
+  if (cruz) capa = Float64Array.from(capa, function (v, k) { return cruz[k] > 0 ? R.valorDeFlujo(R.flujoDeValor(v, 1, rango) + cruz[k], 1, rango) : v; });
   var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
@@ -122,23 +125,32 @@ function medir(op) {
   // op.ventana (#810): solo los N px centrales, con el desenfoque del lienzo entero. Da la misma Σ
   // y cuesta nueve veces menos con 240; la estrella tiene que estar en el centro del campo.
   if (op.ventana) {
-    var N = op.ventana, o = (SIZE - N) / 2, trozo = new capa.constructor(N * N * 3);
-    for (var j = 0; j < N; j++) trozo.set(capa.subarray(((j + o) * SIZE + o) * 3, ((j + o) * SIZE + o + N) * 3), j * N * 3);
-    L.opciones.blur = SIZE / N; capa = trozo; SIZE = N; x0 -= o; y0 -= o;
+    var N = op.ventana, o = (SIZE - N) / 2;
+    var recortar = function (a) {
+      var trozo = new a.constructor(N * N * 3);
+      for (var j = 0; j < N; j++) trozo.set(a.subarray(((j + o) * SIZE + o) * 3, ((j + o) * SIZE + o + N) * 3), j * N * 3);
+      return trozo;
+    };
+    capaFot = recortar(capaFot); if (cruz) capaFot.cruz = recortar(cruz);
+    L.opciones.blur = SIZE / N; SIZE = N; x0 -= o; y0 -= o;
   }
   var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
   if (op.salida8 === false) Object.assign(L.opciones, { recorte: false, redondeo: false });   // sin los 8 bits de pintarFot
   var px;
-  // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida.
+  // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida;
+  // con op.puntual, sumado a la capa de estrellas, que no lo pierde.
   var difuso = new Float32Array(SIZE * SIZE);
+  if (op.cruz && op.puntual) capaFot = Float32Array.from(capaFot);
+  else if (op.cruz) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
   if (op.cruz) {
-    cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(-1);
     Object.keys(op.cruz).forEach(function (k) {
       var c = k.split(','), x = Math.round(x0) + +c[0], y = Math.round(y0) + +c[1], q = y * SIZE + x;
-      if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+      if (!(x >= 0 && y >= 0 && x < SIZE && y < SIZE)) return;
+      if (!op.puntual) { difuso[q] = op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+      else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = R.valorDeFlujo(R.flujoDeValor(capaFot[q * 3 + ch], 1, rango) + op.cruz[k], 1, rango);
     });
   }
-  try { R.pintarFot(difuso, ctx, cielo, capa, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }
+  try { R.pintarFot(difuso, ctx, cielo, capaFot, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }
   finally { Object.assign(L.opciones, antes, { blur: 1 }); }
   function dn(x, y) { var k = (y * SIZE + x) * 4; return (px[k] + px[k + 1] + px[k + 2]) / 3; }
   var esquinas = [dn(1, 1), dn(SIZE - 2, 1), dn(1, SIZE - 2), dn(SIZE - 2, SIZE - 2)].sort(function (a, b) { return a - b; });
@@ -154,7 +166,8 @@ function medir(op) {
   }
   var pan = fwhmRadial(muestrasDN);
   res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, n: nDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
-  if (op.conCapa) res.pantalla.dn = dn;   // dn(x, y): el nivel de cada píxel (#882)
+  // dn(x, y): el nivel de cada píxel; canal(x, y, ch), el de un canal (#882).
+  if (op.conCapa) { res.pantalla.dn = dn; res.pantalla.canal = function (x, y, ch) { return px[(y * SIZE + x) * 4 + ch]; }; }
   return res;
 }
 
@@ -355,7 +368,7 @@ if (require.main === module) {
    estrella con araña menos la misma sin ella deja sola la espiga (#808). Las dos,
    medidas con conCapa. El origen es el vértice de píxel más cercano a la estrella. */
 function mapaFlujo(con, sin) {
-  var mapa = {}, N = REF.size, X = Math.round(con.x), Y = Math.round(con.y);
+  var mapa = {}, N = Math.round(Math.sqrt(con.capa.length / 3)), X = Math.round(con.x), Y = Math.round(con.y);
   for (var i = 0; i < N * N; i++) {
     var e = R.flujoDeValor(con.capa[i * 3 + 1], 1, con.rango) - (sin ? R.flujoDeValor(sin.capa[i * 3 + 1], 1, con.rango) : 0);
     if (Math.abs(e) > 1e-9) mapa[(i % N - X) + ',' + (Math.floor(i / N) - Y)] = e;
