@@ -13,6 +13,7 @@
    3. Un objeto compacto, de contraste 100 con el cielo, no llega a 250 DN en ninguna pupila.
    4. La capa entera, con una textura publicada (Abell 12): dos renders seguidos con el mismo `cielo`
       dan los mismos bytes. La luz del parche se acumula en un canal propio y no puede quedarse en él.
+   5. La niebla de debajo se juzga con el mismo umbral antes y después de llegar el parche (#857).
 
    node scripts/test_parche_contraste_856.js */
 'use strict';
@@ -141,6 +142,23 @@ capa().then(function (a) {
     ok(a.despues.equals(b.despues), 'dos renders seguidos con el mismo cielo dan los mismos bytes');
     ok(!cielo.difusoParche, 'la luz del parche no se queda en el cielo de quien llama');
   });
+}).then(function () {
+  /* 5. Niebla de contraste 0,3 en todo el campo, con su escala de juicio de 60'. La esquina queda fuera del parche. */
+  function esquina(p, th) {
+    var o = cieloDe(p), F = 0.3 * R.ctxFotometrico(o).Fcielo;
+    var lienzo = require(path.join(RAIZ, 'scripts/lib_lienzo_software.js')).crearLienzo(LADO, LADO).getContext('2d');
+    return PS1.ps1CapaGalaxias(new Float32Array(LADO * LADO).fill(F), lienzo, o, null,
+      { ra0: fila[2], dec0: fila[3], arcmin: 5, size: LADO, estrellas: [], apertura: D, thNiebla: th })
+      .then(function () { return lienzo.getImageData(0, 0, 1, 1).data[0]; });
+  }
+  ok(R.ctxFotometrico(cieloDe(5), 60).Cmin.toFixed(3) === '0.108' && R.ctxFotometrico(cieloDe(5)).Cmin.toFixed(3) === '0.202',
+    'a 5 mm el umbral es 0,108 con la escala de la niebla y 0,202 sin ella');
+  return [[5, 26, 24], [2, 5, 5], [1, 1, 1]].reduce(function (cadena, e) {
+    return cadena.then(function () { return Promise.all([esquina(e[0], 60), esquina(e[0])]); }).then(function (v) {
+      ok(v[0] === e[1], 'pupila ' + e[0] + ' mm: tras el repintado la niebla queda en ' + e[1] + ' DN (' + v[0] + ')');
+      ok(v[1] === e[2], 'pupila ' + e[0] + ' mm: sin su escala quedaría en ' + e[2] + ' DN (' + v[1] + ')');
+    });
+  }, Promise.resolve());
 }).catch(function (e) { ok(false, 'excepción: ' + (e && e.stack || e)); }).then(function () {
   if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
   console.log('\nTodo en verde');

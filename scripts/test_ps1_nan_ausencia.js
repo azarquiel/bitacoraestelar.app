@@ -33,7 +33,9 @@
    cambiar ese `NaN` por `0` —la semántica de antes—. Deja 6 aserciones en rojo:
    los tres anclajes A–D y los tres del pintado de B y D.
 
-   Sin red si los parches están en la caché del harness. */
+   Sin red: texturas publicadas de scripts/fixtures/dso, reducidas a los 1024 px
+   con que se tomó la línea base. A 2048 px, lo que pinta producción, E y F
+   fallan y no se sabe aún si es el pintado o el listón: #905. */
 'use strict';
 
 var fs = require('fs'), path = require('path');
@@ -54,11 +56,12 @@ if (!CAPTURAR && !fs.existsSync(BASE)) {
 global.window = {};
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js'));
+require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js'));
 var R = global.window.BitacoraGaiaRender;
 var CAT = global.window.BITACORA_GALAXIAS;
 var FOT = R.fot, PS1 = window.BitacoraPS1.cfg;
-var B = require('./lib_bajar_parche.js')(R, { respaldoHips: true });
+var PUB = require('./lib_parche_publicado.js')(RAIZ, window.BitacoraPS1, window.BitacoraPNG16);
 /* Los CSV de Gaia, versionados: estaban en `.scratch/quitar-general`, que
    tampoco lo guarda el repo, así que los casos E y F no podían correr en un
    clon nuevo ni aunque hubiera línea base. */
@@ -274,7 +277,7 @@ console.log('── sintético (A–D) ──');
 /* ═══ E: NGC 205 — huecos de estrellas saturadas ═══ */
 console.log('── E: NGC 205 ──');
 var gal205 = galDeFila(filaCat('NGC 205'));
-B.bajar(gal205.ra, gal205.dec, gal205.ladoArcmin, PS1.salida).then(function (F205) {
+PUB.fuenteReducida(filaCat('NGC 205'), PS1.salida).then(function (F205) {
   var nHuecos = 0;
   for (var i = 0; i < F205.datos.length; i++) if (!isFinite(F205.datos[i])) nHuecos++;
   nota('huecos crudos del stack: ' + nHuecos + ' px (' + (100 * nHuecos / F205.datos.length).toFixed(3) + ' %)');
@@ -311,7 +314,7 @@ B.bajar(gal205.ra, gal205.dec, gal205.ladoArcmin, PS1.salida).then(function (F20
   /* ═══ F: M51 — el foso desaparece sin discontinuidades ═══ */
   console.log('── F: M51 ──');
   var gal51 = galDeFila(filaCat('NGC 5194'));
-  return B.bajar(gal51.ra, gal51.dec, gal51.ladoArcmin, PS1.salida).then(function (F51) {
+  return PUB.fuenteReducida(filaCat('NGC 5194'), PS1.salida).then(function (F51) {
     var parche51 = cadena(gal51, F51, 'gaia_ngc5194.csv');
     var o51 = oDe(gal51);
     var difuso51 = pintar(parche51, o51);

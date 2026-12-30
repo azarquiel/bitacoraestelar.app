@@ -11,8 +11,8 @@
    máscara de no finitos, y que la PSF se aplique UNA sola vez por muchas veces
    que se repinte.
 
-   Necesita los parches en la caché de lib_bajar_parche.js (los deja el harness
-   de decisión la primera vez que corre, con red).
+   Sin red: texturas publicadas de scripts/fixtures/dso. Si falta una, rojo: con
+   PS1 caído este test salía verde sin medir ningún parche (#904).
 
    Uso:  node scripts/test_psf_produccion.js */
 'use strict';
@@ -20,10 +20,11 @@
 global.window = {};
 require('../resources/js/bitacora-gaia-render.js');
 require('../resources/js/bitacora-ps1.js');
+require('../resources/js/bitacora-png16.js');
 var R = global.window.BitacoraGaiaRender;
 var CFG = R.config, PS1 = window.BitacoraPS1.cfg, FOT = R.fot;
 var P = require('./lib_psf_parche.js')(R);
-var B = require('./lib_bajar_parche.js')(R);
+var PUB = require('./lib_parche_publicado.js')(require('path').join(__dirname, '..'), window.BitacoraPS1, window.BitacoraPNG16);
 
 var fallos = 0;
 function casi(a, e, tol, et) {
@@ -39,15 +40,14 @@ var OBJETOS = [
   { nombre: 'NGC 205',         ra:  10.09375, dec: 41.68639 }
 ];
 var APERTURAS = [80, 203, 457, 914];
-var LADO = 20.03;
 
 function correr(parches) {
 
-  /* `PS1.salida` es la constante de la fase 1 del ADR 0024, con la que se bajaron
+  /* `PS1.salida` es la constante de la fase 1 del ADR 0024, a la que se reducen
      los parches que este test mide. Desde la fase 2 ya NO es lo que pide
-     producción —el tamaño lo decide `ps1SalidaParche(lado)`, y a 20,03′ son
-     2048 px—: aquí se pina a propósito, para no volver a la red por un cambio
-     de resolución que este test no estudia. Quien mide la resolución es
+     producción —el tamaño lo decide `ps1SalidaParche(lado)`, y a 20′ son
+     2048 px—: aquí se pina a propósito, porque este test no estudia la
+     resolución. Quien mide la resolución es
      `scripts/test_resolucion_ps1.js`. */
   console.log('\n— 1. El parche medido es el de la fase 1, PS1.salida = 1024 —');
   casi(PS1.salida, 1024, 0, 'PS1.salida');
@@ -71,7 +71,7 @@ function correr(parches) {
   });
   OBJETOS.forEach(function (o) {
     var p = parches[o.nombre];
-    if (p) casi(p.ancho * p.escalaAs / 60, LADO, 0.02, o.nombre + ': lado del parche bajado (′)');
+    if (p) casi(p.ancho * p.escalaAs / 60, p.ladoArcmin, 0.02, o.nombre + ': lado del parche, el que declara su textura (′)');
   });
 
   console.log('\n— 3. θ_add de producción == θ_add del harness, en toda la rejilla —');
@@ -138,7 +138,7 @@ function correr(parches) {
      convolucionaría sobre el resultado anterior y el borrón se acumularía. */
   var p0 = parches[OBJETOS[0].nombre];
   if (p0) {
-    var parche = { datos: p0.datos, ancho: p0.ancho, alto: p0.alto, ladoArcmin: LADO };
+    var parche = { datos: p0.datos, ancho: p0.ancho, alto: p0.alto, ladoArcmin: p0.ladoArcmin };
     var d1 = window.BitacoraPS1.ps1DatosConPsf(parche, p0.escalaAs, 457);
     var d2 = window.BitacoraPS1.ps1DatosConPsf(parche, p0.escalaAs, 457);
     var d3 = window.BitacoraPS1.ps1DatosConPsf(parche, p0.escalaAs, 457);
@@ -190,14 +190,14 @@ function correr(parches) {
   // Y la comprobación de que a 512 px NO lo eran: la escala de antes del cambio.
   var pRef = parches[OBJETOS[0].nombre];
   if (pRef) {
-    var e512 = LADO * 60 / 512;
+    var e512 = pRef.ladoArcmin * 60 / 512;
     ok(P.sigmaPx(80, e512, null) < 0.5 && P.sigmaPx(914, e512, null) < 0.5,
       'a la escala de 512 px (' + e512.toFixed(2) + '″/px) las dos eran subpíxel: σ = ' +
       P.sigmaPx(80, e512, null).toFixed(3) + ' y ' + P.sigmaPx(914, e512, null).toFixed(3));
   }
 
   console.log('\n— 9. Y el signo es el correcto: más apertura, menos borrón añadido —');
-  var esc = LADO * 60 / PS1.salida, prev = Infinity;
+  var esc = PS1.ladoMax * 60 / PS1.salida, prev = Infinity;
   APERTURAS.forEach(function (D) {
     var t = window.BitacoraPS1.ps1ThetaAdd(D, esc);
     ok(t <= prev + 1e-12, D + ' mm: θ_add = ' + t.toFixed(4) + '″ (no crece con D)');
@@ -237,7 +237,7 @@ function correr(parches) {
      tiene que salir tal cual. */
   var p2 = parches[OBJETOS[0].nombre];
   if (p2) {
-    var pp = { datos: p2.datos, ancho: p2.ancho, alto: p2.alto, ladoArcmin: LADO };
+    var pp = { datos: p2.datos, ancho: p2.ancho, alto: p2.alto, ladoArcmin: p2.ladoArcmin };
     ok(window.BitacoraPS1.ps1DatosConPsf(pp, p2.escalaAs, 0) === p2.datos, 'sin apertura devuelve el array original');
     ok(window.BitacoraPS1.ps1DatosConPsf(pp, p2.escalaAs, undefined) === p2.datos, 'y con apertura indefinida, igual');
   }
@@ -252,7 +252,7 @@ function correr(parches) {
     var SIZE = 256, ARCMIN = 30;
     var cieloC = { pupilaSalida: 457 / 150, pupilaOjo: 7, sqm: 21.3, transmision: 0.82, aumentos: 150 };
     function pintar(D, cielo) {
-      var pr = { datos: pC.datos, ancho: pC.ancho, alto: pC.alto, ladoArcmin: LADO,
+      var pr = { datos: pC.datos, ancho: pC.ancho, alto: pC.alto, ladoArcmin: pC.ladoArcmin,
                  ra: OBJETOS[0].ra, dec: OBJETOS[0].dec, comps: [], pa: 0 };
       var lienzo = new Float32Array(SIZE * SIZE);
       window.BitacoraPS1.ps1PintarParche(lienzo, pr, { ra0: OBJETOS[0].ra, dec0: OBJETOS[0].dec,
@@ -291,9 +291,10 @@ function correr(parches) {
 var parches = {}, cadena = Promise.resolve();
 OBJETOS.forEach(function (o) {
   cadena = cadena.then(function () {
-    return B.bajar(o.ra, o.dec, LADO, PS1.salida).then(function (p) {
+    return PUB.fuenteReducida(PUB.fila(o.nombre.replace(/ \(.*/, '')), PS1.salida).then(function (p) {
       parches[o.nombre] = p;
-    }).catch(function (e) { console.error('  sin parche ' + o.nombre + ': ' + e.message); });
+    });
   });
 });
-cadena.then(function () { correr(parches); });
+cadena.then(function () { correr(parches); })
+  .catch(function (e) { console.error('  FALLA ' + (e && e.stack || e)); process.exit(1); });

@@ -49,7 +49,7 @@ ok(gris.length === 1 && gris[0].aGlow == null, 'control sin color, misma G: resu
 console.log('2. Alfa, tamaño, blur, aureola y espigas salen de V');
 [4, 8, 10.5].forEach(function (g) {
   var a = plan([[0, 0, g, ROJA]])[0], b = plan([[0, 0, g + dRoja, null]])[0];
-  ok(['alfa', 'Rtot', 'blur', 'aAur', 'L'].every(function (k) { return cerca(a[k], b[k], 1e-9); }),
+  ok(['alfa', 'Rtot', 'blur', 'aAur', 'g'].every(function (k) { return cerca(a[k], b[k], 1e-9); }),
     'G ' + g + ', BP−RP 1,5 se pinta como V ' + (g + dRoja).toFixed(3) + ' sin color');
 });
 var glowRoja = plan([[0, 0, MLIM + 0.5, ROJA]])[0], glowGris = plan([[0, 0, MLIM + 0.5 + dRoja, null]])[0];

@@ -25,9 +25,12 @@
    Sale con código 1 si el ratio se sale del listón.
 
    Uso:  node scripts/harness_costura_parche.js [--obj NGC6888] [--csv gaia_ngc6888.csv]
-         [--D 457.2] [--M 100] [--sqm 21.2] [--viaA | --viaB <arcmin>] [--png]
+         [--D 457.2] [--M 100] [--sqm 21.2] [--viaA | --viaB <arcmin>] [--png] [--publicado [--lado <arcmin>]]
    --viaA: monta el parche con la mlim del equipo (vía A, la de producción).
-   --viaB: quita las conservadas a menos de <arcmin> del borde (vía B, emulada). */
+   --viaB: quita las conservadas a menos de <arcmin> del borde (vía B, emulada).
+   --publicado: la textura publicada, sin red, en vez de bajar la imagen (#848).
+   --lado: recorta esa textura a un cuadrado de <arcmin>, centrado. El listón se fijó con
+     12,728′ y el ADR 0034 agrandó el lado publicado a 19,092′ (#869). */
 'use strict';
 
 var fs = require('fs'), path = require('path');
@@ -50,8 +53,22 @@ function fila(n) { for (var i = 0; i < CAT.length; i++) if (CAT[i][0] === n) ret
 var gaia = fs.readFileSync(path.join(__dirname, 'fixtures', 'gaia', arg.csv), 'utf8').trim().split('\n').slice(1)
   .map(function (l) { var t = l.split(','); return [parseFloat(t[0]), parseFloat(t[1]), parseFloat(t[2])]; });
 
+var PUB = null;
+if (arg.publicado) {
+  require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js'));   // el lado publicado
+  PUB = require('./lib_parche_publicado.js')(RAIZ, window.BitacoraPS1, require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js')));
+}
 var gal = P.galDeFila(fila(arg.obj));
-B.bajar(gal.ra, gal.dec, gal.ladoArcmin, PS1.salida).then(function (F) {
+function recorta(F) {
+  if (!(+arg.lado > 0)) return F;
+  var n = Math.min(F.ancho, F.alto, Math.round(+arg.lado * 60 / F.escalaAs)), d = new Float32Array(n * n);
+  var ox = Math.round((F.ancho - n) / 2), oy = Math.round((F.alto - n) / 2);
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) d[y * n + x] = F.datos[(y + oy) * F.ancho + x + ox];
+  gal.ladoArcmin = n * F.escalaAs / 60;
+  return Object.assign({}, F, { ancho: n, alto: n, datos: d,
+    wcs: F.wcs && Object.assign({}, F.wcs, { x0: F.wcs.x0 - ox, y0: F.wcs.y0 - oy }) });
+}
+(PUB ? PUB.fuenteProduccion(fila(arg.obj)).then(recorta) : B.bajar(gal.ra, gal.dec, gal.ladoArcmin, PS1.salida)).then(function (F) {
   var mlimMontaje = arg.viaA ? R.magLimite({ apertura: D, aumentos: M, sqm: SQM }) : undefined;
   var parche = P.montar(F, gal, gaia, CAT, mlimMontaje);   // --viaA: grano recortado a mlim (producción)
   /* --viaB <arcmin>: emula «desvanecer la conservación cerca del borde»: toda

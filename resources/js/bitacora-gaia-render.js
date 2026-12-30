@@ -234,8 +234,10 @@
        el techo de 27 de la Ec. 5 (A/B: SB_FONDO_NULO = null y
        SB_SUELO_PINTADO = 27). No toca Cmin ni H2c (ADR 0001). */
     SB_FONDO_NULO: 25.08,
-    /* Luz ambiente que refleja la pantalla, en fracción de su blanco: el «viewing
-       flare» del 1 % del sRGB (https://www.w3.org/Graphics/Color/sRGB.html). */
+    /* Luz ambiente que refleja la pantalla, en fracción de su blanco. El 1 % es el «viewing
+       flare» de la propuesta de sRGB de 1996 (https://www.w3.org/Graphics/Color/sRGB.html).
+       La norma IEC 61966-2-1 da menos: 0,2 cd/m² sobre 80, el 0,25 %. Por qué sigue en
+       0,01: ADR 0069, «Enmienda». */
     REFLEJO_PANTALLA: 0.01,
     // Ganancia del lado OSCURO en la adaptación local (relativa a REALCE, el lado
     // brillante). 1 = simétrico → las siluetas oscuras recortan contra el fondo.
@@ -303,6 +305,8 @@
     if (L >= 1) return 255;
     return 255 * (L <= 0.0031308 ? 12.92 * L : 1.055 * Math.pow(L, 1 / 2.4) - 0.055);
   }
+  // La inversa: luz relativa (0-1) de un código sRGB (0-255).
+  function luzSRGB(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
 
   /* Nivel de gris (0-255) del fondo de cielo. La luminancia de pantalla es
      proporcional al FLUJO del cielo —que es lo que mide una mag/arcsec²—, con
@@ -672,7 +676,17 @@
     var perceptual = !!o.perceptual && FOT.GAMMA_PERCEPTUAL !== 1;
     var salida = [new Float32Array(n), null, null];
     if (canales === 3) { salida[1] = new Float32Array(n); salida[2] = new Float32Array(n); }
-    var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO);
+    var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO), cruz = estrellas && estrellas.cruz;
+    /* Suma F y la imagen de PS1 (Fp) a la luminancia del cielo y lo devuelve a flujo equivalente.
+       La pantalla refleja luz (REFLEJO_PANTALLA) y se come el contraste de lo que
+       va cerca del negro. La imagen de PS1 lo recupera: su contraste con el cielo,
+       Fp/Fcielo, se conserva sobre ese reflejo, comprimido en lo que queda hasta el
+       blanco para que un objeto compacto no se queme (ADR 0069, #856). */
+    function sobreCielo(F, Fp) {
+      var base = (c.Fcielo + F) * c.dim * c.T / blanco;
+      var dn = codigoSRGB(base + enHueco(Fp * (c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA / c.Fcielo), 1 - base));
+      return dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
+    }
     for (var i = 0; i < n; i++) {
       // El desvanecido por umbral de contraste es para objetos EXTENSOS. A una
       // fuente puntual no se le aplica: su visibilidad la fija la magnitud
@@ -706,17 +720,11 @@
          así cae con la pupila de salida como en la retina. Se devuelve a flujo
          equivalente para que la suma con las estrellas siga la cadena de ADR 0043
          (P4). ADR 0057 (#780), ADR 0059 (#786), ADR 0064 (#799).
-         shortcut: las placas (sin perceptual) siguen la ley de contraste (dos leyes,
-         ADR 0007); unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
-      /* La pantalla refleja luz (REFLEJO_PANTALLA) y se come el contraste de lo que
-         va cerca del negro. La imagen de PS1 lo recupera: su contraste con el cielo,
-         Fp/Fcielo, se conserva sobre ese reflejo, comprimido en lo que queda hasta el
-         blanco para que un objeto compacto no se queme (ADR 0069, #856). */
-      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) {
-        var base = (c.Fcielo + difuso) * c.dim * c.T / blanco;
-        var dn = codigoSRGB(base + enHueco(Fp * (c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA / c.Fcielo), 1 - base));
-        difuso = dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
-      }
+         Solo la imagen de PS1 compensa el reflejo de la pantalla: ADR 0072 (#857).
+         shortcut: las placas (sin perceptual) siguen la ley de contraste;
+         unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
+      var luzDifusa = difuso;
+      if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) difuso = sobreCielo(difuso, Fp);
       for (var ch = 0; ch < canales; ch++) {
         var F = difuso;
         if (estrellas) {
@@ -745,10 +753,17 @@
         /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
            FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
            valorDeFlujo(F, Fcielo) de siempre. */
-        salida[ch][i] = c.nivelFondo + (c.FcieloEstrella === c.FcieloPintado
+        var nivel = c.FcieloEstrella === c.FcieloPintado
           ? valorDeFlujo(F, c.FcieloPintado, c.rango)
           : valorDeFlujo(difuso, c.FcieloPintado, c.rango)
-            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(difuso, c.FcieloEstrella, c.rango));
+            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(difuso, c.FcieloEstrella, c.rango);
+        /* La cruz de la araña es luz extensa: pierde con la pupila de salida, sin umbral ni realce. Se suma a la luz
+           ya pintada, no debajo de la estrella: debajo, con dos cielos, oscurecía el disco (ADR 0071, L882-8). */
+        if (cruz && cruz[i * 3 + ch] > 0) {
+          nivel = valorDeFlujo(flujoDeValor(nivel, c.FcieloPintado, c.rango)
+            + sobreCielo(luzDifusa + cruz[i * 3 + ch] * c.Fref, Fp) - difuso, c.FcieloPintado, c.rango);
+        }
+        salida[ch][i] = c.nivelFondo + nivel;
       }
     }
     var im = ctx.createImageData(SIZE, SIZE), k, j;
@@ -881,10 +896,10 @@
     // `mlim` (que ya integra apertura, aumentos, transmisión y cielo) en vez de
     // ser una magnitud absoluta.
     margenColorMag: 4.5, tinteNucleo: 0.8,
-    // capaEstrellas sin lienzo: disco y aureola por área (#664); glow y espigas, centrados en un
-    // vértice de píxel (#808). false: todo por el lienzo, como antes (diagnóstico).
+    // capaEstrellas sin lienzo: disco y aureola por área (#664); glow, centrado en un vértice de
+    // píxel (#808). false: los tres por el lienzo, como antes (diagnóstico). La cruz nunca va por él.
     rasterArea: true,
-    // Submuestras por lado de rasterizarEstrella (#807, ADR 0043 § Enmienda #807 (2)).
+    // Submuestras por lado de la huella de 2×2 px de rasterizarEstrella; par (#807, ADR 0043 § Enmienda #807 (2); huella, #810).
     subRaster: 4,
     // Tope de valor de capa de rasterizarEstrella: el de 'lighter' en un lienzo de 8 bits. Infinity solo para diagnóstico (#546).
     topeCapa: 255,
@@ -1064,22 +1079,9 @@
        En unidades de aureolaRadio (lienzo 720 px, AFOV escalaMagAfov), no en
        px de lienzo: ver radioAureola() y ADR 0043 § «Prerregistro», L666-3. */
     aureolaUmbral: 28,
-    /* longRef son los px de brazo de una estrella justo en magMax, y la ley que
-       lo estira es L ∝ √flujo = 10^(0,2·(magMax − g)) -ver dibujarSpikes-, no
-       la rampa lineal en magnitud de antes (longMag, retirada): la envolvente
-       del sinc² del brazo cae como 1/u², así que la espiga llega hasta donde esa
-       cola supera el umbral y multiplicar el flujo por 10 la alarga √10, no 10.
-       6 es la perilla del conjunto: toda la curva a la vez, conservando la ley
-       (8,5 clavaba una mag 5 en los 85 px de la rampa anterior, pero en pantalla
-       salían demasiado largas). De ahí arriba la potencia hace lo que la rampa
-       no hacía: separar de verdad a las dos o tres brillantes del campo. longMax
-       320 solo muerde por debajo de mag 1,5 -Vega, Sirio, Arturo-, que es donde
-       el brazo ya cruzaría el lienzo.
-       Lo fijan las secciones 3 y 4 de scripts/test_dobles_spikes.js. */
-    spikes: {
-      magMax: 10, rango: 5, brazos: 4, angulo: 0,
-      longRef: 6, longMax: 320, grosor: 3, lobulos: 2, intensidad: 0.8
-    }
+    /* Cruz de la araña (ADR 0071, #882): grosor del brazo en mm, secundario en fracción de la
+       apertura, longitud de onda en nm y corte en cielos de SQM 21 por píxel, donde acaba la espiga. */
+    spikes: { brazo: 1, secundario: 0.25, lambda: 555, corte: 0.02 }
   };
 
 
@@ -2214,13 +2216,13 @@
   // Ganancia global del dibujo actual (ver capaEstrellas).
   var ganActual = 1;
 
-  /* ── Sprites (glow, brazo de difracción) ──
-     Solo los usan dibujar() y capaEstrellas con rasterArea: false (#808).
+  /* ── Sprite del glow ──
+     Solo lo usan dibujar() y capaEstrellas con rasterArea: false (#808).
      El núcleo de la estrella YA NO usa un sprite cacheado: el halo (blur)
      depende del brillo de cada estrella (ver blurEstrella), así que se dibuja
      con un gradiente propio por estrella en dibujarEstrellaColor (blanca o de
      color, mismo camino). */
-  var GLOW_SPRITE = null, SPIKE_SPRITE = null, SPIKE_TINT = {};
+  var GLOW_SPRITE = null;
   var STOPS_GLOW = [[0, 0.9], [0.5, 0.3], [1, 0]];   // compartidos con capaEstrellas (#808)
   function spriteGlow() {
     if (GLOW_SPRITE) return GLOW_SPRITE;
@@ -2231,85 +2233,6 @@
     g.fillStyle = gr; g.fillRect(0, 0, S, S);
     return (GLOW_SPRITE = c);
   }
-  // Alfa del brazo de difracción: u, de la estrella (0) a la punta (1); t, del eje (0) al borde (±1).
-  function perfilSpike(u, t) {
-    var arg = Math.max(1, CFG.spikes.lobulos) * Math.PI * u;
-    var s = arg < 1e-6 ? 1 : Math.sin(arg) / arg;
-    var g0 = Math.min(1, u / 0.12);
-    return s * s * (1 - u) * (g0 * g0 * (3 - 2 * g0)) * Math.exp(-(t * t) * 10);
-  }
-  function spriteSpike() {
-    if (SPIKE_SPRITE) return SPIKE_SPRITE;
-    var W = 256, H = 32, m = H / 2;
-    var c = document.createElement('canvas'); c.width = W; c.height = H;
-    var ctx = c.getContext('2d'), im = ctx.createImageData(W, H);
-    for (var x = 0; x < W; x++) {
-      for (var y = 0; y < H; y++) {
-        /* y+0,5 es el CENTRO de la fila: sin ese medio píxel el eje del brazo
-           cae en la frontera entre filas y no en mitad del sprite, así que el
-           perfil transversal queda descentrado (centro de masa en 16,5 de 32) y
-           los cuatro brazos salen desviados en el mismo sentido de giro: la
-           cruz en molinete. Lo mide scripts/test_simetria_estrella.js. */
-        var a = perfilSpike(x / (W - 1), (y + 0.5 - m) / m), idx = (y * W + x) * 4;
-        im.data[idx] = im.data[idx + 1] = im.data[idx + 2] = 255;
-        im.data[idx + 3] = Math.round(255 * Math.max(0, Math.min(1, a)));
-      }
-    }
-    ctx.putImageData(im, 0, 0);
-    return (SPIKE_SPRITE = c);
-  }
-  /* Un sprite por color redondeado a entero, y el color de una estrella es
-     continuo: una sesión larga (zoom, pan, cambios de equipo) va dejando un
-     lienzo de 256x32 por tono nuevo y no suelta ninguno. Se topa como la caché
-     del grano —vaciar entera al llegar al tope, que es O(1); el patrón real
-     (pocas estrellas con spikes por campo) reconstruye enseguida lo que hace
-     falta—. */
-  var SPIKE_TINT_TOPE = 512;
-  function spriteSpikeColor(rgb) {
-    if (!rgb) return spriteSpike();
-    var r = Math.round(rgb[0]), gc = Math.round(rgb[1]), b = Math.round(rgb[2]), key = r + ',' + gc + ',' + b;
-    if (SPIKE_TINT[key]) return SPIKE_TINT[key];
-    if (Object.keys(SPIKE_TINT).length >= SPIKE_TINT_TOPE) { SPIKE_TINT = {}; }
-    var base = spriteSpike();
-    var c = document.createElement('canvas'); c.width = base.width; c.height = base.height;
-    var g = c.getContext('2d');
-    g.drawImage(base, 0, 0);
-    g.globalCompositeOperation = 'source-in';
-    g.fillStyle = 'rgb(' + r + ',' + gc + ',' + b + ')';
-    g.fillRect(0, 0, c.width, c.height);
-    return (SPIKE_TINT[key] = c);
-  }
-  /* Largo de cada brazo en píxeles de lienzo; 0 si la estrella no lleva espigas. */
-  function largoSpikes(g, escala) {
-    var cf = CFG.spikes, sobre = cf.magMax - g;
-    if (sobre <= 0) return 0;
-    /* L ∝ √flujo. El brazo difracta como una rendija (Babinet) y la envolvente
-       del sinc² cae como 1/u², así que la espiga se ve hasta donde esa cola
-       supera el umbral: ×10 de flujo alarga ×√10, no ×10. 10^(0,2·sobre) es
-       justo √(10^(0,4·sobre)) = la raíz del flujo relativo a magMax.
-       Como el radio: el tope, sobre la longitud nominal; la escala, después. */
-    var L = Math.min(cf.longMax, cf.longRef * Math.pow(10, 0.2 * sobre)) * escala;
-    return (L < 3) ? 0 : L;
-  }
-  function alfaSpikes(g) {
-    var cf = CFG.spikes;
-    return Math.min(1, cf.intensidad * ((cf.magMax - g) / cf.rango));
-  }
-  /* L: el de largoSpikes, calculado una vez en planEstrellas (el mismo que
-     fija el radio de solape de la estrella). */
-  function dibujarSpikes(ctx, x, y, g, L, rgb) {
-    var cf = CFG.spikes;
-    if (!L) return;
-    var alpha = alfaSpikes(g);
-    var sp = spriteSpikeColor(rgb), H = cf.grosor, paso = 2 * Math.PI / cf.brazos;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(cf.angulo * Math.PI / 180);
-    ctx.globalAlpha = alpha * ganActual;
-    for (var k = 0; k < cf.brazos; k++) { ctx.drawImage(sp, 0, -H / 2, L, H); ctx.rotate(paso); }
-    ctx.restore();
-  }
-
   /* ── Tamaño y color de cada estrella ──
 
      El tamaño con que se dibuja una estrella es un tamaño APARENTE: lo que el ojo
@@ -2337,7 +2260,7 @@
      que por encima de ese campo aparente la compensación ya no es exacta. Es un
      límite de la página, no de esta ley. */
   /* El segundo factor es la RESOLUCIÓN del lienzo: los tamaños "artísticos"
-     (suelo de visibilidad, glow, aureola, spikes) están en píxeles calibrados
+     (suelo de visibilidad, glow, aureola, ancho de la cruz) están en píxeles calibrados
      al lienzo de TAM_LIENZO_MIN, pero el lienzo se enseña siempre al mismo
      diámetro en pantalla, así que a pantalla completa (1200/1440 px) esos
      píxeles valen menos ángulo. Sin este factor las estrellas salían más
@@ -3496,7 +3419,7 @@
 
   /* ── Dibujo de las estrellas (tamaño = ctx.canvas.width, cuadrado) ──
      planEstrellas decide QUÉ se pinta y dónde: una entrada por estrella con su
-     centro, `r` (radio del sprite más grande: glow, aureola, disco o espigas) y
+     centro, `r` (radio de lo más grande sin la cruz: glow, aureola o disco) y
      lo que necesita pintarEstrella. La ganancia (ganActual) se aplica al pintar,
      no al planear. dibujar() pinta el plan entero en un lienzo; capaEstrellas()
      lo reparte en capas sin solape para sumar las estrellas en flujo (#541). */
@@ -3527,7 +3450,7 @@
     // Issue #130 (azarquiel/bitacoraestelar.app).
     estrellas = estrellas.concat(brillantesQueFaltan(estrellas));
     var ra0 = o.ra, dec0 = o.dec, arcmin = o.arcmin, mlim = o.mlim;
-    var conGlow = (o.conGlow !== false), objetoCarbono = !!o.carbono, arana = !!o.arana;
+    var conGlow = (o.conGlow !== false), objetoCarbono = !!o.carbono;
     var escv = SIZE / (arcmin / 60);
     var cos0 = Math.cos(dec0 * Math.PI / 180);
     function deltaRA(ra) { return ((ra - ra0 + 540) % 360) - 180; }
@@ -3569,7 +3492,6 @@
     // aparente: representa estrellas que NO se resuelven, así que darles el tamaño
     // físico de una resuelta sería contarlas dos veces.
     var Rg = CFG.glowRadio * escala;
-    var spikesOn = conGlow && arana;
     var plan = [];
     for (var i = 0; i < estrellas.length; i++) {
       // `g` es la V de la fila (#579): mlim es visual, y alfa, tamaño, blur,
@@ -3612,13 +3534,11 @@
       // estrellas donde más se nota el color real (p. ej. las B/A de M39)-.
       var aAur = alfaAureola(g, o.apertura);
       var Ra = (aAur > 0.004) ? radioAureola(g, o.apertura) * escala : 0;
-      var L = (spikesOn && g < CFG.spikes.magMax) ? largoSpikes(g, escala) : 0;
       plan.push({
         x: x, y: y, g: g, Rtot: Rtot, blur: blurG, col: colEstrella, carbono: esCarbono,
-        aAur: aAur, Ra: Ra, L: L,
+        aAur: aAur, Ra: Ra,
         alfa: (img.alfa != null) ? img.alfa : alfaEstrella(g, mlim, Rtot * arcmin * 60 / SIZE),
-        // El brazo es un rectángulo de L × grosor que arranca en el centro.
-        r: Math.max(Rtot, Ra, L ? Math.sqrt(L * L + CFG.spikes.grosor * CFG.spikes.grosor / 4) : 0)
+        r: Math.max(Rtot, Ra)
       });
     }
     return plan;
@@ -3633,7 +3553,6 @@
     if (e.Ra) dibujarAureola(ctx, e.x, e.y, e.Ra, e.col, e.aAur * ganActual);
     ctx.globalAlpha = e.alfa * ganActual;
     dibujarEstrellaColor(ctx, e.x, e.y, e.Rtot, e.col, e.blur, e.carbono);
-    if (e.L) dibujarSpikes(ctx, e.x, e.y, e.g, e.L, e.col);
   }
 
   function pintarPlan(ctx, plan) {
@@ -3753,10 +3672,13 @@
      del píxel y antialiasa el borde por cobertura: el ΣF y la forma cambiaban
      con la fase subpíxel (hasta −8 % de ΣF y −10 % en pantalla a medio píxel).
      Aquí cada píxel es la media del flujo en 4×4 submuestras (CFG.subRaster por
-     lado) —F(ρ) tabulada en NTAB tramos por estrella, nada de pow por
-     submuestra— y el total se lleva a flujoContinuo: ΣF no depende de la fase
-     ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
-  var bufTab = new Float64Array(0), bufF = new Float64Array(0);   // reusados entre estrellas (coste, #664)
+     lado) de una huella de 2×2 px con peso en tienda, 1 en el centro del píxel y
+     0 en el centro de los vecinos. Con la huella de 1 px el núcleo salía más o
+     menos picudo según la fase y pintarFot, que no es lineal, lo convertía en
+     hasta un 6 % de brillo en pantalla (#810). F(ρ) va tabulada en NTAB tramos
+     por estrella, nada de pow por submuestra, y el total se lleva a
+     flujoContinuo: ΣF no depende de la fase ni de la rejilla. Suma cada píxel y canal a la capa out (en v) con sumarFlujo. */
+  var bufTab = new Float64Array(0), bufF = new Float64Array(0), bufFila = new Float64Array(0);   // reusados entre estrellas (coste, #664)
   // Suma el flujo F al valor de capa out[q]: solo un píxel ya ocupado paga el pow (coste, #664).
   function sumarFlujo(out, q, F, rango) {
     var prev = out[q];
@@ -3773,51 +3695,41 @@
       valorEstrella(e, st, cen, i * paso, v);
       for (var ch = 0; ch < NC; ch++) tab[i * 3 + ch] = v[ch] > 0 ? flujoDeValor(v[ch], 1, rango) : 0;
     }
-    var x0 = Math.max(0, Math.floor(e.x - R)), x1 = Math.min(SIZE, Math.ceil(e.x + R));
-    var y0 = Math.max(0, Math.floor(e.y - R)), y1 = Math.min(SIZE, Math.ceil(e.y + R));
+    var x0 = Math.max(0, Math.floor(e.x - R - 0.5)), x1 = Math.min(SIZE, Math.ceil(e.x + R + 0.5));
+    var y0 = Math.max(0, Math.floor(e.y - R - 0.5)), y1 = Math.min(SIZE, Math.ceil(e.y + R + 0.5));
     var w = x1 - x0, h = y1 - y0;
     if (w <= 0 || h <= 0) return;
     if (bufF.length < w * h * 3) bufF = new Float64Array(w * h * 3);
-    var F = bufF.fill(0, 0, w * h * 3), SUB = CFG.subRaster, S = [0, 0, 0], R2 = R * R, n2 = SUB * SUB, ip = 1 / paso, Rn2 = e.Rtot * e.Rtot;
-    var off = new Float64Array(SUB);
-    for (var s = 0; s < SUB; s++) off[s] = (s + 0.5) / SUB;
-    for (var yy = 0; yy < h; yy++) {
-      var py = y0 + yy - e.y, ny = Math.max(0, py, -py - 1);   // distancia de la fila al centro, por el lado cercano
-      for (var xx = 0; xx < w; xx++) {
-        var px = x0 + xx - e.x, nx = Math.max(0, px, -px - 1);
-        if (nx * nx + ny * ny >= R2) continue;   // píxel entero fuera del disco
-        var p = (yy * w + xx) * 3, a0 = 0, a1 = 0, a2 = 0;
-        var fx = Math.max(px * px, (px + 1) * (px + 1)), fy = Math.max(py * py, (py + 1) * (py + 1));
-        if (nx * nx + ny * ny >= Rn2 && fx + fy < R2) {
-          // Píxel entero en la aureola, fuera del disco: perfil suave, basta el centro (coste, #664).
-          var u0 = Math.sqrt((px + 0.5) * (px + 0.5) + (py + 0.5) * (py + 0.5)) * ip, k0 = u0 | 0, f0 = u0 - k0, t0 = k0 * 3;
-          F[p] = tab[t0] + f0 * (tab[t0 + 3] - tab[t0]);
-          F[p + 1] = tab[t0 + 1] + f0 * (tab[t0 + 4] - tab[t0 + 1]);
-          F[p + 2] = tab[t0 + 2] + f0 * (tab[t0 + 5] - tab[t0 + 2]);
-          S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
-          continue;
-        }
-        for (var sy = 0; sy < SUB; sy++) {
-          var dy = py + off[sy], dy2 = dy * dy;
-          for (var sx = 0; sx < SUB; sx++) {
-            var dx = px + off[sx], d2 = dx * dx + dy2;
-            if (d2 >= R2) continue;
-            var u = Math.sqrt(d2) * ip, k = u | 0, f = u - k, t = k * 3;
-            a0 += tab[t] + f * (tab[t + 3] - tab[t]);
-            if (NC === 1) continue;
-            a1 += tab[t + 1] + f * (tab[t + 4] - tab[t + 1]);
-            a2 += tab[t + 2] + f * (tab[t + 5] - tab[t + 2]);
-          }
-        }
-        F[p] = a0 / n2; F[p + 1] = a1 / n2; F[p + 2] = a2 / n2;
-        S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2];
+    if (bufFila.length < (w + 2) * 3) bufFila = new Float64Array((w + 2) * 3);
+    var F = bufF.fill(0, 0, w * h * 3), B = bufFila, S = [0, 0, 0], R2 = R * R, ip = 1 / paso, p;
+    // M submuestras por píxel y lado, en una rejilla común: cada una se calcula una vez y se reparte
+    // entre los 2×2 píxeles cuya huella la cubre, con el peso de la tienda (coste, #810).
+    var M = CFG.subRaster / 2, xs = x0 - 0.5 - e.x, ys = y0 - 0.5 - e.y;
+    for (var j = 0; j < (h + 1) * M; j++) {
+      var cy = j / M | 0, dy = ys + (j + 0.5) / M, ty = (j + 0.5) / M - cy, c2 = R2 - dy * dy;
+      if (c2 <= 0) continue;
+      var c = Math.sqrt(c2), i0 = Math.max(0, Math.ceil((-c - xs) * M - 0.5)), i1 = Math.min((w + 1) * M - 1, Math.floor((c - xs) * M - 0.5));
+      B.fill(0, 0, (w + 2) * 3);
+      for (i = i0; i <= i1; i++) {
+        var cx = i / M | 0, dx = xs + (i + 0.5) / M, tx = (i + 0.5) / M - cx, b = cx * 3;   // B[b]: píxel cx − 1; B[b + 3]: píxel cx
+        var u = Math.sqrt(dx * dx + dy * dy) * ip, k = u | 0, f = u - k, t = k * 3, g = tab[t] + f * (tab[t + 3] - tab[t]);
+        B[b] += (1 - tx) * g; B[b + 3] += tx * g;
+        if (NC === 1) continue;
+        g = tab[t + 1] + f * (tab[t + 4] - tab[t + 1]); B[b + 1] += (1 - tx) * g; B[b + 4] += tx * g;
+        g = tab[t + 2] + f * (tab[t + 5] - tab[t + 2]); B[b + 2] += (1 - tx) * g; B[b + 5] += tx * g;
+      }
+      for (var fila = cy - 1; fila <= cy; fila++) {
+        if (fila < 0 || fila >= h) continue;
+        var wy = (fila === cy ? ty : 1 - ty) / (M * M);
+        for (i = 0, p = fila * w * 3; i < w * 3; i++, p++) F[p] += wy * B[i + 3];
       }
     }
+    for (p = 0; p < w * h * 3; p += 3) { S[0] += F[p]; S[1] += F[p + 1]; S[2] += F[p + 2]; }
     // Recortada por el borde del lienzo: sin escala (su ΣF continuo no cabe entero).
-    var dentro = e.x - R >= 0 && e.y - R >= 0 && e.x + R <= SIZE && e.y + R <= SIZE;
+    var dentro = e.x - R >= 0.5 && e.y - R >= 0.5 && e.x + R <= SIZE - 0.5 && e.y + R <= SIZE - 0.5;
     var T = dentro ? flujoContinuo(e, rango, st, cen) : S;
     var e0 = S[0] > 0 ? T[0] / S[0] : 0, e1 = S[1] > 0 ? T[1] / S[1] : 0, e2 = S[2] > 0 ? T[2] / S[2] : 0;
-    for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
+    for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
       p = (yy * w + xx) * 3;
       var q = ((y0 + yy) * SIZE + x0 + xx) * 3;
       if (NC === 1) {   // común es el flujo, no el valor: debajo puede haber una estrella de color
@@ -3830,27 +3742,32 @@
     }
   }
 
-  /* Espigas de una estrella, sin lienzo (#808, ADR 0061 § Enmienda #808). La cruz
-     se centra en el vértice de píxel más cercano y se evalúa una vez por píxel, en
-     su centro: con la fase no cambian ni su luz ni su forma, y la cruz centrada es
-     la que daba el lienzo. Por área y en su sitio, el brazo de 3 px saldría más
-     apagado o más vivo según la fase, porque la pantalla no es lineal. Cada brazo
-     suma en flujo, como otra fuente (#541). */
-  function rasterizarSpikes(e, rango, SIZE, out) {
-    var cf = CFG.spikes, m = cf.grosor / 2, X = Math.round(e.x), Y = Math.round(e.y), alfa = 255 * alfaSpikes(e.g);
-    for (var k = 0; k < cf.brazos; k++) {
-      var ang = cf.angulo * Math.PI / 180 + k * 2 * Math.PI / cf.brazos, c = Math.cos(ang), s = Math.sin(ang);
-      var ax = Math.abs(m * s), ay = Math.abs(m * c), px = X + e.L * c, py = Y + e.L * s;
-      var x0 = Math.max(0, Math.floor(Math.min(X, px) - ax)), x1 = Math.min(SIZE, Math.ceil(Math.max(X, px) + ax));
-      var y0 = Math.max(0, Math.floor(Math.min(Y, py) - ay)), y1 = Math.min(SIZE, Math.ceil(Math.max(Y, py) + ay));
-      for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
-        var dx = x + 0.5 - X, dy = y + 0.5 - Y, u = (dx * c + dy * s) / e.L, t = (dy * c - dx * s) / m;
-        if (u < 0 || u > 1 || Math.abs(t) > 1 - 1e-9) continue;   // el margen: cos(90°) no da 0 exacto y tres brazos cogerían una fila más
-        var a = alfa * perfilSpike(u, t);
-        for (var ch = 0; ch < 3; ch++) {
-          var v = a * e.col[ch] / 255;
-          if (v > 0) sumarFlujo(out, (y * SIZE + x) * 3 + ch, flujoDeValor(v, 1, rango), rango);
-        }
+  /* Cruz de la araña de una estrella (ADR 0071, #882): la difracción de sus brazos. Mide lo mismo en
+     el cielo a cualquier aumento, así que en el ocular crece con él. Se ancla al vértice de píxel más
+     cercano y se evalúa en el centro de cada píxel, para que la fase no la cambie (#808). Va aparte de
+     los discos, en out.cruz (cielos de SQM 21, por canal): pintarFot la trata como luz extensa. */
+  function rasterizarCruz(e, o, SIZE, out) {
+    var cf = CFG.spikes, px = o.arcmin * 60 / SIZE, paso = px * cf.brazo / (cf.lambda * 1e-6 * 206265);
+    var ojo = Math.min(o.apertura, (o.pupilaOjo || 7) * (o.aumentos || o.afov * 60 / o.arcmin));   // el espejo cuya luz llega al ojo
+    var fraccion = 8 * cf.brazo / (Math.PI * (ojo + cf.secundario * o.apertura));
+    var m = escalaLienzo(SIZE);   // filas a cada lado del vértice; la última, con su fracción
+    var pico = Math.pow(10, 0.4 * (21 - e.g)) / (px * px) * fraccion * paso / 4 / m;
+    if (!(pico > cf.corte)) return;
+    var cruz = out.cruz || (out.cruz = new Float32Array(out.length));
+    var X = Math.round(e.x), Y = Math.round(e.y), luz = e.col.map(luzSRGB);
+    function sumar(x, y, F) {
+      if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+      for (var ch = 0, q = (y * SIZE + x) * 3; ch < 3; ch++) cruz[q + ch] += F * luz[ch];
+    }
+    var largo = Math.min(SIZE, Math.max(1, Math.sqrt(pico / cf.corte) / Math.PI / paso));
+    for (var i = 0; i < largo; i++) {
+      // sinc² medio en una banda de 100 nm: ±50 alrededor de lambda.
+      var a = 2 * Math.PI * (i + 0.5) * paso, b = a * 50 / cf.lambda;
+      var F = pico * 2 * (1 - Math.cos(a) * Math.sin(b) / b) / (a * a);
+      for (var j = 0; j < m; j++) for (var lado = 0; lado < 2; lado++) {
+        var fila = lado ? -1 - j : j, f = F * Math.min(1, m - j);
+        sumar(X + i, Y + fila, f); sumar(X - 1 - i, Y + fila, f);
+        sumar(X + fila, Y + i, f); sumar(X + fila, Y - 1 - i, f);
       }
     }
   }
@@ -3861,11 +3778,11 @@
     var plan = planEstrellas(estrellas, o, SIZE), lienzo = [];
     for (var i = 0; i < plan.length; i++) {
       var e = plan[i];
+      if (o.arana && o.conGlow !== false && e.aGlow == null) rasterizarCruz(e, o, SIZE, out);
       if (!CFG.rasterArea) { lienzo.push(e); continue; }
-      // El glow se centra en el vértice de píxel más cercano, como las espigas: es tan tenue que en su sitio la pantalla cambiaría con la fase (#808).
+      // El glow se centra en el vértice de píxel más cercano, como la cruz: es tan tenue que en su sitio la pantalla cambiaría con la fase (#808).
       if (e.aGlow != null) e = { x: Math.round(e.x), y: Math.round(e.y), Rtot: e.r, col: [255, 255, 255], alfa: Math.min(1, e.aGlow), stops: STOPS_GLOW };
       rasterizarEstrella(e, rango, SIZE, out);
-      if (e.L) rasterizarSpikes(e, rango, SIZE, out);
     }
     if (!lienzo.length) return out;
     var capas = capasSinSolape(lienzo, SIZE);
@@ -3972,6 +3889,7 @@
       return {
         ra: o.ra, dec: o.dec, arcmin: o.arcmin, mlim: m, afov: o.afov,
         apertura: o.apertura,   // el disco de Airy va como 1/D
+        pupilaOjo: o.pupilaOjo, aumentos: o.aumentos,   // recorta el espejo a pocos aumentos (cruz de la araña)
         conGlow: (o.conGlow !== false), carbono: !!o.carbono,
         carbonoMag: (o.carbono && o.carbonoMag != null) ? o.carbonoMag : null,
         arana: arana
@@ -4079,6 +3997,7 @@
         catalogo: o.catalogo || null,
         apertura: o.apertura,   // la PSF del parche va como 1/D, igual que el disco de Airy
         mlim: mlim,             // profundidad del grano del parche dentro de la escena (#210)
+        thNiebla: thNiebla,     // el repintado juzga la niebla con la misma escala (#857)
         vivo: vivo, signal: o.signal
       });
       return { estrellas: estrellas, estrellasDibujo: estrellasDibujo, mlim: mlim,

@@ -1,7 +1,8 @@
 Fecha: 2026-12-24
-Estado: medido (cumple todos los listones en los 20 objetos de la reserva), pendiente del juicio del dueño en producción
+Estado: medido (cumple todos los listones en los 20 objetos de la reserva), pendiente del juicio del dueño en producción; enmienda post hoc del 30-12-2026 sobre la procedencia del 0,01, sin cambiar la ley
 Ticket #856. Toca producción: `resources/js/bitacora-gaia-render.js`, `resources/js/bitacora-ps1.js`.
 Enmienda a: `0059-el-difuso-con-mascara-se-pinta-como-luminancia.md` (cómo se pinta el parche de PS1) y sustituye las propuestas no adoptadas de `0067-preregistro-parche-conserva-contraste-en-pantalla.md` y `0068-preregistro-parche-sin-sombra-del-realce.md`
+Nota (2026-12-30): la deuda #857 que cita este ADR está cerrada. Las dos leyes se quedan, con el criterio de `0072-el-reflejo-solo-se-compensa-donde-la-pantalla-de-la-norma-lo-pide.md`; el realce sigue en #899 y el borrado de estrellas y nudos en nebulosas, en #898.
 
 # 0069 · Prerregistro: el parche de PS1 conserva el contraste, y lo que no cabe en la pantalla se comprime
 
@@ -687,3 +688,49 @@ su estrella central (núcleo de 32 a 182 DN hoy, de 34 a 163 con esta ley). La r
 
 Después de pintar la reserva solo han cambiado de este ADR el estado, esta sección y dos puntos de «Lo que decide el
 dueño» (las estrellas y los huecos). La ley y los umbrales, no.
+
+## Enmienda (30-12-2026, post hoc): de dónde sale el 0,01
+
+- **Qué cambia.** La procedencia de ρ y lo que se puede concluir de su barrido. No cambian la ley, ρ, ningún listón ni
+  ningún resultado. El texto de arriba se queda como se escribió; donde diga «sRGB» a secas o que la norma no se ha
+  leído, vale esta sección. Vale también para la misma frase de
+  `simulador_ocular/docs/adr/0067-preregistro-parche-conserva-contraste-en-pantalla.md` y
+  `simulador_ocular/docs/adr/0068-preregistro-parche-sin-sombra-del-realce.md`.
+- **La norma ya se ha leído**, en su edición BS EN 61966-2-1:2000, que se declara idéntica a IEC 61966-2-1:1999 con la
+  enmienda de 2003. La corrección de 2014 (COR1) no se ha leído. Sus cifras y fórmulas están resumidas en
+  `simulador_ocular/docs/notas/norma-srgb-iec-61966-2-1.md`.
+
+  | Fuente | Reflejo | Fracción del blanco (80 cd/m²) |
+  |---|---|---|
+  | Propuesta de 1996, «Encoding Viewing Flare» | 1,0 % del blanco máximo | 0,01 |
+  | Norma, 4.2 f, «Reference veiling glare» | 0,2 cd/m² | 0,0025 |
+  | Norma, anexo D (informativo), oficina típica | 5,57 cd/m² | 0,07 |
+
+- **0,01 es de la propuesta de 1996, no de la norma.** El anexo D también habla de un reflejo de referencia del 1 %, pero
+  sus cifras solo cuadran si es la reflectancia de la pantalla: 64 lx · 1 % / π = 0,20 cd/m², y 350 lx · 5 % / π =
+  5,57 cd/m². Esa lectura es una deducción; la norma no la escribe.
+- **El barrido no rechaza 0,0025 por sí solo.** «Los listones rechazan ρ ≤ 0,0025» vale con un juez que supone una
+  pantalla de 0,01. Si la ley y el juez suponen la misma pantalla, los dos valores cumplen L1. Objetos de la derivación,
+  D 200:
+
+  | ρ de la ley | Juez con 0,01 | Juez con 0,0025 |
+  |---|---|---|
+  | 0,01 | 8/8 | 8/8 (`deriv_d200_ley_juicio_0.0025_0069.txt`) |
+  | 0,0025 | 3/8 (`deriv_d200_ley_reflejo_0.0025_0069.txt`) | 8/8 (`deriv_d200_ley_reflejo_0.0025_juicio_0.0025_0069.txt`) |
+
+  Con ρ = 0,0025 y el juez de 4 DN falla un objeto de 8 (NGC 5457, 0,65), igual que en el barrido: ese juez no supone
+  ningún reflejo. No se ha medido a D 400 ni en la reserva.
+- **Lo que cuesta 0,01 si la pantalla es otra.** El contraste de la luz débil que llega al ojo, entre el real, es
+  (Lb + 0,01) / (Lb + ρ de la pantalla), sin contar el realce (`factor_reflejo_0069.txt`):
+
+  | Pantalla | 5 mm | 2 mm | 1 mm |
+  |---|---|---|---|
+  | La de la norma, 0,0025 | 1,77 | 3,05 | 3,69 |
+  | Oficina típica del anexo D, 0,07 | 0,22 | 0,16 | 0,15 |
+
+- **Por qué se queda en 0,01.** Está entre los dos casos de la norma y es el valor con el que se midió la reserva. Es una
+  elección, no una medida ni una cifra de la norma. Bajarlo a 0,0025 apaga los objetos débiles: el disco de NGC 5457 a
+  1 mm pasa de 3,07 a 0,99 DN (`deriv_d200_ley_0069.txt`, `deriv_d200_ley_reflejo_0.0025_0069.txt`). Cambiar la ley pide
+  otro prerregistro y otros objetos, porque esta reserva ya está gastada.
+- **Aviso de la norma.** Su anexo E (informativo) suma el reflejo igual que aquí, pero avisa de que compensar solo el
+  reflejo, sin un modelo de apariencia del color, no da la apariencia. Esta ley solo dice conservar el contraste.

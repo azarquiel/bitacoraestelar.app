@@ -2,12 +2,13 @@
 /* Las espigas y el glow no cambian con la fase subpíxel (#808): § Enmienda #808 de
    simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md.
    Son unas pocas celdas de los listones; todas las mide
-   scripts/spike_808_fase.js. Caso malo: la misma celda por el lienzo
-   (rasterArea: false), que es lo que hacía main.
+   scripts/spike_808_fase.js. Caso malo: en el glow, la misma celda por el lienzo
+   (rasterArea: false), que es lo que se hacía antes; en la cruz, la misma sin anclar
+   al vértice (la ley de la cruz cambió en #882, ADR 0071).
 
    Sin red ni WordPress: node scripts/test_fase_espigas_808.js */
 'use strict';
-var H = require('./harness_auditoria_estrellas.js');
+var H = require('./harness_auditoria_estrellas.js'), T = require('./test_cruz_882.js'), R = global.window.BitacoraGaiaRender;
 var fallos = 0;
 function ok(cond, etiqueta) { console.log((cond ? '  ok   ' : '  FALLA ') + etiqueta); if (!cond) fallos++; }
 
@@ -24,7 +25,7 @@ function fase(op) {
   }), a = m[0], b = m[1];
   return {
     F: 100 * Math.abs(b.F / a.F - 1), P: 100 * Math.abs(b.P / a.P - 1), E: 100 * Math.abs(b.E - a.E) / a.P,
-    cruz: 100 * Math.abs(H.sumaMapa(b.mapa) / H.sumaMapa(a.mapa) - 1), forma: 100 * H.forma(a.mapa, b.mapa)
+    cruz: 100 * Math.abs(H.sumaMapa(b.mapa) / H.sumaMapa(a.mapa) - 1), forma: 100 * H.forma(a.mapa, b.mapa), mapa: a.mapa
   };
 }
 function texto(f, claves) { return claves.map(function (k) { return k + ' ' + f[k].toFixed(2); }).join(', '); }
@@ -34,13 +35,13 @@ var glow = H.medir({ g: 5, fe: 55, pantalla: false }).mlim + 1;
 [
   [{ g: 2, fe: 55, arana: true }, ['F', 'cruz', 'P', 'forma']],
   [{ g: 6, fe: 12, arana: true }, ['F', 'cruz', 'P', 'forma']],
-  [{ g: 8, fe: 55, arana: true }, ['F', 'cruz', 'E', 'forma']],   // aquí el disco solo ya pasa del 2 % en pantalla (#810)
+  [{ g: 8, fe: 55, arana: true }, ['F', 'cruz', 'E', 'forma']],   // E y no P: hasta #810 el disco solo pasaba del 2 % en pantalla
   [{ g: glow, fe: 55 }, ['F', 'P', 'forma']]
 ].forEach(function (c) {
   var nombre = 'g ' + c[0].g.toFixed(1) + ' a ' + c[0].fe + ' mm' + (c[0].arana ? ' con araña' : ' (glow)');
-  var f = fase(c[0]), malo = fase(Object.assign({ rasterArea: false }, c[0]));
+  var f = fase(c[0]), cruz = c[0].arana, malo = cruz ? { forma: 100 * H.forma(f.mapa, T.sinAnclar(f.mapa)) } : fase(Object.assign({ rasterArea: false }, c[0]));
   ok(c[1].every(function (k) { return f[k] <= 2; }), nombre + ': ' + texto(f, c[1]));
-  ok(c[1].some(function (k) { return malo[k] > 2; }), nombre + ', por el lienzo se rechaza: ' + texto(malo, c[1]));
+  ok(c[1].some(function (k) { return malo[k] > 2; }), nombre + (cruz ? ', sin anclar' : ', por el lienzo') + ' se rechaza: ' + texto(malo, cruz ? ['forma'] : c[1]));
 });
 
 console.log('2. La estrella centrada no cambia al girarla 90°, y cerca de un borde es la misma, recortada');
@@ -64,25 +65,29 @@ console.log('2. La estrella centrada no cambia al girarla 90°, y cerca de un bo
   });
 });
 
-console.log('3. Fuera del disco, la cruz centrada es la del lienzo a ±3 v en los tres canales (estrella roja), también en otro campo y otro lienzo');
+console.log('3. Fuera del disco, la cruz centrada es la de la ley (ADR 0071) a ±3 v en los tres canales (estrella roja), también en otro campo y otro lienzo');
 [{}, { afov: 100 }, { size: 1440 }].forEach(function (otro) {
-  var op = Object.assign({ g: 2, fe: 55, bprp: 2, arana: true, pantalla: false, conCapa: true }, otro), N = op.size || H.REF.size;
-  var a = H.medir(op), b = H.medir(Object.assign({ rasterArea: false }, op)), peor = 0, max = [0, 0, 0];
-  for (var i = 0; i < a.capa.length; i++) {
-    var p = Math.floor(i / 3), r = Math.hypot(p % N + 0.5 - a.x, Math.floor(p / N) + 0.5 - a.y);
-    if (r < Math.max(a.plan.Rtot, a.plan.Ra) + 1) continue;
-    peor = Math.max(peor, Math.abs(a.capa[i] - b.capa[i]));
-    max[i % 3] = Math.max(max[i % 3], a.capa[i]);
+  var op = Object.assign({ g: 2, fe: 12, bprp: 2, arana: true, pantalla: false, conCapa: true }, otro), N = op.size || H.REF.size;
+  var a = H.medir(op), ley = T.cruzLey(Object.assign({}, op, { g: R.magVGaia([0, 0, op.g, op.bprp]) })), X = Math.round(a.x), Y = Math.round(a.y), peor = 0, max = [0, 0, 0];
+  var luz = a.plan.col.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });   // sRGB a luz
+  for (var p = 0; p < N * N; p++) {
+    var x = p % N, y = Math.floor(p / N);
+    if (Math.hypot(x + 0.5 - a.x, y + 0.5 - a.y) < Math.max(a.plan.Rtot, a.plan.Ra) + 1) continue;
+    var F = ley[(x - X) + ',' + (y - Y)] || 0;
+    for (var c = 0; c < 3; c++) {
+      peor = Math.max(peor, Math.abs(a.capa[p * 3 + c] - (F > 0 ? R.valorDeFlujo(F * luz[c], 1, a.rango) : 0)));
+      max[c] = Math.max(max[c], a.capa[p * 3 + c]);
+    }
   }
   var nombre = (op.afov || H.REF.afov) + '° y ' + N + ' px: ';
   ok(peor <= 3, nombre + 'peor diferencia ' + peor.toFixed(2) + ' v');
   ok(max[0] > max[2] + 10, nombre + 'sale teñida, R ' + max[0].toFixed(0) + ', B ' + max[2].toFixed(0));
 });
 
-console.log('4. La cruz centrada lleva la luz de la ley simulada, ±1 % (bloque 11 menos bloque 3 de fase_808.txt)');
-[[2, 2453.06], [6, 159.55], [8, 22.83], [9.5, 2.49]].forEach(function (c) {
-  var F = [true, false].map(function (a) { return H.medir({ g: c[0], fe: 55, arana: a, pantalla: false }).lineal.sumaF; }), d = 100 * ((F[0] - F[1]) / c[1] - 1);
-  ok(Math.abs(d) <= 1, 'g ' + c[0] + ': ' + (F[0] - F[1]).toFixed(2) + ' (' + d.toFixed(2) + ' %)');
+console.log('4. La cruz centrada lleva la luz de la ley (ADR 0071), ±1 %');
+[2, 6, 8, 9.5].forEach(function (g) {
+  var F = [true, false].map(function (a) { return H.medir({ g: g, fe: 55, arana: a, pantalla: false }).lineal.sumaF; }), d = 100 * ((F[0] - F[1]) / H.sumaMapa(T.cruzLey({ g: g, fe: 55 })) - 1);
+  ok(Math.abs(d) <= 1, 'g ' + g + ': ' + (F[0] - F[1]).toFixed(2) + ' (' + d.toFixed(2) + ' %)');
 });
 
 console.log('5. Solo la cruz y el glow van al vértice: el disco se queda en su sitio');

@@ -27,8 +27,8 @@
        lo que cubre el rectángulo;
      · shortcut: ese desenfoque no cumple el listón (≤ 0,5 %, ≤ 3 DN); si un
        arnés juzga por debajo, medirlo en Chrome (#863). Con rasterArea: false
-       tampoco lo cumplen el glow (hasta el 10,5 % de la Σ de pantalla de uno
-       suelto y el 0,9 % de la de M13) ni las espigas (5 DN en M45).
+       tampoco lo cumple el glow (hasta el 10,5 % de la Σ de pantalla de uno
+       suelto y el 0,9 % de la de M13). Las espigas ya no pasan por aquí (#882).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin
@@ -40,8 +40,10 @@
    defecto son el lienzo de Chrome. redondeo: false guarda sin redondear (con
    recorte: false, coma flotante de verdad). submuestras: lado de la rejilla de
    cobertura del borde del arco. degradado: 'centro' muestrea el color en el
-   centro del píxel; 'area' lo promedia en las submuestras del arco. */
-var opciones = { recorte: true, redondeo: true, submuestras: 4, degradado: 'centro' };
+   centro del píxel; 'area' lo promedia en las submuestras del arco. blur
+   multiplica el radio del desenfoque: el arnés mide una ventana del lienzo y
+   producción lo saca del lado del lienzo que recibe (#810). */
+var opciones = { recorte: true, redondeo: true, submuestras: 4, degradado: 'centro', blur: 1 };
 function bufer(n) { return opciones.recorte ? new Uint8ClampedArray(n) : new Float64Array(n); }
 
 function analizarColor(s) {
@@ -241,7 +243,7 @@ P2.drawImage = function (img, dx, dy, dw, dh) {
   if (dw == null) { dw = sw; dh = sh; }
   var blur = /^blur\(([\d.]+)px\)$/.exec(this.filter || '');
   var fuente;   // premultiplicado en coma flotante
-  if (blur && +blur[1] > 0) fuente = desenfocarRGBA(spx, sw, sh, +blur[1]);
+  if (blur && +blur[1] > 0) fuente = desenfocarRGBA(spx, sw, sh, +blur[1] * opciones.blur);
   else if (this.filter && this.filter !== 'none' && !blur) throw new Error('lienzo_software: filter no soportado: ' + this.filter);
   else {
     fuente = new Float32Array(sw * sh * 4);

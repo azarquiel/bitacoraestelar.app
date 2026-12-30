@@ -1372,7 +1372,8 @@
         '</div>'+
         '<div class="sim-gen-foot"><span class="sim-gen-badge">simulada (Gaia)</span>'+
           '<div class="sim-gen-btns"><button type="button" class="sim-gen-cancel">Cancelar</button>'+
-          '<button type="button" class="sim-gen-usar" disabled>Usar esta imagen</button></div></div>'+
+          '<button type="button" class="sim-gen-usar" disabled>Usar esta imagen</button></div>'+
+          '<div class="sim-gen-penumbra"></div></div>'+
       '</div>';
     // Se cuelga DENTRO de #mw-obs-form (no de <body>): la paleta (--ambar, --linea…)
     // está scoped a ese wrapper; fuera, var(--ambar) queda sin definir y el botón
@@ -1432,7 +1433,7 @@
       spin:ov.querySelector('.sim-gen-spin'), usar:ov.querySelector('.sim-gen-usar'),
       info:ov.querySelector('.sim-gen-info'), badge:ov.querySelector('.sim-gen-badge'),
       origen:ov.querySelector('.sim-gen-origen'), sqm:ov.querySelector('.sim-gen-sqm'),
-      marca:ov.querySelector('.sim-gen-marca'),
+      marca:ov.querySelector('.sim-gen-marca'), penumbra:ov.querySelector('.sim-gen-penumbra'),
       marcaPunta:ov.querySelector('.sim-gen-marca .punta'),
       marcaSep:ov.querySelector('.sim-gen-marca .sep')
     };
@@ -1514,6 +1515,8 @@
     // El encuadre es de ESTA imagen, no una preferencia: al abrir, centrado.
     _simPasoX=_simPasoY=0;
     ov.querySelector('.sim-gen-sqm').value = d.sqm;   // parte del cielo de la observación
+    // La ventana se reutiliza: el aviso se vuelve a poner para que salga siempre plegado.
+    if(window.BitacoraPenumbra) _simNodos.penumbra.innerHTML=BitacoraPenumbra.html();
     ov.style.display='flex';
     pintarSim();
   }

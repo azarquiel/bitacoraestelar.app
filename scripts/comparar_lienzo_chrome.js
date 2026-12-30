@@ -12,7 +12,7 @@
    node scripts/comparar_lienzo_chrome.js [--fe 40] [--g 10] [--dy 0.5] [--arana] [--por-lienzo] [--campo m45] [--ventana 40] [--sin-gpu] [--chrome /ruta/al/binario]
      --dy  desplaza la estrella dy px al norte: fase subpíxel (#546)
      --g   por encima de la magnitud límite, la estrella solo tiene glow (#663)
-     --arana  espigas de la araña; solo las llevan las de g < 10 (#663)
+     --arana  cruz de la araña (#663, #882)
      --por-lienzo  pinta la capa entera en el lienzo (rasterArea: false), como antes de #664 y #808: es la
                 forma de medir el lienzo software, porque sin ella la capa ya no lo usa
      --campo  m45 (satura) o m13 (denso): un campo de Gaia real en vez de una estrella (#663)
@@ -57,9 +57,8 @@ var filas = campo
     }).filter(function (s) { return R.planEstrellas([s], opEst, SIZE).length; })   // la escena viaja en la URL: solo lo que se pinta
   : [[100, 20 + dy * arcmin / 60 / SIZE, g, null]];
 var plan = R.planEstrellas(filas, opEst, SIZE);
-var glow = plan.filter(function (e) { return e.aGlow != null; }), espigas = plan.filter(function (e) { return e.L; });
+var glow = plan.filter(function (e) { return e.aGlow != null; });
 if (!plan.length) throw new Error('No se pinta nada: g ' + g + ' queda por debajo hasta del glow (magnitud límite ' + mlim.toFixed(2) + ')');
-if (opEst.arana && !espigas.length) throw new Error('--arana sin ninguna espiga: solo las llevan las estrellas de g < 10');
 var centro = campo ? { x: SIZE / 2, y: SIZE / 2 } : plan[0], n = Math.min(SIZE, 2 * ventana);
 function inicioVentana(p) { return Math.max(0, Math.min(SIZE - n, Math.floor(p) - ventana)); }
 var escena = { SIZE: SIZE, rasterArea: R.config.rasterArea, cielo: cielo, opEst: opEst, filas: filas, x0: inicioVentana(centro.x), y0: inicioVentana(centro.y), n: n };
@@ -75,7 +74,8 @@ if (C.testigo !== (sinGpu ? 2 : 1)) throw new Error('El testigo del redondeo da 
   + (sinGpu ? 'como con --disable-gpu' : 'con GPU, que es como pinta el normal; para medirlo igualmente, --sin-gpu'));
 
 // 3. Node, la misma escena con el lienzo software.
-var capa = R.capaEstrellas(filas, opEst, SIZE);
+var capa = R.capaEstrellas(filas, opEst, SIZE);   // la cruz va aparte, en capa.cruz: solo cuenta en el marco pantalla
+if (opEst.arana && !capa.cruz) throw new Error('--arana sin ninguna cruz: ninguna estrella llega al corte de CFG.spikes');
 var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
 R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0);
 var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
@@ -108,8 +108,7 @@ function pct(a, b) { return (b ? (100 * (b / a - 1)).toFixed(2) : '—') + ' %';
 function fila5(cols) { return '| ' + cols.join(' | ') + ' |'; }
 console.log(C.navegador.replace(/^.*(HeadlessChrome\/\S+).*$/, '$1') + (sinGpu ? ' sin GPU' : ' con GPU') + ' frente a lib_lienzo_software.js; ' + (campo ? argumento('campo') : 'g ' + g) + ', D 200 mm, f_e ' + fe
   + ' mm, dy ' + dy + ' px; ventana ' + n + '×' + n + ' px desde (' + escena.x0 + ', ' + escena.y0 + ')'
-  + (glow.length || espigas.length ? '\n' + glow.length + ' con glow y ' + espigas.length + ' con espigas (hasta '
-    + Math.max.apply(null, espigas.map(function (e) { return e.L; }).concat(0)).toFixed(0) + ' px), de ' + plan.length + '; magnitud límite ' + mlim.toFixed(2) : '') + '\n');
+  + (glow.length || capa.cruz ? '\n' + glow.length + ' con glow' + (capa.cruz ? ' y con cruz de la araña' : '') + ', de ' + plan.length + '; magnitud límite ' + mlim.toFixed(2) : '') + '\n');
 console.log(fila5(['marco', 'magnitud', 'Chrome', 'lienzo software', 'software − Chrome']));
 console.log(fila5(['---', '---', '---', '---', '---']));
 console.log(fila5(['lineal', 'ΣV', s.VC.toFixed(0), s.VN.toFixed(0), pct(s.VC, s.VN)]));
