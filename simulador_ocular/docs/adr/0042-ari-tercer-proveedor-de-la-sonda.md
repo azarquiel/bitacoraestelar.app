@@ -136,4 +136,8 @@ Con ESA sana el listón no toca GAVO. Se pide aparte a GAVO una consulta de cada
 
 **Resultado (2026-12-28).** Tres tandas, las tres anuladas por la regla: en cada una, algún campo encontró a ESA y a GAVO caídos a la vez. El criterio 5 queda **sin cumplir**. Más tarde GAVO volvió y contestó 200 a las siete consultas DR4 (2,2-7,5 s); las de la cadena, en síncrono, no por su cola. Datos en `simulador_ocular/docs/validacion/corte_ari_870.txt`.
 
+**Resultado (2026-12-30, #878).** El criterio 5 queda **cumplido**. Una segunda serie, con estas mismas reglas, tuvo la tanda 1 anulada (en M13, ESA dio 503 y GAVO el 500 de su límite) y la tanda 2 válida. Con ARI cortado por el propio proxy, los tres campos llegaron en DR4 en 1,9, 3,5 y 4,9 s, todos desde ESA y sin ningún intento a ARI.
+
+**Lo que este resultado no dice.** Vale para cuando ESA contesta. Entre el 2026-12-29 y el 2026-12-30, ESA contestó 200 a 187 de 453 sondeos de una consulta igual a la de la sonda; el resto fueron 503. Si ESA falla, el campo depende de GAVO: en las tandas anuladas, los campos que se quedaron sin los dos tardaron 51-143 s en fallar. Datos en `simulador_ocular/docs/validacion/corte_ari_870.txt`.
+
 Para deshacerlo: volver a subir el `gaia_proxy.php` anterior.

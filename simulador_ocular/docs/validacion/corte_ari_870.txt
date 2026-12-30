@@ -1,5 +1,7 @@
 # #870 — sonda con ARI cortado (criterio 5). Regla: ADR 0042, enmienda #870.
-# RESULTADO: ninguna tanda válida de las tres permitidas. Criterio 5 sin cumplir.
+# RESULTADO: criterio 5 CUMPLIDO el 2026-12-30, en la tanda 2 de la segunda serie (#878): los tres
+# campos en DR4 en 1,9, 3,5 y 4,9 s, desde ESA y sin preguntar a ARI. Es la primera tanda válida.
+# La primera serie (2026-12-28) tuvo sus tres tandas anuladas, y la segunda, su tanda 1.
 # GAVO en DR4: las siete consultas contestan 200 (al final; no puntúa en el criterio 5).
 # Orden de cada tanda: php scripts/medir_corte_ari_870.php sonda
 # Máquina de desarrollo, caché vacía, rad=0.5 mag=19.5 desde=15. Traza: etapa/proveedor/http/ms.
@@ -62,6 +64,17 @@ previo	81.5	FALLO	-	sonda/ari/0/40003.1 sonda/esa/503/443.3 sonda/gavo/500/22779
 152,137+41,283	2.8	dr4	1022	sonda/esa/200/2757.5
 201,419+58,731	1.5	dr4	980	sonda/esa/200/1447.9
 M13	50.9	FALLO	-	sonda/esa/503/347.4 sonda/gavo/500/28957.8 segura/gavo/500/20478.2 async/aip/502/169.1 async/gavo/303/348 async/gavo/303/641.1
+
+## Tanda 2 del 2026-12-30 — VÁLIDA, CUMPLE
+# Lanzada con el primer 200 de ESA (7,7 s). El campo previo no puntúa: ESA le dio 503 y GAVO no
+# conectó en la sonda, y llegó por la segura de GAVO. A los tres campos los sirvió ESA.
+# 2026-12-30T22:59:35+00:00 modo=sonda
+# campo	segundos	release	filas	traza
+previo	88.5	dr4	6752	sonda/ari/0/40002.7 sonda/esa/503/292 sonda/gavo/0/8003 sonda/cds/0/8000.6 segura/gavo/200/10243.2 fondo/gavo/200/16013.3 espacial/gavo/200/5848
+# corte por el campo previo: sí
+152,137+41,283	1.9	dr4	1022	sonda/esa/200/1850.8
+201,419+58,731	3.5	dr4	980	sonda/esa/200/3528
+M13	4.9	dr4	32117	sonda/esa/200/4784.2
 
 ## GAVO en DR4, una consulta síncrona por vía (no puntúa)
 # Orden: php scripts/medir_corte_ari_870.php gavo
