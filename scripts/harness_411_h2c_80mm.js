@@ -6,15 +6,14 @@
        y θint = ps1ThetaIntArcmin. >0 ⇒ «se empieza a pintar». Se barre lo que
        un 80 mm puede hacer: aumentos de 13x (pupila 6,2 mm) a 160x (2×D) y
        cielos de sqm 21,0 a 22,0; por galaxia se queda el MEJOR caso.
-       #887, regla fijada ANTES de medir ninguna: la galaxia que no llega a
-       25 mag/″² en ningún punto no tiene isofota, así que ni θint ni brillo
-       medio. Se juzga con lo que le aplica el simulador, ctxFotometrico con
-       θint = 0 (la ley de contraste anterior, solo de los aumentos), y C_obj es
-       el brillo CENTRAL de su modelo, el más alto que tiene: el simulador
-       compara punto a punto con ese umbral, y así el error cae del lado de
-       avisar de más. Es una aproximación: a estas galaxias el simulador les
-       pinta solo la foto de PS1 (ps1HaloActivo), que puede tener grumos más
-       brillantes que el modelo. Si alguna sale visible, ticket aparte.
+       #887, regla fijada ANTES de medir ninguna (4a0fbfb): la galaxia a la que
+       el simulador da una isofota de tamaño 0 no tiene θint ni brillo medio. Se
+       juzga con lo que le aplica el simulador, ctxFotometrico con θint = 0 (la
+       ley de contraste anterior, solo de los aumentos), y C_obj es el brillo
+       CENTRAL de su modelo, el más alto que tiene.
+       Medido después: ese margen NO dice que se vean. Es el pico del bulbo
+       supuesto (3 % de la luz), y el tamaño 0 es un fallo de ps1RadioIsofota,
+       no una galaxia sin isofota: simulador_ocular/docs/validacion/tenues_887.txt.
    (b) Ningún aviso nuevo. Se apunta ps1CapaGalaxias a cada galaxia nueva con
        el catálogo viejo y con el nuevo, sin red (manifiesto vacío, proxy que
        devuelve un FITS sintético), y se comparan los avisos.
@@ -22,8 +21,8 @@
    (c) #854: ¿se ven las nuevas con 200 y 300 mm? Prerregistro, fijado ANTES de
        medir ningún margen de la muestra nueva con 200 o 300 mm:
        · Muestra: TODAS las filas nuevas con Dec > −30° (PS1 no cubre el resto).
-         Sin elegir; las que no tienen modelo cuentan como no vistas. Las que
-         no llegan a 25 mag/″² siguen contando así aquí (#887).
+         Sin elegir; las que no tienen modelo cuentan como no vistas. Las de
+         isofota de tamaño 0 siguen contando así aquí (#887).
        · Condiciones: sqm 21,5 y el mejor de los 9 aumentos, los de (a) escalados
          por D/80 para barrer las mismas pupilas de salida (6,2 a 0,5 mm).
        · «Se ve» = margen H2c > 0, el mismo de (a). Es el umbral del modelo, no
@@ -123,18 +122,19 @@ nuevas.forEach(function (g) {
 });
 mejores.sort(function (a, b) { return b.m - a.m; });
 var sobre = mejores.filter(function (x) { return x.m > 0; });
+var tenues = mejores.filter(function (x) { return x.tenue; });
 console.log('(a) H2c con 80 mm, mejor caso de ' + AUMENTOS.length + ' aumentos × ' + CIELOS.length + ' cielos');
 console.log('    galaxias nuevas: ' + nuevas.length + ' · sin modelo: ' + sinModelo.length +
             (sinModelo.length ? ' (' + sinModelo.slice(0, 5).join(', ') + ')' : ''));
-console.log('    sobre el umbral (margen > 0): ' + sobre.length);
+console.log('    sobre el umbral (margen > 0): ' + sobre.length +
+            (tenues.length ? ' (' + sobre.filter(function (x) { return x.tenue; }).length + ' por su brillo central)' : ''));
 function fila(x) {
   console.log('      ' + x.nombre + '  V ' + x.magV + '  r_e ' + x.re + '″  margen ' +
               (x.m >= 0 ? '+' : '') + x.m.toFixed(2) + ' dex  (' + x.M + 'x, sqm ' + x.sqm + ')');
 }
 console.log('    las 8 de mayor margen:');
-mejores.slice(0, 8).forEach(fila);
-var tenues = mejores.filter(function (x) { return x.tenue; });
-if (tenues.length) console.log('    las que no llegan a 25 mag/″², por su brillo central: ' + tenues.length);
+mejores.filter(function (x) { return !x.tenue; }).slice(0, 8).forEach(fila);
+if (tenues.length) console.log('    las de isofota de tamaño 0, por su brillo central (#887): ' + tenues.length);
 tenues.forEach(fila);
 
 /* Caso malo del #418: las mismas, 3 mag más brillantes. Si no pasan más de la mitad, el

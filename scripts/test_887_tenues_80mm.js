@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* #887 · harness_411_h2c_80mm.js juzga también las galaxias que no llegan a 25 mag/″²
-   en ningún punto: salen con su margen y cuentan. Se eligen por esa propiedad y no por
+/* #887 · harness_411_h2c_80mm.js juzga también las galaxias a las que el simulador da
+   una isofota de tamaño 0: salen con su margen y cuentan. Se eligen por esa propiedad y no por
    nombre, porque el catálogo cambia (el #867 ya sacó una y metió otra).
    Los márgenes medidos, en simulador_ocular/docs/validacion/tenues_887.txt.
 
@@ -26,7 +26,7 @@ function esTenue(g) {
   return !(P.ps1ThetaIntArcmin(P.ps1ComponentesSersic(gal), gal.ba) > 0);
 }
 var tenues = todas.filter(esTenue);
-ok(tenues.length > 0, 'el catálogo tiene galaxias que no llegan a 25 mag/″²: ' + tenues.length);
+ok(tenues.length > 0, 'el catálogo tiene galaxias con isofota de tamaño 0: ' + tenues.length);
 
 // El catálogo «viejo» es el publicado sin ellas: el arnés las ve como nuevas, y solo a ellas.
 var dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tenues887-')), viejo = path.join(dir, 'viejo.js');
@@ -40,7 +40,7 @@ function arnes(extra) {
 try {
   var con80 = arnes([]);
   ok(con80.indexOf('galaxias nuevas: ' + tenues.length + ' · sin modelo: 0\n') >= 0, 'cuentan todas y ninguna sale «sin modelo»');
-  var bloque = (con80.split('no llegan a 25 mag/″²')[1] || '').split('caso malo')[0].split('\n');
+  var bloque = (con80.split('isofota de tamaño 0')[1] || '').split('caso malo')[0].split('\n');
   tenues.forEach(function (g) {
     var nombre = g[0] || g[1];
     ok(bloque.some(function (l) { return l.indexOf('      ' + nombre + '  ') === 0 && /margen [+-]\d+\.\d\d dex/.test(l); }),
