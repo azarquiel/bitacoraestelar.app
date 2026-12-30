@@ -145,6 +145,7 @@ function medir(op) {
   }
   var pan = fwhmRadial(muestrasDN);
   res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, n: nDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
+  if (op.conCapa) res.pantalla.dn = dn;   // dn(x, y): el nivel de cada píxel (#882)
   return res;
 }
 
@@ -363,4 +364,14 @@ function forma(a, b) {
   return cambio / 2;
 }
 
-module.exports = { faseMag: faseMag, cumpleFase: cumpleFase, mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+/* Distancia (px) de la estrella al primer mínimo de luz de su espiga derecha: el primer píxel que
+   baja y vuelve a subir después del máximo del perfil. Sin mínimo, NaN. El mapa es el de mapaFlujo
+   con araña menos sin ella (#882). */
+function primerMinimo(mapa) {
+  var p = [], i, k;
+  for (i = 0; i < REF.size / 2; i++) { p[i] = 0; for (k = -3; k < 3; k++) p[i] += mapa[i + ',' + k] || 0; }
+  for (i = p.indexOf(Math.max.apply(null, p)) + 1; i < p.length - 1; i++) if (p[i] <= p[i - 1] && p[i] < p[i + 1]) return i + 0.5;
+  return NaN;
+}
+
+module.exports = { primerMinimo: primerMinimo, faseMag: faseMag, cumpleFase: cumpleFase, mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
