@@ -548,6 +548,10 @@ Las imágenes con nombre relativo (`m27_98x.webp`) se resuelven contra
 `/bitacora-mapa/images/<objeto>/`; las que son una URL absoluta (subidas desde
 el formulario) se usan tal cual.
 
+Cada imagen de la lista y cada anexo llevan además `origen` (`subida` o
+`simulada`). Una imagen simulada va siempre en lista, aunque sea la única de la
+entrada; si hay alguna, la ficha enseña el aviso de penumbra.
+
 ### Los viajes
 
 `VIAJES` es un mapa `id → salida`, y cada observación lleva el `viaje` al que

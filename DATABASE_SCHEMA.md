@@ -101,6 +101,7 @@ Imágenes de cada entrada.
 | `imagen_url` | varchar(255) | |
 | `etiqueta` | varchar(255) | Pestaña («sin filtro», «con filtro») o título del anexo |
 | `pos` | varchar(16) | Posición del anexo: `left` / `right` |
+| `origen` | varchar(16) | `subida` (foto o boceto) o `simulada` (generada con el simulador) |
 | `creado_en` | datetime | |
 
 ### `bitacora_fichas`
