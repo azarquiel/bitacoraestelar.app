@@ -17,7 +17,7 @@
        brillantes que el modelo. Si alguna sale visible, ticket aparte.
        Enmienda POST HOC (2026-12-30), que no cambia la cuenta ni a quién se
        aplica: sí llegan a 25 mag/″². El tamaño 0 es un fallo de
-       ps1RadioIsofota. Y ese margen NO dice que se vean: es el pico del bulbo
+       ps1RadioIsofota (#896). Y ese margen NO dice que se vean: es el pico del bulbo
        supuesto. Detalle en simulador_ocular/docs/validacion/tenues_887.txt.
    (b) Ningún aviso nuevo. Se apunta ps1CapaGalaxias a cada galaxia nueva con
        el catálogo viejo y con el nuevo, sin red (manifiesto vacío, proxy que
@@ -89,6 +89,7 @@ function margen(g, M, sqm, masDebil) {
   var th = P.ps1ThetaIntArcmin(comps, gal.ba);
   if (!(th > 0)) {
     if (process.argv[3]) return null;   // (c), por su prerregistro
+    // shortcut: el brillo central no mide si se ve (caso malo, 5 de 10); retirar con el #896
     mu = -2.5 * Math.log10(P.ps1FlujoModelo(comps, gal.pa, 0, 0));
   }
   if (!isFinite(mu)) return null;
