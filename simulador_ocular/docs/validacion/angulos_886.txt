@@ -6,7 +6,9 @@ partida: main 24db396, 5181 filas, 646 de ellas compañeras débiles.
 Lo revisó un agente sin contexto previo sobre da8edf7. Marcó seis huecos, cerrados aquí antes de consultar
 nada: el caso malo era el de otro punto de la regla; la rama del punto 4 quedaba abierta; faltaba decir qué
 es «mismo cartografiado»; quedaban sin decidir el empate, NED a más de 30″ y el servicio caído; faltaban en
-el alcance las de e_PA <= 20°; y la tabla de «luz» era de área.
+el alcance las de e_PA <= 20°; y la tabla de «luz» era de área. Repasó el cierre en 99eb18b: quedaba por
+decidir qué se hace con un cartografiado de NED que no saliera en el #418, y con el PGC bueno y la posición
+del catálogo mala. Cerrado también aquí, todavía sin consultar nada.
 
 -- Qué se juzga --
   Ocho entran hoy con un ángulo de HyperLEDA de error declarado (e_PA) mayor de 20°. Diez no entran:
@@ -44,9 +46,14 @@ el alcance las de e_PA <= 20°; y la tabla de «luz» era de área.
      ellipse moments could not be measured». Es copia si PA y b/a son los de PA-LEDA y b/a-LEDA, o si
      falta SMA-Moment. Sin esto, HyperLEDA se confirmaría a sí misma. Es una exclusión que el #418 no
      tenía. Allí hay ocho galaxias con Siena a 0,6° o menos de HyperLEDA, posibles copias: sin esa fila de
-     Siena ninguna cambia de ángulo en el catálogo, porque las ocho llevan el de HyperLEDA.
+     Siena ninguna cambia de ángulo en el catálogo, porque las ocho llevan el de HyperLEDA. No es
+     retroactiva: aquellas tablas se quedan como están (CGCG 71- 3 perdería su ángulo de 1-4). La fila
+     excluida se guarda sin b/a y con la referencia «copia de HyperLEDA», para que se vea.
   c) 2MASS y el 2MASS Large Galaxy Atlas (2003AJ....125..525J) son el mismo cartografiado: si solo están
      ellos, la imagen tiene que confirmar. En las galaxias del #418 no cambia ningún veredicto.
+     Lo mismo vale para cualquier otro origen que traiga NED y no saliera en el #418: si mide sobre las
+     mismas imágenes de partida que otro (DESI Legacy y Siena, dos entregas de SDSS), son uno; si es
+     copia del RC3 o de HyperLEDA, no cuenta. Se decide por la referencia, no por el ángulo.
   d) Si dos medidas de NED empatan en el punto 4 (con dos, siempre), vale la primera en el orden de la
      tabla de diámetros de NED, que es el orden en que se guardan.
   Las medidas se guardan en angulos_886.tsv, aquí mismo, y las juzga scripts/harness_418_angulos.py.
@@ -72,7 +79,7 @@ el alcance las de e_PA <= 20°; y la tabla de «luz» era de área.
   de sitio. Se queda igual. Un corte por b/a sería un umbral nuevo con una sola galaxia a un lado.
   LA OTRA RAMA, descartada: quitar las que no tengan ángulo, como con las compañeras. Saldrían las que la
   sección de resultados marque «HyperLEDA», más MCG 0-12- 54 si sale MCG 0-12- 51. Cambiar a ella después
-  de la búsqueda exige una enmienda declarada post-hoc y aceptada por el dueño.
+  de la búsqueda exige una enmienda, declarada post-hoc y aceptada por el dueño.
   Quedan dos reglas para la misma duda: una compañera con e_PA > 20° sin ángulo no entra; una del corte
   general, sí. Ningún ADR pide una sola. Si alguna de las ocho acaba en HyperLEDA, se abre una issue
   deuda-tecnica con sus nombres. Si no acaba ninguna, no hay deuda que abrir.
@@ -80,7 +87,8 @@ el alcance las de e_PA <= 20°; y la tabla de «luz» era de área.
 -- Cómo se busca --
   NED por número PGC, nunca por nombre: en el #867 el nombre llevó a otra galaxia en diez casos. Si la
   posición de NED cae a más de 30″ de la del catálogo, se para y se busca la causa antes de leer el ángulo:
-  si el PGC es de otro objeto, se corrige y se repite; si no se aclara, cuenta como «sin ángulo fiable».
+  si el PGC es de otro objeto, se corrige y se repite; si no se aclara, cuenta como «sin ángulo fiable»;
+  si el PGC es el bueno y la mala es la posición del catálogo, se sigue con la de NED y se dice.
   Siena, a menos de 15″ de la posición de NED. La imagen, centrada en la posición de NED.
   Una caída del servicio no es «sin medida»: el 503 de NED y la respuesta 200 de VizieR con «no
   connection» se repiten hasta que contesten. Si un servicio no llega a contestar, la fila se queda como
@@ -109,12 +117,14 @@ el alcance las de e_PA <= 20°; y la tabla de «luz» era de área.
   Caso malo: un cartografiado con el ángulo girado. Con las galaxias del #418 que tienen ángulo fiable,
   girar uno cada vez y contar cuántas siguen teniendo ángulo (lo imprime scripts/harness_418_angulos.py):
       giro   con varios cartografiados (punto 2)   con uno y la imagen (punto 3)
+      10°           432 de 486                             43 de 48
+      20°           164 de 486                             25 de 48
       25°            49 de 486                             10 de 48
       30°            18 de 486                              6 de 48
       35°             7 de 486                              0 de 48
       40° y 90°       0 de 486                              0 de 48
-  Potencia: rechaza siempre un error de 40° o más; por debajo deja pasar algunos, y de 20° o menos no ve
-  ninguno, que es el tope.
+  Potencia: rechaza siempre un error de 40° o más; por debajo deja pasar algunos, y de 20° o menos, que
+  es el tope, solo rechaza una parte.
   El control del #418 son 45 compañeras de B 14 a 15,5 con b/a < 0,7: error mediano 3,0°, p90 10,0°,
   contra 42,0° del nulo a 0°. Las dieciocho son más brillantes y mayores, y alguna es una fusión (NGC 2623)
   o una irregular (A 1353+18). De esas el control no dice nada: la regla se les aplica porque lo pide el
