@@ -68,9 +68,10 @@ jobs:
       # se quedó sin proyecto sin que nada avisara). Misma versión que el tsc local.
       - name: Tipos JS (tsc)
         run: npx -y -p typescript@7.0.2 tsc -p jsconfig.json
-      # --rapida salta los 13 tests de más de 30 s (ver LENTOS en bateria.js):
-      # esos siguen siendo cosa de lanzarlos a mano antes de dar una rama por buena.
-      - run: node scripts/bateria.js --rapida
+      # --rapida cierra la red y salta los tests de más de 30 s (LENTOS en bateria.js): los
+      # lentos siguen siendo cosa de lanzarlos a mano antes de dar una rama por buena.
+      # -j 4: el runner tiene 4 núcleos y 16 GB; el 2 por defecto es por el Mac de 8 GB.
+      - run: node scripts/bateria.js --rapida -j 4
 
   iso-audit:
     name: Auditoría ISO 25010 / 25012

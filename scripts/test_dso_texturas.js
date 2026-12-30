@@ -188,15 +188,15 @@ ok(enManifiesto + alProxy === b.objetos.length && !malos.length,
    alProxy + ' al proxy' + (malos.length ? ' — ' + malos.join('; ') : ''));
 
 /* Decisión 9.1 del ADR 0024: en el repositorio van las texturas de los 11
-   objetos golden «y solo esas». El banco entero son 93 MB y no entra; los
+   objetos golden, las dos de DE_TEST (#903) «y solo esas». El banco entero son 93 MB y no entra; los
    otros 58 se descargan como hoy. La lista la pone lib_banco_dso.js. */
-console.log('\nEstán versionadas las texturas del banco golden, y solo esas:');
+console.log('\nEstán versionadas las texturas del banco golden y las de los tests, y solo esas:');
 var enRepo = {};
 fs.readdirSync(G.FIXTURES).forEach(function (f) {
   var m = /^(.+)\.[0-9a-f]{8}\.(png|json)$/.exec(f);
   if (m) enRepo[m[1]] = (enRepo[m[1]] || 0) + 1;
 });
-B.GOLDEN.forEach(function (n) {
+B.GOLDEN.concat(B.DE_TEST).forEach(function (n) {
   ok(enRepo[PS1.ps1IdTextura(n)] === 2, n + ' tiene su PNG y su sidecar en scripts/fixtures/dso/');
 });
 /* Las aproximadas (ADR 0060) también: su textura sale de un FITS IPHAS que no
@@ -204,7 +204,7 @@ B.GOLDEN.forEach(function (n) {
 PS1.PS1_CLN_APROXIMADAS.forEach(function (n) {
   ok(enRepo[PS1.ps1IdTextura(n)] === 2, n + ' (aproximada, IPHAS) tiene su PNG y su sidecar en scripts/fixtures/dso/');
 });
-var versionadas = B.GOLDEN.concat(PS1.PS1_CLN_APROXIMADAS);
+var versionadas = B.GOLDEN.concat(B.DE_TEST, PS1.PS1_CLN_APROXIMADAS);
 var sobran = Object.keys(enRepo).filter(function (id) {
   return !versionadas.some(function (n) { return PS1.ps1IdTextura(n) === id; });
 });
