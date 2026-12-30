@@ -136,3 +136,66 @@ del catálogo mala. Cerrado también aquí, todavía sin consultar nada.
   Las del corte general con ángulo de HyperLEDA y e_PA <= 20° (34 filas de pa_hyperleda.tsv) no se
   contrastan: el ticket solo pide las de e_PA > 20°. En el #418, de 59 así comparadas, 2 distaban más de 20°.
   Tampoco se tocan los ángulos del RC3 ni los de las compañeras del #418.
+
+== RESULTADOS, 2026-12-30 ==
+Medidas: angulos_886.tsv. Las juzga scripts/harness_418_angulos.py, que sale con 0. Medido después de 7614a67,
+sin cambiar la regla. NED, Siena y PanSTARRS contestaron para las dieciocho (NED, tras 90 min de 503).
+
+-- Qué ángulo queda --
+      galaxia        hoy        ahora   giro   por qué
+      NGC 848        158 ± 22    140    18°    2MASS y Siena, a 8°
+      MCG 0-12- 51   126 ± 25    125     1°    2MASS y Siena, a 4°
+      A 1237-09       10 ± 36     25    15°    2MASS y Siena, a 13°
+      NGC 1670        74 ± 22     62    12°    solo Siena; la imagen lo confirma, a 5°
+      MCG 0-36- 18    66 ± 28    160    86°    2MASS y Siena, a 10°
+      UGC 7678        34 ± 32     83    49°    2MASS, SDSS y Siena, a 6°
+      A 1300-17      104 ± 22    104     —     se queda con HyperLEDA: 2MASS la da redonda (b/a 1,00)
+      A 0327-04       89 ± 33     89     —     se queda con HyperLEDA: solo Siena, y la imagen no lo confirma (29°)
+      NGC 2623       fuera        50     —     entra: solo Siena; la imagen lo confirma, a 10°
+      NGC 3654       fuera        36     —     entra: solo Siena; la imagen lo confirma, a 10°
+      UGC 8872       fuera        35     —     entra: 2MASS y SDSS, a 2°
+      A 0551+78      fuera      fuera    —     UGC y 2MASS se contradicen, 46°
+      A 0255+05      fuera      fuera    —     ninguna medida con b/a <= 0,8 (Siena, 0,81)
+      A 2022+05      fuera      fuera    —     ninguna medida con b/a <= 0,8 (2MASS, 0,82)
+      A 1113+29A     fuera      fuera    —     ninguna medida con b/a <= 0,8 (la menor, 0,81)
+      NGC 2744       fuera      fuera    —     solo Siena, y la imagen no lo confirma (30°)
+      NGC 7594       fuera      fuera    —     solo Siena, y la imagen no lo confirma (45°)
+      A 1353+18      fuera      fuera    —     solo Siena, y la imagen no lo confirma (33°)
+  Ninguna fila de Siena resultó copia de HyperLEDA. Fuera por no ser ópticas, dos medidas de Chandra de NGC 2623.
+
+-- Contra lo que se esperaba: fallan dos predicciones --
+  Con ángulo fiable: 9 de 18, no unas 15. Causa posible, sin comprobar: el control del #418 son galaxias que
+  sí tienen ángulo en el RC3, y estas no lo tienen en ninguna tabla o lo tienen dudoso; serían más difíciles.
+  Giros de más de 20°: 2 de 6, no la mayoría. Cuatro de los seis giros caben en el e_PA de HyperLEDA.
+  Se cumple lo demás: no sale ninguna de las ocho y ninguna otra fila cambia.
+
+-- Recortes x1, x2 y x3 de las que dependen de la imagen (grados entre la imagen y Siena) --
+      NGC 1670  5 7 5      NGC 2623  10 9 10     NGC 3654  10 9 9
+      A 0327-04 29 18 20   NGC 2744  30 31 28    NGC 7594  45 34 40    A 1353+18 33 33 34
+  Contradice su veredicto A 0327-04: con x2 y x3 la imagen confirmaría Siena (106°). Vale el recorte fijado
+  antes, así que sigue con HyperLEDA (89°), a 17° de Siena.
+  A 1300-17, la de canto: la imagen da 117° con b/a 0,15, a 13° de HyperLEDA. Es un dato, no decide.
+
+-- Lo que la regla no ve --
+  La imagen discrepa en tres con ángulo de varios cartografiados, donde la regla no la pide: NGC 848 (14° contra
+  140°, 54°), UGC 8872 (86° contra 35°, 51°) y MCG 0-12- 51 (157° contra 125°, 32°). El #418 ya vio que la
+  imagen falla con otra galaxia o una estrella pegada; aquí no se ha buscado la causa.
+  De las tres que entran, dos dependen de un solo cartografiado más la imagen, y NGC 2623 es una fusión,
+  donde un solo ángulo describe peor la forma.
+
+-- Posiciones --
+  NED cae a menos de 25″ de la del catálogo en todas menos A 1113+29A, a 35,7″. Su PGC es el bueno (HyperLEDA y
+  NED coinciden) y la mala es la posición del RC3: se siguió con la de NED. El medidor imprime todo junto, así que
+  su ángulo ya se había visto al buscar la causa; no influye, porque todas sus medidas tienen b/a > 0,8.
+  NGC 7594: NED da ese nombre a IC 1478. Buscada por PGC sale la buena.
+
+-- Catálogo contra main 24db396 --
+  5181 filas antes, 5184 ahora; 646 compañeras, las mismas. Entran NGC 2623, NGC 3654 y UGC 8872, ninguna con
+  compañeras. Cambia solo el ángulo de las seis de arriba. No sale ninguna. Medianas de r_e/semieje iguales.
+  Sigue sin haber alargadas de B 13,5 o más con un ángulo que no dé ninguna tabla (scripts/test_galaxias_sin_bt.js).
+  Banco DSO: ninguna de las dieciocho cae en el parche ni en el campo vecino publicado de las 68 fichas; la más
+  cercana queda a 131′. No hay que republicar ninguna.
+  Nebulosas: scripts/gen_nebulosas.py da los mismos nebulosas.csv y nebulosas-datos.js.
+
+-- Deuda --
+  A 1300-17 y A 0327-04 siguen con un ángulo de HyperLEDA de error mayor de 20°: #893.

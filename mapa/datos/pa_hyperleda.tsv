@@ -1,7 +1,9 @@
 # Ángulo de posición de las galaxias alargadas (b/a < 0,7) de B 13,5 a 14 (BT, o mB si no hay BT) que el RC3 trae sin PA.
 # Fuente: Paturel+ (2003) HyperLEDA I, VizieR VII/237, columnas PA (ángulo adoptado, equinoccio 1950)
 # y e_PA. Consulta por cono de 3′ en vizier.cfa.harvard.edu, cruzada por nombre, el 2026-12-27 (BT) y el 2026-12-28 (mB).
-# Sin PA tampoco en HyperLEDA, y por eso fuera del catálogo: A 0551+78, A 0255+05, NGC 2744, A 2022+05, A 1113+29A, NGC 2623, NGC 7594, A 1353+18, NGC 3654, UGC 8872.
+# Sin PA en HyperLEDA ni ángulo fiable en NED, Siena o la imagen, y por eso fuera del catálogo: A 0551+78, A 0255+05, NGC 2744, A 2022+05, A 1113+29A, NGC 7594, A 1353+18.
+# Las ocho del corte general con e_PA > 20° se buscaron en NED y Siena (#886): seis tienen ángulo fiable y están en pa_ned.tsv. A 1300-17 y A 0327-04,
+# sin él, siguen aquí con el de HyperLEDA. Decisión: simulador_ocular/docs/validacion/angulos_886.txt.
 # Compañeras débiles (#418): las 71 filas anteriores a la última, alargadas de B 14 a 15,5; misma consulta, el 2026-12-29. Para las que
 # HyperLEDA no trae (NGC 7340...) cruza con duda (A 0936-04D) o da un ángulo poco fiable (ocho, de NGC 67 a NGC 5490C), ver pa_ned.tsv. La última fila es NGC 7318B, del corte general (BT 13,92).
 # MCG 3-30- 83 entra con el #867: con la posición corregida queda a 10′ de NGC 3861. La confirman Siena (157°), 2MASS (155°) y SDSS (153° a 159°).
@@ -12,10 +14,8 @@ A 1300-17	MCG -3-33- 30	104	22	45084
 NGC 1519	ESO 550- 9	106	2	14514
 A 0505-16	MCG -3-14- 1	60	10	16784
 	MCG -2- 1- 52	50	15	1221
-NGC 848	MCG -2- 6- 36	158	22	8299
 NGC 1103	MCG -2- 8- 5	43	3	10597
 IC 5078	MCG -3-53- 21	87	4	65960
-	MCG 0-12- 51	126	25	15620
 NGC 6845A	ESO 284- 8	48	8	63985
 NGC 5394	UGC 8898	140	8	49739
 IC 3521	UGC 7736	18	16	41847
@@ -23,7 +23,6 @@ IC 2082	ESO 157- 35	123	5	15239
 A 0327-04	MCG -1- 9- 43	89	33	13014
 	ESO 146- 28	153	6	68962
 NGC 3187	UGC 5556	96	6	30068
-A 1237-09	MCG -1-32- 35	10	36	42437
 IC 5357	MCG -1-60- 33	154	7	72408
 IC 785	MCG -2-32- 7	63	0	40167
 	UGC 10204	77	13	57177
@@ -32,13 +31,10 @@ NGC 5216	UGC 8528	36	10	47598
 NGC 931	UGC 1935	76	5	9399
 	ESO 221- 8	132	10	49119
 NGC 6889	ESO 186- 29	64	13	64464
-NGC 1670	MCG 0-13- 16	74	22	16107
 NGC 5514	UGC 9102	92	4	50809
 NGC 5221	UGC 8559	116	7	47869
-	MCG 0-36- 18	66	28	50229
 NGC 5541	UGC 9139	25	13	50991
 	ESO 286- 52	92	12	66118
-	UGC 7678	34	32	41522
 	ESO 264- 46	115	14	32635
 	UGCA 105	6	7	16957
 A 0844+70	UGC 4593	22	2	24775

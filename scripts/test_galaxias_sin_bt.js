@@ -41,25 +41,29 @@ var leo = P.ps1GalaxiasDelCampo(catalogo, 154.5235, 21.8323, 30).map(function (g
 });
 function fila(n) { return window.BITACORA_GALAXIAS.filter(function (g) { return g[0] === n; })[0]; }
 ok(fila('NGC 3187')[6] === 96, 'NGC 3187 lleva el ángulo de HyperLEDA, no 0°');
-ok(!fila('NGC 2623'), 'NGC 2623, alargada y sin ángulo en ninguna fuente, no entra');
+ok((fila('NGC 2623') || [])[6] === 50, 'NGC 2623, sin ángulo en HyperLEDA, entra con el de Siena (#886)');
+ok(!fila('NGC 2744'), 'NGC 2744, alargada y sin ángulo fiable en ninguna fuente, no entra');
 
 // #859: con mB el corte llega también a 14, y con la misma regla para las alargadas sin ángulo.
 ok((fila('NGC 931') || [])[6] === 76, 'NGC 931 (solo mB, 13,57) entra con el ángulo de HyperLEDA');
-ok(!fila('NGC 3654'), 'NGC 3654, solo mB, alargada y sin ángulo en ninguna fuente, no entra');
+ok((fila('NGC 3654') || [])[6] === 36, 'NGC 3654 (solo mB), sin ángulo en HyperLEDA, entra con el de Siena (#886)');
+ok(!fila('A 1353+18'), 'A 1353+18, solo mB, alargada y sin ángulo fiable en ninguna fuente, no entra');
 // #418: una débil del RC3 (B hasta 15,5) entra si está a 10′ o menos de una galaxia del corte general.
 var quinteto = P.ps1GalaxiasDelCampo(catalogo, 339.0, 33.965, 20).map(function (g) { return g.nombre; });
 ['NGC 7317', 'NGC 7318A', 'NGC 7318B', 'NGC 7319', 'NGC 7320'].forEach(function (n) {
   ok(quinteto.filter(function (m) { return m === n; }).length === 1, n + ' sale una vez en el Quinteto de Stephan');
 });
-/* B de cada fila, de los TSV del RC3: separa las compañeras de las del corte. */
-var fs = require('fs'), debil = {}, sinAngulo = {};
-['rc3_debiles.tsv', 'rc3_debiles_mb.tsv'].forEach(function (f) {
+/* B de cada fila, de los TSV del RC3; las de los dos «debiles» son las compañeras. */
+var fs = require('fs'), debil = {}, magB = {}, sinAngulo = {};
+['rc3_brillantes.tsv', 'rc3_mb.tsv', 'rc3_debiles.tsv', 'rc3_debiles_mb.tsv'].forEach(function (f) {
   var l = fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'latin1').split(/\r?\n/);
   l.slice(l.findIndex(function (x) { return x.indexOf('---') === 0; }) + 1).forEach(function (x) {
     var c = x.split('\t'), limpia = function (t) { return (t || '').trim().split(/\s+/).join(' '); };
-    if (c.length < 12 || (f === 'rc3_debiles_mb.tsv' && c[8].trim())) return;
-    debil[limpia(c[0]) + '|' + limpia(c[1])] = +(c[8].trim() || c[11]);
-    sinAngulo[limpia(c[0]) + '|' + limpia(c[1])] = !c[7].trim();
+    if (c.length < 11 || (/_mb/.test(f) && c[8].trim())) return;
+    var k = limpia(c[0]) + '|' + limpia(c[1]);
+    magB[k] = +(c[8].trim() || c[11]);
+    sinAngulo[k] = !c[7].trim();
+    if (/debiles/.test(f)) debil[k] = magB[k];
   });
 });
 function clave(g) { return g[0] + '|' + g[1]; }
@@ -83,18 +87,19 @@ comp.forEach(function (g) {
 ok(comp.length > 100 && !solas.length, comp.length + ' compañeras, todas con B hasta 15,5, al norte de −30° y a 10′ de su anfitriona; fuera: ' + solas.length);
 ok(!ausentes.length, 'cada una sale una vez en el campo de su anfitriona; no: ' + ausentes.slice(0, 5).join(', '));
 ok(!repetidas.length, 'y la anfitriona no sale repetida; sí: ' + repetidas.slice(0, 5).join(', '));
-// Una alargada que el RC3 trae sin ángulo lo lleva de HyperLEDA o de NED, o no entra: a 0° sería inventado.
+// Una alargada de B 13,5 o más que el RC3 trae sin ángulo lo lleva de HyperLEDA o de NED, o no entra: a 0° sería inventado.
+var SIN_OTRA_FUENTE = ['A 1300-17', 'A 0327-04'];    // sin ángulo fiable en NED ni Siena: angulos_886.txt
 var conAngulo = {}, dudosas = [];
 ['pa_hyperleda.tsv', 'pa_ned.tsv'].forEach(function (f) {
   fs.readFileSync(path.join(RAIZ, 'mapa', 'datos', f), 'utf8').split('\n').forEach(function (x) {
     var c = x.split('\t');
     if (x[0] === '#' || c.length < 3) return;
     conAngulo[c[0] + '|' + c[1]] = +c[2];
-    if (f === 'pa_hyperleda.tsv' && +c[3] > 20 && (c[0] + '|' + c[1]) in debil) dudosas.push(c[0] || c[1]);
+    if (f === 'pa_hyperleda.tsv' && +c[3] > 20 && SIN_OTRA_FUENTE.indexOf(c[0] || c[1]) < 0) dudosas.push(c[0] || c[1]);
   });
 });
-var inventadas = comp.filter(function (g) { return g[5] < 0.7 && sinAngulo[clave(g)] && conAngulo[clave(g)] !== g[6]; });
-ok(!inventadas.length, 'ninguna compañera alargada va a un ángulo inventado; sí: ' + inventadas.slice(0, 5).map(clave).join(', '));
+var inventadas = window.BITACORA_GALAXIAS.filter(function (g) { return g[5] < 0.7 && magB[clave(g)] >= 13.5 && sinAngulo[clave(g)] && conAngulo[clave(g)] !== g[6]; });
+ok(!inventadas.length, 'ninguna alargada de B 13,5 o más va a un ángulo inventado; sí: ' + inventadas.slice(0, 5).map(clave).join(', '));
 ok(!dudosas.length, 'ni a uno que HyperLEDA da con más de 20° de error; sí: ' + dudosas.join(', '));
 ok(fila('NGC 7340')[6] === 175 && fila('NGC 7318B')[6] === 24, 'NGC 7340 lleva el ángulo de NED y NGC 7318B el de HyperLEDA');
 ok(!fila('NGC 3799') && !fila('NGC 4864') && !fila('NGC 4410A') && !fila('A 0936-04B'),
