@@ -139,24 +139,31 @@ del catálogo mala. Cerrado también aquí, todavía sin consultar nada.
 
 == ENMIENDA, 2026-12-30, POST-HOC: con qué nombre se pregunta por NGC 7594 ==
 Pendiente de que la acepte el dueño del ticket. Escrita después de ver las medidas, y cambia el resultado.
-  Qué decía la regla: NED por número PGC; si cae a más de 30″ de la posición del catálogo, buscar la causa, y si el PGC
-  es de otro objeto, corregirlo y repetir.
-  Qué pasó: por PGC 70992, NED da «UGC 12485 NOTES02», una entrada de notas sin medidas, a 13″. No llega a los 30″,
-  así que la regla no mandaba mirar. Pero no es la galaxia: NED la tiene como IC 5306, a 1,2″, y a ese objeto lleva
-  MCG 2-59- 22, que es el otro nombre de NGC 7594 en el RC3. «NGC 7594» en NED es IC 1478, a 192″.
+  Qué decía la regla: NED por número PGC, nunca por nombre; si cae a más de 30″ de la posición del catálogo, buscar la
+  causa, y si el PGC es de otro objeto, corregirlo y repetir. La enmienda es una excepción a «nunca por nombre».
+  Qué pasó: por PGC 70992, NED da «UGC 12485 NOTES02», una entrada de notas a 13″. No llega a los 30″, así que la
+  regla no mandaba mirar. A sus diámetros NED contesta «Unknown error», lo mismo que con un objeto que no los tiene
+  (SN 1987A): es un indicio fuerte de que no hay medidas, no una tabla vacía. Pero no es la galaxia: NED la tiene
+  como IC 5306, a 1,2″, y a ese objeto lleva MCG 2-59- 22, que es el otro nombre de NGC 7594 en el RC3. «NGC 7594»
+  en NED es IC 1478, a 192″.
   Las distancias las da scripts/spike_886_angulos.py --identidad.
   Qué cambia: en NGC 7594 se pregunta por MCG 2-59- 22. No se mueve ningún tope.
   Con la enmienda: 2MASS 80° y Siena 85°, a 5°. Entra con 80°, y con ella su compañera IC 1478.
-  Sin ella: solo Siena, y la imagen (126°) no la confirma. No entran ni NGC 7594 ni IC 1478: 10 de 18 y 5185 filas.
-  Para deshacerla: quitar NGC 7594 de mapa/datos/pa_ned.tsv y de scripts/test_galaxias_sin_bt.js, su medida de 2MASS de
-  angulos_886.tsv, y correr scripts/gen_galaxias.py.
+  Sin ella: solo Siena, y la imagen (130°, centrada en la entrada de notas; con la enmienda, 126°) no la confirma.
+  No entran ni NGC 7594 ni IC 1478: 10 de 18 y 5185 filas.
+  Para deshacerla: quitar NGC 7594 de mapa/datos/pa_ned.tsv y de scripts/test_galaxias_sin_bt.js, sus dos filas de 2MASS
+  de angulos_886.tsv y EN_NED de scripts/spike_886_angulos.py; correr scripts/gen_galaxias.py; y poner al día las
+  cabeceras de pa_ned.tsv y pa_hyperleda.tsv, las 647 filas de gen_galaxias.py y los resultados de abajo.
+  Revisada en 6f8dc26 por el mismo revisor del prerregistro: no mueve topes y es una corrección de objeto. Cerrados
+  después los huecos de redacción que encontró.
 
 == RESULTADOS, 2026-12-30 ==
 Medidas: angulos_886.tsv. Las juzga scripts/harness_418_angulos.py, que sale con 0. Medido después de 7614a67,
-sin cambiar la regla. NED, Siena y PanSTARRS contestaron para las dieciocho.
+sin cambiar la regla, salvo la enmienda de arriba. NED, Siena y PanSTARRS contestaron para las dieciocho.
 Corregido el mismo día, antes de publicar: NED estuvo horas entre 503 y páginas de error con código 200 («We can't start
 the database search program»), y la primera pasada leyó cuatro de esas páginas como «sin medida»: NGC 7594, A 1353+18,
-NGC 1670 y NGC 3654. Repetidas, las cuatro tienen medida. scripts/spike_886_angulos.py ya no acepta esas páginas.
+NGC 1670 y NGC 3654. Repetidas, las cuatro tienen medida; NGC 7594, solo con la enmienda. scripts/spike_886_angulos.py
+ya no acepta esas páginas.
 Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: las 76 filas salen idénticas.
 
 -- Qué ángulo queda --
@@ -173,7 +180,7 @@ Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: la
       NGC 3654       fuera        45     —     entra: UGC, 2MASS y Siena, a 18°
       UGC 8872       fuera        35     —     entra: 2MASS y SDSS, a 2°
       A 1353+18      fuera       121     —     entra: SDSS y Siena, a 3°
-      NGC 7594       fuera        80     —     entra: 2MASS y Siena, a 5°
+      NGC 7594       fuera        80     —     entra: 2MASS y Siena, a 5° (por la enmienda, sin aceptar)
       A 0551+78      fuera      fuera    —     UGC y 2MASS se contradicen, 46°
       A 0255+05      fuera      fuera    —     ninguna medida en NED ni en Siena
       A 2022+05      fuera      fuera    —     ninguna medida con b/a <= 0,8 (2MASS, 0,82)
@@ -186,8 +193,9 @@ Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: la
   Ninguna fila de Siena resultó copia de HyperLEDA. Fuera por no ser ópticas, dos medidas de Chandra de NGC 2623.
 
 -- Contra lo que se esperaba: fallan dos predicciones --
-  Con ángulo fiable: 11 de 18, no unas 15. Causa posible, sin comprobar: el control del #418 son galaxias que
-  sí tienen ángulo en el RC3, y estas no lo tienen en ninguna tabla o lo tienen dudoso; serían más difíciles.
+  Con ángulo fiable: 11 de 18 (10 sin la enmienda), no unas 15. Causa posible, sin comprobar: el control del #418
+  son galaxias que sí tienen ángulo en el RC3, y estas no lo tienen en ninguna tabla o lo tienen dudoso; serían más
+  difíciles.
   Giros de más de 20°: 2 de 6, no la mayoría. Cuatro de los seis giros caben en el e_PA de HyperLEDA.
   Se cumple lo demás: no sale ninguna de las ocho y ninguna otra fila cambia.
 
@@ -219,8 +227,8 @@ Vueltas a medir las dieciocho con ese guion, con las respuestas ya guardadas: la
   llevan al mismo objeto de NED (scripts/spike_886_angulos.py --identidad).
 
 -- Catálogo contra main 24db396 --
-  5181 filas antes, 5187 ahora. Entran las cinco de arriba e IC 1478, compañera de NGC 7594 (30°, del RC3), como se
-  esperaba; las compañeras pasan de 646 a 647. Cambia solo el ángulo de las seis de arriba. No sale ninguna. Medianas
+  5181 filas antes, 5187 ahora (5185 sin la enmienda). Entran las cinco de arriba e IC 1478, compañera de NGC 7594
+  (30°, del RC3), como se esperaba; las compañeras pasan de 646 a 647. Cambia solo el ángulo de las seis de arriba. No sale ninguna. Medianas
   de r_e/semieje iguales.
   Sigue sin haber alargadas de B 13,5 o más con un ángulo que no dé ninguna tabla (scripts/test_galaxias_sin_bt.js).
   Banco DSO: ninguna de las dieciocho cae en el parche ni en el campo vecino publicado de las 68 fichas; la más
