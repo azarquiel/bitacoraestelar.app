@@ -281,7 +281,8 @@ muestreo denso).
 
 **Retirada el 2026-12-31 sin correr nada. El umbral se decide en #526, con el log de producción.** La
 medida pedía ARI y ESA sanos durante unas 4 horas: ARI no contestó en ninguna comprobación del 20 al 31
-de diciembre, y ESA contestó 187 de 453 consultas los días 29 y 30
+de diciembre ([medidas](../validacion/primer_aviso_813.txt), anexos B y C), y ESA contestó 187 de 453
+consultas los días 29 y 30
 ([ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md)). Además, #870 dejó viejas dos premisas del
 prerregistro: GAVO ya sirve DR4, así que ni el proveedor dice la release ni la cadena acaba en DR3; y ARI
 deja la sonda durante 6 h cuando agota sus 40 s. Siguen en vigor `GAIA_PISTA_UMBRAL` = 159 090 y su test
