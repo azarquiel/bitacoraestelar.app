@@ -224,8 +224,41 @@ que tiene la escala normal (11,034), y en U3, que esperaba 0 en los campos de co
 **Regla de parada: «cualquier otro caso», decide el dueño.** No se ha escrito ninguna regla en el código ni se ha reajustado nada, así que C1
 a C4 no aplican. Las once ya están vistas: no sirven para juzgar otra regla.
 
-Para decidir: el código de hoy borra las 417 fuentes, porque dentro de una planetaria no conserva ninguna más débil que el límite. Su mordida
-y sus negros no se han medido en estas once. En ninguna sale A con más mordida ni más negros que la regla del 0075.
+En ninguna sale A con más mordida ni más negros que la regla del 0075.
+
+### Comparación con el código de hoy
+
+Pedida por el dueño el 2026-12-31, después de ver el resultado: informa y no cambia la regla de parada. «Hoy» es `resources/js/bitacora-ps1.js`
+de `main` en `08cc180`, juzgado con la misma vara. Salida: `docs/validacion/898/umbral_reservadas_0.1_hoy.txt`. Cifras a 100×:
+
+| | Hoy | A |
+|---|---|---|
+| Fuentes borradas | 417 de 417 | 131 de 417 |
+| U1, no estrellas enteras | 0 de 299, falla | 258 de 299, falla |
+| U2, mordida de la peor | 1,0000, falla | 0,1134, falla |
+| U3, negros | 780, falla | 23, falla |
+
+| Mordida por objeto | Hoy | A |
+|---|---|---|
+| NGC 2440 | 1,0000 | 0,0000 |
+| NGC 7027 | 1,0000 | 0,0422 |
+| NGC 6629 | 0,9409 | 0,0276 |
+| NGC 6445 | 0,2593 | 0,1134 |
+| NGC 6543 | 0,2427 | 0,0000 |
+| IC 4673 | 0,1541 | 0,0656 |
+| NGC 6751 | 0,1127 | 0,0609 |
+| NGC 6818 | 0,0665 | 0,0000 |
+| NGC 6781 | 0,0551 | 0,0125 |
+| NGC 6804 | 0,0234 | 0,0008 |
+| NGC 6369 | 0,0127 | 0,0029 |
+
+A tiene menos mordida que hoy en las once, a 40, 100 y 200×, y nunca más negros. Los negros de hoy salen en NGC 6543 (451) y NGC 7027 (329).
+
+Lo que esta comparación no dice:
+
+- **No separa las causas.** De hoy a A cambian tres cosas: se protegen los 4,00″ centrales, se aplica el umbral y el relleno va del borde
+  hacia dentro.
+- **No es la pantalla.** Los jueces miran la foto ya limpia, antes de ajustarla a la magnitud de catálogo y de pasarla por el ocular.
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 

@@ -26,7 +26,7 @@
              tamaño de una estrella sobre cada nebulosa, para dar una razón a `f` (sin red)
          node scripts/harness_898_planetarias.js reserva       planetarias NO vistas: brillo de catálogo y
              recuentos de Gaia DR4 (GAVO, solo posición y G), sin abrir su imagen
-         node scripts/harness_898_planetarias.js umbral <f> [lista] [vacias]   los jueces del ADR 0076: una fuente débil
+         node scripts/harness_898_planetarias.js umbral <f> [lista] [vacias|js viejo]   los jueces del ADR 0076: una fuente débil
              se queda si su pico previsto es menor que `f` veces la luz local. Sin lista, las siete vistas
          node scripts/harness_898_planetarias.js potencia      qué podrá distinguir el juez de estrellas visibles en la
              reserva, y cuánto exagera el papel en las vistas (tras `reserva`; sin red ni imágenes)
@@ -739,7 +739,10 @@ function listones(todo, regla, x) {
 async function umbral() {
   var F0 = parseFloat(process.argv[3]), lista = process.argv[4] ? process.argv[4].split(',') : PN, tope = PS1.nudoBordeMaxAs;
   var vacias = process.argv[5] === 'vacias';   // solo informa: la fuente sin asimetría en Gaia cuenta como estrella
+  var nuevo = window.BitacoraPS1, viejo = null;   // solo informa: la regla `hoy` monta con otro bitacora-ps1.js
+  if (process.argv[5] && !vacias) { require(path.resolve(process.argv[5])); viejo = window.BitacoraPS1; window.BitacoraPS1 = nuevo; }
   var reglas = { 'A umbral': function (q) { return q.parte < F0; }, 'B umbral o nudo': function (q) { return q.nudo || q.parte < F0; }, 'ADR 0075': function (q) { return q.nudo; }, 'conservar todo': function () { return true; } };
+  if (viejo) reglas.hoy = function () { return false; };
   PS1.nudoBordeMaxAs = Infinity;   // la marca e[6] ya trae el veredicto entero; el tope de los nudos se aplica aquí
   console.log('200 mm, SQM 21,0, transmisión 0,9; se queda lo que tiene pico previsto < ' + F0 + ' de la luz local; escala de la regla ' + ESCALA.toFixed(1) + (vacias ? '; SOLO INFORMA, después de ver los datos: las fuentes sin asimetría cuentan como estrellas' : ''));
   console.log('objeto\tregla\taumentos\tfuentes bajo el límite\tborradas\tconservadas que pierden > 10 %\tmordida\tnegros\testrellas de parte propia ≥ ' + VISIBLE + '\tde ellas, conservadas\tno estrellas, enteras\testrellas conservadas con aspecto de punto\tlas que daría el azar');
@@ -775,7 +778,10 @@ async function umbral() {
       var ideal = monta(queda, mlim), entera = monta(px.reduce(function (t, q) { t[q.i] = true; return t; }, {}), mlim);
       Object.keys(reglas).forEach(function (r) {
         px.forEach(function (q) { queda[q.i] = reglas[r](q); });
-        var m = monta(queda, mlim), van = mias.filter(function (q) { return !queda[q.i]; }), quedan = mias.filter(function (q) { return queda[q.i]; });
+        if (r === 'hoy') window.BitacoraPS1 = viejo;
+        var m = monta(queda, mlim);
+        window.BitacoraPS1 = nuevo;
+        var van = mias.filter(function (q) { return !queda[q.i]; }), quedan = mias.filter(function (q) { return queda[q.i]; });
         var luzDe = function (q) {
           var is = corona({ ancho: F.ancho, alto: F.alto, datos: F.datos.map(function (v, i) { return v === v ? i : NaN; }) }, q.e, esc, 0, 1), s = function (w) { return is.reduce(function (t, i) { return t + w.limpio[i] - cielo; }, 0); };
           return is.length ? s(m) / s(ideal) : null;
