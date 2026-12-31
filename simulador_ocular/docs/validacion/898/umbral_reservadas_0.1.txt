@@ -1,0 +1,184 @@
+200 mm, SQM 21,0, transmisión 0,9; se queda lo que tiene pico previsto < 0.1 de la luz local; escala de la regla 11.0
+objeto	regla	aumentos	fuentes bajo el límite	borradas	conservadas que pierden > 10 %	mordida	negros	estrellas de parte propia ≥ 0.25	de ellas, conservadas	no estrellas, enteras	estrellas conservadas con aspecto de punto	las que daría el azar
+NGC2440	A umbral	40×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	B umbral o nudo	40×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	ADR 0075	40×	85	39	8 de 46	0.2654	0	0	0	38 de 83	0 de 0	0.0
+NGC2440	conservar todo	40×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	A umbral	100×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	B umbral o nudo	100×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	ADR 0075	100×	85	39	8 de 46	0.2654	0	0	0	38 de 83	0 de 0	0.0
+NGC2440	conservar todo	100×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	A umbral	200×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	B umbral o nudo	200×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+NGC2440	ADR 0075	200×	85	39	8 de 46	0.2654	0	0	0	38 de 83	0 de 0	0.0
+NGC2440	conservar todo	200×	85	0	0 de 85	0.0000	0	0	0	83 de 83	2 de 2	0.0
+  NGC2440: escala propia 10.972 con 283 estrellas; A borra a 100× (G, distancia): nada
+  NGC2440: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0000, 0.0000, 0.0000
+NGC6781	A umbral	40×	89	89	0 de 0	0.0142	0	65	0	0 de 12	0 de 0	0.0
+NGC6781	B umbral o nudo	40×	89	89	0 de 0	0.0142	0	65	0	0 de 12	0 de 0	0.0
+NGC6781	ADR 0075	40×	89	89	0 de 0	0.0142	0	65	0	0 de 12	0 de 0	0.0
+NGC6781	conservar todo	40×	89	0	3 de 89	0.0227	0	65	65	11 de 12	31 de 77	3.1
+NGC6781	A umbral	100×	88	88	0 de 0	0.0125	0	64	0	0 de 12	0 de 0	0.0
+NGC6781	B umbral o nudo	100×	88	88	0 de 0	0.0125	0	64	0	0 de 12	0 de 0	0.0
+NGC6781	ADR 0075	100×	88	88	0 de 0	0.0125	0	64	0	0 de 12	0 de 0	0.0
+NGC6781	conservar todo	100×	88	0	2 de 88	0.0190	0	64	64	11 de 12	30 de 76	3.1
+NGC6781	A umbral	200×	85	85	0 de 0	0.0123	0	61	0	0 de 12	0 de 0	0.0
+NGC6781	B umbral o nudo	200×	85	85	0 de 0	0.0123	0	61	0	0 de 12	0 de 0	0.0
+NGC6781	ADR 0075	200×	85	85	0 de 0	0.0123	0	61	0	0 de 12	0 de 0	0.0
+NGC6781	conservar todo	200×	85	0	1 de 85	0.0072	0	61	61	12 de 12	28 de 73	2.9
+  NGC6781: escala propia 10.673 con 376 estrellas; A borra a 100× (G, distancia): 18.38 a 49.8″, parte 7.52 · 19.99 a 39.7″, parte 0.30 · 16.77 a 4.4″, parte 7.54 · 18.81 a 32.0″, parte 0.92 · 17.73 a 33.2″, parte 2.31 · 19.95 a 28.7″, parte 0.37 · 18.50 a 12.8″, parte 1.41 · 19.34 a 23.4″, parte 0.67 · 19.95 a 31.5″, parte 0.81 · 18.97 a 35.8″, parte 0.72 · 19.67 a 16.3″, parte 0.45 · 16.58 a 47.5″, parte 21.89 · 19.07 a 39.7″, parte 0.68 · 17.74 a 39.4″, parte 2.26 · 19.99 a 53.6″, parte 0.54 · 19.81 a 30.0″, parte 0.55 · 19.37 a 35.8″, parte 0.50 · 19.81 a 17.4″, parte 0.39 · 19.30 a 20.9″, parte 0.63 · 19.67 a 52.7″, parte 0.61 · 19.74 a 50.8″, parte 2.70 · 16.12 a 35.8″, parte 21.82 · 19.33 a 48.8″, parte 2.04 · 19.16 a 25.9″, parte 0.85 · 19.72 a 34.1″, parte 0.46 · 19.79 a 17.5″, parte 0.52 · 18.84 a 25.3″, parte 1.09 · 19.36 a 23.6″, parte 0.81 · 17.94 a 43.3″, parte 2.01 · 17.98 a 8.3″, parte 4.29 · 19.02 a 34.9″, parte 0.74 · 17.38 a 26.6″, parte 3.35 · 18.54 a 30.4″, parte 1.51 · 19.78 a 16.5″, parte 0.65 · 19.32 a 53.3″, parte 0.93 · 19.65 a 32.3″, parte 0.70 · 19.99 a 45.4″, parte 0.88 · 19.56 a 48.0″, parte 0.51 · 17.11 a 28.0″, parte 4.21 · 18.78 a 16.5″, parte 1.60 · 17.38 a 24.9″, parte 4.31 · 19.21 a 37.5″, parte 0.60 · 17.94 a 46.5″, parte 2.19 · 15.03 a 47.1″, parte 26.80 · 19.25 a 53.7″, parte 1.03 · 17.16 a 18.1″, parte 4.36 · 17.44 a 12.6″, parte 5.78 · 18.26 a 24.5″, parte 2.89 · 18.78 a 49.9″, parte 4.84 · 19.81 a 51.3″, parte 0.50 · 14.92 a 48.7″, parte 38.05 · 19.64 a 36.8″, parte 0.50 · 17.61 a 23.4″, parte 3.03 · 19.74 a 45.6″, parte 0.60 · 18.15 a 32.5″, parte 1.99 · 17.19 a 39.9″, parte 7.34 · 16.43 a 52.5″, parte 20.59 · 14.86 a 53.9″, parte 79.52 · 18.02 a 4.4″, parte 4.12 · 19.73 a 32.6″, parte 0.52 · 18.32 a 40.9″, parte 2.09 · 18.86 a 25.5″, parte 1.18 · 19.45 a 53.1″, parte 1.10 · 18.87 a 37.7″, parte 1.47 · 18.46 a 51.9″, parte 1.79 · 17.30 a 29.1″, parte 4.35 · 19.79 a 51.9″, parte 1.59 · 19.38 a 9.6″, parte 1.03 · 19.36 a 30.0″, parte 0.51 · 19.77 a 11.3″, parte 0.71 · 19.07 a 24.3″, parte 0.99 · 19.59 a 29.3″, parte 1.03 · 19.89 a 52.4″, parte 1.82 · 18.14 a 44.1″, parte 1.48 · 18.81 a 37.7″, parte 1.19 · 18.78 a 11.1″, parte 1.52 · 18.09 a 17.4″, parte 2.98 · 18.57 a 52.8″, parte 9.57 · 19.32 a 14.5″, parte 0.74 · 17.72 a 19.4″, parte 4.02 · 16.09 a 5.9″, parte 21.07 · 18.54 a 19.8″, parte 1.92 · 14.70 a 52.2″, parte 283.72 · 19.93 a 46.6″, parte 0.89 · 19.29 a 52.6″, parte 2.82 · 18.70 a 36.9″, parte 1.07 · 19.18 a 15.9″, parte 0.99 · 19.48 a 45.4″, parte 0.67
+  NGC6781: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0463, 0.0398, 0.0302
+NGC6629	A umbral	40×	9	3	0 de 6	0.0276	0	0	0	6 de 8	0 de 0	0.0
+NGC6629	B umbral o nudo	40×	9	3	0 de 6	0.0276	0	0	0	6 de 8	0 de 0	0.0
+NGC6629	ADR 0075	40×	9	8	1 de 1	0.1261	0	0	0	0 de 8	0 de 0	0.0
+NGC6629	conservar todo	40×	9	0	0 de 9	0.0578	0	0	0	8 de 8	0 de 1	0.4
+NGC6629	A umbral	100×	9	3	0 de 6	0.0276	0	0	0	6 de 8	0 de 0	0.0
+NGC6629	B umbral o nudo	100×	9	3	0 de 6	0.0276	0	0	0	6 de 8	0 de 0	0.0
+NGC6629	ADR 0075	100×	9	8	1 de 1	0.1261	0	0	0	0 de 8	0 de 0	0.0
+NGC6629	conservar todo	100×	9	0	0 de 9	0.0578	0	0	0	8 de 8	0 de 1	0.4
+NGC6629	A umbral	200×	9	3	0 de 6	0.0276	0	0	0	6 de 8	0 de 0	0.0
+NGC6629	B umbral o nudo	200×	9	3	0 de 6	0.0276	0	0	0	6 de 8	0 de 0	0.0
+NGC6629	ADR 0075	200×	9	8	1 de 1	0.1261	0	0	0	0 de 8	0 de 0	0.0
+NGC6629	conservar todo	200×	9	0	0 de 9	0.0578	0	0	0	8 de 8	0 de 1	0.4
+  NGC6629: escala propia 10.849 con 185 estrellas; A borra a 100× (G, distancia): 16.38 a 4.3″, parte 0.31 · 16.29 a 7.7″, parte 2.04 · 17.79 a 7.6″, parte 0.29
+  NGC6629: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.1156, 0.1156, 0.1156
+IC4673	A umbral	40×	5	3	0 de 2	0.0656	0	0	0	1 de 3	1 de 1	0.0
+IC4673	B umbral o nudo	40×	5	3	0 de 2	0.0656	0	0	0	1 de 3	1 de 1	0.0
+IC4673	ADR 0075	40×	5	5	0 de 0	0.1213	0	0	0	0 de 3	0 de 0	0.0
+IC4673	conservar todo	40×	5	0	0 de 5	0.0000	0	0	0	3 de 3	1 de 2	0.0
+IC4673	A umbral	100×	5	3	0 de 2	0.0656	0	0	0	1 de 3	1 de 1	0.0
+IC4673	B umbral o nudo	100×	5	3	0 de 2	0.0656	0	0	0	1 de 3	1 de 1	0.0
+IC4673	ADR 0075	100×	5	5	0 de 0	0.1213	0	0	0	0 de 3	0 de 0	0.0
+IC4673	conservar todo	100×	5	0	0 de 5	0.0000	0	0	0	3 de 3	1 de 2	0.0
+IC4673	A umbral	200×	5	3	0 de 2	0.0656	0	0	0	1 de 3	1 de 1	0.0
+IC4673	B umbral o nudo	200×	5	3	0 de 2	0.0656	0	0	0	1 de 3	1 de 1	0.0
+IC4673	ADR 0075	200×	5	5	0 de 0	0.1213	0	0	0	0 de 3	0 de 0	0.0
+IC4673	conservar todo	200×	5	0	0 de 5	0.0000	0	0	0	3 de 3	1 de 2	0.0
+  IC4673: escala propia 10.448 con 134 estrellas; A borra a 100× (G, distancia): 17.82 a 6.8″, parte 0.47 · 18.59 a 5.5″, parte 0.14 · 19.71 a 7.1″, parte 0.11
+  IC4673: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0656, 0.0656, 0.0656
+NGC7027	A umbral	40×	46	1	3 de 38	0.0422	23	0	0	35 de 38	0 de 0	0.0
+NGC7027	B umbral o nudo	40×	46	1	3 de 38	0.0422	23	0	0	35 de 38	0 de 0	0.0
+NGC7027	ADR 0075	40×	46	19	8 de 25	0.6273	133	0	0	17 de 38	0 de 0	0.0
+NGC7027	conservar todo	40×	46	0	0 de 38	0.0000	52	0	0	38 de 38	0 de 0	0.0
+NGC7027	A umbral	100×	46	1	3 de 38	0.0422	23	0	0	35 de 38	0 de 0	0.0
+NGC7027	B umbral o nudo	100×	46	1	3 de 38	0.0422	23	0	0	35 de 38	0 de 0	0.0
+NGC7027	ADR 0075	100×	46	19	8 de 25	0.6273	133	0	0	17 de 38	0 de 0	0.0
+NGC7027	conservar todo	100×	46	0	0 de 38	0.0000	52	0	0	38 de 38	0 de 0	0.0
+NGC7027	A umbral	200×	46	1	3 de 38	0.0422	23	0	0	35 de 38	0 de 0	0.0
+NGC7027	B umbral o nudo	200×	46	1	3 de 38	0.0422	23	0	0	35 de 38	0 de 0	0.0
+NGC7027	ADR 0075	200×	46	19	8 de 25	0.6273	133	0	0	17 de 38	0 de 0	0.0
+NGC7027	conservar todo	200×	46	0	0 de 38	0.0000	52	0	0	38 de 38	0 de 0	0.0
+  NGC7027: escala propia 10.828 con 317 estrellas; A borra a 100× (G, distancia): 15.46 a 5.7″, parte 0.19
+  NGC7027: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0422, 0.0422, 0.0422
+NGC6369	A umbral	40×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	B umbral o nudo	40×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	ADR 0075	40×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	conservar todo	40×	3	0	0 de 3	0.0000	0	0	0	1 de 1	0 de 2	0.7
+NGC6369	A umbral	100×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	B umbral o nudo	100×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	ADR 0075	100×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	conservar todo	100×	3	0	0 de 3	0.0000	0	0	0	1 de 1	0 de 2	0.7
+NGC6369	A umbral	200×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	B umbral o nudo	200×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	ADR 0075	200×	3	3	0 de 0	0.0029	0	0	0	0 de 1	0 de 0	0.0
+NGC6369	conservar todo	200×	3	0	0 de 3	0.0000	0	0	0	1 de 1	0 de 2	0.7
+  NGC6369: escala propia 10.149 con 411 estrellas; A borra a 100× (G, distancia): 19.99 a 16.9″, parte 0.46 · 19.65 a 13.8″, parte 0.13 · 19.39 a 8.3″, parte 0.15
+  NGC6369: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0029, 0.0029, 0.0029
+NGC6543	A umbral	40×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	B umbral o nudo	40×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	ADR 0075	40×	137	137	0 de 0	0.1605	46	0	0	0 de 123	0 de 0	0.0
+NGC6543	conservar todo	40×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	A umbral	100×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	B umbral o nudo	100×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	ADR 0075	100×	137	137	0 de 0	0.1605	46	0	0	0 de 123	0 de 0	0.0
+NGC6543	conservar todo	100×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	A umbral	200×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	B umbral o nudo	200×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+NGC6543	ADR 0075	200×	137	137	0 de 0	0.1605	46	0	0	0 de 123	0 de 0	0.0
+NGC6543	conservar todo	200×	137	0	0 de 125	0.0000	0	0	0	123 de 123	0 de 2	1.8
+  NGC6543: escala propia 10.896 con 40 estrellas; A borra a 100× (G, distancia): nada
+  NGC6543: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0000, 0.0000, 0.0000
+NGC6751	A umbral	40×	5	2	1 de 3	0.0609	0	0	0	2 de 5	0 de 0	0.0
+NGC6751	B umbral o nudo	40×	5	2	1 de 3	0.0609	0	0	0	2 de 5	0 de 0	0.0
+NGC6751	ADR 0075	40×	5	5	0 de 0	0.0655	0	0	0	0 de 5	0 de 0	0.0
+NGC6751	conservar todo	40×	5	0	0 de 5	0.0000	0	0	0	5 de 5	0 de 0	0.0
+NGC6751	A umbral	100×	5	2	1 de 3	0.0609	0	0	0	2 de 5	0 de 0	0.0
+NGC6751	B umbral o nudo	100×	5	2	1 de 3	0.0609	0	0	0	2 de 5	0 de 0	0.0
+NGC6751	ADR 0075	100×	5	5	0 de 0	0.0655	0	0	0	0 de 5	0 de 0	0.0
+NGC6751	conservar todo	100×	5	0	0 de 5	0.0000	0	0	0	5 de 5	0 de 0	0.0
+NGC6751	A umbral	200×	5	2	1 de 3	0.0609	0	0	0	2 de 5	0 de 0	0.0
+NGC6751	B umbral o nudo	200×	5	2	1 de 3	0.0609	0	0	0	2 de 5	0 de 0	0.0
+NGC6751	ADR 0075	200×	5	5	0 de 0	0.0655	0	0	0	0 de 5	0 de 0	0.0
+NGC6751	conservar todo	200×	5	0	0 de 5	0.0000	0	0	0	5 de 5	0 de 0	0.0
+  NGC6751: escala propia 11.034 con 400 estrellas; A borra a 100× (G, distancia): 17.32 a 4.4″, parte 0.36 · 17.38 a 9.3″, parte 0.48
+  NGC6751: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0609, 0.0609, 0.0609
+NGC6818	A umbral	40×	9	1	0 de 8	0.0000	0	1	0	8 de 8	0 de 0	0.0
+NGC6818	B umbral o nudo	40×	9	1	0 de 8	0.0000	0	1	0	8 de 8	0 de 0	0.0
+NGC6818	ADR 0075	40×	9	3	1 de 6	0.0070	0	1	0	5 de 8	0 de 0	0.0
+NGC6818	conservar todo	40×	9	0	1 de 9	0.0103	0	1	1	8 de 8	1 de 1	0.4
+NGC6818	A umbral	100×	9	1	0 de 8	0.0000	0	1	0	8 de 8	0 de 0	0.0
+NGC6818	B umbral o nudo	100×	9	1	0 de 8	0.0000	0	1	0	8 de 8	0 de 0	0.0
+NGC6818	ADR 0075	100×	9	3	1 de 6	0.0070	0	1	0	5 de 8	0 de 0	0.0
+NGC6818	conservar todo	100×	9	0	1 de 9	0.0103	0	1	1	8 de 8	1 de 1	0.4
+NGC6818	A umbral	200×	9	1	0 de 8	0.0000	0	1	0	8 de 8	0 de 0	0.0
+NGC6818	B umbral o nudo	200×	9	1	0 de 8	0.0000	0	1	0	8 de 8	0 de 0	0.0
+NGC6818	ADR 0075	200×	9	3	1 de 6	0.0070	0	1	0	5 de 8	0 de 0	0.0
+NGC6818	conservar todo	200×	9	0	1 de 9	0.0103	0	1	1	8 de 8	1 de 1	0.4
+  NGC6818: escala propia 11.246 con 195 estrellas; A borra a 100× (G, distancia): 18.22 a 15.6″, parte 1.50
+  NGC6818: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0055, 0.0055, 0.0055
+NGC6804	A umbral	40×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	B umbral o nudo	40×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	ADR 0075	40×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	conservar todo	40×	10	0	1 de 10	0.0066	0	2	2	3 de 3	1 de 7	0.2
+NGC6804	A umbral	100×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	B umbral o nudo	100×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	ADR 0075	100×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	conservar todo	100×	10	0	1 de 10	0.0066	0	2	2	3 de 3	1 de 7	0.2
+NGC6804	A umbral	200×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	B umbral o nudo	200×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	ADR 0075	200×	10	10	0 de 0	0.0008	0	2	0	0 de 3	0 de 0	0.0
+NGC6804	conservar todo	200×	10	0	1 de 10	0.0066	0	2	2	3 de 3	1 de 7	0.2
+  NGC6804: escala propia 10.912 con 420 estrellas; A borra a 100× (G, distancia): 19.57 a 13.7″, parte 0.37 · 19.72 a 16.9″, parte 0.66 · 19.96 a 12.2″, parte 0.23 · 19.60 a 16.3″, parte 0.20 · 19.84 a 8.1″, parte 0.22 · 19.57 a 8.3″, parte 0.20 · 19.83 a 8.0″, parte 0.20 · 19.08 a 9.2″, parte 0.45 · 19.72 a 10.9″, parte 0.21 · 19.15 a 14.3″, parte 0.45
+  NGC6804: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0042, 0.0042, 0.0042
+NGC6445	A umbral	40×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	B umbral o nudo	40×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	ADR 0075	40×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	conservar todo	40×	20	0	1 de 20	0.0261	0	2	2	15 de 15	1 de 5	0.3
+NGC6445	A umbral	100×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	B umbral o nudo	100×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	ADR 0075	100×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	conservar todo	100×	20	0	1 de 20	0.0261	0	2	2	15 de 15	1 de 5	0.3
+NGC6445	A umbral	200×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	B umbral o nudo	200×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	ADR 0075	200×	20	20	0 de 0	0.1134	0	2	0	0 de 15	0 de 0	0.0
+NGC6445	conservar todo	200×	20	0	1 de 20	0.0261	0	2	2	15 de 15	1 de 5	0.3
+  NGC6445: escala propia 10.540 con 300 estrellas; A borra a 100× (G, distancia): 19.02 a 10.1″, parte 0.28 · 19.10 a 14.3″, parte 0.18 · 17.47 a 12.8″, parte 0.81 · 17.46 a 8.6″, parte 1.26 · 18.53 a 8.5″, parte 0.46 · 18.19 a 9.9″, parte 0.42 · 17.96 a 13.2″, parte 0.40 · 17.85 a 4.1″, parte 0.93 · 19.06 a 5.8″, parte 0.21 · 19.76 a 14.1″, parte 0.24 · 19.73 a 9.3″, parte 0.14 · 18.01 a 9.0″, parte 0.61 · 19.91 a 8.2″, parte 0.12 · 19.09 a 15.8″, parte 1.37 · 17.95 a 14.2″, parte 0.28 · 19.26 a 13.9″, parte 0.73 · 19.93 a 10.3″, parte 0.11 · 15.92 a 12.6″, parte 2.27 · 19.65 a 11.1″, parte 0.22 · 19.58 a 5.0″, parte 0.19
+  NGC6445: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.1504, 0.1504, 0.1504
+
+juntas (la mordida, la peor)
+juntas	A umbral	40×	418	132	4 de 267	0.1134	23	70	0	258 de 299	3 de 5	1.8
+juntas	B umbral o nudo	40×	418	132	4 de 267	0.1134	23	70	0	258 de 299	3 de 5	1.8
+juntas	ADR 0075	40×	418	338	18 de 78	0.6273	179	70	0	60 de 299	0 de 0	0.0
+juntas	conservar todo	40×	418	0	6 de 398	0.0578	52	70	70	298 de 299	37 de 99	6.8
+juntas	A umbral	100×	417	131	4 de 267	0.1134	23	69	0	258 de 299	3 de 5	1.8
+juntas	B umbral o nudo	100×	417	131	4 de 267	0.1134	23	69	0	258 de 299	3 de 5	1.8
+juntas	ADR 0075	100×	417	337	18 de 78	0.6273	179	69	0	60 de 299	0 de 0	0.0
+juntas	conservar todo	100×	417	0	5 de 397	0.0578	52	69	69	298 de 299	36 de 98	6.8
+juntas	A umbral	200×	414	128	4 de 267	0.1134	23	66	0	258 de 299	3 de 5	1.8
+juntas	B umbral o nudo	200×	414	128	4 de 267	0.1134	23	66	0	258 de 299	3 de 5	1.8
+juntas	ADR 0075	200×	414	334	18 de 78	0.6273	179	66	0	60 de 299	0 de 0	0.0
+juntas	conservar todo	200×	414	0	4 de 394	0.0578	52	66	66	299 de 299	34 de 95	6.7
+
+listones del ADR 0076
+A umbral	40×	U1 enteras 0.93 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1134 (≤ 0,05) FALLA	U3 negros 23 FALLA	U4 (solo informa) puntos visibles 0.52 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 27.9 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 267 (≤ 0,05) pasa
+B umbral o nudo	40×	U1 enteras 0.93 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1134 (≤ 0,05) FALLA	U3 negros 23 FALLA	U4 (solo informa) puntos visibles 0.52 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 27.9 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 267 (≤ 0,05) pasa
+ADR 0075	40×	U1 enteras 0.21 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.6273 (≤ 0,05) FALLA	U3 negros 179 FALLA	U4 (solo informa) puntos visibles 0.00 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 27.9 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.23 de 78 (≤ 0,05) no concluye
+conservar todo	40×	U1 enteras 1.00 juntas, 1.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0578 (≤ 0,05) FALLA	U3 negros 52 FALLA	U4 (solo informa) puntos visibles 1.00 de 2.3 (≤ 0.5) no concluye	U5 en la débil 1.00 de 27.9 (≤ 0.1) FALLA	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.02 de 398 (≤ 0,05) pasa
+A umbral	100×	U1 enteras 0.93 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1134 (≤ 0,05) FALLA	U3 negros 23 FALLA	U4 (solo informa) puntos visibles 0.52 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 26.9 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 267 (≤ 0,05) pasa
+B umbral o nudo	100×	U1 enteras 0.93 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1134 (≤ 0,05) FALLA	U3 negros 23 FALLA	U4 (solo informa) puntos visibles 0.52 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 26.9 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 267 (≤ 0,05) pasa
+ADR 0075	100×	U1 enteras 0.21 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.6273 (≤ 0,05) FALLA	U3 negros 179 FALLA	U4 (solo informa) puntos visibles 0.00 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 26.9 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.23 de 78 (≤ 0,05) no concluye
+conservar todo	100×	U1 enteras 1.00 juntas, 1.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0578 (≤ 0,05) FALLA	U3 negros 52 FALLA	U4 (solo informa) puntos visibles 1.00 de 2.3 (≤ 0.5) no concluye	U5 en la débil 1.00 de 26.9 (≤ 0.1) FALLA	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 397 (≤ 0,05) pasa
+A umbral	200×	U1 enteras 0.93 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1134 (≤ 0,05) FALLA	U3 negros 23 FALLA	U4 (solo informa) puntos visibles 0.52 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 25.1 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 267 (≤ 0,05) pasa
+B umbral o nudo	200×	U1 enteras 0.93 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1134 (≤ 0,05) FALLA	U3 negros 23 FALLA	U4 (solo informa) puntos visibles 0.52 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 25.1 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 267 (≤ 0,05) pasa
+ADR 0075	200×	U1 enteras 0.21 juntas, 0.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.6273 (≤ 0,05) FALLA	U3 negros 179 FALLA	U4 (solo informa) puntos visibles 0.00 de 2.3 (≤ 0.5) no concluye	U5 en la débil 0.00 de 25.1 (≤ 0.1) pasa	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.23 de 78 (≤ 0,05) no concluye
+conservar todo	200×	U1 enteras 1.00 juntas, 1.00 la peor, 259 en 4 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0578 (≤ 0,05) FALLA	U3 negros 52 FALLA	U4 (solo informa) puntos visibles 1.00 de 2.3 (≤ 0.5) no concluye	U5 en la débil 1.00 de 25.1 (≤ 0.1) FALLA	U6 escala más alta 11.246 en 11 (≤ 11,40) pasa; la más baja, 10.149 (solo informa)	U7 conservadas que pierden > 10 % 0.01 de 394 (≤ 0,05) pasa
