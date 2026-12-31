@@ -95,7 +95,9 @@
     mordidaCobMin: 0.6,    // fracción de la elipse de una compacta tapada por discos anchos a partir de la cual la mordida manda (ver ps1CoberturaMordida)
     muEscena: 25,          // mag/arcsec²: isofota que delimita la escena difusa protegida (ver ps1EscenaEnParche)
     centroGalaxiaAs: 4,       // ″: hasta esta distancia del centro de una galaxia o una planetaria, una fuente que el equipo no ve se queda en la imagen (ver ps1EnCentro)
-    nudoBordeMaxAs: 26,       // ″: una planetaria de borde mayor no tiene regla de nudos; dentro caben tantas estrellas de campo que las mal marcadas superan a las visibles (ADR 0075)
+    tenueParteMax: 0.1,       // en una planetaria, una fuente que el equipo no ve se queda si su pico no llega a esta parte de la luz de la nebulosa a su lado (ver ps1Tenue)
+    tenuePicoLog: 11,         // log10 del pico de una estrella de G 0 en cuentas de PS1 a 0,5″/px (ADR 0076)
+    tenueCoronaAs: [1.5, 3],  // ″: corona en la que se mide esa luz
     realceMax: 2,          // techo del realce perceptual de la niebla y el velo mientras haya parche; la imagen no pasa por él (ADR 0069)
     kRuido: 1.5,           // σ del borde por debajo de las cuales no hay galaxia (ver ps1AnclarACatalogo)
     /* σ por debajo del CIELO a partir de las cuales el píxel no es ruido sino
@@ -534,8 +536,9 @@
        puede saber desde aquí—, solo si está proyectada dentro de la escena.
        Con `geo.mlim`, dentro de la escena se quita además lo que el equipo no
        ve, salvo en el centro de una galaxia (Gaia cataloga muchos núcleos como
-       estrellas débiles, ADR 0070) y, en una planetaria, en el centro y en los
-       nudos (ADR 0075). El veredicto es de ps1SeConserva. Vale igual para el de una COMPAÑERA catalogada
+       estrellas débiles, ADR 0070) y, en una planetaria, en el centro (ADR 0075)
+       y donde no destaca sobre la nebulosa (ADR 0076). El veredicto es de
+       ps1SeConserva. Vale igual para el de una COMPAÑERA catalogada
        (NGC 5195 sobre el parche de M51), sin condiciones por nombre de
        objeto. La decisión es por fuente y
        determinista: radio elíptico ≤ r25, en ″ del cielo, a cualquier
@@ -574,6 +577,10 @@
         if (cob[i] >= PS1.mordidaCobMin) escena[i].pisada = true;
         else if (cob[i] > 0) (protegidas || (protegidas = [])).push(escena[i]);
       }
+    }
+    if (planetarias.length) {
+      cielo = ps1Cielo(datos, ancho, alto);
+      estrellas.forEach(function (f) { f.tenue = ps1FuenteEnEscena(planetarias, a, f.x, f.y) && ps1Tenue(datos, ancho, alto, f, esc, cielo); });
     }
     for (i = 0; i < estrellas.length; i++) {
       e = estrellas[i];
@@ -2228,7 +2235,7 @@
       var rAs = ps1RadioMascaraAs(e[2]);
       // `i`: fila de `estrellas` de la que sale esta posición, para que la capa
       // de estrellas pueda excluir exactamente las que el parche conserva.
-      enPx.push({ x: p[0], y: p[1], rPx: rAs / esc, rAs: rAs, g: e[2], nudo: e[6] === true, i: i });
+      enPx.push({ x: p[0], y: p[1], rPx: rAs / esc, rAs: rAs, g: e[2], i: i });
     }
     return enPx;
   }
@@ -2261,15 +2268,31 @@
     });
   }
 
-  /* ¿Se queda la fuente `e` ({x, y, g, nudo}) en la foto? Está dentro de la escena
+  /* ¿Es tan débil la fuente `e` que en la foto no destaca sobre la nebulosa? Su
+     pico previsto, contra la mediana de la corona de al lado menos el cielo, en la
+     imagen sin borrar nada. Borrarla haría más daño que dejarla: el disco se lleva
+     gas, y muchas son gas que Gaia toma por estrella (ADR 0076). Sin luz con que
+     compararla, no. */
+  function ps1Tenue(datos, ancho, alto, e, esc, cielo) {
+    var r1 = PS1.tenueCoronaAs[0], r2 = PS1.tenueCoronaAs[1], n = Math.ceil(r2 / esc), cx = Math.round(e.x), cy = Math.round(e.y), v = [];
+    for (var y = Math.max(0, cy - n); y <= Math.min(alto - 1, cy + n); y++) {
+      for (var x = Math.max(0, cx - n); x <= Math.min(ancho - 1, cx + n); x++) {
+        var d = Math.hypot(x - e.x, y - e.y) * esc, w = datos[y * ancho + x];
+        if (d >= r1 && d <= r2 && w === w) v.push(w);
+      }
+    }
+    var luz = v.length ? Float64Array.from(v).sort()[v.length >> 1] - cielo : 0;
+    return luz > 0 && Math.pow(10, PS1.tenuePicoLog - 0.4 * e.g) < PS1.tenueParteMax * luz;
+  }
+
+  /* ¿Se queda la fuente `e` ({x, y, g, tenue}) en la foto? Está dentro de la escena
      y, con `mlim`, el equipo la ve, es el centro de una galaxia o de una planetaria
-     o es un nudo: gas de una planetaria que Gaia toma por estrella (ADR 0075); fuera
-     de ellas no cuenta. El único veredicto: lo usan ps1QuitarEstrellas,
-     ps1FuentesEnEscena y ps1FotoSinEstrellas. */
+     o no destaca sobre una planetaria: `tenue`, que pone ps1QuitarEstrellas porque
+     hace falta la imagen sin borrar. El único veredicto: lo usan ps1QuitarEstrellas,
+     ps1FuentesEnEscena (siempre después de ella) y ps1FotoSinEstrellas. */
   function ps1SeConserva(escena, a, e, mlim) {
     if (!ps1FuenteEnEscena(escena, a, e.x, e.y)) return false;
-    if (!(mlim > 0) || !(e.g > mlim) || ps1EnCentro(escena, a, e.x, e.y)) return true;
-    return !!e.nudo && ps1FuenteEnEscena(escena.filter(function (c) { return c.planetaria && c.r25As <= PS1.nudoBordeMaxAs; }), a, e.x, e.y);
+    return !(mlim > 0) || !(e.g > mlim) || ps1EnCentro(escena, a, e.x, e.y) || !!e.tenue;
   }
 
   /* La foto de una galaxia SIN las estrellas que se quedan en ella (#915, ADR
@@ -2480,7 +2503,7 @@
         // (ps1MascaraMuerdeEscena). En una isofota de galaxia no: sus reglas
         // de fusión están medidas aparte y no se cambian desde aquí.
         compacta: borde,
-        // Su centro no se borra (ps1EnCentro); en la planetaria, tampoco los nudos.
+        // Su centro no se borra (ps1EnCentro); en la planetaria, tampoco lo que no destaca (ps1Tenue).
         galaxia: !g.clase, planetaria: g.clase === 'PN'
       });
     }

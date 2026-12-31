@@ -83,8 +83,8 @@ const GAIA_TECHO_FILAS     = 175000;
    respuesta sale anotada con `release` (gaia_anotar_release). `marca` son la
    5ª y la 6ª columna. 5ª (#623): DR4 la llama astrometric_params, con los mismos códigos
    3/31/95 (M13, `docs/validacion/dr4_681/astrometric_params_m13.txt`); se renombra para que el cliente no
-   cambie. 6ª (#898): lo poco redonda que sale la imagen; con la 5ª distingue un nudo de
-   nebulosa de una estrella. GAVO (gaia.dr4lite) solo tiene la 5ª y CDS no las pide (ver gaia_consultas). */
+   cambie. 6ª (#898): lo poco redonda que sale la imagen; se sirve, pero ninguna regla la usa
+   (ADR 0076). GAVO (gaia.dr4lite) solo tiene la 5ª y CDS no las pide (ver gaia_consultas). */
 const GAIA_RELEASE = 'dr4'; // ADR 0044 (#680) decide migrar; ADR 0042, enmienda #681
 /* Una sonda que solo contestó CDS sale en DR3, pero los demás la habrían
    servido en DR4. Se cachea como provisional y, pasado este plazo, se vuelve a
@@ -371,9 +371,8 @@ function gaia_consultas(float $ra, float $dec, float $rad, float $mag, bool $seg
     $orden = $segura ? ' ORDER BY ' : '';
     /* 5ª columna (#623), solo en ARI y ESA: la marca de astrometría
        (astrometric_params_solved: 3 = 2p, 31 = 5p, 95 = 6p). 6ª (#898): la
-       asimetría de la imagen, sin redondear, que el corte está en 0,1. A GAVO no se le pide
-       ninguna: con DR4 el cliente dibuja todas las filas (ADR 0066), y la 5ª sin la 6ª no
-       dice si es un nudo.
+       asimetría de la imagen, sin redondear. A GAVO no se le pide ninguna: con DR4 el
+       cliente dibuja todas las filas (ADR 0066).
        CDS no la pide: en VizieR se llama `Solved` por ASU, pero en su TAP no
        se pudo comprobar (apagado por el incidente del CDS de 2026-11), y una
        columna desconocida tumbaría el respaldo entero. Sus filas llegan sin

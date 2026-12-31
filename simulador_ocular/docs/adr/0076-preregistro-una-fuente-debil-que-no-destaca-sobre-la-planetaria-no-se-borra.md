@@ -1,6 +1,6 @@
 Fecha: 2026-12-31
-Estado: medido (**A y B fallan U1, U2 y U3**; pasan U5, U6 y U7; U4 no concluye); pendiente de que el dueño decida. Producción sin cambio
-Ticket #898. Si se acepta, toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 del ADR
+Estado: aceptado como excepción por el dueño el 2026-12-31, **post hoc** (**A y B fallan U1, U2 y U3**; pasan U5, U6 y U7; U4 no concluye). En la rama del #898, sin llegar a producción; lo que falla sigue en #938
+Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 del ADR
 `0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md`.
 
 # 0076 · Prerregistro: una fuente débil que no destaca sobre la planetaria no se borra
@@ -221,8 +221,8 @@ que tiene la escala normal (11,034), y en U3, que esperaba 0 en los campos de co
   siguen fallando los mismos tres listones: U1 0,95 y 0,00, U2 0,1078 y U3 23
   (`docs/validacion/898/umbral_reservadas_0.1_vacias.txt`).
 
-**Regla de parada: «cualquier otro caso», decide el dueño.** No se ha escrito ninguna regla en el código ni se ha reajustado nada, así que C1
-a C4 no aplican. Las once ya están vistas: no sirven para juzgar otra regla.
+**Regla de parada: «cualquier otro caso», decide el dueño.** Al medir no se escribió ninguna regla en el código ni se reajustó nada; C1 a
+C4 se hicieron después de la aceptación (más abajo). Las once ya están vistas: no sirven para juzgar otra regla.
 
 En ninguna sale A con más mordida ni más negros que la regla del 0075.
 
@@ -259,6 +259,31 @@ Lo que esta comparación no dice:
 - **No separa las causas.** De hoy a A cambian tres cosas: se protegen los 4,00″ centrales, se aplica el umbral y el relleno va del borde
   hacia dentro.
 - **No es la pantalla.** Los jueces miran la foto ya limpia, antes de ajustarla a la magnitud de catálogo y de pasarla por el ocular.
+
+### Aceptación y comprobación del código
+
+El 2026-12-31 el dueño aceptó A como excepción, después de ver el resultado y la comparación con hoy. Es una decisión **post hoc**: A no
+cumple U1, U2 ni U3, y aceptarla no la da por validada. Lo que falla (las 20 fuentes de NGC 6445, la mordida de IC 4673 y NGC 6751 y los
+huecos de NGC 7027) sigue en #938.
+
+La regla está en `resources/js/bitacora-ps1.js` (`ps1Tenue` y `ps1SeConserva`). Con ella en el código, a 40, 100 y 200×:
+
+| | Resultado | Salida |
+|---|---|---|
+| C1 | pasa: 0 píxeles distintos y la misma lista en NGC 6888 y las nueve galaxias, contra `main` en `08cc180` | `docs/validacion/898/identidad_regla_a.txt` |
+| C2 | pasa: 0 distintos de 755, 755 y 754. Con la lista de otro límite salen 14, 27 y 38 | `docs/validacion/898/codigo_regla_a.txt` |
+| C3 | pasa: 1,13 a 100 y 200× | la misma |
+| C4 | pasa: 0 distintas de 829, 828 y 825. Borra 136, 135 y 132: 4 en las vistas y el resto en las reservadas | la misma |
+
+- **Lo que C2 no juzga:** 150 fuentes sobre píxeles sin dato y 72, 72 y 73 tapadas por el disco de otra borrada.
+- **C3 mira la mitad de dentro del disco,** como el V5 del 0075. La de fuera sale 2,68 y no se juzga: su control nulo llega a 7,52.
+- **C4 no valida la regla.** El arnés y el código hacen la misma cuenta; solo dice que el código está bien escrito.
+
+La marca de nudo del 0075 se ha quitado del código. Los modos del arnés que la usan (`umbral`, `azar`, `fallos` y `jueces` con marca) solo se
+repiten con `PS1_JS` apuntando al `bitacora-ps1.js` del commit `d63df82`.
+
+**Queda sin uso** la sexta columna que pide `simulador_ocular/gaia_proxy.php` (`ipd_gof_harmonic_amplitude`): ninguna regla la lee. Sigue
+porque es el criterio 3 del ticket, y quitarla lo decide el dueño.
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 

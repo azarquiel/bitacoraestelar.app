@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7, pero V7 no ve los nudos que tapa el disco de una vecina); pendiente de que el dueño decida. Producción sin cambio
+Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7, pero V7 no ve los nudos que tapa el disco de una vecina); **sustituido en parte por el ADR 0076**, aceptado el 2026-12-31: siguen la central y el relleno, los nudos no. Sin llegar a producción
 Número: nació como 0073 (commits `e54666e` a `7563557`); pasó a 0075 al fusionar `main`, que ya usaba el 0073 para el #915.
 Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`, `resources/js/bitacora-gaia-render.js`,
 `simulador_ocular/gaia_proxy.php`.
@@ -232,7 +232,8 @@ llegar a producción. Hay tres salidas:
 
 El 2026-12-31 el dueño pidió la tercera. Es el ADR
 `0076-preregistro-una-fuente-debil-que-no-destaca-sobre-la-planetaria-no-se-borra.md`, que en vez de proteger un radio borra
-menos fuentes.
+menos fuentes. El dueño lo aceptó ese mismo día, como excepción. De este ADR quedan en el código los 4,00″ centrales y el relleno hacia
+dentro; la regla de los nudos se ha quitado.
 
 **Código de hoy usado en la comparación:** `.tmp/ps1_viejo.js` es
 `git show 7cfc2a36:resources/js/bitacora-ps1.js` (sha256

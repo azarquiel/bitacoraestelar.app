@@ -301,15 +301,12 @@ casos.push(function () {
   }).then(function (lista) {
     ok(alProxy().length === 1 && lista.length > 0 && lista.every(function (f) { return f[5] === astro[clave(f)] && !R.esCampo(f); }),
        'proxy con la 5ª columna: astrometric_params_solved > 3 → marca 5/6p, sin tocar la de campo');
-    ok(lista.every(function (f) { return !f[6]; }), 'proxy de 5 columnas (GAVO, CDS o caché vieja): ninguna es nudo');
     // #898: la asimetría según el último dígito de G; null es «Gaia no la midió».
     nuevoMundo({ manifiesto: null, proxyMarca: true, proxyIpd: function (s) { return IPD[Math.round(s[2] * 1000) % 4]; } });
     return R.consultar(G.ra, G.dec, 30, 16.2);
   }).then(function (lista) {
-    ok(lista.some(function (f) { return f[6]; }) && lista.every(function (f) {
-      return f[6] === (!f[5] && IPD[Math.round(f[2] * 1000) % 4] > 0.1);
-    }), 'proxy con la 6ª columna: nudo es solo posición (2p) y asimetría > 0,1; 0,1 justo o null, no');
-    ok(lista.every(function (f) { return f[5] === astro[clave(f)] && !R.esCampo(f); }), 'y no toca las otras dos marcas');
+    ok(lista.length > 0 && lista.every(function (f) { return f.length === 6 && f[5] === astro[clave(f)] && !R.esCampo(f); }),
+       'proxy con la 6ª columna: no llega a la fila ni toca las otras dos marcas');
     nuevoMundo({ manifiesto: null });
     return R.consultar(G.ra, G.dec, 30, 16.2);
   }).then(function (lista) {

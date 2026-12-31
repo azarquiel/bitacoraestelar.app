@@ -310,8 +310,8 @@ Cadena que responde «¿qué distribución de estrellas produciría esta imagen 
 
 Etiqueta explícita de catálogo (Type del OpenNGC: `PN`, `HII`, `SNR`, `RfN`…) que dice **qué filas entran** en la capa difusa de imagen real, no qué código corre. El modelo intrínseco del objeto no es código: **es la fila de catálogo** (r_e, b/a, PA, mag V, n, B/T), y el generador de cada catálogo responde de que esa fila sea fotometría honesta. Una galaxia y una nebulosa planetaria recorren el mismo pipeline de observación; abrir una clase nueva exige validarla, no ramificar el render (ADR 0013).
 
-- **Borde real vs isofotal:** una galaxia se acaba donde su perfil cae bajo el ruido —su borde ES una isofota—, pero una planetaria tiene borde físico: la cáscara que trae el catálogo. La escena de protección y el tamaño intrínseco de la [[cadena fotométrica]] usan el borde real en las clases compactas y la isofota en el resto. Primera divergencia por clase demostrada (M57: la isofota del ala exponencial cae 2,8 veces más lejos que la nebulosa). La segunda es el [[nudo]].
-- **Nudo:** fuente de Gaia dentro de una planetaria que es gas y no estrella. Se reconoce porque Gaia DR4 solo le da posición (`astrometric_params = 3`) y su imagen no es redonda (`ipd_gof_harmonic_amplitude` > 0,1); vale para planetarias de borde ≤ 26″ (`nudoBordeMaxAs`). Se queda en la imagen y la capa de estrellas no la pinta. Una fuente sin esas columnas (Avance, GAVO, CDS) no es nudo. ADR 0075, pendiente del dueño. _Evitar_: estrella falsa.
+- **Borde real vs isofotal:** una galaxia se acaba donde su perfil cae bajo el ruido —su borde ES una isofota—, pero una planetaria tiene borde físico: la cáscara que trae el catálogo. La escena de protección y el tamaño intrínseco de la [[cadena fotométrica]] usan el borde real en las clases compactas y la isofota en el resto. Primera divergencia por clase demostrada (M57: la isofota del ala exponencial cae 2,8 veces más lejos que la nebulosa). La segunda es la [[fuente tenue]].
+- **Fuente tenue:** fuente de Gaia dentro de una planetaria cuyo pico previsto no llega al 10 % de la luz de la nebulosa a su alrededor (`tenueParteMax`). Se queda en la imagen aunque el equipo no la alcance, y la capa de estrellas no la pinta. Puede ser gas que Gaia toma por estrella o una estrella que no destaca: la regla no lo distingue. ADR 0076. _Evitar_: nudo, estrella falsa.
 - **La ausencia manda cuando la máscara pisa un borde real (ADR 0017):** si la
   máscara ancha de una estrella brillante pisa un componente compacto, su
   elipse entera —y la imagen entera del parche, si toda la escena está pisada—
@@ -326,8 +326,8 @@ Etiqueta explícita de catálogo (Type del OpenNGC: `PN`, `HII`, `SNR`, `RfN`…
   anillo inmediato, y vuelve a la capa de estrellas como niebla sub-mlim.
   Excepciones: la que está en el centro de una galaxia (`centroGalaxiaAs`) se
   queda en la imagen, porque Gaia cataloga muchos núcleos como estrellas
-  débiles (#869, ADR 0070); en una planetaria, también la central y los
-  [[nudo]]s (#898, ADR 0075).
+  débiles (#869, ADR 0070); en una planetaria, también la central
+  (ADR 0075) y la [[fuente tenue]] (#898, ADR 0076).
   En una galaxia, la que se queda por brillo sale en la foto pero no cuenta en
   la luz que reparte el anclaje; en una nebulosa sí cuenta (#915, ADR 0073).
   Fuera del recorte los sprites ya se cortaban en `mlim`; sin esta regla una

@@ -35,8 +35,9 @@ display— no contiene ni una hipótesis galáctica.
    que cae 2,8 veces más lejos; escena de protección y θ de H2c usan ese borde
    (`ps1RadioBordeAs`, `ps1ThetaIntDeGal`). Las galaxias siguen por la
    isofota: su borde ES una isofota.
-   Segunda, propuesta en el ADR 0075 (#898, pendiente del dueño): qué fuentes
-   de Gaia se borran dentro de una planetaria y con qué relleno.
+   Segunda (ADR 0075 y 0076, #898; aceptada por el dueño el 2026-12-31 como
+   excepción): qué fuentes de Gaia se borran dentro de una planetaria y con
+   qué relleno.
 
 Guardianes: `scripts/test_golden_difusas.js` (las galaxias, bit a bit, con
 fixtures Gaia pineados) y `scripts/test_nebulosa_planetaria.js` (la PN recorre

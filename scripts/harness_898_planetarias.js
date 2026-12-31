@@ -28,6 +28,8 @@
              recuentos de Gaia DR4 (GAVO, solo posición y G), sin abrir su imagen
          node scripts/harness_898_planetarias.js umbral <f> [lista] [vacias|js viejo]   los jueces del ADR 0076: una fuente débil
              se queda si su pico previsto es menor que `f` veces la luz local. Sin lista, las siete vistas
+         node scripts/harness_898_planetarias.js codigo [lista]   comprobaciones C2, C3 y C4 del ADR 0076 con la regla ya
+             escrita en resources/js/bitacora-ps1.js. Sin lista, las siete vistas y las once reservadas (C1 es `identidad`)
          node scripts/harness_898_planetarias.js potencia      qué podrá distinguir el juez de estrellas visibles en la
              reserva, y cuánto exagera el papel en las vistas (tras `reserva`; sin red ni imágenes)
          node scripts/harness_898_planetarias.js tapadas       qué parte de cada reservada y suplente tapa el disco de
@@ -37,6 +39,8 @@
          node scripts/harness_898_planetarias.js origen        la misma textura en STScI y en HiPS
          node scripts/harness_898_planetarias.js indicador     Gaia DR4 (ESA, y ARI si ESA no contesta);
              guarda las filas en scripts/fixtures/gaia/898/ y no las vuelve a pedir
+         `umbral`, `azar`, `fallos` y `jueces` con marca simulan las reglas con la marca de nudo, que producción ya no
+         lee: solo se repiten con PS1_JS=<resources/js/bitacora-ps1.js del commit d63df82>, y sin él se paran.
          Red (todos menos `papel` y `ojo`): NODE_USE_ENV_PROXY=1 dentro del sandbox.
          Caché de imágenes: PS1_HARNESS_DIR. */
 'use strict';
@@ -45,10 +49,13 @@ var fs = require('fs'), path = require('path'), v8 = require('v8'), crypto = req
 var RAIZ = path.join(__dirname, '..'), JS = path.join(RAIZ, 'simulador_ocular', 'resources', 'js');
 global.window = {};
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
-require(path.resolve(/^(jueces|azar)$/.test(process.argv[2]) && process.argv[3] || path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js')));
+require(path.resolve(/^(jueces|azar)$/.test(process.argv[2]) && process.argv[3] || process.env.PS1_JS || path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js')));
 require(path.join(JS, 'galaxias-datos.js'));
 require(path.join(JS, 'nebulosas-datos.js'));
 var R = window.BitacoraGaiaRender, P = window.BitacoraPS1, PS1 = P.cfg;
+if ((/^(umbral|azar|fallos)$/.test(process.argv[2]) || process.argv[2] === 'jueces' && process.argv[4]) && !PS1.nudoBordeMaxAs) {
+  console.error(process.argv[2] + ': hace falta el bitacora-ps1.js del commit d63df82, que aún lee la marca de nudo (ver la cabecera)'); process.exit(2);
+}
 var B = require('./lib_bajar_parche.js')(R), L = require('./lib_parche_produccion.js')(R);
 var CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 
@@ -808,6 +815,38 @@ async function umbral() {
 }
 
 var RESERVA = ['NGC6445', 'NGC6751', 'NGC6629', 'NGC6818', 'IC4673', 'NGC2440', 'NGC7027', 'NGC6543', 'NGC6804', 'NGC6369', 'NGC6781'];
+/* La regla A ya en producción. C2: lo que hace la imagen, leído en el píxel del centro de cada fuente con todas a la vez, contra
+   la lista de la capa. C4: lo que borra el código contra la parte calculada aquí. C3: el disco de NGC 6720. */
+async function codigo() {
+  var lista = process.argv[3] ? process.argv[3].split(',') : PN.concat(RESERVA), quita = P.ps1QuitarEstrellas, px = null, tot = {};
+  P.ps1QuitarEstrellas = function (d, w, h, e) { px = e; return quita.apply(this, arguments); };   // montar() no devuelve sus fuentes en píxeles
+  console.log('objeto\t×\tbajo el límite\tborra el código\tborra el arnés\tC4 distintas\tC2 juzgadas\tC2 distintas\tcontrol: distintas con la lista de otro límite\tsin juzgar: sin dato / bajo el disco de otra');
+  for (var n of lista) {
+    var gal = L.galDeFila(fila(n)), F = await hips(gal), est = estrellas(n, 'medido'), cielo = P.ps1Cielo(F.datos, F.ancho, F.alto);
+    AUMENTOS.forEach(function (x) {
+      var mlim = mlim200(x), m = L.montar(F, gal, est, CAT, mlim), a = m.afin, esc = 1 / Math.hypot(a.xn, a.yn), pn = m.escena.filter(function (c) { return c.planetaria; });
+      var capa = new Set(m.enEscena), otra = new Set(P.ps1FuentesEnEscena(est, px, a, m.escena, mlim + 3)), c = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      px.forEach(function (e) {
+        if (!P.ps1FuenteEnEscena(pn, a, e.x, e.y)) return;
+        var queda = capa.has(est[e.i]);
+        if (e.g > mlim && Math.hypot(e.x - a.cx, e.y - a.cy) * esc > 4) {
+          var an = corona(F, e, esc, 1.5, 3), l = an.length ? mediana(an) - cielo : 0, borra = !(l > 0 && Math.pow(10, ESCALA - 0.4 * e.g) / l < 0.1);
+          c[0]++; c[1] += !queda; c[2] += borra; c[3] += borra === queda;
+        }
+        var j = Math.round(e.y) * F.ancho + Math.round(e.x);
+        if (e.x < 0 || e.y < 0 || e.x > F.ancho - 1 || e.y > F.alto - 1 || F.datos[j] !== F.datos[j]) { c[7]++; return; }
+        if (queda && px.some(function (o) { return o !== e && !capa.has(est[o.i]) && Math.hypot(o.x - Math.round(e.x), o.y - Math.round(e.y)) <= Math.max(1, o.rPx); })) { c[8]++; return; }
+        var igual = m.limpio[j] === Math.fround(F.datos[j]);
+        c[4]++; c[5] += igual !== queda; c[6] += igual !== otra.has(est[e.i]);
+      });
+      var t = tot[x] = tot[x] || c.map(function () { return 0; });
+      c.forEach(function (v, i) { t[i] += v; });
+      console.log([n, x].concat(c.slice(0, 7), c[7] + ' / ' + c[8]).join('\t'));
+    });
+    if (clave(n) === 'NGC6720') disco6720(F, est);
+  }
+  AUMENTOS.forEach(function (x) { var c = tot[x]; console.log(['juntas', x].concat(c.slice(0, 7), c[7] + ' / ' + c[8]).join('\t')); });
+}
 /* Cobertura de mordida de producción (`ps1CoberturaMordida`) con las filas de `reserva` y el tamaño del parche, sin imagen. */
 async function tapadas() {
   var dir = process.env.PS1_HARNESS_DIR || path.join(require('os').tmpdir(), 'bitacora-ps1-harness'), cat = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
@@ -881,6 +920,6 @@ async function potencia() {
   }); });
 }
 
-var modo = { tapadas: tapadas, potencia: potencia, reserva: reserva, umbral: umbral, escala: escala, color: color, nulo: nulo, origen: origen, ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
-if (!modo) { console.error('modo: tapadas, potencia, reserva, umbral, escala, color, nulo, origen, ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
+var modo = { codigo: codigo, tapadas: tapadas, potencia: potencia, reserva: reserva, umbral: umbral, escala: escala, color: color, nulo: nulo, origen: origen, ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
+if (!modo) { console.error('modo: codigo, tapadas, potencia, reserva, umbral, escala, color, nulo, origen, ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
 modo().catch(function (e) { console.error(e); process.exit(1); });
