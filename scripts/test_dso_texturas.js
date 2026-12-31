@@ -100,6 +100,8 @@ var antes = fs.readFileSync(G.MANIFIESTO, 'utf8');
 var m = G.textoManifiesto(G.DSO), n = m.filas;
 var despues = m.texto;
 ok(antes === despues, 'regenerarlo no cambia un byte (' + n + ' fila(s))');
+ok(G.textoManifiesto(G.FIXTURES).texto === despues,
+   'ni con `--dir scripts/fixtures/dso`: el banco no se cae del manifiesto');
 function sidecarsDe(d) {
   return fs.existsSync(d) ? fs.readdirSync(d).filter(function (f) { return /\.json$/.test(f); }) : [];
 }
@@ -563,6 +565,7 @@ console.log('\nEl informe sale de lo escrito:');
 var infAntes = fs.readFileSync(G.INFORME, 'utf8');
 var inf = G.textoInforme(G.DSO);
 ok(infAntes === inf.texto, 'regenerarlo no cambia un byte');
+ok(G.textoInforme(G.FIXTURES).texto === inf.texto, 'ni con `--dir scripts/fixtures/dso`');
 /* El volumen sale del peso que declara cada sidecar (#258), no de los PNG, que
    no están en git: si alguno se quedara sin declararlo, el informe lo diría en
    su propia línea en vez de restarlo del total en silencio. */
