@@ -26,7 +26,7 @@
              tamaño de una estrella sobre cada nebulosa, para dar una razón a `f` (sin red)
          node scripts/harness_898_planetarias.js reserva       planetarias NO vistas: brillo de catálogo y
              recuentos de Gaia DR4 (GAVO, solo posición y G), sin abrir su imagen
-         node scripts/harness_898_planetarias.js umbral <f> [lista]   los jueces del ADR 0076: una fuente débil
+         node scripts/harness_898_planetarias.js umbral <f> [lista] [vacias]   los jueces del ADR 0076: una fuente débil
              se queda si su pico previsto es menor que `f` veces la luz local. Sin lista, las siete vistas
          node scripts/harness_898_planetarias.js potencia      qué podrá distinguir el juez de estrellas visibles en la
              reserva, y cuánto exagera el papel en las vistas (tras `reserva`; sin red ni imágenes)
@@ -738,9 +738,10 @@ function listones(todo, regla, x) {
 }
 async function umbral() {
   var F0 = parseFloat(process.argv[3]), lista = process.argv[4] ? process.argv[4].split(',') : PN, tope = PS1.nudoBordeMaxAs;
+  var vacias = process.argv[5] === 'vacias';   // solo informa: la fuente sin asimetría en Gaia cuenta como estrella
   var reglas = { 'A umbral': function (q) { return q.parte < F0; }, 'B umbral o nudo': function (q) { return q.nudo || q.parte < F0; }, 'ADR 0075': function (q) { return q.nudo; }, 'conservar todo': function () { return true; } };
   PS1.nudoBordeMaxAs = Infinity;   // la marca e[6] ya trae el veredicto entero; el tope de los nudos se aplica aquí
-  console.log('200 mm, SQM 21,0, transmisión 0,9; se queda lo que tiene pico previsto < ' + F0 + ' de la luz local; escala de la regla ' + ESCALA.toFixed(1));
+  console.log('200 mm, SQM 21,0, transmisión 0,9; se queda lo que tiene pico previsto < ' + F0 + ' de la luz local; escala de la regla ' + ESCALA.toFixed(1) + (vacias ? '; SOLO INFORMA, después de ver los datos: las fuentes sin asimetría cuentan como estrellas' : ''));
   console.log('objeto\tregla\taumentos\tfuentes bajo el límite\tborradas\tconservadas que pierden > 10 %\tmordida\tnegros\testrellas de parte propia ≥ ' + VISIBLE + '\tde ellas, conservadas\tno estrellas, enteras\testrellas conservadas con aspecto de punto\tlas que daría el azar');
   var suma = {}, todo = {};
   await Promise.all(lista.map(function (n) { return gaia898(n, 300); }));
@@ -751,7 +752,7 @@ async function umbral() {
     var px = P.ps1EstrellasEnPixeles({ ancho: F.ancho, alto: F.alto, afin: a, wcs: F.wcs || null }, gal, est).map(function (e) {
       var an = corona(F, e, esc, 1.5, 3), l = an.length ? mediana(an) - cielo : 0, f = filas[e.i];
       return { e: e, i: e.i, dentro: P.ps1FuenteEnEscena(ref.escena, a, e.x, e.y), d: Math.hypot(e.x - a.cx, e.y - a.cy) * esc, nudo: !!est[e.i][6] && b <= tope,
-        parte: l > 0 ? Math.pow(10, ESCALA - 0.4 * e.g) / l : Infinity, propia: l > 0 ? Math.pow(10, propia - 0.4 * e.g) / l : Infinity, estrella: f[7] !== 3 && f[8] <= 0.2 };
+        parte: l > 0 ? Math.pow(10, ESCALA - 0.4 * e.g) / l : Infinity, propia: l > 0 ? Math.pow(10, propia - 0.4 * e.g) / l : Infinity, estrella: f[7] !== 3 && (f[8] <= 0.2 || vacias && isNaN(f[8])) };
     });
     var monta = function (queda, mlim) { return L.montar(F, gal, est.map(function (s, i) { var t = s.slice(); t[6] = queda[i]; return t; }), CAT, mlim); };
     /* ¿Se ve un punto ahí? Exceso ≥ 0,55 de la luz local, medido en la imagen final: no usa ni G ni la escala. */

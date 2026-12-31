@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: prerregistro, sin medir en las planetarias reservadas. El dueño contestó las dos preguntas previas el 2026-12-31. Producción sin cambio
+Estado: medido (**A y B fallan U1, U2 y U3**; pasan U5, U6 y U7; U4 no concluye); pendiente de que el dueño decida. Producción sin cambio
 Ticket #898. Si se acepta, toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 del ADR
 `0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md`.
 
@@ -186,7 +186,46 @@ Si falla C1, C2 o C4, el código está mal y se arregla. Si falla C3, decide el 
 
 ## Resultado
 
-Sin medir en las reservadas.
+Medido una sola vez el 2026-12-31, a las 17:02, en las once reservadas (ninguna suplente). Salida íntegra:
+`docs/validacion/898/umbral_reservadas_0.1.txt`. **A y B fallan U1, U2 y U3**, y dan lo mismo en las once. Los veredictos son iguales a
+40, 100 y 200×. Cifras a 100×, 417 fuentes:
+
+| Listón | A y B | Regla del 0075 | Conservar todo |
+|---|---|---|---|
+| U1, no estrellas enteras (≥ 0,95 juntas, ≥ 0,90 la peor) | 0,93 y 0,00, **falla** | 0,21 y 0,00, falla | 1,00 y 1,00, pasa |
+| U2, mordida (≤ 0,05) | 0,1134, **falla** | 0,6273, falla | 0,0578, falla |
+| U3, negros (0) | 23, **falla** | 179, falla | 52, falla |
+| U4, puntos visibles (solo informa) | no concluye | no concluye | no concluye |
+| U5, estrellas visibles en NGC 6781 (≤ 0,1) | 0,00 de 26,9, pasa | 0,00, pasa | 1,00, falla |
+| U6, escala más alta (≤ 11,40) | 11,246, pasa | igual | igual |
+| U7, conservadas que pierden > 10 % (≤ 0,05) | 0,01 de 267, pasa | 0,23 de 78, no concluye | 0,01 de 397, pasa |
+| Fuentes borradas | 131 | 337 | 0 |
+
+**De dónde sale cada fallo:**
+
+- **U1: NGC 6445.** A borra sus 20 fuentes y no deja entera ninguna de las 15 no estrellas. Las otras tres que cuentan pasan: NGC 2440
+  83 de 83, NGC 6543 123 de 123 y NGC 7027 35 de 38.
+- **U2: NGC 6445 (0,1134), IC 4673 (0,0656) y NGC 6751 (0,0609).** Las otras ocho quedan en 0,0422 o menos.
+- **U3: NGC 7027.** Son píxeles sin dato en PS1. Conservándolo todo salen 52, así que no los causa el borrado: los deja mal el relleno de
+  huecos.
+
+**Contra la predicción:** acierta en que los campos rojos fallarían U1 y U2 (NGC 6445 e IC 4673), y en U5, U6 y U7. Falla en NGC 6751,
+que tiene la escala normal (11,034), y en U3, que esperaba 0 en los campos de color normal.
+
+**Análisis posterior, no decide nada:**
+
+- En NGC 6445 la escala real es 10,540 y la regla usa 11,0, así que exagera el brillo 2,9 veces. Con la suya, 10 de las 20 fuentes
+  borradas tendrían parte menor que 0,10 y se quedarían. La escala no explica NGC 6751 ni los negros.
+- B no ayuda en NGC 6445 porque ninguna de las 20 tiene `astrometric_params` = 3 (`scripts/fixtures/gaia/898/gaia_ngc6445.csv`).
+- **Ambigüedad del juez:** cinco de esas 20 no traen asimetría, y el juez las cuenta como «no estrella». Contándolas como estrellas, A y B
+  siguen fallando los mismos tres listones: U1 0,95 y 0,00, U2 0,1078 y U3 23
+  (`docs/validacion/898/umbral_reservadas_0.1_vacias.txt`).
+
+**Regla de parada: «cualquier otro caso», decide el dueño.** No se ha escrito ninguna regla en el código ni se ha reajustado nada, así que C1
+a C4 no aplican. Las once ya están vistas: no sirven para juzgar otra regla.
+
+Para decidir: el código de hoy borra las 417 fuentes, porque dentro de una planetaria no conserva ninguna más débil que el límite. Su mordida
+y sus negros no se han medido en estas once. En ninguna sale A con más mordida ni más negros que la regla del 0075.
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 
