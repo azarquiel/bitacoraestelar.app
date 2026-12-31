@@ -1,6 +1,6 @@
 # 0033 — Avance de Gaia y complemento débil
 
-Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda) · [enmienda #747](#enmienda-747-2026-12-14-cota-por-source_id-sin-muestreo) (cota por `source_id` sin muestreo) · [enmienda #813](#enmienda-813-2026-12-20-umbral-de-la-pista-por-coste-de-la-sonda) (umbral por coste de la sonda: prerregistro, sin medir)
+Fecha: 2026-11-08 · Estado: aceptada · Deroga en parte: ADR 0014 · Enmendada por: [ADR 0014, enmienda #691](0014-adquisicion-gaia-por-regimen-de-densidad.md#enmienda-691-2026-12-04) (umbral de la pista: 175 000 / 1,1 = 159 090) · [enmienda #683](#enmienda-683-2026-12-06) (misma release) · [enmienda #704](#enmienda-704-2026-12-11-el-umbral-de-la-pista-con-histogramas-dr4) (umbral medido con DR4: se queda) · [enmienda #747](#enmienda-747-2026-12-14-cota-por-source_id-sin-muestreo) (cota por `source_id` sin muestreo) · [enmienda #813](#enmienda-813-2026-12-20-umbral-de-la-pista-por-coste-de-la-sonda) (umbral por coste de la sonda: retirada sin correr, decide #526)
 
 ## Contexto
 
@@ -278,6 +278,15 @@ celdas, `max_pixrad` contra ~485 000 puntos, y conos polares, de 5° y en RA 0/3
 muestreo denso).
 
 ## Enmienda #813 (2026-12-20): umbral de la pista por coste de la sonda
+
+**Retirada el 2026-12-31 sin correr nada. El umbral se decide en #526, con el log de producción.** La
+medida pedía ARI y ESA sanos durante unas 4 horas: ARI no contestó en ninguna comprobación del 20 al 31
+de diciembre, y ESA contestó 187 de 453 consultas los días 29 y 30
+([ADR 0042](0042-ari-tercer-proveedor-de-la-sonda.md)). Además, #870 dejó viejas dos premisas del
+prerregistro: GAVO ya sirve DR4, así que ni el proveedor dice la release ni la cadena acaba en DR3; y ARI
+deja la sonda durante 6 h cuando agota sus 40 s. Siguen en vigor `GAIA_PISTA_UMBRAL` = 159 090 y su test
+guardián (`scripts/test_gaia_regimen.php`, sección 1b: suelo de 24 000 y corte estricto). Lo que sigue
+queda como registro: quien recupere esta medida, escribe antes otro prerregistro.
 
 **Por qué.** M6 (pista ~71 000, bajo 159 090) recibe su primer 202 a los 130-146 s en producción, porque
 la vía síncrona agota todos los plazos: ARI 40 s, ESA 40 s, GAVO 24-34 s en la sonda y 24-32 s en la

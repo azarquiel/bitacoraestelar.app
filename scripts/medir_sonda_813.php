@@ -1,5 +1,7 @@
 <?php
-/* Medida del prerregistro #813 (ADR 0033, enmienda #813): ¿sirve la sonda síncrona cada cono,
+/* RETIRADA SIN CORRER (2026-12-31): la regla es anterior a #870, cuando GAVO aún servía DR3. Antes de
+   usarla (#817), prerregistro nuevo y poner al día qué cono es «perjudicable» ($perj).
+   Medida del prerregistro #813 (ADR 0033, enmienda #813): ¿sirve la sonda síncrona cada cono,
    según su pista? Solo la sonda (gaia_fetch_urls(..., 'sonda', true)), sin segura ni cadena.
    Uso: BITACORA_GAIA_CACHE=<tmp> php scripts/medir_sonda_813.php <dir_avance> [--solo-conos]
    S813_FALSO=<P>: sin red, perjudicable ⇔ pista < P (prueba de la regla).

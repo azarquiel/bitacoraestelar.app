@@ -65,7 +65,8 @@ La cadena en sí no es el problema: una vez lanzada, M6 acaba en DR4 en 58-69 s 
 
 4. Contradicciones con el ticket
   - M7 ya cumple el criterio 5: su pista salta (508 504 > 159 090 en la traza M7-l1) y el primer 202 llega en 2-3 s.
-  - El núcleo de M13 no emite 202 nunca: espera 44-53 s en silencio y sirve DR4 por la sonda (ESA).
+  - El núcleo de M13 no emite 202 nunca: espera 44-53 s y sirve DR4 por la sonda (ESA).
+    [Corregido el 2026-12-31: decía «en silencio», y no lo es; ver §6.]
     Es el caso malo de cualquier propuesta: no puede volverse más lento ni perder DR4.
   - El ticket suma «55 + 55»; el código encadena ARI 40 → ESA 40 → GAVO 55 (sonda), GAVO 55 (segura),
     con CDS saltado por plazo_denso en las dos.
@@ -86,8 +87,9 @@ B. Segundo umbral de la pista por coste (prerregistro obligatorio, regla del tic
    el campo va directo a la cadena como M7.
    Ganancia: M6 primer 202 en ~3 s y 200 DR4 en ~60-70 s (lo que tarda hoy la cadena tras lanzarse).
    Caso malo: un campo con previsión > U₂ que la sonda serviría rápido pasa a tardar lo que la cadena
-   (~60-80 s frente a ~15-50 s). La release no baja: la cadena empieza por AIP DR4 y, si AIP falla,
-   recurre a ESA y luego a GAVO, como hoy.
+   (~60-80 s frente a ~15-50 s). La release también podía bajar: en un mal día de AIP, 9 de 9 cadenas
+   acabaron en DR3 (cadena_aip_726.txt). Desde #870 GAVO sirve DR4 y eso ya no pasa.
+   [Corregido el 2026-12-31: decía «la release no baja».]
    El prerregistro no puede calibrar U₂ con M6, M7 ni M13: ya están vistos aquí. Necesita conos nuevos
    entre 20 000 y 100 000 filas, con el tiempo de la sonda medido en ESA un día con ARI sano.
 C. Presupuesto de tiempo de la vía síncrona (cambia plazos: prerregistro).
@@ -100,6 +102,21 @@ que el prerregistro de B debe medir.
 Recomendación: A ya (barata; su caso malo se comprueba en el log) y B con prerregistro, para cumplir
 el criterio 5. C solo si B no aguanta su caso malo.
 Criterios 5 y 6 (primer aviso ≤ 60 s en M6; test guardián) quedan pendientes de la decisión del dueño.
+
+6. Cierre (2026-12-31)
+Decisión del dueño: #813 se cierra con la causa encontrada y el umbral se decide en #526, con el log de
+producción. El prerregistro de B se retira sin correr (ADR 0033, enmienda #813). A y C no se implementan:
+quedan apuntadas en #526.
+  Criterio 5: M7 cumple (§1). M6, no. Medida en producción de las 15:22-15:25, sin caché, una sola vez:
+    gaia_proxy.php?ra=265.087&dec=-32.267&rad=0.5&mag=19.5&desde=15
+    primer 202 a los 88 s y 200 DR4 a los 137 s (el 20 de diciembre, 130-146 s y 197-215 s).
+    Por qué no baja de 60 s: M6 prevé ~71 000 filas, menos que el umbral (159 090), y pasa por la vía
+    síncrona antes de lanzar la cadena. El reparto de esos 88 s no se midió.
+  Criterio 6: el umbral que se queda está fijado en scripts/test_gaia_regimen.php, sección 1b.
+  La espera no es muda, como decían el ticket y §4: el simulador pinta enseguida el Avance (G < 15) y pone
+    «cargando estrellas…» con los segundos. El 202 solo añade la explicación de «campo muy denso».
+    Comprobado con el código desplegado corrido en Node, no en un navegador: M6 pinta 1997 estrellas en
+    0,15 s.
 
 Anexo A. Salida cruda de la línea base (producción)
 == M6-r1 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=265.069&dec=-32.240&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:15:04

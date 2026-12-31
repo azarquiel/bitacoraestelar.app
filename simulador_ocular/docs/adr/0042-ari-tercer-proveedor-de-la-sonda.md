@@ -123,7 +123,7 @@ Escrita antes de tocar el proxy y antes de medir el criterio 5. El ticket dejaba
 
 Con ESA sana el listón no toca GAVO. Se pide aparte a GAVO una consulta de cada vía en DR4; no puntúa en el listón, pero un 4xx es un fallo que se arregla.
 
-**Alcance.** Solo campos normales, que pasan por la sonda. Los densos (M6, M7) siguen en #813.
+**Alcance.** Solo campos normales, que pasan por la sonda. Los densos (M6, M7) siguen en #526, que recoge lo pendiente de #813.
 
 **Límites.**
 
