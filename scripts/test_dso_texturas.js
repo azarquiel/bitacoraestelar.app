@@ -477,7 +477,7 @@ ok(casos369.every(function (c) {
      dicen cuál se escribió después, no cuál es la vigente: eso solo lo sabe la
      corrida que la resuelve (#921), y quien reconstruya el manifiesto del disco
      sacaría la otra. Con una sola no hay desempate; quien republica borra la
-     vieja. */
+     que sobra. */
   [G.DSO, G.FIXTURES].forEach(function (dir) {
     var veces = {}, repetidos = [];
     fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) {
