@@ -15,7 +15,14 @@
              NGC 6888 y galaxias, viejo contra nuevo, con TODAS las fuentes marcadas como nudo: cero
              píxeles de diferencia. `objetos`, separados por comas, reparte el trabajo en procesos;
              `control` añade los píxeles que cambian al mover el límite 3 mag (que el juez ve algo)
-         node scripts/harness_898_planetarias.js fallos        dónde falla cada listón de `jueces`; solo informa
+         node scripts/harness_898_planetarias.js fallos [corte]   dónde falla cada listón de `jueces`; solo
+             informa. Con `corte`, además es nudo toda fuente con asimetría mayor que él, tenga los
+             parámetros que tenga: exploratorio, NO es la regla del ADR ni la de producción
+         node scripts/harness_898_planetarias.js fallos luz <f> [union]   igual de exploratorio: se queda toda
+             fuente cuyo pico previsto sea menor que `f` veces la luz local, sin mirar Gaia; con `union`,
+             también los nudos de la regla del ADR
+         node scripts/harness_898_planetarias.js ojo           contraste con el que el ojo ve un punto del
+             tamaño de una estrella sobre cada nebulosa, para dar una razón a `f` (sin red)
          node scripts/harness_898_planetarias.js indicador     Gaia DR4 (ESA, y ARI si ESA no contesta);
              guarda las filas en scripts/fixtures/gaia/898/ y no las vuelve a pedir
          Red (`jueces`, `identidad`, `indicador`): NODE_USE_ENV_PROXY=1 dentro del sandbox.
@@ -34,7 +41,8 @@ var B = require('./lib_bajar_parche.js')(R), L = require('./lib_parche_produccio
 var CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 
 var PN = ['NGC 7662', 'NGC 2392', 'NGC 7009', 'NGC 6720', 'NGC 3242', 'NGC 6210', 'NGC 6826'];
-var AUMENTOS = [40, 100, 200], CORTE = 0.1, DIR898 = path.join(__dirname, 'fixtures', 'gaia', '898');
+var AUMENTOS = [40, 100, 200], CORTE = 0.1, OTRO = process.argv[2] === 'fallos' && +process.argv[3] || Infinity,
+  LUZ = process.argv[2] === 'fallos' && process.argv[3] === 'luz' ? +process.argv[4] : 0, DIR898 = path.join(__dirname, 'fixtures', 'gaia', '898');
 /* 200 mm con SQM 21,0 y transmisión 0,9: el equipo que da el 13,73 y el 14,60 del ticket. */
 function mlim200(x) { return R.magLimite({ apertura: 200, aumentos: x, sqm: 21.0, pupilaOjo: 7, transmision: 0.9 }); }
 
@@ -52,7 +60,7 @@ function estrellas(n, marca) {
 function medidas(n) {
   var g = L.galDeFila(fila(n));
   return fs.readFileSync(path.join(DIR898, 'gaia_' + clave(n).toLowerCase() + '.csv'), 'utf8').trim().split('\n').slice(1)
-    .map(function (l) { var c = l.split(','); return [+c[0], +c[1], +c[2], null, false, false, +c[2] >= 15 && +c[3] === 3 && parseFloat(c[4]) > CORTE]; })
+    .map(function (l) { var c = l.split(','); return [+c[0], +c[1], +c[2], null, false, false, +c[2] >= 15 && (+c[3] === 3 && parseFloat(c[4]) > CORTE || parseFloat(c[4]) > OTRO)]; })
     .filter(function (e) { return distAs(e[0], e[1], g.ra, g.dec) <= 0.75 * g.ladoArcmin * 60; });
 }
 function distAs(ra1, dec1, ra2, dec2) {
@@ -394,13 +402,66 @@ function indicador() {
 
 /* Por qué falla un listón de `jueces`: separa los píxeles que PS1 trae con dato de los que trae sin él, donde
    también la referencia es un relleno. Solo informa: no cambia ningún veredicto. */
+/* Escala entre G y el pico en la imagen, con estrellas de campo aisladas de los siete recortes juntos: en
+   cada uno hay muy pocas. Toma g ≈ G. Devuelve, por fuente, pico previsto / luz local (mediana de 1,5 a 3″). */
+function partesDeLuz(Fs) {
+  var campos = PN.map(function (n, k) {
+    var F = Fs[k], gal = L.galDeFila(fila(n)), est = estrellas(n, 'medido'), r = L.montar(F, gal, est, CAT), a = r.afin, esc = 1 / Math.hypot(a.xn, a.yn);
+    var px = P.ps1EstrellasEnPixeles({ ancho: F.ancho, alto: F.alto, afin: a, wcs: F.wcs || null }, gal, est);
+    var anillo = function (e, r1, r2) {
+      var v = [], q = Math.ceil(r2 / esc), x0 = Math.round(e.x), y0 = Math.round(e.y);
+      for (var y = Math.max(0, y0 - q); y <= Math.min(F.alto - 1, y0 + q); y++) for (var x = Math.max(0, x0 - q); x <= Math.min(F.ancho - 1, x0 + q); x++) {
+        var d = Math.hypot(x - e.x, y - e.y) * esc, z = F.datos[y * F.ancho + x];
+        if (d >= r1 && d <= r2 && z === z) v.push(z);
+      }
+      return v;
+    };
+    var escala = [];
+    px.forEach(function (e) {
+      if (Math.hypot(e.x - a.cx, e.y - a.cy) * esc < 1.3 * P.ps1RadioBordeAs(gal) || e.g < 15.5 || e.g > 19.5 || e.nudo) return;
+      if (px.some(function (o) { return o !== e && Math.hypot(o.x - e.x, o.y - e.y) * esc < 5 && o.g < e.g + 2; })) return;
+      var c = anillo(e, 0, 1), f = anillo(e, 4, 6), pico = c.length >= 3 && f.length >= 20 ? Math.max.apply(null, c) - mediana(f) : 0;
+      if (pico > 0) escala.push(Math.log10(pico) + 0.4 * e.g);
+    });
+    return { px: px, anillo: anillo, escala: escala, cielo: P.ps1Cielo(F.datos, F.ancho, F.alto) };
+  });
+  var k = mediana([].concat.apply([], campos.map(function (c) { return c.escala; })));
+  console.log('escala común log10(pico) + 0,4 G = ' + k.toFixed(2) + '; por objeto (estrellas): ' +
+    campos.map(function (c, i) { return PN[i] + ' ' + (c.escala.length ? mediana(c.escala).toFixed(2) : '—') + ' (' + c.escala.length + ')'; }).join(', '));
+  return campos.map(function (c) {
+    var parte = {};
+    c.px.forEach(function (e) { var v = c.anillo(e, 1.5, 3), l = v.length ? mediana(v) - c.cielo : 0; parte[e.i] = l > 0 ? Math.pow(10, k - 0.4 * e.g) / l : Infinity; });
+    return parte;
+  });
+}
 function fallos() {
   return Promise.all(PN.map(function (n) { return hips(L.galDeFila(fila(n))); })).then(function (Fs) {
     console.log('200 mm, 100×, nudos medidos');
+    if (LUZ) {
+      console.log('EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < ' + LUZ + ' de la luz local' + (process.argv[5] === 'union' ? ', y los nudos de la regla del ADR' : ''));
+      var partes = partesDeLuz(Fs);
+    }
+    if (OTRO < Infinity) {
+      var campo = [].concat.apply([], PN.map(function (n) {
+        var g = L.galDeFila(fila(n));
+        return fs.readFileSync(path.join(DIR898, 'gaia_' + clave(n).toLowerCase() + '.csv'), 'utf8').trim().split('\n').slice(1).map(function (l) { return l.split(','); })
+          .filter(function (c) { var d = distAs(+c[0], +c[1], g.ra, g.dec); return +c[2] >= 15 && d > 120 && d <= 300; });
+      }));
+      var falsas = campo.filter(function (c) { return +c[3] === 3 && parseFloat(c[4]) > CORTE || parseFloat(c[4]) > OTRO; }).length;
+      console.log('EXPLORATORIO, después de ver los datos: también es nudo toda fuente con asimetría > ' + OTRO +
+        '; estrellas de campo tomadas por nudo (siete campos, 120-300″): ' + falsas + '/' + campo.length + ' = ' + (falsas / campo.length).toFixed(3));
+    }
     console.log('objeto\tpíxeles en 2″ (sin dato)\tcentro: con dato\tcentro: sin dato\tmordida\tmordida solo con dato\tsin dato en el objeto (a más de 4″)\tborradas dentro');
     var nudos = [];
     PN.forEach(function (n, k) {
       var gal = L.galDeFila(fila(n)), F = Fs[k], est = estrellas(n, 'medido'), cielo = P.ps1Cielo(F.datos, F.ancho, F.alto);
+      if (LUZ) {
+        var ag = L.montar(F, gal, est, CAT), sitios = P.ps1EstrellasEnPixeles({ ancho: F.ancho, alto: F.alto, afin: ag.afin, wcs: F.wcs || null }, gal, est)
+          .filter(function (e) { return P.ps1FuenteEnEscena(ag.escena, ag.afin, e.x, e.y) && Math.hypot(e.x - ag.afin.cx, e.y - ag.afin.cy) / Math.hypot(ag.afin.xn, ag.afin.yn) > 4 && partes[k][e.i] < Infinity; })
+          .map(function (e) { return e.g + 2.5 * Math.log10(partes[k][e.i] / LUZ); }).sort(function (x, y) { return x - y; });
+        console.log('  G desde la que una fuente se queda, en los sitios de Gaia dentro de ' + n + ' (mínimo, mediana, máximo): ' + [sitios[0], mediana(sitios), sitios[sitios.length - 1]].map(function (v) { return v.toFixed(1); }).join(' / '));
+      }
+      if (LUZ) est.forEach(function (e, i) { e[6] = partes[k][i] < LUZ || process.argv[5] === 'union' && e[6]; });
       var ref = L.montar(F, gal, est, CAT), m = L.montar(F, gal, est, CAT, mlim200(100)), a = ref.afin, esc = 1 / Math.hypot(a.xn, a.yn);
       var d = function (i) { return Math.hypot(i % F.ancho - a.cx, Math.floor(i / F.ancho) - a.cy) * esc; };
       var hay = function (i) { return F.datos[i] === F.datos[i]; }, no = function (i) { return !hay(i); };
@@ -437,6 +498,24 @@ function fallos() {
   });
 }
 
-var modo = { papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
-if (!modo) { console.error('modo: papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
+/* Brillo de cada nebulosa a 4-9″ del centro, en mag/″²: simulador_ocular/docs/referencias/nudos-y-relleno-en-planetarias.md, § 3. */
+async function ojo() {
+  var SB = { 'NGC 7009': 14.6, 'NGC 3242': 15.0, 'NGC 7662': 15.2, 'NGC 6826': 15.6, 'NGC 2392': 16.2, 'NGC 6210': 16.2, 'NGC 6720': 18.6 };
+  var X = [40, 100, 200, 400], todos = [];
+  console.log('Contraste umbral (Cmin de ctxFotometrico, ley H2c) de un punto de 1,2″ con la nebulosa como fondo; entre paréntesis, brillo del fondo en el ojo');
+  [200, 400].forEach(function (ap) {
+    console.log('\n' + ap + ' mm\tmag/″²\t' + X.map(function (x) { return x + '×'; }).join('\t'));
+    Object.keys(SB).forEach(function (n) {
+      console.log([n, SB[n].toFixed(1)].concat(X.map(function (x) {
+        var c = R.ctxFotometrico({ sqm: SB[n], pupilaOjo: 7, pupilaSalida: ap / x, aumentos: x, transmision: 0.9 }, 1.2 / 60);
+        todos.push(c.Cmin);
+        return c.Cmin.toFixed(2) + ' (' + c.SBe.toFixed(1) + ')';
+      })).join('\t'));
+    });
+  });
+  console.log('\nmínimo ' + Math.min.apply(null, todos).toFixed(2) + ', máximo ' + Math.max.apply(null, todos).toFixed(2));
+}
+
+var modo = { ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
+if (!modo) { console.error('modo: ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
 modo().catch(function (e) { console.error(e); process.exit(1); });

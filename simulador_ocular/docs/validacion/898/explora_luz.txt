@@ -1,0 +1,192 @@
+200 mm, 100×, nudos medidos
+EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < 0.03 de la luz local
+escala común log10(pico) + 0,4 G = 11.12; por objeto (estrellas): NGC 7662 11.04 (1), NGC 2392 11.14 (3), NGC 7009 10.97 (2), NGC 6720 11.12 (12), NGC 3242 10.93 (1), NGC 6210 11.35 (3), NGC 6826 11.17 (5)
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7662 (mínimo, mediana, máximo): 17.0 / 17.2 / 17.9
+NGC 7662	45 (0)	1.000	—	0.0000	0.0000	0 (0)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 2392 (mínimo, mediana, máximo): 18.6 / 18.9 / 20.0
+NGC 2392	49 (49)	—	0.930	0.0319	0.0295	176 (60)	12
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7009 (mínimo, mediana, máximo): 17.0 / 17.6 / 19.9
+NGC 7009	45 (41)	1.000	1.000	0.1062	0.0999	148 (71)	10
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6720 (mínimo, mediana, máximo): 19.3 / 20.1 / 20.7
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 3242 (mínimo, mediana, máximo): 17.3 / 17.6 / 18.1
+NGC 3242	45 (36)	1.000	1.000	0.0000	0.0000	122 (74)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6210 (mínimo, mediana, máximo): 16.7 / 17.7 / 19.1
+NGC 6210	45 (45)	—	1.000	0.1113	0.0981	267 (82)	4
+  negro a 5.41″: 400349, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  negro a 5.32″: 301525, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  negro a 5.70″: 266655, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  negro a 6.10″: 232170, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  negro a 5.66″: 166540, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  negro a 6.02″: 152629, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  negro a 6.40″: 133544, referencia 1157581; discos borrados encima: G 17.50 a 6.02″, radio 4.4″; G 17.12 a 5.70″, radio 4.9″; G 17.83 a 6.71″, radio 4.0″
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6826 (mínimo, mediana, máximo): 17.5 / 17.7 / 19.0
+NGC 6826	45 (45)	—	1.000	0.0000	0.0000	159 (0)	0
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	37	5	32	1.000 a 1.000	0	—	0	0
+NGC 2392	51	0	16	1.000 a 1.000	35	0.89	18	3
+NGC 7009	120	0	56	1.000 a 1.000	64	0.98	18	4
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	63	1	62	1.000 a 1.000	0	—	0	0
+NGC 6210	74	7	18	1.000 a 1.000	49	0.76	28	17
+NGC 6826	27	0	27	1.000 a 1.000	0	—	0	0
+total	372	13	211		148		64	24
+
+200 mm, 100×, nudos medidos
+EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < 0.03 de la luz local, y los nudos de la regla del ADR
+escala común log10(pico) + 0,4 G = 11.12; por objeto (estrellas): NGC 7662 11.04 (1), NGC 2392 11.14 (3), NGC 7009 10.97 (2), NGC 6720 11.12 (12), NGC 3242 10.93 (1), NGC 6210 11.35 (3), NGC 6826 11.17 (5)
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7662 (mínimo, mediana, máximo): 17.0 / 17.2 / 17.9
+NGC 7662	45 (0)	1.000	—	0.0000	0.0000	0 (0)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 2392 (mínimo, mediana, máximo): 18.6 / 18.9 / 20.0
+NGC 2392	49 (49)	—	0.930	0.0316	0.0293	176 (60)	10
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7009 (mínimo, mediana, máximo): 17.0 / 17.6 / 19.9
+NGC 7009	45 (41)	1.000	1.000	0.0000	0.0000	148 (71)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6720 (mínimo, mediana, máximo): 19.3 / 20.1 / 20.7
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 3242 (mínimo, mediana, máximo): 17.3 / 17.6 / 18.1
+NGC 3242	45 (36)	1.000	1.000	0.0000	0.0000	122 (74)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6210 (mínimo, mediana, máximo): 16.7 / 17.7 / 19.1
+NGC 6210	45 (45)	—	1.000	0.0260	0.0260	267 (82)	1
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6826 (mínimo, mediana, máximo): 17.5 / 17.7 / 19.0
+NGC 6826	45 (45)	—	1.000	0.0000	0.0000	159 (0)	0
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	37	5	32	1.000 a 1.000	0	—	0	0
+NGC 2392	53	0	16	1.000 a 1.000	37	0.89	20	4
+NGC 7009	130	0	130	1.000 a 1.000	0	—	0	0
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	63	1	62	1.000 a 1.000	0	—	0	0
+NGC 6210	77	7	54	1.000 a 1.000	16	1.10	1	0
+NGC 6826	27	0	27	1.000 a 1.000	0	—	0	0
+total	387	13	321		53		21	4
+
+200 mm, 100×, nudos medidos
+EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < 0.05 de la luz local
+escala común log10(pico) + 0,4 G = 11.12; por objeto (estrellas): NGC 7662 11.04 (1), NGC 2392 11.14 (3), NGC 7009 10.97 (2), NGC 6720 11.12 (12), NGC 3242 10.93 (1), NGC 6210 11.35 (3), NGC 6826 11.17 (5)
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7662 (mínimo, mediana, máximo): 16.4 / 16.7 / 17.3
+NGC 7662	45 (0)	1.000	—	0.0000	0.0000	0 (0)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 2392 (mínimo, mediana, máximo): 18.0 / 18.4 / 19.4
+NGC 2392	49 (49)	—	1.000	0.0049	0.0049	176 (60)	2
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7009 (mínimo, mediana, máximo): 16.5 / 17.0 / 19.3
+NGC 7009	45 (41)	1.000	1.000	0.0374	0.0357	148 (71)	2
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6720 (mínimo, mediana, máximo): 18.7 / 19.5 / 20.2
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 3242 (mínimo, mediana, máximo): 16.7 / 17.1 / 17.6
+NGC 3242	45 (36)	1.000	1.000	0.0000	0.0000	122 (74)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6210 (mínimo, mediana, máximo): 16.2 / 17.2 / 18.5
+NGC 6210	45 (45)	—	1.000	0.0729	0.0583	267 (82)	1
+  negro a 5.41″: 394263, referencia 1157581; discos borrados encima: G 17.12 a 5.70″, radio 4.9″
+  negro a 5.70″: 321437, referencia 1157581; discos borrados encima: G 17.12 a 5.70″, radio 4.9″
+  negro a 6.10″: 254665, referencia 1157581; discos borrados encima: G 17.12 a 5.70″, radio 4.9″
+  negro a 6.02″: 258884, referencia 1157581; discos borrados encima: G 17.12 a 5.70″, radio 4.9″
+  negro a 6.40″: 181776, referencia 1157581; discos borrados encima: G 17.12 a 5.70″, radio 4.9″
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6826 (mínimo, mediana, máximo): 16.9 / 17.1 / 18.4
+NGC 6826	45 (45)	—	1.000	0.0000	0.0000	159 (0)	0
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	37	5	32	1.000 a 1.000	0	—	0	0
+NGC 2392	61	0	51	1.000 a 1.000	10	0.99	3	0
+NGC 7009	128	0	88	1.000 a 1.000	40	0.98	8	1
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	63	1	62	1.000 a 1.000	0	—	0	0
+NGC 6210	77	7	38	1.000 a 1.000	32	0.47	28	17
+NGC 6826	27	0	27	1.000 a 1.000	0	—	0	0
+total	393	13	298		82		39	18
+
+200 mm, 100×, nudos medidos
+EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < 0.05 de la luz local, y los nudos de la regla del ADR
+escala común log10(pico) + 0,4 G = 11.12; por objeto (estrellas): NGC 7662 11.04 (1), NGC 2392 11.14 (3), NGC 7009 10.97 (2), NGC 6720 11.12 (12), NGC 3242 10.93 (1), NGC 6210 11.35 (3), NGC 6826 11.17 (5)
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7662 (mínimo, mediana, máximo): 16.4 / 16.7 / 17.3
+NGC 7662	45 (0)	1.000	—	0.0000	0.0000	0 (0)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 2392 (mínimo, mediana, máximo): 18.0 / 18.4 / 19.4
+NGC 2392	49 (49)	—	1.000	0.0035	0.0035	176 (60)	1
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7009 (mínimo, mediana, máximo): 16.5 / 17.0 / 19.3
+NGC 7009	45 (41)	1.000	1.000	0.0000	0.0000	148 (71)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6720 (mínimo, mediana, máximo): 18.7 / 19.5 / 20.2
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 3242 (mínimo, mediana, máximo): 16.7 / 17.1 / 17.6
+NGC 3242	45 (36)	1.000	1.000	0.0000	0.0000	122 (74)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6210 (mínimo, mediana, máximo): 16.2 / 17.2 / 18.5
+NGC 6210	45 (45)	—	1.000	0.0000	0.0000	267 (82)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6826 (mínimo, mediana, máximo): 16.9 / 17.1 / 18.4
+NGC 6826	45 (45)	—	1.000	0.0000	0.0000	159 (0)	0
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	37	5	32	1.000 a 1.000	0	—	0	0
+NGC 2392	62	0	53	1.000 a 1.000	9	0.99	2	0
+NGC 7009	130	0	130	1.000 a 1.000	0	—	0	0
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	63	1	62	1.000 a 1.000	0	—	0	0
+NGC 6210	78	7	71	1.000 a 1.000	0	—	0	0
+NGC 6826	27	0	27	1.000 a 1.000	0	—	0	0
+total	397	13	375		9		2	0
+
+200 mm, 100×, nudos medidos
+EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < 0.1 de la luz local
+escala común log10(pico) + 0,4 G = 11.12; por objeto (estrellas): NGC 7662 11.04 (1), NGC 2392 11.14 (3), NGC 7009 10.97 (2), NGC 6720 11.12 (12), NGC 3242 10.93 (1), NGC 6210 11.35 (3), NGC 6826 11.17 (5)
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7662 (mínimo, mediana, máximo): 15.6 / 15.9 / 16.6
+NGC 7662	45 (0)	1.000	—	0.0000	0.0000	0 (0)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 2392 (mínimo, mediana, máximo): 17.3 / 17.6 / 18.7
+NGC 2392	49 (49)	—	1.000	0.0000	0.0000	176 (60)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7009 (mínimo, mediana, máximo): 15.7 / 16.3 / 18.6
+NGC 7009	45 (41)	1.000	1.000	0.0000	0.0000	148 (71)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6720 (mínimo, mediana, máximo): 18.0 / 18.7 / 19.4
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 3242 (mínimo, mediana, máximo): 16.0 / 16.3 / 16.8
+NGC 3242	45 (36)	1.000	1.000	0.0000	0.0000	122 (74)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6210 (mínimo, mediana, máximo): 15.4 / 16.4 / 17.8
+NGC 6210	45 (45)	—	1.000	0.0000	0.0000	267 (82)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6826 (mínimo, mediana, máximo): 16.2 / 16.4 / 17.7
+NGC 6826	45 (45)	—	1.000	0.0000	0.0000	159 (0)	0
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	37	5	32	1.000 a 1.000	0	—	0	0
+NGC 2392	63	0	63	1.000 a 1.000	0	—	0	0
+NGC 7009	130	0	130	1.000 a 1.000	0	—	0	0
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	63	1	62	1.000 a 1.000	0	—	0	0
+NGC 6210	78	7	71	1.000 a 1.000	0	—	0	0
+NGC 6826	27	0	27	1.000 a 1.000	0	—	0	0
+total	398	13	385		0		0	0
+
+200 mm, 100×, nudos medidos
+EXPLORATORIO, después de ver los datos: se queda toda fuente con pico previsto < 0.2 de la luz local
+escala común log10(pico) + 0,4 G = 11.12; por objeto (estrellas): NGC 7662 11.04 (1), NGC 2392 11.14 (3), NGC 7009 10.97 (2), NGC 6720 11.12 (12), NGC 3242 10.93 (1), NGC 6210 11.35 (3), NGC 6826 11.17 (5)
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7662 (mínimo, mediana, máximo): 14.9 / 15.2 / 15.8
+NGC 7662	45 (0)	1.000	—	0.0000	0.0000	0 (0)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 2392 (mínimo, mediana, máximo): 16.5 / 16.9 / 17.9
+NGC 2392	49 (49)	—	1.000	0.0000	0.0000	176 (60)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 7009 (mínimo, mediana, máximo): 15.0 / 15.5 / 17.8
+NGC 7009	45 (41)	1.000	1.000	0.0000	0.0000	148 (71)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6720 (mínimo, mediana, máximo): 17.2 / 18.0 / 18.7
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 3242 (mínimo, mediana, máximo): 15.2 / 15.6 / 16.1
+NGC 3242	45 (36)	1.000	1.000	0.0000	0.0000	122 (74)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6210 (mínimo, mediana, máximo): 14.6 / 15.7 / 17.0
+NGC 6210	45 (45)	—	1.000	0.0000	0.0000	267 (82)	0
+  G desde la que una fuente se queda, en los sitios de Gaia dentro de NGC 6826 (mínimo, mediana, máximo): 15.4 / 15.6 / 16.9
+NGC 6826	45 (45)	—	1.000	0.0000	0.0000	159 (0)	0
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	37	5	32	1.000 a 1.000	0	—	0	0
+NGC 2392	63	0	63	1.000 a 1.000	0	—	0	0
+NGC 7009	130	0	130	1.000 a 1.000	0	—	0	0
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	63	1	62	1.000 a 1.000	0	—	0	0
+NGC 6210	78	7	71	1.000 a 1.000	0	—	0	0
+NGC 6826	27	0	27	1.000 a 1.000	0	—	0	0
+total	398	13	385		0		0	0
+
