@@ -118,9 +118,10 @@ Parche, cielo y anclaje:
 | [0071 · La cruz de la araña es la de la difracción](0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md) | medido · enmienda post hoc medida (L882-8, dentro del disco) | #882, cumple los ocho listones, pendiente del dueño en producción: la cruz mide lo mismo en el cielo (primer mínimo a 114″) y crece con el aumento; brazo de 1 mm y secundario de 0,25 D, constantes; en pantalla es luz extensa: enmienda 0043 (P4) y 0061 (luz, largo y ancho de las espigas) |
 | [0072 · El reflejo de la pantalla solo se compensa donde hace falta incluso con la pantalla de la norma](0072-el-reflejo-solo-se-compensa-donde-la-pantalla-de-la-norma-lo-pide.md) | decisión · criterio post hoc, aceptado por el dueño | #857: se compensa la capa que, con la pantalla de IEC 61966-2-1 (0,25 %), enseña a 2 o 1 mm menos del 70 % que a 5 mm. La imagen de PS1, sí; globular, niebla y velo, no. Aclara que el 0007 no prohíbe dos leyes |
 | [0073 · La luz de una galaxia se ancla sin contar las estrellas que se quedan en la foto](0073-la-luz-de-la-galaxia-se-ancla-sin-sus-estrellas.md) | aceptado | enmienda 0037; #915: las sumas del anclaje y la escala de la mezcla se miden en una copia de la foto sin las estrellas que se quedan; solo cambia la escala. Las nebulosas no cambian. La estrella que se queda sube con la galaxia |
+| [0074 · El centro de una galaxia va en su núcleo, y qué fuente lo dice](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) | prerregistro | enmienda 0073; #924: catorce galaxias con el centro del RC3 a más de 4″ del núcleo; se acepta HyperLEDA, o NED anterior a 2016, a 2,0″ o menos de la fuente de Gaia |
 
 ## Un ADR nuevo
 
-1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0074).
+1. Número: el siguiente libre mirando también `docs/adr/` raíz (hoy, 0075).
 2. Primeras líneas: `Fecha:` y `Estado:`, y `Deroga:`/`Enmienda a:` si toca.
 3. Si deroga o enmienda otro, añade la marca inversa en ese otro y actualiza esta tabla.
