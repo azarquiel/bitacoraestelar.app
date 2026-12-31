@@ -90,7 +90,7 @@ catálogo de galaxias.
 2. F no es estrella, C está a 2,0″ o menos de F, y una externa válida también: es el **núcleo**. Se mueve por la regla 1.
 3. F no es estrella, C está a más de 2,0″ de F, y una externa válida está a 2,0″ o menos de C: **no es el núcleo**. El
    centro no se mueve.
-4. Cualquier otro caso: **sin decidir**.
+4. Cualquier otro caso: **sin decidir**, y el centro no se mueve aunque la regla 1 lo permita.
 
 El caso malo del 3 es que F sea el núcleo y las dos externas sigan en el centro del RC3. Lo rechaza C, que caería en F.
 
@@ -98,8 +98,11 @@ El caso malo del 3 es que F sea el núcleo y las dos externas sigan en el centro
 
 - **F es el núcleo:** en NGC 4026 y NGC 2470, cuyo pico ya se conoce, C cae a 2,0″ o menos de F; y en 12 o más de las
   catorce.
-- **F no es el núcleo:** en las catorce, tapando un círculo de 5″ puesto a 4,5″ del núcleo (cuatro veces: N, S, E y O) en
-  vez del de F, C sigue a 2,0″ o menos del núcleo en el 85 % o más de las 56 pruebas.
+- **F no es el núcleo:** en las catorce se suma a la foto una estrella de G 13,72, la de NGC 3313, a 4,5″ del núcleo (cuatro
+  veces: N, S, E y O), y se tapan 5″ alrededor de ella en vez de alrededor de F. C sigue a 2,0″ o menos del núcleo en el
+  85 % o más de las 56 pruebas. La estrella es A·(1 + r²/s²)^(−3/2), con s = 0,72″ (1,1″ de anchura a media altura,
+  `PS1.seeingAs`) y alas r⁻³, la ley de `ps1RadioMascaraAs`. A = 10^(−0,4·13,72) / (2π s² k), donde k es la escala de cuentas
+  a flujo que pone `ps1AnclarACatalogo` en esa galaxia con el catálogo de antes.
 
 Si falla uno, C no juzga y NGC 3313 va al caso 4.
 
@@ -111,7 +114,8 @@ foto ya sin las estrellas quitadas pero **antes de anclarla** (`limpio` en `scri
 cielo restado. El anclaje multiplica la foto entera por un factor y taparía parte de la pérdida; ahí aún no ha entrado.
 
 - **P** = 1 − (luz en los 2″ centrales) / (la misma, montada sin límite de magnitud, que no quita ninguna estrella de la
-  galaxia).
+  galaxia). Los píxeles sin dato en la segunda se saltan en las dos; los que falten solo en la primera cuentan cero, porque
+  son luz quitada.
 - **Pico** = máximo en esos 2″ / el mismo máximo sin límite. Se apunta; no juzga.
 
 **Listón: P < 5 % en las 16 filas**, el del 0070.
@@ -148,8 +152,11 @@ cuántas fichas se han generado; publicarlas es del dueño, y el ticket lo recog
 
 ### Si algo no cumple
 
-Si una de las catorce no se mueve, si una fila de la regla 4 no pasa o si NGC 3313 queda sin decidir, el criterio del
-ticket queda **sin cumplir**: consta en el informe, el #924 no se cierra y decide el dueño.
+Si una de las catorce no se mueve, si una fila de la regla 4 no pasa **o no llega a juzgarse** (falla su control nulo o el
+positivo), si una ficha de la regla 6 no cumple o si NGC 3313 queda sin decidir, el criterio del ticket queda **sin
+cumplir**: consta en el informe, el #924 no se cierra y decide el dueño.
+
+Si una ficha no cumple, la fila de esa galaxia tampoco se mueve en el catálogo: ficha y centro van juntos.
 
 Si NGC 3313 se mueve, entra en la regla 4 con 80 mm y en la regla 5 con ×1,60 de «Debería», que es lo que da el #924 sin
 contar esa fuente.
@@ -192,3 +199,11 @@ Un subagente con contexto limpio revisó 1e4ffb5, antes de consultar nada, y dio
 9. NGC 3313, si se mueve, no estaba en las reglas 4 y 5.
 10. Origen de las cifras: el 25,3 y el 36,2 % son de `muestra.txt`; el 2 y el 13 % solo están en el ticket; fuera las
     3.000 estrellas por grado cuadrado, que no tenían origen.
+
+El mismo subagente revisó c4234c7, también sin consultar nada. Dio por cerrados los diez y encontró cuatro más:
+
+1. El segundo control de C tapaba un círculo sin poner ninguna estrella, y lo que se teme son sus alas: con un bulbo débil, C
+   se va hacia ella y el control seguía en verde. Ahora se suma la estrella.
+2. El caso 4 de la regla 3 no decía que el centro no se mueve.
+3. «Si algo no cumple» no cubría las filas sin juzgar ni una ficha rechazada.
+4. La regla no estaba en el ticket. Se publica en el #924, con el SHA de este texto, antes de la primera consulta.
