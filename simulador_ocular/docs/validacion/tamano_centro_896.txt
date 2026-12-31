@@ -93,8 +93,9 @@ aparte: por cuánto se multiplica la luz de la galaxia al quedarse esas estrella
     UGCA 105        2 ->   0         8 ->   2        78 ->    5     1, de 16,4                      ×0,95
     A 1155+51       0 ->   0         8 ->   0        51 ->    0     0                               ×1,00
 
-El 0,985 de A 0738+40, sin estrella en la foto, será del relleno (leído en el código, no medido): dentro de la isofota el hueco de una
-estrella débil se rellena con el cielo de su alrededor y no con la isofota de la galaxia.
+El 0,985 de A 0738+40, sin estrella en la foto, será del relleno (leído en el código, no medido): dentro
+de la isofota el hueco de una estrella débil se rellena con el cielo de su alrededor y no con la isofota
+de la galaxia.
 
 Tres cosas cambian:
 
@@ -115,4 +116,37 @@ Tres cosas cambian:
 Una primera versión de esta tabla contaba como galaxia las estrellas de la foto (IC 1613 a 120x, 1544) y
 atribuía al umbral lo que es del punto 3. Lo vio la revisión del ticket.
 
-No medido: qué se ve en el ocular en las otras 201 que crecen.
+== En el ocular: las que ya tenían tamaño y crecen ==
+
+NODE_USE_ENV_PROXY=1 node scripts/spike_896_estrellas.js <bitacora-ps1.js de ae59fb6>
+
+Cuáles meten dentro de la isofota de 25 una estrella que antes quedaba fuera, con G <= 15,4 (el límite de
+300 mm y 120x), y por tanto pierden luz por el punto 3.
+De las 201, 148 están por encima de Dec -30, lo que cubre PS1. Cinco meten alguna; ninguna se quedó sin
+respuesta (12 que la ESA no contestó a la primera se repitieron: ninguna mete estrella).
+
+                  V      radio de la isofota de 25   G de las nuevas          luz de las estrellas / la de la galaxia
+    NGC 3230      12,9        45 ->  49″             11,2                      4,82
+    IC 356        10,64       95 -> 208″             10,8  12,6  13,5  14,8    1,13
+    ESO 427- 29   12,48       53 ->  54″             13,1                      0,58
+    NGC 4286      13,2        39 ->  53″             14,5                      0,30
+    NGC 2554      12,0        66 ->  78″             13,4                      0,27
+
+Pintadas con spike_896_vistas.js a 80 mm, 30x y 300 mm, 120x. Por cuánto se multiplica la luz de la galaxia:
+
+                  80 mm, 30x   300 mm, 120x   estrella nueva
+    NGC 3230        ×0,38         ×0,38       G 11,2
+    NGC 4286        ×1,00         ×0,71       G 14,5
+    NGC 2554        ×1,00         ×0,82       G 13,4
+    ESO 427- 29     ×1,02         ×0,74       G 13,1
+    IC 356          ×0,61         ×0,50       G 10,8  12,6  13,5  14,8
+
+Miradas en la imagen NGC 3230, IC 356 y ESO 427- 29 a 120x: la mancha se encoge y se atenúa, pero se
+sigue viendo, y las estrellas nuevas salen más pequeñas y blancas que antes. No medido: el ocular de las
+demás.
+
+La ESA corta en 50.000 filas sin avisar. La primera pasada de IC 356 y ESO 427- 29 salió de una muestra
+cortada y daba ×0,95 y ×0,92 a 120x. Las cifras de arriba usan todas las estrellas, pedidas a GAVO
+(gaia.dr4lite, también Gaia DR4) porque la ESA no contestaba, y a 80 mm sin las que quedan a más de 0,35°
+del centro, que no tocan el parche. UGCA 105, también cortada, da lo mismo con la muestra entera. Las otras
+once no llegan al tope.

@@ -13,8 +13,12 @@ require(R0+'/simulador_ocular/resources/js/galaxias-datos.js');
 const PNG=require(R0+'/scripts/lib_png.js'),R=window.BitacoraGaiaRender;
 const B=require(R0+'/scripts/lib_bajar_parche.js')(R),L=require(R0+'/scripts/lib_parche_produccion.js')(R);
 const S=720,AFOV=52,SQM=21.5,montajes=MONTAJES.split(',').map(m=>m.split('x').map(Number)),cat=P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS,window.BITACORA_NEBULOSAS);
-async function gaia(g){const r=Math.max(g.ladoArcmin,...montajes.map(m=>AFOV*60/m[1]))*0.75/60,q=`SELECT TOP 200000 ra, dec, phot_g_mean_mag, bp_rp FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= ${P.cfg.mascaraProf} AND 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',${g.ra},${g.dec},${r}))`;
- for(let i=0;;i++){try{const r=await fetch('https://gea.esac.esa.int/tap-server/tap/sync',{method:'POST',signal:AbortSignal.timeout(60000),body:new URLSearchParams({REQUEST:'doQuery',LANG:'ADQL',FORMAT:'json',QUERY:q})});if(!r.ok)throw new Error('HTTP '+r.status);const d=(await r.json()).data;if(d.length>=200000)throw new Error('Gaia recortada');return d}catch(e){if(i>8)throw e;await new Promise(s=>setTimeout(s,4000))}}}
+// La ESA corta en 50.000 filas sin avisar: se pide por tramos de G y se para si uno llega. Las de G > 17 no se
+// ven con ningún montaje medido; solo hacen falta en el parche, para quitarlas de la foto.
+const TRAMOS=[[-9,17],[17,18],[18,18.5],[18.5,19],[19,19.5],[19.5,P.cfg.mascaraProf]];
+async function gaia(g){const out=[];for(const t of TRAMOS)out.push(...await tramo(g,t));return out}
+async function tramo(g,[g0,g1]){const r=Math.max(g.ladoArcmin,...(g1>17?[]:montajes.map(m=>AFOV*60/m[1])))*0.75/60,q=`SELECT ra, dec, phot_g_mean_mag, bp_rp FROM gaiadr4.gaia_source WHERE phot_g_mean_mag > ${g0} AND phot_g_mean_mag <= ${g1} AND 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',${g.ra},${g.dec},${r}))`;
+ for(let i=0;;i++){try{const r=await fetch('https://gea.esac.esa.int/tap-server/tap/sync',{method:'POST',signal:AbortSignal.timeout(60000),body:new URLSearchParams({REQUEST:'doQuery',LANG:'ADQL',FORMAT:'json',QUERY:q})});if(!r.ok)throw new Error('HTTP '+r.status);const d=(await r.json()).data;if(d.length>=50000)throw new Error('Gaia recortada');return d}catch(e){if(i>8)throw e;await new Promise(s=>setTimeout(s,4000))}}}
 (async()=>{for(const n of NOMBRES){
  const g=L.galDeFila(cat.find(f=>f[0]===n||f[1]===n)),est=(await gaia(g)).sort((a,b)=>a[2]-b[2]);
  const F=await B._interno.bajarHips(g.ra,g.dec,g.ladoArcmin,P.ps1SalidaParche(g.ladoArcmin),P.cfg.banda,true);
