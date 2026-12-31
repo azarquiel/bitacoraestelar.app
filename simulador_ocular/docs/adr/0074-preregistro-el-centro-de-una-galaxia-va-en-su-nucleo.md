@@ -174,22 +174,23 @@ NGC 4569, NGC 3521, IC 342 y NGC 4026. Quedan a entre 0,09 y 0,81″ de F. No se
   recorte FITS. Ficha y centro van juntos, así que espera.
 - **UGC 6132, NGC 1275 y NGC 3031.** NED las pone a 0,26, 0,46 y 0,15″ de F, pero su referencia es de 2016, 2019 y 2017. El
   corte de 2016 no se afloja después de ver los datos: lo decide el dueño.
-- **NGC 2470.** HyperLEDA y NED caen a 7,83 y 10,60″ de F. Lo que hay en F se mueve como una estrella: véase la regla 2.
+- **NGC 2470.** HyperLEDA y NED caen a 7,83 y 10,60″ de F. Lo que hay en F parece una estrella: véase la regla 2.
 
 **Regla 2. No juzga.** El control positivo pasa (1042 de 1042 estrellas de campo) y el negativo falla: el núcleo activo de
-UGC 6132 sale «estrella» con S = 6,8, y ninguno de los cuatro sale «quieta». Un listón de 5 es poco para núcleos.
+UGC 6132 sale «estrella» con S = 6,8, y ninguno de los cuatro sale «quieta». NGC 931 también sale «estrella» (S = 6,1); como la
+regla no juzga, no la frena, y HyperLEDA pone su centro a 0,62″ de F. Un listón de 5 es poco para núcleos.
 
 **Regla 3. No juzga.** C cae a 2,0″ o menos de F en 9 de 14 (listón, 12) y acierta 38 de 56 estrellas falsas (68 %; listón,
 85 %). **NGC 3313 va al caso 4: sin decidir, y no se mueve.**
 
 Visto después de la regla, y por eso no cuenta como veredicto: la fuente de NGC 3313 tiene paralaje/error 79,0 y S = 724,7, y
-la de NGC 2470, 16,7 y 212,5. El núcleo que más se le acerca llega a S = 6,8. Las dos son estrellas de la Vía Láctea, y dejarlas
-donde están es lo correcto. En NGC 2470 eso desmiente al ticket, que la daba por núcleo.
+la de NGC 2470, 16,7 y 212,5. El núcleo que más se le acerca llega a S = 6,8. Las dos parecen estrellas de la Vía Láctea. Si lo
+son, dejar esos centros donde están es lo correcto, y en NGC 2470 el ticket se equivocó al darla por núcleo.
 
 **Regla 4. Pasan nueve de dieciséis filas en la rama.** Los controles cumplen: con el catálogo de antes las dieciséis pierden del
 82,7 al 99,9 %, y la nula da 0,00 % en todas. No pasan UGC 6132, NGC 1275, NGC 3031, NGC 1068 y las dos filas de NGC 2470,
 que no se mueven, e IC 342: baja de 97,8 a 15,6 % y su pico sube del 1 al 100 %. El núcleo ya se ve; lo que le falta sale de
-otras fuentes de Gaia que tocan sus 2″ y quedan a más de 4″ del centro. NGC 1068, con el centro nuevo y la ficha de hoy, pasa (2,1 %).
+las dos fuentes de Gaia que tocan sus 2″ y quedan a más de 4″ del centro: G 18,0 a 4,3″ y G 19,4 a 4,4″. NGC 1068, con el centro nuevo y la ficha de hoy, pasa (2,1 %).
 
 **Regla 5. Cumplen siete de doce** (×1,000 en NGC 5548, NGC 4151, A 0738+49 y NGC 931; NGC 2681 ×1,265, NGC 4569 ×1,315 y
 NGC 3521 ×1,011). Cuatro no se mueven y siguen como estaban. IC 342 da ×9,93 y no ×11,51: el «Debería» del ticket solo

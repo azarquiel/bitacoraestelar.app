@@ -88,6 +88,7 @@ function nucleo(dir, t, leyVieja, en) {
     if (en) {
       var px = PS1.ps1CieloAPixel(sc.wcs, en[0], en[1]);
       cx = px[0]; cy = px[1];
+      if (!(cx >= r && cy >= r && cx + r < img.ancho && cy + r < img.alto)) return null;   // no cabe en la foto
     }
     var s = 0, n = 0;
     for (var y = Math.ceil(cy - r); y <= cy + r; y++) {
@@ -119,7 +120,7 @@ function main() {
       if (!mA[n]) return filas.push([n, 'nuevo en el banco: sin antes']);
       return Promise.all([nucleo(dirA, mA[n], viejaA, en), nucleo(dirD, mD[n], false, en)]).then(function (r) {
         // Sin medir es fallo: en un clon sin PNG todo saldría verde.
-        if (!r[0] || !r[1]) { fuera++; return filas.push([n, 'SIN MEDIR (falta PNG o fila de catálogo)']); }
+        if (!r[0] || !r[1]) { fuera++; return filas.push([n, 'SIN MEDIR (falta PNG o fila de catálogo, o --en cae fuera de la foto)']); }
         var crece = Math.abs(r[1].lado - r[0].lado) > 1e-6;
         var d = r[1].mu - r[0].mu, liston = crece ? LISTON_CRECE : LISTON_IGUAL;
         var ok = Math.abs(d) <= liston || (!isFinite(r[0].mu) && !isFinite(r[1].mu));

@@ -145,3 +145,17 @@ con todas las fuentes de Gaia                              ×11,741
 sin su núcleo (lo que descuenta el «Debería» del ticket)   ×11,505
 sin las 20 fuentes a 4″ o menos del centro nuevo           × 9,834
 centro nuevo, con todas las fuentes                        × 9,926
+Cada fila es scripts/spike_915_catalogo.js detalle con el catálogo de antes y un gaia.json al que se le quitan esas fuentes a mano.
+
+== Regla 7: el catálogo de antes contra el de la rama, por nombre ==
+galaxias: 5187 antes, 5187 después; mismo orden: sí
+NGC 931 (UGC 1935)      AR y Dec: 37.0625 31.31278 → 37.06042 31.31139
+IC 342 (UGC 2847)       AR y Dec: 56.70708 68.09583 → 56.70208 68.09639
+A 0738+49 (UGC 3973)    AR y Dec: 115.635 49.81139 → 115.63667 49.80944
+NGC 2681 (UGC 4645)     AR y Dec: 133.38792 51.31472 → 133.38625 51.31361
+NGC 3521 (UGC 6150)     AR y Dec: 166.45375 -0.0375 → 166.4525 -0.03583
+NGC 4026 (UGC 6985)     AR y Dec: 179.85667 50.96194 → 179.85458 50.96167
+NGC 4151 (UGC 7166)     AR y Dec: 182.6375 39.40778 → 182.63583 39.40583
+NGC 4569 (UGC 7786)     AR y Dec: 189.20875 13.16333 → 189.2075 13.16306
+NGC 5548 (UGC 9149)     AR y Dec: 214.50042 25.13667 → 214.49792 25.13694
+cambian 9 filas, y solo en AR y Dec
