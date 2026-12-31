@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: aceptado
+Estado: aceptado; enmendado por el 0074 (#924): de los centros a más de 4″ del núcleo, diez se corrigen en los datos
 Enmienda a: [ADR 0037](0037-el-anclaje-se-mide-en-la-apertura-del-objeto.md) (en galaxias, la suma que fija `k` ya no cuenta las estrellas que se quedan)
 Ticket #915. Toca producción: `resources/js/bitacora-ps1.js`.
 

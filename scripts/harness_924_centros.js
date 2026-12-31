@@ -53,14 +53,22 @@ async function cache(nombre, f) {
   return r;
 }
 const TOPE = 200000;                          // la ESA corta en 50.000 sin avisar si no va MAXREC (#896)
-const gaia = adql => cache(adql, async () => {
-  const r = await fetch('https://gea.esac.esa.int/tap-server/tap/sync', { method: 'POST', signal: AbortSignal.timeout(90000),
-    body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'json', MAXREC: TOPE, QUERY: adql }) });
+// La ESA y, si no contesta, un espejo del mismo catálogo: GAVO para DR4 y ARI para DR3.
+async function primero(urls, f) {
+  let fallo;
+  for (const u of urls) { try { const r = await f(u); console.error('  [' + new URL(u).host + ']'); return r; } catch (e) { fallo = e; } }
+  throw fallo;
+}
+const gaia = adql => cache(adql, () => primero(['https://gea.esac.esa.int/tap-server/tap/sync',
+  /gaiadr4/.test(adql) ? 'https://dc.g-vo.org/tap/sync' : 'https://gaia.ari.uni-heidelberg.de/tap/sync'], async url => {
+  const r = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(30000), body: new URLSearchParams({ REQUEST: 'doQuery',
+    LANG: 'ADQL', FORMAT: 'json', MAXREC: TOPE, QUERY: /g-vo/.test(url) ? adql.replace('gaiadr4.gaia_source', 'gaia.dr4lite') : adql }) });
   if (!r.ok) throw new Error('Gaia HTTP ' + r.status);
   const filas = (await r.json()).data;
+  if (!Array.isArray(filas)) throw new Error('Gaia sin tabla');
   if (filas.length >= TOPE || filas.length === 50000) throw new Error('consulta de Gaia cortada en ' + filas.length + ' filas');
   return filas;
-});
+}));
 const cono = (ra, dec, grados) => "1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS'," + ra + ',' + dec + ',' + grados + '))';
 
 /* ---- Regla 1 ---- */
@@ -75,13 +83,13 @@ function redondea(ra, dec) {                  // a 0,1 s y 1″, como va en posi
     s + dos(Math.floor(a / 3600)) + ' ' + dos(Math.floor(a / 60) % 60) + ' ' + dos(a % 60)];
   return { ra: t / 36000 * 15, dec: (dec < 0 ? -1 : 1) * a / 3600, txt };
 }
-const vizier = (tabla, resto) => cache('vizier|' + tabla + resto, async () => {
-  const r = await fetch('https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=' + tabla + resto, { signal: AbortSignal.timeout(60000) });
+const vizier = (tabla, resto) => cache('vizier|' + tabla + resto, () => primero(['https://vizier.idia.ac.za', 'https://vizier.china-vo.org'], async url => {
+  const r = await fetch(url + '/viz-bin/asu-tsv?-source=' + tabla + resto, { signal: AbortSignal.timeout(25000) });
   if (!r.ok) throw new Error('VizieR HTTP ' + r.status);
   const lin = (await r.text()).split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t').map(c => c.trim()));
   if (!lin.length) throw new Error('VizieR sin filas: ' + tabla + resto);
   return lin.slice(3).map(l => Object.fromEntries(lin[0].map((c, i) => [c, l[i]])));
-});
+}));
 const ned = pgc => cache('ned|' + pgc, async () => {
   const r = await fetch('https://ned.ipac.caltech.edu/srs/ObjectLookup?json=' + encodeURIComponent(JSON.stringify({ name: { v: 'PGC ' + pgc } })),
     { signal: AbortSignal.timeout(60000) });
@@ -94,14 +102,14 @@ const ned = pgc => cache('ned|' + pgc, async () => {
 async function posiciones() {
   const fix = ['# Fuente de Gaia DR4 del núcleo de cada galaxia (F del ADR 0074; en NGC 3313, ver el ADR). Lo escribe scripts/harness_924_centros.js posiciones', 'alt,ra,dec,G'];
   console.log('galaxia       PGC     F: G, ″ al RC3   HyperLEDA (redondeada)        ″ a F   NED (redondeada)              ″ a F   RefCode NED           se escribe');
-  for (const o of gals) {
-    const cerca = (await gaia('SELECT ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE ' + cono(o.g.ra, o.g.dec, 15 / 3600)))
-      .filter(e => Math.abs(e[2] - o.G) <= 0.1 && Math.abs(distAs(e[0], e[1], o.g.ra, o.g.dec) - o.d) <= 0.15);
-    if (cerca.length !== 1) { console.log(o.nombre.padEnd(13) + ' F no es única: ' + cerca.length + ' fuentes'); continue; }
+  const todas = await gaia('SELECT ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE ' + gals.map(o => cono(o.g.ra, o.g.dec, 15 / 3600)).join(' OR '));
+  const una = async o => {
+    const cerca = todas.filter(e => Math.abs(e[2] - o.G) <= 0.1 && Math.abs(distAs(e[0], e[1], o.g.ra, o.g.dec) - o.d) <= 0.15);
+    if (cerca.length !== 1) return o.nombre.padEnd(13) + ' F no es única: ' + cerca.length + ' fuentes';
     const F = cerca[0];
-    fix.push([o.alt, F[0].toFixed(7), F[1].toFixed(7), F[2].toFixed(3)].join());
+    o.linea = [o.alt, F[0].toFixed(7), F[1].toFixed(7), F[2].toFixed(3)].join();
     const rc3 = (await vizier('VII/155/rc3', '&-out=PGC,name,altname&-c=' + encodeURIComponent(o.g.ra + (o.g.dec < 0 ? ' ' : ' +') + o.g.dec) + '&-c.rs=5'));
-    if (rc3.length !== 1) { console.log(o.nombre.padEnd(13) + ' el RC3 da ' + rc3.length + ' filas'); continue; }
+    if (rc3.length !== 1) return o.nombre.padEnd(13) + ' el RC3 da ' + rc3.length + ' filas';
     const pgc = rc3[0].PGC.replace(/\D/g, '');
     const fuentes = await Promise.all([
       vizier('VII/237/pgc', '&-out=PGC,RAJ2000,DEJ2000&PGC=' + pgc).then(l => ({ ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) })),
@@ -111,10 +119,12 @@ async function posiciones() {
     const [h, n] = fuentes, nVale = n.d <= TOLERANCIA && parseInt(n.ref, 10) < 2016;
     const e = h.falla || n.falla ? 'REPETIR' : h.d <= TOLERANCIA ? 'HyperLEDA'   // un servicio caído no es un «no cumple»
       : nVale ? 'NED' : 'NINGUNA';
-    console.log(o.nombre.padEnd(13) + ' ' + pgc.padEnd(7) + ' ' + F[2].toFixed(2) + ' ' + distAs(F[0], F[1], o.g.ra, o.g.dec).toFixed(2).padStart(6) + '      ' +
+    return (o.nombre.padEnd(13) + ' ' + pgc.padEnd(7) + ' ' + F[2].toFixed(2) + ' ' + distAs(F[0], F[1], o.g.ra, o.g.dec).toFixed(2).padStart(6) + '      ' +
       h.txt.join(' ').padEnd(29) + ' ' + h.d.toFixed(2).padStart(5) + '   ' + n.txt.join(' ').padEnd(29) + ' ' + n.d.toFixed(2).padStart(5) + '   ' +
       (n.ref || 'sin RefCode').padEnd(20) + '  ' + e);
-  }
+  };
+  for (let i = 0; i < gals.length; i += 5) (await Promise.all(gals.slice(i, i + 5).map(una))).forEach(l => console.log(l));
+  gals.forEach(o => { if (o.linea) fix.push(o.linea); });
   fs.writeFileSync(FIXTURE, fix.join('\n') + '\n');
 }
 function leeF() {
