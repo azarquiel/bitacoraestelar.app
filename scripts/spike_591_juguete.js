@@ -214,5 +214,5 @@ console.log('caso | suspende | T mediana');
 ['sano', 'para en 2 pasadas'].forEach(function (n, k) { console.log(n.padEnd(18) + '| ' + pct(Th[k].filter(function (x) { return x > 0.003; }).length, CAMPOS).padEnd(9) + '| ' + (100 * cuantil(Th[k], .5)).toFixed(4) + ' %'); });
 }
 
-module.exports = { FL: FL, R: R, CUM: CUM, cielo: cielo, D: D, rh: rh, RADIO: RADIO, RMAX: RMAX, MCUT: MCUT, ANILLOS: ANILLOS, TOPE: TOPE,
+module.exports = { azar: azar, radio: radio, DENTRO: DENTRO, FL: FL, R: R, CUM: CUM, cielo: cielo, D: D, rh: rh, RADIO: RADIO, RMAX: RMAX, MCUT: MCUT, ANILLOS: ANILLOS, TOPE: TOPE,
                    mRes: mRes, estrella: estrella, preparar: preparar, anillo: anillo, dos: dos, T: T, cuantil: cuantil };

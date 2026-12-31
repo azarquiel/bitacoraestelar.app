@@ -20,6 +20,12 @@ assert.strictEqual(P.pasaConservacion(P.conservacion(justo)), true);
 assert.strictEqual(P.pasaConservacion(P.conservacion(justo.map(function (x) { return 1.3 * x; }))), false);
 assert.strictEqual(P.pasaConservacion([]), false);   // sin anillos con potencia no se pasa
 
+// Lo que se compara con Hubble sale del velo que se dibuja, y una fila débil que se quede cuenta dos veces.
+var dentro = function () { return true; }, solo = P.deposito(1, [rh], [], dentro), debil = J.estrella(rh, 0, P.BORDE + 1);
+assert.ok(Math.abs(solo / (P.pob.sigma(rh) * (P.pob.S1(P.BORDE) - P.pob.S1(P.FONDO))) - 1) < 1e-9);
+assert.ok(Math.abs(P.deposito(1, [rh], [debil], dentro) - solo - debil.F) < 1e-12 * solo + 1e-9 * debil.F);
+assert.strictEqual(P.deposito(1, [rh], P.reparto([debil]), dentro), solo);
+
 // Lectura: dentro entera, fuera entera, a caballo.
 assert.strictEqual(P.lectura(1, 0.01, 0.02).estado, 'PASA');
 assert.strictEqual(P.lectura(0.8, 0.01, 0.02).estado, 'NO PASA');

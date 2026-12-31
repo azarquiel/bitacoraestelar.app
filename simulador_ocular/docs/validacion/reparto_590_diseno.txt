@@ -12,21 +12,24 @@ luz del velo   · modelo perfecto                                     q = 1,000 
 luz del velo   · modelo ×1,1                                         q = 0,909  NO CONCLUYE
 luz del velo   · modelo ×0,9                                         q = 1,111  NO CONCLUYE
 luz del velo   · modelo ×2                                           q = 0,500  NO PASA
-luz del velo   · doble conteo: no se quitan las filas de V > borde   q = 0,910  NO CONCLUYE
-luz del velo   · hueco: se quitan las filas y el velo lleva (1 − c)  q = 1,109  NO CONCLUYE
+luz del velo   · doble conteo: no se quitan las filas de V > borde   q = 0,900  NO CONCLUYE
+luz del velo   · hueco: se quitan las filas y el velo lleva (1 − c)  q = 1,125  NO CONCLUYE
 grano del velo · modelo perfecto                                     q = 1,000  PASA
 grano del velo · modelo ×1,1                                         q = 0,909  NO CONCLUYE
 grano del velo · modelo ×0,9                                         q = 1,111  NO CONCLUYE
 grano del velo · modelo ×2                                           q = 0,500  NO PASA
-grano del velo · doble conteo: no se quitan las filas de V > borde   q = 0,840  NO PASA
-grano del velo · hueco: se quitan las filas y el velo lleva (1 − c)  q = 1,235  NO PASA
+grano del velo · doble conteo: no se quitan las filas de V > borde   q = 0,839  NO PASA
+grano del velo · hueco: se quitan las filas y el velo lleva (1 − c)  q = 1,236  NO PASA
+Fuera de la prueba: el tramo siguiente tiene completitud 0,948; cobertura de Hubble en 1-2 r_h, 11,0 %
+Estrellas de campo, si por magnitud fueran tantas como en G 17-18,5: 0,04 % de la luz y 0,06 % del grano
 
 ## Luz total: 2σ por anillo (listón de §0 ter, sin cambios)
-≤0.25 0,155 · ≤0.5 0,108 · ≤1 0,082 se juzga · ≤2 0,084 se juzga · ≤4 0,115 · ≤8 0,213 · total 0,044 se juzga
+≤0.25 0,155 · ≤0.5 0,108 · ≤1 0,082 se juzga · ≤2 0,084 se juzga · ≤4 0,115 · ≤8 0,213 · total 0,044 se juzga · 0,5-8 0,051 solo informa
 
 ## Control nulo: 4000 cúmulos inventados; en cuántos pasa cada prueba
-modelo perfecto luz total 87,8 % (≤1 95,5 %, ≤2 95,2 %, total 95,0 %) · velo 99,8 %; con la V corrida al máximo, 92,4 % y 61,5 %
-modelo ×1,1     luz total 19,0 % (≤1 71,5 %, ≤2 72,3 %, total 22,3 %) · velo 0,0 %; con la V corrida al máximo, 1,3 % y 0,0 %
-modelo ×0,9     luz total 8,6 % (≤1 60,3 %, ≤2 60,6 %, total 10,5 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 1,4 %
-modelo ×1,2     luz total 0,1 % (≤1 24,6 %, ≤2 26,1 %, total 0,1 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 0,0 %
-modelo ×0,8     luz total 0,0 % (≤2 4,5 %, ≤1 3,4 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 0,0 %
+modelo perfecto          luz total 87,8 % (≤1 95,5 %, ≤2 95,2 %, total 95,0 %, 0,5-8 95,2 %) · velo 99,8 %; con la V corrida al máximo, 92,4 % y 61,5 %
+modelo ×1,1              luz total 19,0 % (≤1 71,5 %, ≤2 72,3 %, total 22,3 %, 0,5-8 34,8 %) · velo 0,0 %; con la V corrida al máximo, 1,3 % y 0,0 %
+modelo ×0,9              luz total 8,6 % (≤1 60,3 %, ≤2 60,6 %, total 10,5 %, 0,5-8 20,8 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 1,4 %
+modelo ×1,2              luz total 0,1 % (≤1 24,6 %, ≤2 26,1 %, 0,5-8 0,7 %, total 0,1 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 0,0 %
+modelo ×0,8              luz total 0,0 % (≤2 4,5 %, ≤1 3,4 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 0,0 %
+perfecto, DR4 con huecos luz total 58,7 % (≤1 88,7 %, ≤2 95,5 %, total 64,0 %, 0,5-8 91,7 %) · velo 99,9 %; con la V corrida al máximo, 91,0 % y 59,9 %
