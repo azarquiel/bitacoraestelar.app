@@ -73,5 +73,21 @@ console.log('Fuera de las planetarias no cambia nada');
   ok(a.capa.length === b.capa.length && a.out.every(function (v, i) { return v === b.out[i]; }) && plano,
     (clase || 'galaxia') + ': la marca de nudo no cuenta y el relleno sigue plano');
 });
+console.log('NGC 7662 con 200 mm y 40×: su fila del catálogo y sus fuentes de Gaia DR4');
+var R = window.BitacoraGaiaRender;
+require('../simulador_ocular/resources/js/nebulosas-datos.js');
+var azul = window.BITACORA_NEBULOSAS.find(function (f) { return f[0] === 'NGC7662'; });
+var g7662 = require('./lib_parche_produccion.js')(R).galDeFila(azul);
+g7662.ladoArcmin = N / 60;
+var limite = R.magLimite({ apertura: 200, aumentos: 40, sqm: 21.0, pupilaOjo: 7, transmision: 0.9 });
+var dr4 = require('fs').readFileSync(__dirname + '/fixtures/gaia/898/gaia_ngc7662.csv', 'utf8').trim().split('\n').slice(1)
+  .map(function (l) { var c = l.split(','); return [+c[0], +c[1], +c[2], null, false, false, +c[2] >= 15 && +c[3] === 3 && parseFloat(c[4]) > 0.1]; });
+function aSegundos(e) { return Math.hypot((e[0] - g7662.ra) * Math.cos(g7662.dec * Math.PI / 180), e[1] - g7662.dec) * 3600; }
+var central = dr4.filter(function (e) { return aSegundos(e) < 2 && e[2] < 15; })[0];
+ok(central && central[2] > limite, 'el equipo no alcanza la central: G ' + (central && central[2].toFixed(2)) + ' contra ' + limite.toFixed(2));
+var r7662 = corre(g7662, dr4, null, limite), suma = 0, total = 0;
+for (var j = -2; j <= 2; j++) for (var k = -2; k <= 2; k++) if (Math.hypot(j, k) <= 2) { var p = r7662.px(j, k); suma += r7662.out[p]; total += NEB[p]; }
+ok(suma / total >= 0.95, 'los 2″ centrales conservan su luz: ' + (suma / total).toFixed(2));
+ok(r7662.capa.indexOf(central) >= 0, 'y la capa de estrellas no pinta la central otra vez');
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\ntodo ok');
 process.exit(fallos ? 1 : 0);
