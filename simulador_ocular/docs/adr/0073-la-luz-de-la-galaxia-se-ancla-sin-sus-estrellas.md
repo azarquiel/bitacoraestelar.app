@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: propuesto, pendiente del juicio del dueño en producción
+Estado: aceptado
 Enmienda a: [ADR 0037](0037-el-anclaje-se-mide-en-la-apertura-del-objeto.md) (en galaxias, la suma que fija `k` ya no cuenta las estrellas que se quedan)
 Ticket #915. Toca producción: `resources/js/bitacora-ps1.js`.
 
@@ -61,9 +61,10 @@ Gaia DR4, cielo de 21,5) y de `scripts/test_anclaje_estrellas.js`.
   está fuera de este ticket.
 - **Un núcleo a más de 4″ del centro del catálogo se toma por estrella**, y la galaxia sale con luz de más si el equipo
   lo alcanza. Pasa en al menos doce con 300 mm 120x (con más apertura, sin medir), por el centro del RC3: UGC 6132 ×5,1,
-  NGC 5548 ×2,2, NGC 4151 y A 0738+49 ×1,9, donde tocaba ×1; con 80 mm, en ninguna de ellas. Se quita corrigiendo esos
-  centros en los datos, como hizo el #867 con los redondeados, no con otro radio: a esa distancia también hay estrellas
-  de verdad. Va en ticket aparte.
+  NGC 5548 ×2,2, NGC 4151 y A 0738+49 ×1,9, donde tocaba ×1. Con 80 mm no sobra luz en ninguna, pero el núcleo se borra
+  de la foto, como ya pasaba antes de este ADR. Se quita corrigiendo esos centros en los datos, como hizo el #867 con los
+  redondeados, no con otro radio: a esa distancia también hay estrellas de verdad. Va en el #924, que suma NGC 4026 y
+  NGC 2470 (ADR 0070).
 - **Un nudo o una región HII** que Gaia dé como fuente también sale de la suma: el veredicto no distingue.
 - **Si la magnitud del catálogo ya incluía la estrella**, la galaxia sale más brillante de lo que es. El catálogo no lo
   dice, y no se corrige.

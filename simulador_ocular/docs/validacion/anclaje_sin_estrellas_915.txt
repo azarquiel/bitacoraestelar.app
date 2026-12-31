@@ -85,6 +85,7 @@ alcanza y no hay exceso. Se buscó entre las fuentes de G ≤ 15,4 a 12″ o men
 apertura puede haber más, sin medir. En NGC 147, NGC 918, NGC 2935, NGC 3313 y UGC 12234 la fuente está a 6″ o más del
 centro de SIMBAD; la distancia sola no dice si es estrella o núcleo: sin decidir. La más dudosa es NGC 3313 (G 13,72, a
 4,5″ del centro del RC3 y a 6,0″ del de SIMBAD; ×2,42, y ×1,60 sin ella).
+Los centros se corrigen en el #924, que decide también NGC 3313.
 
 == La estrella que se queda ==
 

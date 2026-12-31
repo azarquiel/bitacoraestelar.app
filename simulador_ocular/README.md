@@ -632,6 +632,10 @@ modelo, no el entorno. El guardián de todo esto es
 - **NaN aislados dentro del cuerpo con w≈1 dejan punteado fino**: el vecino
   único ausente deja `(1-w)·perfil ≈ 0` en su píxel de lienzo. Candidatos
   (cierre morfológico de la máscara de ausencia, o dejarlo estar) por medir.
+- **Núcleos a más de 4″ del centro del catálogo**: se toman por estrellas. Si el
+  equipo alcanza el núcleo, la galaxia sale con luz de más (UGC 6132, ×5,1 con
+  300 mm); si no, el núcleo se borra de la foto. Se conocen catorce, y se
+  arregla corrigiendo esos centros en los datos (#924, ADR 0073).
 
 Los tests de todo esto están en `scripts/test_difuso.js` (`node
 scripts/test_difuso.js`), incluidos los que fijan la monotonía y la continuidad

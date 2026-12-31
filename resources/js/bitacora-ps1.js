@@ -2227,7 +2227,7 @@
      calibrado con sus estrellas dentro. */
   function ps1FotoSinEstrellas(limpio, f, gal, enPx, escena, mlim, perfil) {
     if (gal.clase) return null;
-    // shortcut: un núcleo a más de centroGalaxiaAs del centro del catálogo sale de la suma como si fuera una estrella; se quita al corregir ese centro en los datos (ADR 0073).
+    // shortcut: un núcleo a más de centroGalaxiaAs del centro del catálogo sale de la suma como si fuera una estrella; se quita al corregir ese centro en los datos (ADR 0073, #924).
     var visibles = enPx.filter(function (e) {
       return ps1SeConserva(escena, f.afin, e, mlim) && !ps1EnCentroDeGalaxia(escena, f.afin, e.x, e.y);
     }).map(function (e) { return { x: e.x, y: e.y, rPx: e.rPx }; });

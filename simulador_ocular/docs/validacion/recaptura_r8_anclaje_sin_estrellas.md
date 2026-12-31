@@ -17,7 +17,8 @@ contaba las estrellas, y estas caen donde manda la foto.
 
 El golden se monta sin `mlim`: toda fuente de Gaia dentro de la isofota de 25 cuenta como estrella
 que se queda, hasta G 20. Es el caso peor. Lo que ve cada equipo está en
-`anclaje_sin_estrellas_915.txt`.
+`anclaje_sin_estrellas_915.txt`. En M81 una de esas «estrellas» es su núcleo (G 15,19, a 5,2″ del
+centro del catálogo): parte de su subida es luz de más, sin medir aquí. Se corrige en el #924.
 
 | Objeto | Config | sha256 antes → después | Suma después / antes | NaN antes → después | Invariante |
 |---|---|---|---|---|---|
