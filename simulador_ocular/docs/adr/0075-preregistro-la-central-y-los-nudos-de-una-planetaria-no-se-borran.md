@@ -230,6 +230,10 @@ llegar a producción. Hay tres salidas:
 3. Otro prerregistro, con planetarias que no se hayan visto aquí, que fije el relleno de los píxeles sin dato, el radio que
    se protege alrededor de cada nudo (solo en planetarias: en galaxias rompería V6) y un juez con todas las fuentes a la vez.
 
+El 2026-12-31 el dueño pidió la tercera. Es el ADR
+`0076-preregistro-una-fuente-debil-que-no-destaca-sobre-la-planetaria-no-se-borra.md`, que en vez de proteger un radio borra
+menos fuentes.
+
 **Código de hoy usado en la comparación:** `.tmp/ps1_viejo.js` es
 `git show 7cfc2a36:resources/js/bitacora-ps1.js` (sha256
 `9692c0ac212b6f6c71176c4c1440314e148ea62e20d795a9d8ce480f4050a350`).
