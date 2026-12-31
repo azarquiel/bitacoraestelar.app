@@ -153,11 +153,12 @@ conservándolo todo; U6, 10 objetos; U7, 100 fuentes. Las cifras son de `docs/va
 delante sería elegir el listón después.
 
 1. *¿Acepta que A borre un nudo si destaca, contra el punto 3 del ticket?* Si no, A deja de ser candidata y solo se juzga B: se escribe en
-   el código si pasa U1, U2, U3, U5, U6 y U7; si no, decide el dueño.
+   el código si pasa U1, U2, U3, U5, U6 y U7; si no, decide el dueño. B protege los nudos solo en planetarias de borde ≤ 26″: en las
+   mayores, como NGC 6543, los borra igual que A.
 2. *¿Acepta que U6 no decida por abajo?* Si no, U6 vuelve a pedir 0,40 por los dos lados y no se mide: NGC 6369 (10,07) e IC 4673 (10,15)
-   lo fallarían con A y con B.
+   lo fallarían con A y con B. Sigue el código de hoy y decide el dueño, sea cual sea la primera respuesta.
 
-**Regla de parada**, con las dos aceptadas.
+**Regla de parada.** Si solo se juzga B, valen las mismas normas, sin la línea de A.
 
 - «No concluye» cuenta como fallo, salvo en U4, que solo informa.
 - **A pasa U1, U2, U3, U5, U6 y U7:** A se escribe en el código.
@@ -304,3 +305,7 @@ cerrados también antes de medir. No cambian ni las reglas ni los valores de los
 
 **Al cerrarlos** se vio que el azar de `potencia` se repetía cada 10 466 números. Con el generador corregido, las probabilidades de U4 y U5
 se rehicieron. Lo que decide cada listón no cambia.
+
+**Comprobación del cierre:** el mismo subagente, sobre `3696354`, 2026-12-31. Da los tres huecos por cerrados y el generador por bueno.
+Pidió tres retoques de texto, ya hechos: qué nudos no protege B, qué normas rigen si solo se juzga B y una cifra vieja del 0075. No pide
+otra revisión.

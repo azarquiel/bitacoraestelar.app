@@ -265,7 +265,8 @@ menos fuentes.
 - **Signo predicho:** el error del relleno baja, la mordida baja, los negros van a 0 y el disco de NGC 6720 se aclara.
 - **Predicción:** falsos del 4 al 6 % y recuperación de 0,73 a 0,91, como en DR3. Con eso, V2 pasa y el criterio del
   parcheado queda «parcial»: en NGC 7662, 7009, 3242 y 6210 los discos débiles suman de 2,81 a 3,43 veces el área del
-  objeto, y unos pocos nudos sin marcar ya muerden más de 0,05 (mediana de 0,11 a 0,17 con el 73 %).
+  objeto, y unos pocos nudos sin marcar ya muerden más de 0,05 (mediana de 0,12 a 0,18 con el 73 %; antes ponía
+  0,11 a 0,17, corregido el 2026-12-31 por el azar repetido).
 - **Alcance:** quedan dos leyes de relleno, una para planetarias y otra para el resto. El ticket pide decidir si el nuevo
   se extiende a las galaxias: aquí no, porque ninguna puede cambiar un píxel; se decide en el #918, abierto con sus medidas.
   Quedan también 33 planetarias sin regla de nudos. Ningún objeto
