@@ -1,0 +1,157 @@
+#896: el tamaño de una galaxia se mira desde su centro, no desde el radio efectivo.
+
+Medido el 2026-12-31 con el catálogo de main 3f6cf59 (5187 galaxias, 274 nebulosas). «Antes» es
+resources/js/bitacora-ps1.js en ae59fb6; «ahora», con ps1RadioIsofota y ps1ComponentesSersic
+arreglados. No hay regla ni listón nuevos: todo lo de aquí es el antes y el después de un fallo.
+
+En claro: ya no queda ningún objeto con tamaño 0. Las diez galaxias del ticket se juzgan con la ley
+H2c, como las demás, y la única que pasa del umbral con 80 mm es Sculptor (+0,32 dex). En el ocular,
+las nueve que cubre PS1 se ven MENOS que antes: la ley anterior las favorecía.
+
+== Tamaños ==
+
+node scripts/spike_896_tamanos.js <bitacora-ps1.js de ae59fb6>
+
+Galaxias: cambian 211 de 5187. Diez pasan de 0 a tener tamaño; las otras 201 crecen, mediana ×1,04 y
+    máximo ×2,18. Son las cifras que daba el ticket. Las 4976 restantes miden exactamente lo mismo.
+Brillo del halo, 28,5 mag/″² (ps1ComponentesSersic), que el ticket daba por no medido: ninguna galaxia
+    gana un componente.
+Nebulosas: IC 434 pasa de 0 a 20″ e IC 443 gana un componente a 28,5. Ninguna de las dos se pinta,
+    porque no caben en un parche de PS1.
+
+== Prueba de 80 mm: las diez, con la ley H2c ==
+
+r25 y θint en el simulador; margen en dex, el mejor de 9 aumentos. Con 80 mm, también el mejor de 3
+cielos (sqm 21, 21,5 y 22). Con 200 y 300 mm, sqm 21,5.
+
+                 r25     θint      80 mm   200 mm   300 mm
+    Sculptor     150″    4,39′     +0,32    +0,70    +0,82
+    IC 1613      409″   12,88′     -0,03    +0,16    +0,21
+    Holmberg I    96″    2,88′     -0,63    -0,18    -0,03
+    Leo A        121″    3,14′     -0,63    -0,19    -0,05
+    A 1230+31    104″    2,88′     -0,63    -0,18    -0,03
+    A 0245+03     63″    2,09′     -0,75    -0,29    -0,11
+    A 0739+16     65″    2,12′     -0,76    -0,29    -0,12
+    A 0738+40     60″    1,98′     -0,85    -0,39    -0,20
+    UGCA 105      75″    1,99′     -0,85    -0,39    -0,21
+    A 1155+51     37″    1,20′     -1,08    -0,61    -0,40
+
+Con 80 mm pasa del umbral una, Sculptor. El margen cuenta toda la luz de la galaxia dentro de la
+isofota de 25 (ps1BrilloMedio), y ahí cae solo el 17 % de la de Sculptor: contando esa, el #887 daba
+-0,44. Su margen no dice que se vea. Los de 80 mm son los mismos que el #887 calculó fuera del
+simulador (tenues_887.txt).
+El arnés da lo mismo: node scripts/harness_411_h2c_80mm.js <galaxias-datos.js sin las diez> dice
+«galaxias nuevas: 10 · sin modelo: 0 · sobre el umbral: 1». Lista solo las 8 de mayor margen; las
+otras dos salen repitiéndolo con un catálogo al que le falten solo ellas.
+Su caso malo suspende: con 3 mag más de brillo pasan 5 de 10, y la regla del #418 pide más de la mitad.
+Con estas diez el recuento no prueba que las demás no se vean; valen los márgenes de la tabla.
+
+== Las otras 201: el margen baja ==
+
+La misma luz se reparte en más superficie, así que el brillo medio cae. Mediana -0,01 dex; la que más,
+-0,29 con 80 mm, -0,41 con 200 y -0,48 con 300. Dejan de pasar del umbral:
+    80 mm    1: IC 356, de +0,12 a -0,17
+    200 mm  18: NGC 712, UGC 1378, UGC 2784, ESO 317- 21, NGC 3230, NGC 4391, NGC 4436, ESO 322- 75,
+                ESO 269- 13, NGC 4909, NGC 5141, NGC 5378, NGC 5525, NGC 6154, ESO 71- 13,
+                ESO 340- 43, IC 1473 y NGC 7648. Todas estaban a menos de 0,07 dex del umbral
+    300 mm   0
+
+== Las cifras de 200 y 300 mm del #854 y del #859 ==
+
+El mismo arnés y los mismos catálogos de entonces, con las dos versiones. Los listones no se tocan.
+
+                                       antes            ahora       caso malo, antes y ahora
+    #854, 414 nuevas   200 mm    39 (9,4 %)      41 (9,9 %)         1 (0,2 %)    4 (1,0 %)
+                       300 mm   225 (54,3 %)    226 (54,6 %)        4 (1,0 %)    8 (1,9 %)
+    #859, 924 nuevas   200 mm   162 (17,5 %)    171 (18,5 %)        0 (0,0 %)    5 (0,5 %)
+                       300 mm   580 (62,8 %)    592 (64,1 %)        9 (1,0 %)   18 (1,9 %)
+
+Siguen sin cumplir los listones (25 % con 200 mm y 75 % con 300), y el caso malo sigue suspendiendo:
+las conclusiones del #854 y del #859 no cambian. «Antes» reproduce las cifras publicadas. Las que suben
+tenían tamaño 0 en aquellos catálogos y contaban como no vistas; varias ya no lo tienen en el de hoy,
+porque sus datos cambiaron después. Baja una: NGC 262, de +0,06 a -0,02 con 300 mm (#854).
+Catálogos: #854, b28a6ed^ contra ec614df; #859, ec614df contra c17221b.
+
+== En el ocular: las nueve que cubre PS1 ==
+
+NODE_USE_ENV_PROXY=1 node scripts/spike_896_vistas.js <bitacora-ps1.js de ae59fb6> \
+    80x30,300x60,300x120 <carpeta de PNG> <nombre>...
+
+La misma foto de PS1 y las mismas estrellas de Gaia DR4 con las dos versiones. Lienzo de 720 px, sqm
+21,5, ocular de 52°. Píxeles que se separan más de 3 niveles de 255 del mismo cielo sin la galaxia, con el
+tamaño viejo y con el nuevo, y sin contar las estrellas que se quedan en la foto. La última columna es
+aparte: por cuánto se multiplica la luz de la galaxia al quedarse esas estrellas (300 mm, 120x). Los
+píxeles no la descuentan: lo que se ve ahora es más tenue de lo que dicen donde el factor baja de 1.
+
+                  80 mm, 30x      300 mm, 60x      300 mm, 120x     estrellas en la foto            luz
+    IC 1613       185 -> 223      1386 -> 1734     6536 -> 5145     6, la más brillante de G 10,8   ×0,34
+    Leo A          10 ->   2        76 ->  62       416 ->  189     1, de 15,1                      ×0,86
+    A 1230+31       4 ->   1        41 ->  31       205 ->   90     1, de 19,3                      ×1,00
+    A 0245+03       2 ->   0        24 ->   7       162 ->   27     0                               ×1,00
+    A 0738+40       2 ->   0        21 ->   9       158 ->   28     0                               ×0,985
+    A 0739+16       0 ->   0        27 ->   6       144 ->   19     1, de 13,3                      ×0,48
+    Holmberg I      1 ->   0        18 ->  12       105 ->   45     0                               ×1,00
+    UGCA 105        2 ->   0         8 ->   2        78 ->    5     1, de 16,4                      ×0,95
+    A 1155+51       0 ->   0         8 ->   0        51 ->    0     0                               ×1,00
+
+El 0,985 de A 0738+40, sin estrella en la foto, será del relleno (leído en el código, no medido): dentro
+de la isofota el hueco de una estrella débil se rellena con el cielo de su alrededor y no con la isofota
+de la galaxia.
+
+Tres cosas cambian:
+
+1. El umbral de contraste. Con la ley H2c ocho de las nueve se atenúan, y A 1155+51 deja de pintarse.
+   IC 1613, la más grande, gana con 30x y 60x y pierde con 120x. Este cambio solo no pasa de 19 niveles.
+2. Las estrellas de delante. Dentro de la isofota de 25 la foto manda: la estrella se queda en ella y el
+   catálogo no la repite. Con tamaño 0 no había isofota y las pintaba todas el catálogo. Ahora estas
+   nueve siguen la misma regla que el resto. En IC 1613, Leo A, A 0739+16 y UGCA 105 se nota: la
+   estrella sale más pequeña y más blanca que sus vecinas de brillo parecido, hasta 208 niveles de
+   diferencia en IC 1613.
+3. La luz de la galaxia, por culpa de esas estrellas. El parche entero se ancla a la magnitud del
+   catálogo (ps1AnclarACatalogo), así que la luz de una estrella que se queda en él se le quita a la
+   galaxia. IC 1613 queda al 34 % (con 80 mm y 30x, al 40 %: solo se queda la de G 10,8) y A 0739+16 al
+   48 %. Es lo que borra la niebla de puntos de IC 1613 a 300 mm y 120x, no el umbral. El fallo es
+   anterior: le pasa a cualquier galaxia con una estrella brillante delante. El tamaño nuevo lo lleva a
+   estas.
+
+Una primera versión de esta tabla contaba como galaxia las estrellas de la foto (IC 1613 a 120x, 1544) y
+atribuía al umbral lo que es del punto 3. Lo vio la revisión del ticket.
+
+== En el ocular: las que ya tenían tamaño y crecen ==
+
+NODE_USE_ENV_PROXY=1 node scripts/spike_896_estrellas.js <bitacora-ps1.js de ae59fb6>
+
+Cuáles meten dentro de la isofota de 25 una estrella que antes quedaba fuera, con G <= 15,4 (el límite de
+300 mm y 120x), y por tanto pierden luz por el punto 3. Con más apertura entran estrellas más débiles, y
+pueden ser más de cinco.
+De las 201, 148 están por encima de Dec -30, lo que cubre PS1. Cinco meten alguna; ninguna se quedó sin
+respuesta (12 que la ESA no contestó a la primera se repitieron: ninguna mete estrella).
+
+                  V      radio de la isofota de 25   G de las nuevas          luz de las estrellas / la de la galaxia
+    NGC 3230      12,9        45 ->  49″             11,2                      4,82
+    IC 356        10,64       95 -> 208″             10,8  12,6  13,5  14,8    1,13
+    ESO 427- 29   12,48       53 ->  54″             13,1                      0,58
+    NGC 4286      13,2        39 ->  53″             14,5                      0,30
+    NGC 2554      12,0        66 ->  78″             13,4                      0,27
+
+Pintadas con spike_896_vistas.js a 80 mm, 30x y 300 mm, 120x. Por cuánto se multiplica la luz de la galaxia:
+
+                  80 mm, 30x   300 mm, 120x   estrella nueva
+    NGC 3230        ×0,38         ×0,38       G 11,2
+    NGC 4286        ×1,00         ×0,71       G 14,5
+    NGC 2554        ×1,00         ×0,82       G 13,4
+    ESO 427- 29     ×1,02         ×0,74       G 13,1
+    IC 356          ×0,61         ×0,50       G 10,8  12,6  13,5  14,8
+
+Miradas en la imagen NGC 3230, IC 356 y ESO 427- 29 a 120x: la mancha se encoge y se atenúa, pero se
+sigue viendo, y las estrellas nuevas salen más pequeñas y blancas que antes. No medido: el ocular de las
+demás.
+
+La ESA corta en 50.000 filas sin avisar si no se manda MAXREC. La primera pasada de IC 356 y ESO 427- 29 salió de una muestra
+cortada y daba ×0,95 y ×0,92 a 120x. Las cifras de arriba usan todas las estrellas, pedidas a GAVO
+(gaia.dr4lite, también Gaia DR4) porque la ESA no contestaba, y a 80 mm sin las que quedan a más de 0,35°
+del centro, que no tocan el parche:
+NODE_USE_ENV_PROXY=1 node -r ./scripts/spike_896_gavo.js scripts/spike_896_vistas.js \
+    <bitacora-ps1.js de ae59fb6> 80x30,300x120 <carpeta de PNG> "IC 356" "ESO 427- 29"
+UGCA 105, también cortada, da lo mismo con la muestra entera. Las otras once no llegan al tope.
+El 1,02 de ESO 427- 29 a 80 mm, donde no se queda ninguna estrella nueva en la foto, no está explicado.
