@@ -326,6 +326,8 @@ Etiqueta explícita de catálogo (Type del OpenNGC: `PN`, `HII`, `SNR`, `RfN`…
   Excepción: la que está en el centro de una galaxia (`centroGalaxiaAs`) se
   queda en la imagen, porque Gaia cataloga muchos núcleos como estrellas
   débiles (#869, ADR 0070).
+  En una galaxia, la que se queda por brillo sale en la foto pero no cuenta en
+  la luz que reparte el anclaje; en una nebulosa sí cuenta (#915, ADR 0073).
   Fuera del recorte los sprites ya se cortaban en `mlim`; sin esta regla una
   nebulosa que llena el parche mostraba 5,5 veces más estrellas dentro que
   fuera (NGC 6888, `docs/notas/costura-parche-nebulosas.md`). Sin `mlim`

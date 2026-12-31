@@ -60,6 +60,12 @@ migración a Gaia DR4 (#681): los CSV de `scripts/fixtures/gaia/` salen de
 `gaiadr4.gaia_source`. Cambian `parche.datos` y los dos `difuso` en menos de
 5·10⁻⁵ de la suma; `thetaIntArcmin` y el tamaño, no.
 
+**R8 está hecha** (2026-12-31): la tabla de deltas vive en
+`simulador_ocular/docs/validacion/recaptura_r8_anclaje_sin_estrellas.md`. La
+causa es el anclaje sin las estrellas que se quedan en la foto (#915, ADR 0073).
+Cambian `parche.datos` y los dos `difuso`, entre ×1,17 y ×1,82; los NaN,
+`thetaIntArcmin` y el tamaño, no.
+
 R1 no estaba prevista en el objetivo: apareció al medir la fase 0
 (`docs/validacion/dso_texturas_fase0.md`, discrepancia 6). Va **antes** que R2 y
 en su propio commit, porque si entran juntas no hay forma de saber si un delta lo
