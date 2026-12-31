@@ -37,10 +37,10 @@ CARAS.forEach(function (k) {
 });
 
 // Llamadas por píxel: la diferencia entre dos tamaños quita las que se hacen una vez por render.
-function porPixel(M, F, conEstrellas, nivelEstrella) {
+function porPixel(M, F, conEstrellas, nivelEstrella, luzCruz) {
   function llamadas(SIZE) {
     var n = SIZE * SIZE, capa = null;
-    if (conEstrellas) { capa = new Float32Array(n * 3).fill(nivelEstrella || 0); capa.cruz = new Float32Array(n * 3); }
+    if (conEstrellas) { capa = new Float32Array(n * 3).fill(nivelEstrella || 0); capa.cruz = new Float32Array(n * 3).fill(luzCruz || 0); }
     var ctx = { canvas: { width: SIZE, height: SIZE },
                 createImageData: function (w, h) { return { data: new Uint8ClampedArray(w * h * 4) }; },
                 putImageData: function () {} };
@@ -66,6 +66,9 @@ ok(c30.FcieloEstrella === c30.FcieloPintado && c200.FcieloEstrella !== c200.Fcie
   var estrella = porPixel(M, 0, true, 40);
   ok(estrella === 6, M + '×, estrella sin luz difusa: ' + estrella + ' (6, ninguna por la luz difusa que no hay)');
 });
+// Por canal: la estrella a flujo, la cruz sobre el cielo y a flujo (2), y la suma a niveles.
+var cruzada = porPixel(30, 0, true, 40, 1);
+ok(cruzada === 12, '30×, cruz sobre estrella: ' + cruzada + ' (12, sin pasar la estrella a niveles para volver)');
 
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\nOK');

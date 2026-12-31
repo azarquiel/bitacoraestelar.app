@@ -681,6 +681,7 @@
     var salida = [new Float32Array(n), null, null];
     if (canales === 3) { salida[1] = new Float32Array(n); salida[2] = new Float32Array(n); }
     var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO), cruz = estrellas && estrellas.cruz;
+    var unCielo = c.FcieloEstrella === c.FcieloPintado;
     /* Suma F y la imagen de PS1 (Fp) a la luminancia del cielo y da los niveles sobre el fondo.
        La pantalla refleja luz (REFLEJO_PANTALLA) y se come el contraste de lo que
        va cerca del negro. La imagen de PS1 lo recupera: su contraste con el cielo,
@@ -739,7 +740,7 @@
       }
       // Los niveles del difuso no dependen del canal.
       var enPintado = valorDeFlujo(difuso, c.FcieloPintado, c.rango);
-      var enEstrella = c.FcieloEstrella === c.FcieloPintado ? enPintado : valorDeFlujo(difuso, c.FcieloEstrella, c.rango);
+      var enEstrella = unCielo ? enPintado : valorDeFlujo(difuso, c.FcieloEstrella, c.rango);
       for (ch = 0; ch < canales; ch++) {
         var F = difuso;
         if (estrellas) {
@@ -768,14 +769,16 @@
         /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
            FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
            valorDeFlujo(F, Fcielo) de siempre. */
-        var nivel = F === difuso ? enPintado : valorDeFlujo(F, c.FcieloEstrella, c.rango) + (enPintado - enEstrella);
+        var nivel = enPintado, conCruz = !!cruz && cruz[i * 3 + ch] > 0;
+        // Con un solo cielo, la cruz parte de F y no necesita el nivel de la estrella (#929).
+        if (F !== difuso && !(conCruz && unCielo)) nivel = valorDeFlujo(F, c.FcieloEstrella, c.rango) + (enPintado - enEstrella);
         /* La cruz de la araña es luz extensa: pierde con la pupila de salida, sin umbral ni realce. Se suma a la luz
            ya pintada, no debajo de la estrella: debajo, con dos cielos, oscurecía el disco (ADR 0071, L882-8). */
-        if (cruz && cruz[i * 3 + ch] > 0) {
+        if (conCruz) {
           var extensa = luzDifusa + cruz[i * 3 + ch] * c.Fref;
           // Sin estrella en el canal, pasar a flujo y volver se anula (#929).
           nivel = F === difuso ? nivelSobreCielo(extensa, Fp)
-            : valorDeFlujo(flujoDeValor(nivel, c.FcieloPintado, c.rango) + sobreCielo(extensa, Fp) - difuso, c.FcieloPintado, c.rango);
+            : valorDeFlujo((unCielo ? F : flujoDeValor(nivel, c.FcieloPintado, c.rango)) + sobreCielo(extensa, Fp) - difuso, c.FcieloPintado, c.rango);
         }
         salida[ch][i] = c.nivelFondo + nivel;
       }
