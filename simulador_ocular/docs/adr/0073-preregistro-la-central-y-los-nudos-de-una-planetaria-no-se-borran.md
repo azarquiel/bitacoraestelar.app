@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: prerregistro, sin medir
+Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7); pendiente de que el dueño decida. Producción sin cambio
 Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`, `resources/js/bitacora-gaia-render.js`,
 `simulador_ocular/gaia_proxy.php`.
 
@@ -154,6 +154,55 @@ cinco que nombra. Entre 0,05 y V2, la regla puede ir a producción y ese criteri
 
 **Test que lo fija:** `scripts/test_planetarias_central_nudos.js`, con NGC 7662 a 200 mm y 40×.
 
+## Resultado
+
+Medido el 2026-12-31, después del commit del prerregistro y sin cambiar ni regla ni listones. 200 mm; las cifras son
+iguales a 40, 100 y 200×.
+
+**El indicador** (`docs/validacion/898/indicador.txt`):
+
+- **I1 pasa:** 0 falsos de 1758 fuentes en los siete campos.
+- **I2 pasa:** recuperación de 0,91 en NGC 7662, 0,54 en 2392, 0,79 en 7009, 0,79 en 3242, 0,73 en 6210 y 0,80 en 6826.
+  NGC 6720 no se juzga: su exceso es de 3,75 fuentes y no tiene ningún nudo.
+- **El corte de 0,1 casi no decide:** entre 0,05 y 0,3 cambian como mucho 4 nudos por objeto. Lo que separa es
+  `astrometric_params = 3`.
+
+**La imagen**, con el código nuevo y, entre paréntesis, con el de hoy a 100× y las mismas estrellas
+(`docs/validacion/898/jueces_nuevo.txt` y `jueces_viejo_misma_descarga.txt`). En negrita, lo que falla:
+
+| | centro, 2″ (V1) | mordida (V2) | negros (V3) | error del relleno (V4) |
+|---|---|---|---|---|
+| NGC 7662 | 1,00 (0,96) | 0,04 (0,54) | 0 (0) | 0,11 (0,32) |
+| NGC 2392 | **0,87** (0,73) | **0,07** (0,13) | 0 (41) | 0,29 (0,46) |
+| NGC 7009 | 1,02 (0,18) | 0,12 (0,54) | 0 (148) | 0,35 (0,65) |
+| NGC 6720 | 1,00 (0,91) | 0,02 (0,03) | 0 (0) | 0,06 (0,16) |
+| NGC 3242 | 1,00 (1,00) | 0,12 (0,49) | 0 (1) | 0,15 (0,30) |
+| NGC 6210 | **0,948** (0,02) | 0,16 (0,41) | **3** (267) | 0,55 (0,82) |
+| NGC 6826 | 1,00 (0,47) | 0,02 (0,33) | 0 (16) | 0,11 (0,24) |
+
+- **V5 pasa:** el disco de NGC 6720 queda en 1,13 a 100 y 200×.
+- **V6 pasa:** 0 píxeles distintos y la misma lista de estrellas en NGC 6888 y en las nueve galaxias
+  (`docs/validacion/898/identidad_nuevo.txt`).
+- **V7 pasa:** 0 veredictos distintos entre imagen y capa.
+
+**Por qué fallan V1, V2 y V3** (`docs/validacion/898/fallos.txt`; análisis posterior a los datos, no cambia nada):
+
+- **V1:** donde PS1 trae dato, el centro se conserva exacto (1,000). En NGC 2392 y NGC 6210 los 2″ centrales vienen enteros
+  sin dato: el juez compara ahí dos rellenos, no imagen contra imagen.
+- **V2:** el fallo de NGC 2392 es real. Contando solo píxeles con dato sigue por encima del listón: 0,0672 contra 0,065.
+- **V3:** los tres píxeles de NGC 6210 están entre 5,59 y 5,85″ del centro, fuera de los 4,00″ protegidos, sin dato en PS1 y
+  bajo cuatro o cinco discos de fuentes borradas a la vez.
+
+**Criterio del parcheado del ticket: no cumplido.** De las cinco planetarias que nombra, solo NGC 6826 baja de 0,05; NGC 2392
+pasa de V2 y NGC 6210 tiene tres píxeles negros.
+
+**Qué toca, según la regla de parada:** no se reajusta nada y decide el dueño. El código nuevo está en la rama del #898, sin
+llegar a producción. Hay tres salidas:
+
+1. Aceptarlo con los tres fallos: en las siete, ningún juez sale peor que con el código de hoy. Sería una decisión post hoc.
+2. Dejar el código de hoy.
+3. Cambiar cómo se rellenan los píxeles sin dato, con otro prerregistro y planetarias que no se hayan visto aquí.
+
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 
 - **Caso malo rechazado:** el código de hoy. V1 lo rechaza en seis planetarias (0,02 a 0,91), V2 en seis (0,13 a 1,00),
@@ -211,7 +260,7 @@ cinco que nombra. Entre 0,05 y V2, la regla puede ir a producción y ese criteri
 ([modelo de datos de DR4](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html)).
 
 - **ESA, ARI y AIP** sirven esa tabla: se les piden las dos. Lo que contestó cada uno está en
-  `docs/validacion/898/servidores.txt`: ESA confirma las dos; ARI y AIP no contestaron y quedan sin comprobar. Si a uno le
+  `docs/validacion/898/servidores.txt`: ESA confirma las dos; ARI y AIP no contestaron en seis intentos cada uno y quedan sin comprobar. Si a uno le
   faltara la columna, su consulta daría error y el proxy pasaría al servidor siguiente, como con cualquier otro fallo.
 - **GAVO** (`gaia.dr4lite`) solo tiene `astrometric_params`: sus fuentes no son nudo, y no se le pide ninguna de las dos.
 - **CDS** (DR3, provisional): no se le pide; sus fuentes no son nudo.
@@ -232,8 +281,8 @@ La caché del proxy no caduca, así que hay dos cambios:
 - **Segunda versión, `a3c641eb`:** los cierra. El mismo subagente la dio por lista para medir, con cinco huecos de texto o
   de fichero y ninguno en la regla. V4 había bajado de cinco planetarias a cuatro sin decirlo.
 - **Esta versión** los cierra y devuelve V4 a cinco. La potencia de V2 (`docs/validacion/898/azar.txt`) se midió con el
-  código nuevo antes de su commit (sha256 `797ac5bd1ce66c816ed9b09b9121f48469f17253a34761dbe9976f02ff51861e`): al hacerlo
-  se repite, y tiene que salir lo mismo.
+  código nuevo antes de su commit (sha256 `797ac5bd1ce66c816ed9b09b9121f48469f17253a34761dbe9976f02ff51861e`). Repetida con
+  `resources/js/bitacora-ps1.js`, sale lo mismo.
 - **Qué se había visto al escribirla:** el indicador no se había consultado en DR4, ni se había mirado V4 ni V5 con el
   código nuevo. De ese código solo se había visto la mordida con marcas al azar. Una corrida de los jueces con el código
   nuevo y toda fuente marcada nudo se borró sin abrir.
