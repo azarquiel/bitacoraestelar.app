@@ -37,10 +37,10 @@ CARAS.forEach(function (k) {
 });
 
 // Llamadas por píxel: la diferencia entre dos tamaños quita las que se hacen una vez por render.
-function porPixel(M, F, conEstrellas) {
+function porPixel(M, F, conEstrellas, nivelEstrella) {
   function llamadas(SIZE) {
     var n = SIZE * SIZE, capa = null;
-    if (conEstrellas) { capa = new Float32Array(n * 3); capa.cruz = new Float32Array(n * 3); }
+    if (conEstrellas) { capa = new Float32Array(n * 3).fill(nivelEstrella || 0); capa.cruz = new Float32Array(n * 3); }
     var ctx = { canvas: { width: SIZE, height: SIZE },
                 createImageData: function (w, h) { return { data: new Uint8ClampedArray(w * h * 4) }; },
                 putImageData: function () {} };
@@ -62,6 +62,9 @@ ok(c30.FcieloEstrella === c30.FcieloPintado && c200.FcieloEstrella !== c200.Fcie
   ok(vacio === 0, M + '×, píxel sin luz: ' + vacio + ' logaritmos y potencias (0)');
   var niebla = 3 * c30.Fcielo, tres = porPixel(M, niebla, true), uno = porPixel(M, niebla, false);
   ok(uno > 0 && tres === uno, M + '×, niebla sin estrella: ' + tres + ' con tres canales, igual que con uno (' + uno + ')');
+  // Por canal, una cuenta para pasar la estrella a flujo y otra para volver a niveles.
+  var estrella = porPixel(M, 0, true, 40);
+  ok(estrella === 6, M + '×, estrella sin luz difusa: ' + estrella + ' (6, ninguna por la luz difusa que no hay)');
 });
 
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }

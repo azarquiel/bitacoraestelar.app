@@ -573,13 +573,12 @@
   /* Curva de tono y su inversa. El incremento sobre el fondo de cielo en niveles
      de pantalla es Δ = 255·2,5·log10(1 + F/Fcielo)/rango; flujoDeValor la
      invierte. Que sean inversas exactas es lo que permite meter las estrellas en
-     la cadena sin mover de sitio nada que no estuviera ya saturado.
-     Con log y exp y no con log10 y pow: en Chrome cuestan menos y la imagen es la misma (#929). */
+     la cadena sin mover de sitio nada que no estuviera ya saturado. */
   function valorDeFlujo(F, Fcielo, rango) {
-    return 255 * 2.5 * Math.LOG10E * Math.log(1 + F / Fcielo) / rango;
+    return F === 0 ? 0 : 255 * 2.5 * Math.log10(1 + F / Fcielo) / rango;
   }
   function flujoDeValor(v, Fcielo, rango) {
-    return Fcielo * (Math.exp(v * rango * Math.LN10 / (255 * 2.5)) - 1);
+    return Fcielo * (Math.pow(10, v * rango / (255 * 2.5)) - 1);
   }
   // ¿Lleva luz el píxel i de una capa RGB? Sin capa, no.
   function hayLuz(capa, i) { return !!capa && (capa[i * 3] > 0 || capa[i * 3 + 1] > 0 || capa[i * 3 + 2] > 0); }
@@ -682,16 +681,18 @@
     var salida = [new Float32Array(n), null, null];
     if (canales === 3) { salida[1] = new Float32Array(n); salida[2] = new Float32Array(n); }
     var blanco = Math.pow(10, -0.4 * FOT.SB_CIELO_BLANCO), cruz = estrellas && estrellas.cruz;
-    /* Suma F y la imagen de PS1 (Fp) a la luminancia del cielo y lo devuelve a flujo equivalente.
+    /* Suma F y la imagen de PS1 (Fp) a la luminancia del cielo y da los niveles sobre el fondo.
        La pantalla refleja luz (REFLEJO_PANTALLA) y se come el contraste de lo que
        va cerca del negro. La imagen de PS1 lo recupera: su contraste con el cielo,
        Fp/Fcielo, se conserva sobre ese reflejo, comprimido en lo que queda hasta el
        blanco para que un objeto compacto no se queme (ADR 0069, #856). */
-    function sobreCielo(F, Fp) {
+    function nivelSobreCielo(F, Fp) {
       var base = (c.Fcielo + F) * c.dim * c.T / blanco;
       var dn = codigoSRGB(base + enHueco(Fp * (c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA / c.Fcielo), 1 - base));
-      return dn > c.nivelFondo ? flujoDeValor(dn - c.nivelFondo, c.FcieloPintado, c.rango) : 0;
+      return dn > c.nivelFondo ? dn - c.nivelFondo : 0;
     }
+    // Lo mismo, en flujo equivalente.
+    function sobreCielo(F, Fp) { return flujoDeValor(nivelSobreCielo(F, Fp), c.FcieloPintado, c.rango); }
     for (var i = 0; i < n; i++) {
       // El desvanecido por umbral de contraste es para objetos EXTENSOS. A una
       // fuente puntual no se le aplica: su visibilidad la fija la magnitud
@@ -771,8 +772,10 @@
         /* La cruz de la araña es luz extensa: pierde con la pupila de salida, sin umbral ni realce. Se suma a la luz
            ya pintada, no debajo de la estrella: debajo, con dos cielos, oscurecía el disco (ADR 0071, L882-8). */
         if (cruz && cruz[i * 3 + ch] > 0) {
-          nivel = valorDeFlujo(flujoDeValor(nivel, c.FcieloPintado, c.rango)
-            + sobreCielo(luzDifusa + cruz[i * 3 + ch] * c.Fref, Fp) - difuso, c.FcieloPintado, c.rango);
+          var extensa = luzDifusa + cruz[i * 3 + ch] * c.Fref;
+          // Sin estrella en el canal, pasar a flujo y volver se anula (#929).
+          nivel = F === difuso ? nivelSobreCielo(extensa, Fp)
+            : valorDeFlujo(flujoDeValor(nivel, c.FcieloPintado, c.rango) + sobreCielo(extensa, Fp) - difuso, c.FcieloPintado, c.rango);
         }
         salida[ch][i] = c.nivelFondo + nivel;
       }
