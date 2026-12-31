@@ -1,6 +1,6 @@
 Fecha: 2026-12-31
 Estado: prerregistro, enmienda posterior a los datos; la aceptó el dueño el 2026-12-31, antes de escribirla
-Enmienda a: [ADR 0074](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) (regla 1: admite ICRF2; reglas 1 y 6: una galaxia con ficha no se mueve sin ella; regla 4: cambian sus filas; regla 7: el test vigila trece; NGC 2470 sale de las catorce)
+Enmienda a: [ADR 0074](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) (regla 1: admite ICRF2; reglas 1 y 6: una galaxia con ficha no se mueve sin ella; regla 4: cambian sus filas, y un centro que empeora la imagen vuelve al del RC3; regla 5: la que se aparte no cumple; regla 7: el test vigila trece; NGC 2470 sale de las catorce)
 Ticket #924. Toca datos: `mapa/datos/posiciones_hyperleda.tsv` y lo que sale de él.
 
 # 0077 · El centro de una galaxia también puede venir de ICRF2, y NGC 2470 sale de la lista
@@ -25,7 +25,7 @@ geometría y sin haber medido, que lo esperable es que falle (ver «Signo predic
 
 ## Decisión
 
-F, las distancias, los redondeos y todos los listones son los del 0074. Cambian tres cosas.
+F, las distancias, los redondeos y todos los listones son los del 0074. Cambian las fuentes, las fichas, la lista y qué pasa con un centro que empeora la imagen.
 
 ### 1. Una tercera fuente en la regla 1
 
@@ -67,22 +67,32 @@ Con UGC 6132 y NGC 1275 movidas. «La rama» es el catálogo del commit 3d4a87f,
 - **Regla 4**, en 16 filas: las trece con 80 mm 30x, NGC 4026 con 300 mm 300x y, nuevas, UGC 6132 y NGC 1275 con 300 mm 120x. El
   listón es el del 0074: P < 5 %, con su nula a 1 % o menos. Las filas nuevas se miden también con el catálogo de la rama. Las
   doce filas de las que no se mueven tienen que salir como en la rama, a 0,1 puntos o menos. Tres de ellas no pasan y seguirán
-  sin pasar: NGC 1068 (93,8 %), NGC 3031 (82,7 %) e IC 342 (15,6 %).
+  sin pasar: NGC 1068 (93,8 %), NGC 3031 (82,7 %) e IC 342 (15,6 %). Si alguna de las doce se aparta más, la corrida no vale hasta
+  saber por qué, y no se mueve ningún centro.
 - **Regla 5**, factor a un 5 % o menos de ×1,00 y ×1,12 con 300 mm 120x. La que se aparte se explica y cuenta como no cumplida.
 - **Regla 7**, once filas distintas frente al catálogo de antes, y dos frente al de la rama; solo la posición. El test da once
-  verdes y dos rojos, NGC 1068 y NGC 3031.
+  verdes y dos rojos, NGC 1068 y NGC 3031. Si alguna vuelve al RC3, las cuentas son las de la tabla de abajo.
 
 ### Qué pasa con el centro según lo que salga
 
-Para cada una de las dos, por separado, mirando sus dos filas de la regla 4 (80 y 300 mm):
+Para cada una de las dos, por separado, mirando sus dos filas de la regla 4 (80 y 300 mm). Vale también para NGC 1068 y NGC 3031
+cuando tengan ficha.
+
+Primero, la nula: si falla en alguna de las dos filas, con el catálogo de la rama o con el nuevo, la galaxia vuelve al centro del
+RC3. Si no:
 
 1. Las dos pasan: se queda movida.
-2. P sube más de 1 punto frente a la rama en alguna: **vuelve al centro del RC3**, aunque en la otra mejore. Cuenta como no
-   corregida y el test la da en rojo.
-3. No sube en ninguna, pero alguna no pasa: se queda movida, como IC 342, y consta como no cumplida.
+2. Alguna no pasa y en esa misma fila P sube más de 1 punto frente a la rama, el mismo margen que la nula: **vuelve al centro del
+   RC3**, aunque en la otra mejore. Cuenta como no corregida y el test la da en rojo.
+3. Cualquier otro caso: se queda movida, como IC 342, y consta como no cumplida.
 
-Si una fila no juzga porque falla su nula, esa galaxia vuelve al centro del RC3. No se toca el radio de 4″ ni la máscara para que
-pase. Si una vuelve, las cuentas de la regla 7 son diez filas y una, y el test da diez verdes y tres rojos.
+No se toca el radio de 4″ ni la máscara para que pase. Las cuentas de la regla 7, según cuántas vuelvan:
+
+| Vuelven | Filas frente al de antes | Filas frente a la rama | Test: verdes y rojos |
+| ------- | ------------------------ | ---------------------- | -------------------- |
+| ninguna | 11                       | 2                      | 11 y 2               |
+| una     | 10                       | 1                      | 10 y 3               |
+| las dos | 9                        | 0                      | 9 y 4                |
 
 **Aunque todo salga bien, el #924 no se cierra:** quedan NGC 1068, NGC 3031 e IC 342. Decide el dueño.
 
@@ -90,7 +100,7 @@ pase. Si una vuelve, las cuentas de la regla 7 son diez filas y una, y el test d
 
 `scripts/harness_924_centros.js`: `posiciones` consulta ICRF2, y ahí un cono sin fuentes es «ninguna», no un fallo del servicio;
 NGC 2470 sale de la regla 4 y entran las dos filas de 300 mm 120x, con el límite de magnitud de la regla 5 (G 15,40).
-`scripts/test_galaxias_sin_bt.js` exige trece y `ESPERADOS` baja de cinco a dos.
+`scripts/test_galaxias_sin_bt.js` exige trece. `ESPERADOS` queda en dos más las que vuelvan al RC3.
 
 ## Lo que pide `CODING_STANDARDS.md`
 
@@ -129,3 +139,8 @@ Un subagente con contexto limpio revisó el commit 3d4a87f y encontró siete hue
 predicción de NGC 1275 era errónea; no se decía qué pasa con un centro que empeora la imagen; «igual que antes» no decía antes de
 qué; la coincidencia con ICRF2 se daba por veredicto; había enmiendas al 0074 sin declarar; el arnés no podía medirlo, y la regla no
 constaba en el ticket.
+
+El mismo revisor miró el commit db91c3a: los siete, cerrados, y cuatro nuevos, solo de texto y cerrados con el suyo. Los tres casos se
+solapaban y dejaban un vacío; faltaba la cuenta de que vuelvan las dos; faltaban dos enmiendas por declarar, y las doce filas de control
+no tenían consecuencia. No hubo tercera revisión: el revisor no la pidió si se copiaba su texto. De «vale también para NGC 1068 y
+NGC 3031» preguntó si debía constar; la respuesta es nuestra.
