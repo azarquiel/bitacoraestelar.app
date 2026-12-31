@@ -673,7 +673,8 @@ function listones(todo, regla, x) {
     'U1 enteras ' + n2(juntas) + ' juntas, ' + n2(peor) + ' la peor, ' + suma(gas, 9) + ' en ' + gas.length + ' (≥ 0,95 y ≥ 0,90) ' + dice(gas.length >= 3 && suma(gas, 9) >= 100, juntas >= 0.95 && peor >= 0.9),
     'U2 mordida ' + mord.toFixed(4) + ' (≤ 0,05) ' + dice(true, mord <= 0.05), 'U3 negros ' + neg + ' ' + dice(true, neg === 0),
     'U4 (solo informa) puntos visibles ' + ptos(no(debil), 0.5), 'U5 en la débil ' + ptos(debil, 0.1),
-    'U6 escala a ' + lejos.toFixed(3) + ' en ' + conEsc.length + ' (≤ 0,40) ' + dice(conEsc.length >= 10, lejos <= 0.4)].join('\t');
+    'U6 escala a ' + lejos.toFixed(3) + ' en ' + conEsc.length + ' (≤ 0,40) ' + dice(conEsc.length >= 10, lejos <= 0.4),
+    'U7 conservadas que pierden > 10 % ' + n2(suma(v, 2) / suma(v, 3)) + ' de ' + suma(v, 3) + ' (≤ 0,05) ' + dice(suma(v, 3) >= 100, suma(v, 2) / suma(v, 3) <= 0.05)].join('\t');
 }
 async function umbral() {
   var F0 = parseFloat(process.argv[3]), lista = process.argv[4] ? process.argv[4].split(',') : PN, tope = PS1.nudoBordeMaxAs;
@@ -706,7 +707,7 @@ async function umbral() {
         if (P.ps1FuenteEnEscena(ref.escena, a, s.x, s.y) && !px.some(function (o) { return Math.hypot(o.e.x - s.x, o.e.y - s.y) * esc < 2; })) sitios.push(s);
       });
     });
-    var lineas = [];
+    var lineas = [], borra = [];
     AUMENTOS.forEach(function (x) {
       var mlim = mlim200(x), queda = {}, mias = px.filter(function (q) { return q.dentro && q.d > 4 && q.e.g > mlim; });
       px.forEach(function (q) { queda[q.i] = !(q.estrella && q.propia >= 0.1); });
@@ -725,11 +726,12 @@ async function umbral() {
         var c = [mias.length, van.length, pierden.filter(function (v) { return v < 0.9; }).length, pierden.length, mordida(m, ideal, dentro, cielo), negros(F, m, sin, cielo).length, vis.length, vis.filter(function (q) { return queda[q.i]; }).length, enteras.length, gas.length, si(ven), ven.length, nul.length ? ven.length * si(nul) / nul.length : 0];
         var k = r + '\t' + x + '×', t = suma[k] = suma[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         (todo[k] = todo[k] || []).push({ n: n, c: c, propia: propia, nCampo: rs[1].length });
+        if (r === 'A umbral' && x === 100) borra = van.map(function (q) { return q.e.g.toFixed(2) + ' a ' + q.d.toFixed(1) + '″, parte ' + n2(q.parte); });
         c.forEach(function (v, i) { t[i] = i === 4 ? Math.max(t[i], v) : t[i] + v; });
         lineas.push([n, r, x + '×', c[0], c[1], c[2] + ' de ' + c[3], c[4].toFixed(4), c[5], c[6], c[7], c[8] + ' de ' + c[9], c[10] + ' de ' + c[11], c[12].toFixed(1)].join('\t'));
       });
     });
-    console.log(lineas.join('\n') + '\n  ' + n + ': escala propia ' + propia.toFixed(3) + ' con ' + rs[1].length + ' estrellas');
+    console.log(lineas.join('\n') + '\n  ' + n + ': escala propia ' + propia.toFixed(3) + ' con ' + rs[1].length + ' estrellas; A borra a 100× (G, distancia): ' + (borra.join(' · ') || 'nada'));
   }));
   console.log('\njuntas (la mordida, la peor)');
   Object.keys(suma).forEach(function (k) { var c = suma[k]; console.log(['juntas', k, c[0], c[1], c[2] + ' de ' + c[3], c[4].toFixed(4), c[5], c[6], c[7], c[8] + ' de ' + c[9], c[10] + ' de ' + c[11], c[12].toFixed(1)].join('\t')); });
