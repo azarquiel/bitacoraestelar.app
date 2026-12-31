@@ -129,16 +129,17 @@ function cadena(gal, F, csv) {
   var limpio = window.BitacoraPS1.ps1QuitarEstrellas(F.datos, F.ancho, F.alto, enPx,
     { afin: fSim.afin, ba: gal.ba, pa: gal.pa, escena: escena });
   var comps = window.BitacoraPS1.ps1ComponentesSersic(gal);
+  var perfil = window.BitacoraPS1.ps1PerfilEnParche(comps, gal.pa, F.ancho, F.alto, fSim.afin);
+  var sinEstrellas = window.BitacoraPS1.ps1FotoSinEstrellas(limpio, fSim, gal, enPx, escena, null, perfil);
   var datos = window.BitacoraPS1.ps1AnclarACatalogo(limpio, F.ancho, F.alto, {
     magV: gal.magV, n: gal.n, reArcsec: gal.reArcsec,
-    ladoArcmin: gal.ladoArcmin, escalaAs: F.escalaAs });
+    ladoArcmin: gal.ladoArcmin, escalaAs: F.escalaAs, sinEstrellas: sinEstrellas });
   var peso = window.BitacoraPS1.ps1PesoImagen(datos, F.ancho, F.alto, F.escalaAs);
-  var perfil = window.BitacoraPS1.ps1PerfilEnParche(comps, gal.pa, F.ancho, F.alto, fSim.afin);
   return { ra: gal.ra, dec: gal.dec, ladoArcmin: gal.ladoArcmin,
            ancho: F.ancho, alto: F.alto, afin: fSim.afin,
            comps: comps, pa: gal.pa, halo: window.BitacoraPS1.ps1MedidasHalo(gal, comps),
            thetaIntArcmin: window.BitacoraPS1.ps1ThetaIntArcmin(comps, gal.ba),
-           peso: peso, escalaMezcla: window.BitacoraPS1.ps1EscalaMezcla(datos, peso, perfil),
+           peso: peso, escalaMezcla: window.BitacoraPS1.ps1EscalaMezcla(sinEstrellas || datos, peso, perfil),
            datos: datos };
 }
 function pintar(parche, o) {
@@ -302,11 +303,10 @@ PUB.fuenteReducida(filaCat('NGC 205'), PS1.salida).then(function (F205) {
       m.maxE.toFixed(2) + ' ≤ ' + base.n205.maxE.toFixed(2) + '+2)');
     exige(m.fueraPct <= base.n205.fueraPct + 5, 'sin halo artificial fuera del cuerpo (' +
       m.fueraPct.toFixed(1) + ' % ≤ ' + base.n205.fueraPct.toFixed(1) + '+5)');
-    /* La línea base es el módulo PREVIO a la semántica NaN, y desde entonces se
-       han acumulado dos cambios que suben flujo legítimamente: el NaN (+8,3 %,
-       INFORME3) y la opacidad por soporte local (+2,7 %). El margen sube a 15 %;
-       lo que vigila el caso E son los puntos brillantes y el halo, que siguen
-       en su sitio (max y fuera% estables). */
+    /* Línea base recapturada en el #915: el anclaje ya no cuenta las estrellas
+       que se quedan en la foto, y NGC 205 sube +32,9 % (cadena() no pasa `mlim`:
+       cuentan todas; con 300 mm 120x es +19,6 %). Medida en
+       simulador_ocular/docs/validacion/anclaje_sin_estrellas_915.txt. */
     exige(Math.abs(m.flujoTotal - base.n205.flujoTotal) / base.n205.flujoTotal < 0.15,
       'flujo total estable (Δ ' + (100 * (m.flujoTotal - base.n205.flujoTotal) / base.n205.flujoTotal).toFixed(2) + ' %)');
   }
