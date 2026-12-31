@@ -70,6 +70,7 @@ var GENERADOR = 'gen_dso_texturas 3';   // 3: campo vecino según el lado public
 var SONDEO = 'PS1 DR2 3π stack';
 var MANIFIESTO = path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js');
 var FIXTURES = path.join(RAIZ, 'scripts', 'fixtures', 'dso');
+var DSO = path.join(RAIZ, 'simulador_ocular', 'dso');
 var INFORME = path.join(RAIZ, 'simulador_ocular', 'docs', 'validacion', 'dso_texturas_informe.md');
 
 /* Umbral de la lista de revisión, del §5 fase 0 del objetivo: por encima de esta
@@ -385,7 +386,8 @@ function mandaSobre(s, v) {
 function sidecarsUnicos(dir) {
   var porNombre = {};
   var deFixtures = sidecars(FIXTURES).map(function (s) { s._prio = 0; return s; });
-  var deSalida = (dir === FIXTURES ? [] : sidecars(dir)).map(function (s) { s._prio = 1; return s; });
+  /* Generar en las fixtures no quita el banco del manifiesto. */
+  var deSalida = sidecars(dir === FIXTURES ? DSO : dir).map(function (s) { s._prio = 1; return s; });
   /* Criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
      sobre una imagen), la versión que ha resuelto esta corrida (#921), el
      directorio (salida sobre fixtures), el generador y las
@@ -1295,7 +1297,7 @@ module.exports = { version: version, filaDe: filaDe, motivoAusencia: motivoAusen
                    BLOQUE_FRAC: BLOQUE_FRAC, BLOQUE_RELLENO: BLOQUE_RELLENO,
                    escribirManifiesto: escribirManifiesto, escribirInforme: escribirInforme,
                    textoManifiesto: textoManifiesto, textoInforme: textoInforme,
-                   DSO: path.join(RAIZ, 'simulador_ocular', 'dso'),
+                   DSO: DSO,
                    filasControl: filasControl, generar: generar, cubiertas: cubiertas,
                    GENERADOR: GENERADOR, FIXTURES: FIXTURES, MANIFIESTO: MANIFIESTO,
                    INFORME: INFORME };
@@ -1322,8 +1324,8 @@ function publicarIphas(ruta) {
   var vecino = { anilloArcmin: [4, 6], cielo: J.cielo, sigma: J.sigma, px: J.pxAnillo, fracNaN: J.fracNaN };
   return publicar(f, gal, p, vecino, null, PS1.ps1IdTextura(gal.nombre), FIXTURES).then(function () {
     // De simulador_ocular/dso + fixtures, como cualquier tirada: no pierde ninguna fila.
-    console.log('manifiesto: ' + escribirManifiesto(path.join(RAIZ, 'simulador_ocular', 'dso')) + ' fila(s)');
-    escribirInforme(path.join(RAIZ, 'simulador_ocular', 'dso'));
+    console.log('manifiesto: ' + escribirManifiesto(DSO) + ' fila(s)');
+    escribirInforme(DSO);
   });
 }
 if (arg('--iphas', '')) {

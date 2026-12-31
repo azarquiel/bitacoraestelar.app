@@ -1,0 +1,217 @@
+#813 · Primer aviso (202) de un campo denso en frío: línea base, reparto por etapas y causa
+Fecha: 2026-12-20 (domingo, ~18:15-18:42 hora local). Conos rad 0,5°, mag 19,5, desde=15 (complemento débil, #518).
+
+Órdenes exactas
+  Línea base (producción, curl cada 10 s hasta el 200):
+    bash scripts/medir_primer_aviso_813_todas.sh 0.011
+    (desplazamientos en dec +0,013/+0,015/+0,017 para no dar en caché; esos conos ya están
+     cacheados: repetirla pide otra base, p. ej. 0.031)
+  Reparto por etapas (proxy local, el mismo gaia_fetch con un $pedir que cronometra cada petición):
+    BITACORA_GAIA_CACHE=<temporal vacío> php scripts/medir_etapas_813.php <etiqueta> <ra> <dec> <dir avance>
+    conos: M6 dec −32,274 / −32,276 / −32,278 (ra 265,069); M7 268,463 −34,814; M13 250,423 36,440
+    (distintos de los de producción). La salida cruda va al final de este fichero.
+  Sondas de salud:
+    curl -s -o /dev/null -w '%{http_code} %{size_download} B %{time_total} s\n' --max-time 40 \
+      'https://gaia.ari.uni-heidelberg.de/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT%20TOP%201%20ra%20FROM%20gaiadr4.gaia_source'
+    (la misma con https://gea.esac.esa.int/tap-server/tap/sync?... para ESA)
+    curl -s -o /dev/null -w 'ttfb %{time_starttransfer} total %{time_total} code %{http_code}\n' --max-time 20 \
+      'https://gaia.ari.uni-heidelberg.de/tap/availability'   (y la raíz https://gaia.ari.uni-heidelberg.de/)
+
+1. Línea base en producción (criterio 1)
+campo  rep  primer 202   200 final  release
+M6     r1      146 s        215 s    dr4
+M6     r2      139 s        205 s    dr4
+M6     r3      130 s        197 s    dr4
+M7     r1        2 s         82 s    dr4
+M7     r2        2 s         86 s    dr4
+M7     r3        3 s         83 s    dr4
+M13n   r1   ninguno          50 s    dr4
+M13n   r2   ninguno          46 s    dr4
+M13n   r3   ninguno          44 s    dr4   (curl cortó a 98 304 B; la entrada en caché está entera: 1 942 983 B)
+Medianas: M6 primer 202 139 s (final 205 s); M7 primer 202 2 s (final 83 s); núcleo de M13 sin 202, 200 en 46 s.
+
+2. Reparto por etapas (criterio 2), proxy local
+M6-l1 pista 70 984 (umbral 159 090)
+   0,0 +40,0 ari sonda    http 0    (plazo 40)
+  40,0 +40,0 esa sonda    http 0    (plazo 40)
+  80,0 +23,6 gavo sonda   http 500  «timed out» → corta el failover (plazo_denso): CDS no se pide
+ 103,7 +23,9 gavo segura  http 500  ídem: CDS no se pide
+ 127,6  +3,4 aip crear + run (cadena lanzada)          FIN 131,0 s → 202
+M6-l2  40,0 (0) + 40,0 (0) + 33,6 (500) + 27,2 (500) + 2,8 (aip 303)   FIN 143,5 s → 202
+M6-l3  40,0 (0) + 40,0 (0) + 25,7 (500) + 31,9 (500) + 4,0 (aip 303)   FIN 141,6 s → 202
+M7-l1 pista 508 504 > umbral: aip crear + run 3,1 s   FIN   3,2 s → 202
+M13-l1 pista 21 641: ari 40,0 (http 0) + esa 13,2 (200, 32 121 filas DR4)   FIN 53,4 s → 200 dr4
+
+Local y producción cuadran: M6 131-144 s frente a 130-146 s; M7 3 s frente a 2-3 s; M13 53 s frente a 44-50 s.
+
+Salud de los proveedores ese día:
+  ARI  SELECT TOP 1 → 0 B a los 40,0 s; /tap/availability sin respuesta en 20 s; su web, 200 en 0,9 s.
+       El TAP de ARI está caído o colgado ese día: sus 40 s son plazo agotado, no un campo caro.
+  ESA  SELECT TOP 1 → 200 en 4,2 s. ESA está viva: su plazo agotado en M6 es el coste del cono
+       (~71 000 filas sin ORDER BY), que sí sirve en 13 s para el núcleo de M13 (~32 000 filas).
+
+3. Causa (criterio 3)
+La hipótesis se confirma. La pista (#517) prevé FILAS y las compara con el techo de filas (175 000 / 1,1):
+contesta «¿la sonda vendría truncada?». M6 prevé ~71 000: no vendría truncada, así que la pista no salta
+y M6 recorre la vía síncrona entera. Pero lo que decide si esa vía termina es el TIEMPO de cada proveedor,
+y con ~71 000 filas fallan todos por plazo:
+  ARI   40 s  (ese día, caído; un día sano está sin medir aquí)
+  ESA   40 s  (plazo agotado por coste)
+  GAVO  24-34 s sonda + 24-32 s segura, ambas 500 «timed out»
+  AIP   3 s   (lanzar la cadena)
+Suma 131-144 s antes del primer 202. La segura repite en GAVO un cono que GAVO acaba de rechazar por plazo,
+ahora con ORDER BY (más caro): son 24-32 s perdidos casi seguro.
+La cadena en sí no es el problema: una vez lanzada, M6 acaba en DR4 en 66-69 s más (de 130-146 a 197-215).
+[Corregido el 2026-12-31: decía «58-69 s».]
+
+4. Contradicciones con el ticket
+  - M7 ya cumple el criterio 5: su pista salta (508 504 > 159 090 en la traza M7-l1) y el primer 202 llega en 2-3 s.
+  - El núcleo de M13 no emite 202 nunca: espera 44-53 s y sirve DR4 por la sonda (ESA).
+    [Corregido el 2026-12-31: decía «en silencio», y no lo es; ver §6.]
+    Es el caso malo de cualquier propuesta: no puede volverse más lento ni perder DR4.
+  - El ticket suma «55 + 55»; el código encadena ARI 40 → ESA 40 → GAVO 55 (sonda), GAVO 55 (segura),
+    con CDS saltado por plazo_denso en las dos.
+
+5. Propuesta (criterio 4). Decide el dueño; nada de esto está implementado.
+Caso malo común a las tres: el núcleo de M13 (o cualquier campo poco denso, o uno que la sonda sirve en DR4
+por ARI o ESA) no puede tardar más en su 200 ni bajar de DR4 a DR3.
+
+A. Saltar la segura cuando GAVO ya dio 500 «timed out» en la sonda (sin umbral ni plazo nuevos).
+   La segura solo lleva GAVO y CDS, y CDS ya queda fuera por plazo_denso: hoy repite en GAVO un cono que
+   GAVO acaba de rechazar por plazo, con ORDER BY encima.
+   Ganancia: −24-32 s → M6 ~100-115 s. No llega a ≤ 60 s. Solo cuando GAVO contesta 500 «timed out»;
+   si curl lo corta a los 55 s (http 0) no hay plazo_denso y hoy CDS sí se pide.
+   Caso malo: un campo donde la sonda de GAVO agota el plazo y la segura sí termina. Es raro (la segura
+   es más cara), pero hay que medirlo antes: el log de producción da sus casos con etapa=densa y la traza.
+B. Segundo umbral de la pista por coste (prerregistro obligatorio, regla del ticket).
+   Si la previsión pasa de U₂ (entre ~22 000, servido por ESA en 13 s, y ~71 000, que agota todos los plazos),
+   el campo va directo a la cadena como M7.
+   Ganancia: M6 primer 202 en ~3 s y 200 DR4 en ~60-70 s (lo que tarda hoy la cadena tras lanzarse).
+   Caso malo: un campo con previsión > U₂ que la sonda serviría rápido pasa a tardar lo que la cadena
+   (~60-80 s frente a ~15-50 s). La release también podía bajar: en un mal día de AIP, 9 de 9 cadenas
+   acabaron en DR3 (cadena_aip_726.txt). Desde #870 GAVO sirve DR4 y eso ya no pasa.
+   [Corregido el 2026-12-31: decía «la release no baja».]
+   El prerregistro no puede calibrar U₂ con M6, M7 ni M13: ya están vistos aquí. Necesita conos nuevos
+   entre 20 000 y 100 000 filas, con el tiempo de la sonda medido en ESA un día con ARI sano.
+C. Presupuesto de tiempo de la vía síncrona (cambia plazos: prerregistro).
+   Si la sonda pasa de ~45 s sin JSON, se lanza la cadena sin intentar la segura.
+   Ganancia: primer 202 ≤ ~50 s para cualquier campo, sin depender de la pista.
+   Caso malo: igual que B, más un campo que ESA serviría entre 45 y 80 s.
+Límite de la medida: un solo día, con el TAP de ARI caído. Un día con ARI sano, ARI podría servir M6 en
+≤ 40 s (los densos en frío llegan a ~29 s, gaia_proxy.php:67) y B lo haría más lento: es el caso malo
+que el prerregistro de B debe medir.
+Recomendación: A ya (barata; su caso malo se comprueba en el log) y B con prerregistro, para cumplir
+el criterio 5. C solo si B no aguanta su caso malo.
+Criterios 5 y 6 (primer aviso ≤ 60 s en M6; test guardián) quedan pendientes de la decisión del dueño.
+[Decidido el 2026-12-31: ver §6.]
+
+6. Cierre (2026-12-31)
+Decisión del dueño: #813 se cierra con la causa encontrada y el umbral se decide en #526, con el log de
+producción. El prerregistro de B se retira sin correr (ADR 0033, enmienda #813). A y C no se implementan:
+quedan apuntadas en #526.
+  Criterio 5: M7 cumple (§1). M6, no: ese objetivo (≤ 60 s) pasa a #526. Medida en producción de las
+    15:22-15:25, sin caché, una sola vez (anexo C):
+    gaia_proxy.php?ra=265.087&dec=-32.267&rad=0.5&mag=19.5&desde=15
+    primer 202 a los 88 s y 200 DR4 a los 137 s (el 20 de diciembre, 130-146 s y 197-215 s).
+    Por qué no baja de 60 s: M6 prevé ~71 000 filas, menos que el umbral (159 090), y pasa por la vía
+    síncrona antes de lanzar la cadena. El reparto de esos 88 s no se midió.
+  Criterio 6: scripts/test_gaia_proxy.php fija el umbral que se queda (159 090), y la sección 1b de
+    scripts/test_gaia_regimen.php, hasta dónde puede bajar (24 000).
+  El ticket y §4 decían que la espera es muda, y no lo es: el simulador pinta enseguida el Avance (G < 15) y pone
+    «cargando estrellas…» con los segundos. El 202 solo añade la explicación de «campo muy denso».
+    Comprobado con el código desplegado corrido en Node, no en un navegador: M6 pinta 1997 estrellas en
+    0,15 s.
+
+Anexo A. Salida cruda de la línea base (producción)
+== M6-r1 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=265.069&dec=-32.240&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:15:04
+146 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":1,"pasos":3}  (curl 145.794631 s)
+174 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":3,"pasos":3}  (curl 17.599819 s)
+215 s  http 200  "release":"dr4"  3657508 B  (curl 31.065857 s)
+RESUMEN M6-r1 primer202=146 final=215 "release":"dr4"
+== M7-r1 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=268.463&dec=-34.780&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:18:40
+2 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":1,"pasos":3}  (curl 2.737094 s)
+30 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":2,"pasos":3}  (curl 17.409637 s)
+56 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":3,"pasos":3}  (curl 16.383652 s)
+82 s  http 200  "release":"dr4"  2478575 B  (curl 15.978880 s)
+RESUMEN M7-r1 primer202=2 final=82 "release":"dr4"
+== M13-r1 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=250.423&dec=36.474&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:20:02
+50 s  http 200  "release":"dr4"  1943154 B  (curl 49.439000 s)
+RESUMEN M13-r1 primer202=ninguno final=50 "release":"dr4"
+== M6-r2 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=265.069&dec=-32.238&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:20:52
+139 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":1,"pasos":3}  (curl 138.538591 s)
+165 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":3,"pasos":3}  (curl 16.105048 s)
+205 s  http 200  "release":"dr4"  3646811 B  (curl 30.689582 s)
+RESUMEN M6-r2 primer202=139 final=205 "release":"dr4"
+== M7-r2 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=268.463&dec=-34.778&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:24:18
+2 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":1,"pasos":3}  (curl 2.838358 s)
+29 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":2,"pasos":3}  (curl 16.896477 s)
+56 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":3,"pasos":3}  (curl 16.536344 s)
+86 s  http 200  "release":"dr4"  2478818 B  (curl 19.297191 s)
+RESUMEN M7-r2 primer202=2 final=86 "release":"dr4"
+== M13-r2 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=250.423&dec=36.476&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:25:44
+46 s  http 200  "release":"dr4"  1943112 B  (curl 46.027596 s)
+RESUMEN M13-r2 primer202=ninguno final=46 "release":"dr4"
+== M6-r3 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=265.069&dec=-32.236&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:26:30
+130 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":1,"pasos":3}  (curl 130.418511 s)
+157 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":3,"pasos":3}  (curl 16.936878 s)
+197 s  http 200  "release":"dr4"  3637116 B  (curl 29.924953 s)
+RESUMEN M6-r3 primer202=130 final=197 "release":"dr4"
+== M7-r3 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=268.463&dec=-34.776&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:29:47
+3 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":1,"pasos":3}  (curl 2.913961 s)
+30 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":2,"pasos":3}  (curl 16.841960 s)
+57 s  http 202  {"pendiente":true,"reintentar_en":15,"paso":3,"pasos":3}  (curl 16.256142 s)
+83 s  http 200  "release":"dr4"  2477015 B  (curl 16.126635 s)
+RESUMEN M7-r3 primer202=3 final=83 "release":"dr4"
+== M13-r3 https://bitacoraestelar.app/wp-content/uploads/bitacora/gaia_proxy.php?ra=250.423&dec=36.478&rad=0.5&mag=19.5&desde=15  inicio 2026-12-20 18:31:10
+44 s  http 200  "release":"dr4"  98304 B  (curl 43.937425 s)
+RESUMEN M13-r3 primer202=ninguno final=44 "release":"dr4"
+
+Anexo B. Salida cruda de la traza local
+== M6-l1 ra=265.069 dec=-32.274  pista=70984 (umbral 159090) 0.04 s  2026-12-20T17:32:28+00:00
+     0.0 s  + 40.0 s  ari sonda              http   0  plazo 40 s  0 B
+    40.0 s  + 40.0 s  esa sonda              http   0  plazo 40 s  0 B
+    80.0 s  + 23.6 s  gavo sonda             http 500  plazo 55 s  <?xml-stylesheet href='/static/xsl/dalierror-to-html.xsl' type='text/xsl'?><VOTABLE versio
+   103.7 s  + 23.9 s  gavo segura            http 500  plazo 55 s  <?xml-stylesheet href='/static/xsl/dalierror-to-html.xsl' type='text/xsl'?><VOTABLE versio
+   127.6 s  +  1.8 s  aip crear hist         http 303  plazo 8 s  0 B
+   129.3 s  +  1.7 s  aip run                http 303  plazo 8 s  0 B
+  FIN 131.0 s  etapa=async  resultado=false (202, cadena lanzada)
+== M6-l2 ra=265.069 dec=-32.276  pista=71181 (umbral 159090) 0.00 s  2026-12-20T17:34:39+00:00
+     0.0 s  + 40.0 s  ari sonda              http   0  plazo 40 s  0 B
+    40.0 s  + 40.0 s  esa sonda              http   0  plazo 40 s  0 B
+    80.0 s  + 33.6 s  gavo sonda             http 500  plazo 55 s  <?xml-stylesheet href='/static/xsl/dalierror-to-html.xsl' type='text/xsl'?><VOTABLE versio
+   113.6 s  + 27.2 s  gavo segura            http 500  plazo 55 s  <?xml-stylesheet href='/static/xsl/dalierror-to-html.xsl' type='text/xsl'?><VOTABLE versio
+   140.7 s  +  1.4 s  aip crear hist         http 303  plazo 8 s  0 B
+   142.1 s  +  1.4 s  aip run                http 303  plazo 8 s  0 B
+  FIN 143.5 s  etapa=async  resultado=false (202, cadena lanzada)
+== M6-l3 ra=265.069 dec=-32.278  pista=71338 (umbral 159090) 0.00 s  2026-12-20T17:37:03+00:00
+     0.0 s  + 40.0 s  ari sonda              http   0  plazo 40 s  0 B
+    40.0 s  + 40.0 s  esa sonda              http   0  plazo 40 s  0 B
+    80.0 s  + 25.7 s  gavo sonda             http 500  plazo 55 s  <?xml-stylesheet href='/static/xsl/dalierror-to-html.xsl' type='text/xsl'?><VOTABLE versio
+   105.7 s  + 31.9 s  gavo segura            http 500  plazo 55 s  <?xml-stylesheet href='/static/xsl/dalierror-to-html.xsl' type='text/xsl'?><VOTABLE versio
+   137.6 s  +  1.4 s  aip crear hist         http 303  plazo 8 s  0 B
+   139.0 s  +  2.6 s  aip run                http 303  plazo 8 s  0 B
+  FIN 141.6 s  etapa=async  resultado=false (202, cadena lanzada)
+== M7-l1 ra=268.463 dec=-34.814  pista=508504 (umbral 159090) 0.10 s  2026-12-20T17:39:25+00:00
+     0.1 s  +  1.4 s  aip crear hist         http 303  plazo 8 s  0 B
+     1.5 s  +  1.7 s  aip run                http 303  plazo 8 s  0 B
+  FIN 3.2 s  etapa=async  resultado=false (202, cadena lanzada)
+== M13-l1 ra=250.423 dec=36.44  pista=21641 (umbral 159090) 0.02 s  2026-12-20T17:39:28+00:00
+     0.0 s  + 40.0 s  ari sonda              http   0  plazo 40 s  0 B
+    40.0 s  + 13.2 s  esa sonda              http 200  plazo 40 s  1976356 B
+  FIN 53.4 s  etapa=sonda  resultado=JSON dr4 32121 filas
+
+Anexo C. Salida cruda del 2026-12-31 (§6), sin las cabeceras de seguridad
+Servidores a las 15:18: SELECT TOP 1 source_id al TAP síncrono de cada uno, plazo 30 s
+(gaiadr4.gaia_source; en GAVO, gaia.dr4lite)
+aip: http 503 0.185635s
+esa: http 503 1.267666s
+gavo: http 200 3.908612s
+ari: curl: (28) Operation timed out after 30003 milliseconds with 0 bytes received http 000 30.003617s
+Producción: gaia_proxy.php?ra=…&dec=…&rad=0.5&mag=19.5&desde=15; M6 se vuelve a pedir cada 15 s
+15:22:02
+disperso 118.437 47.213: 200 5.001214s 139954B "release":"dr4
+disperso 203.881 22.647: 200 6.207765s 66338B "release":"dr4
+M6 265.087 -32.267, primera respuesta: 202 88.206353s 56B retry-after: 15 "pendiente":true "paso":1
+M6 a los 112 s: 202 8.374861s 56B retry-after: 15 "pendiente":true "paso":3
+M6 a los 137 s: 200 9.483273s 3830614B "release":"dr4
+15:24:30
