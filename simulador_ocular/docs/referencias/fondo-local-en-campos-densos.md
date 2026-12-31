@@ -10,6 +10,9 @@ ojo contra el fondo que tiene debajo. El ticket #591 pide elegir antes de medir:
 
 No se ha medido nada sobre M13 ni se ha corrido ningún arnés.
 
+**Decidido después (2026-12-31):** opción 1, en el ADR 0039 §0 quinquies. Lo que sigue es anterior a esa
+decisión.
+
 ## 1. Respuesta corta
 
 El ticket junta dos preguntas, y la literatura solo contesta la primera.
