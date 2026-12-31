@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: prerregistro, sin medir en las planetarias reservadas: espera dos respuestas del dueño. Producción sin cambio
+Estado: prerregistro, sin medir en las planetarias reservadas. El dueño contestó las dos preguntas previas el 2026-12-31. Producción sin cambio
 Ticket #898. Si se acepta, toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 del ADR
 `0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md`.
 
@@ -19,7 +19,7 @@ El 2026-12-31 el dueño aceptó, sobre la prueba exploratoria
 (`docs/referencias/nudos-y-relleno-en-planetarias.md`), el umbral del 10 % y su coste: alguna estrella débil real puede quedar
 visible dentro de la nebulosa. Eso cambia el punto 4 de la regla del ticket («estrella débil se borra»).
 
-**También cambia el punto 3 («un nudo se conserva»), y eso el dueño no lo ha aceptado todavía.** A no mira si la fuente es un nudo:
+**También cambia el punto 3 («un nudo se conserva»). El dueño lo aceptó el 2026-12-31, antes de medir.** A no mira si la fuente es un nudo:
 si su parte llega al 10 %, la borra. En las siete vistas no borra ninguno de los 301. En las reservadas, si valiera el brillo de
 catálogo, borraría 99 de 268 fuentes, casi todas gas; U1 admite perder un 5 % juntas y un 10 % en la peor.
 
@@ -112,7 +112,8 @@ imagen ni las columnas del indicador (`docs/validacion/898/reserva.txt`):
   dan 0,00 (`docs/validacion/898/tapadas.txt`, sin imagen). NGC 7026 estaba en la lista hasta la segunda revisión; no entra otra por ella.
 - **Suplentes**, en este orden: NGC 2438, NGC 6905 e IC 1295. Entran solo si a una de las once le falta la imagen o las filas de
   Gaia después de tres intentos separados al menos diez minutos. A NGC 6781 la suple solo IC 1295. Con menos de diez objetos, no
-  concluye.
+  concluye. Un intento cuenta solo si el servidor contesta a otra de las once: con ESA y ARI caídos para todas, se espera (aclarado el
+  2026-12-31, con los dos caídos y nada medido).
 - **Uso anterior:** NGC 6543 tiene textura publicada, así que su imagen pudo verse en otros tickets. NGC 6751 y NGC 6629 se
   midieron en el #856, para otra regla (`docs/validacion/856/central69_d200_ley_0069.txt`).
 - **Color del campo:** al revisar este prerregistro se pidió a Gaia el BP−RP de las estrellas de fuera de cada objeto, a 60″ o más. Ni
@@ -157,6 +158,8 @@ delante sería elegir el listón después.
    mayores, como NGC 6543, los borra igual que A.
 2. *¿Acepta que U6 no decida por abajo?* Si no, U6 vuelve a pedir 0,40 por los dos lados y no se mide: NGC 6369 (10,07) e IC 4673 (10,15)
    lo fallarían con A y con B. Sigue el código de hoy y decide el dueño, sea cual sea la primera respuesta.
+
+**Respuesta del dueño, 2026-12-31, sin nada medido en las reservadas: sí a las dos.** Se juzgan A y B, y U6 solo decide por arriba.
 
 **Regla de parada.** Si solo se juzga B, valen las mismas normas, sin la línea de A.
 
@@ -283,7 +286,7 @@ Cifras del barrido: regla A a 100×, un fichero por valor de `f`, de `docs/valid
     del caso malo: deja el umbral efectivo en 0,25, menos de la mitad de lo que distingue el ojo.
   - **Que U6 no decida por abajo.** Antes pedía estar a 0,40 de 11,0 por los dos lados. El color de los campos reservados dice que NGC 6369
     e IC 4673 no llegarían a 10,60, y eso habría parado la regla sin mirar una imagen. Por abajo la regla borra de más, y eso ya lo miden
-    U1, U2, U3 y U7 en la propia imagen. Falta que lo acepte el dueño.
+    U1, U2, U3 y U7 en la propia imagen. El dueño lo aceptó el 2026-12-31, antes de medir.
   - Que U4 solo informe: se decidió al ver su potencia, antes de mirar ninguna reservada.
 
 ## Revisión del prerregistro
@@ -293,7 +296,7 @@ Cifras del barrido: regla A a 100×, un fichero por valor de `f`, de `docs/valid
 1. U6 iba a fallar por el color de las estrellas del campo, no por la regla: ahora solo decide por arriba.
 2. Ningún juez veía lo que tapa una estrella bien borrada: declarado, y la salida lo informa por objeto.
 3. U5 puede aprobar `f` = 0,5 y `f` = 1: calculado y declarado.
-4. A cambia el punto 3 del ticket sin decirlo: declarado, a la espera del dueño.
+4. A cambia el punto 3 del ticket sin decirlo: declarado, y aceptado por el dueño antes de medir.
 5. C4 solo comparaba 4 fuentes borradas: ahora también las reservadas.
 
 **Segunda:** otro subagente con contexto limpio sobre `d28d5f4`, 2026-12-31, porque el primer hueco cambió un listón. Tres huecos,
