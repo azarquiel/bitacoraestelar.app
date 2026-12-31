@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /* #924: el centro de quince galaxias, puesto en su núcleo. La regla, los listones y los controles son del
-   prerregistro simulador_ocular/docs/adr/0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md; aquí no
-   se decide nada: cada modo escribe una tabla y dice qué sale de ella.
+   prerregistro simulador_ocular/docs/adr/0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md y de su
+   enmienda, el 0077; aquí no se decide nada: cada modo escribe una tabla y dice qué sale de ella.
 
-     node scripts/harness_924_centros.js posiciones   F, HyperLEDA y NED (regla 1); escribe el fixture de F
+     node scripts/harness_924_centros.js posiciones   F, HyperLEDA, NED e ICRF2 (regla 1); escribe el fixture de F
      node scripts/harness_924_centros.js estrella     ¿es F una estrella? (regla 2, Gaia DR3)
      node scripts/harness_924_centros.js simetria     el centro según la foto y NGC 3313 (regla 3)
      node scripts/harness_924_centros.js nucleo       luz que pierden los 2″ de F (regla 4)
@@ -18,12 +18,13 @@ const RAIZ = path.join(__dirname, '..');
 const op = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? null : path.resolve(process.argv[i + 1]); };
 require('./lib_lienzo_software.js').instalar();
 ['resources/js/bitacora-gaia-color.js', 'resources/js/bitacora-gaia-render.js', 'resources/js/bitacora-ps1.js',
-  'resources/js/bitacora-png16.js', op('catalogo') || 'simulador_ocular/resources/js/galaxias-datos.js',
+  'resources/js/bitacora-png16.js', 'simulador_ocular/resources/js/galaxias-datos.js',
   'simulador_ocular/resources/js/nebulosas-datos.js', 'simulador_ocular/resources/js/dso-texturas-datos.js']
   .forEach(f => require(path.resolve(RAIZ, f)));
 const R = window.BitacoraGaiaRender, P = window.BitacoraPS1, PS1 = P.cfg;
 const L = require('./lib_parche_produccion.js')(R), B = require('./lib_bajar_parche.js')(R);
 const PUB = require('./lib_parche_publicado.js')(RAIZ, P, window.BitacoraPNG16, op('dso') ? [op('dso')] : []);
+if (op('catalogo')) require(op('catalogo'));   // después de las librerías: lib_banco_dso.js carga el del repo encima
 const CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 const FIXTURE = path.join(RAIZ, 'scripts/fixtures/gaia/nucleos_924.csv');
 
@@ -33,6 +34,7 @@ const QUINCE = [['UGC 6132', 13.37, 4.6], ['UGC 9149', 14.39, 7.6], ['UGC 7166',
   ['UGC 5318', 15.19, 5.2], ['UGC 1935', 15.08, 8.2], ['UGC 6150', 15.10, 7.6], ['UGC 2847', 15.00, 7.3],
   ['UGC 6985', 16.2, 4.9], ['UGC 4091', 16.1, 6.1], ['ESO 501- 50', 13.72, 4.5]];
 const DUDOSA = 'ESO 501- 50', DEBILES = ['UGC 6985', 'UGC 4091'], ACTIVAS = ['UGC 7166', 'UGC 9149', 'UGC 2669', 'UGC 6132'];
+const FUERA = 'UGC 4091', DE_ICRF2 = ['UGC 6132', 'UGC 2669'];      // ADR 0077: la F de NGC 2470 es una estrella; las dos que mueve ICRF2
 const TOLERANCIA = 2, RAD = Math.PI / 180;
 
 const gals = QUINCE.map(([alt, G, d]) => {
@@ -86,9 +88,9 @@ function redondea(ra, dec) {                  // a 0,1 s y 1″, como va en posi
 const vizier = (tabla, resto) => cache('vizier|' + tabla + resto, () => primero(['https://vizier.idia.ac.za', 'https://vizier.china-vo.org'], async url => {
   const r = await fetch(url + '/viz-bin/asu-tsv?-source=' + tabla + resto, { signal: AbortSignal.timeout(25000) });
   if (!r.ok) throw new Error('VizieR HTTP ' + r.status);
-  const lin = (await r.text()).split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t').map(c => c.trim()));
-  if (!lin.length) throw new Error('VizieR sin filas: ' + tabla + resto);
-  return lin.slice(3).map(l => Object.fromEntries(lin[0].map((c, i) => [c, l[i]])));
+  const t = await r.text(), lin = t.split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t').map(c => c.trim()));
+  if (!/^#Column/m.test(t)) throw new Error('VizieR sin tabla: ' + tabla + resto);   // con #Column y sin filas, es que no hay ninguna
+  return !lin.length ? [] : lin.slice(3).map(l => Object.fromEntries(lin[0].map((c, i) => [c, l[i]])));
 }));
 const ned = pgc => cache('ned|' + pgc, async () => {
   const r = await fetch('https://ned.ipac.caltech.edu/srs/ObjectLookup?json=' + encodeURIComponent(JSON.stringify({ name: { v: 'PGC ' + pgc } })),
@@ -99,32 +101,36 @@ const ned = pgc => cache('ned|' + pgc, async () => {
   return j.Preferred;
 });
 
+const conoV = (g, as) => '&-c=' + encodeURIComponent(g.ra + (g.dec < 0 ? ' ' : ' +') + g.dec) + '&-c.rs=' + as;
+
 async function posiciones() {
-  const fix = ['# Fuente de Gaia DR4 del núcleo de cada galaxia (F del ADR 0074; en NGC 3313, ver el ADR). Lo escribe scripts/harness_924_centros.js posiciones', 'alt,ra,dec,G'];
-  console.log('galaxia       PGC     F: G, ″ al RC3   HyperLEDA (redondeada)        ″ a F   NED (redondeada)              ″ a F   RefCode NED           se escribe');
+  const fix = ['# Fuente de Gaia DR4 del núcleo de cada galaxia (F del ADR 0074; la de NGC 3313 está sin decidir y la de NGC 2470, UGC 4091, es una estrella: ADR 0077). Lo escribe scripts/harness_924_centros.js posiciones', 'alt,ra,dec,G'];
+  console.log('galaxia       PGC     F: G, ″ al RC3   HyperLEDA (redondeada)        ″ a F   NED (redondeada)              ″ a F   RefCode NED           ICRF2 (redondeada)            ″ a F   se escribe');
   const todas = await gaia('SELECT ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE ' + gals.map(o => cono(o.g.ra, o.g.dec, 15 / 3600)).join(' OR '));
   const una = async o => {
     const cerca = todas.filter(e => Math.abs(e[2] - o.G) <= 0.1 && Math.abs(distAs(e[0], e[1], o.g.ra, o.g.dec) - o.d) <= 0.15);
     if (cerca.length !== 1) return o.nombre.padEnd(13) + ' F no es única: ' + cerca.length + ' fuentes';
     const F = cerca[0];
     o.linea = [o.alt, F[0].toFixed(7), F[1].toFixed(7), F[2].toFixed(3)].join();
-    const rc3 = (await vizier('VII/155/rc3', '&-out=PGC,name,altname&-c=' + encodeURIComponent(o.g.ra + (o.g.dec < 0 ? ' ' : ' +') + o.g.dec) + '&-c.rs=5'));
+    const rc3 = (await vizier('VII/155/rc3', '&-out=PGC,name,altname' + conoV(o.g, 5)));
     if (rc3.length !== 1) return o.nombre.padEnd(13) + ' el RC3 da ' + rc3.length + ' filas';
     const pgc = rc3[0].PGC.replace(/\D/g, '');
     const fuentes = await Promise.all([
       vizier('VII/237/pgc', '&-out=PGC,RAJ2000,DEJ2000&PGC=' + pgc).then(l => ({ ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) })),
-      ned(pgc).then(p => ({ ra: p.Position.RA, dec: p.Position.Dec, ref: p.Position.RefCode || '' }))
-    ].map(p => p.then(e => { const q = redondea(e.ra, e.dec); return Object.assign(q, { ref: e.ref, d: distAs(q.ra, q.dec, F[0], F[1]) }); },
+      ned(pgc).then(p => ({ ra: p.Position.RA, dec: p.Position.Dec, ref: p.Position.RefCode || '' })),
+      vizier('I/323/icrf2', '&-out=RAJ2000,DEJ2000' + conoV(o.g, 15)).then(l => l.length === 1 ? { ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) } : { hay: l.length })
+    ].map(p => p.then(e => { if ('hay' in e) return { txt: [e.hay + ' fuentes', ''], d: Infinity }; const q = redondea(e.ra, e.dec); return Object.assign(q, { ref: e.ref, d: distAs(q.ra, q.dec, F[0], F[1]) }); },
       e => ({ txt: [e.message.slice(0, 26), ''], d: Infinity, falla: true }))));
-    const [h, n] = fuentes, nVale = n.d <= TOLERANCIA && parseInt(n.ref, 10) < 2016;
-    const e = h.falla || n.falla ? 'REPETIR' : h.d <= TOLERANCIA ? 'HyperLEDA'   // un servicio caído no es un «no cumple»
-      : nVale ? 'NED' : 'NINGUNA';
+    const [h, n, i] = fuentes, nVale = n.d <= TOLERANCIA && parseInt(n.ref, 10) < 2016;
+    const e = h.falla || n.falla || i.falla ? 'REPETIR' : h.d <= TOLERANCIA ? 'HyperLEDA'   // un servicio caído no es un «no cumple»
+      : nVale ? 'NED' : i.d <= TOLERANCIA && o.alt !== DUDOSA && o.alt !== FUERA ? 'ICRF2' : 'NINGUNA';
     return (o.nombre.padEnd(13) + ' ' + pgc.padEnd(7) + ' ' + F[2].toFixed(2) + ' ' + distAs(F[0], F[1], o.g.ra, o.g.dec).toFixed(2).padStart(6) + '      ' +
       h.txt.join(' ').padEnd(29) + ' ' + h.d.toFixed(2).padStart(5) + '   ' + n.txt.join(' ').padEnd(29) + ' ' + n.d.toFixed(2).padStart(5) + '   ' +
-      (n.ref || 'sin RefCode').padEnd(20) + '  ' + e);
+      (n.ref || 'sin RefCode').padEnd(20) + '  ' + i.txt.join(' ').padEnd(29) + ' ' + i.d.toFixed(2).padStart(5).replace('Infinity', '    —') + '   ' + e);
   };
   for (let i = 0; i < gals.length; i += 5) (await Promise.all(gals.slice(i, i + 5).map(una))).forEach(l => console.log(l));
   gals.forEach(o => { if (o.linea) fix.push(o.linea); });
+  if (fix.length !== gals.length + 2) throw new Error('faltan núcleos: el fixture se queda como estaba');
   fs.writeFileSync(FIXTURE, fix.join('\n') + '\n');
 }
 function leeF() {
@@ -249,9 +255,10 @@ function luz(p, ref, cielo, f) {
 async function nucleo() {
   const m80 = R.magLimite({ apertura: 80, aumentos: 30, transmision: 0.8, sqm: 21.5, pupilaOjo: 7 });     // el del #915
   const m300 = R.magLimite({ apertura: 300, aumentos: 300, sqm: 21.5, pupilaOjo: 7 });                    // el del #869
+  const m120 = R.magLimite({ apertura: 300, aumentos: 120, transmision: 0.8, sqm: 21.5, pupilaOjo: 7 });   // el de la regla 5
   console.log('galaxia        equipo         llega a G   F al centro     P       pico   P nula   listón 5 %\n');
   const json = []; let mal = 0;
-  for (const o of leeF().filter(x => x.alt !== DUDOSA || distAs(x.F[0], x.F[1], x.g.ra, x.g.dec) <= PS1.centroGalaxiaAs)) {
+  for (const o of leeF().filter(x => x.alt !== FUERA && (x.alt !== DUDOSA || distAs(x.F[0], x.F[1], x.g.ra, x.g.dec) <= PS1.centroGalaxiaAs))) {
     const F = await foto(o), est = await campoDe(o), cielo = cieloDe(F), f = enPixel(F, o.g, o.F);
     est.forEach(e => json.push([o.id, ...e]));
     const px = P.ps1AfinParche(F, o.g), esc = Math.hypot(px.xn, px.yn);
@@ -261,7 +268,7 @@ async function nucleo() {
       const ref = L.montar(F, o.g, lista, CAT), p = L.montar(F, o.g, lista, CAT, mlim), a = luz(p, ref, cielo, f), b = luz(ref, ref, cielo, f);
       return { P: 1 - a.media / b.media, pico: a.max / b.max };
     };
-    for (const [eq, mlim] of [['80mm 30x', m80]].concat(DEBILES.includes(o.alt) ? [['300mm 300x', m300]] : [])) {
+    for (const [eq, mlim] of [['80mm 30x', m80]].concat(DEBILES.includes(o.alt) ? [['300mm 300x', m300]] : DE_ICRF2.includes(o.alt) ? [['300mm 120x', m120]] : [])) {
       const m = mide(est, mlim), nula = mide(lejanas, mlim), otras = toca.filter(t => distAs(est[t.i][0], est[t.i][1], o.F[0], o.F[1]) > 0.3 && t.g > mlim);
       const juzga = Math.abs(nula.P) <= 0.01, pasa = juzga && m.P < 0.05;
       if (!pasa) mal++;

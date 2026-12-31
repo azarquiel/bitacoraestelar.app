@@ -1,4 +1,4 @@
-# Fuente de Gaia DR4 del núcleo de cada galaxia (F del ADR 0074; en NGC 3313, ver el ADR). Lo escribe scripts/harness_924_centros.js posiciones
+# Fuente de Gaia DR4 del núcleo de cada galaxia (F del ADR 0074; la de NGC 3313 está sin decidir y la de NGC 2470, UGC 4091, es una estrella: ADR 0077). Lo escribe scripts/harness_924_centros.js posiciones
 alt,ra,dec,G
 UGC 6132,166.1138080,38.2088331,13.372
 UGC 9149,214.4980827,25.1368345,14.388

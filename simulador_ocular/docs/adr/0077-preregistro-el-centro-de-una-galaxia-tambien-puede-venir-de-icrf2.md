@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: prerregistro, enmienda posterior a los datos; la aceptó el dueño el 2026-12-31, antes de escribirla
+Estado: medido, NO CUMPLE en todo: UGC 6132 se mueve y NGC 1275 vuelve al centro del RC3. Enmienda posterior a los datos; la aceptó el dueño el 2026-12-31, antes de escribirla
 Enmienda a: [ADR 0074](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) (regla 1: admite ICRF2; reglas 1 y 6: una galaxia con ficha no se mueve sin ella; regla 4: cambian sus filas, y un centro que empeora la imagen vuelve al del RC3; regla 5: la que se aparte no cumple; regla 7: el test vigila trece; NGC 2470 sale de las catorce)
 Ticket #924. Toca datos: `mapa/datos/posiciones_hyperleda.tsv` y lo que sale de él.
 
@@ -132,6 +132,31 @@ NGC 2470 sale de la regla 4 y entran las dos filas de 300 mm 120x, con el límit
 - **Corregir también el centro de NGC 2470.** El simulador ya respeta su núcleo. Es otro cambio, y no lo pide el #924.
 - **Recortar la máscara de una estrella vecina para que no tape un núcleo.** Arreglaría NGC 1275, pero cambia el pintado de todas
   las galaxias. Es otro ticket.
+
+## Resultado (2026-12-31)
+
+Medido después de publicar la regla en el ticket (commit 0cb99f7). Salidas en `simulador_ocular/docs/validacion/centros_924.txt`.
+
+| Galaxia  | Equipo      | P con la rama | P con el centro nuevo | Factor de luz |
+| -------- | ----------- | ------------- | --------------------- | ------------- |
+| UGC 6132 | 80 mm 30x   | 99,9 %        | 0,0 %                 | ×1,000        |
+| UGC 6132 | 300 mm 120x | 0,0 %         | 0,0 %                 | ×1,000        |
+| NGC 1275 | 80 mm 30x   | 97,5 %        | 62,6 %                | ×1,000        |
+| NGC 1275 | 300 mm 120x | 16,5 %        | 62,6 %                | ×1,138        |
+
+- **Regla 1.** ICRF2 cumple en UGC 6132, NGC 1275 y NGC 3031, como ya se sabía. En las otras doce no hay ninguna fuente a 15″.
+- **UGC 6132: caso 1, se queda movida.** Pasa las reglas 4 y 5.
+- **NGC 1275: caso 2, vuelve al centro del RC3.** Es lo predicho. Con 300 mm perdería 46,1 puntos más de su núcleo que hoy, porque la
+  máscara de la estrella de G 15,9 lo tapa. La regla 5 sí la cumplía (×1,138 frente a ×1,12, un 1,6 %): sola no lo habría visto.
+- **Controles.** La nula da 0,00 % en las 16 filas con los dos catálogos, y las doce de las que no se mueven no cambian.
+- **Regla 7.** Vuelve una: diez filas distintas frente al catálogo de antes y una frente al de la rama, solo la posición. El test da diez
+  verdes y tres rojos: NGC 1275, NGC 1068 y NGC 3031.
+
+**Un fallo del arnés, corregido antes de estas cifras.** `--catalogo` no hacía nada: `lib_banco_dso.js` cargaba encima el catálogo del
+repo. Las cifras del 0074 valen: en su «antes» las distancias de F al centro son las del RC3, así que el catálogo del repo era aún el
+de antes, y su «después» se midió con el del repo ya corregido.
+
+**Queda para el dueño:** NGC 1275 necesita que la máscara de una estrella vecina no tape un núcleo; NGC 1068 y NGC 3031, su ficha.
 
 ## Revisión del prerregistro
 

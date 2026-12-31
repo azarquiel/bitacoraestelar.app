@@ -128,16 +128,17 @@ function porAlt(a) { return window.BITACORA_GALAXIAS.filter(function (g) { retur
 ok(['UGC 4856', 'MCG 5-22- 20'].every(function (a) { return porAlt(a) && sitio[clave(porAlt(a))]; }), 'UGC 4856 y MCG 5-22- 20, mal sin estar redondeadas, también salen de la tabla');
 ok((porAlt('MCG 3-30- 83') || [])[6] === 158, 'MCG 3-30- 83, que con su posición buena queda a 10′ de NGC 3861, entra con el ángulo de HyperLEDA');
 // #924: el simulador toma por núcleo la fuente de Gaia a centroGalaxiaAs (4″) o menos del centro. Se compara con esa fuente, no con
-// la tabla de donde sale el centro (ADR 0074, regla 7). NGC 3313 (ESO 501- 50) va aparte: no consta que su fuente sea el núcleo.
+// la tabla de donde sale el centro (ADR 0074, regla 7). No entran NGC 3313 (ESO 501- 50), sin
+// decidir, ni NGC 2470 (UGC 4091): su fuente es una estrella y su núcleo ya está a menos de 4″ del centro (ADR 0077).
 var nucleos = 0;
 fs.readFileSync(path.join(RAIZ, 'scripts', 'fixtures', 'gaia', 'nucleos_924.csv'), 'utf8').split('\n').forEach(function (l) {
   var c = l.split(','), g = porAlt(c[0]);
-  if (l[0] === '#' || c.length < 4 || c[0] === 'alt' || c[0] === 'ESO 501- 50') return;
+  if (l[0] === '#' || c.length < 4 || c[0] === 'alt' || c[0] === 'ESO 501- 50' || c[0] === 'UGC 4091') return;
   nucleos++;
   var d = g ? Math.hypot((g[2] - c[1]) * Math.cos(c[2] * Math.PI / 180), g[3] - c[2]) * 3600 : Infinity;
   // Una línea por galaxia: ESPERADOS cuenta las FALLA, y si una corregida se estropea la cuenta sube y el rojo es nuevo.
   ok(d <= P.cfg.centroGalaxiaAs, '#924: ' + (g ? clave(g) : c[0]) + ' tiene el centro a 4″ o menos de su núcleo; está a ' + d.toFixed(1) + '″');
 });
-ok(nucleos === 14, 'el #924 vigila catorce galaxias; son ' + nucleos);
+ok(nucleos === 13, 'el #924 vigila trece galaxias; son ' + nucleos);
 console.log(fallos ? '\n' + fallos + ' fallo(s).' : '\ntodo en orden.');
 process.exit(fallos ? 1 : 0);
