@@ -39,6 +39,9 @@ function estrellas(filas) {
 }
 function pc(x) { return (100 * x).toFixed(4) + ' %'; }
 
+module.exports = { BANCO: BANCO, SHA: SHA, LISTON: LISTON, leerBanco: leerBanco, estrellas: estrellas };   // los usa el #590
+if (require.main !== module) return;
+
 var ip = process.argv.indexOf('--prueba'), b = fs.readFileSync(ip > 0 ? process.argv[ip + 1] : BANCO);
 if (ip < 0 && crypto.createHash('sha256').update(b).digest('hex') !== SHA) throw new Error('el banco no es el del prerregistro');
 var filas = leerBanco(b), S = J.preparar(estrellas(filas)), v = J.FL.vecinas(S, J.RADIO), d = J.dos(S, {}, v), dif = new Float64Array(7), dm = 0;
