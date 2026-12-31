@@ -103,7 +103,8 @@ El caso malo del 3 es que F sea el núcleo y las dos externas sigan en el centro
   fuente de G ≤ 20. C sigue a 2,0″ o menos del núcleo en el
   85 % o más de las 56 pruebas. La estrella es A·(1 + r²/s²)^(−3/2), con s = 0,72″ (1,1″ de anchura a media altura,
   `PS1.seeingAs`) y alas r⁻³, la ley de `ps1RadioMascaraAs`. A = 10^(−0,4·13,72) / (2π s² k), donde k es la escala de cuentas
-  a flujo que pone `ps1AnclarACatalogo` en esa galaxia con el catálogo de antes y sin límite de magnitud.
+  a flujo que pone `ps1AnclarACatalogo` en esa galaxia con el catálogo de antes, sin límite de magnitud y sin F en la lista
+  de estrellas: con ella k saldría hasta ×5 y la estrella de prueba, demasiado débil.
 
 Si falla uno, C no juzga y NGC 3313 va al caso 4.
 
@@ -123,8 +124,8 @@ cielo restado. El anclaje multiplica la foto entera por un factor y taparía par
 
 - **Control positivo:** con el catálogo de antes, NGC 5548 y NGC 4151 con 80 mm, y NGC 4026 y NGC 2470 con 300 mm, dan
   P ≥ 5 %. Si alguna no, la medida no ve el fallo y no vale.
-- **Control nulo:** las 16 filas otra vez, sin las fuentes cuya máscara llega a los 2″ de F. |P| ≤ 1 % en todas. La fila que
-  no lo cumpla no juzga hasta saber por qué. Se guarda con el resto en `docs/validacion/`.
+- **Control nulo:** las 16 filas otra vez, sin las fuentes cuya máscara llega a los 2″ de F, quitadas en las dos fotos.
+  |P| ≤ 1 % en todas. La fila que no lo cumpla no juzga hasta saber por qué. Se guarda con el resto en `docs/validacion/`.
 
 Si una falla por **otra** fuente (a más de 4″ del centro nuevo y con la máscara dentro de los 2″), se dice cuál. No se
 cambia ni el centro ni el radio para que pase.
@@ -208,3 +209,11 @@ El mismo subagente revisó c4234c7, también sin consultar nada. Dio por cerrado
 2. El caso 4 de la regla 3 no decía que el centro no se mueve.
 3. «Si algo no cumple» no cubría las filas sin juzgar ni una ficha rechazada.
 4. La regla no estaba en el ticket. Se publica en el #924, con el SHA de este texto, antes de la primera consulta.
+
+En la tercera revisión (716b5a9 y c88a34e, con el arnés) encontró tres. Se cierran con el cambio que propuso él mismo, sin una
+cuarta:
+
+1. La k de la estrella de prueba contaba F como estrella, y la dejaba hasta 1,8 mag más débil: el control salía verde de más.
+2. En el arnés, un servicio que no contesta contaba como «no cumple» y pasaba a la otra fuente. Ahora la fila se repite; solo
+   es «no cumple» que el servicio conteste que no tiene ese PGC.
+3. En el arnés, una fila de la regla 4 con la nula fallida salía como «pasa». Ahora sale «no juzga» y cuenta como no cumplida.

@@ -107,9 +107,10 @@ async function posiciones() {
       vizier('VII/237/pgc', '&-out=PGC,RAJ2000,DEJ2000&PGC=' + pgc).then(l => ({ ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) })),
       ned(pgc).then(p => ({ ra: p.Position.RA, dec: p.Position.Dec, ref: p.Position.RefCode || '' }))
     ].map(p => p.then(e => { const q = redondea(e.ra, e.dec); return Object.assign(q, { ref: e.ref, d: distAs(q.ra, q.dec, F[0], F[1]) }); },
-      e => ({ txt: [e.message.slice(0, 26), ''], d: Infinity }))));
+      e => ({ txt: [e.message.slice(0, 26), ''], d: Infinity, falla: true }))));
     const [h, n] = fuentes, nVale = n.d <= TOLERANCIA && parseInt(n.ref, 10) < 2016;
-    const e = h.d <= TOLERANCIA ? 'HyperLEDA' : nVale ? 'NED' : 'NINGUNA';
+    const e = h.falla || n.falla ? 'REPETIR' : h.d <= TOLERANCIA ? 'HyperLEDA'   // un servicio caído no es un «no cumple»
+      : nVale ? 'NED' : 'NINGUNA';
     console.log(o.nombre.padEnd(13) + ' ' + pgc.padEnd(7) + ' ' + F[2].toFixed(2) + ' ' + distAs(F[0], F[1], o.g.ra, o.g.dec).toFixed(2).padStart(6) + '      ' +
       h.txt.join(' ').padEnd(29) + ' ' + h.d.toFixed(2).padStart(5) + '   ' + n.txt.join(' ').padEnd(29) + ' ' + n.d.toFixed(2).padStart(5) + '   ' +
       (n.ref || 'sin RefCode').padEnd(20) + '  ' + e);
@@ -201,7 +202,7 @@ async function simetria() {
   for (const o of leeF().filter(x => x.alt !== DUDOSA)) {
     const p = await prep(o), d = lejos(centro(p.F, p.a, p.I, p.otras.concat({ x: p.f.x, y: p.f.y, r: 5 })), p), linea = [];
     if (d <= TOLERANCIA) { bien++; if (DEBILES.includes(o.alt)) debiles++; }
-    const m = L.montar(p.F, o.g, p.est, CAT);
+    const m = L.montar(p.F, o.g, p.est.filter(e => distAs(e[0], e[1], o.F[0], o.F[1]) > 0.3), CAT);   // F cuenta como galaxia, no como estrella
     let hi = -1, lo = -1;                     // k: la escala del anclaje, de dos píxeles de la foto anclada
     m.datos.forEach((v, i) => { if (v > 0) { if (hi < 0 || v > m.datos[hi]) hi = i; if (lo < 0 || v < m.datos[lo]) lo = i; } });
     const k = (m.datos[hi] - m.datos[lo]) / (m.limpio[hi] - m.limpio[lo]);
@@ -252,13 +253,14 @@ async function nucleo() {
     };
     for (const [eq, mlim] of [['80mm 30x', m80]].concat(DEBILES.includes(o.alt) ? [['300mm 300x', m300]] : [])) {
       const m = mide(est, mlim), nula = mide(lejanas, mlim), otras = toca.filter(t => distAs(est[t.i][0], est[t.i][1], o.F[0], o.F[1]) > 0.3 && t.g > mlim);
-      if (!(m.P < 0.05)) mal++;
+      const juzga = Math.abs(nula.P) <= 0.01, pasa = juzga && m.P < 0.05;
+      if (!pasa) mal++;
       console.log(o.nombre.padEnd(13) + ' ' + eq.padEnd(12) + ' ' + mlim.toFixed(2).padStart(9) + ' ' + distAs(o.F[0], o.F[1], o.g.ra, o.g.dec).toFixed(2).padStart(11) + '″ ' + (100 * m.P).toFixed(1).padStart(7) + ' % ' +
-        (100 * m.pico).toFixed(0).padStart(5) + ' % ' + (100 * nula.P).toFixed(2).padStart(6) + ' %   ' + (m.P < 0.05 ? 'pasa' : 'NO PASA') + (Math.abs(nula.P) <= 0.01 ? '' : '  LA NULA NO CUMPLE') +
+        (100 * m.pico).toFixed(0).padStart(5) + ' % ' + (100 * nula.P).toFixed(2).padStart(6) + ' %   ' + (pasa ? 'pasa' : juzga ? 'NO PASA' : 'NO JUZGA: la nula no cumple') +
         (otras.length ? '  otras que tocan los 2″: ' + otras.map(t => 'G ' + t.g.toFixed(1) + ' a ' + distAs(est[t.i][0], est[t.i][1], o.g.ra, o.g.dec).toFixed(1) + '″ del centro').join(', ') : ''));
     }
   }
-  console.log('\n' + mal + ' filas no pasan');
+  console.log('\n' + mal + ' filas no pasan o no juzgan');
   if (op('gaia')) fs.writeFileSync(path.join(op('gaia'), 'gaia.json'), JSON.stringify(json));
 }
 
