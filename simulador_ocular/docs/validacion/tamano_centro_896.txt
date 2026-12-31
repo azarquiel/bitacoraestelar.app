@@ -80,7 +80,8 @@ NODE_USE_ENV_PROXY=1 node scripts/spike_896_vistas.js <bitacora-ps1.js de ae59fb
 La misma foto de PS1 y las mismas estrellas de Gaia DR4 con las dos versiones. Lienzo de 720 px, sqm
 21,5, ocular de 52°. Píxeles que se separan más de 3 niveles de 255 del mismo cielo sin la galaxia, con el
 tamaño viejo y con el nuevo, y sin contar las estrellas que se quedan en la foto. La última columna es
-aparte: por cuánto se multiplica la luz de la galaxia al quedarse esas estrellas (300 mm, 120x).
+aparte: por cuánto se multiplica la luz de la galaxia al quedarse esas estrellas (300 mm, 120x). Los
+píxeles no la descuentan: lo que se ve ahora es más tenue de lo que dicen donde el factor baja de 1.
 
                   80 mm, 30x      300 mm, 60x      300 mm, 120x     estrellas en la foto            luz
     IC 1613       185 -> 223      1386 -> 1734     6536 -> 5145     6, la más brillante de G 10,8   ×0,34
@@ -121,7 +122,8 @@ atribuía al umbral lo que es del punto 3. Lo vio la revisión del ticket.
 NODE_USE_ENV_PROXY=1 node scripts/spike_896_estrellas.js <bitacora-ps1.js de ae59fb6>
 
 Cuáles meten dentro de la isofota de 25 una estrella que antes quedaba fuera, con G <= 15,4 (el límite de
-300 mm y 120x), y por tanto pierden luz por el punto 3.
+300 mm y 120x), y por tanto pierden luz por el punto 3. Con más apertura entran estrellas más débiles, y
+pueden ser más de cinco.
 De las 201, 148 están por encima de Dec -30, lo que cubre PS1. Cinco meten alguna; ninguna se quedó sin
 respuesta (12 que la ESA no contestó a la primera se repitieron: ninguna mete estrella).
 
@@ -148,5 +150,8 @@ demás.
 La ESA corta en 50.000 filas sin avisar. La primera pasada de IC 356 y ESO 427- 29 salió de una muestra
 cortada y daba ×0,95 y ×0,92 a 120x. Las cifras de arriba usan todas las estrellas, pedidas a GAVO
 (gaia.dr4lite, también Gaia DR4) porque la ESA no contestaba, y a 80 mm sin las que quedan a más de 0,35°
-del centro, que no tocan el parche. UGCA 105, también cortada, da lo mismo con la muestra entera. Las otras
-once no llegan al tope.
+del centro, que no tocan el parche:
+NODE_USE_ENV_PROXY=1 node -r ./scripts/spike_896_gavo.js scripts/spike_896_vistas.js \
+    <bitacora-ps1.js de ae59fb6> 80x30,300x120 <carpeta de PNG> "IC 356" "ESO 427- 29"
+UGCA 105, también cortada, da lo mismo con la muestra entera. Las otras once no llegan al tope.
+El 1,02 de ESO 427- 29 a 80 mm, donde no se queda ninguna estrella nueva en la foto, no está explicado.
