@@ -38,7 +38,7 @@ Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 
 Posiciones (#867): el RC3 da parte de las suyas redondeadas a 0,1 min de AR y 1′ de
 declinación, a 1′ de su sitio de mediana. Esas, dos mal sin estar redondeadas
-(UGC 4856 y MCG 5-22- 20) y diez con el centro fuera de su núcleo (#924, ADR 0074 del
+(UGC 4856 y MCG 5-22- 20) y nueve con el centro fuera de su núcleo (#924, ADR 0074 del
 simulador) salen de posiciones_hyperleda.tsv (HyperLEDA y NED), por nombre, antes de decidir
 qué compañeras entran y antes del cruce con S4G, que van por posición.
 

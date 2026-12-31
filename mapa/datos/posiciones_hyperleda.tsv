@@ -5,11 +5,12 @@
 # UGC 4413, que HyperLEDA pone a 20″ de NED y de S4G, que coinciden; e IC 4234, que HyperLEDA da en minuto entero por casualidad.
 # Sin posición buena: ESO 34- 11B, una pareja al sur de −30°, que no entra en el catálogo.
 # UGC 4856 y MCG 5-22- 20 no están redondeadas: el RC3 las pone a 91″ y 61″ de su sitio, la segunda donde va la primera.
-# Las diez del final tampoco están redondeadas (#924): el RC3 las pone a entre 4,6 y 8,5″ de su núcleo, y el simulador lo tomaba por una estrella.
-# Regla en el ADR 0074 del simulador: HyperLEDA si queda a 2″ o menos de la fuente de Gaia del núcleo (A 0738+49, NGC 1068 y NGC 931); si no,
+# Las nueve del final tampoco están redondeadas (#924): el RC3 las pone a entre 4,6 y 8,5″ de su núcleo, y el simulador lo tomaba por una estrella.
+# Regla en el ADR 0074 del simulador: HyperLEDA si queda a 2″ o menos de la fuente de Gaia del núcleo (A 0738+49 y NGC 931); si no,
 # NED (ObjectLookup por PGC), con la misma distancia y con referencia anterior a 2016 (las otras siete). Consulta del 2026-12-31, VII/237 y
 # VII/155 en vizier.idia.ac.za. No cumplen la regla y siguen con la posición del RC3: UGC 6132, NGC 1275 y NGC 3031, por el año de la
 # referencia de NED; y NGC 2470, cuya fuente de Gaia se mueve como una estrella de la Vía Láctea.
+# NGC 1068 sí la cumple (HyperLEDA, 02 42 40.8 -00 00 48, PGC 10266), pero no entra hasta que su ficha del banco DSO se pueda regenerar con ese centro.
 # Van todas las redondeadas de los cuatro rc3_*.tsv que el generador puede usar, también las que hoy no entran: cuáles son compañeras depende de su posición.
 # nombre	alt	AR	Dec	PGC
 NGC 3223	ESO 375- 12	10 21 35.3	-34 16 02	30308
@@ -2682,7 +2683,6 @@ NGC 5548	UGC 9149	14 17 59.5	+25 08 13	51074
 NGC 4151	UGC 7166	12 10 32.6	+39 24 21	38739
 A 0738+49	UGC 3973	07 42 32.8	+49 48 34	21618
 NGC 2681	UGC 4645	08 53 32.7	+51 18 49	24961
-NGC 1068	UGC 2188	02 42 40.8	-00 00 48	10266
 NGC 4569	UGC 7786	12 36 49.8	+13 09 47	42089
 NGC 931	UGC 1935	02 28 14.5	+31 18 41	9399
 NGC 3521	UGC 6150	11 05 48.6	-00 02 09	33550

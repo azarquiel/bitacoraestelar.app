@@ -81,7 +81,7 @@ var CON_SERVIDOR_LOCAL = ['test_consumidores_dso.js'];   // levanta el suyo en 1
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
 var ESPERADOS = {
-  'test_galaxias_sin_bt.js': { fallas: 1, motivo: 'UGC 6132, NGC 1275, NGC 3031 y NGC 2470 siguen con el centro a más de 4″: la regla del ADR 0074 no las mueve y decide el dueño, #924' }
+  'test_galaxias_sin_bt.js': { fallas: 1, motivo: 'UGC 6132, NGC 1275, NGC 3031, NGC 2470 y NGC 1068 siguen con el centro a más de 4″: a las cuatro primeras no las mueve la regla del ADR 0074; la última espera a su ficha, #924' }
 };
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
