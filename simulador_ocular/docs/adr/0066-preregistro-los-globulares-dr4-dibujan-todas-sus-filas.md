@@ -1,5 +1,5 @@
 Fecha: 2026-12-23
-Estado: aceptado y medido (PASA: los nueve cocientes entre 0,8 y 1,2; visto bueno del dueño el 2026-12-27, ya en producción)
+Estado: aceptado y medido (PASA: los nueve cocientes entre 0,8 y 1,2; visto bueno del dueño el 2026-12-27, ya en producción); enmendado el 2026-12-31 (#846, #688): el núcleo sigue sin Hubble y sin inventadas
 Ticket #842 (épica #590). Toca producción: `resources/js/bitacora-gaia-render.js`.
 Enmienda a: `0039-la-fusion-del-blending-en-globulares.md` (qué filas se dibujan) y `0041-banco-del-globular.md` (la cola del glow)
 Citados por número: `0049-forma-de-la-completitud-de-gaia-en-el-nucleo.md`, `0050-desvio-del-nucleo-fuera-de-muestra.md`, `0051-k-de-la-completitud-por-regimen.md`, `0053-completitud-c-por-release.md`, `0054-completitud-c-con-m10.md` y `0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`
