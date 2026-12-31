@@ -148,7 +148,8 @@ bajarían t. El corte es la causa probable del exceso de M54, no una causa proba
 NO PASA siendo buena la propuesta; cuánto, en «Lo ya visto».
 
 La hipótesis siguiente es volver a inventar por anillo (#846). Solo tiene sentido donde t < 1: si el
-núcleo sale por encima de 1, inventar allí lleva el signo contrario.
+núcleo sale por encima de 1, inventar allí lleva el signo contrario. (Descartada el 2026-12-31: ver la
+enmienda del final.)
 
 ### Qué se ajustó y con qué datos
 
@@ -259,7 +260,7 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
   vistos la luz cuadra y el número menos: en 0-30″ hay de 0,68 (NGC 6752) a 1,32 (M3) filas por
   estrella de HST.
 - **5″ centrales** (`centro.txt`, no vota): falta luz en M2 (0,546 ± 0,129) y M3 (0,734 ± 0,129);
-  sobra en 47 Tuc (1,268 ± 0,051) y M5 (1,257 ± 0,093). Va al #846.
+  sobra en 47 Tuc (1,268 ± 0,051) y M5 (1,257 ± 0,093). Resuelto en la enmienda del final (#846).
 - **Huecos de HST:** en M54, 60-132″, el 16,8 % de la referencia es la propia DR3, y ahí el cociente
   da 1 por construcción. En los otros ocho anillos, 3,9 % como mucho (`aisladas.txt`).
 - **Completitud de HST:** solo está medida en M13 (`completitud_657.txt`). Si en el núcleo de los
@@ -359,3 +360,48 @@ avisos en tres guiones.
 - **A una hipótesis le faltó el signo.** «Cada fila recoge la luz de sus vecinas» se quedó sin simular en
   30-60″ y 60-132″, seis de las nueve celdas, y `CODING_STANDARDS.md` lo pide en todas. Con la corrida
   hecha ya no se rellena: en esas seis, el resultado no dice nada de ella.
+
+## Enmienda (2026-12-31, #846 y #688): el núcleo se queda con Gaia DR4, sin Hubble y sin inventar
+
+**Decisión del dueño** (2026-12-31): en un globular servido de DR4 no se inventan estrellas en el
+núcleo ni se dibujan las de Hubble (ACS GCS). La regla de este ADR no cambia, y la reserva DR3 tampoco.
+
+Es una medida **exploratoria, sin prerregistro**, en siete cúmulos ya vistos: 47 Tuc, NGC 2808, M3, M13,
+NGC 6752, M15 y M2. Sale de `scripts/spike_846_hubble_en_el_nucleo.js`. El listón lo puso el dueño antes
+de medir: que se note con 400 mm o menos y SQM 21,5.
+
+**Lo que Hubble añade no llega a verse** (`hubble_visibles_846.txt`). Estrellas visibles a ≤ 30″, de media
+sobre el sorteo. «Mixta» es Gaia hasta G 16 y Hubble para las más débiles:
+
+| Cúmulo | 400 mm 400×, SQM 21,5: Gaia / mixta / solo Hubble | 1000 mm 500×, SQM 22: Gaia / mixta / solo Hubble |
+|---|---|---|
+| 47 Tuc | 212,7 / 212,7 / 185,2 | 382,6 / 382,6 / 321,7 |
+| NGC 2808 | 73,2 / 73,2 / 70,7 | 218,8 / 218,8 / 192,6 |
+| M3 | 67,2 / 67,2 / 63,0 | 208,9 / 209,4 / 189,9 |
+| M13 | 86,4 / 86,4 / 81,3 | 195,7 / 184,0 / 183,5 |
+| NGC 6752 | 92,5 / 92,5 / 83,4 | 197,4 / 193,6 / 157,2 |
+| M15 | 76,1 / 76,1 / 69,1 | 233,7 / 231,2 / 204,2 |
+| M2 | 79,4 / 79,4 / 72,3 | 248,7 / 240,8 / 221,5 |
+
+- **Causa:** a ≤ 30″ el render no pinta nada más débil que V 15,24 con 400 mm, ni que V 16,50 con
+  1000 mm, porque lo tapa el brillo del cúmulo (`m_res`). «Mixta» solo cambia filas de G > 16.
+- **Inventar tampoco se vería** si lo inventado es de G > 16, por el mismo corte.
+- **«Solo Hubble» sí sube en casos sueltos:** a 300 mm y ≤ 30″, 47 Tuc (58,1 frente a 51,5), NGC 2808
+  (15,5 frente a 9,7) y M3 (26,0 frente a 25,0); a ≤ 10″, sobre todo M2 a 400 mm (17,6 frente a 11,5) y
+  a 1000 mm (43,1 frente a 35,2). Ahí cambian las brillantes, no las que faltan.
+
+**Las brillantes de Hubble en el centro son dudosas** (`hubble_luz_846.txt`). A ≤ 10″ y con G 12-15,
+Gaia no confirma 82 de las 314 de Hubble, y 67 de esas 82 están saturadas en su exposición larga. En M2,
+M15 y NGC 2808, las no confirmadas salen 0,53, 0,52 y 0,37 mag más azules que las de igual G de fuera.
+En los 5″ centrales de M2, la luz frente al perfil de Trager es 2,22 con Hubble, 0,75 sin las saturadas
+y 1,17 con Gaia. El 0,546 de M2 apunta entonces a luz de más en Hubble, no a filas que falten en Gaia.
+En M3 la diferencia son tres estrellas y no permite decidir.
+
+**Límites.**
+
+- Todo depende de que `m_res` sea correcto. Si un cambio deja pasar estrellas más débiles en el núcleo,
+  hay que repetir la cuenta.
+- La referencia de HST de este ADR lleva esas saturadas. No se ha mirado cuánto pesan en NGC 6388,
+  NGC 6441 y M54; si dieran luz de más, los cocientes de 0-30″ subirían, y M54 está en 1,179.
+- Las estrellas artificiales del ACS GCS solo miden qué fracción recupera Hubble: nunca se dibujan. Se
+  decide no medir las de los demás cúmulos. El resto de cúmulos del sondeo sigue sin abrir.
