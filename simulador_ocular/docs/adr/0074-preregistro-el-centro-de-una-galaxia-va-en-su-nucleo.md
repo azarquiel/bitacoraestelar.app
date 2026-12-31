@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: medido, NO CUMPLE en todo (nueve de las catorce corregidas); pendiente de que decida el dueño
+Estado: medido, NO CUMPLE en todo (nueve de las catorce corregidas); enmendado por [ADR 0077](0077-preregistro-el-centro-de-una-galaxia-tambien-puede-venir-de-icrf2.md) (#924): ICRF2 entra en la regla 1 y NGC 2470 sale de la lista
 Enmienda a: [ADR 0073](0073-la-luz-de-la-galaxia-se-ancla-sin-sus-estrellas.md) (el límite «un núcleo a más de 4″ del centro del catálogo se toma por estrella»)
 Ticket #924. Toca datos: `mapa/datos/posiciones_hyperleda.tsv` y lo que sale de él.
 
