@@ -2,7 +2,7 @@
 
 **Pregunta.** El simulador pinta las planetarias con Pan-STARRS 1 (PS1), banda g. Dentro de la nebulosa tapa con un disco cada
 fuente de Gaia DR4 que el telescopio no alcanza y rellena el hueco. Fallan dos criterios del ticket #898 ([ADR
-0073](../adr/0073-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md)):
+0075](../adr/0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md)):
 
 - **Criterio 1, «ninguna fuente desaparece».** El disco de una vecina tapa nudos que la regla conserva.
 - **Criterio 2, «sin parcheado ni píxeles negros».** La mordida pasa de 0,05 en cuatro objetos y quedan 3 píxeles negros en NGC
@@ -224,7 +224,7 @@ sesgo:** «dentro» son las que ya cumplen `astrometric_params = 3`. Dicen que l
 recuperen los nudos que se le escapan.
 
 **Cuántos se escapan** (cálculo propio con un guion temporal, sobre las filas de `scripts/fixtures/gaia/898/`: G > 14,6 dentro del
-borde; el campo, de 120 a 300″). En las seis planetarias pequeñas la regla del ADR 0073 borra 97 fuentes a más de
+borde; el campo, de 120 a 300″). En las seis planetarias pequeñas la regla del ADR 0075 borra 97 fuentes a más de
 4″ del centro, y por la densidad del campo se esperan unas 4 estrellas. Las 97 tienen `astrometric_params = 95`. Su asimetría
 mediana va de 1,0 a 2,4 según el objeto; la del campo, de 0,04 a 0,08. Así que casi todas son nudos (**Deducción**), y la asimetría
 los distingue aunque Gaia les dé movimiento. En NGC 6720, las 13 borradas tienen 0,05, como el campo, que espera unas 10: son
@@ -248,7 +248,7 @@ no se nota.
 3. **Definir «luz local»:** mediana de un anillo, o brillo en el propio píxel. Cambia el recuento (9 o 19 de 145).
 4. **Una sola variable cada vez:** primero el radio, con el relleno actual. Si no basta, el relleno.
 5. **Un juez con todas las fuentes a la vez**, porque el fallo sale del solape.
-6. **Galaxias aparte:** cambiar el radio en ellas rompe V6 del ADR 0073.
+6. **Galaxias aparte:** cambiar el radio en ellas rompe V6 del ADR 0075.
 
 **Cómo se calculó.** 2026-12-31, guiones temporales que no quedan en el repo.
 
@@ -270,9 +270,9 @@ regla de producción no cambia. Salidas: [`explora_corte.txt`](../validacion/898
 
 | Regla | Nudos que pierden > 10 % | Peor mordida en las seis pequeñas | Negros |
 | --- | --- | --- | --- |
-| ADR 0073 | 148 de 301 | 0,16 | 3 |
-| ADR 0073, o asimetría > 0,15 | 0 de 398 | 0 | 0 |
-| ADR 0073, o asimetría > 0,2 | 12 de 395 | 0,012 | 0 |
+| ADR 0075 | 148 de 301 | 0,16 | 3 |
+| ADR 0075, o asimetría > 0,15 | 0 de 398 | 0 | 0 |
+| ADR 0075, o asimetría > 0,2 | 12 de 395 | 0,012 | 0 |
 | Umbral local, `f` = 0,05 | 39 de 393 | 0,073 | 5 |
 | Umbral local, `f` = 0,1 | 0 de 398 | 0 | 0 |
 | Umbral local, `f` = 0,2 | 0 de 398 | 0 | 0 |

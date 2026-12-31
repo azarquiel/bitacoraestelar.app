@@ -1,9 +1,10 @@
 Fecha: 2026-12-31
 Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7, pero V7 no ve los nudos que tapa el disco de una vecina); pendiente de que el dueño decida. Producción sin cambio
+Número: nació como 0073 (commits `e54666e` a `7563557`); pasó a 0075 al fusionar `main`, que ya usaba el 0073 para el #915.
 Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`, `resources/js/bitacora-gaia-render.js`,
 `simulador_ocular/gaia_proxy.php`.
 
-# 0073 · Prerregistro: la central y los nudos de una planetaria no se borran
+# 0075 · Prerregistro: la central y los nudos de una planetaria no se borran
 
 ## Contexto
 

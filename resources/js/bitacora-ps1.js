@@ -95,7 +95,7 @@
     mordidaCobMin: 0.6,    // fracción de la elipse de una compacta tapada por discos anchos a partir de la cual la mordida manda (ver ps1CoberturaMordida)
     muEscena: 25,          // mag/arcsec²: isofota que delimita la escena difusa protegida (ver ps1EscenaEnParche)
     centroGalaxiaAs: 4,       // ″: hasta esta distancia del centro de una galaxia o una planetaria, una fuente que el equipo no ve se queda en la imagen (ver ps1EnCentro)
-    nudoBordeMaxAs: 26,       // ″: una planetaria de borde mayor no tiene regla de nudos; dentro caben tantas estrellas de campo que las mal marcadas superan a las visibles (ADR 0073)
+    nudoBordeMaxAs: 26,       // ″: una planetaria de borde mayor no tiene regla de nudos; dentro caben tantas estrellas de campo que las mal marcadas superan a las visibles (ADR 0075)
     realceMax: 2,          // techo del realce perceptual de la niebla y el velo mientras haya parche; la imagen no pasa por él (ADR 0069)
     kRuido: 1.5,           // σ del borde por debajo de las cuales no hay galaxia (ver ps1AnclarACatalogo)
     /* σ por debajo del CIELO a partir de las cuales el píxel no es ruido sino
@@ -535,7 +535,7 @@
        Con `geo.mlim`, dentro de la escena se quita además lo que el equipo no
        ve, salvo en el centro de una galaxia (Gaia cataloga muchos núcleos como
        estrellas débiles, ADR 0070) y, en una planetaria, en el centro y en los
-       nudos (ADR 0073). El veredicto es de ps1Veredicto. Vale igual para el de una COMPAÑERA catalogada
+       nudos (ADR 0075). El veredicto es de ps1SeConserva. Vale igual para el de una COMPAÑERA catalogada
        (NGC 5195 sobre el parche de M51), sin condiciones por nombre de
        objeto. La decisión es por fuente y
        determinista: radio elíptico ≤ r25, en ″ del cielo, a cualquier
@@ -553,7 +553,7 @@
     var a = geo && geo.afin, esc = a ? 1 / Math.hypot(a.xn, a.yn) : 0;
     var escena = (geo && geo.escena && geo.escena.length) ? geo.escena : null;
     var mascara = new Uint8Array(datos.length), quitar = [], huecos = [], i, e, x, y, cielo = null;
-    // Planetarias de la escena y sus píxeles por rellenar del borde hacia dentro (ADR 0073).
+    // Planetarias de la escena y sus píxeles por rellenar del borde hacia dentro (ADR 0075).
     var planetarias = (a && escena) ? escena.filter(function (c) { return c.planetaria; }) : [], adentro = null;
     /* Veredicto de mordida, ANTES de marcar: cuánto tapan los discos anchos a
        cada componente de borde real (ps1CoberturaMordida). Por encima del umbral
@@ -577,16 +577,18 @@
     }
     for (i = 0; i < estrellas.length; i++) {
       e = estrellas[i];
-      var veredicto = (a && escena) ? ps1Veredicto(escena, a, e, geo.mlim) : 'fuera';
-      if (veredicto !== 'fuera') {
+      if (a && escena) {
         /* Dentro de la escena se conserva entera… salvo que el EQUIPO no la
            vea: una fuente más débil que la magnitud límite es, fuera del
            recorte, niebla sub-mlim (ADR 0022), y dentro no puede ser un punto
            brillante solo porque la imagen la traiga. Medido en NGC 6888 a 457
            mm · 100× (harness_costura_parche.js): 30 estrellas/arcmin² dentro
-           del parche contra 1,1 fuera, o sea la costura de #210. */
-        if (veredicto === 'conserva') { huecos.push(e); continue; }
-        e.debil = true;   // se rellena con su anillo local, no con la isofota del objeto
+           del parche contra 1,1 fuera, o sea la costura de #210. El centro
+           de una galaxia o de una planetaria no se borra (#869, #898). Sin `mlim` (tests
+           sintéticos, golden) todo se conserva como antes. */
+        if (ps1SeConserva(escena, a, e, geo.mlim)) { huecos.push(e); continue; }
+        // La débil de dentro se rellena con su anillo local, no con la isofota del objeto.
+        if (ps1FuenteEnEscena(escena, a, e.x, e.y)) e.debil = true;
         if (planetarias.length && ps1FuenteEnEscena(planetarias, a, e.x, e.y)) {
           e.adentro = true;
           adentro = adentro || new Uint8Array(datos.length);
@@ -632,8 +634,7 @@
       }
       isofotas = muestras.map(function (m) {
         if (!m || m.length < 8) return null;
-        m.sort(function (p, q) { return p - q; });
-        return m[m.length >> 1];
+        return Float64Array.from(m).sort()[m.length >> 1];   // sin comparador: 4 M de píxeles, y se pasa dos veces (#915)
       });
     }
     var out = Float32Array.from ? Float32Array.from(datos) : new Float32Array(datos);
@@ -768,7 +769,7 @@
   }
 
   /* Rellena los píxeles marcados en `faltan` del borde hacia dentro, como maskfill
-     (arXiv:2312.03064, ADR 0073): en cada pasada, los que tocan uno conocido toman
+     (arXiv:2312.03064, ADR 0075): en cada pasada, los que tocan uno conocido toman
      la mediana de los conocidos de su ventana de 3×3, con los valores del principio
      de la pasada. Al acabar, una media de 3×3 solo sobre lo rellenado. A diferencia
      del valor plano de ps1FondoAlrededor, sigue la pendiente de la nebulosa. Lo que
@@ -899,11 +900,12 @@
   }
 
   /* Radio (″, sobre el SEMIEJE MAYOR) al que una componente cae a un brillo
-     superficial dado. 0 si ni en el centro llega. */
+     superficial dado. 0 si ni en el centro llega: ahí brilla Ie·e^b, y con eso
+     x > 0. Comparar Ie daba 0 a galaxias tenues que sí llegan (#896). */
   function ps1RadioIsofota(c, mu) {
     var I = Math.pow(10, -0.4 * mu);
-    if (!(c.Ie > I)) return 0;
-    return c.re * Math.pow(1 + Math.log(c.Ie / I) / c.b, c.n);
+    var x = 1 + Math.log(c.Ie / I) / c.b;
+    return x > 0 ? c.re * Math.pow(x, c.n) : 0;
   }
 
   /* Componentes del modelo de una galaxia: cada una con su I_e (flujo por
@@ -915,14 +917,13 @@
     if (!(re > 0) || !(gal.magV > 0)) return [];
     var Ftot = Math.pow(10, -0.4 * gal.magV);
     var bt = (gal.bt >= 0 && gal.bt <= 1) ? gal.bt : 0;
-    var Ihalo = Math.pow(10, -0.4 * PS1.muHalo), out = [];
+    var out = [];
     function comp(frac, reC, nC, qC) {
       if (!(frac > 0)) return;
       var Ie = Ftot * frac / (reC * reC * ps1FactorLuz(nC) * qC);
-      if (!(Ie > Ihalo)) return;                       // ni en el centro llega al umbral
       var c = { Ie: Ie, re: reC, n: nC, b: ps1BSersic(nC), q: qC };
       c.rMax = ps1RadioIsofota(c, PS1.muHalo);
-      out.push(c);
+      if (c.rMax > 0) out.push(c);                     // 0: ni en el centro llega al umbral
     }
     comp(1 - bt, re, (gal.n > 0.1) ? gal.n : 1, q);
     comp(bt, re * PS1_RE_BULBO, 4, Math.max(q, PS1_Q_BULBO_MIN));
@@ -1283,8 +1284,13 @@
      unidades que Fcielo y que el halo de King) anclando su luz total a la mag V
      del catálogo. Orden obligatorio: cielo restado y estrellas quitadas ANTES de
      integrar; anclar antes metería la luz de las estrellas en el total y apagaría
-     la galaxia.
-     o: {magV, n, reArcsec, ladoArcmin, escalaAs, [cielo], [sigma], [ladoApertura]};
+     la galaxia. Las que se quedan en la foto tampoco cuentan (#915):
+     `sinEstrellas` es la misma foto sin ellas (ps1FotoSinEstrellas), en ella se
+     mide la luz de la galaxia, y sale anclada en el sitio con la misma k para
+     que ps1EscalaMezcla reparta también solo la galaxia. El cielo, la σ y los
+     huecos siguen siendo los de `datos`.
+     o: {magV, n, reArcsec, ladoArcmin, escalaAs, [cielo], [sigma], [ladoApertura],
+     [sinEstrellas]};
      `cielo` y `sigma` son los del campo vecino, medidos fuera del objeto (#286),
      y van juntos o no va ninguno. `ladoApertura` (′), el lado de catálogo de un
      parche que creció (ps1LadoApertura). Devuelve Float32Array. */
@@ -1313,9 +1319,8 @@
     var sigma = fuera ? o.sigma : ps1SigmaCielo(datos, ancho, alto, cielo);
     var suelo = cielo + PS1.kRuido * sigma;
     var corte = cielo - PS1.kAusencia * sigma;
-    var neto = new Float32Array(datos.length), suma = 0, i;
-    for (i = 0; i < datos.length; i++) {
-      var v = datos[i];
+    var neto = new Float32Array(datos.length), gal = o.sinEstrellas || neto, suma = 0, i;
+    function netoDe(v) {
       /* Tres casos, no dos. Sin dato (NaN del stack) o SOBRESUSTRAÍDO (más de
          kAusencia·σ por debajo del cielo): AUSENCIA — se conserva NaN para que
          el pintado rellene con el perfil, porque un 0 aquí es una medida falsa
@@ -1323,10 +1328,13 @@
          suelo de ruido pero dentro del ruido: cero, donde la imagen no registró
          nada no se inventa luz, misma regla que flujoDePlaca. El NaN no entra
          en la suma del anclaje, igual que antes no entraba el 0. */
-      if (v !== v || v < corte) { neto[i] = NaN; continue; }
-      var d = v - suelo;
-      neto[i] = d > 0 ? d : 0;
-      suma += neto[i];
+      if (v !== v || v < corte) return NaN;
+      return v > suelo ? v - suelo : 0;
+    }
+    for (i = 0; i < datos.length; i++) {
+      neto[i] = netoDe(datos[i]);
+      if (gal !== neto) gal[i] = netoDe(gal[i]);
+      if (gal[i] > 0) suma += gal[i];
     }
     /* La APERTURA del objeto (ADR 0037, #560): si el lado medido hizo crecer el
        parche (ADR 0034), `k` se mide solo en el cuadrado del lado de catálogo y
@@ -1339,7 +1347,7 @@
       var cx = (ancho - 1) / 2, cy = (alto - 1) / 2, sumaAp = 0, nAp = 0, x, y;
       for (y = Math.ceil(cy - med); y <= cy + med; y++) {
         for (x = Math.ceil(cx - med); x <= cx + med; x++) {
-          var w = neto[y * ancho + x];
+          var w = gal[y * ancho + x];
           nAp++;
           if (w > 0) sumaAp += w;
         }
@@ -1356,7 +1364,10 @@
     var Ftotal = Math.pow(10, -0.4 * o.magV) * (frac > 0.02 ? frac : 0.02);
     var areaPx = o.escalaAs * o.escalaAs;               // arcsec² por píxel del parche
     var k = Ftotal / (suma * areaPx);                   // DN → flujo por arcsec²
-    for (i = 0; i < neto.length; i++) neto[i] *= k;
+    for (i = 0; i < neto.length; i++) {
+      neto[i] *= k;
+      if (gal !== neto) gal[i] *= k;
+    }
     return neto;
   }
 
@@ -2240,7 +2251,7 @@
   /* ¿Está el punto en el centro de alguna galaxia o planetaria de la escena?
      Distancia circular en ″ del cielo, no radio elíptico: lo que se mide es el
      error de posición entre los dos catálogos, que no sigue la elipse (ADR 0070).
-     En una planetaria acaba en su borde (ADR 0073): muchas caben enteras
+     En una planetaria acaba en su borde (ADR 0075): muchas caben enteras
      en los 4″, y la estrella de al lado la pinta la capa. */
   function ps1EnCentro(escena, a, x, y) {
     return escena.some(function (c) {
@@ -2250,27 +2261,72 @@
     });
   }
 
-  /* El veredicto de una fuente (`e`, de ps1EstrellasEnPixeles), el único: 'fuera'
-     de la escena (se borra y la pinta la capa), 'conserva' (se queda en la imagen y
-     la capa no la pinta) o 'borra' (el equipo no la ve: ni en una ni en otra). Sin
-     `mlim` (tests sintéticos, golden) se conserva todo lo de dentro. Nudo: gas de
-     una planetaria que Gaia toma por estrella (ADR 0073); fuera de ellas no cuenta. */
-  function ps1Veredicto(escena, a, e, mlim) {
-    if (!ps1FuenteEnEscena(escena, a, e.x, e.y)) return 'fuera';
-    if (!(mlim > 0) || !(e.g > mlim) || ps1EnCentro(escena, a, e.x, e.y)) return 'conserva';
-    return e.nudo && ps1FuenteEnEscena(escena.filter(function (c) { return c.planetaria && c.r25As <= PS1.nudoBordeMaxAs; }), a, e.x, e.y) ? 'conserva' : 'borra';
+  /* ¿Se queda la fuente `e` ({x, y, g, nudo}) en la foto? Está dentro de la escena
+     y, con `mlim`, el equipo la ve, es el centro de una galaxia o de una planetaria
+     o es un nudo: gas de una planetaria que Gaia toma por estrella (ADR 0075); fuera
+     de ellas no cuenta. El único veredicto: lo usan ps1QuitarEstrellas,
+     ps1FuentesEnEscena y ps1FotoSinEstrellas. */
+  function ps1SeConserva(escena, a, e, mlim) {
+    if (!ps1FuenteEnEscena(escena, a, e.x, e.y)) return false;
+    if (!(mlim > 0) || !(e.g > mlim) || ps1EnCentro(escena, a, e.x, e.y)) return true;
+    return !!e.nudo && ps1FuenteEnEscena(escena.filter(function (c) { return c.planetaria && c.r25As <= PS1.nudoBordeMaxAs; }), a, e.x, e.y);
+  }
+
+  /* La foto de una galaxia SIN las estrellas que se quedan en ella (#915, ADR
+     0073). Solo sirve para medir cuánta luz es de la galaxia: la que se pinta
+     sigue siendo `limpio`. La fuente del centro de una galaxia es su núcleo, no
+     una estrella, y no se quita. Van sin `rAs`: aquí hasta el disco ancho se
+     rellena por isofotas, porque dejarlo al cielo restaría galaxia. Donde el
+     disco tapa isofotas enteras (una estrella junto al núcleo) no hay nada que
+     medir, y va el `perfil` del catálogo ajustado por mínimos cuadrados a la
+     parte que sí se ve.
+     null si no hay ninguna o si el objeto es una nebulosa, cuyo nivel está
+     calibrado con sus estrellas dentro. */
+  function ps1FotoSinEstrellas(limpio, f, gal, enPx, escena, mlim, perfil) {
+    if (gal.clase) return null;
+    // shortcut: un núcleo a más de centroGalaxiaAs del centro del catálogo sale de la suma como si fuera una estrella; se quita al corregir ese centro en los datos (ADR 0073, #924).
+    var visibles = enPx.filter(function (e) {
+      return ps1SeConserva(escena, f.afin, e, mlim) && !ps1EnCentro(escena, f.afin, e.x, e.y);
+    }).map(function (e) { return { x: e.x, y: e.y, rPx: e.rPx }; });
+    if (!visibles.length) return null;
+    var sinDato = limpio.slice(), tapado = new Uint8Array(limpio.length);
+    visibles.forEach(function (e) {
+      var r = Math.max(1, e.rPx);
+      for (var y = Math.max(0, Math.floor(e.y - r)); y <= Math.min(f.alto - 1, Math.ceil(e.y + r)); y++) {
+        for (var x = Math.max(0, Math.floor(e.x - r)); x <= Math.min(f.ancho - 1, Math.ceil(e.x + r)); x++) {
+          if (Math.hypot(x - e.x, y - e.y) > r) continue;
+          sinDato[y * f.ancho + x] = NaN;
+          tapado[y * f.ancho + x] = 1;
+        }
+      }
+    });
+    var out = ps1QuitarEstrellas(sinDato, f.ancho, f.alto, visibles, { afin: f.afin, ba: gal.ba, pa: gal.pa });
+    var cielo = f.cieloVecino != null ? f.cieloVecino : ps1Cielo(limpio, f.ancho, f.alto), vp = 0, pp = 0, i;
+    for (i = 0; i < out.length; i++) {
+      if (out[i] === out[i]) { vp += (out[i] - cielo) * perfil[i]; pp += perfil[i] * perfil[i]; }
+    }
+    for (i = 0; i < out.length; i++) {
+      if (!tapado[i]) continue;
+      if (out[i] !== out[i]) out[i] = cielo + Math.max(0, vp / pp) * perfil[i];
+      // La foto trae galaxia y estrella: la galaxia sola no puede tener más luz que las dos.
+      if (out[i] > limpio[i]) out[i] = limpio[i];
+    }
+    return out;
   }
 
   /* Filas de `estrellas` que el parche CONSERVA por caer dentro de la escena:
-     el mismo veredicto que ps1QuitarEstrellas (ps1Veredicto, mismas posiciones
+     el mismo veredicto que ps1QuitarEstrellas (ps1SeConserva, mismas posiciones
      enPx), calculado una sola vez.
      Cada fuente Gaia tiene un único propietario visual: si el parche la
      conserva, la capa de estrellas no debe pintarla otra vez encima (ver
      ps1CapaGalaxias). */
   function ps1FuentesEnEscena(estrellas, enPx, afin, escena, mlim) {
-    if (!escena || !escena.length) return [];
-    return enPx.filter(function (e) { return ps1Veredicto(escena, afin, e, mlim) === 'conserva'; })
-      .map(function (e) { return estrellas[e.i]; });
+    var out = [];
+    if (!escena || !escena.length) return out;
+    for (var i = 0; i < enPx.length; i++) {
+      if (ps1SeConserva(escena, afin, enPx[i], mlim)) out.push(estrellas[enPx[i].i]);
+    }
+    return out;
   }
 
   /* ¿Está el punto (px, py) dentro de la elipse de alguno de estos componentes?
@@ -2468,18 +2524,20 @@
       var limpio = ps1QuitarEstrellas(f.datos, f.ancho, f.alto, enPx,
         { afin: f.afin, ba: gal.ba, pa: gal.pa, escena: escena, mlim: mlim });
       var comps = ps1ComponentesSersic(gal);
+      var perfil = ps1PerfilEnParche(comps, gal.pa, f.ancho, f.alto, f.afin);
+      var sinEstrellas = ps1FotoSinEstrellas(limpio, f, gal, enPx, escena, mlim, perfil);
       var datos = ps1AnclarACatalogo(limpio, f.ancho, f.alto, {
         magV: gal.magV, n: gal.n, reArcsec: gal.reArcsec,
         ladoArcmin: gal.ladoArcmin, escalaAs: f.escalaAs,
         // Cielo y σ medidos fuera del objeto, si la textura los publica (#286).
         cielo: f.cieloVecino, sigma: f.sigmaVecino,
         // Apertura de anclaje si el parche creció (ADR 0037, #560).
-        ladoApertura: f.ladoApertura
+        ladoApertura: f.ladoApertura,
+        sinEstrellas: sinEstrellas
       });
       /* Peso y reanclaje de la mezcla: una vez por galaxia, no por fotograma ni
          por píxel. Dependen solo del parche y del catálogo, no de la escena. */
       var peso = ps1PesoImagen(datos, f.ancho, f.alto, f.escalaAs);
-      var perfil = ps1PerfilEnParche(comps, gal.pa, f.ancho, f.alto, f.afin);
       var halo = ps1MedidasHalo(gal, comps);
       // Máscara ancha sobre la escena: el perfil pasa a ser obligatorio
       // (ps1HaloActivo), o lo borrado al cielo queda negro.
@@ -2493,7 +2551,7 @@
         comps: comps, pa: gal.pa, halo: halo,
         // Tamaño intrínseco (arcmin) para la ley H2c; inerte con FOT.H2C nula.
         thetaIntArcmin: ps1ThetaIntDeGal(gal, comps),
-        peso: peso, escalaMezcla: ps1EscalaMezcla(datos, peso, perfil),
+        peso: peso, escalaMezcla: ps1EscalaMezcla(sinEstrellas || datos, peso, perfil),
         // El perfil en la rejilla del parche solo lo necesita ps1ReponerNaN, y
         // son 4 MB por galaxia: sin bandera no se guarda.
         perfil: PS1.confianzaLocalNaN ? perfil : null,
@@ -2753,6 +2811,7 @@
     ps1MascaraMuerdeEscena: ps1MascaraMuerdeEscena,
     ps1CoberturaMordida: ps1CoberturaMordida,
     ps1QuitarEstrellas: ps1QuitarEstrellas,
+    ps1FotoSinEstrellas: ps1FotoSinEstrellas,
     ps1FraccionLuz: ps1FraccionLuz,
     ps1ComponentesSersic: ps1ComponentesSersic,
     ps1FlujoModelo: ps1FlujoModelo,

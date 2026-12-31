@@ -326,6 +326,9 @@ La cadena, en orden:
    no dos: lo que cae **por debajo de cielo − `kAusencia`·σ** no es cielo, es
    **sobresustracción del stack** (píxeles negativos dentro del cuerpo), y se
    marca NaN = *ausencia de medida* (ver *Las depresiones oscuras* más abajo).
+   En una galaxia, la luz que se reparte **no cuenta las estrellas que se quedan
+   en la foto**: se mide en una copia sin ellas (`ps1FotoSinEstrellas`), y la
+   misma escala se aplica a la foto entera (#915, ADR 0073).
 4. **`ps1PsfParche`** — el borrón del telescopio, lo que separa lo que ve un
    80 mm de lo que ve un 400 mm (ver *La resolución del recorte* más abajo).
 5. **La mezcla E** — `campo = w·s·imagen + (1-w)·perfil`, con `w`
@@ -356,9 +359,9 @@ reales (10/12 acordes, y los márgenes ordenan visto / lateral / no visto):
 `scripts/campo_h2c.js` + `simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv`.
 
 La ley vive tras `FOT.H2C`, **activa por defecto**; `FOT.H2C = null` recupera
-la vía histórica C_MAG bit a bit, que queda solo como regresión
-(`scripts/test_h2c_invariancias.js`, invariancias A–F). Las capas difusas que
-no traen θint siguen en la vía C_MAG mientras no lo traigan.
+la vía histórica C_MAG bit a bit, solo como regresión
+(`scripts/test_h2c_invariancias.js`, invariancias A–F). Con H2c activa, la vía
+C_MAG solo corre donde no llega θint: las placas y los fondos sin niebla (#896).
 
 #### Dónde se enciende, y qué se dice cuando no hay imagen
 
@@ -629,6 +632,10 @@ modelo, no el entorno. El guardián de todo esto es
 - **NaN aislados dentro del cuerpo con w≈1 dejan punteado fino**: el vecino
   único ausente deja `(1-w)·perfil ≈ 0` en su píxel de lienzo. Candidatos
   (cierre morfológico de la máscara de ausencia, o dejarlo estar) por medir.
+- **Núcleos a más de 4″ del centro del catálogo**: se toman por estrellas. Si el
+  equipo alcanza el núcleo, la galaxia sale con luz de más (UGC 6132, ×5,1 con
+  300 mm); si no, el núcleo se borra de la foto. Se conocen catorce, y se
+  arregla corrigiendo esos centros en los datos (#924, ADR 0073).
 
 Los tests de todo esto están en `scripts/test_difuso.js` (`node
 scripts/test_difuso.js`), incluidos los que fijan la monotonía y la continuidad

@@ -167,7 +167,9 @@ function bitacora_simbad( $identificador ) {
         }
     }
 
-    $dist_al = bitacora_distancia_al( $distancias_al, $plx, $plx_err );
+    // Una galaxia está demasiado lejos para tener paralaje medible: la que traiga es
+    // ruido o de una estrella que tiene delante (NGC 2970 se guardó a 14.089 al).
+    $dist_al = bitacora_distancia_al( $distancias_al, bitacora_es_otype_galaxia( $otype ) ? null : $plx, $plx_err );
 
     if ( null === $ra ) {
         bitacora_cachear_ausencia( $cache_key, false );

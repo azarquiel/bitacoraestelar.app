@@ -2,7 +2,7 @@
 /* #898: en las planetarias, ¿qué fuentes de Gaia se borran, y qué deja el relleno?
 
    El prerregistro (regla, jueces y listones) es el ADR
-   simulador_ocular/docs/adr/0073-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md.
+   simulador_ocular/docs/adr/0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md.
    Aquí no se decide nada: cada modo escribe una tabla.
 
    Uso:  node scripts/harness_898_planetarias.js papel         bordes, límites y fuentes (sin red)

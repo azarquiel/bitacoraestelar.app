@@ -476,8 +476,8 @@ Es la fuente única del umbral. Dentro:
   var raz   = 1 + thR / (thEff * o.aumentos);
   Cmin *= raz * raz;
   ```
-- `:343` la vía histórica `C_MAG`, que solo corre con `FOT.H2C = null` (vía
-  muerta declarada en el comentario de `:120`).
+- `:343` la vía histórica `C_MAG`, que corre con `FOT.H2C = null` o cuando no
+  llega `thetaIntArcmin`: placas y fondos sin niebla (#896).
 
 `:309` — `thetaRiccoArcmin(SBe) = 10^(0.094 + 0.081·SBe)`, en **minutos de arco
 de cielo**, con las constantes en `:176`

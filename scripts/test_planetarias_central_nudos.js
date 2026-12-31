@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* #898, ADR 0073: qué fuentes de Gaia se quedan en la imagen de una planetaria y cómo se rellena lo que
+/* #898, ADR 0075: qué fuentes de Gaia se quedan en la imagen de una planetaria y cómo se rellena lo que
    se borra. Imagen sintética, sin red:  node scripts/test_planetarias_central_nudos.js */
 'use strict';
 global.window = {};

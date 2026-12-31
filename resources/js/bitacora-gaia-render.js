@@ -139,9 +139,11 @@
        de H2c debería crecer con el fondo — repo demasiado estricto en cielo malo,
        demasiado laxo en cielo bueno.
        Ver simulador_ocular/docs/referencias/crumey-2014-umbral-de-contraste.md. */
-    /* LEY HISTÓRICA C_MAG — hoy VÍA MUERTA: solo corre si H2C se apaga a mano
-       (H2C = null), y se conserva únicamente como regresión histórica. En
-       producción manda H2c (ver H2C más abajo). El razonamiento original:
+    /* LEY HISTÓRICA C_MAG: corre cuando ctxFotometrico no recibe tamaño. En
+       producción son las placas y los fondos sin niebla (pintarFot sin θ) y
+       nivelFondo, que no mira Cmin. Ningún objeto del catálogo llega ya sin
+       tamaño (#896): a ellos los juzga H2c (ver H2C más abajo). Con H2C = null
+       vuelve a mandar en todo, solo para regresión. El razonamiento original:
 
        Dependencia del umbral de contraste con el TAMAÑO APARENTE del objeto.
        Sin esto, el umbral solo dependía del brillo del fondo, y entonces cambiar
@@ -1366,7 +1368,7 @@
   /* Fila del proxy [ra, dec, G, BP−RP, astrometric_params_solved, asimetría] →
      la del cliente [ra, dec, G, BP−RP, campo, 5/6p, nudo]. 5/6p (#623): 3 es 2p;
      31 y 95, 5/6p. Nudo (#898): Gaia solo da la posición (3) y su imagen no es
-     redonda (ipd_gof_harmonic_amplitude > 0,1; ADR 0073 del simulador). Sin la
+     redonda (ipd_gof_harmonic_amplitude > 0,1; ADR 0075 del simulador). Sin la
      6ª columna no hay nudos. Una respuesta de 4 columnas (caché anterior a #623)
      se queda igual: sin marca, que es «se desconoce». */
   var NUDO_ASIMETRIA = 0.1;
