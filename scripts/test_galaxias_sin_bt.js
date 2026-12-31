@@ -20,7 +20,7 @@ require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'nebulosas-datos.
 var P = global.window.BitacoraPS1;
 
 var fallos = 0;
-function ok(c, t) { console.log('  ' + (c ? 'ok  ' : 'FALLO') + '  ' + t); if (!c) fallos++; }
+function ok(c, t) { console.log('  ' + (c ? 'ok  ' : 'FALLA') + '  ' + t); if (!c) fallos++; }
 
 var catalogo = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
 var nombres = P.ps1GalaxiasDelCampo(catalogo, 180.47, -18.87, 30).map(function (g) { return g.nombre; });
