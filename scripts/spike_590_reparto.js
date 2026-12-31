@@ -8,10 +8,16 @@
                                                 real de Hubble de V > 18,07 ni suma las filas de Gaia
    node scripts/spike_590_reparto.js --prueba 1 todo el camino de la medida con estrellas inventadas (1: tantas como dice el
                                                 modelo; 0.8: un 20 % menos). No suma nada real de V > 18,07 ni de Gaia
-   node scripts/spike_590_reparto.js            la única medida
+   node scripts/spike_590_reparto.js --medir    la única medida
    --hst F y --arts DIR: el .zpt y la carpeta ARTS de M13 (Sarajedini et al. 2007), fuera del repo. */
 'use strict';
 var fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
+function arg(n, d) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; }
+var DISENO = process.argv.indexOf('--diseno') > 0, PRUEBA = +arg('prueba', 0), MODOS = ['--diseno', '--prueba', '--medir'];
+// Solo hay una medida: una errata no puede lanzarla. Se mira antes de cargar el modelo, que tarda.
+if (require.main === module && (process.argv.filter(function (a) { return MODOS.indexOf(a) >= 0; }).length !== 1 || process.argv.slice(2).some(function (a) {
+  return a[0] === '-' && MODOS.concat('--hst', '--arts').indexOf(a) < 0; }))) throw new Error('elige una: --diseno, --prueba F o --medir');
+if (require.main === module && process.argv.indexOf('--prueba') > 0 && !(PRUEBA > 0)) throw new Error('--prueba pide un número mayor que 0');
 var J = require('./spike_591_juguete.js'), M = require('./spike_591_m13.js');
 var F = require('./flujo_hst.js'), X = require('./exceso_617.js');
 var C = global.window.BitacoraCumulos, R = J.R, rh = J.rh, pob = C.poblacion(J.CUM);
@@ -38,7 +44,7 @@ function deposito(p, radios, S, dentro) {
   return radios.reduce(function (z, r) { return z + velo(r, p) - velo(r, p, FONDO); }, 0) +
     S.reduce(function (z, s) { return z + (s.m > BORDE && s.m <= FONDO && s.r > R0 && s.r <= R1 && dentro(s) ? Math.pow(s.F, p) : 0); }, 0);
 }
-/* Luz total: q y 2σ de §0 ter por anillo, y el total. El de 0,5-8 r_h solo informa: no tiene voto. */
+/* Luz total: q y 2σ de §0 ter por anillo, el total y 0,5-8 r_h, para que el núcleo no tape una falta de fuera. */
 function luzPorAnillo(S) { var cat = new Float64Array(7); S.forEach(function (s) { cat[J.anillo(s)] += s.F; }); return cat; }
 var integrales = null;
 function conservacion(cat) {
@@ -50,10 +56,10 @@ function conservacion(cat) {
     v.forEach(function (x, i) { tot[i] += x; if (a > 2) fuera[i] += x; });
     filas.push(['≤' + J.ANILLOS[a], v]);
   }
-  filas.push(['total', tot], ['0,5-8', fuera, true]);
+  filas.push(['total', tot], ['0,5-8', fuera]);
   return filas.map(function (f) {
-    var q = f[1][0] / f[1][1], ds = 2 * Math.sqrt(f[1][2]) / f[1][1], pot = !f[2] && ds < 1 - 1 / 1.1;
-    return { etq: f[0], q: q, dosSigma: ds, pot: pot, informa: !!f[2], ok: Math.abs(q - 1) <= ds };
+    var q = f[1][0] / f[1][1], ds = 2 * Math.sqrt(f[1][2]) / f[1][1], pot = ds < 1 - 1 / 1.1;
+    return { etq: f[0], q: q, dosSigma: ds, pot: pot, ok: Math.abs(q - 1) <= ds };
   });
 }
 function pasaConservacion(filas) {
@@ -75,9 +81,6 @@ module.exports = { BORDE: BORDE, FONDO: FONDO, BANDA: BANDA, velo: velo, reparto
                    pasaConservacion: pasaConservacion, lectura: lectura, efectoCero: efectoCero, integral: integral, pob: pob, J: J };
 if (require.main !== module) return;
 
-function arg(n, d) { var i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; }
-var DISENO = process.argv.indexOf('--diseno') > 0, PRUEBA = +arg('prueba', 0);
-if (process.argv.indexOf('--prueba') > 0 && !(PRUEBA > 0)) throw new Error('--prueba pide un número mayor que 0');   // si no, mediría
 function leido(ruta, sha) {   // los datos del prerregistro y no otros
   var b = fs.readFileSync(ruta);
   if (crypto.createHash('sha256').update(b).digest('hex') !== sha) throw new Error('no es el fichero del prerregistro: ' + path.basename(ruta));
@@ -195,22 +198,23 @@ if (DISENO) {
   var campo = [1, 2].map(function (p) { return comp.reduce(function (s, q, k) { return s + 2445 / 1.5 * PASO * zona.r.length / 12960000 * Math.pow(10, -0.4 * p * (BORDE + (k + 0.5) * PASO)); }, 0) / modelo(p); });
   console.log('Fuera de la prueba: el tramo siguiente tiene completitud ' + f(completitudHst(TRAMOS).f) + '; cobertura de Hubble en 1-2 r_h, ' + f(100 * celdas(rh, 2 * rh).cobertura, 1) + ' %');
   console.log('Estrellas de campo, si por magnitud fueran tantas como en G 17-18,5: ' + f(100 * campo[0], 2) + ' % de la luz y ' + f(100 * campo[1], 2) + ' % del grano');
-  console.log('\n## Luz total: 2σ por anillo (listón de §0 ter, sin cambios)');
-  console.log(conservacion(new Float64Array(7)).map(function (c) { return c.etq + ' ' + f(c.dosSigma) + (c.pot ? ' se juzga' : c.informa ? ' solo informa' : ''); }).join(' · '));
+  console.log('\n## Luz total: 2σ por anillo (listón de §0 ter; 0,5-8 r_h se añade)');
+  console.log(conservacion(new Float64Array(7)).map(function (c) { return c.etq + ' ' + f(c.dosSigma) + (c.pot ? ' se juzga' : ''); }).join(' · '));
   // Control nulo: cúmulos inventados con Poisson por tramo de magnitud. `real`: estrellas que hay por cada una del modelo.
   var CAMPOS = 4000;
   var brill = mAp.map(function (m, k) { return [num[k], Math.pow(10, -0.4 * m), m]; }).filter(function (b) { return b[2] < BORDE; });
   brill.forEach(function (b) { b[3] = integrales.map(function (e, i) {   // la parte que DR4 trae, según la completitud del simulador
     return integral(J.ANILLOS[i] * rh, Math.min(J.ANILLOS[i + 1] * rh, pob.rtAs), function (r) { return pob.sigma(r) * cD(b[2], r); }) / e.N; }); });
+  var fv = pob.velo(rh, 1, nada, J.MCUT) / pob.S1(-Infinity), nucleo = [1.218, 1.044].map(function (q) { return (q - fv) / (1 - fv); });   // q de dr4_684
   var pc = function (n) { return f(100 * n / CAMPOS, 1) + ' %'; };
   console.log('\n## Control nulo: ' + CAMPOS + ' cúmulos inventados; en cuántos pasa cada prueba');
-  [['modelo perfecto', 1], ['modelo ×1,1', 1 / 1.1], ['modelo ×0,9', 1 / 0.9], ['modelo ×1,2', 1 / 1.2], ['modelo ×0,8', 1 / 0.8], ['perfecto, DR4 con huecos', 1, true]].forEach(function (c) {
-    var ok = 0, solo = {};
+  [['modelo perfecto', 1], ['modelo ×1,1', 1 / 1.1], ['modelo ×0,9', 1 / 0.9], ['modelo ×1,2', 1 / 1.2], ['modelo ×0,8', 1 / 0.8], ['perfecto, DR4 con huecos', 1, true], ['×1,1 y exceso en el núcleo', 1 / 1.1, false, nucleo]].forEach(function (c) {
+    var ok = 0, sin = 0, solo = {};
     for (var i = 0; i < CAMPOS; i++) {
       var cat = new Float64Array(7);
-      for (var a = 1; a < 7; a++) brill.forEach(function (b) { cat[a] += b[1] * poisson(c[1] * b[0] * integrales[a - 1].N * (c[2] ? b[3][a - 1] : 1)); });
-      var fs2 = conservacion(cat); if (pasaConservacion(fs2)) ok++;
-      fs2.forEach(function (q) { if ((q.pot || q.informa) && q.ok) solo[q.etq] = (solo[q.etq] || 0) + 1; });
+      for (var a = 1; a < 7; a++) brill.forEach(function (b) { cat[a] += b[1] * poisson((c[3] && c[3][a - 1] || c[1]) * b[0] * integrales[a - 1].N * (c[2] ? b[3][a - 1] : 1)); });
+      var fs2 = conservacion(cat); if (pasaConservacion(fs2)) ok++; if (pasaConservacion(fs2.slice(0, -1))) sin++;
+      fs2.forEach(function (q) { if (q.pot && q.ok) solo[q.etq] = (solo[q.etq] || 0) + 1; });
     }
     var cz = [0, CERO_V, -CERO_V].map(function (d0) {
       for (var i = 0, n = 0; i < CAMPOS; i++) {
@@ -220,7 +224,7 @@ if (DISENO) {
         if ([1, 2].every(function (p) { return lectura(u[p - 1] / modelo(p) * (1 + (d0 < 0 ? -1 : 1) * (d0 ? cero[p - 1] : 0)), sig[p - 1], cero[p - 1]).estado === 'PASA'; })) n++;
       }
       return pc(n); });
-    console.log(c[0].padEnd(25) + 'luz total ' + pc(ok) + ' (' + Object.keys(solo).map(function (k) { return k + ' ' + pc(solo[k]); }).join(', ') + ') · velo ' + cz[0] + '; con la V corrida al máximo, ' + cz[1] + ' y ' + cz[2]);
+    console.log(c[0].padEnd(27) + 'luz total ' + pc(ok) + ' (sin exigir 0,5-8, ' + pc(sin) + '; ' + Object.keys(solo).map(function (k) { return k + ' ' + pc(solo[k]); }).join(', ') + ') · velo ' + cz[0] + '; con la V corrida al máximo, ' + cz[1] + ' y ' + cz[2]);
   });
   return;
 }
@@ -234,7 +238,7 @@ function tramoDe(v) { return Math.min(TRAMOS - 1, Math.max(0, Math.ceil((v - BOR
 // Las tres pruebas se calculan enteras antes de escribir ninguna: si el guion se para, no se ha visto nada.
 var S = reparto(gaia), sale = ['\n## Luz total contra el modelo'], pasaC;
 filasC = conservacion(luzPorAnillo(S)); pasaC = pasaConservacion(filasC);
-filasC.forEach(function (c) { sale.push(c.etq.padEnd(6) + ' q ' + f(c.q) + '  2σ ' + f(c.dosSigma) + '  ' + (c.pot ? (c.ok ? 'PASA' : 'NO PASA') : c.informa ? 'solo informa' : 'sin potencia')); });
+filasC.forEach(function (c) { sale.push(c.etq.padEnd(6) + ' q ' + f(c.q) + '  2σ ' + f(c.dosSigma) + '  ' + (c.pot ? (c.ok ? 'PASA' : 'NO PASA') : 'sin potencia')); });
 
 sale.push('\n## Velo contra Hubble');
 var tramo = hst.filter(function (s) { return s.r > R0 && s.r <= R1 && s.vg > BORDE && s.vg <= FONDO && H.dentro(s); });

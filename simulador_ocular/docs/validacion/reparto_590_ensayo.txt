@@ -15,7 +15,7 @@ grano del velo: el tramo lleva el 99,6 % de lo que hay bajo el borde; 2σ 0,024,
 ≤4     q 0,935  2σ 0,115  sin potencia
 ≤8     q 0,916  2σ 0,213  sin potencia
 total  q 1,003  2σ 0,044  PASA
-0,5-8  q 1,002  2σ 0,051  solo informa
+0,5-8  q 1,002  2σ 0,051  PASA
 
 ## Velo contra Hubble
 luz del velo  : Hubble / modelo = 1,004 (de 0,966 a 1,043; tiene que caber entre 0,909 y 1,111)  PASA
@@ -44,7 +44,7 @@ grano del velo: el tramo lleva el 99,6 % de lo que hay bajo el borde; 2σ 0,024,
 ≤4     q 0,913  2σ 0,115  sin potencia
 ≤8     q 0,875  2σ 0,213  sin potencia
 total  q 0,889  2σ 0,044  NO PASA
-0,5-8  q 0,893  2σ 0,051  solo informa
+0,5-8  q 0,893  2σ 0,051  NO PASA
 
 ## Velo contra Hubble
 luz del velo  : Hubble / modelo = 0,810 (de 0,779 a 0,842; tiene que caber entre 0,909 y 1,111)  NO PASA
@@ -73,7 +73,7 @@ grano del velo: el tramo lleva el 99,6 % de lo que hay bajo el borde; 2σ 0,024,
 ≤4     q 1,205  2σ 0,115  sin potencia
 ≤8     q 1,237  2σ 0,213  sin potencia
 total  q 1,154  2σ 0,044  NO PASA
-0,5-8  q 1,147  2σ 0,051  solo informa
+0,5-8  q 1,147  2σ 0,051  NO PASA
 
 ## Velo contra Hubble
 luz del velo  : Hubble / modelo = 1,206 (de 1,159 a 1,252; tiene que caber entre 0,909 y 1,111)  NO PASA
@@ -84,4 +84,3 @@ Pasadas: desde +∞ 4; desde −∞ 5. T = 0,2039 % (listón 0,30 %); control, p
 PASA
 
 ══ Veredicto: NO SE PUEDE TODAVÍA — no pasa: luz total, velo contra Hubble
-
