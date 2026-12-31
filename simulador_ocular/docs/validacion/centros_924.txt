@@ -166,6 +166,9 @@ cambian 9 filas, y solo en AR y Dec
 Medido el 2026-12-31, después de publicar la enmienda (0cb99f7). «La rama» es el catálogo con nueve centros corregidos; «el nuevo», el mismo
 con UGC 6132 y NGC 1275 en la posición de ICRF2. Órdenes: `harness_924_centros.js posiciones --catalogo <el de antes>` y
 `harness_924_centros.js nucleo --catalogo <el que toque> --dso <banco publicado>`. ICRF2: VizieR I/323, por vizier.idia.ac.za.
+«El nuevo» no está en ningún commit. Para rehacerlo, añade a mapa/datos/posiciones_hyperleda.tsv (con tabuladores) la fila
+NGC 1275, UGC 2669, 03 19 48.2, +41 30 42, 12429, y corre `python3 scripts/gen_galaxias.py`. La regla 5 se midió con él puesto en
+el repo: `nucleo --gaia <carpeta>` y luego `node scripts/spike_915_catalogo.js detalle <carpeta> 2048 0/1 "UGC 6132" "NGC 1275"`.
 
 == Regla 1 enmendada: HyperLEDA, NED o ICRF2 ==
 galaxia       PGC     F: G, ″ al RC3   HyperLEDA (redondeada)        ″ a F   NED (redondeada)              ″ a F   RefCode NED           ICRF2 (redondeada)            ″ a F   se escribe

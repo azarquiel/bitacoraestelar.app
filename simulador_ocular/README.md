@@ -634,9 +634,11 @@ modelo, no el entorno. El guardián de todo esto es
   único ausente deja `(1-w)·perfil ≈ 0` en su píxel de lienzo. Candidatos
   (cierre morfológico de la máscara de ausencia, o dejarlo estar) por medir.
 - **Núcleos a más de 4″ del centro del catálogo**: se toman por estrellas. Si el
-  equipo alcanza el núcleo, la galaxia sale con luz de más (UGC 6132, ×5,1 con
-  300 mm); si no, el núcleo se borra de la foto. Se conocen catorce, y se
-  arregla corrigiendo esos centros en los datos (#924, ADR 0073).
+  equipo alcanza el núcleo, la galaxia sale con luz de más (NGC 1275, ×1,76 con
+  300 mm); si no, el núcleo se borra de la foto. Quedan NGC 1275, NGC 1068 y
+  NGC 3031 (#924, ADR 0074 y 0077); otras diez ya tienen el centro corregido en
+  los datos. En NGC 1275 no basta con eso: la máscara de una estrella vecina
+  tapa el núcleo.
 
 Los tests de todo esto están en `scripts/test_difuso.js` (`node
 scripts/test_difuso.js`), incluidos los que fijan la monotonía y la continuidad

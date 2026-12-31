@@ -26,6 +26,10 @@ const L = require('./lib_parche_produccion.js')(R), B = require('./lib_bajar_par
 const PUB = require('./lib_parche_publicado.js')(RAIZ, P, window.BitacoraPNG16, op('dso') ? [op('dso')] : []);
 if (op('catalogo')) require(op('catalogo'));   // después de las librerías: lib_banco_dso.js carga el del repo encima
 const CAT = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
+if (op('catalogo')) {                          // ya pasó: la opción no hacía nada y se medía el del repo sin aviso
+  const w = {}; new Function('window', fs.readFileSync(op('catalogo'), 'utf8'))(w);
+  require('assert').ok(JSON.stringify(window.BITACORA_GALAXIAS) === JSON.stringify(w.BITACORA_GALAXIAS), 'el catálogo en uso no es el de --catalogo');
+}
 const FIXTURE = path.join(RAIZ, 'scripts/fixtures/gaia/nucleos_924.csv');
 
 // [alt del catálogo, G de F, distancia de F al RC3 en ″]: tabla del #924 y, en las dos últimas de las catorce, posthoc.txt.
@@ -116,7 +120,7 @@ async function posiciones() {
     if (rc3.length !== 1) return o.nombre.padEnd(13) + ' el RC3 da ' + rc3.length + ' filas';
     const pgc = rc3[0].PGC.replace(/\D/g, '');
     const fuentes = await Promise.all([
-      vizier('VII/237/pgc', '&-out=PGC,RAJ2000,DEJ2000&PGC=' + pgc).then(l => ({ ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) })),
+      vizier('VII/237/pgc', '&-out=PGC,RAJ2000,DEJ2000&PGC=' + pgc).then(l => l.length ? { ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) } : { hay: 0 }),
       ned(pgc).then(p => ({ ra: p.Position.RA, dec: p.Position.Dec, ref: p.Position.RefCode || '' })),
       vizier('I/323/icrf2', '&-out=RAJ2000,DEJ2000' + conoV(o.g, 15)).then(l => l.length === 1 ? { ra: sexa(l[0].RAJ2000, true), dec: sexa(l[0].DEJ2000) } : { hay: l.length })
     ].map(p => p.then(e => { if ('hay' in e) return { txt: [e.hay + ' fuentes', ''], d: Infinity }; const q = redondea(e.ra, e.dec); return Object.assign(q, { ref: e.ref, d: distAs(q.ra, q.dec, F[0], F[1]) }); },
