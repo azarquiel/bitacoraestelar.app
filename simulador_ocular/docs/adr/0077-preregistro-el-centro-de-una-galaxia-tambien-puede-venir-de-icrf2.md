@@ -1,6 +1,6 @@
 Fecha: 2026-12-31
 Estado: prerregistro, enmienda posterior a los datos; la aceptó el dueño el 2026-12-31, antes de escribirla
-Enmienda a: [ADR 0074](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) (regla 1: admite ICRF2; NGC 2470 sale de las catorce)
+Enmienda a: [ADR 0074](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) (regla 1: admite ICRF2; reglas 1 y 6: una galaxia con ficha no se mueve sin ella; regla 4: cambian sus filas; regla 7: el test vigila trece; NGC 2470 sale de las catorce)
 Ticket #924. Toca datos: `mapa/datos/posiciones_hyperleda.tsv` y lo que sale de él.
 
 # 0077 · El centro de una galaxia también puede venir de ICRF2, y NGC 2470 sale de la lista
@@ -20,7 +20,8 @@ La búsqueda posterior está en [`nucleos-de-cinco-galaxias-posiciones-publicada
 - Con el centro del RC3, la regla 4 da P = 99,9 % en UGC 6132 y 97,5 % en NGC 1275, y la 5, ×5,10 y ×1,76. Sin contar F, ×1,00
   y ×1,12 (`centros_924.txt`).
 
-Lo que **no** se ha medido, y puede fallar: las reglas 4, 5 y 7 con esos dos centros nuevos.
+Lo que **no** se ha medido, y puede fallar: las reglas 4, 5 y 7 con esos dos centros nuevos. En NGC 1275 ya se sabe, por
+geometría y sin haber medido, que lo esperable es que falle (ver «Signo predicho»). Lo encontró la revisión de este prerregistro.
 
 ## Decisión
 
@@ -31,13 +32,14 @@ F, las distancias, los redondeos y todos los listones son los del 0074. Cambian 
 Si ni HyperLEDA ni NED cumplen, **ICRF2** (Ma+ 2009, IERS TN 35; Fey+ 2015, AJ 150, 58; VizieR I/323): la fuente que esté a 15″ o
 menos del centro del RC3. Tiene que haber una y solo una. Se redondea a 0,1 s y 1″ y, ya redondeada, tiene que quedar a **2,0″ o
 menos de F**. Si no hay ninguna o hay más de una, no cumple; si el servicio no contesta, se repite. Se consulta y se apunta en
-las quince, y solo decide donde las otras dos no cumplen: las nueve ya corregidas no cambian.
+las quince, y solo decide en las trece de la lista donde las otras dos no cumplen: las nueve ya corregidas no cambian.
 
 NGC 3313 queda fuera: se apunta lo que salga y no se mueve. Sigue en el caso 4 de la regla 3 del 0074.
 
 **Independencia.** ICRF2 se publicó en 2009 y mide con radio (VLBI); las últimas observaciones de estas tres son de 2008, 1996 y
-2008. Gaia empezó a observar en 2014. Los ejes de Gaia se orientan con cuásares del ICRF, pero la posición de cada fuente la mide
-Gaia. ICRF2 solo lleva fuentes extragalácticas: si F coincide con una, no es una estrella. Es lo que la regla 2 no pudo juzgar.
+2008 (VizieR I/323, consultado el 2026-12-31). Gaia empezó a observar en 2014. Los ejes de Gaia se orientan con cuásares del
+ICRF, pero la posición de cada fuente la mide Gaia. ICRF2 solo lleva fuentes extragalácticas, y en estas tres coincide con F a 0,00″ sin redondear: ahí F no es una estrella.
+Eso vale para estas tres y a esa distancia, no para una que cumpla por los 2,0″. La regla 2 del 0074 sigue sin juzgar.
 
 El texto que se escribe coincide con F redondeada, porque las dos miden el mismo punto. Lo que cambia es de dónde sale.
 
@@ -51,22 +53,44 @@ regenerar y pase la regla 6. El 0074 lo aplicó a NGC 1068 sin tenerlo escrito; 
 La fuente de G 16,13 que el #924 tomó por su núcleo es una estrella de la Vía Láctea: paralaje de 0,790 ± 0,047 mas (16,7 σ),
 RUWE 0,97, y SDSS la clasifica como estrella. El centro de la galaxia está a 9,75″ de ella según SDSS y a 10,0″ según 2MASS. En el
 centro de SDSS, a 0,09″, hay otra fuente de Gaia, de G 19,35, a 3,83″ del centro del RC3: dentro de las 4″ de `centroGalaxiaAs`.
-**El simulador ya respeta su núcleo**, con 0,17″ de margen, y borrar la estrella es lo correcto.
+**El simulador ya respeta su núcleo**, con 0,17″ de margen, y borrar la estrella es lo correcto: su máscara mide 6,67″ y no llega
+al núcleo. Es geometría; con la regla 4 no se ha medido.
 
-Las catorce pasan a ser **trece**. El test vigila trece, y las dos filas de NGC 2470 salen de la regla 4, que queda en 14 filas:
-trece con 80 mm 30x y NGC 4026 con 300 mm 300x. Los controles del 0074 no se rehacen.
+Las catorce pasan a ser **trece**. El test vigila trece, y las dos filas de NGC 2470 salen de la regla 4. Los controles del 0074 no
+se rehacen. NGC 2470 era uno de los de la regla 3: sin ella, C acierta en 9 de 13 y en 38 de 52 (73 %, listón 85 %), así que
+sigue sin juzgar y NGC 3313 sigue en el caso 4.
 
 ### Qué se mide
 
-Con UGC 6132 y NGC 1275 movidas:
+Con UGC 6132 y NGC 1275 movidas. «La rama» es el catálogo del commit 3d4a87f, con nueve corregidas.
 
-- **Regla 4**, P < 5 % en las dos con 80 mm 30x, con su nula a 1 % o menos. Las otras doce filas tienen que salir igual que antes.
-- **Regla 5**, factor a un 5 % o menos de ×1,00 y ×1,12 con 300 mm 120x. La que se aparte se explica.
+- **Regla 4**, en 16 filas: las trece con 80 mm 30x, NGC 4026 con 300 mm 300x y, nuevas, UGC 6132 y NGC 1275 con 300 mm 120x. El
+  listón es el del 0074: P < 5 %, con su nula a 1 % o menos. Las filas nuevas se miden también con el catálogo de la rama. Las
+  doce filas de las que no se mueven tienen que salir como en la rama, a 0,1 puntos o menos. Tres de ellas no pasan y seguirán
+  sin pasar: NGC 1068 (93,8 %), NGC 3031 (82,7 %) e IC 342 (15,6 %).
+- **Regla 5**, factor a un 5 % o menos de ×1,00 y ×1,12 con 300 mm 120x. La que se aparte se explica y cuenta como no cumplida.
 - **Regla 7**, once filas distintas frente al catálogo de antes, y dos frente al de la rama; solo la posición. El test da once
   verdes y dos rojos, NGC 1068 y NGC 3031.
 
-**Si algo no cumple:** lo mismo que en el 0074. Consta, el #924 no se cierra y decide el dueño. No se toca ni el centro ni el
-radio para que pase.
+### Qué pasa con el centro según lo que salga
+
+Para cada una de las dos, por separado, mirando sus dos filas de la regla 4 (80 y 300 mm):
+
+1. Las dos pasan: se queda movida.
+2. P sube más de 1 punto frente a la rama en alguna: **vuelve al centro del RC3**, aunque en la otra mejore. Cuenta como no
+   corregida y el test la da en rojo.
+3. No sube en ninguna, pero alguna no pasa: se queda movida, como IC 342, y consta como no cumplida.
+
+Si una fila no juzga porque falla su nula, esa galaxia vuelve al centro del RC3. No se toca el radio de 4″ ni la máscara para que
+pase. Si una vuelve, las cuentas de la regla 7 son diez filas y una, y el test da diez verdes y tres rojos.
+
+**Aunque todo salga bien, el #924 no se cierra:** quedan NGC 1068, NGC 3031 e IC 342. Decide el dueño.
+
+### Qué cambia en el arnés, antes de medir
+
+`scripts/harness_924_centros.js`: `posiciones` consulta ICRF2, y ahí un cono sin fuentes es «ninguna», no un fallo del servicio;
+NGC 2470 sale de la regla 4 y entran las dos filas de 300 mm 120x, con el límite de magnitud de la regla 5 (G 15,40).
+`scripts/test_galaxias_sin_bt.js` exige trece y `ESPERADOS` baja de cinco a dos.
 
 ## Lo que pide `CODING_STANDARDS.md`
 
@@ -74,12 +98,16 @@ radio para que pase.
   - ICRF2 sigue en el centro del RC3: a 4,6, 4,8 y 5,2″ de F, y a 3,7″ o más tras el redondeo. Rechazado con 1,7″ de margen.
   - La fuente de ICRF2 es otra y cae ahí por azar: 3414 fuentes en todo el cielo dan 4,5·10⁻⁶ por círculo de 15″. En las quince,
     7·10⁻⁵.
+  - Mover el centro y empeorar la imagen: lo rechaza el punto 2 de «Qué pasa con el centro». La regla 5 sola no lo vería.
   - No mover el centro: P = 99,9 y 97,5 % frente a 5 %; ×5,10 y ×1,76 frente a ×1,00 y ×1,12, un 410 y un 57 % de más.
 - **Potencia en todo el rango libre, grados de libertad, forma frente a amplitud:** no aplica; no se ajusta nada.
 - **Referencia no degenerada:** la del 0074, la misma foto sin quitar estrellas.
-- **Signo predicho:** P y el factor bajan en las dos. En UGC 6132, a 0 % y ×1,00. En NGC 1275 hay otras dos fuentes que tocan sus
-  2″, de G 15,9 y 19,0. La que quede a más de 4″ del centro nuevo se seguirá quitando y P no bajará a 0, como en IC 342. La que
-  quede dentro se respeta y puede dejar el factor por debajo de ×1,12, nunca por encima.
+- **Signo predicho:**
+  - UGC 6132: P baja a 0 % y el factor a ×1,00. No hay otra fuente que toque sus 2″.
+  - NGC 1275: **se espera que no pase la regla 4.** Tiene al lado una fuente de G 15,91, a 2,15″ del centro del RC3 y a 6,41″ del
+    nuevo: hoy se respeta y pasará a quitarse. Su máscara mide 7,13″ y está a 6,74″ de F, así que tapa el 59 % del círculo de 2″
+    del núcleo. Con 80 mm, P baja desde 97,5 % sin llegar al 5 %. Con 300 mm 120x hoy F se ve y se conserva, y P sube: se espera el
+    caso 2, y que vuelva al RC3. La otra, de G 18,9, pasa de 5,29 a 3,76″ y se respeta. El factor baja a ×1,12 o algo más.
 - **Alcance:** las quince del 0074. Que ICRF2 valga para el resto del catálogo no se mira.
 - **Controles del mismo régimen y control nulo medido:** los de la regla 4 del 0074, con las mismas galaxias.
 - **Juez que no supone la constante:** no se barre ninguna. La regla 4 mide alrededor de F, no del centro escrito.
@@ -89,6 +117,15 @@ radio para que pase.
 - **Quitar el corte de 2016 en NED.** Las tres referencias son de VLBI, pero el corte protege también a las otras galaxias, y
   NED puede cambiar mañana su posición preferida por la de Gaia. ICRF2 no cambia.
 - **ICRF3.** Es de 2020, posterior a Gaia.
-- **Las placas de 1981 a 1990** (Clements; Argyle y Eldridge). Caen a entre 0,18 y 0,42″ de F y apoyan lo mismo, pero están en
+- **Las placas publicadas de 1981 a 1990** (Clements; Argyle y Eldridge). Caen a entre 0,18 y 0,42″ de F y apoyan lo mismo, pero están en
   B1950, y pasarlas a J2000 añade un paso nuestro.
-- **Corregir también el centro de NGC 2470.** Hoy se ve bien. Es otro cambio, y no lo pide el #924.
+- **Corregir también el centro de NGC 2470.** El simulador ya respeta su núcleo. Es otro cambio, y no lo pide el #924.
+- **Recortar la máscara de una estrella vecina para que no tape un núcleo.** Arreglaría NGC 1275, pero cambia el pintado de todas
+  las galaxias. Es otro ticket.
+
+## Revisión del prerregistro
+
+Un subagente con contexto limpio revisó el commit 3d4a87f y encontró siete huecos, cerrados aquí antes de tocar datos o arnés: la
+predicción de NGC 1275 era errónea; no se decía qué pasa con un centro que empeora la imagen; «igual que antes» no decía antes de
+qué; la coincidencia con ICRF2 se daba por veredicto; había enmiendas al 0074 sin declarar; el arnés no podía medirlo, y la regla no
+constaba en el ticket.
