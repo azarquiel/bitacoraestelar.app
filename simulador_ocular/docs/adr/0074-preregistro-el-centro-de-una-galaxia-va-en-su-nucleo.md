@@ -99,10 +99,11 @@ El caso malo del 3 es que F sea el núcleo y las dos externas sigan en el centro
 - **F es el núcleo:** en NGC 4026 y NGC 2470, cuyo pico ya se conoce, C cae a 2,0″ o menos de F; y en 12 o más de las
   catorce.
 - **F no es el núcleo:** en las catorce se suma a la foto una estrella de G 13,72, la de NGC 3313, a 4,5″ del núcleo (cuatro
-  veces: N, S, E y O), y se tapan 5″ alrededor de ella en vez de alrededor de F. C sigue a 2,0″ o menos del núcleo en el
+  veces: N, S, E y O), y se tapan 5″ alrededor de ella en vez de alrededor de F, que se tapa a 3″ como cualquier otra
+  fuente de G ≤ 20. C sigue a 2,0″ o menos del núcleo en el
   85 % o más de las 56 pruebas. La estrella es A·(1 + r²/s²)^(−3/2), con s = 0,72″ (1,1″ de anchura a media altura,
   `PS1.seeingAs`) y alas r⁻³, la ley de `ps1RadioMascaraAs`. A = 10^(−0,4·13,72) / (2π s² k), donde k es la escala de cuentas
-  a flujo que pone `ps1AnclarACatalogo` en esa galaxia con el catálogo de antes.
+  a flujo que pone `ps1AnclarACatalogo` en esa galaxia con el catálogo de antes y sin límite de magnitud.
 
 Si falla uno, C no juzga y NGC 3313 va al caso 4.
 
