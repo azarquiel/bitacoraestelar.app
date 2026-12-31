@@ -501,17 +501,15 @@ for (var ix = -nx; ix < nx; ix++) for (var iy = -nx; iy < nx; iy++) {
   p5[a].d.push((Iloc - Irad) / (Fcielo + Irad));
 }
 function p95(v) { var s = v.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(0.95 * (s.length - 1))]; }
-console.log('\n── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala ' + L5.toFixed(1) + '" (listón p95 < 0,1 mag)');
+console.log('\n── Pregunta 5: |m_res(x,y) − m_res(r)| a la escala ' + L5.toFixed(1) + '" (informativo: §0 quinquies retiró el listón de 0,1 mag)');
 console.log('── Pregunta 6: contraste RMS de la luz no resuelta δI/(Fcielo+⟨I⟩) contra Cmin del grano = ' +
             CminG.toExponential(2));
 console.log('anillo   celdas  p95|Δm|  máx|Δm|  pregunta 5      RMS δI/I   RMS/Cmin');
-var pasaQ5 = true;   // §0 bis: p95 ≤ 0,1 en todo anillo con celdas
 for (k = 0; k < NA; k++) {
   var c5 = p5[k];
   if (!c5.dm.length) { console.log(ETQ[k].padEnd(8) + '  (sin celdas)'); continue; }
   var q95 = p95(c5.dm), mx = Math.max.apply(null, c5.dm);
   var rms = Math.sqrt(c5.d.reduce(function (acc, d) { return acc + d * d; }, 0) / c5.d.length);
-  if (q95 > 0.1) pasaQ5 = false;
   console.log(ETQ[k].padEnd(8) + String(c5.dm.length).padStart(7) + q95.toFixed(3).padStart(9) +
               mx.toFixed(3).padStart(9) + (q95 < 0.1 ? '  radial vale' : '  local').padEnd(16) +
               rms.toExponential(2).padStart(11) + (rms / CminG).toFixed(3).padStart(11));
@@ -524,8 +522,8 @@ if (!potDeriva.some(Boolean)) fallos.push('criterio 3 (§0 quater) sin potencia 
 else if (!pasaC3) fallos.push('criterio 3 (§0 quater)');
 if (!potCons) fallos.push('conservación sin potencia en ningún anillo');
 else if (!pasaCons) fallos.push('conservación contra el modelo');
-if (!pasaQ5) fallos.push('p95 |Δm_res| ≤ 0,1');
-console.log('\n══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): ' + (fallos.length ? 'NO SE PUEDE TODAVÍA — falla: ' + fallos.join(', ') : 'SÍ'));
+console.log('\n══ Veredicto (§0 bis, conservación de §0 ter, criterio 3 de §0 quater): ' + (fallos.length ? 'NO SE PUEDE TODAVÍA — falla: ' + fallos.join(', ') : 'SÍ en estas tres') +
+            '\n   La cuarta, el fondo local (§0 quinquies), la mide scripts/spike_591_m13.js sobre DR4.');
 
 /* ── Atribución (#590, spike): catálogo contra el modelo por anillo × rango ───
    Solo con --atribucion. Mide, no corrige: no toca producción ni el velo

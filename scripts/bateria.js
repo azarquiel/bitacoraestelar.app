@@ -95,6 +95,13 @@ var rapida = args.indexOf('--rapida') >= 0;
 var solo = opcion('--solo');
 var trabajos = Number(opcion('-j')) || CONCURRENCIA_DEFECTO;
 
+// Sin --allow-net, --permission no cierra la red: --rapida correría con ella abierta y sin decirlo (#911).
+if (rapida && !process.allowedNodeEnvironmentFlags.has('--allow-net')) {
+  console.error('--rapida necesita Node 26, el que usa CI: este es ' + process.version
+    + ' y no tiene --allow-net, con la que se cierra la red a los tests.');
+  process.exit(1);
+}
+
 var ficheros = fs.readdirSync(DIR)
   .filter(function (f) { return /^test_.*\.js$/.test(f); })
   .filter(function (f) { return !(rapida && LENTOS.indexOf(f) >= 0); })

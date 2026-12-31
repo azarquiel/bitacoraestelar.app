@@ -47,7 +47,7 @@ https://bitacoraestelar.app/wp-json/bitacora/v1/resolver?q=M42   # resolver un o
 
 ## Desarrollo
 
-Requisitos: Node.js, PHP 8.5 y Python 3 (solo para regenerar catálogos).
+Requisitos: Node.js 26, PHP 8.5 y Python 3 (solo para regenerar catálogos).
 
 ```bash
 # Hook de pre-commit (sintaxis de JS, PHP y Python), una vez por clon
