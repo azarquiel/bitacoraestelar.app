@@ -260,7 +260,8 @@ Se conocen y no se corrigen. En 0-30″, sobre t, NGC 6388 / NGC 6441 / M54 (`se
   vistos la luz cuadra y el número menos: en 0-30″ hay de 0,68 (NGC 6752) a 1,32 (M3) filas por
   estrella de HST.
 - **5″ centrales** (`centro.txt`, no vota): falta luz en M2 (0,546 ± 0,129) y M3 (0,734 ± 0,129);
-  sobra en 47 Tuc (1,268 ± 0,051) y M5 (1,257 ± 0,093). Resuelto en la enmienda del final (#846).
+  sobra en 47 Tuc (1,268 ± 0,051) y M5 (1,257 ± 0,093). Cerrado sin cambios en la enmienda del final
+  (#846), que no midió M5.
 - **Huecos de HST:** en M54, 60-132″, el 16,8 % de la referencia es la propia DR3, y ahí el cociente
   da 1 por construcción. En los otros ocho anillos, 3,9 % como mucho (`aisladas.txt`).
 - **Completitud de HST:** solo está medida en M13 (`completitud_657.txt`). Si en el núcleo de los
@@ -385,7 +386,8 @@ sobre el sorteo. «Mixta» es Gaia hasta G 16 y Hubble para las más débiles:
 
 - **Causa:** a ≤ 30″ el render no pinta nada más débil que V 15,24 con 400 mm, ni que V 16,50 con
   1000 mm, porque lo tapa el brillo del cúmulo (`m_res`). «Mixta» solo cambia filas de G > 16.
-- **Inventar tampoco se vería** si lo inventado es de G > 16, por el mismo corte.
+- **Inventar tampoco se vería** con 400 mm si lo inventado es de G > 16, por el mismo corte. Es un
+  razonamiento: no se ha simulado. Con 1000 mm el corte deja pasar hasta V 16,50 y no vale.
 - **«Solo Hubble» sí sube en casos sueltos:** a 300 mm y ≤ 30″, 47 Tuc (58,1 frente a 51,5), NGC 2808
   (15,5 frente a 9,7) y M3 (26,0 frente a 25,0); a ≤ 10″, sobre todo M2 a 400 mm (17,6 frente a 11,5) y
   a 1000 mm (43,1 frente a 35,2). Ahí cambian las brillantes, no las que faltan.
@@ -399,6 +401,10 @@ En M3 la diferencia son tres estrellas y no permite decidir.
 
 **Límites.**
 
+- No se midió el equipo de referencia del ADR 0041 (200 mm), ni NGC 6388, NGC 6441 y M54, donde Gaia
+  trae menos estrellas que Hubble en 0-30″ (0,64, 0,66 y 0,79).
+- Lo que «solo Hubble» suma en 47 Tuc a 300 mm sale casi todo entre 10 y 30″ (a ≤ 10″, 3,9 frente a
+  3,8). Ahí no se ha mirado si las brillantes de Hubble son dudosas.
 - Todo depende de que `m_res` sea correcto. Si un cambio deja pasar estrellas más débiles en el núcleo,
   hay que repetir la cuenta.
 - La referencia de HST de este ADR lleva esas saturadas. No se ha mirado cuánto pesan en NGC 6388,
