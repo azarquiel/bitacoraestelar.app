@@ -166,7 +166,8 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   el render los pinta como **velo de fondo** (cielo extra), que en M7 vale
   21,0 mag/arcsec², más brillante que un cielo oscuro. La placa del DSS no
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
-  paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
+  paga sonda + consulta ordenada + agregado, o va directa a la cadena si lo
+  dice la pista (M7: 82-86 s, #813); el
   indicador cuenta los segundos y lo explica a partir de los 8. Si el campo se
   pide por partes, la explicación sale en el aviso bajo la imagen (`#sim-aviso`):
   en el círculo no cabe con un ocular de campo estrecho o en el móvil. Después queda
@@ -1067,8 +1068,8 @@ todo el render, por debajo no se baja— y un techo por origen:
 El coste de dibujar va con el **cuadrado del lado** (720→1080 es 2,25×; 720→1440, 4×), y
 se lo llevan los bucles por píxel: los `Float32Array(lado²)`, `adaptacionLocal` →
 `desenfocar` (dos lienzos, `putImageData` + `getImageData` por pasada), `repararNucleos` y
-el `createImageData` de `pintarFot`. Las estrellas son las mismas: solo crece el área de
-sus gradientes.
+el `createImageData` de `pintarFot`. Las estrellas son las mismas: solo crece el área que
+ocupan.
 
 Que se pueda subir sin retocar nada es porque **el render es invariante de escala**: todo
 sale de `ctx.canvas.width` —la escala `escv`, el `pxPorAs`, el radio de desenfoque

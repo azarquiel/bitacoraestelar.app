@@ -1,0 +1,59 @@
+# #929: pintarFot sin cuentas repetidas. Coste e imagen en Chrome, main frente a la rama.
+
+HeadlessChrome/159.0.0.0, 31-12-2026, de 16:22 a 16:25. Una tanda de `node scripts/medir_coste_chrome.js --raiz <main>,<copia>,. --n 30 --arana`: los
+tres árboles en la misma página, alternados muestra a muestra. main y copia son 75c1b9b; la rama es 039066d. Lienzo de 720 px, campo aparente de 68°.
+Carga de la máquina: 4,1 al empezar y 4,8 al acabar. Mediana de 30 muestras (ms). «Con niebla» es luz difusa uniforme en todos los píxeles.
+
+campo | luz difusa | main | copia | rama | copia/main | rama/main
+M45, 200 mm, 30× | sin luz difusa | 78.7 | 80.2 | 67.6 | 1.019 | 0.859
+M45, 200 mm, 30× | con niebla | 194.9 | 193.4 | 187.5 | 0.992 | 0.962
+M45, 406 mm, 52× | sin luz difusa | 83.7 | 83.3 | 74.3 | 0.995 | 0.888
+M45, 406 mm, 52× | con niebla | 196.3 | 196.7 | 190.0 | 1.002 | 0.968
+M13, 406 mm, 52× | sin luz difusa | 55.6 | 55.6 | 45.1 | 1.000 | 0.811
+M13, 406 mm, 52× | con niebla | 177.6 | 177.1 | 168.5 | 0.997 | 0.949
+M45, 200 mm, 200× | sin luz difusa | 59.9 | 59.6 | 44.2 | 0.995 | 0.738
+M45, 200 mm, 200× | con niebla | 174.7 | 173.1 | 152.5 | 0.991 | 0.873
+
+La medida vale si main y copia difieren menos de un 5 %. El listón del ticket, sin luz difusa, es bajar al menos un 10 % en los tres primeros campos;
+con niebla, no pasar de main más ese margen del 5 %.
+
+## Tandas anteriores
+
+Todas del mismo día, con main y copia en 75c1b9b.
+
+14:32 a 14:42, 74c4f29, cuatro rondas por árbol (su tabla, en a26cd8f). Descartada con su código: la curva de tono con log y exp rompía scripts/test_difuso.js, y la niebla de
+entonces dejaba píxeles vacíos.
+15:07 a 15:19, código intermedio sin commit, cuatro rondas por árbol. No vale por carga ajena: copia/main de 0,600 a 1,090; rama/main de 0,563 a 0,795.
+15:27 a 15:40, render de 83c7704, cuatro rondas por árbol. No vale por carga ajena: copia/main de 0,833 a 1,012; rama/main de 0,882 a 1,734: la rama salió más lenta en
+seis de las ocho medianas. Era la última de cada ronda y la carga pasó de 4 a 22 mientras se medía. Desde aquí los árboles se alternan
+muestra a muestra.
+16:16 a 16:19, 83c7704, misma orden que la definitiva. Vale, y no cumple: M45 a 406 mm se queda por debajo del 10 %. Después se quitó la ida y vuelta de
+la cruz sobre una estrella (039066d), que el ticket ya nombraba, y se midió una sola vez más, con el mismo método y el mismo listón:
+
+campo | luz difusa | main | copia | rama | copia/main | rama/main
+M45, 200 mm, 30× | sin luz difusa | 80.8 | 81.2 | 72.2 | 1.005 | 0.894
+M45, 200 mm, 30× | con niebla | 197.0 | 199.5 | 196.7 | 1.013 | 0.998
+M45, 406 mm, 52× | sin luz difusa | 84.4 | 85.2 | 77.0 | 1.009 | 0.912
+M45, 406 mm, 52× | con niebla | 195.1 | 196.1 | 194.2 | 1.005 | 0.995
+M13, 406 mm, 52× | sin luz difusa | 54.9 | 54.1 | 45.5 | 0.985 | 0.829
+M13, 406 mm, 52× | con niebla | 176.9 | 177.6 | 168.4 | 1.004 | 0.952
+M45, 200 mm, 200× | sin luz difusa | 63.4 | 61.7 | 46.6 | 0.973 | 0.735
+M45, 200 mm, 200× | con niebla | 173.9 | 175.3 | 155.9 | 1.008 | 0.896
+
+## Imagen
+
+Huella FNV-1a de los píxeles pintados en ocho escenas, las de `escenas()` en el guion. La misma huella es la misma imagen, píxel a píxel. Con araña
+salen de la tanda definitiva; sin araña, de `--raiz <main>,. --n 1`; el caso malo, de `--raiz <malo> --n 1 --arana`.
+
+campo | araña | main | rama | caso malo
+M45, 200 mm, 30× | sí | 5c8ddd34 | 5c8ddd34 | 5c8ddd34
+M45, 406 mm, 52× | sí | ddc8a5ce | ddc8a5ce | ddc8a5ce
+M13, 406 mm, 52× | sí | e0198f5 | e0198f5 | e0198f5
+M45, 200 mm, 200× | sí | 55dd1aad | 55dd1aad | f412f5b2
+M45, 200 mm, 30× | no | 9c652a57 | 9c652a57 | sin medir
+M45, 406 mm, 52× | no | dbed5f98 | dbed5f98 | sin medir
+M13, 406 mm, 52× | no | 21823746 | 21823746 | sin medir
+M45, 200 mm, 200× | no | 8dd0ee5f | 8dd0ee5f | sin medir
+
+Caso malo: la rama con `var enEstrella = enPintado;` en `pintarFot`. Solo puede verse a 200×, el único campo donde la estrella y la luz difusa van sobre
+cielos distintos.

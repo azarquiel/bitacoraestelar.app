@@ -2967,13 +2967,16 @@ guion y la regla de `7920656`.
 | qué | M13 con DR4 | listón | juguete sano |
 |---|---|---|---|
 | pasadas hasta quedarse quieto, desde +∞ y desde −∞ | 3 y 3 | menos de 60 | mediana 4 y 4 |
-| T en 0,5-8 r_h | 0,1870 % | ≤ 0,30 % | mediana 0,08 %, p95 0,3179 % |
+| T en 0,5-8 r_h | 0,1870 % | ≤ 0,30 % | mediana 0,08 % (campos nuevos), p95 0,3179 % (campos del listón) |
 | T del control, parar en 2 pasadas | 0,3785 % | > 0,30 % | mediana 1,52 % |
 
 - El signo sale como se predijo: ninguna estrella que solo vea −∞, y la luz que
   cambia de lado está en 0,5-1 r_h (0,1501 %) y 1-2 r_h (0,0368 %). Más allá, 0.
 - T es más del doble de la mediana del juguete, y queda dentro de lo que dan los
   campos sanos. No se lee como apelotonamiento.
+- Corrección al cerrar #591: el «8 pasadas o menos» de «Límites declarados» vale para el
+  juguete con DR4; en el primero (`juguete_591.txt`) el máximo es 9. No cambia
+  la regla.
 - **El control pasa por poco.** M13 se queda quieto antes que el modelo, así que
   parar en 2 pasadas estropea menos. La regla puede decidir, pero en M13 caza
   peor el parar antes de tiempo que en el juguete. Que nada cambie se comprueba
@@ -3259,7 +3262,7 @@ prerregistrado no pasa. Lo que sí queda decidido:
 el criterio 3, la conservación contra el modelo y el fondo radial. Los
 prerrequisitos nuevos son #590 (el modelo cuadra con el catálogo) y #591
 (`m_res(x, y)` en el arnés). No se abre ticket de implementación y #542 sigue
-abierto.
+abierto. **La condición del fondo la sustituye §0 quinquies (#591): pasa.**
 
 ## Alcance y regla de parada (2026-11-30, escrito ANTES del spike #657)
 
