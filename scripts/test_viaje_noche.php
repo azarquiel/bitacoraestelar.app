@@ -185,14 +185,38 @@ eq($ids(bitacora_viajes_candidatos(array($v('2026-08-04', '22:00', '', 1)), '202
 eq($ids(bitacora_viajes_candidatos(array($v('2026-08-05', '22:00', '', 1)), '2026-08-06', '01:30')),
    array(1), 'sin fin, la salida de esa noche sigue saliendo por su noche');
 
-// Salida entera de madrugada (comienzo y fin antes de las 12:00): la Noche
-// tiene que ser la fecha del día ANTERIOR a esas horas de reloj. Si se pone
-// la fecha del reloj (el error típico al dar de alta la salida), la ventana
-// se calcula un día tarde y el registro de observaciones no encuentra viaje.
+// Salida entera de madrugada (comienzo y fin antes de las 12:00): la Noche es la
+// fecha del día ANTERIOR a esas horas de reloj, pero es fácil fecharla con la del
+// reloj. Las dos se encuentran; la fecha del reloj, solo si nadie más contiene la hora.
 eq($ids(bitacora_viajes_candidatos(array($v('2011-10-18', '00:10', '03:30', 1)), '2011-10-19', '00:30')),
    array(1), 'salida de madrugada con la Noche correcta (día anterior) se encuentra');
 eq($ids(bitacora_viajes_candidatos(array($v('2011-10-19', '00:10', '03:30', 1)), '2011-10-19', '00:30')),
-   array(), 'salida de madrugada con la Noche del reloj (error de alta) NO se encuentra');
+   array(1), 'salida de madrugada con la Noche del reloj también se encuentra');
+
+echo "noche partida, con la segunda salida pasadas las 0:00:\n";
+// Desde el mismo lugar, la clave única (usuario, noche, base) solo deja dar de alta
+// la segunda con la fecha del reloj: la observación se iba a la primera, ya cerrada.
+$primera = $v('2026-08-05', '22:00', '23:50', 1);
+$partida = array($primera, $v('2026-08-06', '00:30', '03:00', 2));
+eq($ids(bitacora_viajes_candidatos($partida, '2026-08-06', '01:00')), array(2),
+   'la hora de la segunda va a la segunda, no a la primera ya cerrada');
+eq($ids(bitacora_viajes_candidatos($partida, '2026-08-05', '23:00')), array(1),
+   'la hora de la primera sigue en la primera');
+eq($ids(bitacora_viajes_candidatos($partida, '2026-08-07', '01:00')), array(2),
+   'leída con el convenio, la segunda sigue valiendo');
+// La segunda todavía en curso: comienzo sin fin.
+eq($ids(bitacora_viajes_candidatos(array($primera, $v('2026-08-06', '00:30', '', 2)), '2026-08-06', '01:00')),
+   array(2), 'segunda sin fin, con la fecha del reloj');
+eq($ids(bitacora_viajes_candidatos(array($primera, $v('2026-08-05', '00:30', '', 2)), '2026-08-06', '01:00')),
+   array(2), 'segunda sin fin, con la noche del convenio');
+eq($ids(bitacora_viajes_candidatos(array($primera, $v('2026-08-06', '00:30', '', 2)), '2026-08-06', '00:10')),
+   array(1), 'antes de empezar la segunda no es suya');
+// La lectura de reloj es solo para madrugadas: la salida de esta noche no baja a la anterior.
+eq($ids(bitacora_viajes_candidatos(array($primera, $v('2026-08-06', '22:00', '03:00', 2)), '2026-08-06', '01:00')),
+   array(1), 'la salida de la noche siguiente no se lleva la madrugada de esta');
+// Sin otra salida abierta, pasarse unos minutos del fin no deja la observación sin sesión.
+eq($ids(bitacora_viajes_candidatos(array($primera), '2026-08-06', '00:05')), array(1),
+   'con una sola salida, la hora que se pasa del fin sigue siendo suya');
 
 echo $fallos ? "\n$fallos FALLO(S)\n" : "\nok · el reparto en viajes respeta el convenio de mediodía\n";
 exit($fallos ? 1 : 0);
