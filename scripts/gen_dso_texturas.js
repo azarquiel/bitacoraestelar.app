@@ -277,6 +277,7 @@ function escribirFila(dir, nombre, motivo, ra, dec, v, auditoria) {
   if (auditoria) s.auditoria = auditoria;
   fs.writeFileSync(path.join(dir, PS1.ps1IdTextura(nombre) + '.' + v + '.fila.json'),
     JSON.stringify(s, null, 1) + '\n');
+  resueltas[v] = true;
 }
 
 /* LA regla de reanudación, en un solo sitio: un objeto está resuelto si tiene su
@@ -336,9 +337,9 @@ function filasControl() {
    misma textura, así que ahí no hay nada que caducar. Si mandara la textura, un
    parche viejo en disco resucitaría la imagen que el veredicto acaba de
    rechazar. Prioridad: veredicto medido > textura > el resto de veredictos, y a
-   igualdad manda el directorio de salida, que es el recién escrito. Revisar el
-   veredicto es borrar su `.fila.json`, igual que con `sin-cobertura`: la
-   siguiente ejecución lo vuelve a pedir y lo vuelve a juzgar. */
+   igualdad decide `mandaSobre`. Revisar el veredicto es borrar su `.fila.json`,
+   igual que con `sin-cobertura`: la siguiente ejecución lo vuelve a pedir y lo
+   vuelve a juzgar. */
 function rangoSidecar(s) {
   if (s.modelo !== 'fila') return 1;
   return s.motivo === 'ausencia-excesiva' ? 2 : 0;
@@ -351,16 +352,17 @@ function numGenerador(s) {
   return m ? +m[1] : 0;
 }
 
-/* Las versiones que ESTA corrida ha dado por buenas, ya estuvieran en disco o
-   recién escritas (#921). El hash lleva dentro el nombre del objeto, así que
-   basta como clave. Solo ordena sidecars que existen: no añade filas. */
+/* Las versiones que ESTA corrida ha escrito —textura o fila— o ha dado por
+   buenas porque ya estaban en disco (#921). El hash lleva dentro el nombre del
+   objeto, así que basta como clave. Solo ordena sidecars que existen: no añade
+   filas. */
 var resueltas = {};
 
 /* ¿Manda `s` sobre `v`, siendo los dos sidecars del mismo objeto?
    A igual rango, la que ha resuelto la corrida: si los parámetros vuelven a una
    versión que seguía en disco, su sidecar no se reescribe (ADR 0026) y por
-   generador o por fechas ganaría la obsoleta (#921). Sin corrida, lo de abajo.
-   Todo sale del CONTENIDO del sidecar, que es lo que versiona git (#369): la
+   generador o por fechas ganaría la obsoleta (#921).
+   Lo demás sale del CONTENIDO del sidecar, que es lo que versiona git (#369): la
    fecha del fichero la pone el checkout, y dos checkouts del mismo commit
    elegían versiones distintas. El último criterio, el hash, no dice cuál es la
    nueva (68f9ca0); solo hace el orden total, para que no decida readdir. */

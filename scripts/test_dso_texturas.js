@@ -550,6 +550,11 @@ function prueba921() {
     var v = declarada(G2, nueva, 'NGC0040');
     ok(e === 'nuevo' && v !== OBSOLETA && fs.existsSync(path.join(nueva, 'NGC0040.' + v + '.png')),
        'recién generada con un `GENERADOR` menor que el de la obsoleta: también');
+    /* Y el veredicto sin imagen, que lo escribe otra función. */
+    var fila = { modelo: 'fila', motivo: 'sin-cobertura', generador: 'gen_dso_texturas 99' };
+    escribe(nueva, 'NGC 9998', OBSOLETA, fila);
+    G2.escribirFila(nueva, 'NGC 9998', 'sin-cobertura', 10, 40, 'cccccccc');
+    ok(declarada(G2, nueva, 'NGC 9998') === 'cccccccc', 'y una fila sin imagen recién escrita: también');
     [dos, fix, nueva].forEach(function (d) { fs.rmSync(d, { recursive: true, force: true }); });
   });
 }
