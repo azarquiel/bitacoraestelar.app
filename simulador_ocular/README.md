@@ -326,6 +326,9 @@ La cadena, en orden:
    no dos: lo que cae **por debajo de cielo − `kAusencia`·σ** no es cielo, es
    **sobresustracción del stack** (píxeles negativos dentro del cuerpo), y se
    marca NaN = *ausencia de medida* (ver *Las depresiones oscuras* más abajo).
+   En una galaxia, la luz que se reparte **no cuenta las estrellas que se quedan
+   en la foto**: se mide en una copia sin ellas (`ps1FotoSinEstrellas`), y la
+   misma escala se aplica a la foto entera (#915, ADR 0073).
 4. **`ps1PsfParche`** — el borrón del telescopio, lo que separa lo que ve un
    80 mm de lo que ve un 400 mm (ver *La resolución del recorte* más abajo).
 5. **La mezcla E** — `campo = w·s·imagen + (1-w)·perfil`, con `w`

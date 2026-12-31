@@ -1,0 +1,107 @@
+#915: la luz de una galaxia se ancla sin contar las estrellas que se quedan en la foto (ADR 0073).
+
+Medido el 2026-12-31 con el catálogo de la rama del #896 (efa842b: 5187 galaxias) y las fotos publicadas. «Antes» es
+resources/js/bitacora-ps1.js en efa842b; «ahora», con ps1FotoSinEstrellas. Estrellas de Gaia DR4, cielo de 21,5,
+foto de 2048 px como en producción. 80 mm 30x llega a G 12,48 y 300 mm 120x a G 15,40. El factor es luz de la
+galaxia ahora / antes: un solo número por galaxia, porque el anclaje es una escala. No hay regla ni listón nuevos.
+
+En claro: las ocho del ticket recuperan lo que perdían (0,98 a 1,05 de lo que tenían antes del #896). El fallo no era
+de ocho: con 300 mm cambian 1029 de las 3877 galaxias con foto, y con 80 mm, 203. Al menos doce galaxias tienen el núcleo a
+más de 4″ del centro que les da el catálogo; ahí el núcleo se toma por estrella y la galaxia sale de más con 300 mm.
+
+== Las ocho del ticket ==
+
+node scripts/spike_915_catalogo.js resumen <carpeta> 2048 "IC 1613" "NGC 3230" ...
+
+«Perdía» es la tabla del ticket; el producto con lo que recupera ahora tiene que dar 1. Es coherencia, no verdad: las
+dos cifras usan el mismo relleno. «Mezcla» es el factor de la foto donde se funde con el perfil del catálogo.
+
+                  300 mm 120x                                      80 mm 30x
+                  perdía  recupera  producto  mezcla  estrellas    recupera  mezcla  estrellas
+    IC 1613        ×0,34     ×2,93      1,00   ×5,67      6           ×2,47   ×4,64      1
+    NGC 3230       ×0,38     ×2,57      0,98   ×2,65      1           ×2,57   ×2,65      1
+    A 0739+16      ×0,48     ×2,07      0,99   ×3,10      1           ×1         ×1      0
+    IC 356         ×0,50     ×2,10      1,05   ×2,37      6           ×1,65   ×1,81      1
+    NGC 4286       ×0,71     ×1,42      1,00   ×1,47      1           ×1         ×1      0
+    ESO 427- 29    ×0,74     ×1,36      1,00   ×1,41      1           ×1         ×1      0
+    NGC 2554       ×0,82     ×1,22      1,00   ×1,24      1           ×1         ×1      0
+    Leo A          ×0,86     ×1,16      1,00   ×1,36      1           ×1         ×1      0
+
+Con 80 mm el ticket daba NGC 3230 ×0,38, IC 1613 ×0,40 e IC 356 ×0,61: producto 0,98, 0,99 y 1,01.
+
+== El catálogo publicado ==
+
+node scripts/spike_915_catalogo.js gaia | medir | resumen
+
+Con foto, 3877 de 5187. Medidas 1828: las 1424 con alguna estrella de G <= 15,41 en el círculo de su isofota de 25,
+y 405 más con otra galaxia en el campo, menos NGC 1425, que no tiene foto en su campo. Las demás no tienen estrella
+que quitar.
+
+                                80 mm 30x    300 mm 120x
+    cambian                        203           1029
+    mediana de las que cambian   ×1,84          ×1,28
+    ×1,05 o más                    197            929
+    ×1,10 o más                    189            800
+    ×1,5 o más                     135            369
+    ×2 o más                        95            196
+    ×5 o más                        25             34
+    bajan                            1              1
+
+Cambio mayor. 300 mm: ESO 548- 81 ×16,02 (estrella de G 8,09), MCG 8-29- 27 ×12,75, IC 342 ×11,74 (74 estrellas),
+    UGC 1344 ×11,17, IC 947 ×11,09. 80 mm: MCG 8-29- 27 ×12,75, UGC 1344 ×11,17, IC 947 ×11,09.
+ESO 548- 81 es la cifra menos segura: las estrellas tapan el 62,9 % de la luz del perfil, y esa parte es relleno.
+    En IC 342 tapan el 6,3 %.
+La única que baja es NGC 488 (×0,98): la foto tiene un hueco en la estrella saturada y la copia lo rellena.
+Sin estrella en su propia isofota también cambian 14 con 300 mm, por una que se queda en la de una galaxia vecina del
+    mismo campo: IC 1153 ×3,50, NGC 71 ×1,92, IC 1698 ×1,82, NGC 68 ×1,69, NGC 4627 ×1,61, NGC 2293 ×1,55,
+    NGC 7318B ×1,54, NGC 3801 ×1,22, A 0936-04A ×1,21, NGC 6501 ×1,13, NGC 4139 ×1,08, NGC 4322 ×1,08,
+    NGC 2300 ×1,04 y NGC 2911 ×1,00. Con 80 mm, solo IC 1153. Es el mismo fallo: esa luz también se sumaba.
+La mezcla no se puede dividir (NaN) en Draco ni en ESO 486- 19: su escala es 0 antes y ahora, y pinta el perfil.
+
+== Núcleos fuera del centro del catálogo ==
+
+node scripts/spike_915_catalogo.js detalle <carpeta> 2048 0/1 <nombre...>
+
+La fuente de Gaia a 4″ o menos del centro se tiene por núcleo (ADR 0070). En al menos doce galaxias el centro del RC3 está
+a más de 4″ del núcleo. El centro bueno es el de SIMBAD (basic.ra y dec, espejo simbad.cfa.harvard.edu, 2026-12-31): la
+fuente de Gaia cae a 0,0″ de él en once y a 1,0″ en IC 342. Factor con 300 mm 120x; «sin ella», sin quitar esa fuente:
+
+                    G     al centro del RC3   ahora    sin ella
+    UGC 6132      13,37        4,6″           ×5,10     ×1,00
+    NGC 5548      14,39        7,6″           ×2,19     ×1,00
+    NGC 4151      13,37        8,5″           ×1,94     ×1,00
+    A 0738+49     15,19        7,4″           ×1,85     ×1,00
+    NGC 1275      14,24        4,8″           ×1,76     ×1,12
+    NGC 2681      14,96        5,3″           ×1,62     ×1,32
+    NGC 1068      14,99        7,6″           ×1,47     ×1,29
+    NGC 4569      14,47        4,6″           ×1,45     ×1,32
+    NGC 3031      15,19        5,2″           ×1,34     ×1,27
+    NGC 931       15,08        8,2″           ×1,33     ×1,00
+    NGC 3521      15,10        7,6″           ×1,13     ×1,01
+    IC 342        15,00        7,3″          ×11,74    ×11,51
+
+«Sin ella» es lo que tocaría: el resto, hasta «ahora», es luz de más. Con 80 mm 30x ninguna de las doce fuentes se
+alcanza y no hay exceso. Se buscó entre las fuentes de G ≤ 15,4 a 12″ o menos del centro: con más
+apertura puede haber más, sin medir. En NGC 147, NGC 918, NGC 2935, NGC 3313 y UGC 12234 la fuente está a 6″ o más del
+centro de SIMBAD; la distancia sola no dice si es estrella o núcleo: sin decidir. La más dudosa es NGC 3313 (G 13,72, a
+4,5″ del centro del RC3 y a 6,0″ del de SIMBAD; ×2,42, y ×1,60 sin ella).
+
+== La estrella que se queda ==
+
+Luz de la estrella en la foto anclada frente a la de su G, en magnitudes (negativo, más brillante que su G):
+
+                                       80 mm 30x    300 mm 120x
+    mediana                              +0,43         -0,10
+    más de 1 mag más débil                 68            104
+    más de 1 mag más brillante              4             51
+
+Sube con la misma escala que la galaxia. Sale débil donde PS1 la satura (IC 947, G 7,81: +2,65) y brillante donde a la
+foto le falta luz difusa de la galaxia (IC 1613, -1,61; IC 342, -1,48). Se pinta una sola vez (test_estrellas_capa_escena).
+
+== Tests con cifra fijada ==
+
+scripts/test_ps1_nan_ausencia.js: monta sin límite de magnitud, así que quita todas las fuentes de Gaia (caso peor).
+NGC 205, flujo frente a la línea base anterior: +0,2 % con el anclaje de antes, +6,6 % con 80 mm 30x, +19,6 % con
+300 mm 120x y +32,9 % como monta el test. M51, anillo de 60 a 160″: 10,36 antes y con 80 mm, 11,01 con 300 mm, 12,37
+como monta el test; la forma no cambia. Se recaptura la línea base; los casos sintéticos no se mueven.
+Golden de difusas: recaptura_r8_anclaje_sin_estrellas.md.

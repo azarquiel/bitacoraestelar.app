@@ -25,7 +25,7 @@ module.exports = function (R) {
      golden se capturó así); producción la pasa siempre (ps1CapaGalaxias). */
   function montar(F, gal, estrellas, catalogo, mlim) {
     var f = { ancho: F.ancho, alto: F.alto, escalaAs: F.escalaAs,
-              wcs: F.wcs || null, datos: F.datos };
+              wcs: F.wcs || null, datos: F.datos, cieloVecino: F.cieloVecino };
     f.afin = window.BitacoraPS1.ps1AfinParche(f, gal);
     var vecinos = catalogo ? window.BitacoraPS1.ps1GalaxiasDelCampo(catalogo, gal.ra, gal.dec, gal.ladoArcmin) : [gal];
     var enPx = window.BitacoraPS1.ps1EstrellasEnPixeles(f, gal, estrellas);
@@ -33,6 +33,8 @@ module.exports = function (R) {
     var limpio = window.BitacoraPS1.ps1QuitarEstrellas(f.datos, f.ancho, f.alto, enPx,
       { afin: f.afin, ba: gal.ba, pa: gal.pa, escena: escena, mlim: mlim });
     var comps = window.BitacoraPS1.ps1ComponentesSersic(gal);
+    var perfil = window.BitacoraPS1.ps1PerfilEnParche(comps, gal.pa, f.ancho, f.alto, f.afin);
+    var sinEstrellas = window.BitacoraPS1.ps1FotoSinEstrellas(limpio, f, gal, enPx, escena, mlim, perfil);
     var datos = window.BitacoraPS1.ps1AnclarACatalogo(limpio, f.ancho, f.alto, {
       magV: gal.magV, n: gal.n, reArcsec: gal.reArcsec,
       ladoArcmin: gal.ladoArcmin, escalaAs: f.escalaAs,
@@ -42,10 +44,10 @@ module.exports = function (R) {
          todas formas: en cuanto un harness monte desde textura publicada, esta
          réplica mide la misma ley que producción y no otra (ADR 0008). */
       cielo: F.cieloVecino, sigma: F.sigmaVecino,
-      ladoApertura: F.ladoApertura
+      ladoApertura: F.ladoApertura,
+      sinEstrellas: sinEstrellas
     });
     var peso = window.BitacoraPS1.ps1PesoImagen(datos, f.ancho, f.alto, f.escalaAs);
-    var perfil = window.BitacoraPS1.ps1PerfilEnParche(comps, gal.pa, f.ancho, f.alto, f.afin);
     var halo = window.BitacoraPS1.ps1MedidasHalo(gal, comps);
     halo.mordida = window.BitacoraPS1.ps1MascaraMuerdeEscena(enPx, f.afin, escena);
     return {
@@ -53,7 +55,7 @@ module.exports = function (R) {
       ancho: f.ancho, alto: f.alto, afin: f.afin,
       comps: comps, pa: gal.pa, halo: halo,
       thetaIntArcmin: window.BitacoraPS1.ps1ThetaIntDeGal(gal, comps),
-      peso: peso, escalaMezcla: window.BitacoraPS1.ps1EscalaMezcla(datos, peso, perfil),
+      peso: peso, escalaMezcla: window.BitacoraPS1.ps1EscalaMezcla(sinEstrellas || datos, peso, perfil),
       perfil: PS1.confianzaLocalNaN ? perfil : null,
       enEscena: window.BitacoraPS1.ps1FuentesEnEscena(estrellas || [], enPx, f.afin, escena, mlim),
       escena: escena,

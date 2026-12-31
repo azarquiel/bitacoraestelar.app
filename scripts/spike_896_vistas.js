@@ -8,6 +8,7 @@ for(const f of ['bitacora-gaia-color','bitacora-gaia-render'])require(R0+'/resou
 require(path.resolve(VIEJO));const ANTES=window.BitacoraPS1;
 require(R0+'/resources/js/bitacora-ps1.js');const P=window.BitacoraPS1;
 if(ANTES===P)throw new Error('las dos versiones son la misma');
+if(!ANTES.ps1FotoSinEstrellas)ANTES.ps1FotoSinEstrellas=()=>null;   // anterior al #915: L.montar la llama siempre
 require(R0+'/simulador_ocular/resources/js/nebulosas-datos.js');
 require(R0+'/simulador_ocular/resources/js/galaxias-datos.js');
 const PNG=require(R0+'/scripts/lib_png.js'),R=window.BitacoraGaiaRender;
