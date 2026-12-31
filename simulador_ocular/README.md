@@ -1167,11 +1167,14 @@ node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
 Las texturas del banco golden, y las de NGC 205 y NGC 2023 (`DE_TEST` en
 `scripts/lib_banco_dso.js`), van en `scripts/fixtures/dso/` (en git) porque son
 la entrada de los tests; el resto queda en `simulador_ocular/dso/`, donde git
-solo ignora los PNG. El generador no borra la versión anterior de un objeto
-(ni con `--solo` ni con `--banco`): antes de commitear, en cada uno de los dos
-directorios se borra a mano el `.json` viejo —y su PNG en las fixtures—, o
-`test_dso_texturas.js` sale rojo (#532). En el servidor es al revés: las viejas
-se quedan hasta verificar en producción (paso 2 del despliegue).
+solo ignora los PNG. El generador no borra la otra versión de un objeto
+(ni con `--solo` ni con `--banco`): antes de commitear, y antes de la siguiente
+corrida, en cada uno de los dos directorios se borra a mano el `.json` que sobra
+—y su PNG en las fixtures—, o `test_dso_texturas.js` sale rojo (#532). Entre dos
+texturas sobra la que no declara el manifiesto recién escrito, que puede ser la
+de fecha más nueva: si los parámetros vuelven a una versión que seguía en disco,
+vale esa, y solo lo sabe la corrida que la resuelve (#921). En el servidor es al
+revés: las viejas se quedan hasta verificar en producción (paso 2 del despliegue).
 Tests: `node scripts/test_fuente_parche.js`, `node scripts/test_dso_texturas.js`
 y `node scripts/test_png16.js`. El listón L1.2 del ADR 0024 —con el manifiesto
 completo y `proxyRespaldo` apagado, el campo de M51 y el de NGC 7008 no emiten
