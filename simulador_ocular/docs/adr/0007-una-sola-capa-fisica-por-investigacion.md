@@ -1,5 +1,7 @@
 # Una sola capa física por investigación de una discrepancia visual
 
+Aclarado por: `0072-el-reflejo-solo-se-compensa-donde-la-pantalla-de-la-norma-lo-pide.md` (#857): esta regla es de método y no prohíbe dos leyes para la luz difusa.
+
 ## Contexto
 
 El modelo de observación de cúmulos tiene cinco capas (población → resolución → muestreo →

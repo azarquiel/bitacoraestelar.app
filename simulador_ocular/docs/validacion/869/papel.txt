@@ -1,0 +1,13 @@
+Probabilidad de que falle una o ninguna de n juzgadas
+tasa	n = 60	n = 55	n = 40
+2.0 %	6.6e-1	7.0e-1	8.1e-1
+5.6 %	1.4e-1	1.8e-1	3.4e-1
+11.2 %	6.9e-3	1.2e-2	5.2e-2
+27.0 %	1.5e-7	6.5e-7	5.4e-5
+46.0 %	4.6e-15	9.2e-14	6.9e-10
+n = 60: rechaza el 95 % de las veces una tasa de 7.7 % o más
+n = 55: rechaza el 95 % de las veces una tasa de 8.3 % o más
+n = 40: rechaza el 95 % de las veces una tasa de 11.3 % o más
+Azar a 20″ con la densidad del ticket (60 de 3233 a 5″): 25.7 % del catálogo
+Galaxias sin componente propio en la escena: 9 de 3875: IC 1613, A 0245+03, UGCA 105, A 0738+40, A 0739+16, Holmberg I, Leo A, A 1230+31, UGC 12522
+Galaxias sin campo propio (galDeFila): NGC 224, NGC 598

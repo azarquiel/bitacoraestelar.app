@@ -1,0 +1,282 @@
+Órdenes de las salidas del ADR 0069 (fichero, orden). A cada una se le añade --salida. Todas son de objetos
+ya vistos menos las `reserva69_*`, del final, que son la reserva y se corrieron una vez. Carpetas de --texturas, con el origen de cada fichero:
+
+  DIR67    texturas_reserva.txt
+  DIR68    texturas_reserva_0068.txt
+  PROXY    texturas_vistos_hips_0069.txt
+  CENTRAL  texturas_reserva_0069.txt, sección 3
+  DIR      texturas_reserva_0069.txt, sección 1
+
+`simple+` es la ley del ADR 0069 (ficheros `_ley`), `hoysimple` la de hoy con su realce, y 10f50ba8 la de hoy.
+
+deriv_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --d 200 --pedestal 0.2
+deriv_d200_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto derivacion --d 200 --pedestal 0.2
+deriv_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --pedestal 0.2
+res67_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva --texturas DIR67 --d 200 --pedestal 0.2
+res67_d200_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto reserva --texturas DIR67 --d 200 --pedestal 0.2
+res67_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva --texturas DIR67 --d 200 --pedestal 0.2
+res68_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva68 --texturas DIR68 --d 200 --pedestal 0.2
+res68_d200_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto reserva68 --texturas DIR68 --d 200 --pedestal 0.2
+res68_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva68 --texturas DIR68 --d 200 --pedestal 0.2
+deriv_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --d 400 --pedestal 0.2
+deriv_d400_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto derivacion --d 400 --pedestal 0.2
+deriv_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 400 --pedestal 0.2
+res67_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva --texturas DIR67 --d 400 --pedestal 0.2
+res67_d400_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto reserva --texturas DIR67 --d 400 --pedestal 0.2
+res67_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva --texturas DIR67 --d 400 --pedestal 0.2
+res68_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva68 --texturas DIR68 --d 400 --pedestal 0.2
+res68_d400_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto reserva68 --texturas DIR68 --d 400 --pedestal 0.2
+res68_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva68 --texturas DIR68 --d 400 --pedestal 0.2
+deriv_d200_mascara0_0069.txt
+  node scripts/spike_856_casos.js mascara0 --conjunto derivacion --d 200 --pedestal 0.2
+deriv_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --d 200 --pedestal 0.2
+res67_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva --texturas DIR67 --d 200 --pedestal 0.2
+deriv_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto derivacion --d 400 --pedestal 0.2
+res67_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva --texturas DIR67 --d 400 --pedestal 0.2
+res68_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 200 --pedestal 0.2
+res68_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto reserva68 --texturas DIR68 --d 400 --pedestal 0.2
+deriv_d200_ley_reflejo_0_0069.txt
+  node scripts/spike_856_casos.js simple+:0 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.0025_0069.txt
+  node scripts/spike_856_casos.js simple+:0.0025 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.005_0069.txt
+  node scripts/spike_856_casos.js simple+:0.005 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.0075_0069.txt
+  node scripts/spike_856_casos.js simple+:0.0075 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.015_0069.txt
+  node scripts/spike_856_casos.js simple+:0.015 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.02_0069.txt
+  node scripts/spike_856_casos.js simple+:0.02 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.03_0069.txt
+  node scripts/spike_856_casos.js simple+:0.03 --conjunto derivacion --d 200
+deriv_d200_ley_reflejo_0.05_0069.txt
+  node scripts/spike_856_casos.js simple+:0.05 --conjunto derivacion --d 200
+res68_d200_ley_reflejo_0.02_0069.txt
+  node scripts/spike_856_casos.js simple+:0.02 --conjunto reserva68 --texturas DIR68 --d 200
+res68_d200_ley_reflejo_0.03_0069.txt
+  node scripts/spike_856_casos.js simple+:0.03 --conjunto reserva68 --texturas DIR68 --d 200
+res68_d200_ley_reflejo_0.05_0069.txt
+  node scripts/spike_856_casos.js simple+:0.05 --conjunto reserva68 --texturas DIR68 --d 200
+res68_d400_ley_reflejo_0.02_0069.txt
+  node scripts/spike_856_casos.js simple+:0.02 --conjunto reserva68 --texturas DIR68 --d 400
+res68_d400_ley_reflejo_0.03_0069.txt
+  node scripts/spike_856_casos.js simple+:0.03 --conjunto reserva68 --texturas DIR68 --d 400
+res68_d400_ley_reflejo_0.05_0069.txt
+  node scripts/spike_856_casos.js simple+:0.05 --conjunto reserva68 --texturas DIR68 --d 400
+sqm22_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22 --pedestal 0.2
+sqm22_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22 --pedestal 0.2
+sqm22_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22 --pedestal 0.2
+sqm22_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22 --pedestal 0.2
+sqm22_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22 --pedestal 0.2
+sqm22_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22 --pedestal 0.2
+sqm22_d200_curva_simple_0069.txt
+  node scripts/spike_856_casos.js simple --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_expo_0069.txt
+  node scripts/spike_856_casos.js expo --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_cuadr_0069.txt
+  node scripts/spike_856_casos.js cuadr --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_p3_0069.txt
+  node scripts/spike_856_casos.js p3 --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_tanh_0069.txt
+  node scripts/spike_856_casos.js tanh --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_refl_0069.txt
+  node scripts/spike_856_casos.js refl --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_cabe_0069.txt
+  node scripts/spike_856_casos.js cabe --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_expomas_0069.txt
+  node scripts/spike_856_casos.js expo+ --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d200_curva_cuadrmas_0069.txt
+  node scripts/spike_856_casos.js cuadr+ --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 200 --sqm 22
+sqm22_d400_curva_simple_0069.txt
+  node scripts/spike_856_casos.js simple --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_expo_0069.txt
+  node scripts/spike_856_casos.js expo --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_cuadr_0069.txt
+  node scripts/spike_856_casos.js cuadr --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_p3_0069.txt
+  node scripts/spike_856_casos.js p3 --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_tanh_0069.txt
+  node scripts/spike_856_casos.js tanh --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_refl_0069.txt
+  node scripts/spike_856_casos.js refl --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_cabe_0069.txt
+  node scripts/spike_856_casos.js cabe --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_expomas_0069.txt
+  node scripts/spike_856_casos.js expo+ --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm22_d400_curva_cuadrmas_0069.txt
+  node scripts/spike_856_casos.js cuadr+ --obj "NGC 5194,NGC 3031,NGC 4594,NGC6720,NGC7008,NGC7026,NGC6543,NGC 3310,NGC 4374,NGC 4486" --texturas DIR68 --d 400 --sqm 22
+sqm19.5_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --d 200 --sqm 19.5 --pedestal 0.2
+sqm19.5_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --sqm 19.5 --pedestal 0.2
+sqm18_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --d 200 --sqm 18 --pedestal 0.2
+sqm18_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --sqm 18 --pedestal 0.2
+campo_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto campo --texturas DIR67
+campo_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto campo --texturas DIR67
+deriv_d200_ley_juicio_0_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --juicio 0
+deriv_d200_ley_juicio_0.0025_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --juicio 0.0025
+deriv_d200_ley_juicio_0.005_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --juicio 0.005
+deriv_d200_ley_juicio_0.05_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --juicio 0.05
+deriv_d200_ley_contraste_0.03_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --contraste 0.03
+deriv_d200_ley_contraste_0.12_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --d 200 --contraste 0.12
+estrellas_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --estrellas --obj "NGC 5194,NGC 4594,NGC6888"
+estrellas_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --estrellas --obj "NGC 5194,NGC 4594,NGC6888"
+arranque_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto derivacion --k 5.17 --t 0.7
+arranque_hoysimple_0069.txt
+  node scripts/spike_856_casos.js hoysimple --conjunto derivacion --k 5.17 --t 0.7
+arranque_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --k 5.17 --t 0.7
+proxy_deriv_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --sin-manifiesto --texturas PROXY --d 200 --pedestal 0.2
+proxy_res67_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva --sin-manifiesto --texturas PROXY --d 200 --pedestal 0.2
+proxy_res68_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva68 --sin-manifiesto --texturas PROXY --d 200 --pedestal 0.2
+proxy_deriv_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto derivacion --sin-manifiesto --texturas PROXY --d 400 --pedestal 0.2
+proxy_res67_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva --sin-manifiesto --texturas PROXY --d 400 --pedestal 0.2
+proxy_res68_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva68 --sin-manifiesto --texturas PROXY --d 400 --pedestal 0.2
+proxy_res68_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva68 --sin-manifiesto --texturas PROXY --d 200
+compactos_d100_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC7026,NGC6543,NGC6720,Abell 12,NGC7008,NGC 3310" --k 6,5,4,3,2,1 --texturas DIR68 --d 100 --pedestal 0.2
+compactos_d150_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC7026,NGC6543,NGC6720,Abell 12,NGC7008,NGC 3310" --k 6,5,4,3,2,1 --texturas DIR68 --d 150 --pedestal 0.2
+compactos_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC7026,NGC6543,NGC6720,Abell 12,NGC7008,NGC 3310" --k 6,5,4,3,2,1 --texturas DIR68 --d 200 --pedestal 0.2
+compactos_d250_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC7026,NGC6543,NGC6720,Abell 12,NGC7008,NGC 3310" --k 6,5,4,3,2,1 --texturas DIR68 --d 250 --pedestal 0.2
+compactos_d300_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC7026,NGC6543,NGC6720,Abell 12,NGC7008,NGC 3310" --k 6,5,4,3,2,1 --texturas DIR68 --d 300 --pedestal 0.2
+compactos_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj "NGC7026,NGC6543,NGC6720,Abell 12,NGC7008,NGC 3310" --k 6,5,4,3,2,1 --texturas DIR68 --d 400 --pedestal 0.2
+central69_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto central69 --texturas CENTRAL --d 200 --pedestal 0.2
+central69_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto central69 --texturas CENTRAL --d 200 --pedestal 0.2
+central69_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto central69 --texturas CENTRAL --d 200 --pedestal 0.2
+central69_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto central69 --texturas CENTRAL --d 400 --pedestal 0.2
+central69_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --conjunto central69 --texturas CENTRAL --d 400 --pedestal 0.2
+central69_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto central69 --texturas CENTRAL --d 400 --pedestal 0.2
+ngc7662_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj NGC7662 --texturas DIR68 --d 200 --pedestal 0.2
+ngc7662_d200_plano_0069.txt
+  node scripts/spike_856_casos.js plano --obj NGC7662 --texturas DIR68 --d 200 --pedestal 0.2
+ngc7662_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj NGC7662 --texturas DIR68 --d 200 --pedestal 0.2
+ngc7662_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj NGC7662 --texturas DIR68 --d 400 --pedestal 0.2
+ngc7662_d400_plano_0069.txt
+  node scripts/spike_856_casos.js plano --obj NGC7662 --texturas DIR68 --d 400 --pedestal 0.2
+ngc7662_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --obj NGC7662 --texturas DIR68 --d 400 --pedestal 0.2
+formula_reserva_0069.txt
+  node scripts/spike_856_prediccion.js --0069
+seco_reserva_d200_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --d 200 --seco
+seco_reserva_d400_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --d 400 --seco
+seco_compactos_d200_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj "NGC7026,NGC6543,NGC7662,NGC6720,M 1-77,IC4593,NGC6891,NGC6629,NGC6751,IC3568" --d 200 --seco
+seco_compactos_d400_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --obj "NGC7026,NGC6543,NGC7662,NGC6720,M 1-77,IC4593,NGC6891,NGC6629,NGC6751,IC3568" --d 400 --seco
+
+Las de veredicto no pintan nada: juzgan las salidas de arriba. Se corren desde esta carpeta y su salida es la estándar.
+
+sindato_0069.txt        (solo lee los parches, también los 20 de la reserva: DIR es la sección 1 de texturas_reserva_0069.txt)
+  node -e 'const fs=require("fs"),T=fs.readFileSync("texturas_reserva_0069.txt","utf8").split("\n");console.log("objeto · lado en px · sin dato · de ellos, en el cuarto central");process.argv.slice(1).forEach(D=>fs.readdirSync(D).filter(f=>f.endsWith(".fits")).forEach(f=>{const b=fs.readFileSync(D+"/"+f),c=b.toString("latin1",0,28800),w=+/NAXIS1 *= *(\d+)/.exec(c)[1],i=2880*Math.ceil((c.search(/END {77}/)+80)/2880);let s=0,q=0;for(let k=0;k<w*w;k++)if(isNaN(b.readFloatBE(i+4*k))){s++;if(Math.abs(k%w-w/2)<w/4&&Math.abs(Math.floor(k/w)-w/2)<w/4)q++}console.log([T.find(l=>l.includes(f)).split("  ")[0],w,s+" ("+(100*s/w/w).toFixed(2)+" %)",q].join(" · "))}))' DIR CENTRAL
+veredicto_d200_ley_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_ley_0069.txt,res67_d200_ley_0069.txt,res68_d200_ley_0069.txt,central69_d200_ley_0069.txt,ngc7662_d200_ley_0069.txt
+veredicto_d200_plano_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_plano_0069.txt,res67_d200_plano_0069.txt,res68_d200_plano_0069.txt,central69_d200_plano_0069.txt,ngc7662_d200_plano_0069.txt
+veredicto_d200_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt deriv_d200_hoy_0069.txt,res67_d200_hoy_0069.txt,res68_d200_hoy_0069.txt,central69_d200_hoy_0069.txt,ngc7662_d200_hoy_0069.txt
+veredicto_d400_ley_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_ley_0069.txt,res67_d400_ley_0069.txt,res68_d400_ley_0069.txt,central69_d400_ley_0069.txt,ngc7662_d400_ley_0069.txt
+veredicto_d400_plano_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_plano_0069.txt,res67_d400_plano_0069.txt,res68_d400_plano_0069.txt,central69_d400_plano_0069.txt,ngc7662_d400_plano_0069.txt
+veredicto_d400_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt deriv_d400_hoy_0069.txt,res67_d400_hoy_0069.txt,res68_d400_hoy_0069.txt,central69_d400_hoy_0069.txt,ngc7662_d400_hoy_0069.txt
+
+Los objetos ya vistos, con las estrellas borradas desde el límite de magnitud de un refractor (transmisión 0,9). La orden
+de cada `limite09_F` es la de `F`, de arriba, con `--limite-t 0.9`:
+
+veredicto_d200_limite09_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js limite09_deriv_d200_hoy_0069.txt,limite09_res67_d200_hoy_0069.txt,limite09_res68_d200_hoy_0069.txt,limite09_central69_d200_hoy_0069.txt,limite09_ngc7662_d200_hoy_0069.txt limite09_deriv_d200_ley_0069.txt,limite09_res67_d200_ley_0069.txt,limite09_res68_d200_ley_0069.txt,limite09_central69_d200_ley_0069.txt,limite09_ngc7662_d200_ley_0069.txt
+veredicto_d400_limite09_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js limite09_deriv_d400_hoy_0069.txt,limite09_res67_d400_hoy_0069.txt,limite09_res68_d400_hoy_0069.txt,limite09_central69_d400_hoy_0069.txt,limite09_ngc7662_d400_hoy_0069.txt limite09_deriv_d400_ley_0069.txt,limite09_res67_d400_ley_0069.txt,limite09_res68_d400_ley_0069.txt,limite09_central69_d400_ley_0069.txt,limite09_ngc7662_d400_ley_0069.txt
+
+La reserva, pintada una sola vez después de cerrar la revisión:
+
+reserva69_d200_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --texturas DIR --d 200 --pedestal 0.2
+reserva69_d200_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva69 --texturas DIR --d 200 --pedestal 0.2
+reserva69_d400_hoy_0069.txt
+  node scripts/harness_reflejo_pantalla_856.js --git 10f50ba8 --conjunto reserva69 --texturas DIR --d 400 --pedestal 0.2
+reserva69_d400_ley_0069.txt
+  node scripts/spike_856_casos.js simple+ --conjunto reserva69 --texturas DIR --d 400 --pedestal 0.2
+veredicto_d200_reserva69_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d200_hoy_0069.txt reserva69_d200_ley_0069.txt 20
+veredicto_d200_reserva69_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d200_hoy_0069.txt reserva69_d200_hoy_0069.txt
+veredicto_d400_reserva69_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d400_hoy_0069.txt reserva69_d400_ley_0069.txt 20
+veredicto_d400_reserva69_hoy_0069.txt
+  node ../../../../scripts/spike_856_veredicto.js reserva69_d400_hoy_0069.txt reserva69_d400_hoy_0069.txt
+
+La enmienda del 30-12-2026, sobre la procedencia del reflejo de 0,01:
+
+deriv_d200_ley_reflejo_0.0025_juicio_0.0025_0069.txt
+  node scripts/spike_856_casos.js simple+:0.0025 --conjunto derivacion --d 200 --juicio 0.0025
+factor_reflejo_0069.txt
+  node scripts/spike_856_factor_reflejo.js

@@ -73,12 +73,12 @@ if ( ( $argv[1] ?? '' ) === 'hijo' ) {
         $e2 = $i * 10 + 2; $e1 = $i * 10 + 1;
         $p->exec( "INSERT INTO ent VALUES ($e2, $i, 1, 200, 0.4, 1.0, '', 'Ocular B de M$i', '<p>B$i</p>')" );
         $p->exec( "INSERT INTO ent VALUES ($e1, $i, 0, 70, 1.17, 2.9, '', 'Ocular A de M$i', '<p>A$i</p>')" );
-        // La entrada A: dos principales (al revés que su orden) y un anexo. La B: una sin etiqueta.
+        // La entrada A: dos principales (al revés que su orden) y un anexo. La B: una sin etiqueta (en la 1, simulada).
         $p->exec( "INSERT INTO img (entrada_id, orden, tipo, imagen_url, etiqueta, pos, origen) VALUES
             ($e1, 1, 'principal', 'm{$i}_a2.webp', 'segunda', '', 'subida'),
             ($e1, 0, 'principal', 'm{$i}_a1.webp', 'primera', '', 'simulada'),
             ($e1, 0, 'anexo', 'm{$i}_anexo.webp', 'croquis', 'left', 'subida'),
-            ($e2, 0, 'principal', 'm{$i}_b.webp', '', '', 'subida')" );
+            ($e2, 0, 'principal', 'm{$i}_b.webp', '', '', '" . ( 1 === $i ? 'simulada' : 'subida' ) . "')" );
         if ( 0 === $i % 2 ) {
             $p->exec( "INSERT INTO fic (observacion_id, lugar, pdf, sqm, ir, temp) VALUES ($i, 'Lugar $i', 'https://e/f$i.pdf', 21.5, -20, 8)" );
         }
@@ -88,7 +88,7 @@ if ( ( $argv[1] ?? '' ) === 'hijo' ) {
 
     $fuente = (string) file_get_contents( $PLUGIN );
     foreach ( array( 'bitacora_nave_visor', 'bitacora_lugar_visor', 'bitacora_boton_de_entrada', 'bitacora_orden_de_la_ruta',
-                     'bitacora_observador_clave_de_usuario', 'bitacora_datos_js' ) as $fn ) {
+                     'bitacora_observador_clave_de_usuario', 'bitacora_datos_publico_js', 'bitacora_sesion_js' ) as $fn ) {
         if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $fuente, $m ) ) {
             fwrite( STDERR, "No encuentro $fn() en el plugin\n" );
             exit( 2 );
@@ -96,8 +96,9 @@ if ( ( $argv[1] ?? '' ) === 'hijo' ) {
         eval( $m[0] );
     }
     register_shutdown_function( function () use ( $wpdb ) { echo "\n/*CONSULTAS " . $wpdb->consultas . "*/\n"; } );
-    bitacora_datos_js( new WP_REST_Request() );
-    exit;   // no se llega: la función termina la petición
+    // Lo que emite datos.js: parte pública + sesión (#825), sin escribir el fichero.
+    echo bitacora_datos_publico_js() . bitacora_sesion_js();
+    exit;
 }
 
 // ── El test ──────────────────────────────────────────────────────────────────
@@ -129,6 +130,9 @@ ok( 'tabs' === $m2['entries'][0]['imgMode']
     && array( 'm2_a1.webp', 'm2_a2.webp' ) === array_column( $m2['entries'][0]['img'], 'archivo' ), 'las imágenes de cada entrada, en su orden' );
 ok( 'm2_anexo.webp' === $m2['entries'][0]['anexos'][0]['img'] && 'left' === $m2['entries'][0]['anexos'][0]['pos'], 'el anexo, en su entrada' );
 ok( 'm2_b.webp' === $m2['entries'][1]['img'], 'una imagen sola sin etiqueta sale como cadena' );
+$b1 = $obs['m1'][0]['entries'][1];
+ok( 'tabs' === $b1['imgMode'] && array( array( 'archivo' => 'm1_b.webp', 'etiqueta' => '', 'origen' => 'simulada' ) ) === $b1['img'],
+    'si esa imagen es simulada, sale con su origen (#908)' );
 ok( 'm3_b.webp' === $obs['m3'][0]['entries'][1]['img'], 'y ninguna imagen se cruza de observación' );
 ok( array( 70.0, 200.0 ) === array_map( 'floatval', $m2['aumentos'] ), 'la horquilla de aumentos sale de sus entradas' );
 

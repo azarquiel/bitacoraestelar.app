@@ -1,0 +1,102 @@
+#867: las posiciones que el RC3 da redondeadas a 0,1 min de AR y 1′ de declinación.
+
+Medido el 2026-12-29 contra el catálogo de main 68934ef (5183 filas). Sin prerregistro: es una
+corrección de datos y los listones son los criterios del ticket.
+
+== Alcance ==
+
+Redondeada: segundos de AR múltiplo de 6 y segundos de declinación 0. En el catálogo eran 208:
+91 del corte general, las del ticket, y 117 compañeras débiles que trajo #418.
+mapa/datos/posiciones_hyperleda.tsv lleva 2666 filas: las redondeadas de los cuatro rc3_*.tsv,
+también las que no entran en el catálogo, porque qué compañera entra depende de su posición; y
+UGC 4856 y MCG 5-22- 20, que no están redondeadas pero el RC3 pone a 91″ y 61″ de su sitio.
+Desvío de las redondeadas del catálogo, del RC3 a la tabla: mediana 66″, máximo 248″.
+
+De las 12 de posiciones_ned_418.tsv sin redondear solo esas dos están mal. En las otras diez el
+RC3 y HyperLEDA coinciden a 7″ o menos por número PGC: lo que falló allí fue cruzar con NED por
+nombre, que designa otra galaxia. Son MCG 11-14- 25A, NGC 1062, NGC 4322, IC 45, NGC 700,
+MCG 6-20- 13A, IC 107, NGC 91, MCG 2-32-132 y NGC 67. No se tocan.
+
+== Criterio 1: ninguna redondeada ==
+
+0 en el catálogo nuevo (208 antes). Lo vigila scripts/test_galaxias_sin_bt.js.
+
+== Criterio 2: contraste con una fuente que no es HyperLEDA ==
+
+SIMBAD no contestaba el 2026-12-29 (404, «currently unavailable»). Se usa NED, por número PGC:
+  curl -G https://ned.ipac.caltech.edu/srs/ObjectLookup --data-urlencode 'json={"name":{"v":"PGC 54074"}}'
+El PGC de las filas de la tabla es su última columna; el de las demás, la columna PGC del RC3 en
+VizieR (VII/155). HyperLEDA, por el mismo número: VII/237, columnas RAJ2000 y DEJ2000.
+Las 91 del corte: mediana 1,6″, p90 5,6″, máximo 38,6″. Las 117 débiles: 1,2″, 3,2″ y 7,1″.
+Son las posiciones de la tabla; en NGC 5431, IC 4234 y UGC 4413 la tabla ya es NED, así que ahí
+no contrasta nada. Las tres, con otra fuente:
+  NGC 5431   HyperLEDA no la trae. NED, a 0,2″ de 2MASS (14030713+0921473) y de SDSS.
+  IC 4234    HyperLEDA cae por casualidad en minuto entero, a 2″ de NED. NED.
+  UGC 4413   HyperLEDA está a 20,4″ de NED. S4G está a 0,7″ de NED: se usa NED.
+A más de 15″ quedan dos, enanas sin núcleo que fije el centro:
+  Ursa Minor  38,6″. NED da el centro de McConnachie (2012). El radio a media luz es de 8,2′: la
+              diferencia es un 8 % de él. Se queda HyperLEDA.
+  Holmberg I  16,2″. S4G está a menos de 1″ de HyperLEDA; la que se aparta es NED. HyperLEDA.
+
+== Criterio 3: NGC 3728 y NGC 2496, 300 mm, cielo 21,5 ==
+
+scripts/harness_859_visibilidad.js, píxeles a 600 aumentos:
+  NGC 3728  0 antes, 4444 ahora (listón, 500)
+  NGC 2496  0 antes, 2846 ahora
+
+== Criterio 4: qué cambia, comparado por nombre ==
+
+5183 filas antes, 5181 ahora. 201 cambian de posición, todas de la tabla: 199 redondeadas y las
+dos de arriba. Las otras 9 redondeadas ya no entran.
+32 de las 201 ganan además n_medido, porque ahora el cruce de 20″ con S4G las encuentra. Todas
+pasan de 0 al valor de S4G:
+  A 0017+10 (1,17), A 0145-12 (1,93), A 0245+03 (1,05), A 0505-16 (2,13), UGC 4241 (6,91), UGC
+  4413 (1,16), A 0835+53 (1,14), MCG 2-22- 6 (3,48), Holmberg I (0,59), A 1020+71 (1,4), A
+  1026+70A (1,68), UGC 6157 (1,42), A 1222+70 (0,85), A 1226+43 (1,57), NGC 4512 (1,72), A
+  1230+31 (0,78), A 1241-05 (1,25), UGC 7943 (1,5), A 1246-09 (1,07), A 1247-10 (2,59), UGC 8155
+  (14,46), A 1334+07 (1,07), UGC 8877 (1,15), A 1402+09 (1,29), A 1417+09 (1,36), UGC 9310
+  (1,08), NGC 5821 (1,3), A 1522+58 (1,87), A 1547+81 (1,98), UGC 10041 (1,27), NGC 7371 (2,83),
+  NGC 7416 (2,11).
+Ningún otro campo cambia en ninguna fila.
+
+Regla de los 10′ (#418), distancia a su anfitriona antes y ahora:
+  Salen 9   MCG 2-23- 5   NGC 2661   9,03  10,12
+            MCG 3-30-107  NGC 3862   9,46  13,59
+            MCG 5-31- 7   NGC 4816   9,42  10,92
+            UGC 12522     NGC 7611   9,92  10,42
+            UGC 1561      UGC 1551   9,17  10,30
+            UGC 2319      UGC 2311   9,28  10,13
+            UGC 4774      NGC 2750   9,52  11,11
+            UGC 6969      NGC 3992   9,25  11,01
+            NGC 3868      NGC 3862   9,01  11,44
+  Entran 7  UGC 10650     NGC 6278  10,25   9,97
+            UGC 8042      NGC 4795  10,04   9,10
+            UGC 6956      NGC 4026  10,40   9,78
+            UGC 7673      NGC 4514  10,75   9,75
+            IC 101        NGC 522   10,83   9,90
+            NGC 5209      NGC 5210  10,34   9,56
+            MCG 3-30- 83  NGC 3861  11,00   9,99
+MCG 3-30- 83 es alargada y el RC3 no trae su ángulo; con la regla del #418 lo tiene fiable. HyperLEDA
+158° ± 0, Siena 157° (b/a 0,37), 2MASS 155° (0,38) y SDSS 159°, 152,5° y 153,8° (0,39 a 0,46).
+
+== Lo que cuelga del catálogo ==
+
+Banco DSO: ninguna fila movida, nueva o retirada cae en el parche ni en el campo vecino publicado
+de las 68 fichas. No hay que republicar ninguna.
+Nebulosas: scripts/gen_nebulosas.py da los mismos nebulosas.csv y nebulosas-datos.js.
+
+Ursa Minor se mueve 172″ y su imagen con ella. posiciones_867/UrsaMinor_300mm_150x.png es la vista
+nueva; la vieja, vistas_radio_mediana_868/UrsaMinor_300mm_150x.png. Sigue sin cuerpo de galaxia.
+Cambia una cosa: la pareja de G 10,7 y 11,7, a 11″ y 6″ del centro nuevo, cae en la zona
+protegida del núcleo y se pinta desde la imagen, más brillante que desde Gaia. Son estrellas de
+delante (paralaje 4,3 mas). Con el centro de NED pasa igual. El dueño
+aceptó la vista nueva en producción el 2026-12-29.
+
+== Fuera de alcance ==
+
+El ticket da por bueno el resto del RC3, con un error normal de unos 4″. No es así en estas 23,
+sin redondear, que están a más de 30″ de HyperLEDA y de NED, que coinciden entre sí (distancia a NED):
+NGC 5408 688″, NGC 6379 98″, A 1332-45 79″, NGC 842 75″, NGC 7476 75″, Sextans A 74″, IC 1993 67″,
+ESO 36- 19 66″, ESO 286- 10 66″, NGC 3263 65″, NGC 3463 64″, NGC 1306 64″, ESO 317- 20 64″,
+IC 4536 62″, ESO 289- 4 62″, IC 4383 56″, UGC 6780 48″, ESO 273- 14 47″, A 1039+34 46″, WLM 43″,
+Pegasus 34″, NGC 988 32″, NGC 7167 31″.

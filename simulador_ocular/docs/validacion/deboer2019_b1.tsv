@@ -1,0 +1,126 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-14T21:27:08 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-14T21:27:08	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/485/4906/tableb1&-out=Name,WKing,rtKing,WWil,rtWil,WLime,gLime,rhLime,rtLime,rtie,BGlev&-out.max=200	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_74854906
+#Name: J/MNRAS/485/4906
+#Title: GC number density profiles using Gaia DR2 (de Boer+, 2019)
+#INFO	ivoid=ivo://cds.vizier/j/mnras/485/4906	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/mnras/485/4906	    IVOID of underlying data collection
+#INFO	creator=de Boer T.J.L.	    First author or institution
+#INFO	cites=bibcode:2019MNRAS.485.4906D	    Article or Data origin sources
+#INFO	journal=MNRA	    Journal name
+#INFO	original_date=2019	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/MNRAS/485/4906	    Dataset landing page
+#INFO	citation=doi:10.26093/cds/vizier.74854906	    Dataset identifier that can be used for citation
+#INFO	publication_date=2024-08-19	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	J_MNRAS_485_4906_tableb1:
+#Name: J/MNRAS/485/4906/tableb1
+#Title: Best-fitting parameters of LIMEPY and SPES models fit to 81 GCs
+#Column	Name	(A7)	Globular cluster name	[ucd=meta.id;meta.main]
+#Column	WKing	(F5.2)	Dimensionless central potential from the King model fit	[ucd=stat.fit.param]
+#Column	rtKing	(F6.2)	Tidal radius from the King model fit	[ucd=phys.size.radius]
+#Column	WWil	(F5.2)	Dimensionless central potential from the Wilson model fit	[ucd=stat.fit.param]
+#Column	rtWil	(F7.2)	Tidal radius from the Wilson model fit	[ucd=phys.size.radius]
+#Column	WLime	(F5.2)	Dimensionless central potential from the Limepy model fit	[ucd=stat.fit.param]
+#Column	gLime	(F5.2)	Truncation parameter from the Limepy model fit	[ucd=stat.fit.param]
+#Column	rhLime	(F5.2)	Half-mass radius from the Limepy model fit	[ucd=phys.size.radius]
+#Column	rtLime	(F6.2)	Tidal radius from the Limepy model fit	[ucd=phys.size.radius]
+#Column	rtie	(F5.2)	Innermost usable Gaia radius	[ucd=phys.angSize]
+#Column	BGlev	(F5.2)	Background level estimated from the outer regions of the Gaia data	[ucd=instr.background]
+Name	WKing	rtKing	WWil	rtWil	WLime	gLime	rhLime	rtLime	rtie	BGlev
+ 	 	pc	 	pc	 	 	pc	pc	arcmin	arcmin-2
+-------	-----	------	-----	-------	-----	-----	-----	------	-----	-----
+ngc104 	 8.58	 52.49	 7.05	 200.91	 8.30	 1.33	 5.18	 72.96	13.28	 0.08
+ngc288 	 4.60	 46.31	 3.47	  74.14	 1.73	 2.69	 9.11	116.40	 4.05	 0.01
+ngc362 	 7.93	 26.08	 6.72	  82.59	 6.73	 1.99	 2.03	 81.68	 4.54	 0.08
+ngc1261	 6.80	 37.81	 5.09	  61.86	 3.63	 2.82	 4.33	220.34	 2.41	 0.01
+pal_1  	 3.36	 12.97	 1.44	  18.67	 2.42	 1.92	 3.21	 19.67	 2.00	 0.11
+ngc1851	 8.37	 31.92	 7.28	 161.34	 7.64	 1.85	 2.51	109.26	 3.64	 0.02
+ngc1904	 7.93	 38.32	 6.56	 112.90	 6.79	 1.89	 3.20	 97.22	 2.33	 0.01
+ngc2298	 6.76	 30.05	 6.08	  82.20	 6.35	 1.75	 3.49	 60.05	 1.84	 0.01
+ngc2419	 6.82	209.46	 6.24	 671.82	 6.15	 2.04	24.50	704.85	 2.00	 0.04
+ngc2808	 7.44	 28.91	 6.32	  74.66	 5.89	 2.22	 2.48	100.06	 4.75	 0.02
+ngc3201	 7.45	 57.10	 6.42	 163.67	 5.75	 2.30	 4.98	249.11	 6.95	 0.01
+ngc4147	 7.63	 32.56	 6.71	 127.58	 7.60	 0.60	 3.25	 21.93	 1.18	 0.03
+ngc4590	 6.79	 50.77	 5.84	 122.02	 5.17	 2.46	 5.74	295.80	 3.44	 0.01
+ngc5024	 7.53	 92.82	 6.34	 242.61	 7.04	 1.53	 8.92	145.10	 2.96	 0.01
+ngc5053	 2.96	 59.38	 1.58	  91.51	 1.07	 2.24	16.11	106.30	 1.95	 0.01
+ngc5139	 6.25	 70.25	 4.82	 114.30	 3.97	 2.33	 9.34	137.30	17.51	 0.24
+ngc5272	 8.10	 77.55	 6.48	 197.84	 7.46	 1.53	 6.71	121.27	 5.71	 0.01
+ngc5286	 7.52	 37.78	 6.53	 123.14	 6.33	 2.14	 3.52	172.84	 2.80	 0.28
+ngc5466	 6.01	103.67	 5.03	 197.77	 3.78	 2.62	14.45	363.35	 2.85	 0.01
+ngc5634	 7.88	 49.30	 6.82	 192.08	 7.86	 1.06	 5.17	 52.80	 1.09	 0.05
+ngc5694	 7.54	 36.49	 7.28	 344.18	 7.55	 1.07	 3.95	 39.80	 0.95	 0.34
+ic4499 	 5.71	 78.08	 4.90	 154.70	 4.93	 1.93	12.07	142.30	 2.01	 0.03
+ngc5824	 8.17	 41.55	 7.46	 381.98	 7.63	 1.88	 4.61	230.01	 2.00	 0.22
+ngc5897	 3.79	 41.94	 2.34	  62.22	 2.36	 1.99	 9.72	 62.44	 4.03	 0.14
+ngc5904	 7.93	 56.56	 6.40	 143.70	 7.23	 1.50	 5.06	 82.84	 6.82	 0.01
+ngc5986	 4.75	 17.62	 4.14	  33.77	 3.01	 2.61	 3.42	 57.49	 1.88	 0.14
+ngc6093	 7.13	 18.40	 6.33	  54.29	 7.07	 1.18	 2.04	 21.32	 2.59	 0.81
+ngc6121	 7.29	 37.50	 5.80	  83.58	 7.64	 0.18	 4.47	 22.75	 2.83	 0.00
+ngc6101	 6.28	 91.06	 5.34	 181.73	 5.85	 1.56	12.01	129.88	 3.29	 0.03
+ngc6144	 5.61	 35.76	 4.69	  66.49	 5.78	 0.22	 5.92	 25.12	 2.00	 1.01
+ngc6139	 7.92	 29.31	 7.26	 214.83	 7.92	 1.30	 3.24	 44.81	 2.00	 0.03
+ngc6171	 6.63	 29.54	 5.83	  71.03	 6.76	 0.43	 3.88	 21.39	 3.92	 0.64
+ngc6205	 6.55	 35.69	 5.49	  71.99	 4.11	 2.63	 4.18	138.92	 6.12	 0.03
+ngc6229	 6.59	 36.49	 5.86	  92.57	 5.08	 2.51	 4.36	255.37	 2.00	 0.01
+ngc6218	 6.00	 29.35	 4.90	  52.95	 5.73	 1.37	 4.24	 36.28	 4.83	 0.09
+ngc6235	 6.27	 26.27	 5.78	  70.73	 6.22	 1.25	 3.61	 32.18	 1.99	 1.96
+ngc6254	 7.06	 38.47	 5.75	  81.66	 7.27	 0.82	 4.53	 34.80	 5.78	 0.23
+ngc6266	 7.48	 22.87	 6.78	 102.01	 7.39	 1.24	 2.43	 28.81	 4.00	 3.40
+ngc6273	 6.80	 35.04	 5.97	  88.89	 6.75	 1.10	 4.22	 37.70	 4.70	 1.95
+ngc6284	 8.31	 54.13	 8.40	1397.22	 8.37	 1.26	 6.68	 83.73	 1.50	 0.09
+ngc6293	 7.29	 21.19	 6.67	  90.04	 7.51	 0.15	 2.44	 12.30	 2.20	 6.53
+ngc6341	 7.47	 23.29	 6.80	 107.11	 6.99	 1.83	 3.16	 93.01	 6.00	 0.02
+ngc6325	 5.53	 16.22	 4.94	  34.21	 7.54	 0.70	 2.54	 18.48	 2.00	 0.07
+ngc6333	 8.05	 40.27	 6.68	 118.47	 4.75	 2.13	 2.62	 38.76	 7.02	11.56
+ngc6352	 8.13	 50.21	 7.76	 741.42	 8.15	 0.16	 5.19	 25.57	 2.00	 9.23
+ngc6366	 4.83	 21.00	 3.70	  34.80	 2.24	 2.62	 4.07	 53.13	 4.24	 1.38
+ngc6362	 5.64	 38.31	 4.47	  63.86	 4.45	 1.99	 5.91	 63.34	 4.77	 0.06
+ngc6388	 7.30	 17.98	 6.58	  67.62	 7.04	 1.57	 1.93	 33.53	 2.00	 0.39
+ngc6402	 5.41	 28.40	 4.57	  53.35	 3.74	 2.58	 4.74	103.90	 3.00	 1.88
+ngc6397	 8.65	 32.16	 6.75	 103.67	 8.06	 1.32	 3.06	 43.00	 7.00	 0.01
+ngc6426	 7.84	 84.37	 7.21	 553.74	 7.91	 0.53	 9.32	 58.48	 1.50	 3.11
+ngc6496	 5.43	 35.15	 4.78	  71.00	 4.09	 2.32	 5.70	 86.35	 1.87	 0.18
+ngc6539	 6.40	 23.28	 5.52	  51.01	 6.47	 0.76	 3.12	 20.25	 2.00	 0.70
+ngc6541	 8.20	 25.98	 6.55	  69.03	 7.06	 1.73	 2.09	 50.09	 3.36	 0.08
+ic1276 	 4.47	 16.63	 3.89	  31.41	 2.93	 2.58	 3.51	 52.86	 3.57	 5.06
+ngc6569	 5.21	 15.72	 4.20	  25.62	 3.64	 2.43	 2.58	 39.43	 2.00	 0.08
+ngc6584	 6.75	 30.82	 5.80	  71.48	 6.66	 1.15	 3.75	 33.95	 2.14	 0.67
+ngc6624	 7.75	 17.73	15.43	  85.41	 7.66	 0.16	 1.72	  8.63	 2.00	 7.97
+ngc6626	 7.70	 22.81	 6.98	 115.62	 7.65	 1.17	 2.38	 26.99	 3.00	 0.33
+ngc6637	 5.99	 16.47	 5.36	  36.87	 6.02	 0.76	 2.43	 14.30	 2.00	 5.28
+ngc6652	 7.83	 16.72	 6.92	  78.74	 7.92	 0.46	 1.78	 10.86	 1.93	 2.58
+ngc6656	 6.74	 36.07	 5.67	  74.49	 6.57	 1.19	 4.31	 40.12	10.00	 0.01
+pal_8  	 5.21	 26.13	 4.56	  50.01	 5.12	 1.34	 4.65	 32.50	 2.00	 5.96
+ngc6681	 8.27	 23.77	 7.03	 121.76	 8.33	 0.87	 2.53	 21.09	 2.44	 1.75
+ngc6715	 7.56	 41.06	 7.06	 255.76	 6.99	 2.06	 4.54	345.99	 2.00	 0.93
+ngc6717	 9.02	 19.50	 8.29	 358.05	 8.88	 1.34	 2.47	 30.60	 1.50	 5.41
+ngc6723	 5.39	 28.69	 4.56	  52.76	 4.14	 2.28	 4.68	 67.66	 4.20	 0.65
+ngc6752	 8.87	 32.19	 7.00	 119.23	 8.20	 1.46	 3.03	 52.37	 7.78	 0.05
+ngc6779	 6.92	 37.86	 6.22	 112.33	 6.82	 1.25	 4.41	 46.46	 1.70	 0.18
+ngc6809	 4.64	 29.55	 2.96	  42.10	 0.82	 2.64	 5.79	 56.51	 6.83	 0.18
+terzan8	 3.86	 69.69	 2.38	 104.29	 2.89	 1.88	16.49	107.51	 0.00	 0.90
+pal_11 	 0.18	 16.38	 0.21	  29.34	 0.27	 0.16	 5.83	 12.10	 2.00	 2.22
+ngc6864	 8.02	 34.77	 7.05	 165.56	 7.60	 1.61	 3.34	 74.72	 1.02	 0.16
+ngc6934	 6.33	 26.12	 6.03	  88.01	 6.22	 1.76	 3.71	 61.21	 2.00	 0.02
+ngc6981	 5.27	 30.55	 4.83	  67.95	 4.52	 2.18	 5.40	 77.95	 2.25	 0.04
+ngc7006	 5.87	 40.10	 5.27	  89.69	 4.52	 2.58	 5.92	238.71	 2.00	 0.34
+ngc7078	 8.19	 39.57	 6.87	 163.72	 7.53	 1.67	 3.75	 93.65	 4.37	 0.10
+ngc7089	 7.60	 40.18	 6.32	  98.82	 6.26	 2.01	 3.47	 98.56	 4.19	 0.02
+ngc7099	 8.67	 31.35	 6.75	 107.86	 8.36	 1.40	 3.19	 49.46	 3.36	 0.02
+pal_12 	 5.57	 47.46	 5.14	 112.12	 5.32	 1.55	 7.74	 68.39	 2.00	 0.07
+ngc7492	 1.58	 37.05	 0.49	  60.89	 1.24	 2.03	12.36	 70.47	 2.00	 0.02
+

@@ -12,7 +12,7 @@
      objeto — la enfermedad de NGC 7000. Fuera los cuatro, igual que IC 443;
    - M1 recorre el mismo pipeline con la fotometría anclada.
 
-   Necesita fixtures de scripts/fixtures/gaia y la caché de lib_bajar_parche.
+   Sin red: estrellas de scripts/fixtures/gaia y textura de scripts/fixtures/dso.
    Uso:  node scripts/test_resto_supernova.js */
 'use strict';
 
@@ -21,11 +21,13 @@ var RAIZ = path.join(__dirname, '..');
 global.window = {};
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js'));
+require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'nebulosas-datos.js'));
+require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js'));
 var R = global.window.BitacoraGaiaRender, PS1 = window.BitacoraPS1.cfg;
 var GAL = global.window.BITACORA_GALAXIAS, NEB = global.window.BITACORA_NEBULOSAS;
-var B = require('./lib_bajar_parche.js')(R);
+var PUB = require('./lib_parche_publicado.js')(RAIZ, window.BitacoraPS1, window.BitacoraPNG16);
 var P = require('./lib_parche_produccion.js')(R);
 
 var fallos = 0;
@@ -61,7 +63,7 @@ var estrellas = fs.readFileSync(path.join(__dirname, 'fixtures', 'gaia', 'gaia_n
   .trim().split('\n').slice(1)
   .map(function (l) { var t = l.split(','); return [parseFloat(t[0]), parseFloat(t[1]), parseFloat(t[2])]; });
 
-B.bajar(m1.ra, m1.dec, m1.ladoArcmin, PS1.salida).then(function (F) {
+PUB.fuenteProduccion(f1).then(function (F) {
   var parche = P.montar(F, m1, estrellas, cat);
   ok(parche.escena.length === 1 && Math.abs(parche.escena[0].r25As - bordeAs) < 0.5,
     'la escena es el borde real (' + parche.escena[0].r25As.toFixed(1) + '″), no la isofota del ala');

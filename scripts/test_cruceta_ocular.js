@@ -167,11 +167,5 @@ ok(/elEncuadre\.classList\.toggle\('activo', movido\)/.test(JS) &&
 ok(/abrirCruceta\(\);   \/\/ el mando nunca contradice[\s\S]{0,80}desplazar\(d\[0\], d\[1\]\);/.test(JS),
    'las flechas del teclado desplazan con la cruceta cerrada, y la abren');
 
-console.log('Despliegue (CLAUDE.md: subir el ?v= de lo que cambia):');
-['bitacora-ocular.js', 'bitacora-ocular.css', 'bitacora-gaia-render.js'].forEach(function (f) {
-  var m = HTML.match(new RegExp(f.replace('.', '\\.') + '\\?v=(\\d{8})'));
-  ok(!!m && m[1] >= '20260912', f + ' con ?v= al día');
-});
-
 if (fallos) { console.log('\n' + fallos + ' fallo(s).'); process.exit(1); }
 console.log('\nTodo verde.');

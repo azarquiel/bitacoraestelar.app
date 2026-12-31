@@ -7,7 +7,8 @@
      2  sinteticas({release: 'dr4'}) sale de la c de DR4; sin release, idéntica
         a la de hoy (misma semilla, mismas filas).
      3  pintarCumulo: un campo cuyas filas traen release = 'dr4' llega a la c de
-        DR4; el mismo campo sin marca, a la de DR3.
+        DR4; el mismo campo sin marca, a la de DR3. Si la marca la trae la LISTA
+        (catálogo servido de DR4), no se pide ninguna sintética (ADR 0066).
 
    node scripts/test_completitud_release.js */
 'use strict';
@@ -77,18 +78,22 @@ function filas(dr4) {
 // Espía sobre la población que usa pintarCumulo (la cacheada): qué release le llega.
 var pobR = C.poblacionCacheada(M13, 0), sintOrig = pobR.sinteticas, vistas = [];
 pobR.sinteticas = function (op) { vistas.push(op && op.release); return sintOrig.apply(this, arguments); };
-function releasePintada(dr4) {
+function releasePintada(estrellas) {
   vistas = [];
   R.pintarCumulo(new Float32Array(64 * 64), M13, {
-    ra0: M13.ra, dec0: M13.dec, arcmin: 20, size: 64, apertura: 200, estrellas: filas(dr4), realization: 0,
+    ra0: M13.ra, dec0: M13.dec, arcmin: 20, size: 64, apertura: 200, estrellas: estrellas, realization: 0,
     cielo: { pupilaSalida: 2, pupilaOjo: 7, sqm: 21.5, transmision: 0.9, aumentos: 100, perceptual: true }
   });
   return vistas;
 }
-var v4 = releasePintada(true), v3 = releasePintada(false);
+function servida(l) { l.release = 'dr4'; return l; }
+var v4 = releasePintada(filas(true)), v3 = releasePintada(filas(false)), v0 = releasePintada([]);
+var vLista = releasePintada(servida(filas(true))), vVacia = releasePintada(servida([]));
 pobR.sinteticas = sintOrig;
 ok(v4.length > 0 && v4.every(function (r) { return r === 'dr4'; }), "filas DR4 → sinteticas con release 'dr4': " + JSON.stringify(v4));
 ok(v3.length > 0 && v3.every(function (r) { return r === 'dr3'; }), "filas sin marca → sinteticas con release 'dr3' (ADR 0054): " + JSON.stringify(v3));
+ok(vLista.length === 0 && vVacia.length === 0, 'lista servida de DR4 → ninguna sintética, tampoco con la vista vacía (ADR 0066)');
+ok(v0.length > 0 && v0.every(function (r) { return r === 'dr3'; }), 'vista vacía sin release → las sintéticas de siempre: ' + JSON.stringify(v0));
 
 console.log('4  tabla M10 (ADR 0054)');
 // Fixture de S: dos funciones de gaiaunlimited 7472a9a (dr4_735/fixture_s.txt).

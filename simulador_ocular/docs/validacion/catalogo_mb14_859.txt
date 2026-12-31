@@ -1,0 +1,315 @@
+#859: corte de galaxias a B 14 también para las que solo tienen mB. Medidas del 2026-12-28.
+
+Nota del 2026-12-31 (#896): el tamaño de las galaxias tenues se ha corregido y las cifras de 200 y 300 mm
+se mueven como mucho 1,3 puntos. Las conclusiones no cambian. Las nuevas, en tamano_centro_896.txt.
+
+== Criterio 2: control y caso malo, medidos ANTES de pintar ninguna nueva ==
+
+La regla está en la cabecera de scripts/harness_859_visibilidad.js. 300 mm, sqm 21,5,
+pupila de 7 mm, ocular de 52°, lienzo de 720 px, nueve aumentos de 48,75x a 600x; parche
+de HiPS, estrellas de Gaia DR4 de la ESA. Cuenta los píxeles con luz difusa dentro de la
+elipse de r_e y fuera de los discos de las estrellas, con el mejor de los aumentos.
+
+Medido: las 414 filas con Dec > -30 que añadió el #854, es decir, las de
+galaxias-datos.js en ec614df que no están en b28a6ed^. 414 medidas, 0 sin dato. Los
+píxeles de cada una, en catalogo_mb14_859_control.tsv. Con esos dos ficheros:
+  node scripts/harness_859_visibilidad.js <b28a6ed^> <ec614df> --desde D --n N --desplaza 0,1
+
+Control: las 116 de esas 414 que no traen Ae en el RC3 («D25» en la última columna del
+TSV). Su r_e se deduce de D25 y V, como en 918 de las 924 nuevas; las otras 298 lo traen
+medido. Percentiles 10 / 50 / 90, del catálogo y sin mirar ninguna imagen de las nuevas:
+                      control (116)            nuevas (924)          con Ae (298)
+  V               12,78 / 13,00 / 13,30   12,76 / 13,00 / 13,25   12,68 / 12,97 / 13,23
+  r_e, ″            6,9 /  16,1 /  31,3     7,7 /  17,9 /  36,2    16,5 /  30,7 /  57,8
+  b/a              0,26 /  0,57 /  0,90    0,30 /  0,68 /  0,95    0,42 /  0,76 /  0,95
+  mag/″² en r_e   18,66 / 20,45 / 21,90   18,81 / 20,68 / 22,42   20,65 / 21,87 / 23,40
+  < 500 px a 600x     12 (10,3 %)             75 (8,1 %)               0
+  < 1000 px           24 (20,7 %)            159 (17,2 %)              1 (0,3 %)
+
+Cuántas de las 116 se ven según el área que se exija. «Mínimo» es el de 100 juzgadas,
+f - 2,326·raíz(f(1 - f)(1/116 + 1/100)); «pasa», la probabilidad (binomial) de que 100
+galaxias como las del caso malo, una magnitud más débiles, lleguen a él:
+      área        a 0 mag        a +1 mag       mínimo     el caso malo pasa
+     50 px     107  92,2 %      92  79,3 %        84             14,99 %
+    100 px     107  92,2 %      88  75,9 %        84              3,30 %
+    200 px     103  88,8 %      79  68,1 %        79              1,08 %
+    300 px     102  87,9 %      72  62,1 %        78              0,05 %
+    400 px     100  86,2 %      60  51,7 %        76              0,00 %
+    500 px      96  82,8 %      48  41,4 %        71              0,00 %
+    600 px      94  81,0 %      38  32,8 %        69              0,00 %
+    800 px      86  74,1 %      15  12,9 %        61              0,00 %
+   1000 px      80  69,0 %       8   6,9 %        55              0,00 %
+
+Elegido: 500 px. Los mínimos con 100, 90 y 80 juzgadas son 71, 64 y 56.
+Las cuatro tandas del control, en el orden de la muestra: 24 de 32 (mínimo 21), 30 de 31
+(21), 18 de 24 (16) y 24 de 29 (19). Pasan las cuatro.
+Potencia (binomial), tasa real -> pasa con 100 juzgadas (con 80):
+  82,8 % -> 99,9 % (99,8)   80 % -> 99 % (99)      75 % -> 85 % (88)   70 % -> 46 % (55)
+  65 % -> 12 % (21)         60 % -> 1,5 % (4,2)    55 % -> 0,1 % (0,4)   41,4 % -> 0,0 % (0,0)
+El peor caso malo con entre 80 y 100 juzgadas pasa 2 veces de cada 10 millones.
+
+Enmienda POST-HOC respecto del control, y anterior a pintar ninguna nueva. El primer
+prerregistro (a8ddf68) tomaba de control las 414: se ven 370 a 0 mag (89,4 %) y 214 a +1
+(51,7 %), y el mínimo era 82 de 100. La revisión vio que 298 de ellas, con el r_e medido,
+son mayores y más tenues que las nuevas. Las 116 se eligieron, por tanto, con los
+resultados de las 414 ya vistos, y el listón baja: el mínimo de 82 suspendería el 36 % de
+las veces a unas galaxias como las del control, y el de 71 deja pasar una tasa real del
+75 % el 85 % de las veces (el de 82, el 6 %). Con 82 o más el criterio se cumple con los
+dos listones. Entre 71 y 81 se cumple solo por la enmienda, y queda pendiente de que el
+dueño del ticket la acepte.
+
+La tercera tanda de las 414 dio 83 de 100, la más baja. Repetida entera, volvió a dar 83,
+con 18, 23, 20 y 22 de cada 25: la medida es repetible.
+
+Cinco de las 414 se ven a +1 mag y no a 0 (A 0230+40, A 0230+33, NGC 4789A,
+Holmberg IV, A 1155-22). Causa mirada en IC 5078, que hace lo mismo a +2 mag:
+ps1AnclarACatalogo reparte la magnitud de catálogo entre todo el flujo del parche,
+también el de una estrella brillante, y la galaxia se queda con menos luz. Ya pasa en main.
+
+Causa de cada fallo a 0 mag, con la regla de la cabecera del arnés; la de cada galaxia, en
+la columna «causa a 0» del TSV. El control se repitió entero con el arnés final y las 414
+dieron los mismos píxeles.
+                tamaño   estrella   brillo   no se ven
+  las 116         12         3         5        20
+  las 298          0         4        20        24
+Con las 116, por tanto, la causa principal es el tamaño: 12 de las 20 no llegan a 500 px
+ni a 600x. IC 5078 sale como «estrella».
+
+Desplazamientos: python3 scripts/harness_859_mover_mb.py <d> <salida.js>. Con 0 reproduce
+el catálogo del repo byte a byte. Lo que cambia en las 924 (percentiles 10 / 50 / 90):
+  mB       r_e, veces               mag/″² en r_e            < 500 px a 600x
+  -0,51    0,64 / 0,86 / 0,90      -1,47 / -0,84 / -0,74        126
+  -0,33    0,74 / 0,90 / 0,93      -0,98 / -0,56 / -0,48        106
+   0       1    / 1    / 1          0    /  0    /  0            75
+  +0,33    1,08 / 1,13 / 1,52      +0,49 / +0,60 / +1,24         43
+  +0,51    1,13 / 1,23 / 2,69      +0,77 / +0,96 / +2,66         35
+
+Órdenes de la corrida, con D = 0, 25, 50 y 75. <ec614df> y <c17221b> son los
+galaxias-datos.js de esos dos commits. La primera es la que se juzga:
+  node scripts/harness_859_visibilidad.js <ec614df> <c17221b> --desde D --n 25
+  python3 scripts/harness_859_mover_mb.py <d> <movido.js>       (d = -0.33, 0.51, -0.51, 0.33)
+  node scripts/harness_859_visibilidad.js <ec614df> <movido.js> --desde D --n 25
+La vara del #854, como dato: node scripts/harness_411_h2c_80mm.js <ec614df> 300. Mide las
+924 nuevas con Dec > -30, no las 100 de la muestra.
+
+Muestra, fijada antes de pintarla (--lista), en su orden:
+  UGC 5745, NGC 3209, UGC 5489, NGC 3625, IC 1952, UGC 1772, IC 1562, ESO 488- 27,
+  NGC 591, UGC 8360, NGC 4615, UGC 1551, NGC 605, NGC 21, NGC 3340, NGC 4980, IC 653,
+  UGC 9057, NGC 5004, UGC 183, NGC 6442, NGC 746, IC 947, A 0140+12, NGC 4599,
+  UGC 12177, NGC 2435, NGC 6085, NGC 3237, NGC 5223, UGC 6435, NGC 3524, NGC 3501,
+  NGC 7539, NGC 1422, NGC 1053, UGC 5151, NGC 7749, UGC 12515, NGC 823, UGC 10693,
+  NGC 5993, UGC 9476, UGC 11897, UGC 10020, NGC 5726, UGC 4326, NGC 3809, NGC 3016,
+  UGC 6758, NGC 2496, UGC 11635, ESO 539- 5, NGC 5250, ESO 482- 35, NGC 3171, NGC 6667,
+  NGC 5654, NGC 5772, NGC 6757, ESO 510- 9, UGC 6112, NGC 3725, UGC 6162, NGC 7231,
+  NGC 850, A 0814+21, NGC 3728, IC 1129, IC 892, NGC 5514, UGC 4902, ESO 501- 1,
+  NGC 3752, IC 2007, IC 598, NGC 2481, NGC 577, NGC 3922, UGC 3608, NGC 2870, NGC 4510,
+  NGC 585, NGC 3391, NGC 5798, NGC 3357, UGC 4869, NGC 7364, NGC 5876, NGC 4134,
+  NGC 5417, NGC 2959, NGC 3662, NGC 530, NGC 3468, NGC 2638, UGC 10200, UGC 5286,
+  NGC 4541, A 0834+51A.
+
+== Criterio 5: control nulo y casos malos de Virgo, medidos ANTES de medir la rama ==
+
+La regla está en la cabecera de scripts/harness_411_virgo_tiempo.js. Una tirada es
+  node scripts/harness_411_virgo_tiempo.js <galaxias-datos.js>
+La de la rama, que se mide después de este control, son cinco rondas de main, rama y main,
+con los galaxias-datos.js de ec614df (main) y de c17221b (rama).
+
+Tanda del control, de 11:04 a 11:13: cada tirada empezó con carga de 1 min < 4 y acabó con
+menos de 6; no hubo que repetir ninguna. «+4» es
+el catálogo de main (ec614df) con copias de NGC 4413, IC 3258, NGC 4436 y NGC 4461 a +0,05°
+en RA y +0,02, +0,04, +0,06 y +0,08° en Dec; «+8» añade otras cuatro, a -0,05° en RA.
+
+ms de cada ronda, en el orden en que se midieron:
+       main      main        +4        +8      main
+  1      7849      7974      8859      9331      8112
+  2      7793      7865      8959      9545      7845
+  3      7952      8125      8717      9161      7988
+  4      7958      8159      8838      9434      8006
+  5      7859      7837      8711      9126      7968
+
+Carga de 1 min al empezar y al acabar cada una:
+           main          main            +4            +8          main
+  1     3,86 a 4,11   3,93 a 3,86   3,86 a 3,81   3,81 a 4,00   3,78 a 3,72
+  2     3,72 a 3,67   3,67 a 3,70   3,70 a 3,91   3,91 a 3,92   3,92 a 3,85
+  3     3,85 a 3,86   3,86 a 3,88   3,88 a 4,06   3,95 a 3,94   3,94 a 4,11
+  4     3,78 a 3,80   3,80 a 3,84   3,84 a 4,40   3,82 a 3,70   3,70 a 3,80
+  5     3,80 a 3,67   3,67 a 3,41   3,41 a 3,30   3,30 a 3,42   3,42 a 3,73
+
+Medianas: main 7955 (las 10 de los extremos), nulo 7974, +4 8838, +8 9331.
+Cocientes entre la de las 10 de main: nulo 1,002; +4 1,111; +8 1,173 (listón 1,10).
+
+Banda nula, con las 15 tiradas iguales de main:
+  5 contra 5, los 756756 repartos: percentil 1, 0,970; percentil 99, 1,031. Es el tope
+  de las segundas tiradas de main entre las primeras; aquí dieron 1,016.
+  5 contra 10, los 3003 repartos: percentil 1, 0,983; percentil 99, 1,026. Un cociente de
+  la rama ahí dentro no se distingue de no añadir ninguna galaxia.
+Lo que se espera de la rama: el coste va con los píxeles de los parches, y su galaxia de
+más (NGC 4306) los sube de 14,407 a 14,494 millones, un 0,6 %; «+4», a 15,731 (+9,2 %, y
+tardó +11,1 %); «+8», a 17,056 (+18,4 %, y tardó +17,3 %). Con un coste real de 1,006, el
+cociente cae entre 0,989 y 1,032, sale por debajo de 1 el 29 % de las veces y pasa el 1,10
+siempre. Cumplir este criterio, por tanto, prueba poco: dice que en este campo casi no
+entran galaxias nuevas, no que pintarlas sea gratis.
+Remuestreando 20000 veces, con reposición, 5 tiradas del caso malo y 10 sacadas de las 15
+iguales de main: +4 da 1,085 a 1,139 (percentiles 1 y 99) y pasa el listón el 22 % de las
+veces; +8 da 1,139 a 1,208 y no lo pasa nunca. Si se sacan solo de las 10 que entran en el
+cociente, +4 da 1,091 a 1,134 y pasa el 20 %.
+
+Las otras tandas del control, que no cuentan. Desde esta enmienda toda tanda empezada se
+termina, y se publican todas sus tiradas con su carga.
+
+Parada en la segunda ronda, 10:50 (ronda, catálogo, ms, carga al empezar y al acabar):
+  1  main    8571  3,68 a 3,55
+  1  main    8420  3,55 a 3,76
+  1  +4      9369  3,76 a 4,17
+  1  main    8794  3,98 a 3,90
+  2  main    8350  3,90 a 3,68
+  2  main    8035  3,68 a 3,58
+  2  +4     21815  3,58 a 8,86  repetida por carga
+«+4» salía entre 1,07 y 1,12, en el propio listón, y no demostraba que la regla rechace.
+Por eso se añadió «+8». El 1,10 no se tocó: lo fija el ticket.
+
+Con la máquina cargada, 09:49, antes de exigir carga < 4. Nueve tiradas iguales de main,
+carga al empezar y ms:
+  15,31 -> 16631   15,55 -> 17938   16,31 -> 17989   19,73 -> 16709   18,59 -> 16887
+  18,20 -> 16835   17,73 -> 18277   16,30 -> 18780   15,94 -> 18584
+Más del doble que en calma, y con un 13 % entre la menor y la mayor.
+
+== Revisión del prerregistro, por un agente con el contexto limpio ==
+
+a8ddf68 (visibilidad), cinco huecos: el control era de otro régimen (r_e medido en 298 de
+las 414 y en 6 de las 924 nuevas); no decía que la vara no es la del #854; mover solo V no
+movía el r_e, que sale de ella; el catálogo no estaba congelado; el reparto de causas no se
+podía reproducir. Cerrados en c17221b (catálogo) y 3a73973.
+
+3a73973 (visibilidad y Virgo): esos cinco, cerrados. Siete huecos, ninguno cambia la regla:
+declarar POST-HOC el control de las 116; quitar que se juzga la magnitud, que el render da
+por buena; publicar la causa de cada galaxia; decir que la vara del #854 mide las 924 y no
+la muestra; terminar toda tanda de Virgo y publicar todas con su carga; dar el cociente que
+se espera de la rama; dar los ficheros de su orden. Cerrados en el commit que añade este
+apartado, antes de pintar ninguna nueva y de medir el tiempo de la rama. El mínimo de 71 lo
+propuso el propio revisor: en ese punto no es independiente.
+
+== Criterio 2, la muestra: CUMPLE ==
+
+Una sola corrida, 2026-12-28 12:22, con el catálogo de c17221b y la regla de ac2ab57. 100
+juzgadas, 0 sin dato. Se ven 87; el mínimo era 71. También pasa el 82 del primer
+prerregistro: el resultado no depende de la enmienda POST-HOC. Los píxeles de cada galaxia,
+en catalogo_mb14_859_muestra.tsv.
+
+No se ven 13 (píxeles con luz; hacen falta 500):
+  tamaño, 5     NGC 3209 409 · UGC 5151 493 · NGC 5726 469 · ESO 510- 9 67 · NGC 530 41
+  estrella, 4   IC 947 0 · UGC 12177 0 · UGC 6162 127 · A 0814+21 88
+  brillo, 4     NGC 3501 113 · NGC 2496 0 · NGC 3728 0 · NGC 3662 10
+
+Se esperaban tantas como en las 116 del control (82,8 %) y menos que en las 414 (89,4 %).
+Sale en medio, y con 100 galaxias no se distingue de ninguna de las dos.
+
+Con la mB movida dentro del generador; informan, no juzgan:
+  mB             -0,51   -0,33     0    +0,33   +0,51
+  se ven           79      80     87      90      89
+  no, tamaño       13      10      5       2       2
+  no, estrella      3       4      4       3       1
+  no, brillo        5       6      4       5       8
+El signo predicho a +0,33 y +0,51 FALLA: se esperaban menos y se ven más. D25 no cambia, así
+que una mB más débil deduce un r_e mayor y las pequeñas llegan a los 500 px. En esta muestra
+manda el tamaño, no el brillo. Si la mB fuera de verdad 0,33 más brillante se verían 80: por
+encima de 71 y por debajo de 82.
+A -0,33 y -0,51 la regla no predijo ningún signo, y CODING_STANDARDS.md (§ Prerregistros) lo
+pide para cada celda. Es un hueco del prerregistro, visto al revisar el código. No se rellena
+ahora, con el resultado delante; esas dos columnas informan y no juzgan.
+Dos de las que se ganan a +0,51 no son de fiar: el r_e deducido se dispara en UGC 6162 (de
+35 a 156″) y en A 0814+21 (de 34 a 149″).
+
+Vara del #854, solo como dato: cuántas tienen el brillo medio por encima del umbral H2c.
+  node scripts/harness_411_h2c_80mm.js <ec614df> 200|300
+            nuevas de aquí (924)   nuevas del #854 (414)   caso malo, +1,5 mag
+  200 mm       162   17,5 %             39    9,4 %             0   0,0 %
+  300 mm       580   62,8 %            225   54,3 %             9   1,0 %
+El «NO cumple» que imprime es contra el 25 y el 75 % del #854, que aquí no son listón.
+
+Contexto POST-HOC, calculado después de ver lo anterior; no sustituye al listón.
+- Las 87 tienen su mejor aumento a 600x (pupila de 0,5 mm), y pocas noches lo permiten. Las
+  100 de la muestra a cada aumento, con el arnés y AUMENTOS de un solo valor; a 600x salen los
+  mismos píxeles que en la tabla publicada:
+    aumento          49    75   113   150   225   300   375   450   600
+    500 px o más      0     0     1     4    36    51    65    73    87
+    50 px o más      11    41    64    79    93    93    93    93    93
+  A 300x se ven 51, y otras 42 tienen luz en 50 px o más pero salen pequeñas.
+- IC 947 y UGC 12177 las tapa la máscara de una estrella: una de G 7,81 a 42,8″ (máscara de
+  60″) y otra de G 10,97 a 19,8″ (máscara de 32,5″).
+- NGC 3662 tiene en Gaia una estrella de G 13,50 a 2,1″ del centro. Puede ser su propio
+  núcleo; no está comprobado.
+- NGC 2496 y NGC 3728: la posición del catálogo cae en cielo vacío, a unos 50″ y 72″ de la
+  galaxia (visto en parches de HiPS de 5′). El RC3 da las dos redondeadas a 0,1 min de AR y 1′
+  de Dec. Con ese redondeo hay 35 de las 1311 nuevas y 56 de las 3230 de main; por azar sería
+  1 de cada 3600. SIMBAD y VizieR no respondían y no se midió cuánto se desvía cada una.
+- El r_e deducido de D25 pasa del semieje de la isofota 25 en 29 nuevas y en 23 de main (NGC
+  984, 496″ frente a 91″; en main, NGC 3630, 751″ frente a 137″), y baja de 5″ en 54 y en 40.
+Las posiciones redondeadas y el r_e sin límite ya están en main, y aquí no se arreglan: el
+criterio 1 solo deja añadir filas.
+
+== Criterio 5, la rama en Virgo: CUMPLE ==
+
+Una sola tanda, de 12:32 a 12:37, con la regla de ac2ab57. Un lanzamiento anterior, a las
+12:32, no llegó a medir nada: al lanzador le faltaba el permiso de ejecución.
+
+ms de cada ronda, en el orden en que se midieron, y carga de 1 min al empezar y al acabar:
+       main      rama      main           main          rama          main
+  1      7792      8110      8216     3,90 a 3,83   3,83 a 3,70   3,70 a 4,22
+  2      8181      8066      7973     3,96 a 3,82   3,82 a 3,75   3,75 a 3,88
+  3      8249      8089      8558     3,88 a 4,13   3,80 a 3,65   3,65 a 3,55
+  4      8679      8917      7836     3,55 a 3,39   3,39 a 3,61   3,61 a 3,56
+  5      8162      7888      8133     3,56 a 3,40   3,40 a 3,50   3,50 a 3,38
+  Repetida por carga: ronda 1, mainA, 8232 ms, de 3,85 a 8,29.
+Medianas: main 8172 (las 10), rama 8089. Campo 20 -> 21.
+Cociente 0,990 (listón 1,10). Control nulo, segundas tiradas de main entre las primeras: 0,994
+(de 0,970 a 1,031). Se esperaba 1,006, entre 0,989 y 1,032: queda dentro, y que baje de 1 es
+ruido. Como decía la regla, cumplir aquí prueba poco: en este campo solo entra una galaxia.
+
+== Criterio 4: batería completa contra main (ec614df), 2026-12-28 ==
+
+`node scripts/bateria.js` en los dos, a la vez, de 11:43 a 12:31. Rama: 175 de 175. Main: 174
+de 175; el rojo, test_consumidores_dso.js, fue un EPERM de copyfile del sandbox y sale verde
+repetido fuera de él. La salida de cada test, comparada línea a línea: 171 idénticas y 4 no.
+  test_consumidores_dso.js              el EPERM de main; repetido, 20 de 20 como en la rama
+  test_galaxias_sin_bt.js               las dos comprobaciones nuevas de este ticket
+  test_nebulosa_planetaria.js           catálogo difuso, de 3504 a 4815 filas: las 1311 nuevas
+  test_nebulosas_emision_reflexion.js   lo mismo, de 3504/3504 a 4815/4815
+
+Banco de texturas: ps1CampoVecino con los dos catálogos sobre las 68 fichas de dso/ con campo
+vecino. 8 cambian de dirección, porque una galaxia nueva cae más cerca del campo que usaba
+main. En ninguna entra una difusa en el campo. No se ve: producción lee la dirección ya
+publicada en cada ficha, y solo contaría al regenerar el banco. Republicar: 0.
+  ficha      dirección   difusa más cercana, main y rama   nueva que lo causa, y a cuánto
+  NGC 6543     S -> O          219,9′   209,9′               NGC 6667   208,9′
+  NGC 6720     S -> E          143,4′   107,6′               NGC 6700   103,2′
+  NGC 253      E -> S          167,7′   154,4′               NGC 235A   144,5′
+  NGC 3031     O -> S           48,8′    43,9′               NGC 2959    38,1′
+  NGC 3377     E -> N           26,9′    19,6′               NGC 3391    18,2′
+  NGC 404      N -> E          159,2′   124,5′               UGC 614    120,6′
+  NGC 4125     S -> N           75,7′    58,0′               NGC 4081    39,3′
+  NGC 4826     S -> N          214,6′   171,3′               IC 3881    134,4′
+Otras 4 conservan la dirección, y solo cambia la distancia a la difusa más cercana, que pasa
+a ser una nueva. Las 56 restantes salen iguales.
+  NGC 7293     N               153,1′   106,4′               ESO 602- 30
+  NGC 7662     N               105,1′    74,6′               UGC 12588
+  NGC 5457     O                49,7′    46,2′               NGC 5368
+  NGC 891      O                62,1′    45,4′               NGC 898
+Control: main reproduce la dirección publicada en 65 de 68; no en NGC1985, NGC2163 ni
+NGC6914, igual que en el #854.
+
+== Criterio 3: las que quedan fuera ==
+
+mapa/datos/rc3_mb.tsv trae 1315 galaxias sin BT y con mB en [13,5, 14). Entran 1311. Fuera:
+  A 1353+18 (UGC 8839)    mB 13,60   alargada, sin ángulo en el RC3 ni en HyperLEDA
+  NGC 3654 (UGC 6407)     mB 13,70   lo mismo
+  UGC 8872                mB 13,99   lo mismo
+  NGC 962 (UGC 2013)      mB 13,93   sin diámetro en el RC3
+
+== Cuánto se aparta mB de BT ==
+
+VizieR, RC3 (VII/155), 2026-12-28 09:10 UTC:
+  -out=name,altname,BT,Bmag&-out.max=unlimited&BT=13.5..14&Bmag=>0
+505 galaxias con BT en [13,5, 14) y con mB. mB - BT: mediana 0,030, p10 -0,330 y p90 0,522,
+interpolados. El ticket dice +0,51, el valor contiguo de la lista, y es el que se usa aquí.
+Con mapa/datos/rc3_mb.tsv solo no sale: está cortado en mB 14 y le faltan 143 de las 505.

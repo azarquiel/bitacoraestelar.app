@@ -574,6 +574,7 @@ casos.push(function () {
     ok(mismoConjunto(r.estrellas, dentro(M, M.brillantes.concat(M.debiles))), 'y la unión es el conjunto completo');
     ok(r.estrellas.length > 0 && r.estrellas.every(function (f) { return f.release === 'dr4'; }),
        'las filas de DR4, del Avance y del complemento, llevan su release (#684: magVGaia elige la G − V)');
+    ok(r.estrellas.release === 'dr4', 'y la lista también (#842: un cúmulo de DR4 no se inventa estrellas)');
     R.reiniciarAvance(DR4);
     M = otraRelease(nuevoMundo(40, 40, { release: 'dr3', retProxy: 30 }));
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 40, dec: 40, alAvance: function () {} }));
@@ -581,6 +582,7 @@ casos.push(function () {
     ok(proxyPedido(true).length === 1 && proxyPedido(false).length === 1, 'complemento en dr3 con Avance dr4: se vuelve a pedir sin desde');
     var proxy = dentro(M, M.brillantesProxy.concat(M.debiles));
     ok(mismoConjunto(r.estrellas, proxy), 'la vista es la de una sola release, sin filas del Avance (' + r.estrellas.length + ' de ' + proxy.length + ')');
+    ok(r.estrellas.release !== 'dr4', 'y la lista es la del proxy: DR3');
     // Avance publicado antes de #683 (sin `release`): era DR3.
     R.reiniciarAvance(MANIFIESTO);
     M = otraRelease(nuevoMundo(50, 40, { release: 'dr4', retProxy: 30 }));
@@ -588,6 +590,7 @@ casos.push(function () {
   }).then(function (r) {
     ok(proxyPedido(false).length === 1 && mismoConjunto(r.estrellas, dentro(M, M.brillantesProxy.concat(M.debiles))),
        'manifiesto sin release (el de DR3) con complemento dr4: tampoco se juntan');
+    ok(r.estrellas.release === 'dr4', 'y la lista es la del proxy: DR4');
     R.reiniciarAvance(MANIFIESTO);
     M = nuevoMundo(60, 40, { release: 'dr3', retProxy: 30 });
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
@@ -595,7 +598,7 @@ casos.push(function () {
     ok(proxyPedido(false).length === 0, 'manifiesto sin release con complemento dr3: sí se juntan');
     return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: 60, dec: 40, alAvance: function () {} }));
   }).then(function (r) {
-    ok(r.estrellas.every(function (f) { return f.release !== 'dr4'; }), 'las filas de DR3 no llevan la marca de DR4');
+    ok(r.estrellas.release !== 'dr4' && r.estrellas.every(function (f) { return f.release !== 'dr4'; }), 'las filas de DR3 no llevan la marca de DR4, ni la lista');
   });
 });
 
@@ -612,6 +615,49 @@ casos.push(function () {
     ok(proxyPedido(false).length === 0, 'ninguna petición sin desde: una sola cadena');
     ok(M.eventos.indexOf('proxy-desde') !== -1 && M.eventos.indexOf('proxy') === -1, 'la cadena que acaba es la del complemento');
     ok(mismoConjunto(r.estrellas, dentro(M, M.brillantes.concat(M.debiles))), 'la vista es el Avance más el complemento');
+  });
+});
+
+/* 17 ─ #882: la pupila del ojo llega a la capa de estrellas y al repintado de PS1.
+   A 22×, con 200 mm, el ojo recorta el espejo: a 110 mm con una pupila de 5 mm y a 154 con una de 7. */
+casos.push(function () {
+  console.log('17. La cruz de la araña usa la pupila del ojo del observador (#882)');
+  var P = window.BitacoraPS1, original = P.ps1CapaGalaxias, luces = [], ops = [];
+  P.ps1CapaGalaxias = function (difuso, ctx, cielo, capa, o) {
+    luces.push(capa.cruz ? capa.cruz.reduce(function (s, v) { return s + v; }, 0) : 0); ops.push(o.opEstrellas);
+    return Promise.resolve({ aviso: '' });
+  };
+  MUNDO = null; R.reiniciarAvance(null);   // vuelve a mandar RESPUESTA, sin Avance
+  function mira(pupila) {
+    RA += 10;
+    RESPUESTA = { data: [[RA, 5, 2, 0.5]], fondo: null };   // en el centro del campo
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5, aumentos: 22, pupilaSalida: 200 / 22, pupilaOjo: pupila }));
+  }
+  return mira(5).then(function () { return mira(7); }).then(function () {
+    P.ps1CapaGalaxias = original;
+    var razon = luces[0] / luces[1];
+    ok(Math.abs(razon - 1.27) <= 0.03, 'con 5 mm la cruz lleva 1,27 veces la luz que con 7 (' + razon.toFixed(3) + ')');
+    ok(ops[0].pupilaOjo === 5 && ops[1].pupilaOjo === 7 && ops[0].aumentos === 22, 'el repintado de PS1 recibe la misma pupila y los aumentos, no los deducidos del campo');
+  });
+});
+
+/* 18 ─ #857: el repintado de PS1 recibe la escala con la que se juzga la niebla. */
+casos.push(function () {
+  console.log('18. El repintado de PS1 juzga la niebla con su escala (#857)');
+  var P = window.BitacoraPS1, original = P.ps1CapaGalaxias, th = [];
+  P.ps1CapaGalaxias = function (difuso, ctx, cielo, capa, o) { th.push(o.thNiebla); return Promise.resolve({ aviso: '' }); };
+  MUNDO = null; R.reiniciarAvance(null);
+  function mira(g) {
+    RA += 10;
+    var filas = [];
+    for (var i = 0; i < 400; i++) filas.push([RA + 0.1 * Math.cos(i) * (i / 400), 5 + 0.1 * Math.sin(i) * (i / 400), g, 0.8]);
+    RESPUESTA = { data: filas, fondo: null };
+    return R.vistaGaia(lienzo(64, null).getContext('2d'), opts({ ra: RA, dec: 5 }));
+  }
+  return mira(18).then(function () { return mira(8); }).then(function () {
+    P.ps1CapaGalaxias = original;
+    ok(th[0] > 0, 'con niebla llega su escala (' + th[0] + ' arcmin)');
+    ok(th[1] > 0 && th[1] < th[0], 'sin niebla llega el suelo de esa escala, más pequeño (' + th[1] + ')');
   });
 });
 

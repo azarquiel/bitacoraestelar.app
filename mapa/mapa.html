@@ -1675,7 +1675,8 @@
         text-align: center;
       "></div>
 
-    <div style="display: flex; flex-wrap: wrap; min-height: 0; background: transparent;">
+    <!-- flex: none: si encoge, el pie del blog se monta sobre el contenido. El scroll es del diálogo. -->
+    <div style="display: flex; flex-wrap: wrap; flex: none; background: transparent;">
       <!-- COLUMNA IZQUIERDA: boceto + título + botonera -->
       <div style="
           flex: 1 1 380px;
@@ -1694,6 +1695,8 @@
           font-weight: 600;
           text-align: center;
         "></div>
+        <!-- Aviso de penumbra (#908): solo si la entrada abierta tiene una imagen simulada. -->
+        <div id="ficha-penumbra" style="display: none; max-width: 100%; font-family: sans-serif;"></div>
         <div id="ficha-buttons" style="
           display: flex;
           flex-wrap: wrap;
@@ -1797,11 +1800,15 @@
      Truco: puedes usar la fecha, p. ej. ?v=20260704
      ============================================================ -->
 <script src="/bitacora-mapa/js/via-lactea-config.js?v=20261012_1300"></script>
-<!-- DATOS DEL VISOR: se leen de la base de datos (plugin Bitacora Registro).
-     El endpoint emite OBSERVADORES/OBJECTS/OBSERVACIONES/VIAJES como JavaScript.
-     Si el endpoint no respondiera, descomenta la linea del archivo estatico: es
-     el mismo formato, pero sin VIAJES, y el mapa se queda sin rutas. -->
-<script src="/wp-json/bitacora/v1/datos.js?v=20260829_1500"></script>
+<!-- DATOS DEL VISOR: salen de la base de datos (plugin Bitacora Registro), en
+     dos partes (#825). La publica (OBSERVADORES/OBJECTS/OBSERVACIONES/VIAJES) la
+     sirve datos-publico.php desde un fichero, sin arrancar WordPress; va SIN ?v=
+     porque responde no-cache + ETag y el navegador pregunta siempre. La de
+     sesion (OBSERVADOR_ACTIVO/SESION_INICIADA) es por usuario y no se cachea.
+     Si no respondieran, descomenta la linea del archivo estatico: es el mismo
+     formato, pero sin VIAJES, y el mapa se queda sin rutas. -->
+<script src="/wp-content/uploads/bitacora/datos-publico.php"></script>
+<script src="/wp-json/bitacora/v1/sesion.js"></script>
 <!-- Una estrella, un marcador: fusiona los nombres duplicados de OBJECTS. Va
      justo DESPUÉS de datos.js y ANTES de todo lo que lee OBJECTS. -->
 <script src="/bitacora-mapa/js/via-lactea-duplicados.js?v=20261012_1000"></script>
@@ -1829,18 +1836,20 @@
 <script src="/bitacora-mapa/js/grupo-local.js?v=20261014_1200"></script>
 <!-- MODELO DE COLOR GAIA (fuente única con el simulador de oculares). URL canónica
      en /wp-content/uploads/bitacora/ — cargar ANTES de vecindario-solar.js. -->
-<script src="/wp-content/uploads/bitacora/bitacora-gaia-color.js?v=20260902_1200"></script>
+<script src="/wp-content/uploads/bitacora/bitacora-gaia-color.js"></script>
 <!-- Selección pura de estrellas del vecindario: ANTES de vecindario-solar.js y
      DESPUÉS de bitacora-gaia-color.js (necesita claseEspectral). -->
 <script src="/bitacora-mapa/js/via-lactea-vecindario-catalogo.js?v=20260810_1600"></script>
 <script src="/bitacora-mapa/js/vecindario-solar.js?v=20261023_1200"></script>
 <!-- EQUIPO (fuente única con el simulador y Mi flota). El mapa solo usa
      rotuloNave(): el telescopio con el que se hizo cada viaje, en la ficha. -->
-<script src="/wp-content/uploads/bitacora/bitacora-equipo.js?v=20261110_1200"></script>
+<script src="/wp-content/uploads/bitacora/bitacora-equipo.js"></script>
+<!-- PENUMBRA (fuente única con el simulador y el registro): el aviso de la ficha. -->
+<script src="/wp-content/uploads/bitacora/bitacora-penumbra.js"></script>
 <!-- SUBMÓDULOS de la app (extraídos del módulo-dios): cargar ANTES de
      via-lactea-app.js. zoom-imagen necesita CONFIG. -->
 <script src="/bitacora-mapa/js/via-lactea-zoom-imagen.js?v=20260722_1200"></script>
 <script src="/bitacora-mapa/js/via-lactea-buscador-indice.js?v=20261012_1000"></script>
 <script src="/bitacora-mapa/js/via-lactea-geometria.js?v=20261018_1300"></script>
-<script src="/bitacora-mapa/js/via-lactea-app.js?v=20261213_1300"></script>
+<script src="/bitacora-mapa/js/via-lactea-app.js?v=20261230_2100"></script>
 </li>

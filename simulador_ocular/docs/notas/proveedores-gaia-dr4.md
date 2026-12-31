@@ -6,6 +6,8 @@ desarrollo con `curl` (sin `MAXREC`, ver §2) y consultas a `TAP_SCHEMA`. Ningú
 
 Fuente de quién sirve qué: [Gaia Partner Data Centres](https://www.cosmos.esa.int/web/gaia/data-access#PartnerDataCentres).
 
+**Actualización 2026-12-28 (#870).** GAVO ya sirve DR4 en `gaia.dr4lite` (`ra`, `dec`, `phot_g_mean_mag`, `phot_bp_mean_mag`, `phot_rp_mean_mag`; sin la marca de astrometría) y el proxy la usa. Lo que sigue sobre GAVO es lo medido el 2026-12-02.
+
 **Estado: parcial.** ESA, ARI y GAVO tienen todo. Falta CDS (VizieR y SIMBAD caídos el 2 y el 3 de
 diciembre: timeout y 404). Repetir solo CDS a partir del **2026-12-16** (ver «Cómo repetir»).
 
@@ -23,8 +25,8 @@ diciembre: timeout y 404). Repetir solo CDS a partir del **2026-12-16** (ver «C
 | Flatiron (`flathub.flatironinstitute.org`) | Según ESA, espejo completo; **no publicado** el 8: la API de FlatHUB solo lista `gaiadr2` y `gaiadr3`. No es TAP: filtros por rango en `/<catálogo>/csv`, sin cono | — | — | — | — |
 
 Mismos nombres y unidades en ESA y ARI (comprobado en `TAP_SCHEMA.columns`): pasar de DR3 a DR4
-en ESA/ARI es cambiar `gaiadr3` por `gaiadr4`. GAVO usa hoy `gaia.dr3lite`; su equivalente DR4
-no existe aún.
+en ESA/ARI es cambiar `gaiadr3` por `gaiadr4`. GAVO usaba `gaia.dr3lite`; desde #870,
+`gaia.dr4lite`.
 
 ### Aviso para producción: ARI ya no sirve DR3
 
@@ -96,7 +98,23 @@ Mismo campo `m13_05`, 5 repeticiones en serie. ARI se repite con
   con 636 B de HTML), aun con `nrows` en el XML del job. Un paso de AIP que caduca saca a AIP
   de la cadena 6 h (ADR 0014, decisión del dueño). El 2026-12-20 (#772) AIP vuelve a entregar:
   las descargas bajan en ~5 s con cuerpo y M6, M7 y el núcleo de M13 acaban en DR4 en 19-53 s
-  (`../validacion/cadena_aip_772.txt`).
+  (`../validacion/cadena_aip_772.txt`). Desde #773, tras bajar un CSV de AIP el proxy lee el XML
+  del job y compara las filas con su `<uws:parameter id="nrows">`: un CSV cortado justo en un fin
+  de línea se reintenta como una descarga vacía. Sin XML legible o sin `nrows`, no hay recuento y el CSV pasa
+  como antes.
+- **Cruce DR3 → DR4 y borde del cono (#843, 2026-12-22 y 23)**: `gaiadr4.dr3_neighbourhood` con
+  una lista `dr3_source_id IN (…)` da en AIP HTTP 500 con 500 `source_id` y 504 con 2 545. En ESA,
+  por su asíncrono anónimo, 2 545 tardan 32 s y 10 000 tardan 76 s, de reloj y con la cola. En un
+  cono, AIP deja pasar estrellas hasta unas 10⁻⁸ grados por fuera del radio y ESA no: el mismo
+  `COUNT(*)` puede dar una más en AIP (`../validacion/banco_globular_843_dr4.tsv`, una columna por
+  servidor).
+- **AIP caído y relevo por ESA (#843, 2026-12-23)**: desde la 01:24, AIP contesta a toda consulta
+  TAP con HTTP 503 `no available server`, o corta la respuesta en 0 bytes, mientras
+  `/tap/availability` sigue diciendo que está disponible. ESA, por su asíncrono anónimo, sirve de
+  relevo con celdas pequeñas: una de nivel 6 en NGC 6540 (1 294 065 filas, 99,7 MB) son 10 s de
+  consulta y 43 s de reloj; una de 613 filas, 14 y 33 s. La de nivel 4 con el centro de NGC 6681
+  abortó a los 60 s. ARI no dio ninguna celda de nivel 7 con `MAXREC` = 175 000 (`The read operation
+  timed out`).
 
 ### Aviso para la migración: ARI se cuelga con `MAXREC` grande
 
@@ -110,7 +128,7 @@ sonda ya no lo manda; por eso el 2 de diciembre ARI DR4 salía 0/5.
 
 ## 3. ¿Se conservan los `source_id`?
 
-No siempre. DR4 trae la tabla de cruce `gaiadr4.dr3_neighbourhood` (en ESA y ARI), con
+No siempre. DR4 trae la tabla de cruce `gaiadr4.dr3_neighbourhood` (en ESA y ARI; en AIP, ver §2.1), con
 `source_id` (DR4), `dr3_source_id`, `angular_distance` (mas), `magnitude_difference` (mag),
 `proper_motion_propagation` y `probable_match`.
 
@@ -135,4 +153,4 @@ SIMBAD los cargue.
    añadirla a `PROV` en `scripts/sonda_respaldo_gaia_628.py` como `cds4` y repetir el paso 1 con `cds,cds4`.
 3. SIMBAD: la consulta de la sección 4, ahora en `simbad.cds.unistra.fr`.
 4. Actualizar las tablas de esta nota. #679 está completo cuando cada par proveedor × release
-   tiene mediana de 5 o consta que ese proveedor no sirve esa release (hoy: ARI sin DR3, GAVO sin DR4).
+   tiene mediana de 5 o consta que ese proveedor no sirve esa release (hoy: ARI sin DR3; de GAVO falta la mediana de DR4).

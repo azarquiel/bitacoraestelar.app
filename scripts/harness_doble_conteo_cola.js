@@ -5,7 +5,9 @@
    CONTRASTE DELIBERADO (ADR 0008): medir() reescribe a propósito la regla de
    supervivencia de estrellasCumulo en media (LF × completitud × aCrowd) en vez
    de sortear estrellas, para dar la cota esperada y no una realización.
-   Uso: node scripts/harness_doble_conteo_cola.js (#570) */
+   Uso: node scripts/harness_doble_conteo_cola.js (#570)
+   --dr4     completitud de Gaia DR4 (lo que sirve la web desde el ADR 0065)
+   --todas   completitud 1: ninguna fila se descarta por calidad (#842) */
 var RAIZ = require('path').join(__dirname, '..') + '/';
 global.window = {}; global.document = undefined;
 require(RAIZ + 'resources/js/bitacora-gaia-render.js');
@@ -21,6 +23,7 @@ var EQUIPOS = [
   { nombre: '200mm 100x', D: 200, MAG: 100 }
 ];
 var SQM = 21.5;
+var TODAS = process.argv.indexOf('--todas') > 0, RELEASE = process.argv.indexOf('--dr4') > 0 ? 'dr4' : 'dr3';
 
 function ficha(e) {
   return { id: e[0], ra: e[2], dec: e[3], rc: e[4], rh: e[5], c: e[6], muV0: e[7], Vt: e[8], dkpc: e[9],
@@ -48,7 +51,7 @@ function medir(cum, eq) {
       var f = pob.S1(m - paso / 2) - pob.S1(m + paso / 2);     // flujo del bin (por unidad de perfil)
       // Solo las filas de CATÁLOGO pasan: las sintéticas son miembros por
       // construcción y siguen cortándose. Gaia trae la fracción `completitud`.
-      F += f * pob.completitud(m, rAs) * pob.aCrowd(m, rAs, rImg);
+      F += f * (TODAS ? 1 : pob.completitud(m, rAs, undefined, RELEASE)) * pob.aCrowd(m, rAs, rImg);
     }
     var dF = s * F, I = t.I[i];
     var area = 2 * Math.PI * rAs * t.paso;

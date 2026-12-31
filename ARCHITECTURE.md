@@ -26,7 +26,7 @@ flowchart LR
 
     subgraph Externos["Servicios astronómicos"]
         SIMBAD & VizieR & NED & OAC[Open Astronomy Catalog]
-        GAIA[Gaia ESA / GAVO / CDS]
+        GAIA[Gaia ARI / AIP / ESA / GAVO / CDS]
         PS1[Pan-STARRS] & DSS
     end
 
@@ -94,14 +94,14 @@ no cambia.
 | Grupo | Rutas |
 |---|---|
 | Observaciones | `/observaciones`, `/observaciones/{id}`, `…/restaurar`, `…/ficha`, `…/ficha-datos` |
-| Objetos del mapa | `/objetos`, `/resolver`, `/datos.js` |
+| Objetos del mapa | `/objetos`, `/resolver`, `/coordenadas`, `/datos.js`, `/sesion.js` |
 | Observadores | `/observadores`, `/observadores/{clave}/episodios` |
 | Equipo | `/equipo`, `/equipo/catalogo`, `/equipo/{telescopio\|ocular\|auxiliar}[/{id}]`, `/equipo/compartir` |
 | Bases | `/bases`, `/bases/{id}`, `…/salud`, `…/compartir` |
 | Viajes | `/viajes`, `/viajes/{id}`, `/viajes/de-la-noche`, `…/tripulacion` |
 | OAL | `/importar-oal`, `/estado-oal`, `/estado-oal-de` |
 
-`/objetos`, `/datos.js` y `/resolver` son públicos; lo que escribe exige sesión de
+`/objetos`, `/datos.js`, `/sesion.js`, `/resolver` y `/coordenadas` son públicos; lo que escribe exige sesión de
 WordPress y solo el dueño (`usuario_id`) edita o borra.
 
 ### Base de datos
@@ -131,8 +131,8 @@ elimina la fila. Detalle: [`registro/CONTEXT.md`](registro/CONTEXT.md).
 Scripts PHP sueltos, fuera del plugin, que esquivan CORS y descargan a los
 servicios públicos con caché LRU en disco (`bitacora-cache-lru.php`):
 
-- `gaia_proxy.php` — Gaia con failover: DR4 en ESA (credenciales en `esa_gaia.ini`,
-  fuera de la raíz web), DR3 en GAVO y CDS.
+- `gaia_proxy.php` — Gaia con failover: DR4 en ARI, AIP, ESA y GAVO (credenciales de ESA en
+  `esa_gaia.ini`, fuera de la raíz web), DR3 en CDS.
 - `ps1-proxy.php` — parche FITS de Pan-STARRS (ps1cutouts, STScI) para galaxias.
 - `dss-proxy.php` — placas del Digitized Sky Survey.
 
@@ -151,7 +151,7 @@ noche y llama a `bitacora_asegurar_objeto_mapa()`, que resuelve el objeto en
 SIMBAD y su distancia por la escalera de fuentes. Si no hay distancia, la
 observación se guarda igual y el formulario la pide a mano.
 
-**Ver el mapa.** `mapa.html` carga `/datos.js` (los datos del visor)
+**Ver el mapa.** `mapa.html` carga `datos-publico.php` (los datos del visor, un fichero que el plugin rehace al escribir: `mapa/docs/adr/0003-los-datos-publicos-son-un-fichero.md`) y `/sesion.js` (quién mira)
 y coloca cada objeto por sus coordenadas galácticas y su distancia. El buscador
 usa `/resolver` para objetos que aún no están en el mapa.
 

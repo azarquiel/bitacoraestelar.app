@@ -2,7 +2,7 @@
 
 Términos que cruzan varios contextos (ver `CONTEXT-MAP.md`). Un término definido aquí NO se redefine en el CONTEXT.md de cada contexto: se enlaza con `[[nombre]]`.
 
-Producción: **https://bitacoraestelar.app** (WordPress con plugin `resources/plugins/bitacora-registro`). Datos públicos sin sesión — forma más rápida de ver qué ve el mapa de verdad: `/wp-json/bitacora/v1/objetos` (catálogo del mapa), `/wp-json/bitacora/v1/datos.js` (lo que carga el visor) y `/wp-json/bitacora/v1/resolver?q=NGC+2022` (lo que resuelve el buscador).
+Producción: **https://bitacoraestelar.app** (WordPress con plugin `resources/plugins/bitacora-registro`). Datos públicos sin sesión — forma más rápida de ver qué ve el mapa de verdad: `/wp-json/bitacora/v1/objetos` (catálogo del mapa), `/wp-content/uploads/bitacora/datos-publico.php` (lo que carga el visor; `/wp-json/bitacora/v1/datos.js` lee lo mismo de la base y rehace ese fichero) y `/wp-json/bitacora/v1/resolver?q=NGC+2022` (lo que resuelve el buscador).
 
 ## Modelo de color Gaia
 
@@ -33,6 +33,6 @@ Ciclo «el observador escribe un nombre → salen su RA y su Dec»: espera a que
 
 - **Fuente única:** `resources/js/bitacora-base.js`, `BitacoraBase.resolutorNombre({onResuelto, onEstado, puedeEscribir, espera})` → `{programar(nombre)}`. Sin DOM: cada pantalla cablea su input y escribe sus textos; el módulo solo emite `'buscando' | 'nada' | 'error'`.
 - **Consumidores:** **simulador de oculares** (modo «Cualquier objeto») y **formulario de registro** (autocompletado de RA/Dec de objetos no-Messier).
-- **Transporte único:** el resolvedor Sesame del CDS, directo desde el navegador (sirve `Access-Control-Allow-Origin: *`). No hay proxy ni sesión de por medio, y Sesame resuelve los alias por su cuenta («M3», «Messier 3», «NGC 6826», «Barnard 33»). El endpoint `/coordenadas` del plugin, que era el camino del formulario y exigía login, se ha eliminado por no tener consumidores.
+- **Transporte:** el resolvedor Sesame (SIMBAD y, si no lo da, NED), directo desde el navegador, con espejos en el CDS y Harvard y 6 s de espera por espejo (sirve `Access-Control-Allow-Origin: *`). Sesame resuelve los alias por su cuenta («M3», «Messier 3», «NGC 6826», «Barnard 33»). **Respaldo propio:** donde hay `BITACORA_WP` (el formulario), el segundo espejo es `GET /coordenadas` del plugin (OpenNGC y NED, sin SIMBAD, público); su «no lo tengo» pasa al siguiente espejo, porque sabe menos que SIMBAD.
 - **No confundir con `/resolver`** (`bitacora_resolver_objeto`, público): eso es «nombre → [[objeto del mapa]]» con distancia, tipo y color, y lo usa el buscador del mapa. Otro concepto, otro módulo.
 - **Tests:** `scripts/test_sesame.js` fija el parseo de la respuesta; `scripts/test_resolutor.js`, el ciclo (espera, deduplicado y guarda), con `fetch` de mentira y sin red.

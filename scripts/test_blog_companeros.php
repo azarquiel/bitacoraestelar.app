@@ -65,7 +65,7 @@ ok( false !== strpos( $esquema, "\$tabla_observadores, 'blog_url'" ),
 ok( false === strpos( $fuente, 'blog_post_' ) && false === strpos( $fuente, 'blogPost' ),
     'el plugin ya no toca la crónica por objeto' );
 
-$datos_js = substr( $fuente, strpos( $fuente, 'function bitacora_datos_js(' ) );
+$datos_js = substr( $fuente, strpos( $fuente, 'function bitacora_datos_publico_js(' ) );
 $datos_js = substr( $datos_js, 0, strpos( $datos_js, "\n}\n" ) );
 ok( false !== strpos( $datos_js, "\$observadores[ \$o->clave ]['blog'] = \$o->blog_url;" ),
     'datos.js emite el blog del observador en OBSERVADORES' );

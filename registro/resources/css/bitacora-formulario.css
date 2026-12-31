@@ -7,7 +7,7 @@
  * entradas por ocular y editor con formato.
  *
  * Todo encapsulado bajo #mw-obs-form. Subir por FTP a
- * /wp-content/uploads/bitacora/ e incrementar el ?v=N al actualizar.
+ * /wp-content/uploads/bitacora/.
  * =========================================================================== */
 
 #mw-obs-form form {margin-top:36px;}
@@ -174,10 +174,12 @@
 /* Modal de previsualización */
 .sim-gen-ov {
   position:fixed;inset:0;z-index:9999;background:rgba(4,7,14,0.78);
-  display:flex;align-items:center;justify-content:center;padding:20px;
+  display:flex;padding:20px;overflow-y:auto;
 }
+/* Centrada con margin:auto y no con align-items: si no cabe de alto, se llega
+   con scroll a la cabecera y a los botones. */
 .sim-gen {
-  width:min(560px,94vw);background:var(--noche,#0a0e1a);
+  margin:auto;width:min(560px,94vw);background:var(--noche,#0a0e1a);
   border:1px solid var(--linea);border-radius:14px;overflow:hidden;
   box-shadow:0 24px 70px rgba(0,0,0,0.6);color:var(--tinta);
   font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
@@ -243,11 +245,12 @@
   pointer-events:none;}
 .sim-gen-marca[hidden] {display:none;}
 .sim-gen-marca .punta {display:inline-block;font-size:13px;line-height:1;}
-.sim-gen-foot {display:flex;align-items:center;justify-content:space-between;gap:12px;
+.sim-gen-foot {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
   padding:14px 18px;border-top:1px solid var(--linea);}
 .sim-gen-badge {font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--azul);
   border:1px solid rgba(126,200,255,0.4);border-radius:999px;padding:3px 9px;}
 .sim-gen-btns {display:flex;gap:10px;}
+.sim-gen-penumbra {flex:0 0 100%;}
 .sim-gen-cancel {background:none;border:1px solid var(--linea);color:var(--tinta-tenue);
   font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:9px 16px;border-radius:8px;cursor:pointer;}
 .sim-gen-cancel:hover {color:var(--tinta);border-color:var(--tinta-tenue);}

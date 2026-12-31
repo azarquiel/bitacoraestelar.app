@@ -683,7 +683,7 @@ ok(pxConLuz < ANCHO_R * ANCHO_R * 0.25,
 // (La costura de skycells por NaN se fue al proxy: scripts/test_ps1_proxy.php.)
 
 /* Supresión de estrellas: TODAS las de la muestra de Gaia (máscara total, ficha
-   04 revisada el 11-ago-2026), salvo la fuente nuclear de la galaxia (ver
+   04 revisada el 11-ago-2026), salvo las que conserva la escena (ver
    scripts/test_quitar_estrellas.js), y con un radio que depende solo de lo
    brillante que sea la estrella, no del equipo. Sin `geo` el relleno es la
    mediana de un anillo: reparte luz pero no la conserva al dígito, suma con
@@ -803,7 +803,7 @@ ok(maxRes < FONDO * 1.15, 'quitada la estrella no queda halo (máximo ' + maxRes
   ' sobre un fondo de ' + FONDO + ')');
 ok(minRes > FONDO * 0.9, 'ni hueco (mínimo ' + minRes.toFixed(1) + ')');
 /* El núcleo ya no se protege por píxel central (nucleoPx murió): la protección
-   es por fuente nuclear con la geometría de la galaxia, y la ejercita
+   es por la escena (geo.escena) y, con mlim, por el centro de galaxia; la ejercita
    scripts/test_quitar_estrellas.js. Sin `geo`, la máscara trata el centro como
    cualquier otro píxel. */
 var dN = parcheSintetico(0);
@@ -1158,7 +1158,7 @@ ok(umbralCon(2.5, 200) > umbralCon(2.5, 50),
    tiene que ser la misma para las dos poblaciones. Antes iban atadas (un
    `if (!halo) c = null`) y el render acababa con dos leyes ópticas de signo
    contrario conviviendo. Se comprueba con una galaxia que NO abre la puerta y
-   sí trae imagen: debe pasar por la rampa y quedar marcada igual. */
+   sí trae imagen: debe pasar por la rampa e ir a `difusoParche` igual (ADR 0069). */
 var sinPuerta = { bArcmin: 5, muProm: 21 };   // eje grande pero brillante: no es difusa
 ok(window.BitacoraPS1.ps1HaloActivo(sinPuerta) === false, 'la galaxia de control no abre la puerta del halo');
 var cieloU = { sqm: 21, pupilaSalida: 2.5, pupilaOjo: 7, transmision: 0.9,
@@ -1170,13 +1170,13 @@ window.BitacoraPS1.ps1PintarParche(lienzoU, {
   datos: imagenU, ancho: 2, alto: 2, ladoArcmin: 6,
   ra: 10, dec: 41, comps: compsH, pa: galH.pa, halo: sinPuerta
 }, { ra0: 10, dec0: 41, arcmin: CAMPO_H, size: SH, cielo: cieloU });
-var nU = 0, marcadosU = 0;
+var nU = 0, ajenosU = 0, luzU = cieloU.difusoParche || [];
 for (iU = 0; iU < lienzoU.length; iU++) {
   if (lienzoU[iU] > 0) nU++;
-  if (R.difusoMarcado(cieloU.difusoMask, iU)) marcadosU++;
+  if ((luzU[iU] || 0) !== lienzoU[iU]) ajenosU++;
 }
-ok(nU > 0 && marcadosU === nU,
-  'una galaxia SIN halo pasa por la misma rampa y queda marcada igual (' + nU + ' px)');
+ok(nU > 0 && ajenosU === 0,
+  'una galaxia SIN halo pasa por la misma rampa y toda su luz va como luz del parche (' + nU + ' px)');
 var cU = R.ctxFotometrico(cieloU);
 // Cociente y no diferencia: el lienzo es Float32Array y estos flujos son ~1e-8,
 // donde el épsilon absoluto de la precisión simple ya es ~1e-15.
@@ -1285,9 +1285,9 @@ ok(umbralCon(203 / (2 * MAG_SAT), 2 * MAG_SAT) < umbralCon(203 / MAG_SAT, MAG_SA
   'pero la mejora NO crece sin fin: pasado ' + Math.round(MAG_SAT) +
   'x (clamp C_MAG_MIN) vaciar la pupila vuelve a empeorar');
 
-/* La exención del techo: ps1PintarParche marca en `cielo.difusoMask` los píxeles
-   que salen del perfil, y pintarFot los trata aparte —la rampa de opacidad es su
-   único desvanecido—. Sin la marca, el halo se apaga DOS veces: la rampa y
+/* La exención del techo: ps1PintarParche lleva a `cielo.difusoParche` la luz de
+   la galaxia (ADR 0069), y pintarFot la trata aparte —la rampa de opacidad es su
+   único desvanecido—. Sin eso, el halo se apaga DOS veces: la rampa y
    visibilidadDifusa miden las dos contra el mismo umbral (Fcielo·Cmin), así que
    son la misma ley aplicada dos veces, y encima el techo del realce le quitaba
    el refuerzo. El radio de sondeo es 0,5·r_e y no 1,5·r_e como antes: contra el
@@ -1308,7 +1308,7 @@ function halo(equipo) {
   // El mismo píxel por los dos caminos de pintarFot: exento y con el trato viejo.
   var F = lienzo[i], sVieja = R.visibilidadDifusa(F, c.Fcielo * c.Cmin, true);
   return {
-    marcado: R.difusoMarcado(cielo.difusoMask, i),
+    marcado: !!cielo.difusoParche && cielo.difusoParche[i] > 0,
     dn: F > 0 ? R.valorDeFlujo(R.realzarPerceptual(F, c.Fcielo, c.rango, 0, 0),
       c.Fcielo, c.rango) : 0,
     dnVieja: (F > 0 && sVieja > 0) ? R.valorDeFlujo(R.realzarPerceptual(F * sVieja,
@@ -1335,7 +1335,7 @@ window.BitacoraPS1.ps1PintarParche(lienzoD, {
 }, { ra0: 10, dec0: 41, arcmin: CAMPO_H, size: SH, cielo: cieloD });
 var pxAsD = (SH / (CAMPO_H / 60)) / 3600;
 var iD = Math.round(SH / 2) * SH + Math.round(SH / 2 + 0.5 * galH.reArcsec * pxAsD);
-ok(lienzoD[iD] > 0 && R.difusoMarcado(cieloD.difusoMask, iD), 'a 0,5 r_e se pinta y se exime igual');
+ok(lienzoD[iD] > 0 && cieloD.difusoParche[iD] === lienzoD[iD], 'a 0,5 r_e se pinta y se exime igual');
 /* ── Mezcla de imagen y perfil ───────────────────────────────────────────────
    La regla vieja era `max(imagen, perfil)` y se descartó: medido sobre M51, el
    perfil ganaba en el 70-95 % de los píxeles desde 0,3 r_e y metía el 154,6 %
@@ -1453,7 +1453,7 @@ capa(galNorte, 180, 40).then(function (r) {
   return capa(galSur, 180, -40);
 }).then(function (r) {
   ok(/PanSTARRS no cubre/.test(r.aviso), 'al sur de −30° se avisa de la cobertura');
-  // Más grande que su parche (M31, IC 342, M33): tercera causa, texto propio.
+  // Más grande que su parche (M31, M33): tercera causa, texto propio.
   ok(window.BitacoraPS1.ps1CabeEnParche(galEnorme) === false, 'la galaxia enorme no cabe en su parche');
   return capa(galEnorme, 180, 40);
 }).then(function (r) {

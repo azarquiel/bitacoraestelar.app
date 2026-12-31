@@ -1,0 +1,80 @@
+Línea base de datos.js antes de #825. Producción, bitacoraestelar.app, plugin 1.41.3.
+Origen de las cifras de mapa/docs/adr/0003-los-datos-publicos-son-un-fichero.md.
+
+== Tanda 1: medición del ticket #825 (2026-12-20, curl, 4 intentos) ==
+Copiada del cuerpo del ticket; no se guardó la salida de curl.
+datos.js primer byte: 11,8 s  3,2 s  8,9 s  16,5 s (total hasta 22,9 s)
+tamaño: 1 242 293 B sin comprimir, 269 KB en brotli
+cache-control: no-cache, must-revalidate, max-age=0, no-store, private
+
+== Tanda 2: 2026-12-20 ~22:20 CET ==
+Orden: curl -s -o /dev/null --compressed -w "ttfb=%{time_starttransfer} total=%{time_total} bytes=%{size_download} http=%{http_code}" URL?n=i
+
+/wp-json/bitacora/v1/datos.js
+ttfb=1.316684 total=1.399900 bytes=269196 http=200
+ttfb=1.942323 total=2.010201 bytes=269196 http=200
+ttfb=1.148999 total=1.218527 bytes=269196 http=200
+ttfb=1.198753 total=1.242916 bytes=269196 http=200
+ttfb=1.075603 total=1.135080 bytes=269186 http=200
+
+/wp-json/bitacora/v1/objetos
+ttfb=1.032424 total=1.044784 bytes=29453 http=200
+ttfb=0.888196 total=0.898020 bytes=29453 http=200
+ttfb=1.401379 total=1.425145 bytes=29453 http=200
+
+/wp-json/ (raíz: arranca WordPress, sin consultas del plugin)
+ttfb=1.068192 total=1.089610 bytes=37263 http=200
+ttfb=1.409042 total=1.424042 bytes=37316 http=200
+ttfb=1.965675 total=1.979838 bytes=37263 http=200
+
+/wp-content/uploads/bitacora/galaxias-datos.js (estático, misma carpeta que datos-publico.php)
+ttfb=0.050341 total=0.068786 bytes=67171 http=200
+ttfb=0.071639 total=0.090874 bytes=67171 http=200
+ttfb=0.050568 total=0.072883 bytes=67171 http=200
+cabeceras: cache-control: public, max-age=604800; content-encoding: br
+
+/mapa.html
+ttfb=0.048328 total=0.055624 bytes=21531 http=200
+ttfb=0.051525 total=0.060982 bytes=21531 http=200
+ttfb=0.054716 total=0.062686 bytes=21531 http=200
+
+== Lectura ==
+datos.js (1,08-1,94 s) tarda lo mismo que la raíz de /wp-json/ (1,07-1,97 s):
+con el servidor tranquilo el tiempo es arranque de WordPress; las consultas no
+se distinguen del ruido. Es inferencia por comparación, no una traza de PHP.
+Los picos de 3-16 s de la tanda 1 no se repitieron en la tanda 2.
+
+== Escrituras del plugin ==
+grep -cE '\$wpdb->(insert|update|delete|replace|query)\(' resources/plugins/bitacora-registro/*.php
+(ver cifra por fichero abajo, commit 1b5902b)
+resources/plugins/bitacora-registro/bitacora-admin.php:13
+resources/plugins/bitacora-registro/bitacora-catalogos.php:0
+resources/plugins/bitacora-registro/bitacora-distancia.php:0
+resources/plugins/bitacora-registro/bitacora-equipo-prestado.php:0
+resources/plugins/bitacora-registro/bitacora-ficha-docx.php:0
+resources/plugins/bitacora-registro/bitacora-oal.php:15
+resources/plugins/bitacora-registro/bitacora-registro.php:63
+resources/plugins/bitacora-registro/bitacora-slug.php:0
+resources/plugins/bitacora-registro/bitacora-viaje.php:0
+
+== Tanda 3: tras el despliegue, 2026-12-20 ~23:10 CET, plugin 1.42.0 ==
+Misma orden de curl, 5 intentos alternados.
+
+/wp-content/uploads/bitacora/datos-publico.php (la parte pública, sin WordPress)
+ttfb=0.081612 bytes=269283 http=200
+ttfb=0.080329 bytes=269245 http=200
+ttfb=0.080075 bytes=269256 http=200
+ttfb=0.059738 bytes=269253 http=200
+ttfb=0.078971 bytes=269253 http=200
+
+/wp-json/bitacora/v1/sesion.js (la parte por usuario: arranca WordPress, 55 bytes)
+ttfb=1.312185 bytes=55 http=200
+ttfb=1.411012 bytes=55 http=200
+ttfb=1.159457 bytes=55 http=200
+ttfb=1.031855 bytes=55 http=200
+ttfb=1.122481 bytes=55 http=200
+
+== Lectura ==
+Criterio 2 de #825 (primer byte <= 1 s en 5 de 5): 0,06-0,08 s.
+sesion.js no hace las consultas de datos y tarda 1,03-1,41 s: confirma que el
+segundo largo de datos.js era el arranque de WordPress. Seguimiento: #833.

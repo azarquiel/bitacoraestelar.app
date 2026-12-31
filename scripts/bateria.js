@@ -18,7 +18,7 @@
    corto es lo que evita acabar esperando a que arranque el más gordo.
 
      node scripts/bateria.js              toda la batería
-     node scripts/bateria.js --rapida     salta los lentos (los de LENTOS)
+     node scripts/bateria.js --rapida     salta los lentos (los de LENTOS) y cierra la red
      node scripts/bateria.js --solo grano corre los que casen con el texto
      node scripts/bateria.js -j 4         otra concurrencia */
 'use strict';
@@ -35,7 +35,7 @@ var LENTOS = [
   'test_calibracion_k_veredicto.js',   // 403 s — calibra K dos veces (energía y Minkowski)
   'test_censo_crumey.js',              // 307 s — retro de #785: era el palo largo de --rapida (5 min 41 s)
   'test_umbral_textura.js',            // 251 s — eran 2122 antes de que el arnés recordase
-  'test_fase_rejilla_664.js',          // 230 s — fase subpíxel en las 30 celdas (#664, criterio 5)
+  'test_fase_rejilla_664.js',          // 200 s con carga — fase subpíxel en 50 celdas (#664, #810)
   'test_halo_v7_e2.js',                // 240 s
   'test_grano_sbf.js',                 // 128 s
   'test_halo_v7_e5.js',                // 110 s — mide la matriz en vivo (#294)
@@ -49,6 +49,23 @@ var LENTOS = [
   'test_harness_halo_v7.js',           //  33 s
   'test_grano_malla.js'                //  31 s
 ];
+/* Los más largos de --rapida, medidos en CI con -j 4 (#903). Van delante: por
+   orden alfabético, el de rotura arrancaba el último y corría solo 64 s. */
+var ORDEN = LENTOS.concat([
+  'test_arnes_auditoria_estrellas.js', //  75 s
+  'test_veredicto_rotura_nucleo.js',   //  69 s
+  'test_cruz_882.js',                  //  62 s
+  'test_atribucion_615.js',            //  34 s
+  'test_criterio_recuento.js'          //  31 s
+]);
+/* --rapida es lo que corre cada PR: con la red abierta, su duración y su color
+   dependían de servidores ajenos (#903). El test que salga a la red falla con
+   ERR_ACCESS_DENIED; lo que necesite va a scripts/fixtures/.
+   shortcut: solo cierra la red de node; un `curl` lanzado por un test se escapa,
+   subir a un contenedor sin red si alguno lo hace. */
+var SIN_RED = ['--permission', '--allow-fs-read=*', '--allow-fs-write=*', '--allow-child-process',
+               '--allow-worker', '--disable-warning=SecurityWarning'];
+var CON_SERVIDOR_LOCAL = ['test_consumidores_dso.js'];   // levanta el suyo en 127.0.0.1
 /* Fallos ESPERADOS: rojos conocidos, cada uno con su ticket. No es una tapadera
    —el test sigue corriendo y su salida sigue saliendo— es la LÍNEA BASE: sin
    ella, cuatro rojos de fondo hacen que el quinto, el que sí acaba de romper
@@ -78,13 +95,20 @@ var rapida = args.indexOf('--rapida') >= 0;
 var solo = opcion('--solo');
 var trabajos = Number(opcion('-j')) || CONCURRENCIA_DEFECTO;
 
+// Sin --allow-net, --permission no cierra la red: --rapida correría con ella abierta y sin decirlo (#911).
+if (rapida && !process.allowedNodeEnvironmentFlags.has('--allow-net')) {
+  console.error('--rapida necesita Node 26, el que usa CI: este es ' + process.version
+    + ' y no tiene --allow-net, con la que se cierra la red a los tests.');
+  process.exit(1);
+}
+
 var ficheros = fs.readdirSync(DIR)
   .filter(function (f) { return /^test_.*\.js$/.test(f); })
   .filter(function (f) { return !(rapida && LENTOS.indexOf(f) >= 0); })
   .filter(function (f) { return !solo || f.indexOf(solo) >= 0; })
   // Los lentos primero, y entre ellos por el orden en que están medidos.
   .sort(function (a, b) {
-    var ia = LENTOS.indexOf(a), ib = LENTOS.indexOf(b);
+    var ia = ORDEN.indexOf(a), ib = ORDEN.indexOf(b);
     if (ia < 0) ia = Infinity;
     if (ib < 0) ib = Infinity;
     return ia - ib || a.localeCompare(b);
@@ -109,7 +133,8 @@ function lanzar() {
 function correr(f) {
   vivos++;
   var t0 = Date.now(), trozos = [];
-  var p = spawn(process.execPath, [path.join(DIR, f)], { cwd: path.dirname(DIR) });
+  var permisos = !rapida ? [] : CON_SERVIDOR_LOCAL.indexOf(f) >= 0 ? SIN_RED.concat('--allow-net') : SIN_RED;
+  var p = spawn(process.execPath, permisos.concat(path.join(DIR, f)), { cwd: path.dirname(DIR) });
   p.stdout.on('data', function (c) { trozos.push(c); });
   p.stderr.on('data', function (c) { trozos.push(c); });
   p.on('close', function (codigo) {

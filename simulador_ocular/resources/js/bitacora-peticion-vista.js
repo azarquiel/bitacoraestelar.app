@@ -22,7 +22,7 @@
  * vuela (cuenta de usuarios en BitacoraGaiaRender.unirse) y solo se aborta lo
  * que ya no espera nadie.
  *
- * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/. Incrementa ?v=N al actualizar.
+ * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/.
  * =========================================================================== */
 (function () {
   'use strict';

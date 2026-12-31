@@ -1,5 +1,7 @@
 # El anclaje a catálogo se mide en la apertura del objeto, no en el parche
 
+Enmendado por: [ADR 0073](0073-la-luz-de-la-galaxia-se-ancla-sin-sus-estrellas.md) (#915: en galaxias, la suma no cuenta las estrellas que se quedan en la foto)
+
 **Aceptado** el 2026-11-15, tras la republicación revertida de #320. Ticket: #560.
 Medido sobre el banco entero (§«Lo medido»). Al aceptarlo, el criterio 2 de #560
 se enmienda: la no regresión se mide **v2 → v3 con la ley nueva en los dos

@@ -19,7 +19,7 @@ equipo.
   → [`mapa/README.md`](mapa/README.md)
 - **Simulador de ocular** — reproduce el campo de un objeto a través de un
   telescopio y ocular concretos: brillo, tamaño y color de las estrellas a partir
-  de Gaia DR3, más imagen difusa de PS1/DSS para galaxias y nebulosas.
+  de Gaia, más imagen difusa de PS1/DSS para galaxias y nebulosas.
   → [`simulador_ocular/README.md`](simulador_ocular/README.md)
 
 ## Arquitectura
@@ -47,7 +47,7 @@ https://bitacoraestelar.app/wp-json/bitacora/v1/resolver?q=M42   # resolver un o
 
 ## Desarrollo
 
-Requisitos: Node.js, PHP 8.5 y Python 3 (solo para regenerar catálogos).
+Requisitos: Node.js 26, PHP 8.5 y Python 3 (solo para regenerar catálogos).
 
 ```bash
 # Hook de pre-commit (sintaxis de JS, PHP y Python), una vez por clon

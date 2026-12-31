@@ -1,0 +1,123 @@
+Origen de los datos de la reserva del ADR 0069 (#856).
+
+Los 20 objetos salen de `node scripts/reserva_856_0069.js`, que también imprime las consultas de abajo.
+
+1. Parches de Pan-STARRS (banda g), bajados el 2026-12-24. No van al repo. Ninguno de los 20 tiene textura
+   publicada, así que el simulador los pide a simulador_ocular/ps1-proxy.php. Ese día STScI contestaba 400 a
+   todo, y los 20 llegaron por el respaldo del propio proxy: HiPS2FITS del CDS. Cada fichero se guarda como
+   <clave>.fits, con clave = md5 de «ra|dec|lado|salida|banda» (la caché del proxy), y su carpeta se pasa con
+   --texturas. Para repetir las corridas: baja la URL, comprueba el sha256 y guárdalo con su clave. NGC 221,
+   NGC3242 y NGC6826 se pidieron dos veces y dieron los mismos bytes.
+
+NGC 5236 (gal)  c8247bd84d8dcd6658efda92ce32a01b6b6facc4ddaca6522b075ee38fc2a942  90fd0d8b0204c49725c2ee32f853c016.fits  8945280 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=204.25125&dec=-29.86778&fov=0.20767&width=1495&height=1495&projection=TAN&format=fits
+NGC 221 (gal)  f885269e929478f9f73b9192a424ea9a9ebcfabe7a2fd06cad59db6ad12f1f89  8cd972c0cef94cd65672c4f61a2d8c47.fits  1016640 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=10.67458&dec=40.86528&fov=0.06983&width=503&height=503&projection=TAN&format=fits
+NGC 4736 (gal)  a8de368ef76428370dfef21b95c5310efede14d5b6afa158ba72fab929ca495c  c228688aee834cc6fb9f7a3f3f175b0a.fits  1897920 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=192.72333&dec=41.11944&fov=0.09550&width=688&height=688&projection=TAN&format=fits
+NGC 2403 (gal)  895913b5e47fec242712b78bbc05c31c21be1b14e4179f6c7a48c28f294afedb  0e9102fdf572196b658343f576376519.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=114.22708&dec=65.59944&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 5055 (gal)  74ad6cfcc2d1ffe75700060d72a91a766cb468042542409f2ce522ed6ac186d9  23287d3a342060f77d8bfe5087a4beaa.fits  13576320 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=198.95542&dec=42.03500&fov=0.25583&width=1842&height=1842&projection=TAN&format=fits
+NGC 6946 (gal)  16a33f3d90980b38f0f9434552bd898dcf64e699cc930d4c7083a6b9ced1d931  27f854f41e15b6c6061838f9cbd96ae2.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=308.71667&dec=60.15417&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 3521 (gal)  a860e9c75f28f97e51f8ff84eb3e7cf00883a452c20b85ce05b10569dd53d3d5  6a685a95ba27529e4bb9245692de283b.fits  4150080 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=166.45375&dec=-0.03750&fov=0.14133&width=1018&height=1018&projection=TAN&format=fits
+NGC 247 (gal)  18588dd221d96eb1dc6715332c2368398a4c6940550514a4b49d1302411f0bf1  abba77b8b708075d99cf3b64b21bc60a.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=11.78625&dec=-20.76056&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC 185 (gal)  f845cbcffe9447779e7e07c7dd92984844955460984c087d24fbc0241a2e694d  f724e5a812d94e9d98224f5bcd56ec4c.fits  8812800 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=9.74167&dec=48.33833&fov=0.20600&width=1484&height=1484&projection=TAN&format=fits
+IC 1613 (gal)  7fca73ce39613e52fe2793857fa5ba14d6665f10f064241421f8d5b9530dde72  06049c61686cf1606133af9c92b26750.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=16.20167&dec=2.11944&fov=0.33333&width=2048&height=2048&projection=TAN&format=fits
+NGC1535 (PN)  9d1eec44aa84fd78910e781ed67b702a0110a93efdcc3220a1a70ef789cdcb82  c94653e32715dd8d73c224689cfb9b5e.fits  141120 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=63.56571&dec=-12.73939&fov=0.02550&width=184&height=184&projection=TAN&format=fits
+NGC2392 (PN)  e798a1de87cac901a5608cd95e59525acb46dca4335d1c1bdf0b6cb013b00a94  8d4677cd39c2f8661702ebedaf728186.fits  144000 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=112.29483&dec=20.91183&fov=0.02583&width=186&height=186&projection=TAN&format=fits
+NGC7009 (PN)  e3a3f04afe1c30faa1afd4a05fe39af4dfbc95d25256d8ef74042d480506ab41  8c1810a14147bdc36ecff6114993850c.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=316.04496&dec=-11.36325&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+NGC6210 (PN)  352500574406fc3260a0f80339094852b4d9a561f1c682d18cdf0f5553769fdf  8e1514e6548fc1624c2f8d29a267f3f5.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=251.12300&dec=23.79983&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+NGC0650 (PN)  175aa98a04f19ca5a695fb052c64633937891371832906fedf47229986300828  d28b86348279f42a9d1968d4e92bef03.fits  239040 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=25.58204&dec=51.57547&fov=0.03367&width=242&height=242&projection=TAN&format=fits
+NGC1514 (PN)  72ae8c670a04e9aee0eaefccf825605c8d0bc53333f9941f594178e380316085  3684a392e6aac4ee6e8bfa6ee9c5c6e4.fits  910080 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=62.32063&dec=30.77592&fov=0.06600&width=476&height=476&projection=TAN&format=fits
+NGC3242 (PN)  61842d8dd90c2f2b0ae213963527a0000627ac85b2d4ce1a6ef38efdddc9d573  d295d5488afc1f54714d3b7776a0df21.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=156.19200&dec=-18.64222&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+NGC6826 (PN)  5317dcffe04311f84177126cfb4d675972f30e85c0982fd01ceaf2514cdf96b8  da88d48e5a4780867644ce42dfbd15a9.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=296.20046&dec=50.52503&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+IC4591 (HII)  9ebb69a22a4699f8c64b51668c284d1047005e62bdcd26ca72f49ac734c4f542  a610eb089e87fa0506ff909ec769ae57.fits  16781760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=243.07567&dec=-27.92775&fov=0.30567&width=2048&height=2048&projection=TAN&format=fits
+NGC1491 (HII)  836579c576ec99df947f817a50a4734b8b261ce08f119550e4977304939d9a10  27dd8abe2b35c83b438f3c0b7e7bf130.fits  8717760 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=60.80650&dec=51.31608&fov=0.20500&width=1476&height=1476&projection=TAN&format=fits
+
+2. Listas de estrellas, en scripts/fixtures/gaia/gaia_<nombre>.csv, bajadas de Gaia DR4 el 2026-12-24 con la
+   consulta que hace el simulador:
+
+ngc5236
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 204.25125, -29.86778, 0.155725)) ORDER BY phot_g_mean_mag
+ngc221
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 10.67458, 40.86528, 0.0523625)) ORDER BY phot_g_mean_mag
+ngc4736
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 192.72333, 41.11944, 0.07163749999999999)) ORDER BY phot_g_mean_mag
+ngc2403
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 114.22708, 65.59944, 0.25)) ORDER BY phot_g_mean_mag
+ngc5055
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 198.95542, 42.035, 0.191825)) ORDER BY phot_g_mean_mag
+ngc6946
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 308.71667, 60.15417, 0.25)) ORDER BY phot_g_mean_mag
+ngc3521
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 166.45375, -0.0375, 0.1060375)) ORDER BY phot_g_mean_mag
+ngc247
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 11.78625, -20.76056, 0.25)) ORDER BY phot_g_mean_mag
+ngc185
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 9.74167, 48.33833, 0.1545375)) ORDER BY phot_g_mean_mag
+ic1613
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 16.20167, 2.11944, 0.25)) ORDER BY phot_g_mean_mag
+ngc1535
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 63.56571, -12.73939, 0.019125000000000003)) ORDER BY phot_g_mean_mag
+ngc2392
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 112.29483, 20.91183, 0.019349999999999996)) ORDER BY phot_g_mean_mag
+ngc7009
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 316.04496, -11.36325, 0.01875)) ORDER BY phot_g_mean_mag
+ngc6210
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 251.123, 23.79983, 0.01875)) ORDER BY phot_g_mean_mag
+ngc0650
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 25.58204, 51.57547, 0.0252)) ORDER BY phot_g_mean_mag
+ngc1514
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 62.32063, 30.77592, 0.0495)) ORDER BY phot_g_mean_mag
+ngc3242
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 156.192, -18.64222, 0.01875)) ORDER BY phot_g_mean_mag
+ngc6826
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 296.20046, 50.52503, 0.01875)) ORDER BY phot_g_mean_mag
+ic4591
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 243.07567, -27.92775, 0.229225)) ORDER BY phot_g_mean_mag
+ngc1491
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 60.8065, 51.31608, 0.15375000000000003)) ORDER BY phot_g_mean_mag
+
+En la carpeta de --texturas van solo estos 20 parches. Con el campo mayor, de 78' de lado (D 200 a 5 mm), el
+parche de ningún otro objeto toca el de cada uno: el guion lo exige al elegirlos. NGC 221 queda sola porque
+M31 no cabe en un parche y el simulador no la pinta desde imagen.
+
+3. Control `central69` (seis planetarias ya medidas; no son reserva). Parches por el mismo respaldo y el mismo
+   día, en una carpeta propia: CENTRAL en ordenes_0069.txt. Sus listas de estrellas son de Gaia DR3
+   (gaia.dr3lite, https://dc.zah.uni-heidelberg.de/tap/sync): los tres servicios de DR4 no contestaban a esa
+   hora. Están en scripts/fixtures/gaia/ con las demás.
+
+ic3568  6281eb9be0442d08c1ac7a13fd5d445d8825a4dc9b7c68deb4fff68f037ad499  04c1c4bab966b1cea9b70f0f12440208.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=188.27825&dec=82.56392&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 188.27825, 82.56392, 0.01875)) ORDER BY phot_g_mean_mag
+ic4593  5f33dde2366bff6eac96d267c3eb82108ad751bb182353d04ff7b9c11754f798  777df82913ca8cf4a84cdfd75d724917.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=242.93542&dec=12.07139&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 242.93542, 12.07139, 0.01875)) ORDER BY phot_g_mean_mag
+ngc6629  fdd13732de9dfd4198469b64ecc7502f3114ebad061a0543e3410612d6614836  c140bbb4be7d2fc26b457ed854b6583c.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=276.42692&dec=-23.20289&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 276.42692, -23.20289, 0.01875)) ORDER BY phot_g_mean_mag
+ngc6891  edd3727c821567e6dde6dcb446d8c7c599b6725239ca31fa885d599b9e9cc11a  037ceaeef9b612932a2d8586dc68f513.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=303.78683&dec=12.70436&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 303.78683, 12.70436, 0.01875)) ORDER BY phot_g_mean_mag
+ngc6751  e40912928c0830aa7db118a0fdff38bbc93f352803b97fa3f1e2a77db41157e3  4b0299d494df756adb41bdf5c75b0b87.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=286.48146&dec=-5.99231&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 286.48146, -5.99231, 0.01875)) ORDER BY phot_g_mean_mag
+m1-77  bbed34017e3bae9a02bfc1926cb8e6c798567e271bcf12cbea0de3e51ccd1160  bbe14e158026edcd8c679e040a726988.fits  132480 bytes
+  https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg&ra=319.78071&dec=46.31310&fov=0.02500&width=180&height=180&projection=TAN&format=fits
+  SELECT TOP 175000 ra, dec, phot_g_mean_mag FROM gaia.dr3lite WHERE phot_g_mean_mag <= 20 AND 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 319.78071, 46.3131, 0.01875)) ORDER BY phot_g_mean_mag

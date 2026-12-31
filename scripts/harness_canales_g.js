@@ -4,8 +4,8 @@
    Reparte el flujo Gaia del campo en los cuatro destinos que el render tiene
    para una estrella, tal como los define bitacora-gaia-render.js:
 
-     estrellas  g <= mlim                          sprite resuelto, dibujar()
-     glow       mlim < g <= mlim + colaGlow        sprite tenue, dibujar()
+     estrellas  g <= mlim                          resuelta, capaEstrellas()
+     glow       mlim < g <= mlim + colaGlow        mota tenue, capaEstrellas()
      niebla     g > mlim + colaGlow                campo difuso, nieblaCampo()
      velo       banda truncada por el TOP del proxy  cielo extra, veloSB()
 

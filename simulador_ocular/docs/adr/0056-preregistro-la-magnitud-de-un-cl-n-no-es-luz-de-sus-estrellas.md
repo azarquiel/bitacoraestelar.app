@@ -1,7 +1,7 @@
 # 0056 · Prerregistro — un Cl+N entra en la capa PS1 solo si su magnitud no es la luz de sus estrellas
 
 Fecha: 2026-12-14
-Estado: medido
+Estado: medido. Enmendado por 0063 (`0063-preregistro-brillo-de-la-nebulosa-de-un-cl-n-en-ps1.md`)
 Prerregistro revisado (18fed4f) y medido el 2026-12-14: **C falla, la clase `Cl+N` sigue cerrada** (AC5).
 Ticket: #781
 Enmendado por: [0058](0058-ngc-1931-abre-sin-medir-como-nebulosa-aproximada.md) (NGC 1931 sin medir, como decisión de producto; sin efecto en código hasta #800)

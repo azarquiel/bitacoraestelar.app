@@ -5,7 +5,7 @@
 
    Mide UNA estrella pasando por el render de producción (ADR 0008, #544): la
    misma cadena que vistaGaia sin red ni capas difusas —capaEstrellas (planEstrellas
-   + pintarPlan + suma en flujo, #541) y pintarFot con adaptacionLocal— sobre el
+   + rasterizarEstrella + rasterizarCruz, #664 y #882) y pintarFot con adaptacionLocal— sobre el
    lienzo software de scripts/lib_lienzo_software.js. No copia los stops del
    sprite ni la rampa del alpha: todo lo que se pinta lo decide el módulo.
 
@@ -74,7 +74,7 @@ function medir(op) {
   var cielo = { pupilaSalida: d, pupilaOjo: P, sqm: sqm, transmision: T, aumentos: M, perceptual: true };
   var mlim = R.magLimite({ apertura: D, aumentos: M, transmision: T, sqm: sqm, pupilaOjo: P });
   var opEst = { ra: RA0, dec: DEC0, arcmin: arcmin, mlim: mlim, afov: afov, apertura: D,
-                conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana };
+                conGlow: true, carbono: false, carbonoMag: null, arana: !!op.arana, pupilaOjo: P, aumentos: M };
   var dec = DEC0 + (op.r || 0) * arcmin / 120;   // fracción del radio del campo, hacia el norte
   // dx, dy: desplazamiento en px de lienzo (+x este→derecha, +y abajo), para la fase subpíxel (#664).
   var escv = SIZE / (arcmin / 60);
@@ -96,6 +96,9 @@ function medir(op) {
   R.config.topeCapa = op.recorte !== false ? 255 : Infinity;   // el rasterizado por área (#664) lleva su propio tope
   try { capa = R.capaEstrellas([fila], opEst, SIZE); }
   finally { Object.assign(L.opciones, antes); R.config.rasterArea = rasterAntes; R.config.topeCapa = 255; }
+  // La cruz viaja aparte (capa.cruz, #882): en el marco lineal se suma a los discos; pintarFot recibe la capa tal cual.
+  var capaFot = capa, cruz = capa.cruz;
+  if (cruz) capa = Float64Array.from(capa, function (v, k) { return cruz[k] > 0 ? R.valorDeFlujo(R.flujoDeValor(v, 1, rango) + cruz[k], 1, rango) : v; });
   var x0 = plan.x, y0 = plan.y;   // el centro lo proyecta producción
   var sumaV = 0, sumaF = 0, muestrasF = [];
   for (var i = 0; i < SIZE * SIZE; i++) {
@@ -111,7 +114,7 @@ function medir(op) {
   var minPx = afov * 60 / SIZE;   // minutos de arco aparentes por píxel de lienzo
   var res = {
     fe: op.fe, g: op.g, M: M, d: d, arcmin: arcmin, mlim: mlim, SBe: cf.SBe, x: x0, y: y0,
-    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, L: plan.L, aGlow: plan.aGlow, r: plan.r },
+    plan: { Rtot: plan.Rtot, alfa: plan.alfa, aAur: plan.aAur, Ra: plan.Ra, col: plan.col, aGlow: plan.aGlow, r: plan.r },
     lineal: { picoV: picoV, sumaV: sumaV, sumaF: sumaF / Fref, fwhmPx: lin.fwhm, fwhmAp: lin.fwhm * minPx, n: muestrasF.length },
     pantalla: null
   };
@@ -119,23 +122,63 @@ function medir(op) {
   if (op.pantalla === false) return res;   // el desenfoque de adaptacionLocal es el 90 % del coste
 
   // Marco PANTALLA: DN tras pintarFot, con adaptacionLocal (sin capa difusa).
+  // op.ventana (#810): solo los N px centrales, con el desenfoque del lienzo entero. Da la misma Σ
+  // y cuesta nueve veces menos con 240; la estrella tiene que estar en el centro del campo.
+  if (op.ventana) {
+    var N = op.ventana, o = (SIZE - N) / 2;
+    var recortar = function (a) {
+      var trozo = new a.constructor(N * N * 3);
+      for (var j = 0; j < N; j++) trozo.set(a.subarray(((j + o) * SIZE + o) * 3, ((j + o) * SIZE + o + N) * 3), j * N * 3);
+      return trozo;
+    };
+    capaFot = recortar(capaFot); if (cruz) capaFot.cruz = recortar(cruz);
+    L.opciones.blur = SIZE / N; SIZE = N; x0 -= o; y0 -= o;
+  }
   var lienzo = L.crearLienzo(SIZE, SIZE), ctx = lienzo.getContext('2d');
-  R.pintarFot(new Float32Array(SIZE * SIZE), ctx, cielo, capa, 0);
-  var px = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  if (op.salida8 === false) Object.assign(L.opciones, { recorte: false, redondeo: false });   // sin los 8 bits de pintarFot
+  var px;
+  // op.cruz (#882): un mapa como el de mapaFlujo que entra como luz extensa, la que pierde brillo con la pupila de salida, con
+  // op.color (la luz de cada canal, de 0 a 1) teñida. Su luz se suma a la que ya pinta la estrella, sobre el cielo pintado, y la
+  // capa lleva el nivel que da esa suma. Casos malos: op.puntual, la suma a la estrella y no pierde brillo; op.nivel suma los dos
+  // niveles en vez de las dos luces; op.difusa la mete como luz difusa gris, debajo de la estrella.
+  // op.base: luz difusa uniforme debajo de todo, en mag/arcsec², marcada para que entre sin umbral ni realce.
+  var E = cf.FcieloEstrella, C = cf.FcieloPintado, difuso = new Float32Array(SIZE * SIZE);
+  function conCruz(v, F) {
+    if (op.puntual) return R.valorDeFlujo(R.flujoDeValor(v, 1, rango) + F, 1, rango);
+    var luz = R.flujoDeValor(R.ctxFotometrico(Object.assign({}, cielo, { sqm: -2.5 * Math.log10(cf.Fcielo + F * Fref) })).nivelFondo - cf.nivelFondo, C, rango);
+    var n = R.valorDeFlujo(R.flujoDeValor(v, 1, rango) * Fref, E, rango);
+    n = op.nivel ? n + R.valorDeFlujo(luz, C, rango) : R.valorDeFlujo(R.flujoDeValor(n, C, rango) + luz, C, rango);
+    return R.valorDeFlujo(R.flujoDeValor(n, E, rango) / Fref, 1, rango);
+  }
+  if (op.base != null) difuso.fill(Math.pow(10, 0.4 * (21 - op.base)) * Fref);
+  if (op.base != null || (op.cruz && op.difusa)) cielo.difusoMask = new Float32Array(SIZE * SIZE).fill(op.base != null ? 1 : -1);
+  if (op.cruz && !op.difusa) capaFot = Float64Array.from(capaFot);
+  if (op.cruz) {
+    Object.keys(op.cruz).forEach(function (k) {
+      var c = k.split(','), x = Math.round(x0) + +c[0], y = Math.round(y0) + +c[1], q = y * SIZE + x;
+      if (!(x >= 0 && y >= 0 && x < SIZE && y < SIZE)) return;
+      if (op.difusa) { difuso[q] += op.cruz[k] * Fref; cielo.difusoMask[q] = 1; }
+      else for (var ch = 0; ch < 3; ch++) capaFot[q * 3 + ch] = conCruz(capaFot[q * 3 + ch], op.cruz[k] * (op.color ? op.color[ch] : 1));
+    });
+  }
+  try { R.pintarFot(difuso, ctx, cielo, capaFot, 0); px = ctx.getImageData(0, 0, SIZE, SIZE).data; }
+  finally { Object.assign(L.opciones, antes, { blur: 1 }); }
   function dn(x, y) { var k = (y * SIZE + x) * 4; return (px[k] + px[k + 1] + px[k + 2]) / 3; }
   var esquinas = [dn(1, 1), dn(SIZE - 2, 1), dn(1, SIZE - 2), dn(SIZE - 2, SIZE - 2)].sort(function (a, b) { return a - b; });
   var fondo = (esquinas[1] + esquinas[2]) / 2;
   // Σ sobre todo el lienzo: con fondo uniforme, lejos de la estrella e = 0 exacto, así que
   // no hace falta saber hasta dónde llega adaptacionLocal. El perfil, dentro del sprite.
-  var sumaDN = 0, muestrasDN = [], rp = plan.r + 2;
+  var sumaDN = 0, nDN = 0, muestrasDN = [], rp = plan.r + 2;
   for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
     var e = dn(x, y) - fondo;
-    sumaDN += e;
+    sumaDN += e; if (e) nDN++;
     var r = Math.hypot(x + 0.5 - x0, y + 0.5 - y0);
     if (r <= rp) muestrasDN.push([r, e]);
   }
   var pan = fwhmRadial(muestrasDN);
-  res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
+  res.pantalla = { fondo: fondo, pico: pan.pico, suma: sumaDN, n: nDN, fwhmPx: pan.fwhm, fwhmAp: pan.fwhm * minPx };
+  // dn(x, y): el nivel de cada píxel; canal(x, y, ch), el de un canal (#882).
+  if (op.conCapa) { res.pantalla.dn = dn; res.pantalla.canal = function (x, y, ch) { return px[(y * SIZE + x) * 4 + ch]; }; }
   return res;
 }
 
@@ -232,6 +275,30 @@ function fase(op) {
   });
   return { base: base, F: F, P: P, peor: peor };
 }
+/* Lo que se vería la fase, en magnitudes (#810): la Σ de pantalla de la fase más clara entre la de la
+   más apagada, dividida por lo que cambia esa Σ con la magnitud (diferencia central de ±0,15 mag,
+   media de ocho fases). dn es la misma diferencia en DN; topeDN, tres σ del redondeo a 8 bits de los
+   n píxeles encendidos en la diferencia de dos fases: 3·√(n/6). */
+var FASES8 = REJILLA4.filter(function (d, i) { return i % 2 === (i >> 2) % 2; });
+function faseMag(op) {
+  op = Object.assign({ ventana: 240 }, op);
+  function en(d, g) { return medir(Object.assign({}, op, { dx: d[0], dy: d[1], g: g })); }
+  function media(g) { return FASES8.reduce(function (s, d) { return s + en(d, g).pantalla.suma; }, 0) / FASES8.length; }
+  var m = [[0, 0]].concat(DESPLAZAMIENTOS).map(function (d) { return en(d, op.g); });
+  var P = m.map(function (x) { return x.pantalla.suma; }), F = m.map(function (x) { return x.lineal.sumaF; });
+  function peor(l) { return l.reduce(function (a, x) { var b = 100 * (x / l[0] - 1); return Math.abs(b) > Math.abs(a) ? b : a; }, 0); }
+  var max = Math.max.apply(null, P), min = Math.min.apply(null, P), n = m[0].pantalla.n;
+  var pend = Math.log(media(op.g - 0.15) / media(op.g + 0.15)) / 0.3;   // por magnitud
+  return { F: peor(F), P: peor(P), media: P.reduce(function (a, b) { return a + b; }) / P.length, dn: max - min, n: n,
+           topeDN: 3 * Math.sqrt(n / 6), pend: pend, mag: Math.log(max / min) / pend };
+}
+// Regla de L810-1 (simulador_ocular/docs/adr/0061-la-capa-de-estrellas-se-rasteriza-por-area.md § Enmienda #810).
+// Menos de un 1 % por 0,1 mag: la Σ no sigue a la magnitud y se juzga en DN. Sin píxeles encendidos no hay nada que juzgar: falla.
+function cumpleFase(f) {
+  var enMag = f.pend >= 0.1;
+  return { enMag: enMag, ok: f.n > 0 && (enMag ? f.mag <= 0.1 : f.dn <= f.topeDN),
+           texto: enMag ? f.mag.toFixed(3) + ' mag (≤ 0,1)' : f.dn.toFixed(1) + ' DN (≤ ' + f.topeDN.toFixed(1) + ')' };
+}
 // Causas del lienzo, quitadas una tras otra: la última fila es producción.
 var CAUSAS = [
   ['lienzo (Chrome)', { rasterArea: false }],
@@ -308,12 +375,36 @@ if (require.main === module) {
   else { console.error('uso: node scripts/harness_auditoria_estrellas.js tabla|dil|recorte|posicion|pupila [opciones]'); process.exit(2); }
 }
 
-/* #664, criterio 2 parcial (ADR 0061): celdas 'g/f_e' cuyo Σ de pantalla varía más del 2 % con la
-   fase en la rama, con su |Δ| (%) medido y congelado (fase_664.txt). Los guardianes admiten +0,1 puntos. */
-var EXCEPCIONES_PANTALLA = {
-  '10/12': 2.51, '10/9': 4.66, '10/6': 4.79, '10/2.5': 2.00,
-  '12.5/55': 4.55, '12.5/40': 2.66, '12.5/25': 2.87, '12.5/17': 2.75, '12.5/12': 3.02, '12.5/9': 2.40
-};
-function topePantalla(g, fe) { var x = EXCEPCIONES_PANTALLA[g + '/' + fe]; return x != null ? x + 0.1 : 2; }
+/* Flujo de la capa en cada píxel (canal verde), menos el de `sin` si se da: la
+   estrella con araña menos la misma sin ella deja sola la espiga (#808). Las dos,
+   medidas con conCapa. El origen es el vértice de píxel más cercano a la estrella. */
+function mapaFlujo(con, sin) {
+  var mapa = {}, N = Math.round(Math.sqrt(con.capa.length / 3)), X = Math.round(con.x), Y = Math.round(con.y);
+  for (var i = 0; i < N * N; i++) {
+    var e = R.flujoDeValor(con.capa[i * 3 + 1], 1, con.rango) - (sin ? R.flujoDeValor(sin.capa[i * 3 + 1], 1, con.rango) : 0);
+    if (Math.abs(e) > 1e-9) mapa[(i % N - X) + ',' + (Math.floor(i / N) - Y)] = e;
+  }
+  return mapa;
+}
+function sumaMapa(m) { return Object.keys(m).reduce(function (s, k) { return s + m[k]; }, 0); }
+/* Fracción de la luz que cambia de píxel entre dos fases: 0 = misma
+   forma, 1 = ningún píxel en común. Cada fase va dividida por su propio flujo,
+   así que no cuenta cuánta luz hay. Sin luz no hay forma: NaN, que es un fallo. */
+function forma(a, b) {
+  var A = sumaMapa(a), B = sumaMapa(b), cambio = 0;
+  if (!(A > 0 && B > 0)) return NaN;
+  Object.keys(Object.assign({}, a, b)).forEach(function (k) { cambio += Math.abs((b[k] || 0) / B - (a[k] || 0) / A); });
+  return cambio / 2;
+}
 
-module.exports = { topePantalla: topePantalla, EXCEPCIONES_PANTALLA: EXCEPCIONES_PANTALLA, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };
+/* Distancia (px) de la estrella al primer mínimo de luz de su espiga derecha: el primer píxel que
+   baja y vuelve a subir después del máximo del perfil. Sin mínimo, NaN. El mapa es el de mapaFlujo
+   con araña menos sin ella (#882). */
+function primerMinimo(mapa) {
+  var p = [], i, k;
+  for (i = 0; i < REF.size / 2; i++) { p[i] = 0; for (k = -3; k < 3; k++) p[i] += mapa[i + ',' + k] || 0; }
+  for (i = p.indexOf(Math.max.apply(null, p)) + 1; i < p.length - 1; i++) if (p[i] <= p[i - 1] && p[i] < p[i + 1]) return i + 0.5;
+  return NaN;
+}
+
+module.exports = { primerMinimo: primerMinimo, faseMag: faseMag, cumpleFase: cumpleFase, mapaFlujo: mapaFlujo, sumaMapa: sumaMapa, forma: forma, fase: fase, fwhmFases: fwhmFases, REJILLA4: REJILLA4, DESPLAZAMIENTOS: DESPLAZAMIENTOS, CAUSAS: CAUSAS, medir: medir, fwhmRadial: fwhmRadial, REF: REF, OCULARES: OCULARES, MAGS: MAGS };

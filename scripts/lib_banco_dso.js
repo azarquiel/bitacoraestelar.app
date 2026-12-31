@@ -37,7 +37,7 @@ var NOMBRADOS = [
    crece con él y `avisos` lo dice para que se anote allí. */
 var CLASES_ENTERAS = [['HII', 10], ['RfN', 28], ['SNR', 1]];
 
-/* Decisión 9.1 del ADR 0024: los ÚNICOS objetos cuya textura va en git
+/* Decisión 9.1 del ADR 0024: los objetos cuya textura va en git, con DE_TEST
    (scripts/fixtures/dso/, 18 MB medidos). No es una selección de aquí: son los
    que consumen guardianes bit a bit, y son los mismos que ya tienen su CSV de
    Gaia pineado. El banco entero a 1024 son 93 MB y no entra en git en ningún
@@ -48,9 +48,13 @@ var CLASES_ENTERAS = [['HII', 10], ['RfN', 28], ['SNR', 1]];
 var GOLDEN = ['NGC 5194', 'NGC 5457', 'NGC 4594', 'NGC 3031', 'NGC6720',
               'NGC2068', 'NGC7635', 'NGC6888', 'NGC1952', 'NGC7008', 'Abell 12'];
 
+/* Enmienda de la 9.1 (#903): las dos que además leen los tests de la batería
+   rápida, para que no salgan a la red. */
+var DE_TEST = ['NGC 205', 'NGC2023'];
+
 /* Deben salir modelo = "fila", con su motivo y sin petición de red. */
 var CONTROLES = [
-  ['NGC 224', 'no-cabe'], ['NGC 598', 'no-cabe'], ['IC 342', 'no-cabe'],
+  ['NGC 224', 'no-cabe'], ['NGC 598', 'no-cabe'],
   ['NGC 7000', 'no-cabe'], ['NGC 55', 'sur']
 ];
 
@@ -120,5 +124,5 @@ module.exports = function (R) {
 
   return { banco: banco, apta: apta, gal: gal, clave: clave,
            NOMBRADOS: NOMBRADOS, CLASES_ENTERAS: CLASES_ENTERAS, CONTROLES: CONTROLES,
-           GOLDEN: GOLDEN };
+           GOLDEN: GOLDEN, DE_TEST: DE_TEST };
 };

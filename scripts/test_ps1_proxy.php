@@ -135,5 +135,15 @@ ok(!ps1_es_nan(0x7F800000), 'infinito no es NaN');
 ok(!ps1_es_nan(0),          'cero no es NaN');
 ok(!ps1_es_nan(0x40E00000), 'un valor normal (7.0) no es NaN');
 
+echo "respaldo a HiPS:\n";
+eq(ps1_url_hips(154.52375, 21.83306, 3.7, 300, 'g'),
+   'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FPanSTARRS%2FDR1%2Fg'
+   . '&ra=154.52375&dec=21.83306&fov=0.06167&width=300&height=300&projection=TAN&format=fits',
+   'mismo centro, lado (en grados), tamaño y banda');
+ok(ps1_tiene_datos(fits_de_prueba([NAN, NAN, NAN, 0.0]), 4), 'un solo píxel válido basta');
+ok(!ps1_tiene_datos(fits_de_prueba([NAN, NAN, NAN, NAN]) . str_repeat("\0", 2864), 4), 'todo NaN se rechaza aunque detrás venga el relleno de ceros');
+ok(!ps1_tiene_datos(fits_de_prueba([1.0, 1.0]), 4), 'un FITS truncado se rechaza');
+ok(!ps1_tiene_datos('<html>error</html>', 4), 'lo que no es un FITS se rechaza');
+
 if ($fallos) { echo "\n$fallos fallo(s).\n"; exit(1); }
 echo "\nTodo verde.\n";

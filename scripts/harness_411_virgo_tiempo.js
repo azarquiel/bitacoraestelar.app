@@ -6,6 +6,49 @@
    (main, rama, main…) porque esta máquina da el mismo test en 251 s o en 444 s
    según cómo vaya la memoria: alternar reparte ese ruido entre los dos lados.
 
+   #854 (corte a 14 para las que tienen BT), fijado ANTES de medir: 1,10× en vez
+   de 1,25×, con 5 rondas alternadas (main, rama, main). El cociente es la mediana
+   de las 5 de la rama entre la mediana de las 10 de main. Control nulo: la mediana
+   de las segundas tiradas de main y la de las primeras no se apartan más de un 5 %,
+   la mitad de lo que se juzga. Si se apartan, se repite entera una sola vez; si
+   vuelve a fallar, no es concluyente y el criterio 6 queda como no cumplido. Si el
+   campo no gana ninguna galaxia, el cociente no prueba nada: el criterio se cumple
+   por no haber coste añadido, y se dice así. Caso malo, medido antes: el campo de
+   main duplicado (17 → 32 galaxias) da 1,84×, y suspende.
+   Todo queda en simulador_ocular/docs/validacion/catalogo_b14_854.txt.
+
+   #859 (corte a 14 también para las que solo tienen mB), fijado ANTES de medir la
+   rama: la regla del #854 con el mismo 1,10×, 5 rondas alternadas (main, rama, main) y
+   el cociente de la mediana de las 5 de la rama entre la de las 10 de main. Cambian
+   dos cosas:
+   - Carga: cada tirada espera a que la carga de 1 min baje de 4 y se repite si al
+     acabar pasa de 6. En el #854 esa espera se añadió después de una tanda fallida.
+     Toda tanda empezada se termina, y se publican todas sus tiradas con su carga,
+     también las repetidas.
+   - Control nulo: el 5 % del #854 no salía de una medida. Aquí sale de 15 tiradas
+     iguales de main: la mediana de 5 entre la de otras 5 cae entre 0,970 y 1,031
+     (percentiles 1 y 99 de todos los repartos). Si las segundas tiradas de main entre
+     las primeras se salen de ahí, la tanda se repite entera una sola vez; si vuelve a
+     fallar, no es concluyente y el criterio 5 queda como no cumplido.
+   Casos malos, medidos antes con copias de cuatro galaxias medianas del propio campo:
+   +4 (20 → 24) da 1,111× y +8 (20 → 28), 1,173×. Los dos suspenden, pero +4 cae casi en
+   el listón: remuestreando sus tiradas pasa el 22 % de las veces, y +8, ninguna.
+   La rama mete UNA en el campo (20 → 21: NGC 4306, parche de 2,45′), contada sin medir
+   su tiempo: un 0,6 % más de píxeles. Se espera 1,006, que no se distingue de no añadir
+   nada: con ese coste el cociente cae entre 0,989 y 1,032, por debajo de 1 el 29 % de las
+   veces, y pasa siempre. Cumplir aquí prueba poco: que en este campo casi no entran
+   galaxias. No dice nada de otros que ganen más.
+   Todo queda en simulador_ocular/docs/validacion/catalogo_mb14_859.txt.
+
+   #868 (radio deducido con la mediana de su tipo), fijado ANTES de medir la tanda: la
+   regla del #859 entera, con el mismo 1,10×. El ticket ya midió 1,05× al proponer el
+   cambio (control 1,02), así que aquí se espera eso: no entran galaxias, crecen sus
+   parches. Todo queda en simulador_ocular/docs/validacion/radio_mediana_868.txt.
+
+   #418 (compañeras débiles), fijado ANTES de medir la tanda: la regla del #859 entera,
+   con el mismo 1,10×, contra el main de 342597a. Signo predicho: sube. Todo queda en
+   simulador_ocular/docs/validacion/companeras_418.txt.
+
    Campo: el de L2.4 (`scripts/harness_l1_coste.html`), punto medio de
    NGC 4374 y NGC 4406, 120′. Quién cae dentro lo decide `ps1GalaxiasDelCampo`.
 

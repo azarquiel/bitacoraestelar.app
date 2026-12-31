@@ -1,0 +1,10 @@
+# Fondo local de M13 con Gaia DR4 (#591, ADR 0039 §0 quinquies)
+Banco: 55954 filas, 1923 de campo; 467 mm, 173×, SQM 21; apertura de diámetro 32.51″
+Pasadas hasta quedarse quieto (tope 60): desde +∞ 3; desde −∞ 3
+T, luz que cambia de lado en 0,5-8 r_h: 0.1870 % (listón 0.3000 %)
+  por anillo, sobre la misma luz: ≤1 0.1501 % · ≤2 0.0368 % · ≤4 0.0000 % · ≤8 0.0000 %
+  |Δm_res| máximo donde difieren: 0.024 mag
+Control en el mismo campo, parar en 2 pasadas: T = 0.3785 % (tiene que pasar del listón)
+Informativo, cada estrella cuenta su propia luz: T = 0.4461 %
+
+══ Fondo local: PASA

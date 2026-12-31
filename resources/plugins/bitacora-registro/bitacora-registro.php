@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bitácora Registro
  * Description: Almacena observaciones astronómicas en una tabla propia (SQL estándar, portable). Expone un endpoint REST protegido por sesión de WordPress.
- * Version:     1.41.3
+ * Version:     1.45.1
  * Author:      Israel Pérez de Tudela Vázquez
  * License:     GPL-2.0-or-later
  *
@@ -747,6 +747,13 @@ function bitacora_crear_tabla() {
         update_option( 'bitacora_cumulo_nebulosa_v1', 1 );
     }
 
+    // Galaxias guardadas sin clase de Hubble con SIMBAD caído. Sin el JSON de la
+    // reserva no se marca como hecha.
+    if ( ! get_option( 'bitacora_reserva_ongc_v1' ) && bitacora_ongc_reserva() ) {
+        bitacora_objetos_migrar_reserva_ongc();
+        update_option( 'bitacora_reserva_ongc_v1', 1 );
+    }
+
     update_option( 'bitacora_db_version', BITACORA_VERSION );
 
     // El catálogo global pudo (re)sembrarse: invalida su caché para que la
@@ -761,8 +768,12 @@ register_activation_hook( __FILE__, 'bitacora_crear_tabla' );
  * columnas que falten SIN tocar los datos existentes.
  */
 function bitacora_comprobar_version() {
+    // Aquí y no suelto en el fichero: los tests cargan el plugin sin add_filter().
+    add_filter( 'query', 'bitacora_datos_publico_vigilar' );
     if ( get_option( 'bitacora_db_version' ) !== BITACORA_VERSION ) {
         bitacora_crear_tabla();
+        // Versión nueva: el formato de datos-publico.js puede haber cambiado (#825).
+        add_action( 'shutdown', 'bitacora_datos_publico_invalidar' );
     }
 }
 add_action( 'plugins_loaded', 'bitacora_comprobar_version' );
@@ -1917,9 +1928,23 @@ function bitacora_registrar_rutas() {
         )
     );
 
-    // (El autocompletado de RA/Dec del formulario de registro ya no pasa por
-    // aquí: el navegador consulta el resolvedor Sesame del CDS directamente,
-    // igual que el simulador de oculares. Ver BitacoraBase.resolutorNombre.)
+    // Coordenadas por nombre sin SIMBAD. El formulario pregunta antes al Sesame
+    // del CDS; esto es su respaldo. Ver BitacoraBase.resolutorNombre.
+    register_rest_route(
+        'bitacora/v1',
+        '/coordenadas',
+        array(
+            'methods'             => 'GET',
+            'callback'            => 'bitacora_coordenadas_sin_simbad',
+            'permission_callback' => '__return_true',
+            'args'                => array(
+                'q' => array(
+                    'required'          => true,
+                    'validate_callback' => 'bitacora_resolver_q_valida',
+                ),
+            ),
+        )
+    );
 
     // Observadores (catálogo). Lectura pública, para filtrar el mapa por autor.
     register_rest_route(
@@ -1952,6 +1977,17 @@ function bitacora_registrar_rutas() {
         array(
             'methods'             => 'GET',
             'callback'            => 'bitacora_datos_js',
+            'permission_callback' => '__return_true',
+        )
+    );
+    // La parte por usuario de datos.js, sola (#825): la pública la sirve
+    // mapa/datos-publico.php desde un fichero, sin arrancar WordPress.
+    register_rest_route(
+        'bitacora/v1',
+        '/sesion.js',
+        array(
+            'methods'             => 'GET',
+            'callback'            => 'bitacora_sesion_js_ruta',
             'permission_callback' => '__return_true',
         )
     );
@@ -2941,8 +2977,12 @@ function bitacora_orden_de_la_ruta( $a, $b ) {
     return $a['id'] - $b['id'];
 }
 
-/** Emite el JavaScript de datos del visor (OBSERVADORES, OBJECTS, OBSERVACIONES, VIAJES). */
-function bitacora_datos_js( WP_REST_Request $peticion ) {
+/**
+ * La parte PÚBLICA de los datos del visor (OBSERVADORES, OBJECTS, OBSERVACIONES,
+ * VIAJES), como JavaScript. Nada de aquí depende de quién la pide: por eso se
+ * puede guardar en un fichero (bitacora_datos_publico_regenerar).
+ */
+function bitacora_datos_publico_js() {
     global $wpdb;
     $t_ob  = bitacora_nombre_tabla();
     $t_ent = bitacora_nombre_tabla_entradas();
@@ -3060,10 +3100,11 @@ function bitacora_datos_js( WP_REST_Request $peticion ) {
                     $principales[] = array( 'archivo' => $im->imagen_url, 'etiqueta' => $im->etiqueta, 'origen' => $origen_im );
                 }
             }
-            // img: null | 'archivo' | [ {archivo, etiqueta} ] (con imgMode:'tabs')
+            // img: null | 'archivo' | [ {archivo, etiqueta, origen} ] (con imgMode:'tabs').
+            // 'archivo' es siempre subida: la simulada va en lista para llevar su origen (#908).
             $img = null;
             $img_mode = '';
-            if ( 1 === count( $principales ) && '' === $principales[0]['etiqueta'] ) {
+            if ( 1 === count( $principales ) && '' === $principales[0]['etiqueta'] && 'simulada' !== $principales[0]['origen'] ) {
                 $img = $principales[0]['archivo'];
             } elseif ( count( $principales ) >= 1 ) {
                 $img = $principales;
@@ -3186,6 +3227,122 @@ function bitacora_datos_js( WP_REST_Request $peticion ) {
         }
     }
 
+    return "/* Generado por Bitácora Registro desde la base de datos. No editar a mano. */\n"
+        . 'var OBSERVADORES = ' . wp_json_encode( (object) $observadores ) . ";\n"
+        . 'var OBJECTS = ' . wp_json_encode( $objetos ) . ";\n"
+        . 'var OBSERVACIONES = ' . wp_json_encode( (object) $observaciones ) . ";\n"
+        . 'var VIAJES = ' . wp_json_encode( (object) $viajes ) . ";\n";
+}
+
+/* ---------------------------------------------------------------------------
+ * CACHÉ DE LA PARTE PÚBLICA (#825)
+ *
+ * Arrancar WordPress cuesta ~1 s (y hasta 16 s en un mal momento del servidor)
+ * antes de la primera consulta, así que cachear dentro del REST no bastaba. La
+ * parte pública se guarda en un fichero de uploads y la sirve
+ * mapa/datos-publico.php, que no carga WordPress. El fichero se rehace al
+ * terminar cualquier petición que haya escrito en una tabla del plugin: se
+ * vigila la consulta (filtro 'query', por donde pasan insert/update/delete de
+ * $wpdb), no cada manejador, para que una escritura nueva no pueda olvidarse.
+ * Lo que NO pasa por $wpdb (phpMyAdmin) no lo rehace: se rehace pidiendo
+ * /wp-json/bitacora/v1/datos.js, que siempre lee la base y reescribe el fichero.
+ * ------------------------------------------------------------------------- */
+
+/** Dónde vive el fichero: junto a datos-publico.php, que lo busca en su carpeta. */
+function bitacora_datos_publico_ruta() {
+    $d = wp_upload_dir();
+    return $d['basedir'] . '/bitacora/datos-publico.js';
+}
+
+/** ¿Es $sql una escritura en una tabla del plugin? Pura: scripts/test_datos_publico.php. */
+function bitacora_es_escritura_de_bitacora( $sql, $prefijo ) {
+    return 1 === preg_match( '/^\s*(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE|ALTER)\b/i', (string) $sql )
+        && false !== strpos( (string) $sql, $prefijo . 'bitacora_' );
+}
+
+/** Filtro 'query': a la primera escritura, apunta rehacer el fichero al cierre (ya con el COMMIT hecho). */
+function bitacora_datos_publico_vigilar( $sql ) {
+    global $wpdb;
+    static $apuntado = false;
+    if ( ! $apuntado && bitacora_es_escritura_de_bitacora( $sql, $wpdb->prefix ) ) {
+        $apuntado = true;
+        add_action( 'shutdown', 'bitacora_datos_publico_invalidar' );
+    }
+    return $sql;
+}
+
+/**
+ * Cierre de una petición que escribió: el fichero deja de valer YA y se rehace.
+ *
+ * Se borra antes de leer la base: si la regeneración muere a medias (fatal,
+ * memoria, tiempo) no queda un fichero viejo, que no caduca nunca; sin fichero,
+ * datos-publico.php cae a datos.js, lento pero al día. La marca avisa a una
+ * regeneración ya en curso de que lo que leyó es anterior a esta escritura.
+ */
+function bitacora_datos_publico_invalidar() {
+    $ruta = bitacora_datos_publico_ruta();
+    wp_mkdir_p( dirname( $ruta ) );
+    @file_put_contents( $ruta . '.marca', uniqid( '', true ) );
+    @unlink( $ruta );
+    bitacora_datos_publico_regenerar( 10 );
+}
+
+/**
+ * Lee la base, escribe el fichero si puede y devuelve el JavaScript.
+ *
+ * El bloqueo evita varias regeneraciones a la vez. $espera: 10 s quien acaba de
+ * escribir; 0 quien solo lee (datos.js), que sin bloqueo emite y no toca nada.
+ * Si la marca cambió mientras se leía, hubo otra escritura: no se publica.
+ */
+function bitacora_datos_publico_regenerar( $espera = 0 ) {
+    global $wpdb;
+    $ruta = bitacora_datos_publico_ruta();
+    if ( '1' !== (string) $wpdb->get_var( "SELECT GET_LOCK('bitacora_datos_publico', " . (int) $espera . ')' ) ) {
+        return bitacora_datos_publico_js();
+    }
+    $tmp = $ruta . '.' . uniqid( '', true ) . '.tmp';
+    try {
+        $marca = @file_get_contents( $ruta . '.marca' );
+        $js    = bitacora_datos_publico_js();
+        // Fichero temporal y rename: nadie recibe medio script de 1,2 MB.
+        if ( wp_mkdir_p( dirname( $ruta ) ) && false !== @file_put_contents( $tmp, $js )
+            && @file_get_contents( $ruta . '.marca' ) === $marca ) {
+            @rename( $tmp, $ruta );
+        }
+    } finally {
+        @unlink( $tmp );
+        $wpdb->get_var( "SELECT RELEASE_LOCK('bitacora_datos_publico')" );
+    }
+    return $js;
+}
+
+/**
+ * La parte POR USUARIO: OBSERVADOR_ACTIVO y SESION_INICIADA.
+ *
+ * OBSERVADOR_ACTIVO: quién está mirando el mapa, para que arranque con SUS
+ * observaciones. El mapa se sirve como fichero estático (/mapa.html), así que
+ * no pasa por wp_head y no tiene la inyección de BITACORA_WP: un endpoint que
+ * carga con la cookie de sesión es el único sitio donde el mapa puede
+ * enterarse. Sale siempre con nocache_headers() (private, no-store), así que
+ * no hay caché que sirva la clave de uno a otro.
+ *
+ * La cookie se valida a mano porque un <script src> no puede mandar el nonce
+ * del REST y, sin él, WordPress atiende la petición como anónima aunque la
+ * sesión viaje: get_current_user_id() devuelve 0 aquí. Es lectura pura, y la
+ * clave que se emite ya viaja en OBSERVADORES, que es público.
+ */
+function bitacora_sesion_js() {
+    $uid = get_current_user_id();
+    if ( ! $uid ) {
+        $uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
+    }
+    // SESION_INICIADA va aparte de la clave: un usuario logado sin ficha de observador tiene clave ''.
+    return 'var OBSERVADOR_ACTIVO = ' . wp_json_encode( bitacora_observador_clave_de_usuario( $uid ) ) . ";\n"
+        . 'var SESION_INICIADA = ' . ( $uid ? 'true' : 'false' ) . ";\n";
+}
+
+/** Emite $js como JavaScript sin caché y termina. */
+function bitacora_emitir_js( $js ) {
     while ( ob_get_level() > 0 ) {
         ob_end_clean();
     }
@@ -3194,31 +3351,22 @@ function bitacora_datos_js( WP_REST_Request $peticion ) {
         header( 'Content-Type: application/javascript; charset=utf-8' );
         header( 'X-Content-Type-Options: nosniff' );
     }
-    echo "/* Generado por Bitácora Registro desde la base de datos. No editar a mano. */\n";
-    echo 'var OBSERVADORES = ' . wp_json_encode( (object) $observadores ) . ";\n";
-    echo 'var OBJECTS = ' . wp_json_encode( $objetos ) . ";\n";
-    echo 'var OBSERVACIONES = ' . wp_json_encode( (object) $observaciones ) . ";\n";
-    echo 'var VIAJES = ' . wp_json_encode( (object) $viajes ) . ";\n";
-
-    // OBSERVADOR_ACTIVO: quién está mirando el mapa, para que arranque con SUS
-    // observaciones. El mapa se sirve como fichero estático (/mapa.html), así que
-    // no pasa por wp_head y no tiene la inyección de BITACORA_WP: este endpoint,
-    // que ya carga con la cookie de sesión, es el único sitio donde el mapa puede
-    // enterarse. La respuesta ya sale con nocache_headers() (private, no-store),
-    // así que no hay caché que sirva la clave de uno a otro.
-    //
-    // La cookie se valida a mano porque un <script src> no puede mandar el nonce
-    // del REST y, sin él, WordPress atiende la petición como anónima aunque la
-    // sesión viaje: get_current_user_id() devuelve 0 aquí. Es lectura pura, y la
-    // clave que se emite ya viaja en OBSERVADORES, que es público.
-    $uid = get_current_user_id();
-    if ( ! $uid ) {
-        $uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
-    }
-    echo 'var OBSERVADOR_ACTIVO = ' . wp_json_encode( bitacora_observador_clave_de_usuario( $uid ) ) . ";\n";
-    // Aparte de la clave: un usuario logado sin ficha de observador tiene clave ''.
-    echo 'var SESION_INICIADA = ' . ( $uid ? 'true' : 'false' ) . ";\n";
+    echo $js;
     exit;
+}
+
+/**
+ * GET /datos.js: todo junto, leído de la base y sin caché, como siempre. Lo
+ * usan el mapa.html anterior a #825 que quede en la caché de algún navegador y
+ * datos-publico.php cuando no encuentra el fichero; de paso lo reescribe.
+ */
+function bitacora_datos_js( WP_REST_Request $peticion ) {
+    bitacora_emitir_js( bitacora_datos_publico_regenerar() . bitacora_sesion_js() );
+}
+
+/** GET /sesion.js: solo la parte por usuario. */
+function bitacora_sesion_js_ruta( WP_REST_Request $peticion ) {
+    bitacora_emitir_js( bitacora_sesion_js() );
 }
 
 /* ===========================================================================
@@ -3505,12 +3653,69 @@ function bitacora_ongc_tipo( $identificador ) {
             $mapa = array();
         }
     }
-    $identificador = trim( (string) $identificador );
-    if ( ! preg_match( '/^(NGC|IC)\s*(\d+)$/i', $identificador, $m ) ) {
+    return (string) ( $mapa[ bitacora_ongc_clave( $identificador ) ] ?? '' );
+}
+
+/** «ngc 40» → «NGC0040», la clave del OpenNGC; '' si no es una designación NGC/IC. */
+function bitacora_ongc_clave( $identificador ) {
+    if ( ! preg_match( '/^(NGC|IC)\s*(\d+)$/i', trim( (string) $identificador ), $m ) ) {
         return '';
     }
-    $clave = strtoupper( $m[1] ) . str_pad( intval( $m[2] ), 4, '0', STR_PAD_LEFT );
-    return isset( $mapa[ $clave ] ) ? (string) $mapa[ $clave ] : '';
+    return strtoupper( $m[1] ) . str_pad( intval( $m[2] ), 4, '0', STR_PAD_LEFT );
+}
+
+/**
+ * Lo que el OpenNGC aporta solo cuando SIMBAD no da el dato (enmienda del ADR
+ * 0002): array( 'hubble' => {NGC2775: Sab}, 'messier' => {M48: NGC2548},
+ * 'posicion' => {NGC2775: [ra, dec]} ), o array() si falta el fichero. Lo genera scripts/gen_ongc_tipo.py.
+ */
+function bitacora_ongc_reserva() {
+    static $reserva = null;
+    if ( null === $reserva ) {
+        $archivo = __DIR__ . '/datos/ongc-reserva.json';
+        $reserva = file_exists( $archivo ) ? json_decode( (string) file_get_contents( $archivo ), true ) : array();
+        if ( ! is_array( $reserva ) ) {
+            $reserva = array();
+        }
+    }
+    return $reserva;
+}
+
+/** Clave NGC/IC de un número Messier («M 48» → «NGC2548»), o ''. */
+function bitacora_messier_ngc( $identificador ) {
+    if ( ! preg_match( '/^(?:M|Messier)\s*(\d+)$/i', trim( (string) $identificador ), $m ) ) {
+        return '';
+    }
+    return (string) ( bitacora_ongc_reserva()['messier'][ 'M' . intval( $m[1] ) ] ?? '' );
+}
+
+/** Clase de Hubble del OpenNGC para una galaxia NGC/IC/Messier, o ''. */
+function bitacora_ongc_hubble( $identificador ) {
+    $clave = bitacora_messier_ngc( $identificador ) ?: bitacora_ongc_clave( $identificador );
+    return (string) ( bitacora_ongc_reserva()['hubble'][ $clave ] ?? '' );
+}
+
+/** Posición J2000 del OpenNGC, array( ra, dec ) en grados, o null. */
+function bitacora_ongc_posicion( $identificador ) {
+    $clave = bitacora_messier_ngc( $identificador ) ?: bitacora_ongc_clave( $identificador );
+    return bitacora_ongc_reserva()['posicion'][ $clave ] ?? null;
+}
+
+/**
+ * (tipo, color) de un objeto por su nombre, con lo que haya dado SIMBAD y, donde
+ * no haya dado nada, con la reserva del OpenNGC. SIMBAD manda: la clase de Hubble
+ * del OpenNGC solo entra si su morfología no se entiende, y el tipo de un Messier
+ * solo si no hay otype (con él, M42 y M16 cambiarían de categoría).
+ */
+function bitacora_clasificar_identificador( $identificador, $otype, $morph, $tipo_obs = '' ) {
+    $ongc = bitacora_ongc_tipo( $identificador );
+    if ( '' === $ongc && '' === $otype ) {
+        $ongc = bitacora_ongc_tipo( bitacora_messier_ngc( $identificador ) );
+    }
+    if ( '' === bitacora_clase_hubble( $morph ) ) {
+        $morph = bitacora_ongc_hubble( $identificador ) ?: $morph;
+    }
+    return bitacora_clasificar_objeto( $otype, $morph, $tipo_obs, $ongc );
 }
 
 /**
@@ -3635,15 +3840,15 @@ function bitacora_coords_texto( $l, $b, $d ) {
 
 /**
  * Completa la posición y metadatos de un objeto del mapa a partir de su
- * identificador (etiqueta/slug). Resuelve el objeto en SIMBAD para obtener
- * distancia y tipo morfológico. Las coordenadas se toman de $ra_dado/$dec_dado
+ * identificador (etiqueta/slug). Resuelve el objeto en SIMBAD (NED si no
+ * contesta) para obtener distancia y tipo morfológico. Las coordenadas se toman de $ra_dado/$dec_dado
  * si se pasan (p. ej. las de la propia observación); si no, de SIMBAD.
  * $dist_manual_al es la distancia (años luz) a usar si SIMBAD no la tiene.
  * Devuelve un array de campos para fusionar en la fila (coords_texto, top/edge,
  * gal_l/b, dist_al, tipo, morph, color) o WP_Error si no se puede colocar.
  */
 function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_dado = null, $dec_dado = null, $tipo_obs = '' ) {
-    $sim = bitacora_simbad( $identificador );
+    $sim = bitacora_simbad( $identificador ) ?: bitacora_objeto_sin_simbad( $identificador );
     $ident = bitacora_alias_abell( $identificador ) ?: $identificador; // peldaños de distancia: el mismo objeto que SIMBAD
 
     // Coordenadas: preferimos las dadas (de la observación); si no, las de SIMBAD.
@@ -3653,7 +3858,7 @@ function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_
     if ( null === $ra || null === $dec ) {
         return new WP_Error(
             'sin_coordenadas',
-            'No hay coordenadas para «' . $identificador . '» (no está en SIMBAD y no se dieron RA/Dec). No se puede colocar en el mapa.'
+            'No hay coordenadas para «' . $identificador . '» (no lo dan SIMBAD ni NED y no se dieron RA/Dec). No se puede colocar en el mapa.'
         );
     }
 
@@ -3669,7 +3874,7 @@ function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_
         $dist_al = bitacora_oac_dist_al( $ident );          // transitorios y restos
     }
     if ( null === $dist_al ) {
-        $dist_al = bitacora_ned_dist_al( $ident );          // estimación por z
+        $dist_al = bitacora_ned_dist_al( $ident );          // por z de lejos, medidas de cerca
     }
     if ( null === $dist_al ) {
         $dist_al = ( null !== $dist_manual_al ) ? floatval( $dist_manual_al ) : null;
@@ -3686,11 +3891,10 @@ function bitacora_completar_objeto( $identificador, $dist_manual_al = null, $ra_
     $morph   = $sim ? $sim['morph'] : '';
     $otype   = $sim ? (string) $sim['otype'] : '';
     $sp_type = $sim ? (string) $sim['sp_type'] : '';
-    $ongc    = bitacora_ongc_tipo( $identificador );
 
     // Un solo sitio decide categoría Y color (otype SIMBAD + OpenNGC + morfología
     // + tipo del registro). Cierra el hueco donde los objetos MW caían en el default azul.
-    $clasificacion = bitacora_clasificar_objeto( $otype, $morph, $tipo_obs, $ongc );
+    $clasificacion = bitacora_clasificar_identificador( $identificador, $otype, $morph, $tipo_obs );
     $tipo  = $clasificacion['tipo'];
     $color = $clasificacion['color'];
 
@@ -3964,6 +4168,29 @@ function bitacora_resolver_cupo( $ip, $ahora ) {
 }
 
 /**
+ * GET /coordenadas?q=NGC 2775 — RA/Dec en grados sin pasar por SIMBAD: el OpenNGC
+ * (sin red) y, si no lo tiene, NED. `ra` null = no está en ninguno de los dos.
+ */
+function bitacora_coordenadas_sin_simbad( WP_REST_Request $peticion ) {
+    $q   = trim( sanitize_text_field( (string) $peticion->get_param( 'q' ) ) );
+    $pos = bitacora_ongc_posicion( $q );
+    if ( ! $pos ) {
+        // Solo NED sale a la red, así que solo él gasta cupo.
+        $espera = is_user_logged_in() ? 0 : bitacora_resolver_cupo( isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '', time() );
+        if ( $espera > 0 ) {
+            return new WP_REST_Response(
+                array( 'code' => 'demasiadas_consultas', 'message' => 'Demasiadas búsquedas seguidas. Espera un momento.' ),
+                429,
+                array( 'Retry-After' => $espera )
+            );
+        }
+        $ned = bitacora_objeto_sin_simbad( $q );
+        $pos = $ned ? array( $ned['ra'], $ned['dec'] ) : array( null, null );
+    }
+    return new WP_REST_Response( array( 'ra' => $pos[0], 'dec' => $pos[1], 'otype' => '' ), 200 );
+}
+
+/**
  * GET /resolver?q=M104 — resuelve un objeto por identificador (SIMBAD) SIN
  * guardarlo y devuelve su posición para el buscador del mapa: coordenadas
  * galácticas, distancia, posiciones top/edge y clase de Hubble. Devuelve 404
@@ -4167,6 +4394,8 @@ function bitacora_objetos_backfill() {
  * existiera su categoría. 'abierto' entra por lo mismo pero con el OpenNGC (ADR
  * 0002): un cúmulo con nebulosidad (Cl+N) como IC 5146 se guardó 'abierto'
  * porque SIMBAD lo tipa OpC, y solo esta pasada puede reescribirlo a 'emision'.
+ * 'galaxia' (sin clase de Hubble) entra para completar la clase de las que se
+ * guardaron con SIMBAD caído.
  *
  * Solo toca esas dos columnas: la posición y la distancia ya guardadas se quedan
  * como están, para que una reclasificación no pueda estropear datos buenos.
@@ -4174,9 +4403,11 @@ function bitacora_objetos_backfill() {
  */
 function bitacora_objetos_reclasificar() {
     global $wpdb;
+    // Antes lo que no usa red: con SIMBAD caído, el bucle puede agotar el tiempo de PHP.
+    bitacora_objetos_migrar_reserva_ongc();
     $t_obj = bitacora_nombre_tabla_objetos();
     $filas = $wpdb->get_results(
-        "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('otro', '', 'desconocido', 'estrella', 'abierto') ORDER BY id ASC"
+        "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('otro', '', 'desconocido', 'estrella', 'abierto', 'galaxia') ORDER BY id ASC"
     );
     $hechos = 0;
     foreach ( (array) $filas as $o ) {
@@ -4186,9 +4417,8 @@ function bitacora_objetos_reclasificar() {
         // Sin respuesta de SIMBAD se conserva la morfología guardada: puede venir de
         // una consulta anterior que sí funcionó.
         $morph = ( $sim && '' !== (string) $sim['morph'] ) ? (string) $sim['morph'] : (string) $o->morph;
-        $ongc  = bitacora_ongc_tipo( $ident );
 
-        $c = bitacora_clasificar_objeto( $otype, $morph, '', $ongc );
+        $c = bitacora_clasificar_identificador( $ident, $otype, $morph );
         // Una reclasificación NUNCA empeora una fila: si SIMBAD no contesta, el
         // clasificador devuelve 'desconocido' y reescribirlo borraría lo que ya se
         // sabía. Importa desde que entran aquí las filas en 'estrella' —una
@@ -4225,6 +4455,31 @@ function bitacora_objetos_migrar_cumulo_nebulosa() {
             continue;
         }
         $c = bitacora_clasificar_objeto( '', '', '', $ongc );
+        $wpdb->update(
+            $t_obj,
+            array( 'tipo' => $c['tipo'], 'color' => $c['color'], 'actualizado_en' => current_time( 'mysql' ) ),
+            array( 'id' => intval( $o->id ) )
+        );
+        $hechos++;
+    }
+    return $hechos;
+}
+
+/**
+ * Da su categoría a los objetos guardados mientras SIMBAD no contestaba: galaxias
+ * sin clase de Hubble (NGC 2775) y Messier sin tipo (M48). Sin red: solo la reserva
+ * del OpenNGC. Escribe tipo y color, y nunca deja una fila peor; idempotente.
+ */
+function bitacora_objetos_migrar_reserva_ongc() {
+    global $wpdb;
+    $t_obj = bitacora_nombre_tabla_objetos();
+    $filas = $wpdb->get_results( "SELECT id, slug, etiqueta, tipo, morph FROM $t_obj WHERE tipo IN ('galaxia', 'desconocido', 'otro', '')" );
+    $hechos = 0;
+    foreach ( (array) $filas as $o ) {
+        $c = bitacora_clasificar_identificador( '' !== $o->etiqueta ? $o->etiqueta : $o->slug, '', (string) $o->morph );
+        if ( 'desconocido' === $c['tipo'] || $o->tipo === $c['tipo'] ) {
+            continue;
+        }
         $wpdb->update(
             $t_obj,
             array( 'tipo' => $c['tipo'], 'color' => $c['color'], 'actualizado_en' => current_time( 'mysql' ) ),

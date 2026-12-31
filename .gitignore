@@ -14,9 +14,10 @@ headroom/
 
 # Ignorar los ajustes de los asistentes de código (son de cada máquina)
 .claude/*
-# salvo los del repo, compartidos (plugins, hooks, permisos, skills)
+# salvo los del repo, compartidos (plugins, hooks, permisos, skills, comandos)
 !.claude/settings.json
 !.claude/skills/
+!.claude/commands/
 
 # Ignorar la hoja fuente de los cúmulos abiertos (solo hace falta para regenerar el catálogo)
 mapa/datos/cumulos_abiertos.xlsx

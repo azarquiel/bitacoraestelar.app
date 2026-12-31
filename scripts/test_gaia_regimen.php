@@ -48,6 +48,7 @@ function etiqueta(string $url, ?array $post): string {
     if (($post['ACTION'] ?? '') === 'DELETE') { return "$p delete"; }
     if (str_ends_with($url, '/phase')) { return "$p fase"; }
     if (str_ends_with($url, '/results/result')) { return "$p resultado"; }
+    if ($post === null && preg_match('#/async/[^/]+\z#', $url) === 1) { return "$p job"; }
     return "$p ?";
 }
 
@@ -157,8 +158,62 @@ ok(!is_file($PROV), 'DR4 borra la marca de provisional');
 limpiar();
 [$r, $etapa] = $fetch(null, red(['esa sonda' => [429, 'cola llena'], 'gavo sonda' => $OK]));
 eq($GLOBALS['red_log'], ['ari sonda', 'esa sonda', 'gavo sonda'], 'ARI caído, ESA con la cola llena: GAVO');
-eq([$etapa, json_decode((string) $r, true)['release'] ?? null], ['sonda', 'dr3'], 'GAVO responde: DR3 en la etapa sonda');
+eq([$etapa, json_decode((string) $r, true)['release'] ?? null], ['sonda', 'dr4'], 'GAVO responde: DR4 en la etapa sonda (#870)');
+ok(!is_file($PROV), 'GAVO en DR4: sin marca de provisional');
+limpiar();
+[$r, $etapa] = $fetch(null, red(['cds sonda' => $OK]));
+eq([$etapa, json_decode((string) $r, true)['release'] ?? null], ['sonda', 'dr3'], 'solo CDS responde: DR3 en la etapa sonda');
 ok(is_file($PROV), 'DR3 de respaldo deja la marca de provisional');
+
+echo "3b. ARI que agota su plazo: 6 h fuera de la sonda para todos los campos (#870, ADR 0042)\n";
+$CORTE_ARI = GAIA_CACHE_DIR . '/ari.corte';
+$AGOTADO = [0, '', '', true];   // 4º elemento de gaia_red: plazo de petición agotado
+$otro_campo = static function (callable $pedir) use ($TMP): ?string {
+    $etapa = null;
+    $r = gaia_fetch(200.0, 50.0, 0.5, 18.0, "$TMP/cache/otro.job", $etapa, null, null, null, $pedir);
+    return is_string($r) ? $r : null;
+};
+foreach (['sin respuesta' => $AGOTADO, 'cuerpo cortado a medias (http 200)' => [200, '', '', true]] as $caso => $resp) {
+    limpiar(); sin_cuenta();
+    $fetch(null, red(['ari sonda' => $resp, 'esa sonda' => $OK]));
+    eq([$GLOBALS['red_log'], is_file($CORTE_ARI)], [['ari sonda', 'esa sonda'], true], "ARI agota el plazo, $caso: sirve ESA y queda el corte");
+    $r = $otro_campo(red(['ari sonda' => $OK, 'esa sonda' => $OK]));
+    eq([$GLOBALS['red_log'], json_decode((string) $r, true)['release'] ?? null], [['esa sonda'], 'dr4'], "$caso: otro campo empieza por ESA, sin preguntar a ARI");
+}
+envejecer($CORTE_ARI, 6 * 3600 - 60);
+$otro_campo(red(['ari sonda' => $OK, 'esa sonda' => $OK]));
+eq($GLOBALS['red_log'], ['esa sonda'], 'a un minuto de las 6 h: ARI sigue cortado');
+envejecer($CORTE_ARI, 6 * 3600 + 10);
+$otro_campo(red(['ari sonda' => $OK, 'esa sonda' => $OK]));
+eq($GLOBALS['red_log'], ['ari sonda'], 'pasadas las 6 h: ARI vuelve a ser el primero, y si contesta no se pregunta a nadie más');
+foreach (['5xx rápido' => [503, ''], 'fallo al conectar' => [0, '', '', false], '200 que no es TAP' => [200, '<html>']] as $caso => $resp) {
+    limpiar(); sin_cuenta();
+    $fetch(null, red(['ari sonda' => $resp, 'esa sonda' => $OK]));
+    ok(!is_file($CORTE_ARI), "ARI con $caso: no hay corte");
+    $otro_campo(red(['ari sonda' => $OK]));
+    eq($GLOBALS['red_log'], ['ari sonda'], "ARI con $caso: el campo siguiente le pregunta");
+}
+limpiar(); sin_cuenta();
+$fetch(null, red(['ari sonda' => $AGOTADO, 'esa sonda' => $AGOTADO, 'gavo sonda' => $AGOTADO, 'cds sonda' => $OK]));
+eq(array_map('basename', glob(GAIA_CACHE_DIR . '/*.corte') ?: []), ['ari.corte'], 'ESA, GAVO y CDS no se cortan aunque agoten su plazo');
+// La red de verdad: un servidor local que acepta la conexión y no contesta.
+$srv = @stream_socket_server('tcp://127.0.0.1:0');
+if ($srv === false) {
+    echo "  --   gaia_red contra un servidor mudo: sin puerto local (sandbox), no se prueba\n";
+} else {
+    $url = 'http://' . stream_socket_get_name($srv, false) . '/';
+    // En macOS una conexión local sale rechazada 1 de cada ~40 veces: se repite si volvió antes del plazo.
+    for ($i = 0; $i < 3; $i++) {
+        $t0 = microtime(true);
+        $mudo = gaia_red($url, 1);
+        if (microtime(true) - $t0 >= 0.9) {
+            break;
+        }
+    }
+    eq($mudo, [0, '', '', true], 'gaia_red: conecta y no contesta → plazo agotado');
+    fclose($srv);
+    eq(gaia_red($url, 1), [0, '', '', false], 'gaia_red: conexión rechazada → no es plazo agotado');
+}
 
 echo "4. Sonda truncada: segura, más fondo y velo espacial (ADR 0014, 0029)\n";
 $TRUNCADA = [200, tap(array_fill(0, GAIA_TECHO_FILAS, [10.0, 10.0, 18.0, 1.0, 31]))];
@@ -204,8 +259,8 @@ eq($avanzar(red(['gavo fase' => [200, 'COMPLETED'], 'gavo resultado' => $hist, '
 eq($GLOBALS['red_log'], ['gavo fase', 'gavo resultado', 'gavo crear datos', 'gavo run'], 'todo cabe bajo el techo: directo a datos');
 eq([$estado()['paso'] ?? null, $estado()['n'] ?? null, $estado()['job'] ?? null], ['datos', 2, $JOB_G . 'd'], '.job: paso datos, 2 filas previstas');
 $r = $avanzar(red(['gavo fase' => [200, 'COMPLETED'], 'gavo resultado' => $OK]));
-eq([json_decode((string) $r, true)['release'] ?? null, count(json_decode((string) $r, true)['data'] ?? [])], ['dr3', 2], 'datos COMPLETED: el JSON final, DR3 de GAVO');
-ok(is_file($PROV), 'cadena acabada en DR3: entrada provisional, caduca al día (#726, decisión 5)');
+eq([json_decode((string) $r, true)['release'] ?? null, count(json_decode((string) $r, true)['data'] ?? [])], ['dr4', 2], 'datos COMPLETED: el JSON final, DR4 de GAVO (#870)');
+ok(!is_file($PROV), 'cadena acabada en GAVO: DR4, entrada definitiva (#870)');
 
 echo "7. El resultado no baja: se reintenta, salvo job caducado\n";
 limpiar(); sin_cuenta();
@@ -280,6 +335,17 @@ eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, '']]
 eq([$GLOBALS['red_log'], $estado()['job'] ?? null], [['aip fase', 'aip resultado'], $JOB_A], 'sin relevo: el .job sigue en AIP para reintentar');
 eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [0, '']])), false, 'http 0 al bajar: sigue (false)');
 ok(!is_file($CORTE), 'una descarga vacía suelta no corta AIP');
+// CSV cortado justo en un fin de línea (#773): el `nrows` del XML del job lo caza y se reintenta.
+$xml_nrows = static fn(int $n): string => '<uws:job><uws:parameters><uws:parameter id="nrows">' . $n . '</uws:parameter></uws:parameters></uws:job>';
+limpiar(); sin_cuenta();
+$sembrar(['job' => $JOB_A, 'paso' => 'hist']);
+$HIST = "g100,n,flujo,m2\n1200,1,1e-5,1e-10\n1500,1,1e-6,1e-12\n";
+eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, "g100,n,flujo,m2\n1200,1,1e-5,1e-10\n"],
+    'aip job' => [200, $xml_nrows(2)], 'aip crear datos' => [303, '', $JOB_A . 'd'], 'aip run' => [200, '']])), false, 'histograma de 1 fila con nrows 2: sigue (false)');
+eq([$GLOBALS['red_log'], $estado()['paso'] ?? null, $estado()['job'] ?? null], [['aip fase', 'aip resultado', 'aip job'], 'hist', $JOB_A], 'cortado: no lanza datos, el .job sigue en AIP para reintentar');
+eq($avanzar(red(['aip fase' => [200, 'COMPLETED'], 'aip resultado' => [200, $HIST], 'aip job' => [200, $xml_nrows(2)],
+    'aip crear datos' => [303, '', $JOB_A . 'd'], 'aip run' => [200, '']])), false, 'reintento entero (filas = nrows)');
+eq([$estado()['paso'] ?? null, $estado()['n'] ?? null], ['datos', 2], 'entero: lanza datos con las 2 filas');
 // AIP no puede seguir: relevo detrás, sin marca de cono (la marca es de ESA).
 $casos = [
     'sin cuenta → GAVO' => [static function (): void { sin_cuenta(); }, ['gavo crear hist' => [303, '', $JOB_G], 'gavo run' => [200, '']], ['aip delete', 'gavo crear hist', 'gavo run'], $JOB_G],

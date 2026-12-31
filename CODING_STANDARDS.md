@@ -45,7 +45,7 @@ demuestra.
   historia. Si la historia deja algo fuera (un rango, un régimen), el
   conjunto sobre el que se juzga también lo deja fuera, por escrito. En
   #634, el sesgo A suspendió por celdas G > 19 que la historia no tocaba.
-  Si el alcance deja dos leyes donde un ADR pide una (p. ej. ADR 0007), la
+  Si el alcance deja dos leyes donde un ADR pide una, la
   issue de deuda (`deuda-tecnica`) se abre al escribir el prerregistro, y el
   ADR la cita. En #780 la ley nueva cubrió solo el globular y la deuda (#786)
   no nació hasta el cierre.
@@ -55,6 +55,13 @@ demuestra.
   fuera del plano galáctico y de hasta 104″ calibraron PS1 para HII de la Vía
   Láctea. No podían ver la resta de fondo de PS1 ni la nebulosa en el vacío, y
   NGC 2359 salió 5,9 mag más débil.
+- **Juez que no supone la constante.** Si se barre una constante de la ley y el
+  juez usa esa misma constante, el barrido mueve las dos a la vez o se juzga
+  con uno que no la use. Con el juez fijo en el valor elegido, los demás
+  valores fallan por construcción. En #856 el barrido del reflejo de la
+  pantalla rechazó 0,0025 con un juez fijo en 0,01; con los dos en 0,0025
+  cumple 8 de 8 (enmienda del ADR
+  `simulador_ocular/docs/adr/0069-preregistro-parche-comprimido-en-el-hueco.md`).
 - **Control nulo medido.** La banda nula de un control sale de una corrida
   de ese mismo control, con su fichero en `docs/validacion/`. No vale una
   estimación ni una medida contra otra referencia. En #807 (3), condición 7,
@@ -67,6 +74,7 @@ demuestra.
 - **Selectores:** se cachean. En `registro/`, los eventos van por delegación.
 - **Bucle de render:** `requestAnimationFrame` en `mapa/` y `simulador_ocular/`. Para repetir trabajo en el tiempo, `requestAnimationFrame` o un `setTimeout` que se reprograma; `setInterval` no entra.
 - **APIs astronómicas:** cada respuesta se guarda en una caché en una variable de `window` y se reutiliza antes de volver a pedirla.
+- **Tema de WordPress:** en local no está, y cambia la página: no deja partir el texto de los botones (`white-space:nowrap`) y en el móvil quita 70 px por lado. Un cambio de maquetación se mira con el tema puesto (la página de producción con el CSS de la rama inyectado) a 375 y a 1280 px (#865).
 
 ## Cifras de un ADR
 

@@ -11,16 +11,24 @@
    lo que se mide. Lo que no implementa lanza un error con su nombre, en vez
    de pintar nada en silencio.
 
-   Medido contra Chrome 158 (scripts/comparar_lienzo_chrome.js): una estrella
-   pintada aquí y allí difiere ≤ 0,5 % en ΣF y en Σ de pantalla, y ≤ 3 DN por
-   píxel. Diferencias de implementación (el test es scripts/test_lienzo_software.js):
-     · el degradado se evalúa en el centro de cada píxel y el borde del disco
-       se antialiasa con 4×4 submuestras de cobertura;
-     · drawImage muestrea bilineal en el centro del píxel destino, sin
-       cobertura fraccionaria en el borde del rectángulo;
-     · shortcut: blur es una gaussiana exacta separable (Skia usa tres cajas
-       para σ ≥ 2); si un golden de pantalla discrepa en los bordes del
-       desenfoque, imitar las tres cajas aquí (#663).
+   Medido contra Chrome 159 con GPU (scripts/comparar_lienzo_chrome.js; cifras en
+   simulador_ocular/docs/validacion/lienzo_frente_a_chrome_663.txt). Desde #664 y
+   #808 la capa de estrellas se rasteriza entera en JS y sale igual: por aquí solo
+   pasa el blur. Lo demás queda para rasterArea: false y para dibujar().
+   Diferencias de implementación (el test es scripts/test_lienzo_software.js):
+     · arc + fill evalúa el degradado en el centro de cada píxel y antialiasa
+       el borde con 4×4 submuestras: en el disco y la aureola, ≤ 2 v por píxel
+       y hasta el 1,72 % de ΣF, con GPU y sin ella;
+     · blur es una gaussiana exacta separable: en estrellas normales, saturadas
+       o no, ≤ 1 DN por píxel y hasta el 0,78 % de la Σ de pantalla (g 10 a
+       f_e 12);
+     · drawImage muestrea bilineal en el centro del píxel destino y pinta entero
+       el que lo tiene en [x0, x1). Chrome, en (x0, x1], y con GPU lo pesa por
+       lo que cubre el rectángulo;
+     · shortcut: ese desenfoque no cumple el listón (≤ 0,5 %, ≤ 3 DN); si un
+       arnés juzga por debajo, medirlo en Chrome (#863). Con rasterArea: false
+       tampoco lo cumple el glow (hasta el 10,5 % de la Σ de pantalla de uno
+       suelto y el 0,9 % de la de M13). Las espigas ya no pasan por aquí (#882).
 
    opciones.recorte = false (#546) quita el tope de 255 de los lienzos que se
    creen a partir de ese momento: guardan en coma flotante, 'lighter' suma sin
@@ -32,8 +40,10 @@
    defecto son el lienzo de Chrome. redondeo: false guarda sin redondear (con
    recorte: false, coma flotante de verdad). submuestras: lado de la rejilla de
    cobertura del borde del arco. degradado: 'centro' muestrea el color en el
-   centro del píxel; 'area' lo promedia en las submuestras del arco. */
-var opciones = { recorte: true, redondeo: true, submuestras: 4, degradado: 'centro' };
+   centro del píxel; 'area' lo promedia en las submuestras del arco. blur
+   multiplica el radio del desenfoque: el arnés mide una ventana del lienzo y
+   producción lo saca del lado del lienzo que recibe (#810). */
+var opciones = { recorte: true, redondeo: true, submuestras: 4, degradado: 'centro', blur: 1 };
 function bufer(n) { return opciones.recorte ? new Uint8ClampedArray(n) : new Float64Array(n); }
 
 function analizarColor(s) {
@@ -233,7 +243,7 @@ P2.drawImage = function (img, dx, dy, dw, dh) {
   if (dw == null) { dw = sw; dh = sh; }
   var blur = /^blur\(([\d.]+)px\)$/.exec(this.filter || '');
   var fuente;   // premultiplicado en coma flotante
-  if (blur && +blur[1] > 0) fuente = desenfocarRGBA(spx, sw, sh, +blur[1]);
+  if (blur && +blur[1] > 0) fuente = desenfocarRGBA(spx, sw, sh, +blur[1] * opciones.blur);
   else if (this.filter && this.filter !== 'none' && !blur) throw new Error('lienzo_software: filter no soportado: ' + this.filter);
   else {
     fuente = new Float32Array(sw * sh * 4);

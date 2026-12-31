@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* El lienzo software de scripts/lib_lienzo_software.js rasteriza lo que usa el
-   pintado de estrellas (#544): degradado radial, 'lighter', globalAlpha,
+   pintado de estrellas por el lienzo (#544; desde #808, dibujar() y rasterArea: false): degradado radial, 'lighter', globalAlpha,
    drawImage escalado y girado, source-in, put/getImageData y filter blur.
 
    Cada caso compara contra una integral o una propiedad analítica, no contra lo
-   que «salía antes»: si el lienzo miente, el arnés de la auditoría mide mal.
+   que «salía antes»: si el lienzo miente, el arnés de la auditoría mide mal. El 10
+   no tiene fórmula que lo juzgue: compara con bytes leídos en Chrome.
 
    node scripts/test_lienzo_software.js */
 'use strict';
@@ -84,7 +85,7 @@ function negro(ctx) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.widt
   ok(t.ctx.getImageData(0, 0, 1, 1).data[0] === 255, 'restore() deja la transformación identidad');
 })();
 
-// 6. source-in tiñe respetando el alpha del destino (spriteSpikeColor).
+// 6. source-in tiñe respetando el alpha del destino (spriteSpikeColor, hasta #882).
 (function () {
   var t = lienzo(2), im = t.ctx.createImageData(2, 1);
   im.data.set([255, 255, 255, 128, 255, 255, 255, 0]);
@@ -149,6 +150,20 @@ function negro(ctx) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.widt
   negro(t2.ctx); t2.ctx.globalCompositeOperation = 'lighter';
   t2.ctx.fillStyle = 'rgba(255,255,255,0.6)'; t2.ctx.fillRect(0, 0, 4, 4); t2.ctx.fillRect(0, 0, 4, 4);
   ok(t2.ctx.getImageData(0, 0, 1, 1).data[0] === 255, 'con recorte: true vuelve a recortar a 255');
+})();
+
+// 10. drawImage con globalAlpha redondea al más cercano, como Chrome con GPU (el glow, #663).
+//     Trampa: con --disable-gpu Chrome redondea hacia arriba y da 1, 1, 2, 11 y 48. El lienzo no
+//     se ajusta a eso. Valores de scripts/spike_663_alpha_chrome.js.
+(function () {
+  [[1, 1, 0], [5, 10, 0], [26, 13, 1], [132, 20, 10], [220, 55, 47]].forEach(function (c) {
+    var s = lienzo(1); s.ctx.fillStyle = 'rgba(255,255,255,' + c[0] / 255 + ')'; s.ctx.fillRect(0, 0, 1, 1);
+    var t = lienzo(1); negro(t.ctx);
+    t.ctx.globalCompositeOperation = 'lighter'; t.ctx.globalAlpha = c[1] / 255;
+    t.ctx.drawImage(s.c, 0, 0);
+    var d = t.ctx.getImageData(0, 0, 1, 1).data[0];
+    ok(d === c[2], 'drawImage de opacidad ' + c[0] + ' con globalAlpha ' + c[1] + '/255: ' + d + ' (Chrome con GPU ' + c[2] + ')');
+  });
 })();
 
 console.log('\n' + (fallos === 0 ? '✓ Todo correcto.' : '✗ ' + fallos + ' fallo(s).'));

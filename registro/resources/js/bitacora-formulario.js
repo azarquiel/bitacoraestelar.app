@@ -7,9 +7,6 @@
  * Motivo: el editor de bloques escapa los caracteres "&" del código
  * (convierte && en &#038;&#038;), lo que rompe el JavaScript. Sirviéndolo
  * como archivo .js, el servidor lo entrega intacto.
- *
- * Al actualizar este archivo, incrementa el ?v=N en el fragmento HTML
- * para que los navegadores no usen la copia cacheada.
  * =========================================================================== */
 
 (function(){
@@ -253,8 +250,8 @@
   // ── Autocompletado de RA/Dec desde SIMBAD (para objetos no-Messier) ──
   // El ciclo (espera, deduplicado y consulta a Sesame) vive en
   // BitacoraBase.resolutorNombre, compartido con el simulador de oculares. Va
-  // directo al CDS: ya no pasa por el endpoint /coordenadas del plugin, así que
-  // el autocompletado tampoco depende de la sesión.
+  // directo al CDS; si no contesta, pregunta a /coordenadas del plugin, que no
+  // depende de SIMBAD.
   var coordsAuto=false, coordsDe='';   // coordsDe: nombre al que pertenecen
   // ¿Podemos rellenar las cajetillas? Sí si están vacías o si las rellenamos
   // nosotros (coordsAuto); NO si el usuario ha escrito coordenadas a mano.
@@ -271,12 +268,12 @@
       coordsAuto=true; coordsDe=d.q;   // marcadas como auto: se pueden sustituir si cambia el nombre
       BitacoraBase.precalentarObjeto(d.q);   // el servidor consulta los catálogos ahora, no al guardar (#468)
       resolveObject();   // re-resuelve ya con las coordenadas puestas
-      setStatus(objStatus,'ok','✓ Coordenadas de “'+d.q+'” traídas de SIMBAD (puedes ajustarlas).');
+      setStatus(objStatus,'ok','✓ Coordenadas de “'+d.q+'” encontradas (puedes ajustarlas).');
     },
     onEstado: function(estado, q){
-      if(estado==='buscando'){ setStatus(objStatus,'info','Buscando las coordenadas de “'+q+'” en SIMBAD…'); }
-      else if(estado==='nada'){ setStatus(objStatus,'info','“'+q+'” no está en SIMBAD. Introduce su RA y Dec a mano.'); }
-      // 'error': silencioso, se mantiene el modo manual.
+      if(estado==='buscando'){ setStatus(objStatus,'info','Buscando las coordenadas de “'+q+'”…'); }
+      else if(estado==='nada'){ setStatus(objStatus,'info','“'+q+'” no se ha encontrado. Introduce su RA y Dec a mano.'); }
+      else { setStatus(objStatus,'info','No se pudieron consultar las coordenadas de “'+q+'”. Introduce su RA y Dec a mano.'); }
     }
   });
 
@@ -1164,14 +1161,40 @@
      y focusin burbujean (pointerenter no). consultar() deduplica, así que pasar
      el ratón por encima varias veces no pide varias veces, y un fallo no se
      enseña: lo reintenta el render. */
+  // El simulador (~840 KB) solo sirve a «Generar»: se inyecta al ir a usarlo.
+  // async=false: bajan en paralelo y se ejecutan en el orden del HTML (ADR 0020).
+  // Todo o nada: BitacoraGaiaRender existe antes de que llegue PS1, así que la
+  // puerta es _simListo, y un fallo reinyecta el lote entero (gaia-render lee
+  // gaia-color al evaluarse; los ya bajados salen de la caché HTTP).
+  var _simCarga=null, _simListo=false;
+  function cargarSimulador(){
+    if(_simCarga) return _simCarga;
+    var pend=document.querySelectorAll('script[data-sim-src]');
+    _simCarga=Promise.all(Array.prototype.map.call(pend, function(t){
+      return new Promise(function(fin){   // nunca rechaza: se espera a todos
+        var s=document.createElement('script');
+        s.src=t.getAttribute('data-sim-src'); s.async=false;
+        s.onload=function(){ fin(true); };
+        s.onerror=function(){ s.remove(); fin(false); };
+        document.head.appendChild(s);
+      });
+    })).then(function(r){
+      if(r.indexOf(false)>=0){ _simCarga=null; throw new Error('simulador'); }
+      _simListo=true;
+    });
+    return _simCarga;
+  }
   function precalentarSim(e){
     var btn = e.target && e.target.closest ? e.target.closest('.gen-img') : null;
-    if(!btn || !window.BitacoraGaiaRender || !BitacoraGaiaRender.precalentar) return;
+    if(!btn) return;
     var entrada = btn.closest('.entry');
     if(!entrada) return;
-    var d = datosSimEntrada(entrada);
-    if(d.error) return;   // sin objeto, tubo u ocular no hay nada que pedir
-    BitacoraGaiaRender.precalentar(d);
+    cargarSimulador().then(function(){
+      if(!window.BitacoraGaiaRender || !BitacoraGaiaRender.precalentar) return;
+      var d = datosSimEntrada(entrada);   // tras la carga: lee BitacoraCumulos
+      if(d.error) return;   // sin objeto, tubo u ocular no hay nada que pedir
+      BitacoraGaiaRender.precalentar(d);
+    }, function(){});
   }
   if(entradasBox){
     entradasBox.addEventListener('pointerover', precalentarSim);
@@ -1349,7 +1372,8 @@
         '</div>'+
         '<div class="sim-gen-foot"><span class="sim-gen-badge">simulada (Gaia)</span>'+
           '<div class="sim-gen-btns"><button type="button" class="sim-gen-cancel">Cancelar</button>'+
-          '<button type="button" class="sim-gen-usar" disabled>Usar esta imagen</button></div></div>'+
+          '<button type="button" class="sim-gen-usar" disabled>Usar esta imagen</button></div>'+
+          '<div class="sim-gen-penumbra"></div></div>'+
       '</div>';
     // Se cuelga DENTRO de #mw-obs-form (no de <body>): la paleta (--ambar, --linea…)
     // está scoped a ese wrapper; fuera, var(--ambar) queda sin definir y el botón
@@ -1409,7 +1433,7 @@
       spin:ov.querySelector('.sim-gen-spin'), usar:ov.querySelector('.sim-gen-usar'),
       info:ov.querySelector('.sim-gen-info'), badge:ov.querySelector('.sim-gen-badge'),
       origen:ov.querySelector('.sim-gen-origen'), sqm:ov.querySelector('.sim-gen-sqm'),
-      marca:ov.querySelector('.sim-gen-marca'),
+      marca:ov.querySelector('.sim-gen-marca'), penumbra:ov.querySelector('.sim-gen-penumbra'),
       marcaPunta:ov.querySelector('.sim-gen-marca .punta'),
       marcaSep:ov.querySelector('.sim-gen-marca .sep')
     };
@@ -1476,12 +1500,23 @@
     if(st){ st.textContent=''; st.className='gen-status'; }
     var d=datosSimEntrada(el);
     if(d.error){ if(st){ st.textContent=d.error; st.className='gen-status err'; } return; }
-    if(!window.BitacoraGaiaRender){ if(st){ st.textContent='El módulo del simulador no está cargado.'; st.className='gen-status err'; } return; }
+    if(!_simListo || !window.BitacoraGaiaRender){
+      if(st) st.textContent='Cargando el simulador…';
+      cargarSimulador().then(function(){
+        if(_simListo && window.BitacoraGaiaRender) abrirModalGenerar(el);
+        else if(st){ st.textContent='El módulo del simulador no está cargado.'; st.className='gen-status err'; }
+      }, function(){
+        if(st){ st.textContent='No se pudo cargar el simulador. Revisa la conexión y vuelve a pulsar.'; st.className='gen-status err'; }
+      });
+      return;
+    }
     var ov=construirModalSim();
     _simEntrada={ el:el, d:d };
     // El encuadre es de ESTA imagen, no una preferencia: al abrir, centrado.
     _simPasoX=_simPasoY=0;
     ov.querySelector('.sim-gen-sqm').value = d.sqm;   // parte del cielo de la observación
+    // La ventana se reutiliza: el aviso se vuelve a poner para que salga siempre plegado.
+    if(window.BitacoraPenumbra) _simNodos.penumbra.innerHTML=BitacoraPenumbra.html();
     ov.style.display='flex';
     pintarSim();
   }

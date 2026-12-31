@@ -13,7 +13,7 @@ Argumento: número de ticket (`$ARGUMENTS`). Sin número: pídelo y para.
 Sigue la skill `mattpocock-skills:implement` sobre el ticket (`gh issue view $ARGUMENTS`). Esa skill tiene `disable-model-invocation: true` y el Skill tool la rechaza, así que aplica aquí su contenido:
 
 - Usa `mattpocock-skills:tdd` donde se pueda, en las costuras acordadas.
-- Pasa a menudo el typecheck y los tests sueltos (`node scripts/test_<nombre>.js`); la batería completa una vez al final (comandos en AGENTS.md).
+- Pasa a menudo los tests sueltos (`node scripts/test_<nombre>.js`) y mira los diagnósticos LSP; la batería completa una vez al final (comandos en AGENTS.md).
 - Haz commit en la rama actual.
 
 ### Si el ticket pide un prerregistro

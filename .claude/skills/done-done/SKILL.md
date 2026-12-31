@@ -86,7 +86,7 @@ Texto plano, corto: PR y merge, ticket cerrado, documentos tocados, issues de de
 
 ## Para la retrospectiva
 
-Las notas de retro viven en los comentarios de cierre de los tickets. Para una retrospectiva de un periodo, lanza `/retro` y pásale como fuentes los tickets que salen de:
+Las notas de retro viven en los comentarios de cierre de los tickets. Para una retrospectiva de un periodo, pide al usuario que lance `/retro` (no la invoca el modelo) con, como fuentes, los tickets que salen de:
 
 `gh api -X GET search/issues -f q='repo:azarquiel/bitacoraestelar.app is:issue is:closed closed:>=AAAA-MM-DD "Notas de retro" in:comments' --jq '.items[].number'`
 

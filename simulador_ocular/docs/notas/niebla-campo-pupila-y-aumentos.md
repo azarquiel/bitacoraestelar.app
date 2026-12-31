@@ -2,6 +2,9 @@
 
 Fecha: 2026-09-02. Estado: investigación con medida, sin cambios en producción.
 
+> Superada en parte por ADR 0064 (#799): desde entonces la niebla se pinta como luminancia y cae con
+> la pupila de salida; las medidas de abajo son de la ley de contraste.
+
 Nota técnica del repo. Responde a una pregunta concreta sobre la capa de niebla
 sub-`mlim` de los cúmulos abiertos (`nieblaCampo()`, ADR 0022, commit `35e607c`):
 

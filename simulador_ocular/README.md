@@ -11,22 +11,23 @@ de iniciar sesión** (con sesión se desbloquea un extra: ver
 WordPress del proyecto ([bitacoraestelar.app](https://bitacoraestelar.app)) como
 un bloque HTML.
 
-> El **objeto** lo elige el usuario en un selector de pestañas: **estrellas de
-> carbono** (las ~100 del programa de la Astronomical League), **estrellas
-> dobles** (188, fusión de tres catálogos), **cúmulos globulares** (los 149 del
-> catálogo de Harris) o **cualquier objeto** (cúmulos abiertos, galaxias y
-> nebulosas del catálogo local con sugerencias, o cualquier otro nombre/RA/Dec
-> vía SIMBAD). El equipo y el cielo también los elige el usuario.
+> El **objeto** lo elige el usuario en un selector de dos pestañas: **estrellas
+> de carbono** (las ~100 del programa de la Astronomical League) o **cualquier
+> objeto** (cúmulos abiertos y globulares, estrellas dobles, galaxias y nebulosas
+> del catálogo local con sugerencias, o cualquier otro nombre/RA/Dec vía SIMBAD).
+> El equipo y el cielo también los elige el usuario.
 
 ---
 
 ## Qué hace
 
 - **Elige el objeto**: en el selector de pestañas, una **estrella de carbono** de
-  la Astronomical League, una **estrella doble**, un **cúmulo globular** o
-  **cualquier objeto** (cúmulos abiertos, galaxias y nebulosas con sugerencias
-  del catálogo local, o cualquier otro nombre/coordenadas vía SIMBAD). Al elegir
-  un globular, la vista de Gaia pinta su **halo no
+  la Astronomical League o **cualquier objeto** (cúmulos abiertos y globulares,
+  estrellas dobles, galaxias y nebulosas con sugerencias del catálogo local, o
+  cualquier otro nombre/coordenadas vía SIMBAD). La página abre con Y CVn: está
+  lejos de la Vía Láctea y su campo de Gaia llega sin pasar por la cadena de los
+  campos densos (#865). Al elegir un globular, la ficha da su brillo central y su
+  radio de marea, y la vista de Gaia pinta su **halo no
   resuelto** (perfil de King) además de las estrellas individuales del catálogo. Al
   elegir una estrella de carbono, la ficha resalta su magnitud, tipo y su característico
   **color rojo-anaranjado** (mejor visible en la vista de Gaia). Al elegir una doble, la
@@ -51,9 +52,11 @@ un bloque HTML.
     (anti-estampida, ETag/304). Las sirve **SkyView** (NASA/GSFC), que las reproyecta
     con el **norte arriba**, la misma orientación que el render de Gaia; si SkyView no
     responde se cae al **archivo del ESO** (ver *Orientación del campo*).
-  - **Estrellas de Gaia (Canvas 2D)** — posiciones y colores reales de las
-    estrellas, con brillo, tamaño y color según cada estrella, glow de las no
-    resueltas y **cruz de difracción** de la araña en los reflectores.
+  - **Estrellas de Gaia (Canvas 2D)** — la vista con la que se abre: posiciones y
+    colores reales de las estrellas, con brillo, tamaño y color según cada
+    estrella, glow de las no resueltas y **cruz de difracción** de la araña en los
+    reflectores. Si Gaia no responde se muestra la placa del DSS, y un aviso bajo
+    la imagen lo dice.
 
 ---
 
@@ -64,12 +67,13 @@ un bloque HTML.
 | `ocular-wordpress.html` | Fragmento HTML del simulador (sin código) | Editor de WordPress (bloque HTML) |
 | `resources/js/bitacora-ocular.js` | La lógica del simulador (óptica, fotometría, UI) | Servidor, por FTP a `…/uploads/bitacora/` |
 | `../resources/js/bitacora-gaia-render.js` (compartido) | **Motor de render de estrellas de Gaia** (consulta + dibujo, `window.BitacoraGaiaRender`), extraído para reutilizarlo también desde el formulario de registro | Servidor, por FTP a `…/uploads/bitacora/` |
+| `../resources/js/bitacora-penumbra.js` (compartido) | El aviso plegado «Mejor en penumbra · comprueba tu pantalla» y su prueba de tres cuadrados (`window.BitacoraPenumbra`, #908). Fuente única para el simulador, la ventana «Generar con el simulador» y la ficha del mapa: los textos y los grises solo se cambian aquí | Servidor, por FTP a `…/uploads/bitacora/` |
 | ~~`resources/js/bitacora-ocular_main.js`~~ | **Código muerto**: copia antigua y duplicada del render de Gaia (su propio `spriteGaia()`, `magColor` fijo…), previa a la extracción a `bitacora-gaia-render.js`. Verificado (grep) que ningún `.html`/`.php` desplegado lo referencia. No se ha borrado a la espera de confirmación. | No desplegar |
 | `resources/js/globulares-datos.js` | Catálogo de cúmulos globulares (`window.BITACORA_GLOBULARES`), generado del catálogo de Harris | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-carbono-datos.js` | Catálogo de estrellas de carbono (`window.BITACORA_CARBONO`), generado del CSV | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-brillantes-datos.js` | **Las estrellas que Gaia DR3 no trae** (`window.BITACORA_ESTRELLAS_BRILLANTES`): catálogo hermano de Gaia con las 108 estrellas que su detector satura, generado por `scripts/gen_hipparcos.py`. Lo cargan **el simulador y el formulario de registro**: si se sube a uno, hay que subirlo al otro | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/js/estrellas-dobles-datos.js` | Catálogo unificado de estrellas dobles (`window.BITACORA_DOBLES`), generado de los CSV | Servidor, por FTP a `…/uploads/bitacora/` |
-| `resources/js/galaxias-datos.js` | Catálogo de galaxias (`window.BITACORA_GALAXIAS`), con r_e, b/a, PA, n y mag V: es el presupuesto de luz al que se ancla el parche de PS1. Generado por `scripts/gen_galaxias.py` desde `mapa/datos/galaxias.csv`; no editar a mano | Servidor, por FTP a `…/uploads/bitacora/` |
+| `resources/js/galaxias-datos.js` | Catálogo de galaxias (`window.BITACORA_GALAXIAS`), con r_e, b/a, PA, n y mag V: es el presupuesto de luz al que se ancla el parche de PS1. Generado por `scripts/gen_galaxias.py` desde el RC3 (`mapa/datos/rc3_*.tsv`), S4G para n (`sersic_s4g.tsv`) y HyperLEDA, NED y el Siena Galaxy Atlas para el ángulo que les falta a algunas alargadas (`pa_hyperleda.tsv` y `pa_ned.tsv`; sin ángulo fiable en ninguna, las de B 13,5 o más no entran, salvo A 1300-17 y A 0327-04, que llevan el de HyperLEDA con más de 20° de error). Las demás sin ángulo van a 0°. Las posiciones que el RC3 da redondeadas a 0,1 min de AR y 1′, y dos mal sin estar redondeadas, salen de `posiciones_hyperleda.tsv`, de HyperLEDA o NED (#867). Además del corte general (B < 14) entran las compañeras débiles, que el corte no coge: B de hasta 15,5, a 10′ o menos de una galaxia del corte y al norte de −30° (#418). No editar a mano | Servidor, por FTP a `…/uploads/bitacora/` |
 | `resources/css/bitacora-ocular.css` | Estilos del módulo | Servidor, por FTP a `…/uploads/bitacora/` |
 | `dss-proxy.php` | Proxy de placas del DSS con caché en disco acotada, de dos fuentes (`fuente=eso` y `fuente=skyview`) | Servidor, junto al JS/CSS |
 | `ps1-proxy.php` | Proxy de `ps1cutouts` (STScI) con caché en disco: entrega el parche de una galaxia ya cosido de sus skycells (capa de galaxias desde imagen real) | Servidor, junto al JS/CSS |
@@ -132,7 +136,8 @@ cielo y el objeto se combinan según su **brillo superficial** real, con:
 
 - **Fusión HDR** de dos placas (DSS1 + DSS2) para recuperar los núcleos quemados.
 - **Atenuación por pupila de salida** (a más aumento, fondo más oscuro).
-- **Adaptación local del ojo**, siempre activa.
+- **Adaptación local del ojo**, siempre activa. Con imagen de PS1 en el campo solo aclara, y
+  sobre la imagen comprime lo que añade para no quemarla (ADR 0069, #856).
 
 Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 
@@ -145,7 +150,7 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
 > **formulario de registro** lo reutiliza para *Generar con el simulador*. Sus ajustes
 > (`GAIA_CFG`) son `BitacoraGaiaRender.config`. El color sigue en `BitacoraGaiaColor`.
 
-- **Consulta** a Gaia por TAP (DR4 en ESA; DR3 en GAVO o CDS si ESA falla; ver ADR 0042 y sus enmiendas #692 y #681), una vez por objeto, al radio máximo
+- **Consulta** a Gaia por TAP (DR4 en ARI, ESA o GAVO; DR3 en CDS si las tres fallan; ver ADR 0042 y sus enmiendas), una vez por objeto, al radio máximo
   (`GAIA_RADIO_MAX ≈ 1,44°`) y hasta `magConsultaGaia(apertura, transmision)` —
   la profundidad depende del EQUIPO, no es una magnitud fija: un 8" y un 20" ya
   no piden ni "ven" el mismo catálogo. `GAIA_MAG_TOPE` (20,0, = `GAIA_MAX_MAG`
@@ -162,8 +167,10 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   21,0 mag/arcsec², más brillante que un cielo oscuro. La placa del DSS no
   lleva velo: la foto ya lo contiene. La **primera** carga de un campo denso
   paga sonda + consulta ordenada + agregado (~1 min en M7, medido); el
-  indicador cuenta los segundos y lo explica a partir de los 8. Después queda
-  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque ARI y ESA fallaron caduca a 1 día) y esa
+  indicador cuenta los segundos y lo explica a partir de los 8. Si el campo se
+  pide por partes, la explicación sale en el aviso bajo la imagen (`#sim-aviso`):
+  en el círculo no cabe con un ocular de campo estrecho o en el móvil. Después queda
+  en la caché del proxy (inmutable dentro de una release: la clave la lleva; una sonda servida en DR3 porque solo contestó CDS caduca a 1 día) y esa
   región es instantánea para todos.
   **Pista de densidad** (#517, ADR 0033): antes de la sonda, el proxy suma el
   histograma de profundidad (solo la cabecera de 188 B) de las celdas del
@@ -277,8 +284,8 @@ Así, un cielo urbano **lava** los objetos tenues igual que en el ocular real.
   Donde se agolpan (cúmulos lejanos, núcleos de galaxias) su suma forma una **mancha
   nebulosa** —p. ej. **NGC 2158** junto a M35—, y el resplandor **escala con la
   apertura**, así un tubo mayor luce más.
-  > **Techo conocido**: el dibujo usa `globalCompositeOperation = 'lighter'`
-  > (aditivo), y `alfaMin` pone un suelo de opacidad por estrella SIN conciencia de
+  > **Techo conocido**: las estrellas se suman en flujo, también las del glow, y
+  > `alfaMin` pone un suelo de opacidad por estrella SIN conciencia de
   > densidad de campo. En un campo disperso eso evita que la más débil se apague
   > del todo; pero en un campo MUY rico y profundo (miles de estrellas al límite,
   > como NGC 2158), la suma aditiva de ese suelo × recuento puede superar el
@@ -297,7 +304,7 @@ Una galaxia no se pinta con un elipsoide analítico y ya está: se pinta con el
 **parche real del stack 3π de PS1** (banda g), que trae los brazos, el polvo y
 las regiones HII que ningún perfil de Sérsic sabe inventar. El parche llega por
 `ps1-proxy.php` (ver *Caché de los parches de PanSTARRS*) y toda la cadena vive
-en `bitacora-gaia-render.js`, en las funciones `ps1*`.
+en `bitacora-ps1.js`, en las funciones `ps1*`.
 
 La cadena, en orden:
 
@@ -308,17 +315,20 @@ La cadena, en orden:
    máscaras de M81 caían **12 px** fuera de su estrella.
 2. **`ps1QuitarEstrellas`** — quita las estrellas de Gaia del parche. Son
    estrellas de nuestra galaxia delante de la imagen: si se dejan, el simulador
-   las pinta dos veces (una del catálogo, otra de la foto). Excepción: la
-   fuente **nuclear** (su máscara cubre el centro de la galaxia,
-   dist < radio de máscara) no se toca — Gaia trae los núcleos puntuales como
-   estrellas, y quitarlos dejaba una «bola dentro de un anillo oscuro» (M104,
-   M81). La protección es por fuente; una estrella normal que pise el disco
-   nuclear se elimina igual.
+   las pinta dos veces (una del catálogo, otra de la foto). Dos excepciones, y
+   en las dos la fuente se queda en la imagen y la capa de estrellas no la
+   repinta: la que cae dentro de la elipse de un objeto de la escena y el
+   equipo alcanza a ver (G ≤ `mlim`), y la que está a `centroGalaxiaAs` ″ o
+   menos del centro de una galaxia, por débil que sea — Gaia trae los núcleos
+   como estrellas, y quitarlos dejaba M104 sin centro (#869, ADR 0070).
 3. **`ps1AnclarACatalogo`** — apaga lo que no llega a cielo + `kRuido`·σ y
    reparte el presupuesto de luz que dicta la mag V del catálogo. Tres casos,
    no dos: lo que cae **por debajo de cielo − `kAusencia`·σ** no es cielo, es
    **sobresustracción del stack** (píxeles negativos dentro del cuerpo), y se
    marca NaN = *ausencia de medida* (ver *Las depresiones oscuras* más abajo).
+   En una galaxia, la luz que se reparte **no cuenta las estrellas que se quedan
+   en la foto**: se mide en una copia sin ellas (`ps1FotoSinEstrellas`), y la
+   misma escala se aplica a la foto entera (#915, ADR 0073).
 4. **`ps1PsfParche`** — el borrón del telescopio, lo que separa lo que ve un
    80 mm de lo que ve un 400 mm (ver *La resolución del recorte* más abajo).
 5. **La mezcla E** — `campo = w·s·imagen + (1-w)·perfil`, con `w`
@@ -349,9 +359,9 @@ reales (10/12 acordes, y los márgenes ordenan visto / lateral / no visto):
 `scripts/campo_h2c.js` + `simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv`.
 
 La ley vive tras `FOT.H2C`, **activa por defecto**; `FOT.H2C = null` recupera
-la vía histórica C_MAG bit a bit, que queda solo como regresión
-(`scripts/test_h2c_invariancias.js`, invariancias A–F). Las capas difusas que
-no traen θint siguen en la vía C_MAG mientras no lo traigan.
+la vía histórica C_MAG bit a bit, solo como regresión
+(`scripts/test_h2c_invariancias.js`, invariancias A–F). Con H2c activa, la vía
+C_MAG solo corre donde no llega θint: las placas y los fondos sin niebla (#896).
 
 #### Dónde se enciende, y qué se dice cuando no hay imagen
 
@@ -378,7 +388,7 @@ primeros no emiten ninguna.
 | Causa (`motivo`) | Qué se dice | Qué puede hacer |
 |---|---|---|
 | `sur` (δ < −30°) | PanSTARRS no cubre por debajo de −30° de declinación | nada: ahí no hay cartografiado |
-| `no-cabe` (`fracMin`) | la galaxia es mayor que el recorte que sirve PanSTARRS, y el stack pierde su disco exterior al restar el fondo | nada: son M31, IC 342 y M33, y con el parche saldría un bulbo suelto |
+| `no-cabe` (`fracMin`) | la galaxia es mayor que el recorte que sirve PanSTARRS, y el stack pierde su disco exterior al restar el fondo | nada: son M31 y M33, y con el parche saldría un bulbo suelto |
 | `sin-cobertura` | el cartografiado no cubre este campo | nada: hay hueco en PS1 |
 | `pisada` | la imagen está tapada por una estrella brillante; se muestra el modelo del catálogo | nada: el parche no serviría |
 | `ausencia-excesiva` | el cartografiado no tiene imagen donde está este objeto; se muestra el modelo del catálogo | nada: el stack 3π no midió esa zona (M43, el núcleo de Orión) |
@@ -622,6 +632,10 @@ modelo, no el entorno. El guardián de todo esto es
 - **NaN aislados dentro del cuerpo con w≈1 dejan punteado fino**: el vecino
   único ausente deja `(1-w)·perfil ≈ 0` en su píxel de lienzo. Candidatos
   (cierre morfológico de la máscara de ausencia, o dejarlo estar) por medir.
+- **Núcleos a más de 4″ del centro del catálogo**: se toman por estrellas. Si el
+  equipo alcanza el núcleo, la galaxia sale con luz de más (UGC 6132, ×5,1 con
+  300 mm); si no, el núcleo se borra de la foto. Se conocen catorce, y se
+  arregla corrigiendo esos centros en los datos (#924, ADR 0073).
 
 Los tests de todo esto están en `scripts/test_difuso.js` (`node
 scripts/test_difuso.js`), incluidos los que fijan la monotonía y la continuidad
@@ -633,10 +647,10 @@ Los de la resolución y la PSF van aparte, porque necesitan parches de verdad:
 |---|---|---|
 | `test_resolucion_ps1.js` | Que `escalaAs` es de **adquisición** y no de render (ni el lienzo ni los aumentos la mueven), que remuestrear conserva el brillo superficial y que el pico deja de subir al llegar a nativo | no: los números medidos están clavados |
 | `test_psf_parche.js` | La física de `θ_add` sola, contra la MTF analítica | no |
-| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 80 ≠ 914 (ADR 0024, enmienda de #672), y el pintado entero de `ps1PintarParche` | sí, la primera vez (deja los parches en `$TMPDIR/bitacora-ps1-harness`) |
+| `test_psf_produccion.js` | El camino de producción contra el harness ya validado, sobre M51/M81/M101/NGC 205: convolución idéntica **bit a bit**, máscara conservada, flujo, PSF aplicada **una sola vez**, 80 ≠ 914 (ADR 0024, enmienda de #672), y el pintado entero de `ps1PintarParche` | no: texturas de `scripts/fixtures/dso/` |
 | `harness_decision_psf_resolucion.js` | El experimento que decidió el 1024: cuatro configuraciones × cuatro objetos × cuatro aperturas × cinco seeings | sí |
 | `test_bilineal_parche.js` | El paso al lienzo por bilineal: conserva flujo, no inventa resolución, no crece frente al vecino | no |
-| `test_ps1_nan_ausencia.js` | La semántica de ausencia: sobresustraído y NaN del stack se rellenan con el perfil exacto, el píxel válido ancla bit a bit igual, el peso no cambia, y M51/NGC 205 de verdad (foso fuera, sin halo artificial, sin puntos nuevos) | sí, la primera vez |
+| `test_ps1_nan_ausencia.js` | La semántica de ausencia: sobresustraído y NaN del stack se rellenan con el perfil exacto, el píxel válido ancla bit a bit igual, el peso no cambia, y M51/NGC 205 de verdad, a 1024 px (foso fuera, sin halo artificial, sin puntos nuevos) | no: texturas de `scripts/fixtures/dso/` |
 | `test_h2c_invariancias.js` | La ley H2c: activa por defecto, invariancias A–F (plateau, mismo θapp mismo factor, pendiente de Ricco, suelo de seeing, sin PSF) y la vía C_MAG intacta con `FOT.H2C = null` | no |
 | `campo_h2c.js` | No es test: contrasta el umbral contra observaciones reales (`simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv`); con él se validó K = 2.0 | no |
 
@@ -701,7 +715,8 @@ de rejilla de celdas: una rejilla pinta cuadrados de borde duro y fase arbitrari
 y ese escalón sí es estructura visible que el modelo no predice. Los pesos se
 normalizan a 1 por eje, así que el flujo se conserva exacto. Después `pintarFot`
 la juzga con la ley H2c: la niebla no lleva umbral propio y **se apaga sola**
-donde no da.
+donde no da. Se pinta como luminancia sumada al cielo, así que cae con la pupila de
+salida (ADR 0064, #799).
 
 La escala a la que se la juzga no es la misma a la que se la suaviza
 (ADR 0023): `θ_eff = max(θ_R/M, R50)`, donde `R50` es el radio que engloba la
@@ -726,7 +741,7 @@ era el cúmulo sino el campo galáctico, casi plano en radio. La medida buena es
 **Esto es una trampa deliberada y conviene saberlo antes de fiarse del render.**
 
 La cadena limpia deja la niebla en unos **+24 DN sobre el fondo** (de 255) en el
-caso nominal: M11 nuclear, 200 mm/61×, sqm 21,5. Es fotometría correcta y se
+caso nominal: M11 nuclear, 200 mm/61×, sqm 21,5 (medido antes de ADR 0064, que la baja). Es fotometría correcta y se
 percibe flojo. `FOT.NIEBLA_GANANCIA_ESTETICA` multiplica el flujo que la niebla
 deposita **antes** de que la cadena lo juzgue. Por defecto **1,5**. No hay ninguna
 medida detrás de ese número: es un mando de gusto, y contradice de frente el
@@ -784,9 +799,18 @@ no a un ajuste visual:
   cúmulo se vean nítidas sobre el resplandor en vez de difuminadas por él.
 - **Se pinta como luminancia (ADR 0057, #780)**: el glow del cúmulo (máscara 1) se suma
   a la luminancia del cielo con la misma codificación que el fondo, así que se apaga al
-  bajar la pupila de salida igual que el cielo. Desde ADR 0059 (#786) también el difuso
-  PS1 (máscara 0); placas, niebla y exceso del velo siguen la ley de contraste (#799).
-  Test: `scripts/test_glow_luminancia_780.js`; arnés: `scripts/harness_ley_difusa_786.js`.
+  bajar la pupila de salida igual que el cielo. Desde ADR 0064 (#799) también la niebla y el
+  exceso del velo; las placas siguen la ley de contraste (#822). Tests:
+  `scripts/test_glow_luminancia_780.js`, `scripts/test_placa_ley_contraste_799.js`; arneses:
+  `scripts/harness_ley_difusa_786.js`, `scripts/harness_niebla_velo_799.js`.
+- **La imagen de PS1 conserva su contraste (ADR 0069, #856)**: se suma como luminancia, igual
+  que el glow, más el 1 % de luz que refleja la pantalla (`FOT.REFLEJO_PANTALLA`) por su
+  contraste con el cielo. Ese 1 % es de la propuesta de sRGB de 1996; la norma IEC 61966-2-1 da
+  el 0,25 % (enmienda del ADR 0069). Sin ese término, al cerrar la pupila de salida el objeto se
+  perdía en el negro de la pantalla. Lo que se suma se comprime en el hueco que queda hasta el blanco
+  (`enHueco`, Reinhard et al. 2002), para que un objeto compacto no se queme. No pasa por el
+  realce perceptual. Test: `scripts/test_parche_contraste_856.js`; arnés:
+  `scripts/harness_reflejo_pantalla_856.js`.
 - Todo verificado sin navegador en `scripts/test_globulares.js` (forma del perfil,
   conservación de flujo, tope de la resta, monotonía radial sin anillos, continuidad de
   la amortiguación). Catálogo regenerable con `python3 scripts/gen_globulares.py`
@@ -802,37 +826,34 @@ no a un ajuste visual:
 Las estrellas **brillantes** lucen el destello en cruz que produce la **araña** del
 secundario en los reflectores (Newton, etc.). Solo se dibuja en telescopios **con
 araña** (`OPTICA_ARANA`: Newtonian, Cassegrain, RC…); refractores y SC/Mak, que no
-tienen brazos, no lo muestran. La **longitud va como la raíz del flujo**
-(`L = longRef · 10^(0,2·(magMax − g))`, con tope `longMax`) y la **intensidad**,
-como una rampa lineal en magnitud; todo escala con el aumento.
+tienen brazos, no lo muestran.
 
-La raíz no es arbitraria: la envolvente del sinc² del brazo (más abajo) cae como
-`1/u²`, así que la espiga se ve hasta donde esa cola supera el umbral del ojo y
-multiplicar el flujo por 10 la alarga **√10**, no 10. Antes era una rampa lineal
-en magnitud (`longMag`), que repartía plano y dejaba a las dos o tres estrellas
-de verdad brillantes del campo con una cruz apenas mayor que la de una mediana.
-`longRef` (px de brazo justo en `magMax`) está anclado a que la cruz de una mag
-3,1 pase de 9 radios de su propio disco: aguja larga y fina, no cuatro tocones.
-Lo miden las secciones 3 y 4 de `scripts/test_dobles_spikes.js`.
+La cruz ocupa un **ángulo fijo en el cielo**, así que en el ocular se alarga y se aviva con el
+aumento, como en el telescopio. Cada espiga lleva la luz de una rendija de 1 mm (`w`), el patrón
+de la lámina que la produce:
 
-Cada brazo de la araña es un obstáculo fino: por el **principio de Babinet**
-difracta como una **rendija**, de modo que la intensidad **a lo largo del brazo**
-sigue el patrón de una sola rendija (perfil sinc²):
+$$ F \cdot \frac{f}{2} \cdot \frac{w}{\lambda} \cdot \mathrm{sinc}^2\!\left(\frac{w\,\theta}{\lambda}\right), \qquad f = \frac{8\,w}{\pi\,(D + d)} $$
 
-$$I(\theta) = I_0 \left( \frac{\sin\!\left(\frac{\pi a \sin\theta}{\lambda}\right)}{\frac{\pi a \sin\theta}{\lambda}} \right)^{2}$$
+`F` es la luz de la estrella; `θ`, la distancia a ella en el cielo; `λ`, 555 nm, con el patrón
+promediado en 100 nm; `f`, la parte de la luz que va a la cruz entera; `d`, el secundario, 0,25 `D`.
+Si la pupila de salida no cabe en el ojo, `D` es la parte del espejo que el ojo aprovecha. El primer
+mínimo cae siempre a 114″: 16 px del centro a 48× y 67 a 200×, con 68° de campo aparente y un lienzo de 720 px. Una estrella más
+brillante no tiene una cruz de otra forma, sino más luz en la misma, y por eso se ve hasta más lejos. No
+hay magnitud a partir de la cual deje de haber cruz: se pinta mientras aporte `CFG.spikes.corte`.
 
-donde `a` es el grosor del brazo, `λ` la longitud de onda y `θ` el ángulo respecto
-al centro. En el render ese perfil (lóbulo central brillante + lóbulos secundarios
-decrecientes, la firma de la difracción) va **horneado en el sprite** de un brazo,
-con una gaussiana fina en el grosor; el sprite se estampa girado `brazos` veces por
-estrella. Se dibuja solo en el Canvas 2D (en las placas DSS/PanSTARRS los spikes ya
-vienen en la propia foto).
+En la capa de estrellas la cruz va aparte, en `capa.cruz`, en luz. Es **luz extensa**: `pintarFot` la
+suma a la luz ya pintada, estrella incluida, y pierde brillo con la pupila de salida, como una nebulosa, cosa que las estrellas no
+hacen (ADR 0043, P4). Con 200 mm y un cielo de SQM 21, la de una estrella de magnitud 2 se ve de 22 a 200× y
+la de una de magnitud 8 a ninguno de esos aumentos. La cruz se centra en el vértice de píxel más cercano, para que no cambie con la
+posición de la estrella dentro del píxel (ADR 0061), y tiene un ancho de dos píxeles en un lienzo de 720.
+Solo se dibuja en la vista sin placa: en las placas DSS/PanSTARRS ya viene en la propia foto.
 
-La cruz se **tiñe con el color de la estrella** (la difracción es de su propia luz),
-no en blanco: así, en un reflector, la cruz de una estrella de carbono es **roja** y
-**no lava el color del núcleo a blanco** —el problema que se ve al comparar un reflector
-(con araña) con un refractor/APO (sin ella)—. Además, el arranque del brazo se atenúa
-(no se apila sobre el núcleo coloreado), que la estrella tapa.
+La cruz se **tiñe con el color de la estrella** (la difracción es de su propia luz), no en blanco: en un
+reflector, la cruz de una estrella de carbono es **roja**.
+
+Decisión, listones y medidas: [ADR 0071](docs/adr/0071-la-cruz-de-la-arana-es-la-de-la-difraccion.md).
+Cuánta luz lleva en la realidad: [`espigas-de-la-arana.md`](docs/referencias/espigas-de-la-arana.md).
+Tests: `scripts/test_cruz_882.js` y `scripts/test_dobles_spikes.js`.
 
 ### Estrellas dobles
 
@@ -954,7 +975,7 @@ la lógica:
 | `GAIA_CFG` (= `BitacoraGaiaRender.config`) | Render de Gaia: **halo de estrella** (`blur` = tope para estrellas brillantes, `blurMin` = suelo al límite de detección — ver `blurEstrella(g, apertura)`); **halo de cúmulo globular** (`globular.rangoMag` = margen de la amortiguación cerca de estrellas resueltas, `globular.magResta`/`globular.restaMaxFrac` = profundidad fija y tope de la resta de luz ya resuelta — ver *Halo de los cúmulos globulares* más arriba); **color** (`margenColorMag` = margen bajo `mlim` al que aparece el color — ver `magColorEfectivo`; `tinteNucleo`; `carbono` con `bprpOffset`/`bprpMin` del realce rojo del objeto de carbono; `gamma` con `global` on/off y `hasta`/`desvanece`, la banda donde la gamma se desvanece hacia el rojo); **tamaño** (`radioSuelo`/`radioSueloMag`/`radioSueloExp`/`radioSueloMax`, más `margenSuelo`/`radioSueloMin` para el recorte del suelo en dobles — ver `radioEstrella()`); **brillo/alpha, relativo al equipo** (`brillo`, `alfaMin` — ver el techo conocido en *Glow de estrellas no resueltas* —, `rangoBrillo` = rango de la cadena, `magBlanco` = pendiente del pintado, ADR 0019); **escala con el aumento** (`escalaMagAfov`, `escalaMagMax`); **aureola** (`aureolaRadio`, `aureolaAlfaK`, `aureolaAlfaMax`, `aureolaAperturaRef`, `aureolaUmbral` — ver `alfaAureola()` y `radioAureola()`, que hace crecer el radio pasado el tope de alfa, #666); y el **glow** de no resueltas (`glowIntensidad`, `glowRadio`). Todo probado sin navegador en `scripts/test_estrella_fisica.js` y `scripts/test_blur_color_absoluto.js`. |
 | `PS1` (= `BitacoraGaiaRender.ps1`) | Capa de galaxias desde imagen: **adquisición** (`escalaObjetivoAs` = 0,5″/px, `salidaMin`/`salidaMax` = 128/2048 px: los parámetros de `ps1SalidaParche(lado)`, que decide el tamaño del recorte objeto a objeto — leer antes *La resolución del recorte*; `salida` = los 1024 px fijos de la fase 1, que ya no mandan en producción y solo pinan los arneses y los cinco tests que miden otras leyes sobre un FITS ya descargado; `banda`, `seeingAs` = 1,1″ del stack, `ladoFactor`/`ladoMin`/`ladoMax` = campo del parche, `fracMin` = puerta de cobertura); **máscara de estrellas** (`mascaraMaxAs` = 60″, `rellenoPlanoMaxAs` = 40″ — **si tocas estos, mide antes**); **mezcla E** (`mezclaCajaAs`, `mezclaW0`); **halo** (`haloMenorMin`, `haloMuFijo`, `muHalo`, `deltaPlena`, `realceMax`). |
 | `GAIA_COLOR` | Tabla `[BP–RP, R, G, B]` que fija el color por índice. Nodos anclados a los códigos físicos de Harre &amp; Heller (spec2col); el extremo rojo, a un espectro de estrella de carbono. |
-| `GAIA_CFG.spikes` | Cruz de difracción: `magMax` (umbral de brillo), `brazos` (nº de puntas), `angulo` (`0` = `+`, `45` = `×`), `longRef`/`longMax` (longitud, ley √flujo), `grosor`, `lobulos` (lóbulos sinc²), `intensidad`. |
+| `GAIA_CFG.spikes` | Cruz de difracción de la araña: `brazo` (grosor de la lámina, 1 mm), `secundario` (0,25 del espejo), `lambda` (555 nm) y `corte` (0,02 cielos de SQM 21 por píxel: hasta dónde se pinta). |
 | `OPTICA_ARANA` | Qué tipos ópticos tienen araña (→ muestran spikes). El telescopio manual lo hereda de la opción "Reflector / Newton" (`data-arana` en el HTML). |
 | `FOT` | Curvas de la fotometría: brillo del objeto y del fondo de cielo. Incluye `H2C` (ley del umbral por tamaño aparente, activa por defecto; `null` = vía histórica C_MAG, solo regresión), `H2C_DEFECTO` (`THETA_R_A/B` de Blackwell, `SEEING_AS` = 2″ fijo) y `NIEBLA_GANANCIA_ESTETICA` (**parche estético** de la niebla de los abiertos, 1,5 por defecto; 1 = fotometría limpia — ver *Niebla sub-límite de los cúmulos abiertos*). |
 | `TRANSMISION_TELE` / `TRANSMISION_OPTICA` | Transmisión por defecto y por tipo óptico. |
@@ -993,10 +1014,12 @@ usuarios no autenticados, hay que permitir esa ruta.
 
 No es un control de acceso: el equipo personal (`GET bitacora/v1/equipo`) ya
 exige login **en el servidor**; en el cliente solo se decide qué se **ofrece**,
-no a qué se puede llegar. La pestaña "Cualquier objeto" (cúmulos abiertos,
-galaxias y nebulosas del catálogo local, o cualquier nombre/RA/Dec vía SIMBAD)
-es pública igual que el resto; consulta solo servicios públicos (Sesame/SIMBAD)
-y se puede apagar con `window.BITACORA_OCULAR_LIBRE = false`.
+no a qué se puede llegar. La pestaña "Cualquier objeto" (cúmulos abiertos y
+globulares, dobles, galaxias y nebulosas del catálogo local, o cualquier
+nombre/RA/Dec vía SIMBAD) es pública igual que el resto; consulta solo servicios
+públicos (Sesame/SIMBAD) y se puede apagar con
+`window.BITACORA_OCULAR_LIBRE = false`. Apagada, quedan solo las estrellas de
+carbono y la fila de pestañas se esconde.
 
 El orden "flota primero" lo fija el helper puro compartido
 `BitacoraEquipo.flotaPrimero(flota, catalogo)` (`../resources/js/bitacora-equipo.js`),
@@ -1094,6 +1117,9 @@ anti-estampida y `ETag` que el DSS. Lo que hace de más:
   otro sitio, sin error y sin aviso.
 - **La clave no lleva ni ocular ni aumento** (`ra|dec|lado|salida|banda`): el
   parche no depende del equipo, así que se cachea para siempre.
+- **Respaldo a HiPS.** Si STScI no entrega el recorte, pide el mismo parche a
+  `hips2fits` (CDS), que sirve los mismos stacks de PS1. Un FITS todo NaN (fuera
+  de cobertura) se rechaza. El parche de HiPS también se cachea para siempre.
 
 > **Al subir `PS1.salida`, la caché queda fría y el disco pesa cuatro veces
 > más.** `salida` forma parte de la clave, así que 1024 no reaprovecha ni un
@@ -1138,8 +1164,17 @@ node scripts/gen_dso_texturas.js --solo "NGC 5194"                        # → 
 node scripts/gen_dso_texturas.js --solo "NGC 5194" --dir scripts/fixtures/dso
 ```
 
-Las texturas del banco golden van en `scripts/fixtures/dso/` (en git) porque son
-la entrada de los tests; el resto queda en `simulador_ocular/dso/`, ignorado.
+Las texturas del banco golden, y las de NGC 205 y NGC 2023 (`DE_TEST` en
+`scripts/lib_banco_dso.js`), van en `scripts/fixtures/dso/` (en git) porque son
+la entrada de los tests; el resto queda en `simulador_ocular/dso/`, donde git
+solo ignora los PNG. El generador no borra la otra versión de un objeto
+(ni con `--solo` ni con `--banco`): antes de commitear, y antes de la siguiente
+corrida, en cada uno de los dos directorios se borra a mano el `.json` que sobra
+—y su PNG en las fixtures—, o `test_dso_texturas.js` sale rojo (#532). Entre dos
+texturas sobra la que no declara el manifiesto recién escrito, que puede ser la
+de fecha más nueva: si los parámetros vuelven a una versión que seguía en disco,
+vale esa, y solo lo sabe la corrida que la resuelve (#921). En el servidor es al
+revés: las viejas se quedan hasta verificar en producción (paso 2 del despliegue).
 Tests: `node scripts/test_fuente_parche.js`, `node scripts/test_dso_texturas.js`
 y `node scripts/test_png16.js`. El listón L1.2 del ADR 0024 —con el manifiesto
 completo y `proxyRespaldo` apagado, el campo de M51 y el de NGC 7008 no emiten
@@ -1165,8 +1200,8 @@ renombra las texturas enteras porque `salida` entra en `version()`).
 En detalle, es copiar los dos ficheros de cada objeto a
 `/wp-content/uploads/bitacora/dso/` y subir el manifiesto regenerado con ellos:
 el nombre lleva el hash, así que no hay `?v=` que tocar y una textura vieja
-puede convivir con la nueva. El manifiesto sí es un `.js` normal y necesita su
-`?v=N` (paso 1 del despliegue). Los dos van juntos: un manifiesto que declara
+puede convivir con la nueva. El manifiesto es un `.js` normal, que se sirve con
+`no-cache` (paso 1 del despliegue). Los dos van juntos: un manifiesto que declara
 `imagen` sin su PNG delante deja el objeto sin parche —y con `proxyRespaldo`
 apagado, sin imagen ninguna—.
 
@@ -1229,7 +1264,7 @@ las mismas rutas no llega a quien ya las tiene en caché: una versión nueva del
 Avance tiene que cambiar de ruta (p. ej. `n6v2/`) y anunciarse en el manifiesto.
 Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
-1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan (`?v=`) y
+1. Juntos: `bitacora-gaia-render.js`, las dos páginas que lo cargan y
    `gaia_proxy.php`. Con el manifiesto viejo (sin `release`, DR3) y el proxy en
    DR4, el cliente ya no junta releases y pide sin `desde`. Correcto, pero sin
    el ahorro del Avance.
@@ -1241,9 +1276,11 @@ Por eso DR4 va en `n6_dr4/`. Paso de DR3 a DR4 (#683), en este orden:
 
 ### Banco del globular (`banco_globular/`)
 
-Gaia DR3 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
-de `globulares-datos.js` (~100 M de filas, ~1,12 GiB), con la marca de estrella
-de campo de Vasiliev & Baumgardt 2021 (ADR 0041, #583;
+Gaia DR4 con G ≤ 20 hasta **R_MAX = 1,08°** de cada uno de los 143 globulares
+de `globulares-datos.js` (107,7 M de filas, 1,40 GB), con la marca de estrella
+de campo de Vasiliev & Baumgardt 2021 (#583 y #843;
+`docs/adr/0041-banco-del-globular.md`,
+`docs/adr/0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`,
 `docs/notas/pertenencia-vb21.md`). Si el cono del ocular cae dentro del círculo
 de un banco, el cliente no pide nada a Gaia; si se sale, pide al proxy solo la
 franja de fuera (`excl=ra,dec,r`). Sin manifiesto o sin fichero, el camino de
@@ -1251,49 +1288,80 @@ siempre.
 
 En `/wp-content/uploads/bitacora/banco_globular/`:
 
-- `r1v2/<id>.bin` — un fichero por globular (`NGC_6205.bin`). Cabecera de 212 B
-  (firma `BGLO`, versión, regla, centro, R_MAX, radio de VB21, filas, filas de
-  campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B **ordenadas por
-  G**: las 12 del Avance, con la marca de campo en el bit alto de G, y 1 B de
-  astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por `Range` la cabecera
-  y luego solo las filas hasta su magnitud. `r1v2` = regla de pertenencia 1,
-  formato 2: otra regla (#596) u otro formato cambia de carpeta, y el
-  manifiesto la anuncia en `ruta`. El cliente sigue leyendo el formato 1
-  (`r1/`, 12 B): sus filas llegan sin marca y no se filtran.
-- `manifiesto.json` — versión, regla, R_MAX y la lista de globulares (id,
-  centro, fichero, filas). Lo pide el cliente al cargar.
+- `r1v2_dr4/<id>.bin` — un fichero por globular (`NGC_6205.bin`). Cabecera de
+  212 B (firma `BGLO`, versión, regla, centro, R_MAX, radio de VB21, filas,
+  filas de campo e histograma de 42 tramos de 0,5 mag) y filas de 13 B
+  **ordenadas por G**: las 12 del Avance, con la marca de campo en el bit alto
+  de G, y 1 B de astrometría (1 = 5/6p, 0 = 2p; #623). El cliente pide por
+  `Range` la cabecera y luego solo las filas hasta su magnitud (con DR4,
+  0,5 mag más, para el color estimado de las que no traen BP−RP). `r1v2_dr4` =
+  regla de pertenencia 1, formato 2, Gaia DR4: otra regla (#596), otro formato
+  u otra release cambia de carpeta, y el manifiesto la anuncia en `ruta`. El
+  cliente sigue leyendo la carpeta de DR3 (`r1v2/`) y el formato 1 (`r1/`,
+  12 B): las filas del formato 1 llegan sin marca de astrometría y no se
+  filtran.
+- `manifiesto.json` — versión, regla, release, tabla, R_MAX y la lista de
+  globulares (id, centro, fichero, filas, estrellas de campo y `sin_pareja`:
+  cuántas de VB21 no tienen pareja en DR4). Lo pide el cliente al cargar. Con
+  `release: "dr4"` toma el banco por DR4: conversión a V de DR4, todas las
+  filas con G y ninguna estrella inventada
+  (`docs/adr/0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md`).
+  Sin esa clave lo toma por DR3: solo las filas 5/6p con color, más las
+  inventadas que falten.
 - `.htaccess` — como el del Avance: `.bin` inmutables un año, manifiesto
   `no-cache`.
 
-Generar (reanudable; ≤ 2 consultas a la vez en GAVO; trabajo en
-`.scratch/banco_globular/`; necesita `clusters.zip` de Zenodo 4891252). Va en
-**síncrono por celdas HEALPix de `source_id`**, partiendo la celda que no cabe:
-la cola asíncrona de GAVO llegó a ~9 h por job. Medido el 2026-11-22: M13 en
-16 s, M22 (1,64 M filas) en 3 min 41 s; los 143, unas 2 h (el 2026-11-24, con
-el formato 2, unas 5 h).
+Generar (reanudable; ≤ 2 consultas a la vez; trabajo en
+`.scratch/banco_globular/<proveedor>/dr4/`; necesita `clusters.zip` de Zenodo
+4891252). Las filas salen por **celdas HEALPix de `source_id`**, partiendo la
+que no cabe, de la cola asíncrona de AIP o de la de ESA: cuál, lo dice por
+cúmulo la columna `proveedor` de `docs/validacion/banco_globular_843_dr4.tsv`.
+Si un servidor cae, se cambia ahí y se relanza. La noche del 2026-12-22,
+71 cúmulos (22,6 M de filas) bajaron de AIP en 1 h 40 min y 72 (85,1 M) de ESA
+en 4 h 16 min.
+
+VB21 identifica las estrellas por el `source_id` de DR3: se pasan a DR4 con
+`gaiadr4.dr3_neighbourhood` (`probable_match`), siempre en ESA, porque AIP no
+admite listas largas.
 
 ```
 python3 scripts/gen_banco_globulares.py --zip clusters.zip --solo 'NGC 6205'   # uno, sin manifiesto
 python3 scripts/gen_banco_globulares.py --zip clusters.zip                     # los 143 + manifiesto
 python3 scripts/gen_banco_globulares.py --validar                              # criterio 6, antes del FTP
+python3 scripts/gen_banco_globulares.py --servidor                             # tras subir los .bin, antes del manifiesto
 ```
 
-`--validar` exige por globular: filas = COUNT de Gaia
-(`docs/validacion/banco_globular_601_c.tsv`), histograma = filas, radio de VB21
-escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con margen de
-Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es 2-4 r_h). Test sin red: `python3 scripts/test_banco_globulares.py`.
+`--validar` exige por globular: filas = COUNT de Gaia DR4 en el servidor del que
+se bajó (`docs/validacion/banco_globular_843_dr4.tsv`), histograma = filas,
+radio de VB21 escrito y densidad de campo plana (0-2 r_h ≤ 2 × 4-8 r_h, con
+margen de Poisson; si VB21 recorta 4-8 r_h a menos de la mitad, la referencia es
+2-4 r_h). `--validar` y `--servidor` fallan si `manifiesto.json` apunta a otra
+carpeta: sería el de la release anterior. Test sin red: `python3 scripts/test_banco_globulares.py`.
 
-**Publicar: `r1v2/` entero, luego `.htaccess`, y el manifiesto el ÚLTIMO, solo
-con `--validar` limpio.** Pasar de formato es regenerar los 143 desde cero: los
-`.npy` del formato 1 no traen la columna de astrometría. El proxy tiene que estar subido antes que el manifiesto:
-uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
+**Publicar, en este orden y solo con `--validar` limpio:**
+
+1. `resources/js/bitacora-gaia-render.js` y las dos páginas que lo cargan: un
+   cliente viejo leería las filas de DR4 como si fueran de DR3. El proxy también
+   tiene que estar subido: uno viejo ignora `excl` y devolvería el cono entero
+   (filas repetidas).
+2. Guardar, fuera de `banco_globular/`, una copia del `manifiesto.json` que haya
+   en producción: es la vuelta atrás.
+3. `r1v2_dr4/` entero y `.htaccess`.
+4. `--servidor`: firma `BGLO` y tamaño de los 143 en producción. El código HTTP
+   no basta: una subida cortada también contesta 200.
+5. `manifiesto.json`, el ÚLTIMO.
+
+La carpeta de DR3 (`r1v2/`) se queda en el servidor hasta verificar producción:
+para volver atrás basta subir el manifiesto guardado. Pasar de formato o de
+release es regenerar los 143 desde cero.
 
 ---
 
 ## Despliegue
 
 1. **JS y CSS** → por FTP a `/wp-content/uploads/bitacora/`.
-   Al actualizar un archivo, **incrementa su `?v=N`** en el HTML para saltar la caché.
+   Van sin `?v=`: `resources/.htaccess`, en esa misma carpeta, los sirve con
+   `no-cache` y el navegador comprueba siempre si han cambiado.
    Un `.js` nuevo es un paso manual nuevo (ADR 0020): desde T7 las dos páginas piden
    `bitacora-png16.js` y `dso-texturas-datos.js`. Sin el manifiesto, todo va al
    proxy como antes; sin el códec, `bitacora-ps1.js` lanza al pedir una textura
@@ -1306,9 +1374,9 @@ uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
    golden, versionadas porque son la entrada de los tests). El manifiesto los
    cuenta a los dos, así que subir solo uno deja filas `imagen` sin su PNG
    delante. El manifiesto de esa misma tirada (`dso-texturas-datos.js`) va donde
-   el resto del JS, por el paso 1 y con su `?v=N`: es lo único que hay que
+   el resto del JS, por el paso 1: es lo único que hay que
    sincronizar con esta carpeta. La URL de una textura es inmutable (el hash va
-   en el nombre), así que subir una nueva no invalida nada; borrar las viejas es
+   en el nombre), así que subir una nueva no invalida nada; borrar del servidor las viejas es
    opcional y solo se hace cuando ningún manifiesto desplegado las nombra.
 
    **Desde que `dso/` se sirve con `Cache-Control: immutable` (#264), corregir
@@ -1316,9 +1384,8 @@ uno viejo ignora `excl` y devolvería el cono entero (filas repetidas).
    de los píxeles (ADR 0026), así que sobrescribir el fichero conservando su
    nombre no llega al navegador que ya se guardó el anterior: lo tiene cacheado
    un año. La vía es subir `GENERADOR` en `scripts/gen_dso_texturas.js`, que
-   renombra el banco entero, y volver a publicar. Lo que sí sigue necesitando su
-   `?v=N` a mano es el manifiesto, que por eso vive fuera de `dso/` y no lleva
-   esa cabecera.
+   renombra el banco entero, y volver a publicar. El manifiesto vive
+   fuera de `dso/` para no llevar esa cabecera.
 3. **`dss-proxy.php`** y **`ps1-proxy.php`** → a esa misma carpeta, junto a
    `bitacora-cache-lru.php` (crean `cache-dss/` y `cache-ps1/` solos).
 4. **`ocular-wordpress.html`** → pégalo en un bloque "HTML personalizado" de la página.
@@ -1350,7 +1417,7 @@ desplegado con el permiso público.
   `mapa/datos/estrellas_dobles.csv` con `python3 scripts/gen_dobles.py` (no editar el
   `.js` a mano). Física de resolución: ver [`docs/notas/resolucion-dobles.md`](docs/notas/resolucion-dobles.md).
 - **Hipparcos** (`public.hipparcos`, Hp<9) vía el [TAP de Gaia](https://gea.esac.esa.int/tap-server/tap), cruzado en local contra `gaiadr3.gaia_source` para quedarse **solo con lo que Gaia no trae**: `resources/js/estrellas-brillantes-datos.js` se **regenera** con `python3 scripts/gen_hipparcos.py` (no editar el `.js` a mano). Comprobación: `python3 scripts/test_hipparcos.py`. Por qué es un catálogo aparte y no un parche del dibujo: [`docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md`](docs/adr/0018-las-estrellas-que-gaia-dr3-no-trae-son-un-catalogo-aparte.md).
-- **Gaia** vía TAP (lo de cada proveedor —host, URL, tabla, plazo— en `GAIA_PROVEEDORES` de `gaia_proxy.php`, #744): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, y luego GAVO (`gaia.dr3lite`) y [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va primero a AIP (`gaia.aip.de`, DR4, sin cuenta; 200 s por paso, #726) y luego a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR3). Sin el fichero, de AIP va a GAVO. Un paso de AIP caducado deja AIP fuera de la cadena 6 h para todos los conos, y la DR3 del relevo caduca en caché al día (ADR 0014, enmiendas #703 y #726).
+- **Gaia** vía TAP (lo de cada proveedor —host, URL, tabla, plazo— en `GAIA_PROVEEDORES` de `gaia_proxy.php`, #744): en la sonda, ARI (`gaia.ari.uni-heidelberg.de`) y ESA (`gea.esac.esa.int`), los dos con `gaiadr4.gaia_source` (DR4), primero, luego GAVO (`gaia.dr4lite`, DR4 desde #870) y al final [VizieR TAP](https://tapvizier.cds.unistra.fr/) (CDS, `I/355`), con DR3. Si ARI agota sus 40 s, la sonda no le pregunta en 6 h (marca `ari.corte`, ADR 0042, enmienda #870). La segura y el fondo van solo a GAVO y CDS (ADR 0014 y ADR 0042 con sus enmiendas #681 y #697). La cadena asíncrona va primero a AIP (`gaia.aip.de`, DR4, sin cuenta; 200 s por paso, #726) y luego a ESA (DR4) si existe `esa_gaia.ini` con `usuario=` y `clave=` de una cuenta registrada, fuera de la raíz web (`BITACORA_ESA_INI`, el directorio padre de `DOCUMENT_ROOT` o `~/.config/bitacora/`); a los 600 s por paso cae al relevo de GAVO (DR4). Sin el fichero, de AIP va a GAVO. Un paso de AIP caducado deja AIP fuera de la cadena 6 h para todos los conos (ADR 0014, enmiendas #703 y #726).
 - **Colores estelares**: J.-V. Harre &amp; R. Heller (2021), *«Digital color codes of
   stars»*, Astron. Nachr. ([arXiv:2101.06254](https://arxiv.org/abs/2101.06254);
   código [spec2col](https://github.com/janvincentharre/spec2col)).

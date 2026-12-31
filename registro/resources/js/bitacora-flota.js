@@ -6,7 +6,7 @@
  * medida, editar y borrar. Habla con /wp-json/bitacora/v1/equipo*.
  *
  * Va SUBIDO POR FTP a /wp-content/uploads/bitacora/ (no se pega en el editor:
- * escaparía los "&" y rompería el JavaScript). Incrementa ?v=N al actualizar.
+ * escaparía los "&" y rompería el JavaScript).
  * =========================================================================== */
 
 (function () {

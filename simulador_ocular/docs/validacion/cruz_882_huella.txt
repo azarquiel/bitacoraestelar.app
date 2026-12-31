@@ -1,0 +1,11 @@
+# Campo sin araña con el render de 24db396 (main, antes de #882). Orden: node scripts/test_cruz_882.js --huella
+
+Sin araña: SHA-1 de la capa de estrellas y de los píxeles de pantalla.
+
+g 2 a 22×: capa 752837c4b9a614d37e32f49236b00a2d79de1f41, pantalla 8044a42e4a93ca348951338fd0cc0d73bb0d7d56
+g 6 a 48×: capa efbf6b085019c00113de248d9753b24a13783a6a, pantalla 62a6cd2abd66bcf569e015a8e6977d64e370c5c5
+g 8 a 200×: capa 6cac29b2c2a9d0abac28d86aa63d50a0cb3c88c1, pantalla 20ccfeb780bebc684bfc68c0251d6a0253a3a423
+M45, 200 mm, 30×: capa 8cd6a3baedc45d3333c17b1d25ce34affef570dc, pantalla 85c7655c12f0809c076338e09159a57f359441a2
+M45, 406 mm, 52×: capa 558d10c71e35a1088f784eca724251b572d54301, pantalla 7d41a0975316c3505535e13d19348b63201f66a6
+M13, 406 mm, 52×: capa 6b9ca4579a0425d55785058b7c2c78d0897317b6, pantalla bd0bac8923d05f57596d96acfcc19b6cfef14714
+M45, 200 mm, 30×, con difuso: capa 8cd6a3baedc45d3333c17b1d25ce34affef570dc, pantalla 6e063e6138bea174dd4361c9287641f9009fc26b

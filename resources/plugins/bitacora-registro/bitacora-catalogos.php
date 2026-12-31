@@ -167,7 +167,9 @@ function bitacora_simbad( $identificador ) {
         }
     }
 
-    $dist_al = bitacora_distancia_al( $distancias_al, $plx, $plx_err );
+    // Una galaxia está demasiado lejos para tener paralaje medible: la que traiga es
+    // ruido o de una estrella que tiene delante (NGC 2970 se guardó a 14.089 al).
+    $dist_al = bitacora_distancia_al( $distancias_al, bitacora_es_otype_galaxia( $otype ) ? null : $plx, $plx_err );
 
     if ( null === $ra ) {
         bitacora_cachear_ausencia( $cache_key, false );
@@ -428,38 +430,51 @@ function bitacora_oac_dist_al( $identificador ) {
 }
 
 /**
- * Distancia en años luz estimada a partir del corrimiento al rojo que da NED
- * (NASA/IPAC Extragalactic Database), o null. Se cachea 30 días.
+ * Distancia en años luz según NED (NASA/IPAC Extragalactic Database), o null.
  *
- * NED es la referencia de lo extragaláctico y su servicio ObjectLookup resuelve
- * el nombre y devuelve el z en un JSON pequeño. Lo que NO devuelve por ninguna
- * vía automática son sus distancias independientes del corrimiento al rojo (la
- * compilación NED-D): eso solo está en la página web, y raspar HTML dentro del
- * plugin sería tan frágil como inútil el día que cambien la plantilla.
+ * De lejos sale del corrimiento al rojo, por la ley de Hubble. De cerca esa ley
+ * no vale (bitacora_distancia_por_redshift explica por qué) y se usan las
+ * distancias medidas que NED recopila. En ese orden y no al revés: NGC 7319 está
+ * a ~96 Mpc por su z y la mediana de sus 7 medidas da 17.
  *
- * Así que de NED sale el z, y del z sale una ESTIMACIÓN por la ley de Hubble,
- * que es la última fuente de la escalera y solo se acepta lejos
- * (bitacora_distancia_por_redshift explica por qué). A los objetos galácticos
- * NED les devuelve z nulo, así que no estorban.
+ * Las medidas solo se aceptan de galaxias y sus agrupaciones. A M 92, cúmulo
+ * globular nuestro, NED le cuelga una de M 31 y saldría a 1,3 millones de años luz.
  */
 function bitacora_ned_dist_al( $identificador ) {
+    $ned = bitacora_ned_objeto( $identificador );
+    if ( ! $ned ) {
+        return null;
+    }
+    $al = bitacora_distancia_por_redshift( $ned['z'] );
+    if ( null === $al && in_array( $ned['otype'], array( 'G', 'GPair', 'GTrpl', 'GGroup', 'GClstr' ), true ) ) {
+        $al = bitacora_ned_medidas_al( $identificador );
+    }
+    return $al;
+}
+
+/**
+ * Mediana en años luz de las distancias medidas que NED recopila de un objeto
+ * (servicio DistancesOfObject de https://ned.ipac.caltech.edu/Docs::API/), o
+ * null. Se cachea 30 días.
+ */
+function bitacora_ned_medidas_al( $identificador ) {
     $id = trim( (string) $identificador );
     if ( '' === $id ) {
         return null;
     }
-    $cache_key = 'bitacora_ned_dist_' . md5( strtolower( $id ) );
+    // No «bitacora_ned_dist_»: esa clave la usó hasta la 1.42 la estimación por z.
+    $cache_key = 'bitacora_ned_medidas_' . md5( strtolower( $id ) );
     $cache = get_transient( $cache_key );
     if ( false !== $cache ) {
         return is_numeric( $cache ) ? floatval( $cache ) : null; // 'nulo' o 'fallo'
     }
 
     $respuesta = wp_remote_get(
-        add_query_arg( 'name', rawurlencode( $id ), 'https://ned.ipac.caltech.edu/srs/ObjectLookup' ),
-        array( 'timeout' => 20 )
+        add_query_arg( 'TARGET', rawurlencode( $id ), 'https://ned.ipac.caltech.edu/NED::API/DistancesOfObject' ),
+        array( 'timeout' => 8 )
     );
     if ( ! is_wp_error( $respuesta ) && 200 === wp_remote_retrieve_response_code( $respuesta ) ) {
-        $z  = bitacora_ned_redshift_desde_json( wp_remote_retrieve_body( $respuesta ) );
-        $al = bitacora_distancia_por_redshift( $z );
+        $al = bitacora_ned_medidas_desde_votable( wp_remote_retrieve_body( $respuesta ) );
         if ( null !== $al ) {
             set_transient( $cache_key, (string) $al, 30 * DAY_IN_SECONDS );
             return $al;
@@ -468,4 +483,70 @@ function bitacora_ned_dist_al( $identificador ) {
 
     bitacora_cachear_ausencia( $cache_key, bitacora_fallo_de_red( $respuesta ) );
     return null;
+}
+
+/**
+ * Lo que NED sabe de un objeto en UNA petición: array( ra, dec, otype, z ), con
+ * null en lo que no tenga, o null si no lo conoce o no contesta. `otype` es el
+ * código de NED, que no es el vocabulario de SIMBAD («GClstr», «*Cl»).
+ */
+function bitacora_ned_objeto( $identificador ) {
+    $id = trim( (string) $identificador );
+    if ( '' === $id ) {
+        return null;
+    }
+    $cache_key = 'bitacora_ned_obj_' . md5( strtolower( $id ) );
+    $cache = get_transient( $cache_key );
+    if ( false !== $cache ) {
+        return is_array( $cache ) ? $cache : null; // 'nulo' o 'fallo'
+    }
+
+    $respuesta = wp_remote_get(
+        add_query_arg( 'name', rawurlencode( $id ), 'https://ned.ipac.caltech.edu/srs/ObjectLookup' ),
+        array( 'timeout' => 20 )
+    );
+    if ( ! is_wp_error( $respuesta ) && 200 === wp_remote_retrieve_response_code( $respuesta ) ) {
+        $cuerpo = wp_remote_retrieve_body( $respuesta );
+        $datos  = json_decode( $cuerpo, true );
+        $ra     = $datos['Preferred']['Position']['RA'] ?? null;
+        $dec    = $datos['Preferred']['Position']['Dec'] ?? null;
+        $situado = is_numeric( $ra ) && is_numeric( $dec );
+        $objeto = array(
+            'ra'    => $situado ? floatval( $ra ) : null,
+            'dec'   => $situado ? floatval( $dec ) : null,
+            'otype' => (string) ( $datos['Preferred']['ObjType']['Value'] ?? '' ),
+            'z'     => bitacora_ned_redshift_desde_json( $cuerpo ),
+        );
+        if ( $situado || null !== $objeto['z'] ) {
+            set_transient( $cache_key, $objeto, 30 * DAY_IN_SECONDS );
+            return $objeto;
+        }
+    }
+
+    bitacora_cachear_ausencia( $cache_key, bitacora_fallo_de_red( $respuesta ) );
+    return null;
+}
+
+/**
+ * Reserva para cuando bitacora_simbad() no da nada (caído, o no conoce el objeto):
+ * misma forma de array, con la posición del OpenNGC o, si no lo tiene, la de NED.
+ * Del tipo de NED solo se acepta «G» (galaxia), el único código que significa lo
+ * mismo en los dos catálogos. NED no da morfología: la clase de Hubble sale del
+ * OpenNGC (bitacora_ongc_hubble).
+ */
+function bitacora_objeto_sin_simbad( $identificador ) {
+    $ned = bitacora_ned_objeto( bitacora_alias_abell( $identificador ) ?: $identificador );
+    $pos = bitacora_ongc_posicion( $identificador ) ?: array( $ned['ra'] ?? null, $ned['dec'] ?? null );
+    if ( null === $pos[0] ) {
+        return null;
+    }
+    return array(
+        'ra'          => $pos[0],
+        'dec'         => $pos[1],
+        'dist_al'     => null,
+        'morph'       => '',
+        'otype'       => 'G' === ( $ned['otype'] ?? '' ) ? 'G' : '',
+        'sp_type'     => '',
+        'gaia_dr3_id' => null,
+    );
 }

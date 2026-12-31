@@ -1,5 +1,5 @@
 Fecha: 2026-11-25
-Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI; y (#681): ESA con DR4, primero en la sonda; y (#697): ARI vuelve con DR4, delante de ESA
+Estado: aceptado; enmendado el 2026-12-04 (#692): ESA sustituye a ARI; y (#681): ESA con DR4, primero en la sonda; y (#697): ARI vuelve con DR4, delante de ESA; y (#843): el banco de globulares pasa a DR4 (`0065-el-banco-del-globular-se-sirve-de-gaia-dr4.md`); y (#870): un ARI que agota su plazo sale 6 h de la sonda, y GAVO pasa a DR4
 Enmienda a: 0014 (tras el 500 de plazo de GAVO, la sonda ya no se corta en seco)
 
 # ARI, tercer proveedor de la sonda
@@ -98,3 +98,46 @@ ARI sirve `gaiadr4.gaia_source` y responde a la sonda unas 9 veces más rápido 
 **Coste:** si ARI se cuelga, la sonda pierde hasta 40 s antes de ESA, que a su vez puede perder otros 40 s antes de GAVO. Peor caso de la sonda: 40 + 40 + 55 + 55 s. La pista de densidad (ADR 0033) sigue mandando los campos más densos directos a la cadena.
 
 Para deshacerlo: volver a subir el `gaia_proxy.php` anterior. La clave de caché no cambia: lo cacheado de ARI es DR4, igual que lo de ESA.
+
+## Enmienda (2026-12-28, #870): corte de ARI y GAVO en DR4
+
+Escrita antes de tocar el proxy y antes de medir el criterio 5. El ticket dejaba al dueño elegir entre este plan y poner GAVO primero; se sigue el que el ticket recomienda, y el dueño lo acepta o no al probarlo.
+
+**Problema.** Con ARI colgado, cada campo nuevo de la sonda pierde los 40 s de `GAIA_ARI_TIMEOUT` antes de llegar a ESA (43,3 y 50,3 s en producción en dos campos dispersos, 2026-12-28; cifras del ticket #870, copiadas en `simulador_ocular/docs/validacion/corte_ari_870.txt`).
+
+**Regla del corte.**
+
+- Si ARI **agota su plazo de petición** (`GAIA_ARI_TIMEOUT`, 40 s) en la sonda, el proxy no le pregunta durante 6 h (`GAIA_ARI_CORTE`), para ningún campo. La marca es el fichero `ari.corte` de la caché, igual que `aip.corte` (#726). Pasadas las 6 h, ARI vuelve a ser el primero.
+- «Agotar el plazo» es: curl termina por tiempo (errno 28) con la petición ya enviada (`CURLINFO_REQUEST_SIZE` > 0). El código HTTP no sirve, porque un cuerpo que se corta a medias da 200.
+- **No cortan:** un 5xx u otro error que no sea agotar el plazo, tarde lo que tarde, un 200 que no es TAP, ni un fallo al conectar (a los 8 s de `CACHE_LRU_CONNECT_TIMEOUT` como mucho).
+- El orden no cambia: ARI → ESA → GAVO → CDS. Un ARI que contesta sirve el campo y no se pregunta a nadie más. Solo ARI lleva este corte. ESA no, porque agota su plazo en campos densos aunque esté sana.
+
+**GAVO en DR4.** GAVO pide `gaia.dr4lite` en todas sus vías (sonda, segura, fondo, espacial y cadena) y su respuesta se anota `"release": "dr4"`, sin marca de provisional. La tabla no trae la marca de astrometría 5/6p, así que las filas de GAVO llegan con 4 columnas; con DR4 el cliente dibuja todas las filas ([ADR 0066](0066-preregistro-los-globulares-dr4-dibujan-todas-sus-filas.md)). CDS queda como único respaldo DR3.
+
+**Caso malo.**
+
+- **Del corte:** un ARI sano que agota los 40 s en un campo denso y queda fuera 6 h. Es real: M7 a 0,89° no termina en frío ni a 60 s (`simulador_ocular/docs/validacion/sonda_ari_697.txt`). La regla no lo distingue de un ARI caído y se acepta: durante esas 6 h los campos salen de ESA o GAVO, también en DR4, más lentos. La pista de densidad ([ADR 0033](0033-avance-de-gaia-y-complemento-debil.md)) manda los más densos directos a la cadena, sin pasar por ARI.
+- **Del listón:** el corte no actúa. Con ARI colgado el campo tarda ≥ 40 s y el listón de 15 s lo rechaza. Con ARI sano contestaría él en segundos y pasaría el listón; por eso se exige además la traza sin ningún intento a ARI.
+
+**Listón (criterio 5).** Tres campos normales sin caché, pedidos con ARI cortado, llegan cada uno en DR4 en ≤ 15 s, y su traza empieza en ESA, sin ningún intento a ARI. Se mide en local, con caché vacía: el código no está en producción, y allí dos de los campos ya están guardados. Un campo previo provoca el corte si ARI sigue colgado; si ARI contesta, la marca se pone a mano. Los tres campos quedan fijados aquí, con `rad=0.5&mag=19.5&desde=15`: 152,137 +41,283; 201,419 +58,731; y M13 (250,422 +36,461). El 15 sale del ticket: 43,3 y 50,3 s menos los 40 de ARI dejan 3-10 s para ESA. Cada campo se juzga por separado, sin medianas. La medida no vale si ESA agota su plazo de 40 s, o si ESA y GAVO fallan los dos por plazo, conexión, 5xx o 429 (cola llena): entonces mide a otro servidor caído, no el corte. Cualquier otro 4xx es un suspenso (consulta mal formada), y también más de 15 s con ESA o GAVO contestando. Decide la primera tanda válida; solo se repite una anulada, con un máximo de tres tandas en esta entrega, y se guardan todas. Si ninguna vale, el criterio queda sin cumplir y otra serie, otro día, sigue estas mismas reglas. El ticket pide medir en producción si ARI sigue caído: medir en local es una desviación que el dueño acepta o no.
+
+Con ESA sana el listón no toca GAVO. Se pide aparte a GAVO una consulta de cada vía en DR4; no puntúa en el listón, pero un 4xx es un fallo que se arregla.
+
+**Alcance.** Solo campos normales, que pasan por la sonda. Los densos (M6, M7) siguen en #813.
+
+**Límites.**
+
+- El primer campo de cada 6 h sigue esperando los 40 s, y también los que se pidan a la vez que él.
+- Si ARI falla al conectar, cada campo pierde hasta 8 s y no hay corte.
+- Si la segura sale de GAVO y el fondo o el espacial caen a CDS, la respuesta se anota DR4 con el resumen de las débiles en DR3. Al revés (segura de CDS, fondo de GAVO) se anota DR3 con débiles DR4.
+- Las respuestas DR3 de la segura ya guardadas no caducan.
+
+**Revisión del prerregistro.** Un subagente limpio revisó `b1e9178` antes de medir. Huecos cerrados: el caso malo con ARI sano (se exige la traza), los campos ya guardados en producción (medida local), el 4xx que pasaba por servidor caído, el tope de tandas y la comprobación real de GAVO. En una segunda pasada, sobre `0821930`: el 429 de ESA y qué tanda decide. El 15 sale de cifras copiadas del ticket, no medidas de nuevo.
+
+**Resultado (2026-12-28).** Tres tandas, las tres anuladas por la regla: en cada una, algún campo encontró a ESA y a GAVO caídos a la vez. El criterio 5 queda **sin cumplir**. Más tarde GAVO volvió y contestó 200 a las siete consultas DR4 (2,2-7,5 s); las de la cadena, en síncrono, no por su cola. Datos en `simulador_ocular/docs/validacion/corte_ari_870.txt`.
+
+**Resultado (2026-12-30, #878).** El criterio 5 queda **cumplido**. Una segunda serie, con estas mismas reglas, tuvo la tanda 1 anulada (en M13, ESA dio 503 y GAVO 500) y la tanda 2 válida. Las reglas no dicen cuándo lanzar una tanda, y esa condición cambió durante la serie: cuatro 200 seguidos de ESA en la tanda 1, diez para la 2 y, al no llegar, el primer 200, por decisión del dueño escrita antes de lanzarla. Una espera más corta hace más fácil que la tanda se anule, no que apruebe. Con ARI cortado por el propio proxy, los tres campos llegaron en DR4 en 1,9, 3,5 y 4,9 s, todos desde ESA y sin ningún intento a ARI.
+
+**Lo que este resultado no dice.** Vale para cuando ESA contesta. Entre el 2026-12-29 y el 2026-12-30, ESA contestó 200 a 187 de 453 consultas de prueba; el resto fueron 503. La proporción real es menor: se preguntaba cada 30 s tras un acierto y cada 5 min tras un fallo. Si ESA falla, el campo depende sobre todo de GAVO: en las tandas anuladas, los campos de la lista que se quedaron sin los dos gastaron 51-143 s y acabaron sin estrellas en esa petición, con el trabajo pasado a la cadena asíncrona. Datos en `simulador_ocular/docs/validacion/corte_ari_870.txt`.
+
+Para deshacerlo: volver a subir el `gaia_proxy.php` anterior.

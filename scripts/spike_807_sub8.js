@@ -4,7 +4,9 @@
    L551-2 (media de la FWHM lineal/física sobre la rejilla 4×4 de fases) con
    rasterizarEstrella a 8×8 submuestras, con 4×4 de control y el árbitro para el
    signo; después el coste de capaEstrellas con 4, 8 y 16 frente a main.
-   node scripts/spike_807_sub8.js --raiz <git archive de c84a521> > simulador_ocular/docs/validacion/sub8_807.txt */
+   node scripts/spike_807_sub8.js --raiz <git archive de c84a521> > simulador_ocular/docs/validacion/sub8_807.txt
+   Congelado: desde #810 subRaster cuenta submuestras por lado de una huella de 2×2 px, no de un píxel. Para
+   repetirlo, sobre un `git archive 68934ef`. */
 
 var cp = require('child_process'), path = require('path');
 var H = require('./harness_auditoria_estrellas.js');

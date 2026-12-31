@@ -76,6 +76,7 @@ import io
 import json
 import math
 import os
+import re
 import ssl
 import struct
 import sys
@@ -404,10 +405,24 @@ _abrir_sin_redir = urllib.request.build_opener(
     _SinRedireccion, urllib.request.HTTPSHandler(context=_SSL)).open
 
 
+def _abrir(abrir, req, **k):
+    """Abre repitiendo la conexión que el proxy local del sandbox rechaza con
+    EPERM (en torno al 1 %, al azar, medido el 2026-12-23): no ha salido nada, y
+    sin repetirla aquí se perdía el job entero."""
+    for _ in range(3):
+        try:
+            return abrir(req, **k)
+        except urllib.error.URLError as e:
+            if not isinstance(e.reason, PermissionError):
+                raise
+            time.sleep(1)
+    return abrir(req, **k)
+
+
 def _http(url, datos=None, metodo=None, timeout=300):
     req = urllib.request.Request(url, data=datos, method=metodo,
                                  headers={'User-Agent': 'bitacoraestelar-gen-avance/1'})
-    with urllib.request.urlopen(req, timeout=timeout, context=_SSL) as r:
+    with _abrir(urllib.request.urlopen, req, timeout=timeout, context=_SSL) as r:
         return r.read()
 
 
@@ -415,18 +430,19 @@ class JobFallido(RuntimeError):
     """El job UWS terminó en ERROR o ABORTED (no un fallo de red)."""
 
 
-def tap_async(adql, maxrec):
+def tap_async(adql, maxrec, tap=None, extra=None):
     """Un job UWS en el TAP: crea, lanza, espera (WAIT bloqueante), recoge el CSV
-    y borra el job. Reintenta con espera exponencial."""
+    y borra el job. Reintenta con espera exponencial. `tap` y `extra`: otro
+    servidor y los parámetros que pida (#843)."""
     for intento in range(REINTENTOS + 1):
         job = None
         try:
             datos = urllib.parse.urlencode({
                 'REQUEST': 'doQuery', 'LANG': 'ADQL', 'QUERY': adql,
                 'RESPONSEFORMAT': 'csv', 'MAXREC': str(maxrec),
-                'EXECUTIONDURATION': str(PLAZO_JOB_S)}).encode()
+                'EXECUTIONDURATION': str(PLAZO_JOB_S), **(extra or {})}).encode()
             try:
-                _abrir_sin_redir(urllib.request.Request(TAP + '/async', data=datos), timeout=120)
+                _abrir(_abrir_sin_redir, urllib.request.Request((tap or TAP) + '/async', data=datos), timeout=120)
                 raise RuntimeError('UWS: el POST no devolvió 303')
             except urllib.error.HTTPError as e:
                 if e.code not in (301, 302, 303):
@@ -465,7 +481,20 @@ def tap_async(adql, maxrec):
             if fase != 'COMPLETED':
                 raise JobFallido('job %s: %s' % (fase, _http(job + '/error')[:300]))
             cuerpo = _http(job + '/results/result', timeout=1800).decode()
-            return list(csv.reader(io.StringIO(cuerpo)))
+            filas = list(csv.reader(io.StringIO(cuerpo)))
+            if not filas:       # sin filas llega la cabecera; ESA ha dado 200 con 0 bytes
+                raise RuntimeError('CSV vacío, sin cabecera: %s' % adql[:80])
+            # AIP puede cortar el CSV en un fin de línea (#773), pero su job dice
+            # cuántas filas hay. ESA no lo dice, pero acaba siempre en fin de línea.
+            n = re.search(r'id="nrows"[^>]*>(\d+)<', _http(job, timeout=60).decode())
+            if n and len(filas) - 1 != int(n.group(1)):
+                raise RuntimeError('CSV cortado: %d filas de %s' % (len(filas) - 1, n.group(1)))
+            # shortcut: a AIP no se le mira el fin de línea (caído el 2026-12-23, sin
+            # medir): un corte en el último dato de su última fila pasa. Medirlo
+            # cuando conteste y quitar el `not n`. (#844)
+            if not n and not cuerpo.endswith('\n'):
+                raise RuntimeError('CSV cortado a media fila: %s' % adql[:80])
+            return filas
         except Exception as e:  # noqa: BLE001
             # Un job que el servidor da por fallido (plazo, error de la
             # consulta) no se repite igual: lo decide el llamador.
@@ -504,7 +533,7 @@ def adql_cono(ra, dec, radio):
 
 
 def _num(v):
-    return float(v) if v not in ('', None) else np.nan
+    return float(v) if v not in ('', 'NULL', None) else np.nan      # AIP escribe NULL
 
 
 # ───────────────────────── Pasadas 1 y 2 (reanudables) ─────────────────────────

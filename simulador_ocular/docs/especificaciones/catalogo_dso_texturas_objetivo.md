@@ -4,6 +4,12 @@ Fecha: 2026-09-04. Estado: **objetivo redactado, sin implementar**. Es un *promp
 la sesión que lo implemente, en la forma de `ampliar_cielo_profundo_objetivo.md`:
 primero se lee, luego se mide, después se prerregistra y solo entonces se toca código.
 
+> **Anotación (2026-12-28, #868).** IC 342 ya cabe en su parche y deja de ser control
+> `no-cabe`: donde este texto la excluye o cuenta cinco controles, vale la lista de
+> `scripts/lib_banco_dso.js` (ver la anotación del ADR 0024). En M7, el r_e que falta ya
+> no sale por bisección, sino del semieje mayor por la mediana de su tipo
+> (`scripts/gen_galaxias.py`).
+
 Origen: la propuesta externa `simulador_ocular_catalogo_dso.md` («Simulador de ocular
 astronómico — Catálogo de objetos de espacio profundo», secciones 1-27), revisada
 contra lo que este repo ya tiene medido, decidido y descartado. Donde la propuesta
@@ -74,7 +80,7 @@ precedencias.
 
 > **Desfasadas desde la PR #189** (nebulosas de reflexión), que subió las RfN
 > aptas de 12 a 28. Al 2026-09-04: **1510 filas, 1066 aptas** (429 al sur, 15 no
-> caben), 927 galaxias, 100 PN, 28 RfN, 10 HII, 1 SNR. Las cifras vivas están en
+> caben), 927 galaxias, 100 PN, 28 RfN, 10 HII, 1 SNR. Las de ese día están en
 > el ADR 0024 §«Premisas medidas» y en `docs/validacion/dso_texturas_fase0.md`;
 > la tabla de abajo se conserva como estaba escrita el día del objetivo. Ninguna
 > de estas cuentas es un listón: se recuentan.

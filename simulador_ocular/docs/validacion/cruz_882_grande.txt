@@ -1,0 +1,16 @@
+# Lienzo de 1440 px, el mayor de producción (#882). Orden: node scripts/test_cruz_882.js --grande
+
+Lienzo de 1440 px: pantalla de la ley con el ancho escalado al lienzo y con las dos filas fijas (caso malo). Píxeles, de un lienzo de 720.
+
+| g | M | escalado: pico (DN) | escalado: px | ¿se ve? | dos filas: pico (DN) | dos filas: px | ¿se ve? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 22 | 14.0 | 10 | sí | 25.0 | 22.5 | sí |
+| 2 | 30 | 41.0 | 20.5 | sí | 73.0 | 37 | sí |
+| 2 | 48 | 42.0 | 41.5 | sí | 69.0 | 77.5 | sí |
+| 2 | 100 | 142.0 | 85.5 | sí | 204.0 | 139 | sí |
+| 2 | 200 | 125.0 | 119.5 | sí | 180.0 | 142 | sí |
+| 8 | 22 | 1.0 | 0 | no | 2.0 | 0 | no |
+| 8 | 30 | 3.0 | 0 | no | 5.0 | 0.5 | no |
+| 8 | 48 | 4.0 | 0 | no | 8.0 | 4 | no |
+| 8 | 100 | 4.0 | 0 | no | 7.0 | 9.5 | sí |
+| 8 | 200 | 2.0 | 0 | no | 3.0 | 0 | no |

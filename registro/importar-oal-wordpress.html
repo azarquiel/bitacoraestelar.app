@@ -11,11 +11,12 @@
      único fichero autocontenido: el compañero lo abre en su navegador
      y no necesita nada más.
 
-     Al actualizar un archivo, incrementa su ?v=N para saltarse la caché.
+     Sin ?v=: el .htaccess de esa carpeta (resources/.htaccess) sirve los .js y
+     .css con no-cache y el navegador comprueba siempre si han cambiado.
      ============================================================ -->
 
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css?v=20260808_1200" />
-<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-formulario.css?v=20260808_1200" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-base.css" />
+<link rel="stylesheet" href="/wp-content/uploads/bitacora/bitacora-formulario.css" />
 
 <style>
 /* Estilos propios de "Importar observaciones", encapsulados bajo #mw-obs-form. */
@@ -82,5 +83,5 @@
 <div class="flash" id="flash"></div>
 </div>
 
-<script src="/wp-content/uploads/bitacora/bitacora-base.js?v=20260826_2340" defer></script>
-<script src="/wp-content/uploads/bitacora/bitacora-importar-oal.js?v=20260826_2340" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-base.js" defer></script>
+<script src="/wp-content/uploads/bitacora/bitacora-importar-oal.js" defer></script>

@@ -33,7 +33,9 @@
    cambiar ese `NaN` por `0` —la semántica de antes—. Deja 6 aserciones en rojo:
    los tres anclajes A–D y los tres del pintado de B y D.
 
-   Sin red si los parches están en la caché del harness. */
+   Sin red: texturas publicadas de scripts/fixtures/dso, reducidas a los 1024 px
+   con que se tomó la línea base. A 2048 px, lo que pinta producción, E y F
+   fallan y no se sabe aún si es el pintado o el listón: #905. */
 'use strict';
 
 var fs = require('fs'), path = require('path');
@@ -54,11 +56,12 @@ if (!CAPTURAR && !fs.existsSync(BASE)) {
 global.window = {};
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-gaia-render.js'));
 require(path.join(RAIZ, 'resources', 'js', 'bitacora-ps1.js'));
+require(path.join(RAIZ, 'resources', 'js', 'bitacora-png16.js'));
 require(path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'galaxias-datos.js'));
 var R = global.window.BitacoraGaiaRender;
 var CAT = global.window.BITACORA_GALAXIAS;
 var FOT = R.fot, PS1 = window.BitacoraPS1.cfg;
-var B = require('./lib_bajar_parche.js')(R);
+var PUB = require('./lib_parche_publicado.js')(RAIZ, window.BitacoraPS1, window.BitacoraPNG16);
 /* Los CSV de Gaia, versionados: estaban en `.scratch/quitar-general`, que
    tampoco lo guarda el repo, así que los casos E y F no podían correr en un
    clon nuevo ni aunque hubiera línea base. */
@@ -84,6 +87,8 @@ function oDe(gal) {
   return { ra0: gal.ra, dec0: gal.dec, arcmin: AFOV / CFG.M * 60, size: SIZE,
            cielo: cielo, apertura: CFG.D };
 }
+/* Contraste con gamma, la ley anterior al ADR 0059: con ella está hecha la línea base,
+   que compara cifras entre sí. No es lo que pinta hoy pintarFot (ADR 0069). */
 function nivelPantalla(difuso, c) {
   var out = new Float32Array(difuso.length);
   for (var i = 0; i < difuso.length; i++) {
@@ -124,21 +129,22 @@ function cadena(gal, F, csv) {
   var limpio = window.BitacoraPS1.ps1QuitarEstrellas(F.datos, F.ancho, F.alto, enPx,
     { afin: fSim.afin, ba: gal.ba, pa: gal.pa, escena: escena });
   var comps = window.BitacoraPS1.ps1ComponentesSersic(gal);
+  var perfil = window.BitacoraPS1.ps1PerfilEnParche(comps, gal.pa, F.ancho, F.alto, fSim.afin);
+  var sinEstrellas = window.BitacoraPS1.ps1FotoSinEstrellas(limpio, fSim, gal, enPx, escena, null, perfil);
   var datos = window.BitacoraPS1.ps1AnclarACatalogo(limpio, F.ancho, F.alto, {
     magV: gal.magV, n: gal.n, reArcsec: gal.reArcsec,
-    ladoArcmin: gal.ladoArcmin, escalaAs: F.escalaAs });
+    ladoArcmin: gal.ladoArcmin, escalaAs: F.escalaAs, sinEstrellas: sinEstrellas });
   var peso = window.BitacoraPS1.ps1PesoImagen(datos, F.ancho, F.alto, F.escalaAs);
-  var perfil = window.BitacoraPS1.ps1PerfilEnParche(comps, gal.pa, F.ancho, F.alto, fSim.afin);
   return { ra: gal.ra, dec: gal.dec, ladoArcmin: gal.ladoArcmin,
            ancho: F.ancho, alto: F.alto, afin: fSim.afin,
            comps: comps, pa: gal.pa, halo: window.BitacoraPS1.ps1MedidasHalo(gal, comps),
            thetaIntArcmin: window.BitacoraPS1.ps1ThetaIntArcmin(comps, gal.ba),
-           peso: peso, escalaMezcla: window.BitacoraPS1.ps1EscalaMezcla(datos, peso, perfil),
+           peso: peso, escalaMezcla: window.BitacoraPS1.ps1EscalaMezcla(sinEstrellas || datos, peso, perfil),
            datos: datos };
 }
 function pintar(parche, o) {
   var difuso = new Float32Array(SIZE * SIZE);
-  o.cielo.difusoMask = null;                     // máscara limpia por pintado
+  o.cielo.difusoParche = null;                   // luz del parche limpia por pintado
   window.BitacoraPS1.ps1PintarParche(difuso, parche, o);
   return difuso;
 }
@@ -272,7 +278,7 @@ console.log('── sintético (A–D) ──');
 /* ═══ E: NGC 205 — huecos de estrellas saturadas ═══ */
 console.log('── E: NGC 205 ──');
 var gal205 = galDeFila(filaCat('NGC 205'));
-B.bajar(gal205.ra, gal205.dec, gal205.ladoArcmin, PS1.salida).then(function (F205) {
+PUB.fuenteReducida(filaCat('NGC 205'), PS1.salida).then(function (F205) {
   var nHuecos = 0;
   for (var i = 0; i < F205.datos.length; i++) if (!isFinite(F205.datos[i])) nHuecos++;
   nota('huecos crudos del stack: ' + nHuecos + ' px (' + (100 * nHuecos / F205.datos.length).toFixed(3) + ' %)');
@@ -297,11 +303,10 @@ B.bajar(gal205.ra, gal205.dec, gal205.ladoArcmin, PS1.salida).then(function (F20
       m.maxE.toFixed(2) + ' ≤ ' + base.n205.maxE.toFixed(2) + '+2)');
     exige(m.fueraPct <= base.n205.fueraPct + 5, 'sin halo artificial fuera del cuerpo (' +
       m.fueraPct.toFixed(1) + ' % ≤ ' + base.n205.fueraPct.toFixed(1) + '+5)');
-    /* La línea base es el módulo PREVIO a la semántica NaN, y desde entonces se
-       han acumulado dos cambios que suben flujo legítimamente: el NaN (+8,3 %,
-       INFORME3) y la opacidad por soporte local (+2,7 %). El margen sube a 15 %;
-       lo que vigila el caso E son los puntos brillantes y el halo, que siguen
-       en su sitio (max y fuera% estables). */
+    /* Línea base recapturada en el #915: el anclaje ya no cuenta las estrellas
+       que se quedan en la foto, y NGC 205 sube +32,9 % (cadena() no pasa `mlim`:
+       cuentan todas; con 300 mm 120x es +19,6 %). Medida en
+       simulador_ocular/docs/validacion/anclaje_sin_estrellas_915.txt. */
     exige(Math.abs(m.flujoTotal - base.n205.flujoTotal) / base.n205.flujoTotal < 0.15,
       'flujo total estable (Δ ' + (100 * (m.flujoTotal - base.n205.flujoTotal) / base.n205.flujoTotal).toFixed(2) + ' %)');
   }
@@ -309,7 +314,7 @@ B.bajar(gal205.ra, gal205.dec, gal205.ladoArcmin, PS1.salida).then(function (F20
   /* ═══ F: M51 — el foso desaparece sin discontinuidades ═══ */
   console.log('── F: M51 ──');
   var gal51 = galDeFila(filaCat('NGC 5194'));
-  return B.bajar(gal51.ra, gal51.dec, gal51.ladoArcmin, PS1.salida).then(function (F51) {
+  return PUB.fuenteReducida(filaCat('NGC 5194'), PS1.salida).then(function (F51) {
     var parche51 = cadena(gal51, F51, 'gaia_ngc5194.csv');
     var o51 = oDe(gal51);
     var difuso51 = pintar(parche51, o51);

@@ -1,0 +1,173 @@
+El lienzo software (scripts/lib_lienzo_software.js) frente a Chrome 159 con GPU, #663, 2026-12-28.
+Lo que #544 no midió: glow, espigas, bordes de saturación y campos densos.
+Una sola máquina: Mac con Intel (x64) y AMD Radeon Pro 560, Chrome sin ventana (headless). Chrome con ventana y
+otras máquinas, sin mirar.
+
+1. CASOS
+
+Cada fila se rehace con «node scripts/comparar_lienzo_chrome.js <opciones>» (necesita Chrome, fuera de CI). Las
+cifras son software − Chrome. El listón es el que traía la cabecera del lienzo, fijado antes de medir: ≤ 0,5 % en
+ΣF y en Σ de pantalla, ≤ 3 DN por píxel. D 200 mm, f 1200 mm, lienzo de 720 px, f_e 40 mm si no se dice.
+
+| opciones                              | ΣV (%) | ΣF (%) | Σ pantalla (%) | Δv máx | ΔDN máx | px > 3 DN | listón |
+| ------------------------------------- | ------ | ------ | -------------- | ------ | ------- | --------- | ------ |
+| --fe 40 --g 10                        | 0,00   | 0,00   | 0,00           | 0      | 0       | 0         |        |
+| --arana --g 8 --dy 0 --ventana 20     | −0,14  | 0,56   | 0,37           | 1      | 2       | 0         | fuera  |
+| --arana --g 8 --dy 0.25 --ventana 20  | −0,27  | 0,01   | 0,03           | 2      | 3       | 0         |        |
+| --arana --g 8 --dy 0.5 --ventana 20   | −0,48  | −1,17  | −0,16          | 1      | 2       | 0         | fuera  |
+| --arana --g 6 --dy 0 --ventana 40     | 0,29   | 0,55   | 0,35           | 2      | 3       | 0         | fuera  |
+| --arana --g 6 --dy 0.25 --ventana 40  | 0,30   | −0,95  | 0,45           | 2      | 4       | 1         | fuera  |
+| --arana --g 6 --dy 0.5 --ventana 40   | 0,12   | −0,95  | 0,30           | 2      | 4       | 2         | fuera  |
+| --arana --g 2 --dy 0 --ventana 220    | 0,16   | 0,08   | 0,27           | 2      | 3       | 0         |        |
+| --arana --g 2 --dy 0.25 --ventana 220 | 0,23   | −0,08  | 0,30           | 2      | 4       | 1         | fuera  |
+| --arana --g 2 --dy 0.5 --ventana 220  | 0,13   | 0,09   | 0,18           | 2      | 3       | 0         |        |
+| --g 13.6 --dy 0                       | 0,00   | 0,00   | 0,00           | 0      | 0       | 0         |        |
+| --g 13.6 --dy 0.25                    | 1,47   | 1,85   | 1,47           | 1      | 1       | 0         | fuera  |
+| --g 13.6 --dy 0.5                     | 3,65   | 3,42   | 3,65           | 1      | 1       | 0         | fuera  |
+| --g 15 --dy 0                         | 0,00   | 0,00   | 0,00           | 0      | 0       | 0         |        |
+| --g 15 --dy 0.25                      | −10,53 | −10,68 | −10,53         | 1      | 1       | 0         | fuera  |
+| --g 15 --dy 0.5                       | 0,00   | 0,00   | 0,00           | 0      | 0       | 0         |        |
+| --fe 12 --g 0 --ventana 60            | 0,00   | 0,00   | −0,09          | 0      | 1       | 0         |        |
+| --fe 12 --g 2 --ventana 60            | 0,00   | 0,00   | −0,19          | 0      | 1       | 0         |        |
+| --fe 12 --g 4 --ventana 60            | 0,00   | 0,00   | −0,11          | 0      | 1       | 0         |        |
+| --fe 2.5 --g 0 --ventana 120          | 0,00   | 0,00   | −0,17          | 0      | 1       | 0         |        |
+| --fe 2.5 --g 2 --ventana 120          | 0,00   | 0,00   | −0,21          | 0      | 1       | 0         |        |
+| --fe 2.5 --g 4 --ventana 120          | 0,00   | 0,00   | −0,11          | 0      | 1       | 0         |        |
+| --campo m45 --fe 40                   | −0,14  | 0,00   | −0,19          | 2      | 2       | 0         |        |
+| --campo m45 --fe 12                   | −0,11  | 0,00   | −0,12          | 2      | 2       | 0         |        |
+| --campo m45 --fe 40 --arana           | −0,01  | 0,06   | −0,11          | 3      | 5       | 8         | fuera  |
+| --campo m45 --fe 12 --arana           | 0,03   | 0,05   | 0,03           | 3      | 4       | 2         | fuera  |
+| --campo m13 --fe 40                   | −0,76  | −0,82  | −0,89          | 3      | 3       | 0         | fuera  |
+| --campo m13 --fe 12                   | −0,38  | −0,29  | −0,42          | 3      | 3       | 0         |        |
+
+- Bordes de saturación (f_e 12 y 2,5; g 0, 2 y 4): la capa sale idéntica, así que lo que queda es del desenfoque
+  de adaptacionLocal, y no pasa de 1 DN. No hace falta cambiar la gaussiana.
+- Glow suelto (g 13.6 y 15, más débiles que la magnitud límite, 13,35): nunca más de 1 v por píxel. Como su pico es
+  de 7 u 8 v y de 2 v, ese 1 v llega al 10,7 % de su ΣF.
+- Campos: M45 satura (g mínima 2,90) y M13 es el denso (glow en 1039 de 1163 estrellas a 40 mm y en 2082 de 2443 a
+  12 mm). Lo que falta en M13 está ya en la capa (ΣV), antes del desenfoque: es del glow.
+- Espigas: una estrella suelta difiere como mucho 4 DN por píxel y el 1,17 % en ΣF; en M45, 5 DN. El disco y la
+  aureola de esas estrellas también van por el lienzo (arc + fill).
+
+El disco y la aureola, sin espigas: las mismas opciones con --por-lienzo en vez de --arana.
+
+| opciones                      | ΣF (%) con espigas | ΣF (%) sin ellas | Σ pantalla (%) sin ellas | Δv máx | ΔDN máx |
+| ----------------------------- | ------------------ | ---------------- | ------------------------ | ------ | ------- |
+| --g 8 --dy 0 --ventana 20     | 0,56               | 0,65             | 0,00                     | 1      | 2       |
+| --g 8 --dy 0.25 --ventana 20  | 0,01               | 0,04             | −0,25                    | 2      | 2       |
+| --g 8 --dy 0.5 --ventana 20   | −1,17              | −1,72            | −0,65                    | 1      | 2       |
+| --g 6 --dy 0 --ventana 40     | 0,55               | 0,65             | 0,43                     | 2      | 3       |
+| --g 6 --dy 0.25 --ventana 40  | −0,95              | −0,17            | 0,44                     | 2      | 3       |
+| --g 6 --dy 0.5 --ventana 40   | −0,95              | 0,17             | 0,22                     | 2      | 3       |
+| --g 2 --dy 0 --ventana 220    | 0,08               | 0,09             | 0,29                     | 2      | 3       |
+| --g 2 --dy 0.25 --ventana 220 | −0,08              | −0,08            | −0,02                    | 2      | 3       |
+| --g 2 --dy 0.5 --ventana 220  | 0,09               | 0,09             | 0,05                     | 2      | 3       |
+
+A g 8 (dy 0 y 0.5) y a g 6 (dy 0), el disco y la aureola ya se salen solos del listón. A g 6 (dy 0.25 y 0.5) y a g 2
+(dy 0.25, por 1 DN), solo con las espigas encima. Chrome sin GPU da los mismos ΣV, ΣF y pico en las nueve: la
+diferencia es del lienzo software.
+
+2. CÓMO REDONDEA CHROME LA OPACIDAD Y CÓMO PINTA EL BORDE
+
+El glow vale entre 1 y 11 v: ahí decide el redondeo de drawImage con globalAlpha. Medido con los 65 536 pares
+(opacidad, globalAlpha) en los cuatro cruces de willReadFrequently (wRF); lo reescribe
+«node scripts/spike_663_alpha_chrome.js». Producción pinta sprites sin wRF sobre una capa que lo lleva.
+
+x64, GPU permitida, HeadlessChrome/159.0.0.0, ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 560, Unspecified Version)
+| origen | destino | fallos «hacia arriba» | fallos «al más cercano» | bytes de 1×1, 5×10, 26×13, 132×20, 220×55 |
+| --- | --- | --- | --- | --- |
+| normal | wRF (producción) | 19085 | 1389 | 0, 0, 1, 10, 47 |
+| wRF | wRF | 0 | 18760 | 1, 1, 2, 11, 48 |
+| normal | normal | 19085 | 1389 | 0, 0, 1, 10, 47 |
+| wRF | normal | 19085 | 1389 | 0, 0, 1, 10, 47 |
+
+| x0 | recto, de x0 a x0 + 4: v de los píxeles 9 a 15 | girado, de x0 a x0 + 3: v de los píxeles 9 a 15 |
+| --- | --- | --- |
+| 10 | 0 255 255 255 255 0 0 | 0 255 255 255 0 0 0 |
+| 10.25 | 0 191 255 255 255 0 0 | 0 191 255 255 64 0 0 |
+| 10.5 | 0 0 255 255 255 128 0 | 0 128 255 255 128 0 0 |
+| 10.75 | 0 0 255 255 255 191 0 | 0 64 255 255 191 0 0 |
+
+x64, --disable-gpu, HeadlessChrome/159.0.0.0, sin WebGL
+| origen | destino | fallos «hacia arriba» | fallos «al más cercano» | bytes de 1×1, 5×10, 26×13, 132×20, 220×55 |
+| --- | --- | --- | --- | --- |
+| normal | wRF (producción) | 0 | 18760 | 1, 1, 2, 11, 48 |
+| wRF | wRF | 0 | 18760 | 1, 1, 2, 11, 48 |
+| normal | normal | 0 | 18760 | 1, 1, 2, 11, 48 |
+| wRF | normal | 0 | 18760 | 1, 1, 2, 11, 48 |
+
+| x0 | recto, de x0 a x0 + 4: v de los píxeles 9 a 15 | girado, de x0 a x0 + 3: v de los píxeles 9 a 15 |
+| --- | --- | --- |
+| 10 | 0 255 255 255 255 0 0 | 0 255 255 255 0 0 0 |
+| 10.25 | 0 255 255 255 255 0 0 | 0 255 255 255 0 0 0 |
+| 10.5 | 0 0 255 255 255 255 0 | 0 0 255 255 255 0 0 |
+| 10.75 | 0 0 255 255 255 255 0 | 0 0 255 255 255 0 0 |
+
+En el cruce de producción y con GPU, Chrome redondea al más cercano salvo en 1 389 pares. El lienzo software
+redondea al más cercano: por eso no se cambia. Con --disable-gpu, Chrome redondea hacia arriba en los cuatro cruces;
+con GPU, solo si los dos lienzos llevan wRF. El bloque 10 de scripts/test_lienzo_software.js fija cinco de estos
+bytes, elegidos donde las dos reglas discrepan.
+
+La segunda tabla de cada modo es el borde de un sprite blanco que empieza en x0. El lienzo software pinta entero todo
+píxel con el centro en [x0, x1). Chrome sin GPU, en (x0, x1]. Con GPU pesa el píxel del borde por lo que cubre el
+rectángulo; si está girado, como las espigas, pinta también los que solo toca. Con ese borde en el lienzo software,
+«--g 13.6 --dy 0.5» baja de 3,42 a 0,68 % en ΣF, ningún otro caso se mueve más de 0,06 puntos y siguen fuera los
+mismos 12 (guion de un solo uso que no está en el repo). Por eso tampoco se cambia.
+
+3. CHROME SIN GPU PINTA MÁS GLOW
+
+El comparador arrancaba Chrome con --disable-gpu desde #544. Ahora mide con GPU, y --sin-gpu recupera lo de antes.
+Chrome sin GPU frente a Chrome con GPU, las dos con la misma escena:
+
+| opciones                    | ΣV con GPU | ΣV sin GPU | ΣV (%) | pico v con | pico v sin | Σ pantalla (%) |
+| --------------------------- | ---------- | ---------- | ------ | ---------- | ---------- | -------------- |
+| --g 13.6 --dy 0             | 140        | 176        | 25,7   | 7          | 8          | 25,7           |
+| --g 13.6 --dy 0.25          | 136        | 168        | 23,5   | 7          | 8          | 23,5           |
+| --g 13.6 --dy 0.5           | 137        | 168        | 22,6   | 8          | 8          | 22,6           |
+| --g 15 --dy 0               | 36         | 76         | 111,1  | 2          | 3          | 111,1          |
+| --g 15 --dy 0.25            | 38         | 76         | 100,0  | 2          | 3          | 100,0          |
+| --g 15 --dy 0.5             | 36         | 78         | 116,7  | 2          | 3          | 116,7          |
+| --campo m45 --fe 40         | 561587     | 626909     | 11,6   | 255        | 255        | 9,5            |
+| --campo m45 --fe 12         | 202801     | 222107     | 9,5    | 255        | 255        | 7,5            |
+| --campo m45 --fe 40 --arana | 667428     | 736397     | 10,3   | 255        | 255        | 8,4            |
+| --campo m45 --fe 12 --arana | 242466     | 262750     | 8,4    | 255        | 255        | 6,7            |
+| --campo m13 --fe 40         | 42772      | 61455      | 43,7   | 71         | 79         | 40,9           |
+| --campo m13 --fe 12         | 160660     | 212332     | 32,2   | 97         | 97         | 29,8           |
+
+Afecta a quien use un navegador sin aceleración: el fondo de estrellas débiles de M13 le sale más luminoso. En
+producción no se ha comprobado.
+
+4. LO YA PUBLICADO CON EL COMPARADOR
+
+Las órdenes de #544, #546, #664 y #666, repetidas con el render de hoy. ΔDN máx es «con GPU / sin GPU»:
+
+| opciones                    | Δv máx | ΔDN máx | Σ pantalla (%), con GPU | Σ pantalla (%), sin GPU |
+| --------------------------- | ------ | ------- | ----------------------- | ----------------------- |
+| (sin opciones)              | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --g 6                       | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 55 --g 10 --dy 0       | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 55 --g 10 --dy 0.25    | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 55 --g 10 --dy 0.5     | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 55 --g 0               | 0      | 1 / 1   | −0,17                   | 0,1                     |
+| --fe 55 --g 2               | 0      | 1 / 1   | −0,18                   | 0,0                     |
+| --fe 55 --g 4               | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 12 --g 10 --dy 0       | 0      | 1 / 0   | 0,45                    | 0,0                     |
+| --fe 12 --g 10 --dy 0.25    | 0      | 1 / 0   | 0,78                    | 0,0                     |
+| --fe 12 --g 10 --dy 0.5     | 0      | 1 / 0   | 0,22                    | 0,0                     |
+| --fe 12 --g 0               | 0      | 1 / 1   | −0,09                   | 0,1                     |
+| --fe 12 --g 2               | 0      | 1 / 1   | −0,20                   | 0,0                     |
+| --fe 12 --g 4               | 0      | 1 / 1   | −0,10                   | 0,0                     |
+| --fe 2.5 --g 10 --dy 0      | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 2.5 --g 10 --dy 0.25   | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 2.5 --g 10 --dy 0.5    | 0      | 0 / 0   | 0,00                    | 0,0                     |
+| --fe 2.5 --g 0              | 0      | 1 / 1   | −0,26                   | 0,0                     |
+| --fe 2.5 --g 2              | 0      | 1 / 1   | −0,27                   | 0,2                     |
+| --fe 2.5 --g 4              | 0      | 1 / 1   | −0,12                   | 0,0                     |
+| --fe 2.5 --g 0 --ventana 60 | 0      | 1 / 1   | −0,17                   | 0,1                     |
+| --fe 12 --g 0 --ventana 40  | 0      | 1 / 1   | −0,09                   | 0,1                     |
+| --fe 2.5 --g 2 --ventana 60 | 0      | 1 / 1   | −0,21                   | 0,1                     |
+| --fe 12 --g 2 --ventana 40  | 0      | 1 / 1   | −0,19                   | 0,0                     |
+
+La capa sale idéntica en todas (Δv 0). Con GPU cambia el desenfoque en pantalla, 1 DN como mucho; solo
+«--fe 12 --g 10 --dy 0.25» deja el listón, con 0,78 % en Σ de pantalla. Todas se publicaron sin GPU. Las de
+#664 se repiten con --sin-gpu; las de #544, #546 y #666, ni así: el render ha cambiado desde entonces.

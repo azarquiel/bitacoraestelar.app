@@ -14,7 +14,9 @@ declare(strict_types=1);
    `Cache-Control: max-age=3600`, así que al día siguiente vuelve a pedirlo todo.
    Con él: una petición por galaxia, y disco a partir de la segunda vez.
 
-   NO cambia un solo píxel: es latencia, nada más.
+   Si STScI no entrega el recorte, el parche se pide a HiPS (hips2fits, CDS), que
+   sirve los mismos stacks de PS1. Mientras STScI responde, no cambia un solo
+   píxel: es latencia, nada más.
 
    Dos cosas que se pagan caras si se olvidan:
      · **`wcs=1` es obligatorio.** Sin él, `x`/`y` se leen como coordenadas de
@@ -29,6 +31,7 @@ declare(strict_types=1);
 
 // ───────────────────────────── CONFIGURACIÓN ─────────────────────────────────
 const PS1_BASE            = 'https://ps1images.stsci.edu/cgi-bin/';
+const PS1_HIPS_BASE       = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits';
 const PS1_CACHE_DIR       = __DIR__ . '/cache-ps1';
 const PS1_CACHE_MAX_BYTES = 150 * 1024 * 1024;   // objetivo de tamaño de la caché (best-effort, como el DSS)
 const PS1_CACHE_LOWWATER  = 0.80;
@@ -107,6 +110,15 @@ function ps1_url_recorte(string $fichero, float $ra, float $dec, float $lado, in
         . '&format=fits&wcs=1';
 }
 
+/** URL del mismo parche en HiPS: TAN, norte arriba, FITS float32; `fov` va en grados. */
+function ps1_url_hips(float $ra, float $dec, float $lado, int $salida, string $banda): string {
+    return PS1_HIPS_BASE . '?hips=' . rawurlencode('CDS/P/PanSTARRS/DR1/' . $banda)
+        . '&ra=' . ps1_norm($ra) . '&dec=' . ps1_norm($dec)
+        . '&fov=' . ps1_norm($lado / 60)
+        . '&width=' . $salida . '&height=' . $salida
+        . '&projection=TAN&format=fits';
+}
+
 /**
  * Las cuatro esquinas del parche, por donde se averigua qué skycells toca. El
  * paso en RA se abre con 1/cos(dec) porque el parche es cuadrado EN EL CIELO.
@@ -160,6 +172,25 @@ function ps1_offset_datos(string $fits): int {
 /** ¿Es NaN esta palabra de 32 bits (float32 big-endian)? Exponente a unos y mantisa no nula. */
 function ps1_es_nan(int $w): bool {
     return ($w & 0x7F800000) === 0x7F800000 && ($w & 0x007FFFFF) !== 0;
+}
+
+/**
+ * ¿Trae el FITS algún píxel válido? Fuera de cobertura, HiPS responde 200 con
+ * todo NaN. `$pixeles` acota la lectura: detrás va el relleno de ceros del
+ * bloque de 2880, que pasaría por dato válido.
+ */
+function ps1_tiene_datos(string $fits, int $pixeles): bool {
+    $off = ps1_offset_datos($fits);
+    $fin = $off + 4 * $pixeles;
+    if ($off < 0 || strlen($fits) < $fin) {
+        return false;
+    }
+    for ($i = $off; $i < $fin; $i += 4) {
+        if (!ps1_es_nan(unpack('N', $fits, $i)[1])) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**
@@ -218,7 +249,7 @@ function ps1_fusionar(array $trozos): ?string {
 // ───────────────────────── EFECTOS (disco / red) ─────────────────────────────
 
 /**
- * Descarga una URL de STScI con timeouts de conexión y de petición separados.
+ * Descarga una URL de STScI o del CDS con timeouts de conexión y de petición separados.
  * Devuelve el cuerpo de una respuesta 2xx, o null si falla.
  */
 function ps1_fetch(string $url, int $min_bytes): ?string {
@@ -246,7 +277,8 @@ function ps1_fetch(string $url, int $min_bytes): ?string {
         $body = @file_get_contents($url, false, $ctx);
         $http = ($body !== false && $body !== '') ? 200 : 0;
     }
-    cache_lru_traza(str_contains($url, 'fitscut') ? 'recorte' : 'nombres', (string) parse_url($url, PHP_URL_HOST), $http, $t0);
+    $etapa = str_starts_with($url, PS1_HIPS_BASE) ? 'hips' : (str_contains($url, 'fitscut') ? 'recorte' : 'nombres');
+    cache_lru_traza($etapa, (string) parse_url($url, PHP_URL_HOST), $http, $t0);
     if ($body !== false && strlen($body) >= $min_bytes && ($http === 0 || ($http >= 200 && $http < 300))) {
         return $body;
     }
@@ -255,8 +287,9 @@ function ps1_fetch(string $url, int $min_bytes): ?string {
 
 /**
  * Arma el parche pidiéndolo a STScI: nombres de skycell de las cuatro esquinas,
- * un recorte por skycell y la costura. Null si PS1 no cubre el campo o si el
- * servicio no responde (la capa se apaga sola y el aviso lo da el cliente).
+ * un recorte por skycell y la costura. Si no sale nada, lo pide a HiPS. Null si
+ * PS1 no cubre el campo o si tampoco responde HiPS (la capa se apaga sola y el
+ * aviso lo da el cliente).
  *
  * ponytail: peticiones en serie (≈8 s en el peor caso, una vez por galaxia y
  * luego disco). curl_multi si alguna vez hay que llenar la caché en caliente.
@@ -268,14 +301,16 @@ function ps1_armar_parche(float $ra, float $dec, float $lado, int $salida, strin
         $listas[] = $t === null ? [] : ps1_parse_nombres($t);
     }
     $celdas = ps1_celdas($listas);
-    if (!$celdas) {
-        return null;                        // sin cobertura (δ < −30°, huecos del 3π)
-    }
     $trozos = [];
     foreach ($celdas as $c) {
         $trozos[] = ps1_fetch(ps1_url_recorte($c, $ra, $dec, $lado, $salida), PS1_MIN_BYTES);
     }
-    return ps1_fusionar($trozos);
+    $parche = ps1_fusionar($trozos);        // null también sin celdas
+    if ($parche !== null) {
+        return $parche;
+    }
+    $hips = ps1_fetch(ps1_url_hips($ra, $dec, $lado, $salida, $banda), PS1_MIN_BYTES);
+    return $hips !== null && ps1_tiene_datos($hips, $salida * $salida) ? $hips : null;
 }
 
 /** Sirve un parche ya en memoria (sin caché ni ETag), último recurso. Termina. */
@@ -357,6 +392,6 @@ cache_lru_flujo(
     'ps1_servir_directo',
     static function (): void {
         http_response_code(502);
-        exit('ps1cutouts no respondió o no cubre ese campo');
+        exit('Ni ps1cutouts ni HiPS dieron ese campo');
     }
 );

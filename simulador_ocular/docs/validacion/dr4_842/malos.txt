@@ -1,0 +1,26 @@
+Cuántos de los 12 cúmulos rechaza la regla (algún anillo fuera de 0.8-1.2), y rango de cada anillo
+sep″	caso	rechazados	0-30″	30-60″	60-132″	pasan
+0.00	todas, sin inventar (la propuesta)	1/12	0.99-1.23	0.98-1.15	0.96-1.08	ngc0362 ngc2808 ngc5272 ngc5904 ngc6205 ngc6341 ngc6397 ngc6541 ngc6752 ngc7078 ngc7089
+0.00	todas + inventadas	12/12	1.28-1.79	1.09-1.61	0.96-1.33	—
+0.05	todas, sin inventar (la propuesta)	1/12	0.99-1.23	0.98-1.15	0.96-1.08	ngc0362 ngc2808 ngc5272 ngc5904 ngc6205 ngc6341 ngc6397 ngc6541 ngc6752 ngc7078 ngc7089
+0.05	todas + inventadas	12/12	1.28-1.79	1.09-1.61	0.96-1.33	—
+0.10	todas, sin inventar (la propuesta)	1/12	0.99-1.23	0.98-1.15	0.96-1.08	ngc0362 ngc2808 ngc5272 ngc5904 ngc6205 ngc6341 ngc6397 ngc6541 ngc6752 ngc7078 ngc7089
+0.10	todas + inventadas	12/12	1.28-1.79	1.09-1.61	0.96-1.33	—
+0.15	todas, sin inventar (la propuesta)	1/12	0.98-1.22	0.98-1.14	0.96-1.07	ngc0362 ngc2808 ngc5272 ngc5904 ngc6205 ngc6341 ngc6397 ngc6541 ngc6752 ngc7078 ngc7089
+0.15	todas + inventadas	12/12	1.28-1.78	1.09-1.60	0.96-1.32	—
+0.20	todas, sin inventar (la propuesta)	1/12	0.98-1.21	0.98-1.13	0.96-1.07	ngc0362 ngc2808 ngc5272 ngc5904 ngc6205 ngc6341 ngc6397 ngc6541 ngc6752 ngc7078 ngc7089
+0.20	todas + inventadas	12/12	1.28-1.77	1.09-1.59	0.96-1.32	—
+0.25	todas, sin inventar (la propuesta)	0/12	0.98-1.18	0.98-1.11	0.96-1.06	todos
+0.25	todas + inventadas	12/12	1.28-1.74	1.08-1.57	0.96-1.31	—
+0.30	todas, sin inventar (la propuesta)	0/12	0.95-1.15	0.98-1.10	0.96-1.05	todos
+0.30	todas + inventadas	12/12	1.25-1.71	1.08-1.56	0.96-1.30	—
+0.35	todas, sin inventar (la propuesta)	0/12	0.94-1.10	0.98-1.08	0.96-1.04	todos
+0.35	todas + inventadas	12/12	1.24-1.66	1.08-1.53	0.96-1.29	—
+0.40	todas, sin inventar (la propuesta)	0/12	0.93-1.07	0.97-1.06	0.95-1.04	todos
+0.40	todas + inventadas	12/12	1.23-1.63	1.08-1.51	0.96-1.28	—
+0.45	todas, sin inventar (la propuesta)	0/12	0.93-1.06	0.96-1.06	0.95-1.04	todos
+0.45	todas + inventadas	12/12	1.22-1.57	1.07-1.49	0.96-1.26	—
+0.50	todas, sin inventar (la propuesta)	0/12	0.92-1.05	0.96-1.05	0.95-1.04	todos
+0.50	todas + inventadas	12/12	1.21-1.53	1.06-1.46	0.95-1.25	—
+—	filtro de hoy, sin inventar	8/12	0.46-0.93	0.70-0.98	0.85-1.04	ngc5272 ngc5904 ngc6205 ngc6397
+—	DR3 sin inventar	5/12	0.27-0.97	0.59-0.99	0.82-1.05	ngc0362 ngc5272 ngc5904 ngc6205 ngc6341 ngc6397 ngc6541

@@ -1,0 +1,60 @@
+# Campo de juguete del #591 — M13 del MODELO, sin filas de Gaia
+D 467 mm, 173×, SQM 21; apertura circular de diámetro θ_R/M = 32.51″; 200 campos, semillas 1000 en adelante
+m_res no baja nunca al oscurecer el fondo (de 30 cielos a 0): sí
+
+## Banda dudosa por radio (fondo liso del modelo)
+r/r_h | m_res | cuánto lo empeora una estrella en el límite que no se ve
+0.5   | 14.56 | 0.016 mag
+1     | 15.33 | 0.023 mag
+2     | 15.93 | 0.036 mag
+4     | 16.15 | 0.043 mag
+8     | 16.18 | 0.044 mag
+
+## La ley: fondo centrado, sin la propia estrella (campo sano)
+Campos en los que los dos arranques difieren en r ≥ 0,5 r_h: 54.0 %
+Pasadas hasta quedarse quieto: desde +∞ mediana 5, máx 9; desde −∞ mediana 4, máx 7
+|Δm_res| donde difieren: mediana 0.030, máx 0.135 mag; diferencias con el signo imposible: 0
+anillo r/r_h | campos que difieren | luz del anillo que cambia de lado: media, p95
+≤0.25       | 1.0 %               | 0.0175 %, 0.0000 %
+≤0.5        | 9.5 %               | 0.0411 %, 0.3188 %
+≤1          | 50.0 %              | 0.2176 %, 0.7850 %
+≤2          | 7.5 %               | 0.0087 %, 0.1102 %
+≤4          | 1.5 %               | 0.0026 %, 0.0000 %
+≤8          | 0.0 %               | 0.0000 %, 0.0000 %
+
+## Caso malo 1: cada estrella cuenta en su propio fondo
+Campos en los que los dos arranques difieren en r ≥ 0,5 r_h: 100.0 %
+Pasadas hasta quedarse quieto: desde +∞ mediana 5, máx 9; desde −∞ mediana 4, máx 7
+|Δm_res| donde difieren: mediana 0.038, máx 0.180 mag; diferencias con el signo imposible: 0
+anillo r/r_h | campos que difieren | luz del anillo que cambia de lado: media, p95
+≤0.25       | 20.5 %              | 0.2359 %, 1.1265 %
+≤0.5        | 53.5 %              | 0.3060 %, 1.1108 %
+≤1          | 100.0 %             | 1.0748 %, 1.9984 %
+≤2          | 99.0 %              | 0.2846 %, 0.5448 %
+≤4          | 99.0 %              | 0.3249 %, 0.5946 %
+≤8          | 77.5 %              | 0.3594 %, 0.9333 %
+
+## Caso malo 2: pareja plantada a 1 r_h, cada una en mitad de su banda dudosa
+Parejas en las que los dos arranques difieren: 100.0 %
+
+## Caso malo 3: parar antes de tiempo desde +∞ (ley)
+pasadas | campos con alguna estrella que cambia en la pasada siguiente (r ≥ 0,5 r_h) | luz mal puesta en 0,5-1 r_h, media
+1       | 100.0 %   | 9.3833 %
+2       | 100.0 %   | 2.6032 %
+3       | 98.0 %    | 0.6688 %
+4       | 56.0 %    | 0.1574 %
+5       | 17.5 %    | 0.0391 %
+6       | 5.5 %     | 0.0098 %
+8       | 0.5 %     | 0.0005 %
+10      | 0.0 %     | 0.0000 %
+
+## Alternativa: T, luz que cambia de lado en 0,5-8 r_h
+Listón = p95 de los campos sanos: 0.3011 % (mediana 0.0559 %, máx 0.4393 %)
+caso, en campos nuevos | suspende | T mediana
+sano (falso suspenso)  | 6.0 %    | 0.0816 %
+cuenta su propia luz   | 95.0 %   | 0.5893 %
+para en 1 pasada       | 100.0 %  | 9.4726 %
+para en 2 pasadas      | 100.0 %  | 1.9495 %
+para en 3 pasadas      | 86.0 %   | 0.5106 %
+para en 4 pasadas      | 22.5 %   | 0.1715 %
+para en 5 pasadas      | 10.0 %   | 0.0892 %
