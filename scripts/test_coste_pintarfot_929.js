@@ -69,6 +69,9 @@ ok(c30.FcieloEstrella === c30.FcieloPintado && c200.FcieloEstrella !== c200.Fcie
 // Por canal: la estrella a flujo, la cruz sobre el cielo y a flujo (2), y la suma a niveles.
 var cruzada = porPixel(30, 0, true, 40, 1);
 ok(cruzada === 12, '30×, cruz sobre estrella: ' + cruzada + ' (12, sin pasar la estrella a niveles para volver)');
+// Sin estrella debajo queda la conversión a sRGB de cada canal.
+var sola = porPixel(30, 0, true, 0, 1);
+ok(sola === 3, '30×, cruz sin estrella: ' + sola + ' (3, sin pasar la cruz a flujo para volver)');
 
 if (fallos) { console.error('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\nOK');

@@ -766,11 +766,11 @@
              más oscuro-, en vez de cancelarse siempre. */
           if (v > 0) F += flujoDeValor(v, c.Fref, c.rango);
         }
+        var nivel = enPintado, conCruz = !!cruz && cruz[i * 3 + ch] > 0;
         /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
            FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
-           valorDeFlujo(F, Fcielo) de siempre. */
-        var nivel = enPintado, conCruz = !!cruz && cruz[i * 3 + ch] > 0;
-        // Con un solo cielo, la cruz parte de F y no necesita el nivel de la estrella (#929).
+           valorDeFlujo(F, Fcielo) de siempre, y la cruz, que parte de F, no
+           necesita este nivel (#929). */
         if (F !== difuso && !(conCruz && unCielo)) nivel = valorDeFlujo(F, c.FcieloEstrella, c.rango) + (enPintado - enEstrella);
         /* La cruz de la araña es luz extensa: pierde con la pupila de salida, sin umbral ni realce. Se suma a la luz
            ya pintada, no debajo de la estrella: debajo, con dos cielos, oscurecía el disco (ADR 0071, L882-8). */
