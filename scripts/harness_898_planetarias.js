@@ -30,6 +30,8 @@
              se queda si su pico previsto es menor que `f` veces la luz local. Sin lista, las siete vistas
          node scripts/harness_898_planetarias.js potencia      qué podrá distinguir el juez de estrellas visibles en la
              reserva, y cuánto exagera el papel en las vistas (tras `reserva`; sin red ni imágenes)
+         node scripts/harness_898_planetarias.js tapadas       qué parte de cada reservada y suplente tapa el disco de
+             una estrella ancha: con 0,6 o más, producción no la pinta de la foto (tras `reserva`; sin red ni imágenes)
          node scripts/harness_898_planetarias.js escala        G → pico con las estrellas de campo de cada imagen
          node scripts/harness_898_planetarias.js nulo          exceso en sitios sin fuente, y con una estrella puesta
          node scripts/harness_898_planetarias.js origen        la misma textura en STScI y en HiPS
@@ -78,6 +80,10 @@ function distAs(ra1, dec1, ra2, dec2) {
   return Math.hypot(dra, dec1 - dec2) * 3600;
 }
 function mediana(v) { v = v.slice().sort(function (a, b) { return a - b; }); return v.length ? v[v.length >> 1] : NaN; }
+/* mulberry32. El producto a·1103515245 en coma flotante pasa de 2^53 y se repite cada 10 466 números. */
+function sorteador(a) {
+  return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
 function n2(v) { return v === v ? v.toFixed(2) : '—'; }
 
 function papel() {
@@ -320,9 +326,8 @@ function azar() {
     console.log('código: ' + (process.argv[3] || 'resources/js/bitacora-ps1.js') + '; 200 mm, 100×; mordida mediana (mín-máx) de ' + SORTEOS + ' sorteos, según la parte de las fuentes marcada nudo');
     console.log('objeto\tlistón V2\t' + PARTES.join('\t') + '\t(tras la barra, parte de los sorteos que pasa V2)');
     PN.forEach(function (n, i) {
-      var gal = L.galDeFila(fila(n)), cielo = P.ps1Cielo(Fs[i].datos, Fs[i].ancho, Fs[i].alto), est = estrellas(n, 'todos'), a = 898;
+      var gal = L.galDeFila(fila(n)), cielo = P.ps1Cielo(Fs[i].datos, Fs[i].ancho, Fs[i].alto), est = estrellas(n, 'todos'), rnd = sorteador(898);
       var ref = L.montar(Fs[i], gal, est, CAT), dentro = dentroDe(ref);
-      var rnd = function () { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; };
       console.log(n + '\t' + V2[n].toFixed(3) + '\t' + PARTES.map(function (p, ip) {
         var v = [];
         for (var k = 0; k < (p > 0 && p < 1 ? SORTEOS : 1); k++) {
@@ -640,7 +645,7 @@ async function color() {
 async function escala() {
   console.log('log10(pico) + 0,4 G, estrellas aisladas de 60 a 230″ del centro, 15,5 ≤ G ≤ 19,5, HiPS de 8′');
   console.log('objeto\testrellas\tmediana\tp16\tp84');
-  var rs = await Promise.all(PN.map(logsDeCampo)), ms = rs.map(function (v) { return mediana(v.slice()); });
+  var rs = await Promise.all(PN.map(function (n) { return logsDeCampo(n); })), ms = rs.map(function (v) { return mediana(v.slice()); });
   PN.forEach(function (n, i) { var v = rs[i]; console.log([n, v.length, ms[i].toFixed(3), v[Math.floor(v.length * 0.16)].toFixed(2), v[Math.floor(v.length * 0.84)].toFixed(2)].join('\t')); });
   console.log('mediana de las siete: ' + mediana(ms.slice()).toFixed(3) + '; de ' + Math.min.apply(null, ms).toFixed(3) + ' a ' + Math.max.apply(null, ms).toFixed(3) + '; estrellas ' + rs.reduce(function (t, v) { return t + v.length; }, 0));
 }
@@ -795,7 +800,21 @@ async function umbral() {
   AUMENTOS.forEach(function (x) { Object.keys(reglas).forEach(function (r) { console.log(listones(todo, r, x + '×')); }); });
 }
 
-var RESERVA = ['NGC6445', 'NGC6751', 'NGC6629', 'NGC6818', 'IC4673', 'NGC2440', 'NGC7027', 'NGC7026', 'NGC6543', 'NGC6804', 'NGC6369', 'NGC6781'];
+var RESERVA = ['NGC6445', 'NGC6751', 'NGC6629', 'NGC6818', 'IC4673', 'NGC2440', 'NGC7027', 'NGC6543', 'NGC6804', 'NGC6369', 'NGC6781'];
+/* Cobertura de mordida de producción (`ps1CoberturaMordida`) con las filas de `reserva` y el tamaño del parche, sin imagen. */
+async function tapadas() {
+  var dir = process.env.PS1_HARNESS_DIR || path.join(require('os').tmpdir(), 'bitacora-ps1-harness'), cat = P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS, window.BITACORA_NEBULOSAS);
+  console.log('Parte de la elipse tapada por discos de estrellas anchas; con ' + PS1.mordidaCobMin + ' o más, producción la deja sin dato y la pinta con el modelo');
+  console.log('objeto\ttapada\testrella más brillante a menos de 60″ (G, distancia ″)');
+  RESERVA.concat(['NGC7026', 'NGC2438', 'NGC6905', 'IC1295']).forEach(function (n) {
+    var g = L.galDeFila(fila(n)), lado = P.ps1SalidaParche(g.ladoArcmin), F = { ancho: lado, alto: lado, escalaAs: g.ladoArcmin * 60 / lado, wcs: null };
+    F.afin = P.ps1AfinParche(F, g);
+    var est = fs.readFileSync(path.join(dir, 'reserva_' + n + '.csv'), 'utf8').trim().split('\n').slice(1).map(function (l) { return l.split(',').map(Number); });
+    var cob = P.ps1CoberturaMordida(P.ps1EstrellasEnPixeles(F, g, est), F.afin, P.ps1EscenaEnParche(F, g, P.ps1GalaxiasDelCampo(cat, g.ra, g.dec, g.ladoArcmin)));
+    var m = est.map(function (e) { return [e[2], distAs(e[0], e[1], g.ra, g.dec)]; }).filter(function (e) { return e[1] < 60; }).sort(function (x, y) { return x[0] - y[0]; })[0];
+    console.log([n, cob.map(n2).join(', '), m ? n2(m[0]) + ', ' + m[1].toFixed(0) : '—'].join('\t'));
+  });
+}
 /* Solo catálogo y Gaia: cuánto exagera el papel en las vistas, y con qué probabilidad concluyen y aciertan U4 y U5 en la reserva. */
 async function potencia() {
   var lim = mlim200(100), dir = process.env.PS1_HARNESS_DIR || path.join(require('os').tmpdir(), 'bitacora-ps1-harness');
@@ -814,10 +833,10 @@ async function potencia() {
     var est = fs.readFileSync(path.join(dir, 'reserva_' + n + '.csv'), 'utf8').trim().split('\n').slice(1).map(function (l) { return l.split(',').map(Number); });
     return { n: n, sb: brillo(g), area: (b * b - 16) * g.ba / (200 * 200 - r1 * r1), g: est.filter(function (c) { return c[2] > lim && distAs(c[0], c[1], g.ra, g.dec) > r1; }).map(function (c) { return c[2]; }) };
   });
-  var semilla = 898, azar = function () { semilla = (semilla * 1103515245 + 12345) % 2147483648; return semilla / 2147483648; };
+  var azar = sorteador(898);
   var X = [0, 0.1, 0.25, 0.55, 1], Y = [0.25, 0.27, 0.33, 0.62, 0.99];   // nulo.txt, «juntos», columna ≥ 0,55
   var ve = function (p) { for (var i = 1; i < X.length; i++) if (p <= X[i]) return Y[i - 1] + (Y[i] - Y[i - 1]) * (p - X[i - 1]) / (X[i] - X[i - 1]); return 0.99; };
-  console.log('\nU4 (once) y U5 (NGC 6781), 4000 sorteos: estrellas de campo al azar según su densidad; se ven con la frecuencia de nulo.txt. «Más luz»: cuánto supera la nebulosa junto a las fuentes al brillo de catálogo. «Escala»: pico de verdad / previsto');
+  console.log('\nU4 (diez) y U5 (NGC 6781), 4000 sorteos: estrellas de campo al azar según su densidad; se ven con la frecuencia de nulo.txt. «Más luz»: cuánto supera la nebulosa junto a las fuentes al brillo de catálogo. «Escala»: pico de verdad / previsto');
   console.log('más luz (mag)\tescala\tpuntos visibles sin borrar, U4 / U5\tconcluye U4 / U5\tpasa la regla, si concluye, U4 / U5\tpasa «borrar una de cada dos», U4 / U5');
   [0, 1, 2, 3].forEach(function (mas) { [0.65, 1, 1.9].forEach(function (k) {
     var r = [[0, 0, 0, 0], [0, 0, 0, 0]], N = 4000;
@@ -855,6 +874,6 @@ async function potencia() {
   }); });
 }
 
-var modo = { potencia: potencia, reserva: reserva, umbral: umbral, escala: escala, color: color, nulo: nulo, origen: origen, ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
-if (!modo) { console.error('modo: potencia, reserva, umbral, escala, color, nulo, origen, ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
+var modo = { tapadas: tapadas, potencia: potencia, reserva: reserva, umbral: umbral, escala: escala, color: color, nulo: nulo, origen: origen, ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
+if (!modo) { console.error('modo: tapadas, potencia, reserva, umbral, escala, color, nulo, origen, ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
 modo().catch(function (e) { console.error(e); process.exit(1); });

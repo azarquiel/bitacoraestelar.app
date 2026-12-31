@@ -248,8 +248,9 @@ menos fuentes.
   recupera el 40 %, 0,62 con el 50 %, 0,83 con el 60 % y 0,97 con el 73 % (lo menos visto en DR3). Con exceso 40, 0,13
   con el 40 % y 0,93 con el 60 %. Tabla completa en `docs/validacion/898/papel.txt`.
   V2, con el relleno nuevo y marcas puestas al azar, aprueba en las siete a la vez con probabilidad 0,00 si se reconoce el
-  30 % o menos de las fuentes, 0,03 con el 50 %, 0,39 con el 60 %, 0,98 con el 73 % y 1,00 desde el 83 %
-  (`docs/validacion/898/azar.txt`). V5 suspende un relleno perfecto con probabilidad 2/12 = 0,17: el listón es el mínimo y
+  30 % o menos de las fuentes, 0,07 con el 50 %, 0,31 con el 60 %, 0,95 con el 73 % y 1,00 desde el 83 %
+  (`docs/validacion/898/azar.txt`). Corregido el 2026-12-31, después de medir: el azar del arnés se repetía, y antes ponía 0,03, 0,39 y
+  0,98. Ningún listón cambia. V5 suspende un relleno perfecto con probabilidad 2/12 = 0,17: el listón es el mínimo y
   el máximo de 11 sitios. La potencia de V4 no se conoce: medirla con el relleno nuevo sería ya juzgarlo.
 - **Referencia no degenerada:** el exceso esperado, con las fuentes del repo, es de unos 30 a 143 en seis planetarias.
   NGC 6720 no se juzga en I2: 14 fuentes dentro contra 9,11 de campo. Si juzgan menos de 4, I2 no concluye y cuenta como

@@ -1,0 +1,17 @@
+Parte de la elipse tapada por discos de estrellas anchas; con 0.6 o más, producción la deja sin dato y la pinta con el modelo
+objeto	tapada	estrella más brillante a menos de 60″ (G, distancia ″)
+NGC6445	0.00	12.52, 46
+NGC6751	0.00	13.33, 39
+NGC6629	0.00	12.05, 54
+NGC6818	0.00	13.14, 39
+IC4673	0.00	11.70, 32
+NGC2440	0.00	13.40, 52
+NGC7027	0.00	13.57, 42
+NGC6543	0.00	11.28, 1
+NGC6804	0.00	12.50, 45
+NGC6369	0.00	15.36, 1
+NGC6781	0.00	13.77, 59
+NGC7026	1.00	9.26, 29
+NGC2438	0.00	11.29, 43
+NGC6905	0.00	10.38, 47
+IC1295	0.00	12.52, 7

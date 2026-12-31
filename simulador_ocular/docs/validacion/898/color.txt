@@ -34,7 +34,6 @@ NGC6818	196	1.21	11.02	sin medir
 IC4673	138	3.02	10.15	sin medir
 NGC2440	285	1.33	10.97	sin medir
 NGC7027	320	1.98	10.69	sin medir
-NGC7026	390	1.90	10.72	sin medir
 NGC6543	40	1.29	10.99	sin medir
 NGC6804	424	1.77	10.79	sin medir
 NGC6369	414	3.16	10.07	sin medir
