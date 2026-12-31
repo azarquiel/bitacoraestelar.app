@@ -116,6 +116,17 @@ $ned = ['NGC 3190' => '{"Preferred":{"Position":{"RA":154.52,"Dec":21.83},"ObjTy
 $cache = [];
 eq(bitacora_completar_objeto('NGC 3190', 80000000.0)['tipo'], 'galaxia', 'NGC 3190, «Dup» en el OpenNGC, es galaxia por NED');
 
+echo "una galaxia no se sitúa por paralaje:\n";
+// NGC 2970 se guardó a 14.089 al por una paralaje de ruido: caía dentro de la Vía
+// Láctea y su azul de espiral es allí el de «Resto de supernova». El filtro de S/N
+// no basta: IC 4441 tiene encima una fuente de Gaia DR3 con S/N 52.
+$cabecera_simbad = "ra,dec,morph_type,otype_txt,sp_type,dist,unit,plx_value,plx_err,id\n";
+$cache = []; $simbad = $cabecera_simbad . "217.91092,-43.41844,,G,,,,1.0783,0.0206,\n";
+eq(bitacora_completar_objeto('IC 4441', 200000000.0)['dist_al'], 200000000.0, 'IC 4441 salta la paralaje y sigue la escalera');
+$cache = []; $simbad = $cabecera_simbad . "85.526,9.086,,PN,,,,0.4378,0.0529,\n";
+eq(bitacora_completar_objeto('NGC 2022')['dist_al'], 7450.0, 'NGC 2022, planetaria nuestra, sí se sitúa por la suya');
+$simbad = null;
+
 echo "GET /coordenadas:\n";
 $ned = $ned_vivo; $cache = []; $peticiones_ned = 0;
 $pide = fn($q) => bitacora_coordenadas_sin_simbad(new WP_REST_Request($q));
