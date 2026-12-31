@@ -1,0 +1,45 @@
+# #929: pintarFot sin cuentas repetidas. Coste e imagen en Chrome, main frente a la rama.
+
+HeadlessChrome/159.0.0.0, 31-12-2026, de 14:32 a 14:42. Cuatro rondas alternas de `node scripts/medir_coste_chrome.js --n 30 --arana`, en serie y en
+el orden main, copia, rama. main y copia son 75c1b9b; la rama es 74c4f29. Lienzo de 720 px, campo aparente de 68°. Carga de la máquina: 17,9 al empezar
+y 4,9 al acabar. Mediana de las cuatro rondas (ms).
+
+campo | luz difusa | main | copia | rama | copia/main | rama/main
+M45, 200 mm, 30× | sin luz difusa | 78.0 | 79.0 | 67.4 | 1.013 | 0.865
+M45, 200 mm, 30× | con niebla | 182.3 | 180.9 | 177.3 | 0.992 | 0.973
+M45, 406 mm, 52× | sin luz difusa | 85.9 | 89.2 | 75.5 | 1.038 | 0.879
+M45, 406 mm, 52× | con niebla | 188.6 | 190.4 | 184.3 | 1.009 | 0.977
+M13, 406 mm, 52× | sin luz difusa | 56.9 | 55.7 | 45.0 | 0.980 | 0.792
+M13, 406 mm, 52× | con niebla | 166.3 | 166.1 | 158.7 | 0.998 | 0.954
+M45, 200 mm, 200× | sin luz difusa | 62.6 | 62.0 | 50.1 | 0.990 | 0.800
+M45, 200 mm, 200× | con niebla | 142.4 | 142.6 | 127.3 | 1.001 | 0.894
+
+La medida vale si main y copia difieren menos de un 5 %; el listón del ticket, sin luz difusa, es bajar al menos un 10 % en los tres primeros campos,
+y con niebla no pasar de main más ese margen.
+
+Las cuatro rondas (ms):
+
+campo | luz difusa | main | copia | rama
+M45, 200 mm, 30× | sin luz difusa | 88.1 75.8 77.7 78.2 | 78.2 79.7 79.2 78.8 | 68.4 67.3 67.2 67.6
+M45, 200 mm, 30× | con niebla | 189.8 183.1 181.5 180.1 | 180.9 180.8 181.3 179.9 | 178.5 178 174.9 176.7
+M45, 406 mm, 52× | sin luz difusa | 87.2 86.3 85.5 85.1 | 88.5 91.4 89.8 86 | 77.2 75.1 75.9 75.1
+M45, 406 mm, 52× | con niebla | 192.3 188.6 188.7 188.4 | 192.6 186.8 188.2 192.6 | 185.6 184.6 182 184.1
+M13, 406 mm, 52× | sin luz difusa | 57.7 56.2 56.1 57.5 | 55.4 56 57.2 54.5 | 45.2 44.9 45.5 44.4
+M13, 406 mm, 52× | con niebla | 170.1 166.6 166.1 165.7 | 168.1 165.9 164.8 166.3 | 158.3 159.1 159.4 156.3
+M45, 200 mm, 200× | sin luz difusa | 62.8 62.3 63.6 62.4 | 60.8 62.2 61.8 63 | 51.5 49.9 50.3 49.6
+M45, 200 mm, 200× | con niebla | 142.4 142.3 142.9 141.7 | 143.7 141.4 140.7 144.4 | 127.7 125.4 128.9 126.9
+
+Huella FNV-1a de los píxeles pintados en siete escenas (sin luz difusa; con niebla; con máscara de globular e imagen de PS1; placa; las tres últimas,
+también sin estrellas). La misma huella es la misma imagen, píxel a píxel.
+
+campo | araña | main | rama | caso malo
+M45, 200 mm, 30× | sí | f0376a01 | f0376a01 | f0376a01
+M45, 406 mm, 52× | sí | d5128195 | d5128195 | d5128195
+M13, 406 mm, 52× | sí | ebc3eefb | ebc3eefb | ebc3eefb
+M45, 200 mm, 200× | sí | 2fcd2b3e | 2fcd2b3e | 254f21c8
+M45, 200 mm, 30× | no | babaf6f9 | babaf6f9 | sin medir
+M45, 406 mm, 52× | no | f60e096e | f60e096e | sin medir
+M13, 406 mm, 52× | no | c568a350 | c568a350 | sin medir
+M45, 200 mm, 200× | no | 62490d51 | 62490d51 | sin medir
+
+Caso malo: la rama con `enEstrella = enPintado`. Solo puede verse a 200×, el único campo donde la estrella y el difuso van sobre cielos distintos.
