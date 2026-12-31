@@ -13,6 +13,7 @@ NGC 7662	B umbral o nudo	200×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
 NGC 7662	ADR 0075	200×	37	2	6 de 35	0.0407	0	0	0	29 de 37	0 de 0	0.0
 NGC 7662	conservar todo	200×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
   NGC 7662: escala propia 11.005 con 89 estrellas; A borra a 100× (G, distancia): nada
+  NGC 7662: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0000, 0.0000, 0.0000
 NGC 2392	A umbral	40×	63	17	25 de 46	0.0534	0	0	0	21 de 63	0 de 0	0.0
 NGC 2392	B umbral o nudo	40×	63	13	25 de 50	0.0457	0	0	0	25 de 63	0 de 0	0.0
 NGC 2392	ADR 0075	40×	63	29	25 de 34	0.0715	0	0	0	9 de 63	0 de 0	0.0
@@ -26,6 +27,7 @@ NGC 2392	B umbral o nudo	200×	63	13	25 de 50	0.0457	0	0	0	25 de 63	0 de 0	0.0
 NGC 2392	ADR 0075	200×	63	29	25 de 34	0.0715	0	0	0	9 de 63	0 de 0	0.0
 NGC 2392	conservar todo	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
   NGC 2392: escala propia 10.862 con 79 estrellas; A borra a 100× (G, distancia): 18.52 a 6.9″, parte 0.03 · 18.61 a 10.1″, parte 0.05 · 17.94 a 9.2″, parte 0.07 · 19.13 a 7.6″, parte 0.03 · 18.91 a 6.2″, parte 0.02 · 19.38 a 10.2″, parte 0.02 · 19.07 a 7.6″, parte 0.02 · 18.74 a 7.7″, parte 0.03 · 18.97 a 6.6″, parte 0.03 · 19.88 a 9.4″, parte 0.03 · 18.97 a 9.5″, parte 0.03 · 18.99 a 10.0″, parte 0.03 · 18.91 a 7.5″, parte 0.03 · 18.39 a 6.3″, parte 0.03 · 18.94 a 7.3″, parte 0.02 · 18.75 a 7.2″, parte 0.02 · 19.32 a 9.9″, parte 0.02
+  NGC 2392: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0534, 0.0534, 0.0534
 NGC 7009	A umbral	40×	130	13	14 de 117	0.1281	0	0	0	101 de 128	0 de 2	0.5
 NGC 7009	B umbral o nudo	40×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
 NGC 7009	ADR 0075	40×	130	29	50 de 101	0.1213	0	0	0	51 de 128	0 de 0	0.0
@@ -39,6 +41,7 @@ NGC 7009	B umbral o nudo	200×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
 NGC 7009	ADR 0075	200×	130	29	50 de 101	0.1213	0	0	0	51 de 128	0 de 0	0.0
 NGC 7009	conservar todo	200×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
   NGC 7009: escala propia 10.885 con 59 estrellas; A borra a 100× (G, distancia): 16.93 a 7.9″, parte 0.05 · 18.88 a 12.5″, parte 0.02 · 18.67 a 12.5″, parte 0.02 · 18.46 a 11.6″, parte 0.02 · 19.13 a 13.4″, parte 0.02 · 18.52 a 12.3″, parte 0.03 · 18.48 a 11.9″, parte 0.02 · 19.13 a 12.2″, parte 0.02 · 19.43 a 11.8″, parte 0.03 · 18.35 a 14.3″, parte 0.06 · 19.71 a 14.8″, parte 0.03 · 17.46 a 10.1″, parte 0.03 · 17.59 a 8.6″, parte 0.03
+  NGC 7009: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.1281, 0.1281, 0.1281
 NGC 6720	A umbral	40×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
 NGC 6720	B umbral o nudo	40×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
 NGC 6720	ADR 0075	40×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
@@ -52,6 +55,7 @@ NGC 6720	B umbral o nudo	200×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
 NGC 6720	ADR 0075	200×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
 NGC 6720	conservar todo	200×	13	0	0 de 13	0.0097	0	3	3	2 de 2	2 de 11	0.6
   NGC 6720: escala propia 11.105 con 204 estrellas; A borra a 100× (G, distancia): 17.29 a 27.1″, parte 0.14 · 19.78 a 25.7″, parte 0.03 · 18.70 a 16.7″, parte 0.08 · 16.19 a 10.5″, parte 1.25 · 19.54 a 9.4″, parte 0.07 · 16.89 a 20.2″, parte 0.37 · 15.56 a 33.9″, parte 2.62 · 19.04 a 22.4″, parte 0.04 · 18.16 a 26.6″, parte 0.08 · 19.22 a 9.8″, parte 0.08 · 19.45 a 18.3″, parte 0.04 · 18.83 a 19.0″, parte 0.05 · 19.89 a 12.3″, parte 0.04
+  NGC 6720: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0152, 0.0152, 0.0152
 NGC 3242	A umbral	40×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
 NGC 3242	B umbral o nudo	40×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
 NGC 3242	ADR 0075	40×	63	13	27 de 50	0.1234	0	0	0	23 de 63	0 de 0	0.0
@@ -65,6 +69,7 @@ NGC 3242	B umbral o nudo	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
 NGC 3242	ADR 0075	200×	63	13	27 de 50	0.1234	0	0	0	23 de 63	0 de 0	0.0
 NGC 3242	conservar todo	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
   NGC 3242: escala propia 10.812 con 24 estrellas; A borra a 100× (G, distancia): nada
+  NGC 3242: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0000, 0.0000, 0.0000
 NGC 6210	A umbral	40×	78	6	27 de 65	0.1191	7	0	0	38 de 70	0 de 1	0.9
 NGC 6210	B umbral o nudo	40×	78	2	1 de 69	0.0323	0	0	0	67 de 70	1 de 1	0.9
 NGC 6210	ADR 0075	40×	78	18	35 de 56	0.1578	3	0	0	21 de 70	0 de 0	0.0
@@ -78,6 +83,7 @@ NGC 6210	B umbral o nudo	200×	78	2	1 de 69	0.0323	0	0	0	67 de 70	1 de 1	0.9
 NGC 6210	ADR 0075	200×	78	18	35 de 56	0.1578	3	0	0	21 de 70	0 de 0	0.0
 NGC 6210	conservar todo	200×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
   NGC 6210: escala propia 11.283 con 33 estrellas; A borra a 100× (G, distancia): 17.50 a 5.9″, parte 0.03 · 18.13 a 6.0″, parte 0.02 · 17.95 a 6.7″, parte 0.03 · 18.71 a 6.7″, parte 0.02 · 17.12 a 5.9″, parte 0.04 · 17.83 a 6.7″, parte 0.03
+  NGC 6210: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.1191, 0.1191, 0.1191
 NGC 6826	A umbral	40×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
 NGC 6826	B umbral o nudo	40×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
 NGC 6826	ADR 0075	40×	27	6	5 de 21	0.0245	0	0	0	16 de 27	0 de 0	0.0
@@ -91,6 +97,7 @@ NGC 6826	B umbral o nudo	200×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
 NGC 6826	ADR 0075	200×	27	6	5 de 21	0.0245	0	0	0	16 de 27	0 de 0	0.0
 NGC 6826	conservar todo	200×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
   NGC 6826: escala propia 11.149 con 191 estrellas; A borra a 100× (G, distancia): nada
+  NGC 6826: mordida de A frente a conservar todo (solo informa), a 40, 100, 200×: 0.0000, 0.0000, 0.0000
 
 juntas (la mordida, la peor)
 juntas	A umbral	40×	411	49	66 de 355	0.1281	7	3	0	287 de 390	0 de 3	1.4
@@ -107,15 +114,15 @@ juntas	ADR 0075	200×	411	110	148 de 297	0.1578	3	3	0	149 de 390	0 de 0	0.0
 juntas	conservar todo	200×	411	0	0 de 404	0.0097	0	3	3	390 de 390	3 de 14	2.0
 
 listones del ADR 0076
-A umbral	40×	U1 enteras 0.74 juntas, 0.33 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1281 (≤ 0,05) FALLA	U3 negros 7 FALLA	U4 (solo informa) puntos visibles -1.42 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.19 de 355 (≤ 0,05) FALLA
-B umbral o nudo	40×	U1 enteras 0.89 juntas, 0.40 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.0457 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.34 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.07 de 376 (≤ 0,05) FALLA
-ADR 0075	40×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.50 de 297 (≤ 0,05) FALLA
-conservar todo	40×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.00 de 404 (≤ 0,05) pasa
-A umbral	100×	U1 enteras 0.74 juntas, 0.33 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1281 (≤ 0,05) FALLA	U3 negros 7 FALLA	U4 (solo informa) puntos visibles -1.42 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.19 de 355 (≤ 0,05) FALLA
-B umbral o nudo	100×	U1 enteras 0.89 juntas, 0.40 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.0457 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.34 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.07 de 376 (≤ 0,05) FALLA
-ADR 0075	100×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.50 de 297 (≤ 0,05) FALLA
-conservar todo	100×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.00 de 404 (≤ 0,05) pasa
-A umbral	200×	U1 enteras 0.74 juntas, 0.33 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1281 (≤ 0,05) FALLA	U3 negros 7 FALLA	U4 (solo informa) puntos visibles -1.42 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.19 de 355 (≤ 0,05) FALLA
-B umbral o nudo	200×	U1 enteras 0.89 juntas, 0.40 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.0457 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.34 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.07 de 376 (≤ 0,05) FALLA
-ADR 0075	200×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.50 de 297 (≤ 0,05) FALLA
-conservar todo	200×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye	U7 conservadas que pierden > 10 % 0.00 de 404 (≤ 0,05) pasa
+A umbral	40×	U1 enteras 0.74 juntas, 0.33 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1281 (≤ 0,05) FALLA	U3 negros 7 FALLA	U4 (solo informa) puntos visibles -1.42 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.19 de 355 (≤ 0,05) FALLA
+B umbral o nudo	40×	U1 enteras 0.89 juntas, 0.40 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.0457 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.34 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.07 de 376 (≤ 0,05) FALLA
+ADR 0075	40×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.50 de 297 (≤ 0,05) FALLA
+conservar todo	40×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.00 de 404 (≤ 0,05) pasa
+A umbral	100×	U1 enteras 0.74 juntas, 0.33 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1281 (≤ 0,05) FALLA	U3 negros 7 FALLA	U4 (solo informa) puntos visibles -1.42 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.19 de 355 (≤ 0,05) FALLA
+B umbral o nudo	100×	U1 enteras 0.89 juntas, 0.40 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.0457 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.34 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.07 de 376 (≤ 0,05) FALLA
+ADR 0075	100×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.50 de 297 (≤ 0,05) FALLA
+conservar todo	100×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.00 de 404 (≤ 0,05) pasa
+A umbral	200×	U1 enteras 0.74 juntas, 0.33 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1281 (≤ 0,05) FALLA	U3 negros 7 FALLA	U4 (solo informa) puntos visibles -1.42 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.19 de 355 (≤ 0,05) FALLA
+B umbral o nudo	200×	U1 enteras 0.89 juntas, 0.40 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.0457 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.34 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.07 de 376 (≤ 0,05) FALLA
+ADR 0075	200×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.50 de 297 (≤ 0,05) FALLA
+conservar todo	200×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala más alta 11.283 en 7 (≤ 11,40) no concluye; la más baja, 10.812 (solo informa)	U7 conservadas que pierden > 10 % 0.00 de 404 (≤ 0,05) pasa

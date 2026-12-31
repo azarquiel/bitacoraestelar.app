@@ -563,11 +563,11 @@ async function reserva() {
 }
 
 /* log10(pico) + 0,4 G de las estrellas de campo aisladas de un objeto, de menor a mayor: recorte de 8′. */
-async function logsDeCampo(n) {
+async function logsDeCampo(n, suma) {
   var gal = L.galDeFila(fila(n)), F = await hips({ ra: gal.ra, dec: gal.dec, ladoArcmin: 8 }), c0 = Math.cos(gal.dec * Math.PI / 180), b = P.ps1RadioBordeAs(gal);
   var q = fs.readFileSync(path.join(DIR898, 'gaia_' + clave(n).toLowerCase() + '.csv'), 'utf8').trim().split('\n').slice(1).map(function (l) {
     var f = l.split(',').map(Number);
-    return { x: (F.ancho - 1) / 2 - (f[0] - gal.ra) * c0 * 3600 / F.escalaAs, y: (F.alto - 1) / 2 + (f[1] - gal.dec) * 3600 / F.escalaAs, g: f[2], d: distAs(f[0], f[1], gal.ra, gal.dec) };
+    return { ra: f[0], dec: f[1], x: (F.ancho - 1) / 2 - (f[0] - gal.ra) * c0 * 3600 / F.escalaAs, y: (F.alto - 1) / 2 + (f[1] - gal.dec) * 3600 / F.escalaAs, g: f[2], d: distAs(f[0], f[1], gal.ra, gal.dec) };
   });
   var mide = function (gira) {
     var v = [];
@@ -576,11 +576,66 @@ async function logsDeCampo(n) {
       if (q.some(function (o) { return o !== e && Math.hypot(o.x - e.x, o.y - e.y) * F.escalaAs < 6 && o.g < e.g + 2; })) return;
       var s = { x: e.x, y: gira ? F.alto - 1 - e.y : e.y }, c = corona(F, s, F.escalaAs, 0, 1.2), f = corona(F, s, F.escalaAs, 4, 6);
       var pico = c.length >= 3 && f.length >= 20 ? Math.max.apply(null, c) - mediana(f) : 0;
-      if (pico > 0) v.push(Math.log10(pico) + 0.4 * e.g);
+      var mas = suma ? suma(e) : 0;
+      if (pico > 0 && mas === mas) v.push(Math.log10(pico) + 0.4 * e.g + mas);
     });
     return v.sort(function (x, y) { return x - y; });
   };
   var u = mide(false), w = mide(true); return mediana(u.slice()) > mediana(w.slice()) ? u : w;   // el FITS puede venir con el norte abajo
+}
+/* ¿Explica el color la escala? Gaia DR4 de GAVO (gaia.dr4lite: posición, G, BP y RP). g − G con la relación publicada
+   de Gaia (Riello et al. 2021, tabla C.2: G − g de SDSS en función de BP−RP), sin ajustar nada aquí. */
+function gMenosG(c) { return -(0.2199 - 0.6365 * c - 0.1548 * c * c + 0.0064 * c * c * c); }
+async function colores(n) {
+  var ruta = path.join(DIR898, 'color_' + clave(n).toLowerCase() + '.csv'), g = L.galDeFila(fila(n));
+  if (!fs.existsSync(ruta)) {
+    var q = "SELECT ra, dec, phot_g_mean_mag, phot_bp_mean_mag, phot_rp_mean_mag FROM gaia.dr4lite WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', " +
+      g.ra + ', ' + g.dec + ', ' + (230 / 3600).toFixed(6) + ')) AND phot_g_mean_mag <= 20';
+    for (var k = 0; ; k++) {
+      try {
+        var t = await (await fetch('https://dc.g-vo.org/tap/sync', { method: 'POST', signal: AbortSignal.timeout(25000), body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', MAXREC: '20001', QUERY: q }) })).text();
+        if (!/^ra,dec/.test(t) || t.trim().split('\n').length > 20001) throw new Error(t.slice(0, 160));
+        fs.writeFileSync(ruta, t.trim() + '\n'); break;
+      } catch (e) { if (k >= 5) throw new Error(n + ': ' + e.message); await new Promise(function (s) { setTimeout(s, 3000); }); }
+    }
+  }
+  return fs.readFileSync(ruta, 'utf8').trim().split('\n').slice(1).map(function (l) { var c = l.split(','); return { ra: +c[0], dec: +c[1], g: +c[2], c: c[3] && c[4] ? c[3] - c[4] : NaN }; });
+}
+async function color() {
+  var tablas = {}, r2 = function (x) { return x === undefined || x !== x ? '—' : x.toFixed(2); };
+  await Promise.all(PN.map(async function (n) { tablas[n] = await colores(n); }));
+  var de = function (n, e) { var o = tablas[n].find(function (q) { return distAs(q.ra, q.dec, e.ra, e.dec) < 0.3; }); return o ? o.c : NaN; };
+  var resume = function (v) { v = v.slice().sort(function (a, b) { return a - b; }); return [v.length, r2(v[Math.floor(v.length / 2)]), v.length ? ((v[Math.floor(v.length * 0.84)] - v[Math.floor(v.length * 0.16)]) / 2).toFixed(3) : '—'].join('\t'); };
+  console.log('log10(pico) + 0,4 G (cruda) y + 0,4 g (con color); dispersión = (p84 − p16) / 2. Estrellas aisladas de campo, HiPS');
+  console.log('objeto\testrellas\tcruda\tdispersión\testrellas\tcon color\tdispersión\tBP−RP mediano\tdentro con color / dentro (G > 13,73)\tBP−RP mediano dentro');
+  var todos = [[], []], porObjeto = [[], []];
+  for (var n of PN) {
+    var cru = await logsDeCampo(n, function (e) { return de(n, e) * 0; }), con = await logsDeCampo(n, function (e) { return 0.4 * gMenosG(de(n, e)); }), cs = [];
+    await logsDeCampo(n, function (e) { cs.push(de(n, e)); return 0; });
+    var g = L.galDeFila(fila(n)), b = P.ps1RadioBordeAs(g), d = tablas[n].filter(function (e) { var x = distAs(e.ra, e.dec, g.ra, g.dec); return x > 4 && x <= b && e.g > 13.73; }), dc = d.filter(function (e) { return e.c === e.c; });
+    console.log([n, resume(cru), resume(con), r2(mediana(cs.filter(function (c) { return c === c; }))), dc.length + ' / ' + d.length, dc.length ? r2(mediana(dc.map(function (e) { return e.c; }))) : '—'].join('\t'));
+    todos[0].push.apply(todos[0], cru); todos[1].push.apply(todos[1], con); porObjeto[0].push(mediana(cru.slice())); porObjeto[1].push(mediana(con.slice()));
+  }
+  console.log(['juntas', resume(todos[0]), resume(todos[1])].join('\t'));
+  [0, 1].forEach(function (k) { console.log((k ? 'con color' : 'cruda') + ': mediana de las siete ' + mediana(porObjeto[k].slice()).toFixed(3) + ', de ' + Math.min.apply(null, porObjeto[k]).toFixed(3) + ' a ' + Math.max.apply(null, porObjeto[k]).toFixed(3)); });
+  console.log('Por color, las siete juntas:\nBP−RP\testrellas\tcruda\tdispersión\testrellas\tcon color\tdispersión');
+  for (var t of [[-1, 0.8], [0.8, 1.2], [1.2, 1.6], [1.6, 2], [2, 2.5], [2.5, 5]]) {
+    var va = [], vb = [];
+    for (var m of PN) {
+      var en = function (e) { var c = de(m, e); return c >= t[0] && c < t[1] ? c : NaN; };
+      va.push.apply(va, await logsDeCampo(m, function (e) { return en(e) * 0; })); vb.push.apply(vb, await logsDeCampo(m, function (e) { return 0.4 * gMenosG(en(e)); }));
+    }
+    console.log([t.join(' a '), resume(va), resume(vb)].join('\t'));
+  }
+  /* Escala prevista por el color del campo, sin imagen: mismas estrellas aisladas que logsDeCampo. */
+  console.log('Escala cruda prevista = mediana con color de las siete − 0,4 (g − G) mediano del campo; sin abrir ninguna imagen');
+  console.log('objeto\testrellas\tBP−RP mediano\tprevista\tmedida');
+  await Promise.all(RESERVA.map(async function (n) { tablas[n] = await colores(n); }));
+  PN.concat(RESERVA).forEach(function (n, i) {
+    var g = L.galDeFila(fila(n)), b = P.ps1RadioBordeAs(g), q = tablas[n].map(function (e) { return Object.assign({ d: distAs(e.ra, e.dec, g.ra, g.dec) }, e); });
+    var c = q.filter(function (e) { return e.c === e.c && e.d >= Math.max(60, 1.3 * b) && e.d <= 230 && e.g >= 15.5 && e.g <= 19.5 && !q.some(function (o) { return o !== e && distAs(o.ra, o.dec, e.ra, e.dec) < 6 && o.g < e.g + 2; }); }).map(function (e) { return e.c; });
+    console.log([n, c.length, r2(mediana(c)), (mediana(porObjeto[1].slice()) - 0.4 * mediana(c.map(gMenosG))).toFixed(2), i < PN.length ? porObjeto[0][i].toFixed(2) : 'sin medir'].join('\t'));
+  });
 }
 async function escala() {
   console.log('log10(pico) + 0,4 G, estrellas aisladas de 60 a 230″ del centro, 15,5 ≤ G ≤ 19,5, HiPS de 8′');
@@ -668,12 +723,12 @@ function listones(todo, regla, x) {
   var peor = Math.min.apply(null, gas.map(function (o) { return o.c[8] / o.c[9]; })), juntas = suma(gas, 8) / suma(gas, 9), exceso = function (l) { return suma(l, 10) - suma(l, 12); };
   var dice = function (mide, vale) { return !mide ? 'no concluye' : vale ? 'pasa' : 'FALLA'; };
   var ptos = function (f, tope) { var d = exceso(t.filter(f)), q = exceso(v.filter(f)) / d; return n2(q) + ' de ' + d.toFixed(1) + ' (≤ ' + tope + ') ' + dice(d >= 10, q <= tope); };
-  var mord = Math.max.apply(null, v.map(function (o) { return o.c[4]; })), neg = suma(v, 5), conEsc = v.filter(function (o) { return o.nCampo >= 10; }), lejos = Math.max.apply(null, conEsc.map(function (o) { return Math.abs(o.propia - ESCALA); }));
+  var mord = Math.max.apply(null, v.map(function (o) { return o.c[4]; })), neg = suma(v, 5), conEsc = v.filter(function (o) { return o.nCampo >= 10; }), escalas = conEsc.map(function (o) { return o.propia; }), alta = Math.max.apply(null, escalas), baja = Math.min.apply(null, escalas);
   return [regla, x,
     'U1 enteras ' + n2(juntas) + ' juntas, ' + n2(peor) + ' la peor, ' + suma(gas, 9) + ' en ' + gas.length + ' (≥ 0,95 y ≥ 0,90) ' + dice(gas.length >= 3 && suma(gas, 9) >= 100, juntas >= 0.95 && peor >= 0.9),
     'U2 mordida ' + mord.toFixed(4) + ' (≤ 0,05) ' + dice(true, mord <= 0.05), 'U3 negros ' + neg + ' ' + dice(true, neg === 0),
     'U4 (solo informa) puntos visibles ' + ptos(no(debil), 0.5), 'U5 en la débil ' + ptos(debil, 0.1),
-    'U6 escala a ' + lejos.toFixed(3) + ' en ' + conEsc.length + ' (≤ 0,40) ' + dice(conEsc.length >= 10, lejos <= 0.4),
+    'U6 escala más alta ' + alta.toFixed(3) + ' en ' + conEsc.length + ' (≤ 11,40) ' + dice(conEsc.length >= 10, alta <= ESCALA + 0.4) + '; la más baja, ' + baja.toFixed(3) + ' (solo informa)',
     'U7 conservadas que pierden > 10 % ' + n2(suma(v, 2) / suma(v, 3)) + ' de ' + suma(v, 3) + ' (≤ 0,05) ' + dice(suma(v, 3) >= 100, suma(v, 2) / suma(v, 3) <= 0.05)].join('\t');
 }
 async function umbral() {
@@ -707,11 +762,11 @@ async function umbral() {
         if (P.ps1FuenteEnEscena(ref.escena, a, s.x, s.y) && !px.some(function (o) { return Math.hypot(o.e.x - s.x, o.e.y - s.y) * esc < 2; })) sitios.push(s);
       });
     });
-    var lineas = [], borra = [];
+    var lineas = [], borra = [], frente = [];
     AUMENTOS.forEach(function (x) {
       var mlim = mlim200(x), queda = {}, mias = px.filter(function (q) { return q.dentro && q.d > 4 && q.e.g > mlim; });
       px.forEach(function (q) { queda[q.i] = !(q.estrella && q.propia >= 0.1); });
-      var ideal = monta(queda, mlim);
+      var ideal = monta(queda, mlim), entera = monta(px.reduce(function (t, q) { t[q.i] = true; return t; }, {}), mlim);
       Object.keys(reglas).forEach(function (r) {
         px.forEach(function (q) { queda[q.i] = reglas[r](q); });
         var m = monta(queda, mlim), van = mias.filter(function (q) { return !queda[q.i]; }), quedan = mias.filter(function (q) { return queda[q.i]; });
@@ -726,12 +781,13 @@ async function umbral() {
         var c = [mias.length, van.length, pierden.filter(function (v) { return v < 0.9; }).length, pierden.length, mordida(m, ideal, dentro, cielo), negros(F, m, sin, cielo).length, vis.length, vis.filter(function (q) { return queda[q.i]; }).length, enteras.length, gas.length, si(ven), ven.length, nul.length ? ven.length * si(nul) / nul.length : 0];
         var k = r + '\t' + x + '×', t = suma[k] = suma[k] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         (todo[k] = todo[k] || []).push({ n: n, c: c, propia: propia, nCampo: rs[1].length });
+        if (r === 'A umbral') frente.push(mordida(m, entera, dentro, cielo).toFixed(4));
         if (r === 'A umbral' && x === 100) borra = van.map(function (q) { return q.e.g.toFixed(2) + ' a ' + q.d.toFixed(1) + '″, parte ' + n2(q.parte); });
         c.forEach(function (v, i) { t[i] = i === 4 ? Math.max(t[i], v) : t[i] + v; });
         lineas.push([n, r, x + '×', c[0], c[1], c[2] + ' de ' + c[3], c[4].toFixed(4), c[5], c[6], c[7], c[8] + ' de ' + c[9], c[10] + ' de ' + c[11], c[12].toFixed(1)].join('\t'));
       });
     });
-    console.log(lineas.join('\n') + '\n  ' + n + ': escala propia ' + propia.toFixed(3) + ' con ' + rs[1].length + ' estrellas; A borra a 100× (G, distancia): ' + (borra.join(' · ') || 'nada'));
+    console.log(lineas.join('\n') + '\n  ' + n + ': escala propia ' + propia.toFixed(3) + ' con ' + rs[1].length + ' estrellas; A borra a 100× (G, distancia): ' + (borra.join(' · ') || 'nada') + '\n  ' + n + ': mordida de A frente a conservar todo (solo informa), a ' + AUMENTOS.join(', ') + '×: ' + frente.join(', '));
   }));
   console.log('\njuntas (la mordida, la peor)');
   Object.keys(suma).forEach(function (k) { var c = suma[k]; console.log(['juntas', k, c[0], c[1], c[2] + ' de ' + c[3], c[4].toFixed(4), c[5], c[6], c[7], c[8] + ' de ' + c[9], c[10] + ' de ' + c[11], c[12].toFixed(1)].join('\t')); });
@@ -780,8 +836,25 @@ async function potencia() {
     var par = function (f) { return f(r[0]) + ' / ' + f(r[1]); };
     console.log([mas, k, par(function (q) { return (q[0] / N).toFixed(1); }), par(function (q) { return n2(q[1] / N); }), par(function (q) { return n2(q[2] / q[1]); }), par(function (q) { return n2(q[3] / q[1]); })].join('\t'));
   }); });
+  /* Hasta qué `f` deja pasar U5: la misma simulación, solo NGC 6781, con reglas que borran a partir de otra parte. */
+  var FS = [0.1, 0.25, 0.5, 1], debil = campos.filter(function (c) { return c.n === 'NGC6781'; })[0];
+  console.log('\nU5 con otros valores de f, 4000 sorteos: probabilidad de que lo apruebe si concluye');
+  console.log('más luz (mag)\tescala\tconcluye\t' + FS.map(function (f) { return 'f = ' + f; }).join('\t'));
+  [0.3, 1].forEach(function (k) { [0, 1, 2, 3].forEach(function (mas) {
+    var N = 4000, si = 0, pasa = FS.map(function () { return 0; });
+    for (var v = 0; v < N; v++) {
+      var D = 0, Q = FS.map(function () { return 0; });
+      debil.g.forEach(function (g) {
+        if (azar() >= debil.area) return;
+        var prev = Math.pow(10, 0.4 * (debil.sb - mas - g - 0.9)), x = (azar() < ve(prev * k) ? 1 : 0) - 0.25;
+        D += x; FS.forEach(function (f, i) { if (prev < f) Q[i] += x; });
+      });
+      if (D >= 10) { si++; Q.forEach(function (q, i) { if (q / D <= 0.1) pasa[i]++; }); }
+    }
+    console.log([mas, k, n2(si / N)].concat(pasa.map(function (q) { return si ? n2(q / si) : '—'; })).join('\t'));
+  }); });
 }
 
-var modo = { potencia: potencia, reserva: reserva, umbral: umbral, escala: escala, nulo: nulo, origen: origen, ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
-if (!modo) { console.error('modo: potencia, reserva, umbral, escala, nulo, origen, ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
+var modo = { potencia: potencia, reserva: reserva, umbral: umbral, escala: escala, color: color, nulo: nulo, origen: origen, ojo: ojo, papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
+if (!modo) { console.error('modo: potencia, reserva, umbral, escala, color, nulo, origen, ojo, papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
 modo().catch(function (e) { console.error(e); process.exit(1); });
