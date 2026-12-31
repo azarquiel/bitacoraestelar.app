@@ -375,7 +375,7 @@ function gaia898(n, radio) {
   var q = 'SELECT ra, dec, phot_g_mean_mag, astrometric_params, ipd_gof_harmonic_amplitude FROM gaiadr4.gaia_source WHERE 1 = CONTAINS(POINT(ra, dec), CIRCLE(' +
     g.ra + ', ' + g.dec + ', ' + (radio / 3600).toFixed(6) + ')) AND phot_g_mean_mag <= 20';
   var intento = function (k) {
-    return fetch(TAP[k % 2], { method: 'POST', signal: AbortSignal.timeout(25000),
+    return fetch(TAP[k % 2], { method: 'POST', signal: AbortSignal.timeout(90000),
       body: new URLSearchParams({ REQUEST: 'doQuery', LANG: 'ADQL', FORMAT: 'csv', MAXREC: '20001', QUERY: q }) })
       .then(function (r) { return r.text().then(function (t) { if (!r.ok || !/^ra,dec/.test(t)) throw new Error(r.status + ' ' + t.slice(0, 160)); if (t.trim().split('\n').length > 20001) throw new Error('cortada en MAXREC'); return t; }); })
       .then(function (t) { fs.mkdirSync(DIR898, { recursive: true }); fs.writeFileSync(ruta, t.trim() + '\n'); console.error(n + ': ' + new URL(TAP[k % 2]).host); return t; })
