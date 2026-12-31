@@ -197,7 +197,6 @@ function desacuerdos(F, gal, est, enPx, ref, mlim, mCapa) {
   }).length;
 }
 
-/* Jueces de una planetaria con el Gaia de `est` (con la marca de nudo o sin ella). */
 /* Negro: sin dato en la imagen, y pintado por debajo de la mitad de la mediana de lo que lo rodea
    (ventana de 9×9, que se dobla hasta tener 8 píxeles con dato). */
 function negros(F, m, sinDato, cielo) {
@@ -213,6 +212,7 @@ function negros(F, m, sinDato, cielo) {
     return !(m.limpio[i] - cielo >= 0.5 * mediana(v));
   });
 }
+/* Jueces de una planetaria con el Gaia de `est` (con la marca de nudo o sin ella). */
 function juzga(n, F, est) {
   var gal = L.galDeFila(fila(n)), ref = L.montar(F, gal, est, CAT), cielo = P.ps1Cielo(F.datos, F.ancho, F.alto);
   var dentro = dentroDe(ref), sinDato = dentro.filter(function (i) { return F.datos[i] !== F.datos[i]; });
@@ -398,6 +398,7 @@ function fallos() {
   return Promise.all(PN.map(function (n) { return hips(L.galDeFila(fila(n))); })).then(function (Fs) {
     console.log('200 mm, 100×, nudos medidos');
     console.log('objeto\tpíxeles en 2″ (sin dato)\tcentro: con dato\tcentro: sin dato\tmordida\tmordida solo con dato\tsin dato en el objeto (a más de 4″)\tborradas dentro');
+    var nudos = [];
     PN.forEach(function (n, k) {
       var gal = L.galDeFila(fila(n)), F = Fs[k], est = estrellas(n, 'medido'), cielo = P.ps1Cielo(F.datos, F.ancho, F.alto);
       var ref = L.montar(F, gal, est, CAT), m = L.montar(F, gal, est, CAT, mlim200(100)), a = ref.afin, esc = 1 / Math.hypot(a.xn, a.yn);
@@ -409,12 +410,30 @@ function fallos() {
       var borradas = enPx.filter(function (e) { return P.ps1FuenteEnEscena(ref.escena, a, e.x, e.y) && m.enEscena.indexOf(est[e.i]) < 0; });
       console.log([n, c2.length + ' (' + c2.filter(no).length + ')', razon(c2.filter(hay)), razon(c2.filter(no)), mordida(m, ref, dentro, cielo).toFixed(4),
         (mordida(m, ref, dentro.filter(hay), cielo) * dentro.filter(hay).length / dentro.length).toFixed(4), sin.length + ' (' + sin.filter(function (i) { return d(i) > 4; }).length + ')', borradas.length].join('\t'));
+      /* Nudos conservados a más de 4″: luz en 1″, solo píxeles con dato y sin el disco de una estrella de fuera del
+         objeto (su relleno por isofotas cambia con lo que se borre dentro). Sin disco borrado encima tiene que dar 1. */
+      var deFuera = enPx.filter(function (e) { return !P.ps1FuenteEnEscena(ref.escena, a, e.x, e.y); });
+      var bajo = function (lista, i) { var x = i % F.ancho, y = Math.floor(i / F.ancho); return lista.some(function (e) { return Math.hypot(e.x - x, e.y - y) <= Math.max(1, e.rPx); }); };
+      var tapados = [], libres = [], ciegos = 0;
+      enPx.forEach(function (e) {
+        if (!e.nudo || m.enEscena.indexOf(est[e.i]) < 0 || Math.hypot(e.x - a.cx, e.y - a.cy) * esc <= 4) return;
+        var is = dentro.filter(function (i) { return hay(i) && Math.hypot(i % F.ancho - e.x, Math.floor(i / F.ancho) - e.y) * esc <= 1 && !bajo(deFuera, i); });
+        if (!is.length) { ciegos++; return; }
+        (is.some(function (i) { return bajo(borradas, i); }) ? tapados : libres).push(+razon(is));
+      });
+      var menos = function (q) { return tapados.filter(function (v) { return v < q; }).length; };
+      nudos.push([n, tapados.length + libres.length + ciegos, ciegos, libres.length, libres.length ? Math.min.apply(null, libres).toFixed(3) + ' a ' + Math.max.apply(null, libres).toFixed(3) : '—',
+        tapados.length, tapados.length ? mediana(tapados.slice()).toFixed(2) : '—', menos(0.9), menos(0.5)]);
       negros(F, m, sin, cielo).forEach(function (i) {
         var x = i % F.ancho, y = Math.floor(i / F.ancho);
         console.log('  negro a ' + d(i).toFixed(2) + '″: ' + (m.limpio[i] - cielo).toFixed(0) + ', referencia ' + (ref.limpio[i] - cielo).toFixed(0) + '; discos borrados encima: ' +
           (borradas.filter(function (e) { return Math.hypot(e.x - x, e.y - y) <= e.rPx; }).map(function (e) { return 'G ' + e.g.toFixed(2) + ' a ' + d(Math.round(e.y) * F.ancho + Math.round(e.x)).toFixed(2) + '″, radio ' + e.rAs.toFixed(1) + '″'; }).join('; ') || 'ninguno'));
       });
     });
+    console.log('\nNudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera');
+    console.log('objeto\tnudos\tsin ningún píxel así\tsin disco borrado encima\tsu luz (nulo: 1)\tcon disco borrado encima\tmediana de su luz\tpierden > 10 %\tpierden > 50 %');
+    nudos.concat([nudos.reduce(function (t, r) { return t.map(function (v, q) { return typeof v === 'number' ? v + r[q] : v; }); }, ['total', 0, 0, 0, '', 0, '', 0, 0])])
+      .forEach(function (r) { console.log(r.join('\t')); });
   });
 }
 

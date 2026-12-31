@@ -1126,6 +1126,7 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
     }
     $etapa = 'densa';
     $json = gaia_fetch_urls(gaia_proveedores_en_orden($ra, $dec, $rad, $mag, false, $desde, $excl), 'sonda', true, $pedir);
+    $denso = $json !== null;   // si la sonda contestó y se llega a la segura, es que tocó techo
     if ($json !== null) {
         $filas = gaia_num_filas($json);
         if ($filas !== null && !gaia_truncada($filas)) {
@@ -1138,7 +1139,8 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
     if ($json !== null) {
         // Con desde, las filas son todas G ≥ 15: el corte (la más débil) también,
         // así que el fondo (corte, mag] no necesita la frontera.
-        return gaia_completar_densa($json, $ra, $dec, $rad, $mag, $excl, $pedir);
+        $json = gaia_completar_densa($json, $ra, $dec, $rad, $mag, $excl, $pedir);
+        return gaia_marcar_provisional($json, $ruta_job, !$denso);
     }
     // Sin .job escrito nadie volvería a preguntar por la cadena: no se lanza.
     $etapa = 'async';
@@ -1149,8 +1151,8 @@ function gaia_fetch(float $ra, float $dec, float $rad, float $mag, string $ruta_
 }
 
 /** ¿Es una respuesta de respaldo, que hay que volver a pedir? En DR3 (CDS, #681), siempre.
-    En DR4 sin ipd_gof_harmonic_amplitude (GAVO, #898), solo en la sonda: una cadena
-    densa trae hasta GAIA_TECHO_FILAS filas y pedirla cada día es demasiada carga. Pura. */
+    En DR4 sin ipd_gof_harmonic_amplitude (GAVO, #898), salvo en un campo denso
+    (`$sonda` false): trae hasta GAIA_TECHO_FILAS filas y pedirlo cada día es demasiada carga. Pura. */
 function gaia_es_provisional(string $json, bool $sonda): bool {
     return gaia_release_de($json) !== GAIA_RELEASE || ($sonda && !str_contains($json, '"ipd_gof_harmonic_amplitude"'));
 }

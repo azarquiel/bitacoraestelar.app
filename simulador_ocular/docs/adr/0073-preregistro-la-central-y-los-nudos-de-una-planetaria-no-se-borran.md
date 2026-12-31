@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7); pendiente de que el dueño decida. Producción sin cambio
+Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7, pero V7 no ve los nudos que tapa el disco de una vecina); pendiente de que el dueño decida. Producción sin cambio
 Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`, `resources/js/bitacora-gaia-render.js`,
 `simulador_ocular/gaia_proxy.php`.
 
@@ -70,6 +70,12 @@ Veredicto de una fuente que cae dentro de un objeto, por orden:
   es lo que falla hoy: en NGC 7662 el disco de la central (13,0″) es mayor que el objeto (8,4″ de radio;
   `docs/validacion/898/papel.txt`). Coste: con 200 mm a 100× se verá la central de NGC 6720 (G 15,66), que ese equipo no
   alcanza. Lo decide el dueño al aceptar.
+
+### Relación con el ADR 0013
+
+El 0013 dice que la clase decide qué filas entran, no qué código corre, y que cada divergencia se demuestra. Esta es la segunda,
+después del borde: el veredicto y el relleno cambian por ser `PN`. Se justifica con la medida: los nudos con solo posición
+aparecen dentro de las planetarias y no en los campos de alrededor (`docs/validacion/898/indicador.txt`).
 
 ### Alternativas descartadas en el papel
 
@@ -167,6 +173,9 @@ iguales a 40, 100 y 200×.
 - **El corte de 0,1 casi no decide:** entre 0,05 y 0,3 cambian como mucho 4 nudos por objeto. Lo que separa es
   `astrometric_params = 3`.
 
+- **NGC 3242, la duda del ticket:** a 25″ o menos del centro, DR3 tiene 1 fuente y DR4 tiene 514, 67 de ellas con G ≤ 20. El
+  ticket contó en DR3. Las 34 a 144 del #857 salen iguales con DR4 y G ≤ 20 (`docs/validacion/898/ngc3242_dr3_dr4.txt`).
+
 **La imagen**, con el código nuevo y, entre paréntesis, con el de hoy a 100× y las mismas estrellas
 (`docs/validacion/898/jueces_nuevo.txt` y `jueces_viejo_misma_descarga.txt`). En negrita, lo que falla:
 
@@ -183,15 +192,30 @@ iguales a 40, 100 y 200×.
 - **V5 pasa:** el disco de NGC 6720 queda en 1,13 a 100 y 200×.
 - **V6 pasa:** 0 píxeles distintos y la misma lista de estrellas en NGC 6888 y en las nueve galaxias
   (`docs/validacion/898/identidad_nuevo.txt`).
-- **V7 pasa:** 0 veredictos distintos entre imagen y capa.
+- **V7 pasa a la letra, pero no ve un fallo:** hay 0 veredictos distintos entre imagen y capa, probando las fuentes una a una.
+  Con todas a la vez, el disco de una débil borrada tapa nudos vecinos que el veredicto conserva (abajo).
 
 **Por qué fallan V1, V2 y V3** (`docs/validacion/898/fallos.txt`; análisis posterior a los datos, no cambia nada):
 
 - **V1:** donde PS1 trae dato, el centro se conserva exacto (1,000). En NGC 2392 y NGC 6210 los 2″ centrales vienen enteros
-  sin dato: el juez compara ahí dos rellenos, no imagen contra imagen.
+  sin dato: el juez compara ahí dos rellenos, no imagen contra imagen. El listón se juzga con tres decimales: 0,948 en
+  NGC 6210, que `jueces_nuevo.txt` redondea a 0,95.
+- **V1 dice poco también donde pasa:** en los 2″ centrales faltan 45 de 45 píxeles en NGC 6826, 41 de 45 en 7009 y 36 de 45
+  en 3242. Solo NGC 7662 y NGC 6720 comparan imagen con imagen en todo el centro.
 - **V2:** el fallo de NGC 2392 es real. Contando solo píxeles con dato sigue por encima del listón: 0,0672 contra 0,065.
 - **V3:** los tres píxeles de NGC 6210 están entre 5,59 y 5,85″ del centro, fuera de los 4,00″ protegidos, sin dato en PS1 y
   bajo cuatro o cinco discos de fuentes borradas a la vez.
+
+**Lo que V7 no ve** (`docs/validacion/898/fallos.txt`, segunda tabla; lo encontró la revisión del código). La regla solo
+protege del disco de una vecina los 4,00″ centrales. A 100×, de los 301 nudos conservados a más de 4″:
+
+- 246 tienen encima algún disco borrado: 148 pierden más del 10 % de su luz y 35, más de la mitad. NGC 2392 es la peor
+  (mediana de 0,58).
+- 45 no tienen ninguno y conservan su luz exacta (1,000): es el control nulo.
+- 10 no se pueden juzgar, por no tener dato o por estar bajo el disco de una estrella de fuera.
+
+La capa de estrellas tampoco pinta esos nudos, así que el criterio «ninguna fuente desaparece» queda **parcial**. El código
+hace lo que dice la regla: el hueco es de la regla y de su juez, y por eso no se corrige aquí.
 
 **Criterio del parcheado del ticket: no cumplido.** De las cinco planetarias que nombra, solo NGC 6826 baja de 0,05; NGC 2392
 pasa de V2 y NGC 6210 tiene tres píxeles negros.
@@ -199,9 +223,15 @@ pasa de V2 y NGC 6210 tiene tres píxeles negros.
 **Qué toca, según la regla de parada:** no se reajusta nada y decide el dueño. El código nuevo está en la rama del #898, sin
 llegar a producción. Hay tres salidas:
 
-1. Aceptarlo con los tres fallos: en las siete, ningún juez sale peor que con el código de hoy. Sería una decisión post hoc.
+1. Aceptarlo con los tres fallos y los nudos tapados: en las siete, ningún juez sale peor que con el código de hoy. Sería una
+   decisión post hoc.
 2. Dejar el código de hoy.
-3. Cambiar cómo se rellenan los píxeles sin dato, con otro prerregistro y planetarias que no se hayan visto aquí.
+3. Otro prerregistro, con planetarias que no se hayan visto aquí, que fije el relleno de los píxeles sin dato, el radio que
+   se protege alrededor de cada nudo (solo en planetarias: en galaxias rompería V6) y un juez con todas las fuentes a la vez.
+
+**Código de hoy usado en la comparación:** `.tmp/ps1_viejo.js` es
+`git show 7cfc2a36:resources/js/bitacora-ps1.js` (sha256
+`9692c0ac212b6f6c71176c4c1440314e148ea62e20d795a9d8ce480f4050a350`).
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 
@@ -268,7 +298,8 @@ llegar a producción. Hay tres salidas:
 La caché del proxy no caduca, así que hay dos cambios:
 
 - **Clave nueva:** si no, los campos ya guardados no tendrían nunca la columna.
-- **Una respuesta de GAVO a la primera petición se guarda un día**, como ya se hace con las de CDS. Si no, un campo pedido
+- **Una respuesta de GAVO a la primera petición se guarda un día**, como ya se hace con las de CDS. También a la segunda, si
+  a la primera no contestó nadie y no se sabe que el campo sea denso. Si no, un campo pedido
   con ESA y ARI caídas se quedaría sin nudos para siempre. No se hace con los campos densos, que GAVO sirve por trabajo
   asíncrono: volver a pedir cada día hasta 175.000 filas es demasiada carga, y se quedan sin nudos.
 

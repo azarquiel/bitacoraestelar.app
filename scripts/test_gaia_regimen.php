@@ -214,7 +214,7 @@ if ($srv === false) {
 
 echo "4. Sonda truncada: segura, más fondo y velo espacial (ADR 0014, 0029)\n";
 $TRUNCADA = [200, tap(array_fill(0, GAIA_TECHO_FILAS, [10.0, 10.0, 18.0, 1.0, 31]))];
-$SEGURA = [200, tap([[10.0, 10.0, 12.0, 0.8, 31], [10.0, 10.0, 15.2, 1.0, 31]])];
+$SEGURA = [200, tap([[10.0, 10.0, 12.0, 0.8, 31], [10.0, 10.0, 15.2, 1.0, 31]], false)];   // de GAVO
 limpiar(); sin_cuenta();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA,
     'gavo fondo' => [200, '{"data":[[500,0.0001,1e-9]]}'], 'gavo espacial' => [200, '{"data":[[80,80,500,0.0001,1e-9]]}']]));
@@ -226,6 +226,11 @@ limpiar();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA]));
 $j = json_decode((string) $r, true);
 eq([$etapa, count($j['data'] ?? []), isset($j['fondo'])], ['densa', 2, false], 'fondo y espacial caídos: se sirve la segura sin fondo (degrada, no falla)');
+ok(!is_file($PROV), 'campo denso con la segura de GAVO, sin la columna de los nudos: no caduca, son demasiadas filas (#898)');
+limpiar();
+[$r, $etapa] = $fetch(null, red(['gavo segura' => [200, tap([[10.0, 10.0, 12.0, 0.8, 31], [10.0, 10.0, 15.2, 1.0, 31]], false)]]));
+eq($etapa, 'densa', 'ninguna sonda contesta y la segura de GAVO sí');
+ok(is_file($PROV), 'sin saber que el campo es denso, la segura de GAVO caduca en un día (#898)');
 limpiar();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA, 'gavo fondo' => [200, '{"data":[[500,0.0001,1e-9]]}']]));
 $j = json_decode((string) $r, true);
