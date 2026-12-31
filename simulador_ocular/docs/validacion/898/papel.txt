@@ -27,6 +27,24 @@ NGC 6853 (PN, 201.0″): falsos nudos por arcmin² con tasa 4 y 6 %, contra estr
 
 Planetarias de la capa: 136; con borde menor de 4″, 41; de 4 a 26″, 62; de más de 26″, 33 (de más de 60″, 14)
 
+Estrellas de campo tomadas por nudo dentro del borde, con tasa 4, 6 y 10 % (densidad del fixture entre 1,3 bordes y 0,75 lados)
+  NGC6629 (7.8″): 8.55 de campo; 0.34 / 0.51 / 0.86
+  NGC6751 (10.2″): 5.46 de campo; 0.22 / 0.33 / 0.55
+  M 1-77 (12.9″): 2.45 de campo; 0.10 / 0.15 / 0.25
+  NGC7026 (9.9″): 2.32 de campo; 0.09 / 0.14 / 0.23
+  Abell 12 (18.6″): 2.09 de campo; 0.08 / 0.13 / 0.21
+  NGC2392 (25.8″): 1.07 de campo; 0.04 / 0.06 / 0.11
+  NGC6826 (12.6″): 0.89 de campo; 0.04 / 0.05 / 0.09
+  NGC6891 (7.5″): 0.67 de campo; 0.03 / 0.04 / 0.07
+  IC4593 (19.8″): 0.60 de campo; 0.02 / 0.04 / 0.06
+  NGC7009 (21.0″): 0.58 de campo; 0.02 / 0.03 / 0.06
+  NGC1535 (25.5″): 0.36 de campo; 0.01 / 0.02 / 0.04
+  NGC6210 (15.0″): 0.32 de campo; 0.01 / 0.02 / 0.03
+  NGC7662 (8.4″): 0.27 de campo; 0.01 / 0.02 / 0.03
+  NGC3242 (12.6″): 0.19 de campo; 0.01 / 0.01 / 0.02
+  IC3568 (11.4″): 0.03 de campo; 0.00 / 0.00 / 0.00
+  sin estrellas en el repo: 88 de las de borde ≤ 26″; peor caso, el campo más denso de las medidas en un borde de 26″: 9.50 con el 10 %
+
 Estrellas de campo esperadas dentro del borde (densidad del fixture entre 1,3 bordes y 0,75 lados)
   NGC 7662: 17 entre 11 y 68″, 0.27 esperadas dentro
   NGC 2392: 6 entre 34 y 70″, 1.07 esperadas dentro

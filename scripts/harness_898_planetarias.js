@@ -104,6 +104,19 @@ function papel() {
   console.log('\nPlanetarias de la capa: ' + bordes.length + '; con borde menor de 4″, ' + cuantas(function (b) { return b < 4; }) +
     '; de 4 a 26″, ' + cuantas(function (b) { return b >= 4 && b <= 26; }) + '; de más de 26″, ' + cuantas(function (b) { return b > 26; }) +
     ' (de más de 60″, ' + cuantas(function (b) { return b > 60; }) + ')');
+  /* Lo que cuenta es cuántas falsas caen dentro del objeto, no su densidad. */
+  console.log('\nEstrellas de campo tomadas por nudo dentro del borde, con tasa 4, 6 y 10 % (densidad del fixture entre 1,3 bordes y 0,75 lados)');
+  var sinFixture = 0, falsas = [], densa = 0;
+  window.BITACORA_NEBULOSAS.filter(function (f) { return f[12] === 'PN' && P.ps1GalaxiasDelCampo([f], f[2], f[3], P.ps1LadoArcmin(f[4])).length; }).forEach(function (f) {
+    var g = L.galDeFila(f), b = P.ps1RadioBordeAs(g), r1 = 1.3 * b, r2 = 0.75 * g.ladoArcmin * 60, est;
+    if (b > 26 && f[0] !== 'NGC 6853') return;
+    try { est = estrellas(f[0]); } catch (e) { sinFixture++; return; }
+    var den = est.filter(function (e) { var d = distAs(e[0], e[1], g.ra, g.dec); return d > r1 && d <= r2; }).length / (r2 * r2 - r1 * r1);
+    if (b <= 26) densa = Math.max(densa, den);
+    falsas.push([den * b * b, '  ' + f[0] + ' (' + b.toFixed(1) + '″): ' + n2(den * b * b) + ' de campo; ' + [0.04, 0.06, 0.1].map(function (t) { return n2(t * den * b * b); }).join(' / ')]);
+  });
+  falsas.sort(function (x, y) { return y[0] - x[0]; }).forEach(function (c) { console.log(c[1]); });
+  console.log('  sin estrellas en el repo: ' + sinFixture + ' de las de borde ≤ 26″; peor caso, el campo más denso de las medidas en un borde de 26″: ' + n2(0.1 * densa * 26 * 26) + ' con el 10 %');
   console.log('\nEstrellas de campo esperadas dentro del borde (densidad del fixture entre 1,3 bordes y 0,75 lados)');
   PN.forEach(function (n) {
     var g = L.galDeFila(fila(n)), b = P.ps1RadioBordeAs(g), r1 = 1.3 * b, r2 = 0.75 * g.ladoArcmin * 60;
