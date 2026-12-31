@@ -171,9 +171,11 @@ Las reglas de arriba no se han tocado después de medir. Salidas completas: `sim
 NGC 4569, NGC 3521, IC 342 y NGC 4026. Quedan a entre 0,09 y 0,81″ de F. No se mueven:
 
 - **NGC 1068.** Cumple (HyperLEDA a 1,37″), pero su ficha del banco no se pudo regenerar: PS1 contestaba HTTP 400 a todo
-  recorte FITS. Ficha y centro van juntos, así que espera.
+  recorte FITS. La regla solo prevé una ficha que no cumple, no una que no se puede hacer. Dejar el centro quieto hasta
+  tenerla es una decisión tomada después de ver los datos, por la misma razón: que ficha y centro vayan juntos.
 - **UGC 6132, NGC 1275 y NGC 3031.** NED las pone a 0,26, 0,46 y 0,15″ de F, pero su referencia es de 2016, 2019 y 2017. El
-  corte de 2016 no se afloja después de ver los datos: lo decide el dueño.
+  corte de 2016 no se afloja después de ver los datos: lo decide el dueño. La de UGC 6132 (AJ 151, 79) salió el 25 de febrero
+  de 2016, antes de la primera entrega de Gaia: no puede venir de ella, aunque la letra de la regla la excluya.
 - **NGC 2470.** HyperLEDA y NED caen a 7,83 y 10,60″ de F. Lo que hay en F parece una estrella: véase la regla 2.
 
 **Regla 2. No juzga.** El control positivo pasa (1042 de 1042 estrellas de campo) y el negativo falla: el núcleo activo de
@@ -185,7 +187,8 @@ regla no juzga, no la frena, y HyperLEDA pone su centro a 0,62″ de F. Un list�
 
 Visto después de la regla, y por eso no cuenta como veredicto: la fuente de NGC 3313 tiene paralaje/error 79,0 y S = 724,7, y
 la de NGC 2470, 16,7 y 212,5. El núcleo que más se le acerca llega a S = 6,8. Las dos parecen estrellas de la Vía Láctea. Si lo
-son, dejar esos centros donde están es lo correcto, y en NGC 2470 el ticket se equivocó al darla por núcleo.
+son, dejar esos centros donde están es lo correcto, y en NGC 2470 el ticket se equivocó al darla por núcleo;
+su línea del test seguirá en rojo hasta que el dueño decida si sale de las catorce.
 
 **Regla 4. Pasan nueve de dieciséis filas en la rama.** Los controles cumplen: con el catálogo de antes las dieciséis pierden del
 82,7 al 99,9 %, y la nula da 0,00 % en todas. No pasan UGC 6132, NGC 1275, NGC 3031, NGC 1068 y las dos filas de NGC 2470,
