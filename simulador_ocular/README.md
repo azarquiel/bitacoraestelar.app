@@ -359,9 +359,9 @@ reales (10/12 acordes, y los márgenes ordenan visto / lateral / no visto):
 `scripts/campo_h2c.js` + `simulador_ocular/docs/experimentos/ricco/campo/observaciones.csv`.
 
 La ley vive tras `FOT.H2C`, **activa por defecto**; `FOT.H2C = null` recupera
-la vía histórica C_MAG bit a bit, que queda solo como regresión
-(`scripts/test_h2c_invariancias.js`, invariancias A–F). Las capas difusas que
-no traen θint siguen en la vía C_MAG mientras no lo traigan.
+la vía histórica C_MAG bit a bit, solo como regresión
+(`scripts/test_h2c_invariancias.js`, invariancias A–F). Con H2c activa, la vía
+C_MAG solo corre donde no llega θint: las placas y los fondos sin niebla (#896).
 
 #### Dónde se enciende, y qué se dice cuando no hay imagen
 

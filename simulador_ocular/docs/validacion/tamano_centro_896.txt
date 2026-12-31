@@ -147,7 +147,7 @@ Miradas en la imagen NGC 3230, IC 356 y ESO 427- 29 a 120x: la mancha se encoge 
 sigue viendo, y las estrellas nuevas salen más pequeñas y blancas que antes. No medido: el ocular de las
 demás.
 
-La ESA corta en 50.000 filas sin avisar. La primera pasada de IC 356 y ESO 427- 29 salió de una muestra
+La ESA corta en 50.000 filas sin avisar si no se manda MAXREC. La primera pasada de IC 356 y ESO 427- 29 salió de una muestra
 cortada y daba ×0,95 y ×0,92 a 120x. Las cifras de arriba usan todas las estrellas, pedidas a GAVO
 (gaia.dr4lite, también Gaia DR4) porque la ESA no contestaba, y a 80 mm sin las que quedan a más de 0,35°
 del centro, que no tocan el parche:

@@ -14,7 +14,7 @@ require(R0+'/simulador_ocular/resources/js/galaxias-datos.js');
 const PNG=require(R0+'/scripts/lib_png.js'),R=window.BitacoraGaiaRender;
 const B=require(R0+'/scripts/lib_bajar_parche.js')(R),L=require(R0+'/scripts/lib_parche_produccion.js')(R);
 const S=720,AFOV=52,SQM=21.5,montajes=MONTAJES.split(',').map(m=>m.split('x').map(Number)),cat=P.ps1CatalogoDifuso(window.BITACORA_GALAXIAS,window.BITACORA_NEBULOSAS);
-// La ESA corta en 50.000 filas sin avisar: se pide por tramos de G y se para si uno llega. Las de G > 17 no se
+// Sin MAXREC la ESA corta en 50.000 filas sin avisar: se pide por tramos de G y se para si uno llega. Las de G > 17 no se
 // ven con ningún montaje medido; solo hacen falta en el parche, para quitarlas de la foto.
 const TRAMOS=[[-9,17],[17,18],[18,18.5],[18.5,19],[19,19.5],[19.5,P.cfg.mascaraProf]];
 async function gaia(g){const out=[];for(const t of TRAMOS)out.push(...await tramo(g,t));return out}
