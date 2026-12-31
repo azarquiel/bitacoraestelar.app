@@ -7,7 +7,7 @@
      FUENTE DENTRO DE ESCENA → se conserva en el parche → la capa NO la repinta
 
    La decisión geométrica es la misma que usa ps1QuitarEstrellas:
-   ps1FuenteEnEscena y, con mlim, ps1EnCentroDeGalaxia (#869). ps1FuentesEnEscena solo la aplica a las mismas
+   ps1FuenteEnEscena y, con mlim, ps1Veredicto (#869, #898). ps1FuentesEnEscena solo la aplica a las mismas
    posiciones enPx para decir qué filas de Gaia excluye la capa de estrellas
    (ps1CapaGalaxias reconstruye la capa sin ellas antes de repintar).
 

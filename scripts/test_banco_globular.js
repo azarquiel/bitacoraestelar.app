@@ -129,7 +129,8 @@ function servidor(url, init) {
            (!ex || distancia(ex[0], ex[1], s[0], s[1]) > ex[2]);
   }).map(function (s) {
     // Gaia no trae la marca de campo; la de astrometría, solo el proxy nuevo (#623).
-    return M.proxyMarca ? s.slice(0, 4).concat([s[5] ? 95 : 3]) : s.slice(0, 4);
+    // M.proxyIpd (#898): la 6ª, ipd_gof_harmonic_amplitude, para la fila.
+    return M.proxyMarca ? s.slice(0, 4).concat([s[5] ? 95 : 3], M.proxyIpd ? [M.proxyIpd(s)] : []) : s.slice(0, 4);
   });
   return Promise.resolve(respuesta(200, { data: data, fondo: null, release: M.proxyRelease }));
 }
@@ -277,7 +278,7 @@ casos.push(function () {
    trae (se desconoce): sus filas siguen siendo de 4 o de 5 elementos. */
 casos.push(function () {
   console.log('Marca de astrometría 5/6p en el banco (#623):');
-  var astro = {};
+  var astro = {}, IPD = [0.35, 0.1, null, 0.04];
   CIELO.forEach(function (s) { astro[clave(s)] = s[5]; });
   nuevoMundo({ manifiesto: Object.assign({}, MANIFIESTO, { version: 2, ruta: 'r1v2/{archivo}' }) });
   return R.consultar(G.ra, G.dec, 30, 16.2).then(function (lista) {
@@ -300,6 +301,15 @@ casos.push(function () {
   }).then(function (lista) {
     ok(alProxy().length === 1 && lista.length > 0 && lista.every(function (f) { return f[5] === astro[clave(f)] && !R.esCampo(f); }),
        'proxy con la 5ª columna: astrometric_params_solved > 3 → marca 5/6p, sin tocar la de campo');
+    ok(lista.every(function (f) { return !f[6]; }), 'proxy de 5 columnas (GAVO, CDS o caché vieja): ninguna es nudo');
+    // #898: la asimetría según el último dígito de G; null es «Gaia no la midió».
+    nuevoMundo({ manifiesto: null, proxyMarca: true, proxyIpd: function (s) { return IPD[Math.round(s[2] * 1000) % 4]; } });
+    return R.consultar(G.ra, G.dec, 30, 16.2);
+  }).then(function (lista) {
+    ok(lista.some(function (f) { return f[6]; }) && lista.every(function (f) {
+      return f[6] === (!f[5] && IPD[Math.round(f[2] * 1000) % 4] > 0.1);
+    }), 'proxy con la 6ª columna: nudo es solo posición (2p) y asimetría > 0,1; 0,1 justo o null, no');
+    ok(lista.every(function (f) { return f[5] === astro[clave(f)] && !R.esCampo(f); }), 'y no toca las otras dos marcas');
     nuevoMundo({ manifiesto: null });
     return R.consultar(G.ra, G.dec, 30, 16.2);
   }).then(function (lista) {

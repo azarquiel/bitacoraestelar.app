@@ -1363,14 +1363,18 @@
       throw err;
     });
   }
-  /* Fila del proxy [ra, dec, G, BP−RP, astrometric_params_solved] → la del
-     cliente [ra, dec, G, BP−RP, campo, 5/6p] (#623): 3 es 2p; 31 y 95, 5/6p.
-     Una respuesta de 4 columnas (caché anterior a #623) se queda igual: sin
-     marca, que es «se desconoce». */
+  /* Fila del proxy [ra, dec, G, BP−RP, astrometric_params_solved, asimetría] →
+     la del cliente [ra, dec, G, BP−RP, campo, 5/6p, nudo]. 5/6p (#623): 3 es 2p;
+     31 y 95, 5/6p. Nudo (#898): Gaia solo da la posición (3) y su imagen no es
+     redonda (ipd_gof_harmonic_amplitude > 0,1; ADR 0073 del simulador). Sin la
+     6ª columna no hay nudos. Una respuesta de 4 columnas (caché anterior a #623)
+     se queda igual: sin marca, que es «se desconoce». */
+  var NUDO_ASIMETRIA = 0.1;
   function filasProxy(jj) {
     if (jj && Array.isArray(jj.data)) {
       jj.data = jj.data.map(function (f) {
-        return f.length > 4 && typeof f[4] === 'number' ? [f[0], f[1], f[2], f[3], false, f[4] > 3] : f;
+        return f.length > 4 && typeof f[4] === 'number'
+          ? [f[0], f[1], f[2], f[3], false, f[4] > 3, f[4] === 3 && f[5] > NUDO_ASIMETRIA] : f;
       });
     }
     return jj;

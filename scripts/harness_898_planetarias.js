@@ -15,6 +15,7 @@
              NGC 6888 y galaxias, viejo contra nuevo, con TODAS las fuentes marcadas como nudo: cero
              píxeles de diferencia. `objetos`, separados por comas, reparte el trabajo en procesos;
              `control` añade los píxeles que cambian al mover el límite 3 mag (que el juez ve algo)
+         node scripts/harness_898_planetarias.js fallos        dónde falla cada listón de `jueces`; solo informa
          node scripts/harness_898_planetarias.js indicador     Gaia DR4 (ESA, y ARI si ESA no contesta);
              guarda las filas en scripts/fixtures/gaia/898/ y no las vuelve a pedir
          Red (`jueces`, `identidad`, `indicador`): NODE_USE_ENV_PROXY=1 dentro del sandbox.
@@ -197,26 +198,26 @@ function desacuerdos(F, gal, est, enPx, ref, mlim, mCapa) {
 }
 
 /* Jueces de una planetaria con el Gaia de `est` (con la marca de nudo o sin ella). */
+/* Negro: sin dato en la imagen, y pintado por debajo de la mitad de la mediana de lo que lo rodea
+   (ventana de 9×9, que se dobla hasta tener 8 píxeles con dato). */
+function negros(F, m, sinDato, cielo) {
+  return sinDato.filter(function (i) {
+    var x0 = i % F.ancho, y0 = (i - x0) / F.ancho, v = [];
+    for (var h = 4; v.length < 8 && h < F.ancho; h *= 2) {
+      v = [];
+      for (var dy = -h; dy <= h; dy++) for (var dx = -h; dx <= h; dx++) {
+        var xx = x0 + dx, yy = y0 + dy, j = yy * F.ancho + xx;
+        if (xx >= 0 && yy >= 0 && xx < F.ancho && yy < F.alto && F.datos[j] === F.datos[j]) v.push(F.datos[j] - cielo);
+      }
+    }
+    return !(m.limpio[i] - cielo >= 0.5 * mediana(v));
+  });
+}
 function juzga(n, F, est) {
   var gal = L.galDeFila(fila(n)), ref = L.montar(F, gal, est, CAT), cielo = P.ps1Cielo(F.datos, F.ancho, F.alto);
   var dentro = dentroDe(ref), sinDato = dentro.filter(function (i) { return F.datos[i] !== F.datos[i]; });
   var enPx = P.ps1EstrellasEnPixeles({ ancho: F.ancho, alto: F.alto, afin: ref.afin, wcs: F.wcs || null }, gal, est);
-  /* Negro: sin dato en la imagen, y pintado por debajo de la mitad de la mediana de lo que lo rodea
-     (ventana de 9×9, que se dobla hasta tener 8 píxeles con dato). */
-  var negros = function (m) {
-    return sinDato.filter(function (i) {
-      var x0 = i % F.ancho, y0 = (i - x0) / F.ancho, v = [];
-      for (var h = 4; v.length < 8 && h < F.ancho; h *= 2) {
-        v = [];
-        for (var dy = -h; dy <= h; dy++) for (var dx = -h; dx <= h; dx++) {
-          var xx = x0 + dx, yy = y0 + dy, j = yy * F.ancho + xx;
-          if (xx >= 0 && yy >= 0 && xx < F.ancho && yy < F.alto && F.datos[j] === F.datos[j]) v.push(F.datos[j] - cielo);
-        }
-      }
-      return !(m.limpio[i] - cielo >= 0.5 * mediana(v));
-    }).length;
-  };
-  console.log([n, 'todo', enPx.length, ref.enEscena.length, '1.00', '0.00', sinDato.length, negros(ref), '—', '—', '—', '—'].join('\t'));
+  console.log([n, 'todo', enPx.length, ref.enEscena.length, '1.00', '0.00', sinDato.length, negros(F, ref, sinDato, cielo).length, '—', '—', '—', '—'].join('\t'));
   AUMENTOS.forEach(function (x) {
     var mlim = mlim200(x), m = L.montar(F, gal, est, CAT, mlim);
     var mord = mordida(m, ref, dentro, cielo);
@@ -234,7 +235,7 @@ function juzga(n, F, est) {
       cuantas = giradas.length;
       return mediana(err);
     });
-    console.log([n, x, enPx.length, m.enEscena.length, n2(luz(m, ref, cielo, 2) / luz(ref, ref, cielo, 2)), n2(mord), sinDato.length, negros(m), cuantas,
+    console.log([n, x, enPx.length, m.enEscena.length, n2(luz(m, ref, cielo, 2) / luz(ref, ref, cielo, 2)), n2(mord), sinDato.length, negros(F, m, sinDato, cielo).length, cuantas,
       errs.map(n2).join(' / '), n2(mediana(errs)), desacuerdos(F, gal, est, enPx, ref, mlim, mlim) + ' (' + desacuerdos(F, gal, est, enPx, ref, mlim) + ')'].join('\t'));
   });
   return ref;
@@ -391,6 +392,32 @@ function indicador() {
   });
 }
 
-var modo = { papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador }[process.argv[2]];
-if (!modo) { console.error('modo: papel, jueces, azar, identidad o indicador'); process.exit(2); }
+/* Por qué falla un listón de `jueces`: separa los píxeles que PS1 trae con dato de los que trae sin él, donde
+   también la referencia es un relleno. Solo informa: no cambia ningún veredicto. */
+function fallos() {
+  return Promise.all(PN.map(function (n) { return hips(L.galDeFila(fila(n))); })).then(function (Fs) {
+    console.log('200 mm, 100×, nudos medidos');
+    console.log('objeto\tpíxeles en 2″ (sin dato)\tcentro: con dato\tcentro: sin dato\tmordida\tmordida solo con dato\tsin dato en el objeto (a más de 4″)\tborradas dentro');
+    PN.forEach(function (n, k) {
+      var gal = L.galDeFila(fila(n)), F = Fs[k], est = estrellas(n, 'medido'), cielo = P.ps1Cielo(F.datos, F.ancho, F.alto);
+      var ref = L.montar(F, gal, est, CAT), m = L.montar(F, gal, est, CAT, mlim200(100)), a = ref.afin, esc = 1 / Math.hypot(a.xn, a.yn);
+      var d = function (i) { return Math.hypot(i % F.ancho - a.cx, Math.floor(i / F.ancho) - a.cy) * esc; };
+      var hay = function (i) { return F.datos[i] === F.datos[i]; }, no = function (i) { return !hay(i); };
+      var dentro = dentroDe(ref), c2 = dentro.filter(function (i) { return d(i) <= 2; }), sin = dentro.filter(no);
+      var razon = function (is) { var s = function (q) { return is.reduce(function (t, i) { return t + q.limpio[i] - cielo; }, 0); }; return is.length ? (s(m) / s(ref)).toFixed(3) : '—'; };
+      var enPx = P.ps1EstrellasEnPixeles({ ancho: F.ancho, alto: F.alto, afin: a, wcs: F.wcs || null }, gal, est);
+      var borradas = enPx.filter(function (e) { return P.ps1FuenteEnEscena(ref.escena, a, e.x, e.y) && m.enEscena.indexOf(est[e.i]) < 0; });
+      console.log([n, c2.length + ' (' + c2.filter(no).length + ')', razon(c2.filter(hay)), razon(c2.filter(no)), mordida(m, ref, dentro, cielo).toFixed(4),
+        (mordida(m, ref, dentro.filter(hay), cielo) * dentro.filter(hay).length / dentro.length).toFixed(4), sin.length + ' (' + sin.filter(function (i) { return d(i) > 4; }).length + ')', borradas.length].join('\t'));
+      negros(F, m, sin, cielo).forEach(function (i) {
+        var x = i % F.ancho, y = Math.floor(i / F.ancho);
+        console.log('  negro a ' + d(i).toFixed(2) + '″: ' + (m.limpio[i] - cielo).toFixed(0) + ', referencia ' + (ref.limpio[i] - cielo).toFixed(0) + '; discos borrados encima: ' +
+          (borradas.filter(function (e) { return Math.hypot(e.x - x, e.y - y) <= e.rPx; }).map(function (e) { return 'G ' + e.g.toFixed(2) + ' a ' + d(Math.round(e.y) * F.ancho + Math.round(e.x)).toFixed(2) + '″, radio ' + e.rAs.toFixed(1) + '″'; }).join('; ') || 'ninguno'));
+      });
+    });
+  });
+}
+
+var modo = { papel: papel, jueces: jueces, azar: azar, identidad: identidad, indicador: indicador, fallos: fallos }[process.argv[2]];
+if (!modo) { console.error('modo: papel, jueces, azar, identidad, indicador o fallos'); process.exit(2); }
 modo().catch(function (e) { console.error(e); process.exit(1); });
