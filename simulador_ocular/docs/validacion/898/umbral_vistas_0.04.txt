@@ -1,0 +1,121 @@
+200 mm, SQM 21,0, transmisión 0,9; se queda lo que tiene pico previsto < 0.04 de la luz local; escala de la regla 11.0
+objeto	regla	aumentos	fuentes bajo el límite	borradas	conservadas que pierden > 10 %	mordida	negros	estrellas de parte propia ≥ 0.25	de ellas, conservadas	no estrellas, enteras	estrellas conservadas con aspecto de punto	las que daría el azar
+NGC 7662	A umbral	40×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	B umbral o nudo	40×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	ADR 0075	40×	37	2	6 de 35	0.0407	0	0	0	29 de 37	0 de 0	0.0
+NGC 7662	conservar todo	40×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	A umbral	100×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	B umbral o nudo	100×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	ADR 0075	100×	37	2	6 de 35	0.0407	0	0	0	29 de 37	0 de 0	0.0
+NGC 7662	conservar todo	100×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	A umbral	200×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	B umbral o nudo	200×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+NGC 7662	ADR 0075	200×	37	2	6 de 35	0.0407	0	0	0	29 de 37	0 de 0	0.0
+NGC 7662	conservar todo	200×	37	0	0 de 37	0.0000	0	0	0	37 de 37	0 de 0	0.0
+  NGC 7662: escala propia 11.005 con 89 estrellas
+NGC 2392	A umbral	40×	63	2	3 de 61	0.0049	0	0	0	58 de 63	0 de 0	0.0
+NGC 2392	B umbral o nudo	40×	63	1	2 de 62	0.0035	0	0	0	60 de 63	0 de 0	0.0
+NGC 2392	ADR 0075	40×	63	29	25 de 34	0.0715	0	0	0	9 de 63	0 de 0	0.0
+NGC 2392	conservar todo	40×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 2392	A umbral	100×	63	2	3 de 61	0.0049	0	0	0	58 de 63	0 de 0	0.0
+NGC 2392	B umbral o nudo	100×	63	1	2 de 62	0.0035	0	0	0	60 de 63	0 de 0	0.0
+NGC 2392	ADR 0075	100×	63	29	25 de 34	0.0715	0	0	0	9 de 63	0 de 0	0.0
+NGC 2392	conservar todo	100×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 2392	A umbral	200×	63	2	3 de 61	0.0049	0	0	0	58 de 63	0 de 0	0.0
+NGC 2392	B umbral o nudo	200×	63	1	2 de 62	0.0035	0	0	0	60 de 63	0 de 0	0.0
+NGC 2392	ADR 0075	200×	63	29	25 de 34	0.0715	0	0	0	9 de 63	0 de 0	0.0
+NGC 2392	conservar todo	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+  NGC 2392: escala propia 10.862 con 79 estrellas
+NGC 7009	A umbral	40×	130	2	8 de 128	0.0374	0	0	0	118 de 128	0 de 2	0.5
+NGC 7009	B umbral o nudo	40×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
+NGC 7009	ADR 0075	40×	130	29	50 de 101	0.1213	0	0	0	51 de 128	0 de 0	0.0
+NGC 7009	conservar todo	40×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
+NGC 7009	A umbral	100×	130	2	8 de 128	0.0374	0	0	0	118 de 128	0 de 2	0.5
+NGC 7009	B umbral o nudo	100×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
+NGC 7009	ADR 0075	100×	130	29	50 de 101	0.1213	0	0	0	51 de 128	0 de 0	0.0
+NGC 7009	conservar todo	100×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
+NGC 7009	A umbral	200×	130	2	8 de 128	0.0374	0	0	0	118 de 128	0 de 2	0.5
+NGC 7009	B umbral o nudo	200×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
+NGC 7009	ADR 0075	200×	130	29	50 de 101	0.1213	0	0	0	51 de 128	0 de 0	0.0
+NGC 7009	conservar todo	200×	130	0	0 de 130	0.0000	0	0	0	128 de 128	0 de 2	0.4
+  NGC 7009: escala propia 10.885 con 59 estrellas
+NGC 6720	A umbral	40×	13	10	0 de 3	0.0064	0	3	0	0 de 2	0 de 3	0.2
+NGC 6720	B umbral o nudo	40×	13	10	0 de 3	0.0064	0	3	0	0 de 2	0 de 3	0.2
+NGC 6720	ADR 0075	40×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
+NGC 6720	conservar todo	40×	13	0	0 de 13	0.0097	0	3	3	2 de 2	2 de 11	0.6
+NGC 6720	A umbral	100×	13	10	0 de 3	0.0064	0	3	0	0 de 2	0 de 3	0.2
+NGC 6720	B umbral o nudo	100×	13	10	0 de 3	0.0064	0	3	0	0 de 2	0 de 3	0.2
+NGC 6720	ADR 0075	100×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
+NGC 6720	conservar todo	100×	13	0	0 de 13	0.0097	0	3	3	2 de 2	2 de 11	0.6
+NGC 6720	A umbral	200×	13	10	0 de 3	0.0064	0	3	0	0 de 2	0 de 3	0.2
+NGC 6720	B umbral o nudo	200×	13	10	0 de 3	0.0064	0	3	0	0 de 2	0 de 3	0.2
+NGC 6720	ADR 0075	200×	13	13	0 de 0	0.0064	0	3	0	0 de 2	0 de 0	0.0
+NGC 6720	conservar todo	200×	13	0	0 de 13	0.0097	0	3	3	2 de 2	2 de 11	0.6
+  NGC 6720: escala propia 11.105 con 204 estrellas
+NGC 3242	A umbral	40×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	B umbral o nudo	40×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	ADR 0075	40×	63	13	27 de 50	0.1234	0	0	0	23 de 63	0 de 0	0.0
+NGC 3242	conservar todo	40×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	A umbral	100×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	B umbral o nudo	100×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	ADR 0075	100×	63	13	27 de 50	0.1234	0	0	0	23 de 63	0 de 0	0.0
+NGC 3242	conservar todo	100×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	A umbral	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	B umbral o nudo	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+NGC 3242	ADR 0075	200×	63	13	27 de 50	0.1234	0	0	0	23 de 63	0 de 0	0.0
+NGC 3242	conservar todo	200×	63	0	0 de 63	0.0000	0	0	0	63 de 63	0 de 0	0.0
+  NGC 3242: escala propia 10.812 con 24 estrellas
+NGC 6210	A umbral	40×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	B umbral o nudo	40×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	ADR 0075	40×	78	18	35 de 56	0.1578	3	0	0	21 de 70	0 de 0	0.0
+NGC 6210	conservar todo	40×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	A umbral	100×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	B umbral o nudo	100×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	ADR 0075	100×	78	18	35 de 56	0.1578	3	0	0	21 de 70	0 de 0	0.0
+NGC 6210	conservar todo	100×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	A umbral	200×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	B umbral o nudo	200×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+NGC 6210	ADR 0075	200×	78	18	35 de 56	0.1578	3	0	0	21 de 70	0 de 0	0.0
+NGC 6210	conservar todo	200×	78	0	0 de 71	0.0000	0	0	0	70 de 70	1 de 1	1.0
+  NGC 6210: escala propia 11.283 con 33 estrellas
+NGC 6826	A umbral	40×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	B umbral o nudo	40×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	ADR 0075	40×	27	6	5 de 21	0.0245	0	0	0	16 de 27	0 de 0	0.0
+NGC 6826	conservar todo	40×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	A umbral	100×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	B umbral o nudo	100×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	ADR 0075	100×	27	6	5 de 21	0.0245	0	0	0	16 de 27	0 de 0	0.0
+NGC 6826	conservar todo	100×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	A umbral	200×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	B umbral o nudo	200×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+NGC 6826	ADR 0075	200×	27	6	5 de 21	0.0245	0	0	0	16 de 27	0 de 0	0.0
+NGC 6826	conservar todo	200×	27	0	0 de 27	0.0000	0	0	0	27 de 27	0 de 0	0.0
+  NGC 6826: escala propia 11.149 con 191 estrellas
+
+juntas (la mordida, la peor)
+juntas	A umbral	40×	411	14	11 de 390	0.0374	0	3	0	373 de 390	1 de 6	1.7
+juntas	B umbral o nudo	40×	411	11	2 de 393	0.0064	0	3	0	385 de 390	1 de 6	1.6
+juntas	ADR 0075	40×	411	110	148 de 297	0.1578	3	3	0	149 de 390	0 de 0	0.0
+juntas	conservar todo	40×	411	0	0 de 404	0.0097	0	3	3	390 de 390	3 de 14	2.0
+juntas	A umbral	100×	411	14	11 de 390	0.0374	0	3	0	373 de 390	1 de 6	1.7
+juntas	B umbral o nudo	100×	411	11	2 de 393	0.0064	0	3	0	385 de 390	1 de 6	1.6
+juntas	ADR 0075	100×	411	110	148 de 297	0.1578	3	3	0	149 de 390	0 de 0	0.0
+juntas	conservar todo	100×	411	0	0 de 404	0.0097	0	3	3	390 de 390	3 de 14	2.0
+juntas	A umbral	200×	411	14	11 de 390	0.0374	0	3	0	373 de 390	1 de 6	1.7
+juntas	B umbral o nudo	200×	411	11	2 de 393	0.0064	0	3	0	385 de 390	1 de 6	1.6
+juntas	ADR 0075	200×	411	110	148 de 297	0.1578	3	3	0	149 de 390	0 de 0	0.0
+juntas	conservar todo	200×	411	0	0 de 404	0.0097	0	3	3	390 de 390	3 de 14	2.0
+
+listones del ADR 0076
+A umbral	40×	U1 enteras 0.96 juntas, 0.92 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0374 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.68 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+B umbral o nudo	40×	U1 enteras 0.99 juntas, 0.95 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0064 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.59 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+ADR 0075	40×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+conservar todo	40×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+A umbral	100×	U1 enteras 0.96 juntas, 0.92 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0374 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.68 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+B umbral o nudo	100×	U1 enteras 0.99 juntas, 0.95 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0064 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.59 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+ADR 0075	100×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+conservar todo	100×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+A umbral	200×	U1 enteras 0.96 juntas, 0.92 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0374 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.68 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+B umbral o nudo	200×	U1 enteras 0.99 juntas, 0.95 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0064 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles -0.59 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+ADR 0075	200×	U1 enteras 0.38 juntas, 0.14 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) FALLA	U2 mordida 0.1578 (≤ 0,05) FALLA	U3 negros 3 FALLA	U4 (solo informa) puntos visibles 0.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye
+conservar todo	200×	U1 enteras 1.00 juntas, 1.00 la peor, 388 en 6 (≥ 0,95 y ≥ 0,90) pasa	U2 mordida 0.0097 (≤ 0,05) pasa	U3 negros 0 pasa	U4 (solo informa) puntos visibles 1.00 de 1.0 (≤ 0.5) no concluye	U5 en la débil — de 0.0 (≤ 0.1) no concluye	U6 escala a 0.283 en 7 (≤ 0,40) no concluye

@@ -26,6 +26,7 @@ NGC 6853 (PN, 201.0″): falsos nudos por arcmin² con tasa 4 y 6 %, contra estr
   200 mm 100× (mlim 14.60): débiles 36.0, falsos 1.44 a 2.16, visibles 0.40
 
 Planetarias de la capa: 136; con borde menor de 4″, 41; de 4 a 26″, 62; de más de 26″, 33 (de más de 60″, 14)
+Escala de sus parches: de 0.498 a 0.586″ por píxel
 
 Estrellas de campo tomadas por nudo dentro del borde, con tasa 4, 6 y 10 % (densidad del fixture entre 1,3 bordes y 0,75 lados)
   NGC6629 (7.8″): 8.55 de campo; 0.34 / 0.51 / 0.86
