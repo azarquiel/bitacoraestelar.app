@@ -45,10 +45,12 @@ Veredicto de una fuente que cae dentro de un objeto, por orden:
   la imagen y la capa de estrellas no lo pinta.
 - **Sin indicador no hay nudo.** Pasa con G < 15 (esas filas las sirve el Avance, que no lleva la columna), con un
   servidor que no la da, o con un valor vacío. La fuente se trata como hoy, con el relleno nuevo.
-- **Por qué 26″.** Es el borde de la mayor planetaria que juzga I2 (NGC 2392, 25,8″). En las grandes la regla falla igual
-  que en una HII: en NGC 6853 (M27, 201,0″), con 200 mm a 100×, hay 36,0 débiles por arcmin², que con un 4 a 6 % de falsos
-  dan de 1,44 a 2,16 estrellas falsas contra 0,40 visibles. De las 136 planetarias de la capa, 33 pasan de 26″: en ellas,
-  y NGC 6720 (38,1″) es una, los nudos se siguen borrando, con el relleno nuevo (`docs/validacion/898/papel.txt`).
+- **Por qué 26″.** Es el borde de la mayor planetaria que juzga I2 (NGC 2392, 25,8″). Lo que separa a las grandes es
+  cuántas estrellas de campo caen dentro, no cuántas hay por arcmin². En NGC 6853 (M27, 201,0″), con 200 mm a 100×, un 4 a
+  6 % de falsos deja 1,44 a 2,16 estrellas falsas por arcmin², repartidas por 35 arcmin²: decenas. En las 15 de borde
+  ≤ 26″ con estrellas en el repo sale menos de una por objeto, incluso con el 10 % de I1 (0,86 en NGC 6629, la peor). Las
+  otras 88 de ese tamaño están sin comprobar. De las 136 planetarias de la capa, 33 pasan de 26″: en ellas, y NGC 6720
+  (38,1″) es una, los nudos se siguen borrando, con el relleno nuevo (`docs/validacion/898/papel.txt`).
 - **Los 4,00″ acaban en el borde del objeto.** 41 de las 136 tienen un borde menor. Una estrella de fuera la pinta la capa:
   conservarla en la imagen la pintaría dos veces.
 - **El disco de otra fuente de dentro tampoco entra en los 4,00″.** No basta con conservar la central: en NGC 6210, 24 de
@@ -60,6 +62,8 @@ Veredicto de una fuente que cae dentro de un objeto, por orden:
 - **Relleno nuevo**, como [maskfill](https://arxiv.org/pdf/2312.03064): en cada pasada, los píxeles por rellenar que tocan
   uno conocido toman la mediana de los conocidos de su ventana de 3×3, todos con los valores del principio de la pasada.
   Al acabar, una media de 3×3 solo sobre lo rellenado. No tiene ningún número que ajustar.
+- **Donde se solapan** el disco de una fuente de fuera y el de una de dentro, se rellena antes el de fuera, como hoy; el de
+  dentro va encima y toma esos píxeles como conocidos.
 - **Píxeles sin dato:** los que caen en el disco de una fuente conservada, o en la parte protegida del disco de una
   borrada, se rellenan como ya se hace con las conservadas (`ps1RellenoHuecosLocal`).
 - **La central conservada no se atenúa** cuando el equipo no la alcanza. Atenuarla exige separar estrella y nebulosa, que
@@ -100,7 +104,8 @@ contesta, ARI, por turnos. «Sin respuesta» no es «sin nudos»: se repite. No 
 La referencia es la misma imagen sin borrar nada dentro del objeto.
 
 - *Luz de los 2″ centrales:* la de la imagen entre la de la referencia, sobre el cielo.
-- *Mordida:* parte de los píxeles del objeto que pierden más del 20 % de su luz.
+- *Mordida:* parte de los píxeles del objeto que pierden más del 20 % de su luz. No ve lo que tapan los discos de las
+  fuentes de fuera del objeto: la referencia también las borra.
 - *Negros:* píxeles que PS1 trae sin dato y quedan por debajo de la mitad de la mediana de lo que los rodea.
 - *Error del relleno:* las fuentes débiles se giran 90, 180 y 270° sobre el centro y se comparan relleno e imagen fuera de
   los 4″ centrales. Mediana de la diferencia relativa; cuenta el giro del medio. Los discos girados también caen sobre gas
@@ -125,7 +130,7 @@ código viejo contra nuevo, con todas las fuentes marcadas como nudo.
 | V1 | luz de los 2″ centrales ≥ 0,95 en las siete y a los tres aumentos | falla en seis |
 | V2 | mordida, a los tres aumentos, de como mucho la mitad de la de hoy a 100×: 0,245 en NGC 7662, 0,065 en 2392, 0,275 en 7009, 0,215 en 3242, 0,205 en 6210 y 0,180 en 6826; en NGC 6720, 0,040 | falla en seis |
 | V3 | ningún píxel negro | falla en cinco |
-| V4 | el error del relleno no sube más que su tolerancia en ninguna y baja más que ella en al menos cuatro | falla: no baja |
+| V4 | el error del relleno no sube más que su tolerancia en ninguna y baja más que ella en al menos cinco | falla: no baja |
 | V5 | disco de NGC 6720 entre 0,66 y 1,36 a 100 y 200× | 0,53: falla |
 | V6 | 0 píxeles distintos, y la misma lista para la capa de estrellas, en los diez objetos | — |
 | V7 | 0 veredictos distintos entre imagen y capa, en las siete y a los tres aumentos | 0: pasa |
@@ -161,15 +166,15 @@ cinco que nombra. Entre 0,05 y V2, la regla puede ir a producción y ese criteri
   V2, con el relleno nuevo y marcas puestas al azar, aprueba en las siete a la vez con probabilidad 0,00 si se reconoce el
   30 % o menos de las fuentes, 0,03 con el 50 %, 0,39 con el 60 %, 0,98 con el 73 % y 1,00 desde el 83 %
   (`docs/validacion/898/azar.txt`). V5 suspende un relleno perfecto con probabilidad 2/12 = 0,17: el listón es el mínimo y
-  el máximo de 11 sitios.
+  el máximo de 11 sitios. La potencia de V4 no se conoce: medirla con el relleno nuevo sería ya juzgarlo.
 - **Referencia no degenerada:** el exceso esperado, con las fuentes del repo, es de unos 30 a 143 en seis planetarias.
   NGC 6720 no se juzga en I2: 14 fuentes dentro contra 9,11 de campo. Si juzgan menos de 4, I2 no concluye y cuenta como
   fallo.
 - **Grados de libertad:** ninguno ajustado a las medidas de DR4. El 4,00″ es el del ADR 0070, que no concluyó: lo aceptó el
   dueño, sin validar con galaxias nuevas. El 0,1 es el de `scripts/mezcla_gaia.js`. El 26″ sale de la muestra. El relleno
-  no tiene parámetros. El 0,10 de I1 es un tope de daño, no una predicción: en un borde de 26″ (0,59 arcmin²) y un campo
-  tan poblado como el de M27 dejaría 2,1 estrellas falsas por planetaria; en las seis pequeñas medidas, 0,11 como
-  mucho.
+  no tiene parámetros. El 0,10 de I1 no es una predicción: es lo más que se acepta. En las seis pequeñas medidas deja 0,11 estrellas
+  falsas por planetaria como mucho. No es un tope para las demás: en un borde de 26″ y el campo más denso de los que hay en
+  el repo (NGC 6629) dejaría 9,50 (`docs/validacion/898/papel.txt`).
 - **Forma y amplitud:** V1 y V2 se miden antes de anclar el parche al brillo del catálogo. Después del anclaje, la luz
   borrada se reparte por el objeto y tapa la pérdida.
 - **Signo predicho:** el error del relleno baja, la mordida baja, los negros van a 0 y el disco de NGC 6720 se aclara.
@@ -194,6 +199,7 @@ cinco que nombra. Entre 0,05 y V2, la regla puede ir a producción y ese criteri
   - El radio de 4,00″: ya se sabía que la central más lejana del centro del catálogo está a 2,33″ (NGC 6720).
   - El corte de 0,1 y la pareja de condiciones: el ticket ya los midió en DR3.
   - Los umbrales de I1 (0,10), I2 (0,5) y V1 (0,95), puestos conociendo DR3 y la tabla de hoy.
+  - El límite de 26″: se puso después de ver los falsos de M27, en la primera revisión.
   - El «exceso ≥ 10» de I2: ya se sabía que NGC 6720 tiene 4,9.
   - Los listones V2, V4 y V5, puestos con las cifras de hoy delante. V2 era ≤ 0,05 en la primera versión; se cambió, antes
     de medir el indicador, al ver con marcas al azar que suspendía una regla que acertara lo previsto.
@@ -223,6 +229,11 @@ La caché del proxy no caduca, así que hay dos cambios:
   listones: la regla de nudos en planetarias grandes, la potencia de V2, las salidas sin decidir de la regla de parada y
   los bordes de los 4,00″. Los demás eran un juez que faltaba (V7), la tolerancia de V4, el azar de V5, el origen de los
   umbrales, el brazo B, lo posterior a los datos, criterios del ticket sin nombrar y cifras.
-- **Esta versión** los cierra. El indicador no se había consultado en DR4 al escribirla, ni se había mirado V4 ni V5 con el
-  código nuevo. De ese código solo se había visto la mordida con marcas al azar (`docs/validacion/898/azar.txt`).
-  Una corrida de los jueces con el código nuevo y toda fuente marcada nudo se borró sin abrir.
+- **Segunda versión, `a3c641eb`:** los cierra. El mismo subagente la dio por lista para medir, con cinco huecos de texto o
+  de fichero y ninguno en la regla. V4 había bajado de cinco planetarias a cuatro sin decirlo.
+- **Esta versión** los cierra y devuelve V4 a cinco. La potencia de V2 (`docs/validacion/898/azar.txt`) se midió con el
+  código nuevo antes de su commit (sha256 `797ac5bd1ce66c816ed9b09b9121f48469f17253a34761dbe9976f02ff51861e`): al hacerlo
+  se repite, y tiene que salir lo mismo.
+- **Qué se había visto al escribirla:** el indicador no se había consultado en DR4, ni se había mirado V4 ni V5 con el
+  código nuevo. De ese código solo se había visto la mordida con marcas al azar. Una corrida de los jueces con el código
+  nuevo y toda fuente marcada nudo se borró sin abrir.
