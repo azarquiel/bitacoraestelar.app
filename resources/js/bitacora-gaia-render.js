@@ -573,13 +573,16 @@
   /* Curva de tono y su inversa. El incremento sobre el fondo de cielo en niveles
      de pantalla es Δ = 255·2,5·log10(1 + F/Fcielo)/rango; flujoDeValor la
      invierte. Que sean inversas exactas es lo que permite meter las estrellas en
-     la cadena sin mover de sitio nada que no estuviera ya saturado. */
+     la cadena sin mover de sitio nada que no estuviera ya saturado.
+     Con log y exp y no con log10 y pow: en Chrome cuestan menos y la imagen es la misma (#929). */
   function valorDeFlujo(F, Fcielo, rango) {
-    return 255 * 2.5 * Math.log10(1 + F / Fcielo) / rango;
+    return 255 * 2.5 * Math.LOG10E * Math.log(1 + F / Fcielo) / rango;
   }
   function flujoDeValor(v, Fcielo, rango) {
-    return Fcielo * (Math.pow(10, v * rango / (255 * 2.5)) - 1);
+    return Fcielo * (Math.exp(v * rango * Math.LN10 / (255 * 2.5)) - 1);
   }
+  // ¿Lleva luz el píxel i de una capa RGB? Sin capa, no.
+  function hayLuz(capa, i) { return !!capa && (capa[i * 3] > 0 || capa[i * 3 + 1] > 0 || capa[i * 3 + 2] > 0); }
 
   /* Desvanecido de un objeto extenso al acercarse al umbral de contraste del ojo.
      En las capas calibradas barre suavemente en escala logarítmica; en las placas
@@ -727,7 +730,16 @@
          unificar cuando su flujo salga de catálogo y se mida su forma (#822). */
       var luzDifusa = difuso;
       if (Fp > 0 || ((marcado || perceptual) && difuso > 0)) difuso = sobreCielo(difuso, Fp);
-      for (var ch = 0; ch < canales; ch++) {
+      var ch;
+      // Sin luz de ninguna capa, el nivel es el del fondo. Casi todo un campo de estrellas es así (#929).
+      if (difuso === 0 && !hayLuz(estrellas, i) && !hayLuz(cruz, i)) {
+        for (ch = 0; ch < canales; ch++) salida[ch][i] = c.nivelFondo;
+        continue;
+      }
+      // Los niveles del difuso no dependen del canal.
+      var enPintado = valorDeFlujo(difuso, c.FcieloPintado, c.rango);
+      var enEstrella = c.FcieloEstrella === c.FcieloPintado ? enPintado : valorDeFlujo(difuso, c.FcieloEstrella, c.rango);
+      for (ch = 0; ch < canales; ch++) {
         var F = difuso;
         if (estrellas) {
           var v = estrellas[i * 3 + ch];
@@ -755,10 +767,7 @@
         /* El difuso, sobre FcieloPintado; lo que la estrella añade encima, sobre
            FcieloEstrella (ADR 0043, P4). Si son el mismo cielo, es
            valorDeFlujo(F, Fcielo) de siempre. */
-        var nivel = c.FcieloEstrella === c.FcieloPintado
-          ? valorDeFlujo(F, c.FcieloPintado, c.rango)
-          : valorDeFlujo(difuso, c.FcieloPintado, c.rango)
-            + valorDeFlujo(F, c.FcieloEstrella, c.rango) - valorDeFlujo(difuso, c.FcieloEstrella, c.rango);
+        var nivel = F === difuso ? enPintado : valorDeFlujo(F, c.FcieloEstrella, c.rango) + (enPintado - enEstrella);
         /* La cruz de la araña es luz extensa: pierde con la pupila de salida, sin umbral ni realce. Se suma a la luz
            ya pintada, no debajo de la estrella: debajo, con dos cielos, oscurecía el disco (ADR 0071, L882-8). */
         if (cruz && cruz[i * 3 + ch] > 0) {
