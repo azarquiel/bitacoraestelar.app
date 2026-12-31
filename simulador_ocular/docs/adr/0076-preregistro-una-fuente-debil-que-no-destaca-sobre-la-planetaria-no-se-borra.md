@@ -1,0 +1,219 @@
+Fecha: 2026-12-31
+Estado: prerregistro, sin medir en las planetarias reservadas. Producción sin cambio
+Ticket #898. Si se acepta, toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 del ADR
+`0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md`.
+
+# 0076 · Prerregistro: una fuente débil que no destaca sobre la planetaria no se borra
+
+## Contexto
+
+La regla del ADR 0075 falla en dos criterios del ticket: el disco de una débil borrada tapa nudos vecinos (148 de 297
+pierden más del 10 % de su luz) y queda parcheado por dentro (mordida de hasta 0,16 y tres píxeles negros). Los dos fallos
+tienen la misma causa: se borra demasiado. A 100× borra 110 de las 411 fuentes débiles de dentro de las siete planetarias, y
+casi todas son gas, no estrellas (`docs/validacion/898/umbral_vistas_0.1.txt`).
+
+Una estrella que apenas añade luz a la nebulosa no se ve. Borrarla hace más daño que dejarla: el hueco es mayor que ella.
+
+El 2026-12-31 el dueño aceptó, sobre la prueba exploratoria
+(`docs/referencias/nudos-y-relleno-en-planetarias.md`), el umbral del 10 % y su coste: alguna estrella débil real puede quedar
+visible dentro de la nebulosa. Eso cambia el punto 4 de la regla del ticket («estrella débil se borra»).
+
+## Decisión propuesta
+
+**Dentro de una planetaria, una fuente más débil que el límite solo se borra si su pico previsto llega al 10 % de la luz de
+la nebulosa que tiene alrededor.**
+
+Veredicto de una fuente que cae dentro de una planetaria (clase `PN`), por orden:
+
+1. Sin magnitud límite, o si la fuente no es más débil que ella: se conserva, como hoy.
+2. A 4,00″ o menos del centro y dentro del borde: se conserva, como en el 0075.
+3. Si su **parte** es menor que 0,10: se conserva.
+4. Cualquier otra se borra, con el relleno hacia dentro del 0075.
+
+**Parte** = 10^(11,0 − 0,4 G) / luz local. La luz local es la mediana de la corona de 1,5 a 3″ alrededor de la fuente, menos el
+cielo, medida en la imagen antes de borrar nada. Si la corona no tiene píxeles con dato, o no supera al cielo, la fuente se
+borra.
+
+- **El 11,0** pasa de G a pico en la imagen de PS1. Es la mediana de 679 estrellas aisladas de los campos de las siete
+  planetarias: 11,005, y por objeto de 10,812 a 11,283 (`docs/validacion/898/escala.txt`). Se midió con HiPS. STScI, de donde
+  salen las texturas del banco, da la misma luz en las tres planetarias comparadas: 1,014, 1,000 y 0,998
+  (`docs/validacion/898/origen.txt`).
+- **No usa ninguna columna del indicador de Gaia.** Funciona igual con cualquier servidor y con las filas del Avance (G < 15).
+- **Sin tope de borde.** El 0075 paraba en 26″ porque en las grandes dejaba estrellas falsas. Aquí, en una nebulosa grande y
+  débil la luz local es poca, la parte sale alta y la estrella se borra sola. Es lo que juzga U5.
+- **Un solo veredicto** para la imagen y la capa: `ps1SeConserva`, que llaman `ps1QuitarEstrellas` y `ps1FuentesEnEscena`. La
+  parte se calcula una vez por parche, antes de borrar.
+- Del 0075 siguen el centro de 4,00″, el relleno hacia dentro, la central sin atenuar y la planetaria tapada (≥ 0,6) sin dato.
+
+### Dos reglas, en orden fijo
+
+- **A:** el umbral solo, tal como está arriba.
+- **B:** el umbral o el nudo del 0075 (`astrometric_params = 3` y `ipd_gof_harmonic_amplitude` > 0,1, borde ≤ 26″). Solo cuenta
+  si A falla, según la regla de parada.
+
+Con A, la regla deja de necesitar la columna que pide el criterio 3 del ticket. La columna se queda en
+`simulador_ocular/gaia_proxy.php` mientras el dueño no retire ese criterio.
+
+### Relación con otros ADR
+
+- **0075:** si gana A, sustituye su punto 3 (los nudos). Si gana B, lo completa. Su resultado no se toca.
+- **0013** (la clase decide qué filas entran, no qué código corre): es la misma divergencia del 0075, solo para `PN`. En NGC 6888
+  y las galaxias el código no cambia.
+
+### Alternativas descartadas
+
+- **Conservar todo dentro de una planetaria.** En las seis pequeñas da lo mismo que A. Pero en las grandes y débiles deja todas
+  las estrellas del campo: en NGC 6781 se esperan 97,57 (`docs/validacion/898/reserva.txt`). U5 lo rechaza.
+- **Bajar el corte de la asimetría y unir los dos indicadores.** Con 0,2 quedan nudos tapados y se toman por nudo 95 de 1663
+  estrellas de campo (`docs/validacion/898/explora_corte.txt`).
+- **Juzgar cada estrella por su exceso de luz observado.** Sin añadir ninguna estrella, 25 de cada 100 sitios de estas nebulosas
+  ya tienen un exceso ≥ 0,55 (`docs/validacion/898/nulo.txt`): el gas parece estrella.
+
+## Prerregistro
+
+### Qué se mide
+
+`node scripts/harness_898_planetarias.js umbral 0.1 <lista>`, 200 mm, SQM 21,0, transmisión 0,9, a 40, 100 y 200×, imagen HiPS y
+Gaia DR4 (ESA o ARI). El arnés simula la regla con el código del 0075: pone la marca de «se conserva» a lo que dicta A o B, así
+que el centro, los discos y el relleno son los de producción. La salida se guardará en `docs/validacion/898/`, junto a las de las vistas.
+
+**Doce planetarias que no se han mirado para esto**, elegidas solo por catálogo y recuentos de Gaia (posición y G), sin abrir su
+imagen ni las columnas del indicador (`docs/validacion/898/reserva.txt`):
+
+| Objeto | borde | SB mag/″² | fuentes débiles dentro | de campo, esperadas | borraría A según el catálogo |
+|---|---|---|---|---|---|
+| NGC 6445 | 16,5″ | 18,2 | 20 | 21,61 | 18 |
+| NGC 6751 | 10,2″ | 17,8 | 5 | 4,50 | 2 |
+| NGC 6629 | 7,8″ | 16,8 | 9 | 6,84 | 3 |
+| NGC 6818 | 23,1″ | 17,0 | 9 | 4,11 | 1 |
+| IC 4673 | 7,5″ | 18,3 | 5 | 6,35 | 5 |
+| NGC 2440 | 8,1″ | 16,8 | 85 | 0,57 | 13 |
+| NGC 7027 | 6,9″ | 16,8 | 46 | 0,43 | 25 |
+| NGC 7026 | 9,9″ | 16,8 | 20 | 1,61 | 3 |
+| NGC 6543 | 27,0″ | 17,1 | 137 | 0,80 | 61 |
+| NGC 6804 | 17,4″ | 19,1 | 10 | 9,38 | 10 |
+| NGC 6369 | 18,9″ | 18,7 | 3 | 7,76 | 3 |
+| NGC 6781 (la débil) | 54,0″ | 20,9 | 88 | 97,57 | 88 |
+
+- **Suplentes**, en este orden: NGC 2438, NGC 6905 e IC 1295. Entran solo si a una de las doce le falta la imagen o las filas de
+  Gaia después de repetir. A NGC 6781 la suple solo IC 1295. Con menos de diez objetos, no concluye.
+- NGC 6543 y NGC 7026 tienen textura publicada: su imagen pudo verse en otros tickets.
+- **Se miden una vez.** No se reajusta nada sobre ellas. El barrido de `f` en ellas, si se corre después, solo informa.
+
+**Fuentes que se juzgan:** las de dentro, a más de 4″ del centro y más débiles que el límite, todas a la vez.
+
+- **Estrella:** `astrometric_params` ≠ 3 y asimetría ≤ 0,2. El resto es «no estrella». Solo lo usa el juez, no la regla A.
+- **Imagen ideal:** la misma, borrando solo las estrellas cuya parte, con la escala propia de esa imagen, es ≥ 0,1.
+- **Entera:** no estrella que se conserva y mantiene al menos el 0,90 de su luz (1″ de radio) respecto a la ideal.
+- **Mordida:** parte de los píxeles del objeto que pierden más del 20 % de su luz respecto a la ideal.
+- **Negro:** píxel sin dato en PS1 que queda por debajo de la mitad de la mediana de lo que lo rodea.
+- **Punto visible:** estrella conservada que, en la imagen final, sobresale ≥ 0,55 de la luz local. Se le resta el azar: lo mismo,
+  medido en los giros de 90, 180 y 270° sin fuente a menos de 2″. No usa G ni la escala. El 0,55 es el contraste más bajo que
+  distingue el ojo en las siete vistas, con 400 mm a 400× (`docs/validacion/898/explora_ojo.txt`).
+- **Escala propia:** la del 11,0, medida con las estrellas aisladas del campo de cada imagen.
+
+### Listones
+
+A los tres aumentos. En las siete vistas, a 100×:
+
+| | Se exige | A en las vistas | Regla del 0075 | Conservar todo |
+|---|---|---|---|---|
+| U1 | no estrellas enteras ≥ 0,95 juntas y ≥ 0,90 en la peor (sin la débil; objetos con ≥ 10) | 1,00 / 1,00 | **0,38 / 0,14** | 1,00 / 1,00 |
+| U2 | mordida ≤ 0,05 en la peor | 0,0058 | **0,1578** | 0,0097 |
+| U3 | ningún píxel negro | 0 | **3** | 0 |
+| U4 | solo informa: puntos visibles en las no débiles, con la regla entre conservándolo todo, ≤ 0,5 | no concluye | no concluye | no concluye |
+| U5 | lo mismo en NGC 6781, ≤ 0,1 | sin objeto | sin objeto | **1,00** por construcción |
+| U6 | escala propia a 0,40 o menos de 11,0 en todos los objetos con ≥ 10 estrellas | 0,283 | — | — |
+| U7 | conservadas que pierden más del 10 % de su luz, ≤ 0,05 | 0,00 de 400 | **0,50 de 297** | 0,00 de 404 |
+
+En negrita, lo que falla. **Mínimos para concluir:** U1, 3 objetos y 100 fuentes; U5, un exceso de 10 puntos visibles
+conservándolo todo; U6, 10 objetos; U7, 100 fuentes. Las cifras son de `docs/validacion/898/umbral_vistas_0.1.txt`.
+
+**Regla de parada.**
+
+- «No concluye» cuenta como fallo, salvo en U4, que solo informa.
+- **A pasa U1, U2, U3, U5, U6 y U7:** A se escribe en el código.
+- **A falla en alguno de U1, U2, U3 o U7, y B los pasa todos:** B se escribe en el código.
+- **Cualquier otro caso:** decide el dueño. No se reajusta ni el 0,10, ni el 11,0, ni ningún listón. Un fallo de A en U5 o U6 lo
+  tiene también B, que conserva lo mismo o más.
+- Mientras el dueño no acepte, sigue en producción el código de hoy.
+
+**Con la regla ya en el código**, antes de pedir la aceptación:
+
+- **C1.** 0 píxeles distintos y la misma lista para la capa en NGC 6888 y las nueve galaxias del V6 del 0075.
+- **C2.** 0 veredictos distintos entre imagen y capa, con todas las fuentes a la vez, en las siete vistas y las reservadas.
+- **C3.** El disco de la estrella de G 15,56 de NGC 6720, entre 0,66 y 1,36 a 100 y 200× (el V5 del 0075). A la borra: su parte
+  es 2,62.
+- **C4.** El código da lo mismo que el arnés: las mismas fuentes borradas en las siete vistas.
+
+Si falla C1, C2 o C4, el código está mal y se arregla. Si falla C3, decide el dueño.
+
+**Test que lo fija:** `scripts/test_planetarias_central_nudos.js`, con una fuente a cada lado del 0,10, una sin luz local y NGC 7662 a
+200 mm y 40×.
+
+## Resultado
+
+Sin medir.
+
+## Puntos de `CODING_STANDARDS.md` § Prerregistros
+
+Cifras del barrido: regla A a 100×, un fichero por valor de `f`, de `docs/validacion/898/umbral_vistas_0.txt` a
+`docs/validacion/898/umbral_vistas_2.txt`.
+
+- **Caso malo rechazado:** hay dos, uno por cada lado.
+  - *Borrar de más* (regla del 0075): lo rechazan U1, U2, U3 y U7, con las cifras de la tabla.
+  - *Borrar de menos* (conservar todo): lo rechaza solo U5, con 1,00 contra 0,1. Borrar una estrella de cada dos lo aprueba U5 con
+    probabilidad 0,06 como mucho, y U4 con 0,45 a 0,59: por eso U4 no decide (`docs/validacion/898/potencia.txt`).
+  - *Escala equivocada:* un error de 0,40 mueve el 0,10 efectivo a 0,040 o a 0,25. Ver el punto siguiente.
+- **Potencia en todo el rango libre:** no se ajusta ningún parámetro en las reservadas. Lo que puede variar es la escala, que equivale
+  a mover `f`:
+
+  | `f` | U1 juntas / la peor | U2 | U3 | U7 | |
+  |---|---|---|---|---|---|
+  | 0,02 | 0,74 / 0,33 | 0,1281 | 7 | 0,19 | falla |
+  | 0,03 | 0,83 / 0,56 | 0,1113 | 7 | 0,14 | falla |
+  | 0,035 | 0,89 / 0,60 | 0,0729 | 5 | 0,10 | falla |
+  | 0,04 | 0,96 / 0,92 | 0,0374 | 0 | 0,03 | pasa |
+  | 0,05 | 0,99 / 0,95 | 0,0088 | 0 | 0,01 | pasa |
+  | 0,10 | 1,00 / 1,00 | 0,0058 | 0 | 0,00 | pasa |
+  | 0,25 | 1,00 / 1,00 | 0,0000 | 0 | 0,00 | pasa |
+
+  Los cuatro fallan justo por debajo de 0,04: es el borde que vigila U6. Por arriba no falla ninguno, ni con `f` = 2: ese lado solo lo
+  vigila U5.
+- **Potencia de U5** (`docs/validacion/898/potencia.txt`): concluye con probabilidad 1,00 si la nebulosa junto a las fuentes tiene el
+  brillo de catálogo o hasta 2 mag más, y 0,82 con 3 mag más. Si concluye, A pasa con probabilidad 1,00 hasta 2 mag y 0,67 con 3. En
+  la peor esquina (3 mag y escala 0,65) concluye 0,41.
+- **Referencia no degenerada:** los mínimos de la tabla. En U1 se esperan cuatro objetos con diez o más no estrellas (NGC 2440, 7027,
+  7026 y 6543: 288 fuentes, 3,41 de campo). U5 juzga un solo objeto: no dice nada de otras nebulosas débiles, y así se escribirá.
+- **Grados de libertad:** ninguno ajustado en las reservadas. El 0,10 y el 11,0 vienen de las siete vistas.
+- **Forma y amplitud:** los jueces comparan la imagen con ella misma, antes de anclar el parche al brillo del catálogo. U1, U2 y U7 son
+  cocientes de luz del mismo sitio. La amplitud, que es la escala de G a pico, se juzga aparte en U6.
+- **Signo predicho:**
+
+  | Hipótesis | U1 | U2 | U5 | U7 |
+  |---|---|---|---|---|
+  | El gas junto a las fuentes brilla más que la media de catálogo, como en las vistas (75 borradas previstas, 4 de verdad) | ≥ 0,95 | baja, ≤ 0,05 | ≈ 0 | ≈ 0 |
+  | En las reservadas vale el brillo de catálogo | 0,65: borra 102 de 288 | sube | ≈ 0 | sube |
+  | La escala real es menor que 11,0 | baja | sube | ≈ 0 | sube |
+  | La escala real es mayor que 11,0 | igual | igual | sube | igual |
+
+  La predicción es la primera fila. El objeto con más riesgo es NGC 7027: con el brillo de catálogo perdería 25 de 46.
+- **Alcance:** solo planetarias, 200 mm e imagen HiPS. Quedan dos leyes de borrado (con umbral en planetarias; sin él en el resto) y
+  dos de relleno. La deuda de las cuatro está en el #918. No se juzga el centro de 2″ (V1 del 0075): la regla no lo cambia.
+- **Controles del mismo régimen:** las reservadas son del mismo tipo que las vistas: once con SB de 16,8 a 19,1, más una débil. Las
+  vistas tienen de 16,8 a 17,6. NGC 6445, 6751, 6629, 6818, IC 4673, NGC 6804 y 6369 añaden el campo denso que faltaba.
+- **Juez que no supone la constante:** U3, U5 y la escala de U6 no usan el 0,10. U1, U2 y U7 comparan con la imagen ideal, que sí borra
+  las estrellas de parte ≥ 0,1. No decide el barrido: los valores de 0,04 a 2 pasan con ese juez fijo.
+- **Control nulo medido:** el azar de los puntos visibles se mide en la misma imagen, en sitios sin fuente. En las vistas, 0,25 de 229
+  sitios sin estrella llegan a 0,55, de 0,00 en NGC 7662 a 0,96 en NGC 6210 (`docs/validacion/898/nulo.txt`). Para la mordida y los negros
+  el nulo es conservar todo: 0,0097 y 0.
+- **Qué es posterior a los datos:**
+  - El 0,10: se eligió con las siete planetarias a la vista. Lo aceptó el dueño el 2026-12-31. Su única razón independiente es que
+    queda 5 veces por debajo del contraste más bajo que distingue el ojo (0,55).
+  - El 11,0 y todos los listones, U7 incluido, puestos conociendo la tabla de las vistas.
+  - El 0,40 de U6: es la distancia a la que el barrido de las vistas empieza a fallar.
+  - Que U4 solo informe: se decidió al ver su potencia, antes de mirar ninguna reservada.
+
+## Revisión del prerregistro
+
+Pendiente.
