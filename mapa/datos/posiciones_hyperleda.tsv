@@ -8,7 +8,8 @@
 # Las diez del final tampoco están redondeadas (#924): el RC3 las pone a entre 4,6 y 8,5″ de su núcleo, y el simulador lo tomaba por una estrella.
 # Regla en el ADR 0074 del simulador: HyperLEDA si queda a 2″ o menos de la fuente de Gaia del núcleo (A 0738+49, NGC 1068 y NGC 931); si no,
 # NED (ObjectLookup por PGC), con la misma distancia y con referencia anterior a 2016 (las otras siete). Consulta del 2026-12-31, VII/237 y
-# VII/155 en vizier.idia.ac.za. No cumplen la regla y siguen con la posición del RC3: UGC 6132, NGC 1275, NGC 3031 y NGC 2470.
+# VII/155 en vizier.idia.ac.za. No cumplen la regla y siguen con la posición del RC3: UGC 6132, NGC 1275 y NGC 3031, por el año de la
+# referencia de NED; y NGC 2470, cuya fuente de Gaia se mueve como una estrella de la Vía Láctea.
 # Van todas las redondeadas de los cuatro rc3_*.tsv que el generador puede usar, también las que hoy no entran: cuáles son compañeras depende de su posición.
 # nombre	alt	AR	Dec	PGC
 NGC 3223	ESO 375- 12	10 21 35.3	-34 16 02	30308
