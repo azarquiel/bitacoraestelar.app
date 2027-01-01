@@ -70,6 +70,7 @@ var GENERADOR = 'gen_dso_texturas 3';   // 3: campo vecino según el lado public
 var SONDEO = 'PS1 DR2 3π stack';
 var MANIFIESTO = path.join(RAIZ, 'simulador_ocular', 'resources', 'js', 'dso-texturas-datos.js');
 var FIXTURES = path.join(RAIZ, 'scripts', 'fixtures', 'dso');
+var DSO = path.join(RAIZ, 'simulador_ocular', 'dso');
 var INFORME = path.join(RAIZ, 'simulador_ocular', 'docs', 'validacion', 'dso_texturas_informe.md');
 
 /* Umbral de la lista de revisión, del §5 fase 0 del objetivo: por encima de esta
@@ -244,7 +245,8 @@ function motivoAusencia(f) {
    viven en `scripts/fixtures/dso/` (van en git, son la entrada de los tests) y
    las demás en `simulador_ocular/dso/`, y generar en uno no puede borrar del
    manifiesto lo que está en el otro. Si un objeto está en los dos, manda el
-   directorio de salida, que es el que se acaba de escribir.
+   directorio de salida, que es el que se acaba de escribir —salvo que esta
+   corrida haya resuelto otra versión (`resueltas`, #921)—.
    Ordenado por RA, como el resto de catálogos. */
 function sidecars(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -276,6 +278,7 @@ function escribirFila(dir, nombre, motivo, ra, dec, v, auditoria) {
   if (auditoria) s.auditoria = auditoria;
   fs.writeFileSync(path.join(dir, PS1.ps1IdTextura(nombre) + '.' + v + '.fila.json'),
     JSON.stringify(s, null, 1) + '\n');
+  resueltas[v] = true;
 }
 
 /* LA regla de reanudación, en un solo sitio: un objeto está resuelto si tiene su
@@ -335,9 +338,9 @@ function filasControl() {
    misma textura, así que ahí no hay nada que caducar. Si mandara la textura, un
    parche viejo en disco resucitaría la imagen que el veredicto acaba de
    rechazar. Prioridad: veredicto medido > textura > el resto de veredictos, y a
-   igualdad manda el directorio de salida, que es el recién escrito. Revisar el
-   veredicto es borrar su `.fila.json`, igual que con `sin-cobertura`: la
-   siguiente ejecución lo vuelve a pedir y lo vuelve a juzgar. */
+   igualdad decide `mandaSobre`. Revisar el veredicto es borrar su `.fila.json`,
+   igual que con `sin-cobertura`: la siguiente ejecución lo vuelve a pedir y lo
+   vuelve a juzgar. */
 function rangoSidecar(s) {
   if (s.modelo !== 'fila') return 1;
   return s.motivo === 'ausencia-excesiva' ? 2 : 0;
@@ -350,13 +353,23 @@ function numGenerador(s) {
   return m ? +m[1] : 0;
 }
 
+/* Las versiones que ESTA corrida ha escrito —textura o fila— o ha dado por
+   buenas porque ya estaban en disco (#921). El hash lleva dentro el nombre del
+   objeto, así que basta como clave. Solo ordena sidecars que existen: no añade
+   filas. */
+var resueltas = {};
+
 /* ¿Manda `s` sobre `v`, siendo los dos sidecars del mismo objeto?
-   Todo sale del CONTENIDO del sidecar, que es lo que versiona git (#369): la
+   A igual rango, la que ha resuelto la corrida: si los parámetros vuelven a una
+   versión que seguía en disco, su sidecar no se reescribe (ADR 0026) y por
+   generador o por fechas ganaría la obsoleta (#921).
+   Lo demás sale del CONTENIDO del sidecar, que es lo que versiona git (#369): la
    fecha del fichero la pone el checkout, y dos checkouts del mismo commit
    elegían versiones distintas. El último criterio, el hash, no dice cuál es la
    nueva (68f9ca0); solo hace el orden total, para que no decida readdir. */
 function mandaSobre(s, v) {
   if (rangoSidecar(s) !== rangoSidecar(v)) return rangoSidecar(s) > rangoSidecar(v);
+  if (!resueltas[s.version] !== !resueltas[v.version]) return !!resueltas[s.version];
   if (s._prio !== v._prio) return s._prio > v._prio;
   if (numGenerador(s) !== numGenerador(v)) return numGenerador(s) > numGenerador(v);
   /* `escrito` (textura y fila) desempata dos republicaciones del mismo día; un
@@ -373,9 +386,11 @@ function mandaSobre(s, v) {
 function sidecarsUnicos(dir) {
   var porNombre = {};
   var deFixtures = sidecars(FIXTURES).map(function (s) { s._prio = 0; return s; });
-  var deSalida = (dir === FIXTURES ? [] : sidecars(dir)).map(function (s) { s._prio = 1; return s; });
+  /* Generar en las fixtures no quita el banco del manifiesto. */
+  var deSalida = sidecars(dir === FIXTURES ? DSO : dir).map(function (s) { s._prio = 1; return s; });
   /* Criterios, en este orden: el rango (una fila `ausencia-excesiva` manda
-     sobre una imagen), el directorio (salida sobre fixtures), el generador y las
+     sobre una imagen), la versión que ha resuelto esta corrida (#921), el
+     directorio (salida sobre fixtures), el generador y las
      fechas que van DENTRO del sidecar (`escrito`, `fuente.descargado`), nunca
      la del fichero (#369). Una fecha hacía falta: una republicación deja en disco el sidecar
      viejo y el nuevo del mismo objeto, los dos de rango 1, y el desempate era
@@ -552,6 +567,7 @@ function generar(nombre, dir) {
   var plan = planDe(f, dir);
   if (plan.resuelto) {
     var r = plan.resuelto;
+    resueltas[r.v] = true;
     console.log('ya estaba' + (r.y.estado === 'fila' ? ' (fila)' : '') + ': ' + plan.id + '.' + r.v +
       ' en ' + path.relative(RAIZ, r.y.dir));
     return Promise.resolve(r.y.estado);
@@ -920,6 +936,7 @@ function publicar(f, gal, p, vecinoHecho, marco, id, dir) {
            hash de versión no los cubre. Nacen cuando haya algo que poner. */
       };
       fs.writeFileSync(base + '.json', JSON.stringify(sidecar, null, 1) + '\n');
+      resueltas[v] = true;
 
       var kb = Math.round(bytesPng / 1024);
       console.log(gal.nombre + ' → ' + path.basename(base) + '.png  ' +
@@ -1280,7 +1297,7 @@ module.exports = { version: version, filaDe: filaDe, motivoAusencia: motivoAusen
                    BLOQUE_FRAC: BLOQUE_FRAC, BLOQUE_RELLENO: BLOQUE_RELLENO,
                    escribirManifiesto: escribirManifiesto, escribirInforme: escribirInforme,
                    textoManifiesto: textoManifiesto, textoInforme: textoInforme,
-                   DSO: path.join(RAIZ, 'simulador_ocular', 'dso'),
+                   DSO: DSO,
                    filasControl: filasControl, generar: generar, cubiertas: cubiertas,
                    GENERADOR: GENERADOR, FIXTURES: FIXTURES, MANIFIESTO: MANIFIESTO,
                    INFORME: INFORME };
@@ -1307,8 +1324,8 @@ function publicarIphas(ruta) {
   var vecino = { anilloArcmin: [4, 6], cielo: J.cielo, sigma: J.sigma, px: J.pxAnillo, fracNaN: J.fracNaN };
   return publicar(f, gal, p, vecino, null, PS1.ps1IdTextura(gal.nombre), FIXTURES).then(function () {
     // De simulador_ocular/dso + fixtures, como cualquier tirada: no pierde ninguna fila.
-    console.log('manifiesto: ' + escribirManifiesto(path.join(RAIZ, 'simulador_ocular', 'dso')) + ' fila(s)');
-    escribirInforme(path.join(RAIZ, 'simulador_ocular', 'dso'));
+    console.log('manifiesto: ' + escribirManifiesto(DSO) + ' fila(s)');
+    escribirInforme(DSO);
   });
 }
 if (arg('--iphas', '')) {

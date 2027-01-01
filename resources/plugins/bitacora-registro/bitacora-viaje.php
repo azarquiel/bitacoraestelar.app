@@ -114,26 +114,31 @@ function bitacora_viaje_dia_siguiente( $dia ) {
  * sabe—. Y vale aunque el convenio de mediodía la coloque en otra noche, que es
  * lo que pasa cuando la salida se alarga más allá de las 12:00.
  *
- * Solo cuando NINGUNA ventana lo contiene se vuelve al reparto de siempre, el de
- * la noche: es el caso de las fichas que no dicen sus horas, y el de la hora que
- * cae en el hueco entre dos salidas.
+ * Si NINGUNA lo contiene, manda la que estaba abierta a esa hora aunque su ficha
+ * no lo diga del todo (bitacora_viaje_abierta): la segunda salida de una noche
+ * partida no puede perder sus objetos en favor de la primera, ya cerrada.
+ *
+ * Y si tampoco hay ninguna, se vuelve al reparto de siempre, el de la noche: es
+ * el caso de las fichas que no dicen sus horas, el de la hora que cae en el hueco
+ * entre dos salidas y el del objeto que se pasa unos minutos del fin.
  *
  * Si dos ventanas se pisan salen las dos, porque eso NO es una elección sino un
  * error en las fichas —el observador no pudo estar en las dos a la vez— y quien
  * lo pinta tiene que poder cantarlo.
  *
- * Las que ni contienen el instante ni son de su noche se descartan: pertenecen
+ * Las que ni estaban abiertas en el instante ni son de su noche se descartan: pertenecen
  * a otra salida y ofrecerlas sería invitar a colgar el objeto donde no va.
  *
  * @param array  $viajes Filas de viajes del observador, de noches cercanas.
  * @param string $fecha  'YYYY-MM-DD' de la observación (hora local de la base).
  * @param string $hora   'HH:MM' de la observación, o '' si no se registró.
- * @return array Las que contienen el instante; si ninguna, las de su noche.
+ * @return array Las que contienen el instante; si ninguna, las abiertas; si no, las de su noche.
  */
 function bitacora_viajes_candidatos( $viajes, $fecha, $hora ) {
     $noche    = bitacora_viaje_noche( $fecha, $hora );
     $instante = bitacora_viaje_instante( $fecha, $hora );
     $dentro   = array();
+    $abierta  = array();
     $fuera    = array();
     foreach ( (array) $viajes as $viaje ) {
         $fila    = (array) $viaje;
@@ -141,11 +146,37 @@ function bitacora_viajes_candidatos( $viajes, $fecha, $hora ) {
         $suya    = ( null !== $noche ) && isset( $fila['noche'] ) && (string) $fila['noche'] === $noche;
         if ( $ventana && $instante >= $ventana['ini'] && $instante <= $ventana['fin'] ) {
             $dentro[] = $viaje;
+        } elseif ( null !== $instante && bitacora_viaje_abierta( $fila, $instante ) ) {
+            $abierta[] = $viaje;
         } elseif ( $suya ) {
             $fuera[] = $viaje;
         }
     }
-    return $dentro ? $dentro : $fuera;
+    return $dentro ? $dentro : ( $abierta ? $abierta : $fuera );
+}
+
+/**
+ * Si la salida estaba abierta a esa hora leyendo su ficha con manga ancha: sin
+ * fin, sigue abierta hasta el mediodía; y si empezó de madrugada, su noche puede
+ * ser la fecha del reloj en vez de la del día anterior.
+ */
+function bitacora_viaje_abierta( $fila, $instante ) {
+    if ( null === bitacora_viaje_hora( isset( $fila['fin'] ) ? $fila['fin'] : '' ) ) {
+        $fila['fin'] = '11:59';
+    }
+    $ventana = bitacora_viaje_ventana( $fila );
+    if ( ! $ventana ) {
+        return false;
+    }
+    if ( $instante >= $ventana['ini'] && $instante <= $ventana['fin'] ) {
+        return true;
+    }
+    if ( substr( $ventana['ini'], 11 ) >= '12:00' ) {
+        return false;
+    }
+    $fila['noche'] = bitacora_viaje_noche( $fila['noche'], '00:00' );   // el día anterior
+    $ventana       = bitacora_viaje_ventana( $fila );
+    return $ventana && $instante >= $ventana['ini'] && $instante <= $ventana['fin'];
 }
 
 /**

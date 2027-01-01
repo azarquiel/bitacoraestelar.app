@@ -100,6 +100,8 @@ var antes = fs.readFileSync(G.MANIFIESTO, 'utf8');
 var m = G.textoManifiesto(G.DSO), n = m.filas;
 var despues = m.texto;
 ok(antes === despues, 'regenerarlo no cambia un byte (' + n + ' fila(s))');
+ok(G.textoManifiesto(G.FIXTURES).texto === despues,
+   'ni con `--dir scripts/fixtures/dso`: el banco no se cae del manifiesto');
 function sidecarsDe(d) {
   return fs.existsSync(d) ? fs.readdirSync(d).filter(function (f) { return /\.json$/.test(f); }) : [];
 }
@@ -474,10 +476,10 @@ ok(casos369.every(function (c) {
      'el banco publicado da el mismo manifiesto con los mtime en otro orden');
   fs.rmSync(copia, { recursive: true, force: true });
   /* Una sola versión por objeto en lo que va a git. Las fechas del sidecar
-     dicen cuál se escribió después, no cuál es la vigente: si los parámetros
-     vuelven a una versión que sigue en disco, el generador no la reescribe y
-     ganaría la otra. Con una sola no hay desempate; quien republica borra la
-     vieja. */
+     dicen cuál se escribió después, no cuál es la vigente: eso solo lo sabe la
+     corrida que la resuelve (#921), y quien reconstruya el manifiesto del disco
+     sacaría la otra. Con una sola no hay desempate; quien republica borra la
+     que sobra. */
   [G.DSO, G.FIXTURES].forEach(function (dir) {
     var veces = {}, repetidos = [];
     fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) {
@@ -491,10 +493,79 @@ ok(casos369.every(function (c) {
   });
 })();
 
+/* #921: los parámetros vuelven a una versión que ya estaba en disco. El generador
+   la da por buena sin reescribirla (los sidecars son inmutables, ADR 0026), así
+   que por fechas ganaría la otra, que ya no es la de nadie. Manda la que ha
+   resuelto la corrida; sin corrida, el desempate de siempre. Por la puerta de
+   `generar`, y con el nombre de otra versión en el sitio de la obsoleta. */
+function prueba921() {
+  var OBSOLETA = 'bbbbbbbb', id = PS1.ps1IdTextura('NGC 5194');
+  var vigente = G.version(M51, PS1.ps1SalidaParche(M51.ladoArcmin));
+  function escribe(dir, nombre, v, extra) {
+    fs.writeFileSync(path.join(dir, PS1.ps1IdTextura(nombre) + '.' + v + '.json'), JSON.stringify(Object.assign({
+      nombre: nombre, version: v, generador: G.GENERADOR, ra: 10, dec: 40, ancho: 180, alto: 180,
+      escalaAs: 0.5, ladoArcmin: 1.5, auditoria: { fracAusencia: 0 } }, extra)));
+  }
+  function declarada(gen, dir, nombre) {
+    return (new Function('window', gen.textoManifiesto(dir).texto + ';return window.BITACORA_DSO_TEXTURAS;'))({})
+      .filter(function (f) { return f[0] === nombre; })[0][2];
+  }
+  console.log('\nLos parámetros vuelven a una versión que ya estaba: manda la que resuelve la corrida:');
+  var dos = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-921-dos-'));
+  var fix = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-921-fix-'));
+  var nueva = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dso-921-nueva-'));
+  escribe(dos, 'NGC 5194', vigente, { escrito: '2026-12-21T09:00:00.000Z' });
+  fs.writeFileSync(path.join(dos, id + '.' + vigente + '.png'), 'no es un PNG, y da igual');
+  escribe(dos, 'NGC 5194', OBSOLETA, { escrito: '2026-12-21T17:00:00.000Z' });
+  escribe(fix, 'NGC 5194', OBSOLETA, { escrito: '2026-12-21T17:00:00.000Z' });
+  var antes = fs.readFileSync(path.join(dos, id + '.' + vigente + '.json'), 'utf8');
+  ok(declarada(G, dos, 'NGC 5194') === OBSOLETA, 'solo del disco, sin corrida: la escrita después, como siempre');
+
+  /* Recién generada, sin red: otra instancia del generador con la descarga
+     cambiada por un parche sintético. La obsoleta es de un generador MAYOR, que
+     es lo que queda al deshacer una subida de `GENERADOR`. */
+  var LB = require.resolve('./lib_bajar_parche.js'), GEN = require.resolve('./gen_dso_texturas.js');
+  var lb = require.cache[LB], gen = require.cache[GEN];
+  function parche(ra, dec, lado, salida) {
+    var d = new Float32Array(salida * salida);
+    for (var i = 0; i < d.length; i++) d[i] = (i * 7919 % 101) / 100;
+    return Promise.resolve({ ancho: salida, alto: salida, datos: d, escalaAs: lado * 60 / salida,
+                             celdasPedidas: 1, celdasCosidas: 1 });
+  }
+  require.cache[LB] = { exports: function () { return { bajar: parche, bajarNativo: parche }; } };
+  delete require.cache[GEN];
+  var G2 = require(GEN);
+  require.cache[LB] = lb; require.cache[GEN] = gen;
+  escribe(nueva, 'NGC0040', OBSOLETA, { generador: 'gen_dso_texturas 99', escrito: '2026-12-21T17:00:00.000Z' });
+
+  return G.generar('NGC 5194', dos).then(function (e) {
+    ok(e === 'ya' && declarada(G, dos, 'NGC 5194') === vigente,
+       'resuelta en disco (`ya`): el manifiesto declara la de los parámetros, no la escrita después');
+    ok(fs.readFileSync(path.join(dos, id + '.' + vigente + '.json'), 'utf8') === antes,
+       'y su sidecar no se ha tocado');
+    return G.generar('NGC 5194', fix);
+  }).then(function (e) {
+    ok(e === 'ya' && declarada(G, fix, 'NGC 5194') === vigente,
+       'resuelta en las fixtures, con la obsoleta en el directorio de salida: también');
+    return G2.generar('NGC0040', nueva);
+  }).then(function (e) {
+    var v = declarada(G2, nueva, 'NGC0040');
+    ok(e === 'nuevo' && v !== OBSOLETA && fs.existsSync(path.join(nueva, 'NGC0040.' + v + '.png')),
+       'recién generada con un `GENERADOR` menor que el de la obsoleta: también');
+    /* Y el veredicto sin imagen, que lo escribe otra función. */
+    var fila = { modelo: 'fila', motivo: 'sin-cobertura', generador: 'gen_dso_texturas 99' };
+    escribe(nueva, 'NGC 9998', OBSOLETA, fila);
+    G2.escribirFila(nueva, 'NGC 9998', 'sin-cobertura', 10, 40, 'cccccccc');
+    ok(declarada(G2, nueva, 'NGC 9998') === 'cccccccc', 'y una fila sin imagen recién escrita: también');
+    [dos, fix, nueva].forEach(function (d) { fs.rmSync(d, { recursive: true, force: true }); });
+  });
+}
+
 console.log('\nEl informe sale de lo escrito:');
 var infAntes = fs.readFileSync(G.INFORME, 'utf8');
 var inf = G.textoInforme(G.DSO);
 ok(infAntes === inf.texto, 'regenerarlo no cambia un byte');
+ok(G.textoInforme(G.FIXTURES).texto === inf.texto, 'ni con `--dir scripts/fixtures/dso`');
 /* El volumen sale del peso que declara cada sidecar (#258), no de los PNG, que
    no están en git: si alguno se quedara sin declararlo, el informe lo diría en
    su propia línea en vez de restarlo del total en silencio. */
@@ -806,7 +877,7 @@ ok(vCaja.dir === 'N' && vCaja.difusaDentro === null,
    'la vecina se juzga con el recorte de catálogo (' + vCaja.dir + ', ' + vCaja.difusaDentro + ')');
 
 var png = fs.readFileSync(path.join(G.FIXTURES, PS1.ps1IdTextura('NGC 5194') + '.' + vBanco + '.png'));
-P16.leer(png).then(function (img) {
+prueba921().then(function () { return P16.leer(png); }).then(function (img) {
   ok(!!img && img.ancho === sc.ancho && img.alto === sc.alto,
      'el PNG se lee y mide lo que declara el sidecar');
   if (!img) return;
