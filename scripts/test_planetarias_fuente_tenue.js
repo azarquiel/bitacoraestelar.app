@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* #898, ADR 0075 y 0076: qué fuentes de Gaia se quedan en la imagen de una planetaria y cómo se rellena lo que
-   se borra. Imagen sintética, sin red:  node scripts/test_planetarias_central_nudos.js */
+   se borra. Imagen sintética, sin red:  node scripts/test_planetarias_fuente_tenue.js */
 'use strict';
 global.window = {};
 require('../resources/js/bitacora-gaia-render.js');
@@ -70,6 +70,13 @@ var huecos = Float32Array.from(NEB);
  ['en los 4″ centrales, bajo el disco de una vecina', [fila(6, 0, 17), fila(12, 0, 17)], 1]].forEach(function (c) {
   var r = corre(PN, c[1], huecos.map(function (v) { return c[2] * v; }));
   ok(r.out.every(function (v) { return v === v; }) && [12, 13, 2, 3].every(function (e) { var i = d.px(e, 0); return r.out[i] > 0.5 * c[2] * NEB[i]; }), c[0] + ': ninguno queda vacío ni negro');
+});
+
+console.log('Tapada por una estrella brillante de fuera: se queda sin dato y sus estrellas las pinta la capa');
+['PN', 'SNR'].forEach(function (clase) {
+  var r = corre(gal(clase, 12), [fila(30, 0, 8), fila(0, 0, 16), fila(12, 0, 16.4), fila(-12, 0, 13)], VIVA);
+  ok(r.out[r.px(0, 0)] !== r.out[r.px(0, 0)] && r.out[r.px(-12, 0)] !== r.out[r.px(-12, 0)], clase + ': la imagen queda sin dato');
+  ok(r.capa.length === 0, clase + ': la capa no excluye ninguna (excluye ' + r.capa.length + ')');
 });
 
 console.log('Fuera de las planetarias no cambia nada');

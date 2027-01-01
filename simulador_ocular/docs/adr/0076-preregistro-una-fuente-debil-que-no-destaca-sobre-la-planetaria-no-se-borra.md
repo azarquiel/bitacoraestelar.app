@@ -1,7 +1,7 @@
 Fecha: 2026-12-31
 Estado: aceptado como excepción por el dueño el 2026-12-31, **post hoc** (**A y B fallan U1, U2 y U3**; pasan U5, U6 y U7; U4 no concluye). En la rama del #898, sin llegar a producción; lo que falla sigue en #938
-Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 del ADR
-`0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md`.
+Enmienda a: `0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md` (quita su punto 3, los nudos; siguen la central y el relleno)
+Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`. Sucede a la salida 3 de ese ADR.
 
 # 0076 · Prerregistro: una fuente débil que no destaca sobre la planetaria no se borra
 
@@ -60,7 +60,8 @@ borra.
   si A falla, según la regla de parada. En NGC 6543 B no puede ayudar: su borde es 27,0″ y ahí B da lo mismo que A.
 
 Con A, la regla deja de necesitar la columna que pide el criterio 3 del ticket. La columna se queda en
-`simulador_ocular/gaia_proxy.php` mientras el dueño no retire ese criterio.
+`simulador_ocular/gaia_proxy.php` mientras el dueño no retire ese criterio. (Lo retiró el 2027-01-01: ver «Aceptación y
+comprobación del código».)
 
 ### Relación con otros ADR
 
@@ -108,7 +109,8 @@ imagen ni las columnas del indicador (`docs/validacion/898/reserva.txt`):
 - **La SB de 16,8 es el tope del catálogo** para las compactas (`MU_MIN_COMPACTA`, en `scripts/gen_nebulosas.py`), no una medida. En
   NGC 6629, 2440 y 7027 la última columna es una cota alta.
 - **NGC 7026 no se juzga.** Una estrella de G 9,26 a 29″ la tapa entera, y con 0,6 o más producción deja la planetaria sin dato y la
-  pinta con el modelo: ahí la regla no actúa. Por lo mismo no se juzga ninguna otra tapada en 0,6 o más. Las once y las tres suplentes
+  pinta con el modelo: ahí la regla no actúa (en la capa de estrellas sí actuaba; corregido
+  el 2027-01-01, más abajo). Por lo mismo no se juzga ninguna otra tapada en 0,6 o más. Las once y las tres suplentes
   dan 0,00 (`docs/validacion/898/tapadas.txt`, sin imagen). NGC 7026 estaba en la lista hasta la segunda revisión; no entra otra por ella.
 - **Suplentes**, en este orden: NGC 2438, NGC 6905 e IC 1295. Entran solo si a una de las once le falta la imagen o las filas de
   Gaia después de tres intentos separados al menos diez minutos. A NGC 6781 la suple solo IC 1295. Con menos de diez objetos, no
@@ -181,7 +183,7 @@ delante sería elegir el listón después.
 
 Si falla C1, C2 o C4, el código está mal y se arregla. Si falla C3, decide el dueño.
 
-**Test que lo fija:** `scripts/test_planetarias_central_nudos.js`, con una fuente a cada lado del 0,10, una sin luz local y NGC 7662 a
+**Test que lo fija:** `scripts/test_planetarias_fuente_tenue.js`, con una fuente a cada lado del 0,10, una sin luz local y NGC 7662 a
 200 mm y 40×.
 
 ## Resultado
@@ -277,10 +279,19 @@ La regla está en `resources/js/bitacora-ps1.js` (`ps1Tenue` y `ps1SeConserva`).
 
 - **Lo que C2 no juzga:** 150 fuentes sobre píxeles sin dato y 72, 72 y 73 tapadas por el disco de otra borrada.
 - **C3 mira la mitad de dentro del disco,** como el V5 del 0075. La de fuera sale 2,68 y no se juzga: su control nulo llega a 7,52.
+- **Planetaria tapada, corregido el 2027-01-01.** Si una estrella de fuera tapa 0,6 o más, la foto va sin dato, pero la capa seguía sin
+  pintar las fuentes «que se quedan en la foto»: desaparecían de las dos. Ahora las pinta la capa (`scripts/test_planetarias_fuente_tenue.js`).
+  C2 no lo veía: ninguna de las medidas está tapada. C1, C2 y C4, repetidas con el arreglo, dan las mismas salidas. Vale también para los
+  restos de supernova, donde ya pasaba en `main` con las más brillantes que el límite.
 - **C4 no valida la regla.** El arnés y el código hacen la misma cuenta; solo dice que el código está bien escrito.
 
 La marca de nudo del 0075 se ha quitado del código. Los modos del arnés que la usan (`umbral`, `azar`, `fallos` y `jueces` con marca) solo se
-repiten con `PS1_JS` apuntando al `bitacora-ps1.js` del commit `d63df82`.
+repiten con el código del commit `d63df82`, desde la raíz del repo:
+
+```
+git show d63df82:resources/js/bitacora-ps1.js > .tmp/ps1_d63df82.js
+PS1_JS="$PWD/.tmp/ps1_d63df82.js" node scripts/harness_898_planetarias.js umbral 0.1 "NGC 6445,NGC 6751,NGC 6629,NGC 6818,IC 4673,NGC 2440,NGC 7027,NGC 6543,NGC 6804,NGC 6369,NGC 6781" > simulador_ocular/docs/validacion/898/umbral_reservadas_0.1.txt
+```
 
 **La columna `ipd_gof_harmonic_amplitude` sale del proxy.** Ninguna regla la lee, y traerla obligaba a volver a pedir cada campo guardado. El
 2027-01-01 el dueño retiró el criterio 3 del ticket, y `simulador_ocular/gaia_proxy.php` queda como en `main`.

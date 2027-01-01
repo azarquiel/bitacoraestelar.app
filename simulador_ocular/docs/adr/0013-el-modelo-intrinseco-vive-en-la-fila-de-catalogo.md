@@ -30,13 +30,14 @@ display— no contiene ni una hipótesis galáctica.
    tocar el pipeline. Observación y display no conocen la clase.
 
 3. **La clase solo diverge donde la física lo exige, y cada divergencia se
-   demuestra.** Única hoy (medida en M57): el borde de una planetaria es real
+   demuestra.** Son dos. Primera (medida en M57): el borde de una planetaria es real
    —cáscara, semieje de catálogo— y no la isofota μ=25 del ala exponencial,
    que cae 2,8 veces más lejos; escena de protección y θ de H2c usan ese borde
    (`ps1RadioBordeAs`, `ps1ThetaIntDeGal`). Las galaxias siguen por la
    isofota: su borde ES una isofota.
-   Segunda (ADR 0075 y 0076, #898; aceptada por el dueño el 2026-12-31 como
-   excepción): qué fuentes de Gaia se borran dentro de una planetaria y con
+   Segunda (`0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md`
+   y `0076-preregistro-una-fuente-debil-que-no-destaca-sobre-la-planetaria-no-se-borra.md`,
+   #898; aceptada por el dueño el 2026-12-31 como excepción): qué fuentes de Gaia se borran dentro de una planetaria y con
    qué relleno.
 
 Guardianes: `scripts/test_golden_difusas.js` (las galaxias, bit a bit, con
@@ -74,5 +75,5 @@ intrínseco es una población, no una fila fotométrica.
 por fila en un manifiesto hermano —la fila Sérsic sola, o la fila más una textura
 generada offline de un sondeo público con procedencia—. Con textura manda la
 imagen y la fila fija el presupuesto de luz (ADR 0021); sin textura, la fila es el
-modelo. La clase sigue sin decidir código. Listones, banco y vías de escape en
+modelo. La clase sigue sin decidir código, salvo las dos divergencias del punto 3. Listones, banco y vías de escape en
 `0024-preregistro-catalogo-de-texturas-dso.md`.

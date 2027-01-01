@@ -1,5 +1,8 @@
 # Nudos y relleno en planetarias: ¿qué dicen las fuentes para el #898?
 
+> **Histórico.** Escrito sobre la regla de nudos del ADR 0075, ya retirada. La vigente está en el
+> [ADR 0076](../adr/0076-preregistro-una-fuente-debil-que-no-destaca-sobre-la-planetaria-no-se-borra.md).
+
 **Pregunta.** El simulador pinta las planetarias con Pan-STARRS 1 (PS1), banda g. Dentro de la nebulosa tapa con un disco cada
 fuente de Gaia DR4 que el telescopio no alcanza y rellena el hueco. Fallan dos criterios del ticket #898 ([ADR
 0075](../adr/0075-preregistro-la-central-y-los-nudos-de-una-planetaria-no-se-borran.md)):

@@ -574,8 +574,9 @@
       for (i = 0; i < escena.length; i++) {
         if (!escena[i].compacta) continue;
         (compactas || (compactas = [])).push(escena[i]);
-        if (cob[i] >= PS1.mordidaCobMin) escena[i].pisada = true;
-        else if (cob[i] > 0) (protegidas || (protegidas = [])).push(escena[i]);
+        // Se queda puesta: ps1SeConserva la lee también desde la capa de estrellas.
+        escena[i].pisada = cob[i] >= PS1.mordidaCobMin;
+        if (!escena[i].pisada && cob[i] > 0) (protegidas || (protegidas = [])).push(escena[i]);
       }
     }
     if (planetarias.length) {
@@ -712,13 +713,11 @@
       for (i = 0; i < compactas.length; i++) if (compactas[i].pisada) pisadas++;
       if (pisadas && escena && pisadas === escena.length) {
         for (i = 0; i < out.length; i++) out[i] = NaN;
-        for (i = 0; i < compactas.length; i++) delete compactas[i].pisada;
         return out;
       }
       for (i = 0; i < compactas.length; i++) {
         var cp = compactas[i];
         if (!cp.pisada) continue;
-        delete cp.pisada;
         var rPxE = cp.r25As / esc;
         var yA = Math.max(0, Math.floor(cp.cy - rPxE)), yB = Math.min(alto - 1, Math.ceil(cp.cy + rPxE));
         var xA = Math.max(0, Math.floor(cp.cx - rPxE)), xB = Math.min(ancho - 1, Math.ceil(cp.cx + rPxE));
@@ -2288,10 +2287,12 @@
   /* ¿Se queda la fuente `e` ({x, y, g, tenue}) en la foto? Está dentro de la escena
      y, con `mlim`, el equipo la ve, es el centro de una galaxia o de una planetaria
      o no destaca sobre una planetaria: `tenue`, que pone ps1QuitarEstrellas porque
-     hace falta la imagen sin borrar. El único veredicto: lo usan ps1QuitarEstrellas,
+     hace falta la imagen sin borrar. En un componente `pisada` no se queda ninguna:
+     la foto va ahí sin dato y la pinta la capa. El único veredicto: lo usan ps1QuitarEstrellas,
      ps1FuentesEnEscena (siempre después de ella) y ps1FotoSinEstrellas. */
   function ps1SeConserva(escena, a, e, mlim) {
     if (!ps1FuenteEnEscena(escena, a, e.x, e.y)) return false;
+    if (ps1FuenteEnEscena(escena.filter(function (c) { return c.pisada; }), a, e.x, e.y)) return false;
     return !(mlim > 0) || !(e.g > mlim) || ps1EnCentro(escena, a, e.x, e.y) || !!e.tenue;
   }
 
