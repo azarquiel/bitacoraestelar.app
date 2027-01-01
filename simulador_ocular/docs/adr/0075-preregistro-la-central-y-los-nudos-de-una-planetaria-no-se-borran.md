@@ -1,8 +1,8 @@
 Fecha: 2026-12-31
 Estado: medido (**fallan V1, V2 y V3**; pasan I1, I2, V4, V5, V6 y V7, pero V7 no ve los nudos que tapa el disco de una vecina); **sustituido en parte por el ADR 0076**, aceptado el 2026-12-31: siguen la central y el relleno, los nudos no. Sin llegar a producción
 Número: nació como 0073 (commits `e54666e` a `7563557`); pasó a 0075 al fusionar `main`, que ya usaba el 0073 para el #915.
-Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`, `resources/js/bitacora-gaia-render.js`,
-`simulador_ocular/gaia_proxy.php`.
+Ticket #898. Toca producción: `resources/js/bitacora-ps1.js`. Los cambios de `resources/js/bitacora-gaia-render.js` y
+`simulador_ocular/gaia_proxy.php` se retiraron con la regla de nudos (ADR 0076).
 
 # 0075 · Prerregistro: la central y los nudos de una planetaria no se borran
 
@@ -293,6 +293,9 @@ dentro; la regla de los nudos se ha quitado.
   - Mirar solo la mitad de dentro en V5: se eligió después de ver que la de fuera no distingue.
 
 ## Qué hace cada servidor de Gaia
+
+**Retirado el 2027-01-01:** el proxy no pide la columna ni cambia su caché (ADR 0076). Lo que sigue describe lo que se escribió para
+la regla de nudos.
 
 `gaiadr4.gaia_source` tiene las dos columnas, `astrometric_params` e `ipd_gof_harmonic_amplitude`
 ([modelo de datos de DR4](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html)).

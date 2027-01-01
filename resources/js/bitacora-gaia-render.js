@@ -1380,9 +1380,8 @@
       throw err;
     });
   }
-  /* Fila del proxy [ra, dec, G, BP−RP, astrometric_params_solved, asimetría] → la del
+  /* Fila del proxy [ra, dec, G, BP−RP, astrometric_params_solved] → la del
      cliente [ra, dec, G, BP−RP, campo, 5/6p] (#623): 3 es 2p; 31 y 95, 5/6p.
-     La asimetría (#898) no la usa nadie todavía: ADR 0076 del simulador.
      Una respuesta de 4 columnas (caché anterior a #623) se queda igual: sin
      marca, que es «se desconoce». */
   function filasProxy(jj) {

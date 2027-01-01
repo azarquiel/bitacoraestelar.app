@@ -282,8 +282,8 @@ La regla está en `resources/js/bitacora-ps1.js` (`ps1Tenue` y `ps1SeConserva`).
 La marca de nudo del 0075 se ha quitado del código. Los modos del arnés que la usan (`umbral`, `azar`, `fallos` y `jueces` con marca) solo se
 repiten con `PS1_JS` apuntando al `bitacora-ps1.js` del commit `d63df82`.
 
-**Queda sin uso** la sexta columna que pide `simulador_ocular/gaia_proxy.php` (`ipd_gof_harmonic_amplitude`): ninguna regla la lee. Sigue
-porque es el criterio 3 del ticket, y quitarla lo decide el dueño.
+**La columna `ipd_gof_harmonic_amplitude` sale del proxy.** Ninguna regla la lee, y traerla obligaba a volver a pedir cada campo guardado. El
+2027-01-01 el dueño retiró el criterio 3 del ticket, y `simulador_ocular/gaia_proxy.php` queda como en `main`.
 
 ## Puntos de `CODING_STANDARDS.md` § Prerregistros
 

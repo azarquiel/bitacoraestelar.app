@@ -106,17 +106,12 @@ $JOB_G = GAIA_PROVEEDORES['gavo']['async'] . '/J1';
 $JOB_E = GAIA_PROVEEDORES['esa']['async'] . '/E1';
 $PISTA_DENSA = GAIA_PISTA_UMBRAL + 1;
 
-function tap(array $filas, bool $ipd = true): string {
+function tap(array $filas): string {
     $meta = [['name' => 'ra'], ['name' => 'dec'], ['name' => 'phot_g_mean_mag'], ['name' => 'bprp'], ['name' => 'astrometric_params_solved']];
-    if ($ipd) {   // ESA, ARI y AIP (#898)
-        $meta[] = ['name' => 'ipd_gof_harmonic_amplitude'];
-        $filas = array_map(static fn(array $f): array => [...$f, 0.02], $filas);
-    }
     return json_encode(['metadata' => $meta, 'data' => $filas]);
 }
 $FILAS = [[10.0, 10.0, 12.0, 0.8, 31], [10.01, 10.0, 15.0, 1.1, 31]];
 $OK = [200, tap($FILAS)];
-$OK_GAVO = [200, tap($FILAS, false)];   // GAVO no tiene ninguna ipd_* (#898)
 $CAIDA = [0, ''];
 $fetch = static function (?int $prevision, callable $pedir, ?string $ruta = null) use ($RA, $DEC, $RAD, $MAG, $JOB): array {
     $etapa = null;
@@ -161,10 +156,10 @@ touch($PROV);
 eq([$etapa, json_decode((string) $r, true)['release'] ?? null], ['sonda', 'dr4'], 'ARI responde: DR4 en la etapa sonda');
 ok(!is_file($PROV), 'DR4 borra la marca de provisional');
 limpiar();
-[$r, $etapa] = $fetch(null, red(['esa sonda' => [429, 'cola llena'], 'gavo sonda' => $OK_GAVO]));
+[$r, $etapa] = $fetch(null, red(['esa sonda' => [429, 'cola llena'], 'gavo sonda' => $OK]));
 eq($GLOBALS['red_log'], ['ari sonda', 'esa sonda', 'gavo sonda'], 'ARI caído, ESA con la cola llena: GAVO');
 eq([$etapa, json_decode((string) $r, true)['release'] ?? null], ['sonda', 'dr4'], 'GAVO responde: DR4 en la etapa sonda (#870)');
-ok(is_file($PROV), 'GAVO en DR4, sin la columna de los nudos: provisional, se repite en un día (#898)');
+ok(!is_file($PROV), 'GAVO en DR4: sin marca de provisional');
 limpiar();
 [$r, $etapa] = $fetch(null, red(['cds sonda' => $OK]));
 eq([$etapa, json_decode((string) $r, true)['release'] ?? null], ['sonda', 'dr3'], 'solo CDS responde: DR3 en la etapa sonda');
@@ -222,7 +217,7 @@ if ($srv === false) {
 
 echo "4. Sonda truncada: segura, más fondo y velo espacial (ADR 0014, 0029)\n";
 $TRUNCADA = [200, tap(array_fill(0, GAIA_TECHO_FILAS, [10.0, 10.0, 18.0, 1.0, 31]))];
-$SEGURA = [200, tap([[10.0, 10.0, 12.0, 0.8, 31], [10.0, 10.0, 15.2, 1.0, 31]], false)];   // de GAVO
+$SEGURA = [200, tap([[10.0, 10.0, 12.0, 0.8, 31], [10.0, 10.0, 15.2, 1.0, 31]])];
 limpiar(); sin_cuenta();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA,
     'gavo fondo' => [200, '{"data":[[500,0.0001,1e-9]]}'], 'gavo espacial' => [200, '{"data":[[80,80,500,0.0001,1e-9]]}']]));
@@ -234,11 +229,6 @@ limpiar();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA]));
 $j = json_decode((string) $r, true);
 eq([$etapa, count($j['data'] ?? []), isset($j['fondo'])], ['densa', 2, false], 'fondo y espacial caídos: se sirve la segura sin fondo (degrada, no falla)');
-ok(!is_file($PROV), 'campo denso con la segura de GAVO, sin la columna de los nudos: no caduca, son demasiadas filas (#898)');
-limpiar();
-[$r, $etapa] = $fetch(null, red(['gavo segura' => [200, tap([[10.0, 10.0, 12.0, 0.8, 31], [10.0, 10.0, 15.2, 1.0, 31]], false)]]));
-eq($etapa, 'densa', 'ninguna sonda contesta y la segura de GAVO sí');
-ok(is_file($PROV), 'sin saber que el campo es denso, la segura de GAVO caduca en un día (#898)');
 limpiar();
 [$r, $etapa] = $fetch(null, red(['ari sonda' => $TRUNCADA, 'gavo segura' => $SEGURA, 'gavo fondo' => [200, '{"data":[[500,0.0001,1e-9]]}']]));
 $j = json_decode((string) $r, true);
