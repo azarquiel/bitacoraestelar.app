@@ -246,9 +246,18 @@ Exploratoria: copias desechables del pintor, sin prerregistro y con objetos ya u
 | K, `ρ` 0,01 | 16,8 / 17,5 | 25,1 / 28,3 | 30,1 / 33,5 | ×4,0 | 9,9 / 18,0 | 7,5 / 12,4 | 4,8 / 7,6 |
 | K, `ρ` 0,0025 | 7,0 / 14,8 | 14,3 / 25,0 | 23,2 / 32,0 | ×10,2 | 6,4 / 15,7 | 3,3 / 9,4 | 1,9 / 5,4 |
 
-- K con `ρ` 0,01 separa las aperturas en M27 y conserva los brazos de M51 a 200x, más débiles que hoy.
-- El ×4,0 medido concuerda con el ×3,9 calculado.
+- **No hay ganadora.** En M27, B con `ρ` 0,0025 separa más las aperturas que K con 0,01 (×6,7 frente a ×4,0), y solo cambia una constante. En M51 a 200x, K da más nivel (4,8 frente a 3,1) y menos área (7,6 frente a 9,3).
+- A simple vista, M27 con K y `ρ` 0,01 se parece mucho a la de hoy: a 90 mm sale algo más apagada y pequeña.
+- El ×4,0 medido cae cerca del ×3,9 calculado, pero eso no valida el cálculo: en A y en B la medida y la fórmula no coinciden (×33,8 y ×24,8; ×2,7 y ×2,3), sin explicación comprobada.
 - A 200x, M51 pierde la mitad del área visible frente a hoy (7,6 frente a 15,2). Es compatible con la doble cuenta del umbral, pero no la demuestra.
+
+El arnés no está en el repo. El cambio probado sustituye la línea `var dn = …` de `pintarFot` (`resources/js/bitacora-gaia-render.js`, commit `e30ff6d`; desde el #929 la línea está en `nivelSobreCielo`), con `θ` puesto a mano en `global.THETA`:
+
+```js
+var x = Fp / c.Fcielo, Cm = ctxFotometrico(o, global.THETA).Cmin, Ct = 0.06;
+var K = x < Cm ? x * Ct / Cm : (1 + x) * (1 + Ct) / (1 + Cm) - 1;
+var dn = codigoSRGB(base + enHueco(Math.min(K, x) * (c.Fcielo * c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA), 1 - base));
+```
 
 ## Fuentes que faltan
 
