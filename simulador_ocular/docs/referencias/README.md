@@ -10,3 +10,4 @@ Bibliografía y estado del arte.
 6. `wyszecki-stiles-1982.md` (2026-12-30) — Wyszecki y Stiles, *Color Science*: velo de una fuente brillante en el ojo (#902), contraste mínimo, umbral absoluto, pupila y brillo percibido. Nada sobre pantallas
 7. `fondo-local-en-campos-densos.md` (2026-12-30) — Fondo local o radial en campos densos: qué apoya la literatura para la condición del fondo en globulares (#591)
 8. `nucleos-de-cinco-galaxias-posiciones-publicadas.md` (2026-12-31) — Dónde está el núcleo de cinco galaxias según posiciones publicadas (#924)
+9. `reflejo-de-pantalla-y-pupila-de-salida.md` (2027-01-02) — El reflejo de la pantalla y la pupila de salida: qué conserva cada modelo de reproducción de tonos y qué ley admite el parche difuso (#856, #786)
