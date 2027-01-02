@@ -7,7 +7,7 @@ Fecha: 2027-01-02. Estado: investigación, no decide nada. Relacionado con #856 
 1. Sí se puede compensar el reflejo y respetar la pupila, pero en **visibilidad y contraste percibido**, no en luz emitida.
 2. La literatura tiene las piezas: reproducción de tonos con dos observadores (1993-2014) y suma del reflejo al fondo de la pantalla (1993, 2008). No he encontrado ningún trabajo que las una y las valide para un ocular.
 3. Con el cielo pintado como hoy, no caben a la vez la proporción de luz ×25 y la visibilidad: a 1 mm, un objeto en el umbral del ojo daría 0,4 niveles de gris y un contraste de 0,011.
-4. El término `x·0,01` de la ley B no es el fallo. El fallo es que pide el mismo contraste `x` a toda pupila y olvida que el umbral del ojo sube. La candidata principal (ley K) mete ese umbral, que el código ya calcula (`Cmin`).
+4. El término `x·0,01` de la ley B no es el fallo. El fallo es que pide el mismo contraste `x` a toda pupila y olvida que el umbral del ojo sube. La primera candidata (ley K) mete ese umbral, pero se queda corta frente a los datos de Hess 1990: ver «Los datos de Hess».
 5. El objetivo ×25 no es el correcto para la pantalla. Con la ley K, M27 a 64x daría ×3,9 de luz entre 450 y 90 mm (25 y 19 niveles), no ×25. La diferencia se vería más que hoy, pero seguiría siendo moderada.
 
 ## Qué significa «respetar la física»
@@ -109,7 +109,7 @@ Contraste percibido:
 
 - Ashraf y Mantiuk 2024 [O] comparan la forma aditiva (Kulikowski) y la multiplicativa (la de Ward). La aditiva se queda corta a baja luminancia. La multiplicativa acierta con contrastes bajos y se pasa con los medios y altos. Error: 4,4 y 6,9 dB en jóvenes. Sus datos bajan solo a 0,02 cd/m².
 - El póster de Ashraf et al. 2019 [O] confirma que la aditiva falla por debajo de unos 2 cd/m².
-- Wanat y Mantiuk 2014, fig. 6c, reproducen datos de Hess et al. a 0,0002 y 0,00002 cd/m², **la luminancia del ocular**. A 0,0002 la curva se acerca a la igualdad de contraste cuando este es alto, y se separa cerca del umbral. Lo he visto en la figura, no en el original. No he encontrado a Hess et al. en su bibliografía.
+- Wanat y Mantiuk 2014, fig. 6c, reproducen datos de Hess et al. a 0,0002 y 0,00002 cd/m², **la luminancia del ocular**. A 0,0002 la curva se acerca a la igualdad de contraste cuando este es alto, y se separa cerca del umbral. El original, leído después, es la fig. 1.20 de Hess 1990.
 
 **Conclusión:** la relación 450/90 que «debería verse» depende de la magnitud. En brillo, unas ×2,9. En contraste, mucho menos para un objeto como M27, que está muy por encima del umbral con las tres aperturas. Cerca del umbral, la diferencia es entre verse y no verse.
 
@@ -136,7 +136,7 @@ Contraste percibido:
 
 La forma de K sale de restar umbrales en escala logarítmica. Pasar su `G`, definido para rejillas, a un objeto sobre fondo es adaptación mía. El tramo inferior también. Las dos ramas coinciden en `x = Cmin`, donde `C = Ct`.
 
-**Preferencia: K como ley principal.** W solo acierta cerca del umbral, y con M27 apagaría demasiado. Los datos de Hess a 0,0002 cd/m² van en el sentido de K.
+**Preferencia inicial: K, retirada al leer a Hess 1990** (ver «Los datos de Hess»). W solo acierta cerca del umbral.
 
 ### Incremento en niveles de gris / contraste en pantalla
 
@@ -259,16 +259,44 @@ var K = x < Cm ? x * Ct / Cm : (1 + x) * (1 + Ct) / (1 + Cm) - 1;
 var dn = codigoSRGB(base + enHueco(Math.min(K, x) * (c.Fcielo * c.dim * c.T / blanco + FOT.REFLEJO_PANTALLA), 1 - base));
 ```
 
+## Los datos de Hess (1990): K se queda corta
+
+Hess, «Rod-mediated vision: role of post-receptoral filters», en Hess, Sharpe y Nordby (eds.), *Night Vision*, 1990, pp. 37-48. Libro del usuario, leído en el original.
+
+Un ojo mira un patrón a oscuras y el otro ajusta el contraste de uno igual a 200 cd/m², hasta verlos iguales (fig. 1.20, pp. 40-41; Hess y Lillywhite, sin publicar). Es la pregunta de la pantalla. El panel (a), de 0,25 ciclos/grado, mide con filtros de 3,8, 6 y 7 ND. El cielo del ocular a 64x y SQM 21 equivale a 7,1 ND con 90 mm, 6,4 con 200 y 5,7 con 450 (cálculo propio): **los datos cubren nuestro caso**.
+
+- Cuanto más contraste tiene el objeto, menos pierde a oscuras (p. 39). Apoya no usar la ley A tal cual.
+- La forma es una ley de potencia cuyo exponente sube al bajar la luz (pp. 39-41). No es una resta de umbrales, como K.
+
+Ajuste propio a los puntos del panel (a), leídos a mano sobre la imagen de la página. Contraste de Michelson `m = x/(x+2)`; error en unidades logarítmicas:
+
+| Filtro | Exponente | Error, potencia | Error, K | Error, ley B (`m` sin cambio) | `m` = 0,375 (M27) se ve como: potencia / K |
+|---|---|---|---|---|---|
+| 3,8 ND | 1,33 | 0,04 | 0,06 | 0,21 | 0,28 / 0,33 |
+| 6 ND | 1,69 | 0,02 | 0,15 | 0,39 | 0,15 / 0,24 |
+| 7 ND | 2,38 | 0,08 | 0,30 | 0,70 | 0,054 / 0,13 |
+
+K lleva aquí su constante ajustada a los mismos puntos, así que sale favorecida, y aun así pierde. **Ley P:** `m' = m₀·(m/0,375)ⁿ`, con `n` y `m₀` (última columna) interpolados por la luz del cielo, y `C = 2m'/(1−m')`. Prueba en imagen con las mismas condiciones que la sección anterior:
+
+| Ley | M27 64x, 90 mm | M27 64x, 200 mm | M27 64x, 450 mm | Luz 450/90 | M51 200 mm, 40x | M51 200 mm, 100x | M51 200 mm, 200x |
+|---|---|---|---|---|---|---|---|
+| P, `ρ` 0,01 | 4,6 / 12,3 | 9,8 / 21,6 | 14,0 / 26,4 | ×9,4 | 4,0 / 11,7 | 1,8 / 6,1 | 0,9 / 3,5 |
+| P, `ρ` 0,0025 | 1,5 / 7,2 | 5,2 / 17,5 | 10,4 / 24,2 | ×23,0 | 2,4 / 8,9 | 0,6 / 3,6 | 0,3 / 1,8 |
+
+- M27 cambia a simple vista con la apertura. **M51 a 200x vuelve casi al nivel de la ley A** (0,9 frente a 0,8), el defecto del #856.
+- Eso choca con Clark, que ve los brazos de M51 con 8 pulgadas a todos los aumentos (pp. 176-177). No está resuelto.
+
+Límites: datos sin publicar, rejillas a 1 Hz y no objetos quietos; el panel (b) lleva las iniciales de un solo observador; puntos leídos a ojo; M51 a 200x queda fuera del rango medido (más de 7 ND); la pantalla no da 200 cd/m²; `ps1Opacidad` ya recorta por umbral antes de aplicar P. En el mismo libro, van Meeteren (p. 459) avisa de que las rejillas predicen peor que un disco el reconocimiento de objetos reales.
+
 ## Fuentes que faltan
 
-De pago, por orden de utilidad. Para las cuatro con DOI, OpenAlex no lista copia abierta (2027-01-02).
+De pago, por orden de utilidad. Ninguna es imprescindible: Hess ya da los datos a la luz del ocular. Para las cuatro con DOI, OpenAlex no lista copia abierta (2027-01-02).
 
-1. **Hess et al., emparejamiento de contraste con bastones.** Wanat y Mantiuk 2014 usan los datos en la fig. 6c-d, pero no he encontrado la referencia en su bibliografía. Puede ser el libro de Hess, Sharpe y Nordby (eds.), *Night Vision: Basic, Clinical and Applied Aspects*, Cambridge University Press, 1990. **Ese título lo doy de memoria, sin comprobar, y no tengo el ISBN.** Hace falta: la figura de emparejamiento a 0,25 y 2,2 ciclos/grado y el método. Resuelve: si K vale a 10⁻⁴ cd/m². De ella depende preferir K a W.
-2. **Kulikowski, J. J. (1976)**, «Effective contrast constancy and linearity of contrast sensation», *Vision Research* 16(12), 1419-1431. DOI 10.1016/0042-6989(76)90161-9. Hace falta: la ecuación de igualdad, la definición de contraste y la luminancia mínima. Resuelve: si restar umbrales vale con objetos sobre fondo. De ella depende la forma de K. [R]
-3. **Peli, E. et al. (1991)**, «Effect of luminance on suprathreshold contrast perception», *JOSA A* 8(8), 1352-1359. DOI 10.1364/JOSAA.8.001352. Hace falta: las curvas a la luminancia más baja. Resuelve: cuánto se aparta el ojo de K. [R]
-4. **Stevens, J. C. y Stevens, S. S. (1963)**, «Brightness function: effects of adaptation», *JOSA* 53(3), 375-385. DOI 10.1364/JOSA.53.000375. Hace falta: la tabla de `k`, `β` y `L0` por adaptación. Resuelve: el ×2,9 de brillo. No afecta a K ni a W. [R]
-5. **Blackwell, H. R. (1946)**, «Contrast thresholds of the human eye», *JOSA* 36(11), 624-643. DOI 10.1364/JOSA.36.000624. Hace falta: las tablas de umbral cerca de 1 cd/m² para objetos grandes. Resuelve: un `Ct` con fuente en lugar de 0,06. De ella depende la ley W. [N]
-6. **Ward, G. (1994)**, «A contrast-based scalefactor for luminance display», en Heckbert (ed.), *Graphics Gems IV*, Academic Press, pp. 415-421. ISBN 0-12-336155-9. Poco urgente: la ecuación ya está en otras dos fuentes leídas. [N]
+1. **Kulikowski, J. J. (1976)**, «Effective contrast constancy and linearity of contrast sensation», *Vision Research* 16(12), 1419-1431. DOI 10.1016/0042-6989(76)90161-9. Hace falta: la ecuación de igualdad, la definición de contraste y la luminancia mínima. Resuelve: si restar umbrales vale con objetos sobre fondo. De ella depende la forma de K. [R]
+2. **Peli, E. et al. (1991)**, «Effect of luminance on suprathreshold contrast perception», *JOSA A* 8(8), 1352-1359. DOI 10.1364/JOSAA.8.001352. Hace falta: las curvas a la luminancia más baja. Resuelve: cuánto se aparta el ojo de K. [R]
+3. **Stevens, J. C. y Stevens, S. S. (1963)**, «Brightness function: effects of adaptation», *JOSA* 53(3), 375-385. DOI 10.1364/JOSA.53.000375. Hace falta: la tabla de `k`, `β` y `L0` por adaptación. Resuelve: el ×2,9 de brillo. No afecta a K ni a W. [R]
+4. **Blackwell, H. R. (1946)**, «Contrast thresholds of the human eye», *JOSA* 36(11), 624-643. DOI 10.1364/JOSA.36.000624. Hace falta: las tablas de umbral cerca de 1 cd/m² para objetos grandes. Resuelve: un `Ct` con fuente en lugar de 0,06. De ella depende la ley W. [N]
+5. **Ward, G. (1994)**, «A contrast-based scalefactor for luminance display», en Heckbert (ed.), *Graphics Gems IV*, Academic Press, pp. 415-421. ISBN 0-12-336155-9. Poco urgente: la ecuación ya está en otras dos fuentes leídas. [N]
 
 Abiertas, encontradas y sin leer:
 
@@ -293,6 +321,6 @@ Abiertas, encontradas y sin leer:
 - ITU-R BT.1886, BT.2100-3 y BT.2390-11, <https://www.itu.int/>; DICOM PS3.14 §7, <https://dicom.nema.org/medical/dicom/current/output/chtml/part14/chapter_7.html>.
 - AAPM TG-270, <https://www.aapm.org/pubs/reports/RPT_270.pdf>; AAPM TG-18, <https://ils.unc.edu/bmh/pubs/AAPM-2005-TG18.pdf>.
 - Stellarium, <https://github.com/Stellarium/stellarium>; telescope-sim, <https://github.com/campagnola/telescope-sim>. Consultados el 2027-01-02.
-- Reinhard et al., *High Dynamic Range Imaging*, 2.ª ed., 2010; Clark, *Visual Astronomy of the Deep Sky*, 1990; Fairchild, *Color Appearance Models*, 3.ª ed., 2013. Solo las páginas citadas.
+- Reinhard et al., *High Dynamic Range Imaging*, 2.ª ed., 2010; Clark, *Visual Astronomy of the Deep Sky*, 1990; Fairchild, *Color Appearance Models*, 3.ª ed., 2013; Hess, Sharpe y Nordby (eds.), *Night Vision: basic, clinical and applied aspects*, Cambridge University Press, 1990, ISBN 0 521 32736 9. Solo las páginas citadas.
 
 Los textos tienen derechos de autor: ni los PDF ni sus páginas van al repo.
