@@ -4,7 +4,8 @@ Fecha: 2026-12-31. Ámbito: UGC 6132, NGC 1275, NGC 3031, NGC 1068 y NGC 2470, l
 [ADR 0074](../adr/0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) dejó sin mover.
 
 > **Esta búsqueda se hizo después de ver los datos.** No es una prueba del prerregistro. Usar cualquiera de estas
-> posiciones exige enmendar la regla 1 del ADR 0074, y eso lo decide el dueño.
+> posiciones exige enmendar la regla 1 del ADR 0074, y eso lo decide el dueño. Lo aceptó:
+> [ADR 0077](../adr/0077-preregistro-el-centro-de-una-galaxia-tambien-puede-venir-de-icrf2.md).
 
 **F** es la fuente de Gaia DR4 que el ticket tomó por núcleo. Todas las distancias a F son cálculo propio (con cos δ):
 «sin red.» usa la posición tal como está publicada; «red.», redondeada a 0,1 s y 1″, como pide la regla 1.

@@ -2,7 +2,7 @@
    Regenerar con: python3 scripts/gen_galaxias.py
    Fuente: de Vaucouleurs+ (1991) RC3, vía VizieR VII/155/rc3 · https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=VII/155
    PA que falta en el RC3: Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv); NED y Moustakas+ (2023) SGA (mapa/datos/pa_ned.tsv)
-   Posiciones redondeadas o fuera del núcleo en el RC3: Paturel+ (2003) HyperLEDA, vía VizieR VII/237, y NED (mapa/datos/posiciones_hyperleda.tsv)
+   Posiciones redondeadas o fuera del núcleo en el RC3: Paturel+ (2003) HyperLEDA, vía VizieR VII/237, NED e ICRF2, vía VizieR I/323 (mapa/datos/posiciones_hyperleda.tsv)
    n medido: Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR J/ApJS/219/4 · descarga: -out=Name,_RA,_DE,n,Re,q
    Campos: [nombre, alt, RA°, Dec°, r_e("), b/a, PA°, mag V, n, B/T, polvo,
             n medido]

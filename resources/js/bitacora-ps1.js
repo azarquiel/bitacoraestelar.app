@@ -2227,7 +2227,7 @@
      calibrado con sus estrellas dentro. */
   function ps1FotoSinEstrellas(limpio, f, gal, enPx, escena, mlim, perfil) {
     if (gal.clase) return null;
-    // shortcut: un núcleo a más de centroGalaxiaAs del centro del catálogo sale de la suma como si fuera una estrella. Diez centros ya están corregidos; les pasa a NGC 1068, NGC 1275 y NGC 3031 (ADR 0074 y 0077). Se quita al corregir su centro en los datos (#924).
+    // shortcut: un núcleo a más de centroGalaxiaAs del centro del catálogo sale de la suma como si fuera una estrella. Diez centros ya están corregidos; les pasa a NGC 1068, NGC 1275 y NGC 3031 (ADR 0074 y 0077). Se quita al corregir su centro en los datos (#940, #941).
     var visibles = enPx.filter(function (e) {
       return ps1SeConserva(escena, f.afin, e, mlim) && !ps1EnCentroDeGalaxia(escena, f.afin, e.x, e.y);
     }).map(function (e) { return { x: e.x, y: e.y, rPx: e.rPx }; });

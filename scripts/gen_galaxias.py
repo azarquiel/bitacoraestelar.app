@@ -96,7 +96,7 @@ FUENTE = ('de Vaucouleurs+ (1991) RC3, vía VizieR VII/155/rc3 · '
           'https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=VII/155')
 FUENTE_PA = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv); '
              'NED y Moustakas+ (2023) SGA (mapa/datos/pa_ned.tsv)')
-FUENTE_POS = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237, y NED '
+FUENTE_POS = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237, NED e ICRF2, vía VizieR I/323 '
               '(mapa/datos/posiciones_hyperleda.tsv)')
 FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
             'J/ApJS/219/4 · descarga: -out=Name,_RA,_DE,n,Re,q')
@@ -173,7 +173,7 @@ def lee_pa():
 
 
 def lee_posiciones():
-    """{(nombre, alt): (AR, Dec)} en sexagesimal, de HyperLEDA o NED, para las que el RC3 da redondeadas, mal o fuera del núcleo."""
+    """{(nombre, alt): (AR, Dec)} en sexagesimal, de HyperLEDA, NED o ICRF2, para las que el RC3 da redondeadas, mal o fuera del núcleo."""
     with open(SRC_POS, encoding='utf-8') as fh:
         filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
     return {(c[0], c[1]): (c[2], c[3]) for c in filas}
