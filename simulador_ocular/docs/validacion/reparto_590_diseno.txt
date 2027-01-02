@@ -1,0 +1,36 @@
+# M13 con el reparto nuevo (#590, ADR 0039 §0 sexies) — DISEÑO: sin contar nada real de V > borde
+Estrellas de Gaia DR4 hasta V 18,068; por debajo, todo el velo del modelo. 467 mm, 173×, SQM 21
+
+## Juez: Hubble en 0,5-1 r_h, V 18,07-21,82
+Cobertura 99,9 % (listón ≥ 90 %); completitud por tramo, mínima 0,955 (listón ≥ 0,95): 0,994 0,991 0,991 0,986 0,991 0,988 0,981 0,982 0,976 0,972 0,967 0,965 0,962 0,961 0,955
+Puertas: pasan. Cero de la V, Hubble − Gaia, en 0,5-1 y 1-2 r_h: -0,009 y -0,035 mag; se cuenta ±0,04
+luz del velo  : el tramo lleva el 88,5 % de lo que hay bajo el borde; 2σ 0,015, cero 0,024; pasa si q está entre 0,945 y 1,070
+grano del velo: el tramo lleva el 99,6 % de lo que hay bajo el borde; 2σ 0,024, cero 0,033; pasa si q está entre 0,963 y 1,050
+
+## Casos malos (solo modelo): q esperado y lectura
+luz del velo   · modelo perfecto                                     q = 1,000  PASA
+luz del velo   · modelo ×1,1                                         q = 0,909  NO CONCLUYE
+luz del velo   · modelo ×0,9                                         q = 1,111  NO CONCLUYE
+luz del velo   · modelo ×2                                           q = 0,500  NO PASA
+luz del velo   · doble conteo: no se quitan las filas de V > borde   q = 0,900  NO CONCLUYE
+luz del velo   · hueco: se quitan las filas y el velo lleva (1 − c)  q = 1,125  NO CONCLUYE
+grano del velo · modelo perfecto                                     q = 1,000  PASA
+grano del velo · modelo ×1,1                                         q = 0,909  NO CONCLUYE
+grano del velo · modelo ×0,9                                         q = 1,111  NO CONCLUYE
+grano del velo · modelo ×2                                           q = 0,500  NO PASA
+grano del velo · doble conteo: no se quitan las filas de V > borde   q = 0,839  NO PASA
+grano del velo · hueco: se quitan las filas y el velo lleva (1 − c)  q = 1,236  NO PASA
+Fuera de la prueba: el tramo siguiente tiene completitud 0,948; cobertura de Hubble en 1-2 r_h, 11,0 %
+Estrellas de campo, si por magnitud fueran tantas como en G 17-18,5: 0,04 % de la luz y 0,06 % del grano
+
+## Luz total: 2σ por anillo (listón de §0 ter; 0,5-8 r_h se añade)
+≤0.25 0,155 · ≤0.5 0,108 · ≤1 0,082 se juzga · ≤2 0,084 se juzga · ≤4 0,115 · ≤8 0,213 · total 0,044 se juzga · 0,5-8 0,051 se juzga
+
+## Control nulo: 4000 cúmulos inventados; en cuántos pasa cada prueba
+modelo perfecto            luz total 86,7 % (sin exigir 0,5-8, 87,8 %; ≤1 95,5 %, ≤2 95,2 %, total 95,0 %, 0,5-8 95,2 %) · velo 99,8 %; con la V corrida al máximo, 92,4 % y 61,5 %
+modelo ×1,1                luz total 17,8 % (sin exigir 0,5-8, 19,0 %; ≤1 71,5 %, ≤2 72,3 %, total 22,3 %, 0,5-8 34,8 %) · velo 0,0 %; con la V corrida al máximo, 1,3 % y 0,0 %
+modelo ×0,9                luz total 7,9 % (sin exigir 0,5-8, 8,6 %; ≤1 60,3 %, ≤2 60,6 %, total 10,5 %, 0,5-8 20,8 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 1,4 %
+modelo ×1,2                luz total 0,1 % (sin exigir 0,5-8, 0,1 %; ≤1 24,6 %, ≤2 26,1 %, 0,5-8 0,7 %, total 0,1 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 0,0 %
+modelo ×0,8                luz total 0,0 % (sin exigir 0,5-8, 0,0 %; ≤2 4,5 %, ≤1 3,4 %) · velo 0,0 %; con la V corrida al máximo, 0,0 % y 0,0 %
+perfecto, DR4 con huecos   luz total 58,4 % (sin exigir 0,5-8, 58,7 %; ≤1 88,7 %, ≤2 95,5 %, total 64,0 %, 0,5-8 91,7 %) · velo 99,9 %; con la V corrida al máximo, 91,0 % y 59,9 %
+×1,1 y exceso en el núcleo luz total 29,9 % (sin exigir 0,5-8, 50,4 %; ≤2 72,2 %, ≤1 72,0 %, total 86,9 %, 0,5-8 35,5 %) · velo 0,0 %; con la V corrida al máximo, 1,3 % y 0,0 %
