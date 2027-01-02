@@ -1,0 +1,258 @@
+#924: el centro de una galaxia va en su núcleo. Medidas de las reglas del ADR 0074.
+
+Medido el 2026-12-31, después de publicar la regla (23780fc). «Antes» es el catálogo de main 75c1b9b; «después», el
+de c403455, con diez centros corregidos. NGC 1068 volvió luego al centro del RC3, porque PS1 no servía recortes FITS y su
+ficha no se pudo regenerar: su fila del «después» se midió con el centro nuevo y la ficha publicada, y no describe la rama.
+Órdenes: `node scripts/harness_924_centros.js posiciones|estrella|simetria|nucleo` y `node scripts/spike_915_catalogo.js detalle`.
+Servidores: VizieR por vizier.idia.ac.za (el CDS no contestaba) y Gaia por la ESA, GAVO o ARI, el que contestara.
+
+== Regla 1: qué posición se escribe ==
+galaxia       PGC     F: G, ″ al RC3   HyperLEDA (redondeada)        ″ a F   NED (redondeada)              ″ a F   RefCode NED           se escribe
+UGC 6132      33452   13.37   4.56      11 04 27.4 +38 12 34           2.42   11 04 27.3 +38 12 32           0.26   2016AJ....151...79L   NINGUNA
+NGC 5548      51074   14.39   7.64      14 17 59.3 +25 08 13           3.28   14 17 59.5 +25 08 13           0.67   2013wise.rept....1C   NED
+NGC 4151      38739   13.37   8.51      12 10 32.7 +39 24 19           2.51   12 10 32.6 +39 24 21           0.29   2006AJ....131.1163S   NED
+A 0738+49     21618   15.19   7.44      07 42 32.8 +49 48 34           0.81   07 42 32.8 +49 48 35           0.30   2013wise.rept....1C   HyperLEDA
+NGC 1275      12429   14.24   4.78      03 19 48.4 +41 30 40           3.42   03 19 48.2 +41 30 42           0.46   2019ApJS..242....5X   NINGUNA
+NGC 2681      24961   14.96   5.25      08 53 32.7 +51 18 47           2.17   08 53 32.7 +51 18 49           0.23   2013wise.rept....1C   NED
+NGC 1068      10266   14.99   7.64      02 42 40.8 -00 00 48           1.37   02 42 40.7 -00 00 48           0.20   2013wise.rept....1C   HyperLEDA
+NGC 4569      42089   14.47   4.61      12 36 50.0 +13 09 46           2.96   12 36 49.8 +13 09 47           0.48   2013wise.rept....1C   NED
+NGC 3031      28630   15.19   5.25      09 55 34.1 +69 03 59           6.34   09 55 33.2 +69 03 55           0.15   2017ApJS..233....3T   NINGUNA
+NGC 931       9399    15.08   8.18      02 28 14.5 +31 18 41           0.62   02 28 14.5 +31 18 42           0.66   2013wise.rept....1C   HyperLEDA
+NGC 3521      33550   15.10   7.61      11 05 48.8 -00 02 06           4.76   11 05 48.6 -00 02 09           0.54   1999AJ....118.2488S   NED
+IC 342        13826   15.00   7.27      03 46 49.1 +68 05 48           3.79   03 46 48.5 +68 05 47           0.29   2010ApJS..189...37E   NED
+NGC 4026      37760   16.23   4.92      11 59 25.2 +50 57 40           2.20   11 59 25.1 +50 57 42           0.09   2013wise.rept....1C   NED
+NGC 2470      22137   16.13   6.07      07 54 20.6 +04 27 36           7.83   07 54 20.8 +04 27 35          10.60   2013wise.rept....1C   NINGUNA
+NGC 3313      31551   13.72   4.51      10 37 25.7 -25 19 08           6.64   10 37 25.4 -25 19 09           4.90   2013wise.rept....1C   NINGUNA
+
+== Regla 2: ¿es F una estrella? ==
+galaxia        G DR3   parám.  RUWE    paralaje/error    S      F es
+UGC 6132       13.16      5     1.10          0.2       6.8    estrella
+NGC 5548       14.40      5     1.93         -0.5       5.0    sin dato
+NGC 4151       13.38      6     3.02          2.4       4.0    sin dato
+A 0738+49      15.37      6     1.28         -1.0       2.6    quieta
+NGC 1275       14.05      6     1.64          1.8       6.7    sin dato
+NGC 2681       14.94      6     4.45         -1.0       1.9    sin dato
+NGC 1068       14.88      2        —            —         —    sin dato
+NGC 4569       14.44      6     5.08          0.3       2.0    sin dato
+NGC 3031       15.13      6     1.72          2.5       5.2    sin dato
+NGC 931        15.14      6     1.09         -1.9       6.1    estrella
+NGC 3521       14.89      2        —            —         —    sin dato
+IC 342         14.96      6     2.92          0.9       5.6    sin dato
+NGC 4026       16.17      6     2.42         -0.4       0.5    sin dato
+NGC 2470       16.11      5     0.97         16.7     212.5    estrella
+NGC 3313       13.71      5     1.00         79.0     724.7    estrella
+
+Control positivo: 1042 de 1042 estrellas de campo salen «estrella» (100.0 %; listón, 90 % de 100 o más): pasa
+  con RUWE ≥ 1,4 o sin él: 103 de 1145 (9.0 %)
+Control negativo: UGC 7166 sin dato, UGC 9149 sin dato, UGC 2669 sin dato, UGC 6132 estrella: FALLA
+La regla 2 NO juzga
+
+== Regla 3: centro de simetría ==
+Controles de C (″ de C a F)
+galaxia        F tapada   estrella de G 13,72 a 4,5″ al N, S, E y O
+UGC 6132         0.28     1.47   0.58   1.08   1.21
+NGC 5548         0.42     0.92   0.15   0.74   0.43
+NGC 4151         0.72     0.72   0.72   0.61   0.61
+A 0738+49        0.98     0.98   0.97   1.19   1.33
+NGC 1275         0.58     0.85   0.57   1.06   0.16
+NGC 2681         0.67     0.90   0.90   0.67   0.67
+NGC 1068         2.38     2.38   2.38   2.38   2.38
+NGC 4569         3.17     3.63   2.62   3.13   3.12
+NGC 3031         0.05     0.05   0.05   0.05   0.05
+NGC 931          2.14     1.63   2.14   2.97   1.79
+NGC 3521         3.03     2.83   2.68   2.77   3.03
+IC 342           1.93     1.43   1.93   1.93   1.93
+NGC 4026         0.52     0.52   0.44   0.19   0.52
+NGC 2470         9.34     7.36   8.61   8.86   8.39
+F es el núcleo: 9 de 14 a 2,0″ o menos (listón, 12 y las dos débiles; débiles, 1): FALLA
+F no es el núcleo: 38 de 56 (68 %; listón, 85 %): FALLA
+C NO juzga: NGC 3313 va al caso 4, sin decidir
+
+== Regla 4: luz perdida en los 2″ del núcleo, con el catálogo de antes ==
+galaxia        equipo         llega a G   F al centro     P       pico   P nula   listón 5 %
+
+UGC 6132      80mm 30x         12.48        4.56″    99.9 %     0 %   0.00 %   NO PASA
+NGC 5548      80mm 30x         12.48        7.64″    98.8 %     0 %   0.00 %   NO PASA
+NGC 4151      80mm 30x         12.48        8.51″    98.9 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 18.2 a 9.4″ del centro, G 18.3 a 8.8″ del centro
+A 0738+49     80mm 30x         12.48        7.44″    97.7 %     1 %   0.00 %   NO PASA
+NGC 1275      80mm 30x         12.48        4.78″    97.5 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 19.0 a 5.3″ del centro
+NGC 2681      80mm 30x         12.48        5.25″    97.5 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 18.5 a 4.9″ del centro, G 18.9 a 6.9″ del centro, G 19.0 a 6.7″ del centro
+NGC 1068      80mm 30x         12.48        7.64″    93.8 %     4 %   0.00 %   NO PASA  otras que tocan los 2″: G 17.5 a 8.6″ del centro, G 18.3 a 9.7″ del centro, G 18.6 a 10.1″ del centro, G 19.0 a 10.0″ del centro, G 19.4 a 9.2″ del centro, G 19.6 a 11.1″ del centro, G 19.6 a 9.4″ del centro, G 19.7 a 10.5″ del centro, G 19.8 a 5.3″ del centro, G 19.8 a 6.2″ del centro, G 19.8 a 6.9″ del centro, G 19.8 a 11.4″ del centro, G 19.9 a 5.6″ del centro, G 19.9 a 10.9″ del centro
+NGC 4569      80mm 30x         12.48        4.61″    98.4 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 19.5 a 6.7″ del centro
+NGC 3031      80mm 30x         12.48        5.25″    82.7 %    11 %   0.00 %   NO PASA  otras que tocan los 2″: G 18.6 a 6.6″ del centro, G 18.9 a 5.2″ del centro, G 19.1 a 5.0″ del centro, G 19.3 a 5.5″ del centro, G 19.5 a 6.6″ del centro, G 19.6 a 5.9″ del centro, G 19.7 a 6.5″ del centro, G 19.7 a 5.2″ del centro, G 19.7 a 7.3″ del centro, G 19.8 a 6.4″ del centro, G 19.8 a 6.3″ del centro, G 19.8 a 7.3″ del centro, G 19.9 a 5.8″ del centro
+NGC 931       80mm 30x         12.48        8.18″    96.8 %     1 %   0.00 %   NO PASA
+NGC 3521      80mm 30x         12.48        7.61″    95.0 %     2 %   0.00 %   NO PASA
+IC 342        80mm 30x         12.48        7.27″    97.8 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 7.7″ del centro, G 16.2 a 8.0″ del centro, G 18.0 a 2.8″ del centro, G 18.5 a 8.8″ del centro, G 18.7 a 8.4″ del centro, G 19.0 a 8.3″ del centro, G 19.1 a 8.5″ del centro, G 19.2 a 7.4″ del centro, G 19.4 a 6.9″ del centro, G 19.4 a 11.0″ del centro, G 19.5 a 7.4″ del centro, G 19.5 a 10.1″ del centro, G 19.5 a 5.6″ del centro, G 19.6 a 5.9″ del centro, G 19.8 a 6.5″ del centro, G 19.8 a 8.2″ del centro, G 19.8 a 6.5″ del centro, G 19.8 a 5.9″ del centro, G 19.8 a 5.9″ del centro, G 19.9 a 4.7″ del centro, G 19.9 a 5.9″ del centro
+NGC 4026      80mm 30x         12.48        4.92″    89.7 %     7 %   0.00 %   NO PASA  otras que tocan los 2″: G 19.7 a 4.8″ del centro
+NGC 4026      300mm 300x       15.77        4.92″    89.7 %     7 %   0.00 %   NO PASA  otras que tocan los 2″: G 19.7 a 4.8″ del centro
+NGC 2470      80mm 30x         12.48        6.07″    93.5 %     1 %   0.00 %   NO PASA
+NGC 2470      300mm 300x       15.77        6.07″    93.5 %     1 %   0.00 %   NO PASA
+
+16 filas no pasan o no juzgan
+
+== Regla 4: lo mismo, con diez centros corregidos ==
+galaxia        equipo         llega a G   F al centro     P       pico   P nula   listón 5 %
+
+UGC 6132      80mm 30x         12.48        4.56″    99.9 %     0 %   0.00 %   NO PASA
+NGC 5548      80mm 30x         12.48        0.65″     0.0 %   100 %   0.00 %   pasa
+NGC 4151      80mm 30x         12.48        0.28″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 18.2 a 1.0″ del centro, G 18.3 a 0.6″ del centro
+A 0738+49     80mm 30x         12.48        0.82″     0.0 %   100 %   0.00 %   pasa
+NGC 1275      80mm 30x         12.48        4.78″    97.5 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 19.0 a 5.3″ del centro
+NGC 2681      80mm 30x         12.48        0.23″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 18.5 a 1.5″ del centro, G 18.9 a 1.4″ del centro, G 19.0 a 1.3″ del centro
+NGC 1068      80mm 30x         12.48        1.37″     2.1 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 17.5 a 1.6″ del centro, G 18.3 a 2.2″ del centro, G 18.6 a 1.9″ del centro, G 19.0 a 2.7″ del centro, G 19.4 a 3.6″ del centro, G 19.6 a 2.9″ del centro, G 19.6 a 1.8″ del centro, G 19.7 a 3.4″ del centro, G 19.8 a 5.2″ del centro, G 19.8 a 3.0″ del centro, G 19.8 a 4.4″ del centro, G 19.8 a 2.8″ del centro, G 19.9 a 3.6″ del centro, G 19.9 a 1.9″ del centro
+NGC 4569      80mm 30x         12.48        0.50″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.5 a 2.8″ del centro
+NGC 3031      80mm 30x         12.48        5.25″    82.7 %    11 %   0.00 %   NO PASA  otras que tocan los 2″: G 18.6 a 6.6″ del centro, G 18.9 a 5.2″ del centro, G 19.1 a 5.0″ del centro, G 19.3 a 5.5″ del centro, G 19.5 a 6.6″ del centro, G 19.6 a 5.9″ del centro, G 19.7 a 6.5″ del centro, G 19.7 a 5.2″ del centro, G 19.7 a 7.3″ del centro, G 19.8 a 6.4″ del centro, G 19.8 a 6.3″ del centro, G 19.8 a 7.3″ del centro, G 19.9 a 5.8″ del centro
+NGC 931       80mm 30x         12.48        0.62″     0.0 %   100 %   0.00 %   pasa
+NGC 3521      80mm 30x         12.48        0.54″     0.0 %   100 %   0.00 %   pasa
+IC 342        80mm 30x         12.48        0.28″    15.6 %   100 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 16.2 a 2.1″ del centro, G 18.0 a 4.3″ del centro, G 18.5 a 3.9″ del centro, G 18.7 a 2.4″ del centro, G 19.0 a 2.7″ del centro, G 19.1 a 1.6″ del centro, G 19.2 a 3.1″ del centro, G 19.4 a 2.4″ del centro, G 19.4 a 4.4″ del centro, G 19.5 a 2.4″ del centro, G 19.5 a 3.4″ del centro, G 19.5 a 2.2″ del centro, G 19.6 a 1.5″ del centro, G 19.8 a 1.6″ del centro, G 19.8 a 1.5″ del centro, G 19.8 a 2.5″ del centro, G 19.8 a 2.5″ del centro, G 19.8 a 1.3″ del centro, G 19.9 a 2.7″ del centro, G 19.9 a 3.0″ del centro
+NGC 4026      80mm 30x         12.48        0.09″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.7 a 2.2″ del centro
+NGC 4026      300mm 300x       15.77        0.09″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.7 a 2.2″ del centro
+NGC 2470      80mm 30x         12.48        6.07″    93.5 %     1 %   0.00 %   NO PASA
+NGC 2470      300mm 300x       15.77        6.07″    93.5 %     1 %   0.00 %   NO PASA
+
+6 filas no pasan o no juzgan
+
+== Regla 5: cuánto cambia la luz (con diez centros corregidos) ==
+NGC 2681       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 2681       300mm120x  ×1.265; tapan el 0.8 % de la luz del perfil
+UGC 6132       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+UGC 6132       300mm120x  ×5.103; tapan el 6.7 % de la luz del perfil; sin la fuente de G 13.37 a 4.6″ del centro: ×1.000
+A 0738+49      80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+A 0738+49      300mm120x  ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 4151       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 4151       300mm120x  ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 5548       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 5548       300mm120x  ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 1275       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 1275       300mm120x  ×1.759; tapan el 29.6 % de la luz del perfil; sin la fuente de G 14.24 a 4.8″ del centro: ×1.120
+parte 0/1: 6 medidas, 0 sin medir
+NGC 1068       80mm30x    ×1.261; tapan el 0.4 % de la luz del perfil
+NGC 1068       300mm120x  ×1.261; tapan el 0.4 % de la luz del perfil
+NGC 3031       80mm30x    ×1.203; tapan el 1.1 % de la luz del perfil
+NGC 3031       300mm120x  ×1.335; tapan el 5.0 % de la luz del perfil; sin la fuente de G 15.19 a 5.2″ del centro: ×1.274
+NGC 931        80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 931        300mm120x  ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 4569       80mm30x    ×1.191; tapan el 0.0 % de la luz del perfil
+NGC 4569       300mm120x  ×1.315; tapan el 0.1 % de la luz del perfil
+NGC 3521       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 3521       300mm120x  ×1.011; tapan el 0.0 % de la luz del perfil
+IC 342         80mm30x    ×7.550; tapan el 3.8 % de la luz del perfil
+IC 342         300mm120x  ×9.926; tapan el 5.5 % de la luz del perfil
+parte 0/1: 6 medidas, 0 sin medir
+
+== Regla 5: por qué IC 342 se aparta. Centro del RC3, 300 mm 120x ==
+con todas las fuentes de Gaia                              ×11,741
+sin su núcleo (lo que descuenta el «Debería» del ticket)   ×11,505
+sin las 20 fuentes a 4″ o menos del centro nuevo           × 9,834
+centro nuevo, con todas las fuentes                        × 9,926
+Cada fila es scripts/spike_915_catalogo.js detalle con el catálogo de antes y un gaia.json al que se le quitan esas fuentes a mano.
+
+== Regla 7: el catálogo de antes contra el de la rama, por nombre ==
+galaxias: 5187 antes, 5187 después; mismo orden: sí
+NGC 931 (UGC 1935)      AR y Dec: 37.0625 31.31278 → 37.06042 31.31139
+IC 342 (UGC 2847)       AR y Dec: 56.70708 68.09583 → 56.70208 68.09639
+A 0738+49 (UGC 3973)    AR y Dec: 115.635 49.81139 → 115.63667 49.80944
+NGC 2681 (UGC 4645)     AR y Dec: 133.38792 51.31472 → 133.38625 51.31361
+NGC 3521 (UGC 6150)     AR y Dec: 166.45375 -0.0375 → 166.4525 -0.03583
+NGC 4026 (UGC 6985)     AR y Dec: 179.85667 50.96194 → 179.85458 50.96167
+NGC 4151 (UGC 7166)     AR y Dec: 182.6375 39.40778 → 182.63583 39.40583
+NGC 4569 (UGC 7786)     AR y Dec: 189.20875 13.16333 → 189.2075 13.16306
+NGC 5548 (UGC 9149)     AR y Dec: 214.50042 25.13667 → 214.49792 25.13694
+cambian 9 filas, y solo en AR y Dec
+
+
+#### Enmienda: reglas del ADR 0077 ####
+
+Medido el 2026-12-31, después de publicar la enmienda (0cb99f7). «La rama» es el catálogo con nueve centros corregidos; «el nuevo», el mismo
+con UGC 6132 y NGC 1275 en la posición de ICRF2. Órdenes: `harness_924_centros.js posiciones --catalogo <el de antes>` y
+`harness_924_centros.js nucleo --catalogo <el que toque> --dso <banco publicado>`. ICRF2: VizieR I/323, por vizier.idia.ac.za.
+«El nuevo» no está en ningún commit. Para rehacerlo, añade a mapa/datos/posiciones_hyperleda.tsv (con tabuladores) la fila
+NGC 1275, UGC 2669, 03 19 48.2, +41 30 42, 12429, y corre `python3 scripts/gen_galaxias.py`. La regla 5 se midió con él puesto en
+el repo: `nucleo --gaia <carpeta>` y luego `node scripts/spike_915_catalogo.js detalle <carpeta> 2048 0/1 "UGC 6132" "NGC 1275"`.
+
+== Regla 1 enmendada: HyperLEDA, NED o ICRF2 ==
+galaxia       PGC     F: G, ″ al RC3   HyperLEDA (redondeada)        ″ a F   NED (redondeada)              ″ a F   RefCode NED           ICRF2 (redondeada)            ″ a F   se escribe
+UGC 6132      33452   13.37   4.56      11 04 27.4 +38 12 34           2.42   11 04 27.3 +38 12 32           0.26   2016AJ....151...79L   11 04 27.3 +38 12 32           0.26   ICRF2
+NGC 5548      51074   14.39   7.64      14 17 59.3 +25 08 13           3.28   14 17 59.5 +25 08 13           0.67   2013wise.rept....1C   0 fuentes                         —   NED
+NGC 4151      38739   13.37   8.51      12 10 32.7 +39 24 19           2.51   12 10 32.6 +39 24 21           0.29   2006AJ....131.1163S   0 fuentes                         —   NED
+A 0738+49     21618   15.19   7.44      07 42 32.8 +49 48 34           0.81   07 42 32.8 +49 48 35           0.30   2013wise.rept....1C   0 fuentes                         —   HyperLEDA
+NGC 1275      12429   14.24   4.78      03 19 48.4 +41 30 40           3.42   03 19 48.2 +41 30 42           0.46   2019ApJS..242....5X   03 19 48.2 +41 30 42           0.46   ICRF2
+NGC 2681      24961   14.96   5.25      08 53 32.7 +51 18 47           2.17   08 53 32.7 +51 18 49           0.23   2013wise.rept....1C   0 fuentes                         —   NED
+NGC 1068      10266   14.99   7.64      02 42 40.8 -00 00 48           1.37   02 42 40.7 -00 00 48           0.20   2013wise.rept....1C   0 fuentes                         —   HyperLEDA
+NGC 4569      42089   14.47   4.61      12 36 50.0 +13 09 46           2.96   12 36 49.8 +13 09 47           0.48   2013wise.rept....1C   0 fuentes                         —   NED
+NGC 3031      28630   15.19   5.25      09 55 34.1 +69 03 59           6.34   09 55 33.2 +69 03 55           0.15   2017ApJS..233....3T   09 55 33.2 +69 03 55           0.15   ICRF2
+NGC 931       9399    15.08   8.18      02 28 14.5 +31 18 41           0.62   02 28 14.5 +31 18 42           0.66   2013wise.rept....1C   0 fuentes                         —   HyperLEDA
+NGC 3521      33550   15.10   7.61      11 05 48.8 -00 02 06           4.76   11 05 48.6 -00 02 09           0.54   1999AJ....118.2488S   0 fuentes                         —   NED
+IC 342        13826   15.00   7.27      03 46 49.1 +68 05 48           3.79   03 46 48.5 +68 05 47           0.29   2010ApJS..189...37E   0 fuentes                         —   NED
+NGC 4026      37760   16.23   4.92      11 59 25.2 +50 57 40           2.20   11 59 25.1 +50 57 42           0.09   2013wise.rept....1C   0 fuentes                         —   NED
+NGC 2470      22137   16.13   6.07      07 54 20.6 +04 27 36           7.83   07 54 20.8 +04 27 35          10.60   2013wise.rept....1C   0 fuentes                         —   NINGUNA
+NGC 3313      31551   13.72   4.51      10 37 25.7 -25 19 08           6.64   10 37 25.4 -25 19 09           4.90   2013wise.rept....1C   0 fuentes                         —   NINGUNA
+NGC 1068 y NGC 3031 cumplen, pero no se mueven sin su ficha del banco DSO.
+
+== Regla 4 enmendada, con la rama ==
+galaxia        equipo         llega a G   F al centro     P       pico   P nula   listón 5 %
+UGC 6132      80mm 30x         12.48        4.56″    99.9 %     0 %   0.00 %   NO PASA
+UGC 6132      300mm 120x       15.40        4.56″     0.0 %   100 %   0.00 %   pasa
+NGC 5548      80mm 30x         12.48        0.65″     0.0 %   100 %   0.00 %   pasa
+NGC 4151      80mm 30x         12.48        0.28″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 18.2 a 1.0″ del centro, G 18.3 a 0.6″ del centro
+A 0738+49     80mm 30x         12.48        0.82″     0.0 %   100 %   0.00 %   pasa
+NGC 1275      80mm 30x         12.48        4.78″    97.5 %     1 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 19.0 a 5.3″ del centro
+NGC 1275      300mm 120x       15.40        4.78″    16.5 %   100 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 19.0 a 5.3″ del centro
+NGC 2681      80mm 30x         12.48        0.23″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 18.5 a 1.5″ del centro, G 18.9 a 1.4″ del centro, G 19.0 a 1.3″ del centro
+NGC 1068      80mm 30x         12.48        7.64″    93.8 %     4 %   0.00 %   NO PASA  otras que tocan los 2″: G 17.5 a 8.6″ del centro, G 18.3 a 9.7″ del centro, G 18.6 a 10.1″ del centro, G 19.0 a 10.0″ del centro, G 19.4 a 9.2″ del centro, G 19.6 a 11.1″ del centro, G 19.6 a 9.4″ del centro, G 19.7 a 10.5″ del centro, G 19.8 a 5.3″ del centro, G 19.8 a 6.2″ del centro, G 19.8 a 6.9″ del centro, G 19.8 a 11.4″ del centro, G 19.9 a 5.6″ del centro, G 19.9 a 10.9″ del centro
+NGC 4569      80mm 30x         12.48        0.50″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.5 a 2.8″ del centro
+NGC 3031      80mm 30x         12.48        5.25″    82.7 %    11 %   0.00 %   NO PASA  otras que tocan los 2″: G 18.6 a 6.6″ del centro, G 18.9 a 5.2″ del centro, G 19.1 a 5.0″ del centro, G 19.3 a 5.5″ del centro, G 19.5 a 6.6″ del centro, G 19.6 a 5.9″ del centro, G 19.7 a 6.5″ del centro, G 19.7 a 5.2″ del centro, G 19.7 a 7.3″ del centro, G 19.8 a 6.4″ del centro, G 19.8 a 6.3″ del centro, G 19.8 a 7.3″ del centro, G 19.9 a 5.8″ del centro
+NGC 931       80mm 30x         12.48        0.62″     0.0 %   100 %   0.00 %   pasa
+NGC 3521      80mm 30x         12.48        0.54″     0.0 %   100 %   0.00 %   pasa
+IC 342        80mm 30x         12.48        0.28″    15.6 %   100 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 16.2 a 2.1″ del centro, G 18.0 a 4.3″ del centro, G 18.5 a 3.9″ del centro, G 18.7 a 2.4″ del centro, G 19.0 a 2.7″ del centro, G 19.1 a 1.6″ del centro, G 19.2 a 3.1″ del centro, G 19.4 a 2.4″ del centro, G 19.4 a 4.4″ del centro, G 19.5 a 2.4″ del centro, G 19.5 a 3.4″ del centro, G 19.5 a 2.2″ del centro, G 19.6 a 1.5″ del centro, G 19.8 a 1.6″ del centro, G 19.8 a 1.5″ del centro, G 19.8 a 2.5″ del centro, G 19.8 a 2.5″ del centro, G 19.8 a 1.3″ del centro, G 19.9 a 2.7″ del centro, G 19.9 a 3.0″ del centro
+NGC 4026      80mm 30x         12.48        0.09″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.7 a 2.2″ del centro
+NGC 4026      300mm 300x       15.77        0.09″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.7 a 2.2″ del centro
+6 filas no pasan o no juzgan
+
+== Regla 4 enmendada, con el nuevo ==
+galaxia        equipo         llega a G   F al centro     P       pico   P nula   listón 5 %
+UGC 6132      80mm 30x         12.48        0.26″     0.0 %   100 %   0.00 %   pasa
+UGC 6132      300mm 120x       15.40        0.26″     0.0 %   100 %   0.00 %   pasa
+NGC 5548      80mm 30x         12.48        0.65″     0.0 %   100 %   0.00 %   pasa
+NGC 4151      80mm 30x         12.48        0.28″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 18.2 a 1.0″ del centro, G 18.3 a 0.6″ del centro
+A 0738+49     80mm 30x         12.48        0.82″     0.0 %   100 %   0.00 %   pasa
+NGC 1275      80mm 30x         12.48        0.45″    62.6 %    74 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 6.4″ del centro, G 19.0 a 3.7″ del centro
+NGC 1275      300mm 120x       15.40        0.45″    62.6 %    74 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 6.4″ del centro, G 19.0 a 3.7″ del centro
+NGC 2681      80mm 30x         12.48        0.23″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 18.5 a 1.5″ del centro, G 18.9 a 1.4″ del centro, G 19.0 a 1.3″ del centro
+NGC 1068      80mm 30x         12.48        7.64″    93.8 %     4 %   0.00 %   NO PASA  otras que tocan los 2″: G 17.5 a 8.6″ del centro, G 18.3 a 9.7″ del centro, G 18.6 a 10.1″ del centro, G 19.0 a 10.0″ del centro, G 19.4 a 9.2″ del centro, G 19.6 a 11.1″ del centro, G 19.6 a 9.4″ del centro, G 19.7 a 10.5″ del centro, G 19.8 a 5.3″ del centro, G 19.8 a 6.2″ del centro, G 19.8 a 6.9″ del centro, G 19.8 a 11.4″ del centro, G 19.9 a 5.6″ del centro, G 19.9 a 10.9″ del centro
+NGC 4569      80mm 30x         12.48        0.50″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.5 a 2.8″ del centro
+NGC 3031      80mm 30x         12.48        5.25″    82.7 %    11 %   0.00 %   NO PASA  otras que tocan los 2″: G 18.6 a 6.6″ del centro, G 18.9 a 5.2″ del centro, G 19.1 a 5.0″ del centro, G 19.3 a 5.5″ del centro, G 19.5 a 6.6″ del centro, G 19.6 a 5.9″ del centro, G 19.7 a 6.5″ del centro, G 19.7 a 5.2″ del centro, G 19.7 a 7.3″ del centro, G 19.8 a 6.4″ del centro, G 19.8 a 6.3″ del centro, G 19.8 a 7.3″ del centro, G 19.9 a 5.8″ del centro
+NGC 931       80mm 30x         12.48        0.62″     0.0 %   100 %   0.00 %   pasa
+NGC 3521      80mm 30x         12.48        0.54″     0.0 %   100 %   0.00 %   pasa
+IC 342        80mm 30x         12.48        0.28″    15.6 %   100 %   0.00 %   NO PASA  otras que tocan los 2″: G 15.9 a 2.1″ del centro, G 16.2 a 2.1″ del centro, G 18.0 a 4.3″ del centro, G 18.5 a 3.9″ del centro, G 18.7 a 2.4″ del centro, G 19.0 a 2.7″ del centro, G 19.1 a 1.6″ del centro, G 19.2 a 3.1″ del centro, G 19.4 a 2.4″ del centro, G 19.4 a 4.4″ del centro, G 19.5 a 2.4″ del centro, G 19.5 a 3.4″ del centro, G 19.5 a 2.2″ del centro, G 19.6 a 1.5″ del centro, G 19.8 a 1.6″ del centro, G 19.8 a 1.5″ del centro, G 19.8 a 2.5″ del centro, G 19.8 a 2.5″ del centro, G 19.8 a 1.3″ del centro, G 19.9 a 2.7″ del centro, G 19.9 a 3.0″ del centro
+NGC 4026      80mm 30x         12.48        0.09″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.7 a 2.2″ del centro
+NGC 4026      300mm 300x       15.77        0.09″     0.0 %   100 %   0.00 %   pasa  otras que tocan los 2″: G 19.7 a 2.2″ del centro
+5 filas no pasan o no juzgan
+
+== Regla 5 enmendada, con el nuevo ==
+UGC 6132       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+UGC 6132       300mm120x  ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 1275       80mm30x    ×1.000; tapan el 0.0 % de la luz del perfil
+NGC 1275       300mm120x  ×1.138; tapan el 1.1 % de la luz del perfil
+parte 0/1: 2 medidas, 0 sin medir
+
+UGC 6132: pasa las dos filas y se queda movida. NGC 1275: con 300 mm 120x P sube de 16,5 a 62,6 %, y vuelve al centro del RC3.
+
+== Regla 7, catálogo definitivo: UGC 6132 movida, NGC 1275 en el RC3 ==
+frente a el de antes: 5187 y 5187 filas; mismo orden de nombres: True
+  cambian 10 ; columnas: ['dec_grados', 'ra_grados']
+    NGC 931 37.0625 31.31278 -> 37.06042 31.31139
+    IC 342 56.70708 68.09583 -> 56.70208 68.09639
+    A 0738+49 115.635 49.81139 -> 115.63667 49.80944
+    NGC 2681 133.38792 51.31472 -> 133.38625 51.31361
+    UGC 6132 166.11542 38.20889 -> 166.11375 38.20889
+    NGC 3521 166.45375 -0.0375 -> 166.4525 -0.03583
+    NGC 4026 179.85667 50.96194 -> 179.85458 50.96167
+    NGC 4151 182.6375 39.40778 -> 182.63583 39.40583
+    NGC 4569 189.20875 13.16333 -> 189.2075 13.16306
+    NGC 5548 214.50042 25.13667 -> 214.49792 25.13694
+frente a la rama: 5187 y 5187 filas; mismo orden de nombres: True
+  cambian 1 ; columnas: ['ra_grados']
+    UGC 6132 166.11542 38.20889 -> 166.11375 38.20889
+Repetida la regla 4 con este catálogo: frente a la rama solo cambia UGC 6132 (80 mm 30x, P de 99,9 a 0,0 %; 300 mm 120x, 0,0 % en los dos).
+test_galaxias_sin_bt.js: de trece, diez a 0,82″ o menos y tres en rojo registrado (NGC 1275, NGC 1068 y NGC 3031).

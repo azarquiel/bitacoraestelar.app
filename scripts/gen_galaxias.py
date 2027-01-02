@@ -37,10 +37,10 @@ Partida: rc3_debiles.tsv (por BT) y rc3_debiles_mb.tsv (por mB), solo filas con 
 Decisión y medidas: simulador_ocular/docs/validacion/companeras_418.txt.
 
 Posiciones (#867): el RC3 da parte de las suyas redondeadas a 0,1 min de AR y 1′ de
-declinación, a 1′ de su sitio de mediana. Esas, y dos mal sin estar redondeadas
-(UGC 4856 y MCG 5-22- 20), salen de posiciones_hyperleda.tsv (HyperLEDA y siete de NED), por
-nombre, antes de decidir qué compañeras entran y antes del cruce con S4G, que van por
-posición.
+declinación, a 1′ de su sitio de mediana. Esas, dos mal sin estar redondeadas
+(UGC 4856 y MCG 5-22- 20) y diez con el centro fuera de su núcleo (#924, ADR 0074 y 0077 del
+simulador) salen de posiciones_hyperleda.tsv (HyperLEDA, NED e ICRF2), por nombre, antes de decidir
+qué compañeras entran y antes del cruce con S4G, que van por posición.
 
 Para qué: el perfil de SÉRSIC de esta fila es el PRESUPUESTO DE LUZ de la galaxia.
 Desde la capa de imagen difusa, quien manda en la morfología es la imagen
@@ -96,7 +96,7 @@ FUENTE = ('de Vaucouleurs+ (1991) RC3, vía VizieR VII/155/rc3 · '
           'https://vizier.cds.unistra.fr/viz-bin/VizieR-3?-source=VII/155')
 FUENTE_PA = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237 (mapa/datos/pa_hyperleda.tsv); '
              'NED y Moustakas+ (2023) SGA (mapa/datos/pa_ned.tsv)')
-FUENTE_POS = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237, y NED '
+FUENTE_POS = ('Paturel+ (2003) HyperLEDA, vía VizieR VII/237, NED e ICRF2, vía VizieR I/323 '
               '(mapa/datos/posiciones_hyperleda.tsv)')
 FUENTE_N = ('Salo+ (2015) S4G, ajuste de Sérsic único a 3,6 µm, vía VizieR '
             'J/ApJS/219/4 · descarga: -out=Name,_RA,_DE,n,Re,q')
@@ -173,7 +173,7 @@ def lee_pa():
 
 
 def lee_posiciones():
-    """{(nombre, alt): (AR, Dec)} en sexagesimal, de HyperLEDA o NED, para las que el RC3 da redondeadas o mal."""
+    """{(nombre, alt): (AR, Dec)} en sexagesimal, de HyperLEDA, NED o ICRF2, para las que el RC3 da redondeadas, mal o fuera del núcleo."""
     with open(SRC_POS, encoding='utf-8') as fh:
         filas = [l.rstrip('\n').split('\t') for l in fh if not l.startswith('#')]
     return {(c[0], c[1]): (c[2], c[3]) for c in filas}
@@ -430,7 +430,7 @@ def main():
         fh.write('   Regenerar con: python3 scripts/gen_galaxias.py\n')
         fh.write('   Fuente: %s\n' % FUENTE)
         fh.write('   PA que falta en el RC3: %s\n' % FUENTE_PA)
-        fh.write('   Posiciones redondeadas en el RC3: %s\n' % FUENTE_POS)
+        fh.write('   Posiciones redondeadas o fuera del núcleo en el RC3: %s\n' % FUENTE_POS)
         fh.write('   n medido: %s\n' % FUENTE_N)
         fh.write('   Campos: [nombre, alt, RA°, Dec°, r_e("), b/a, PA°, mag V, n, B/T, polvo,\n')
         fh.write('            n medido]\n')
