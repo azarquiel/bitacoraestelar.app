@@ -3172,7 +3172,36 @@ cambio de forma de la LF que la luz sola no vería.
 uno a uno, el cambio de juez no constaba como post-hoc y faltaban datos ya vistos,
 límites y sha256. Cerrados en `d5a5368`. Segunda, sobre `d5a5368`: una opción mal
 escrita lanzaba la medida, el argumento del total estaba inclinado y faltaban las
-celdas corregidas y el criterio 3 con DR3. Cerrados en `a3f1ca7`.
+celdas corregidas y el criterio 3 con DR3. Cerrados en `a3f1ca7`. Tercera, sobre
+`84cfca0`, por el voto de 0,5-8 r_h: ningún hueco que bloquee.
+
+**Resultado (2027-01-02, `reparto_590.txt`): NO SE PUEDE TODAVÍA.** Un solo intento,
+con el guion y la regla de `84cfca0`. No pasan la luz total ni el velo.
+
+| prueba | M13 con DR4 | listón | salida |
+|---|---|---|---|
+| luz ≤1 | q 0,944 | 2σ 0,082 | pasa |
+| luz ≤2 | q 0,932 | 2σ 0,084 | pasa |
+| luz total | q 0,971 | 2σ 0,044 | pasa |
+| luz 0,5-8 r_h | q 0,943 | 2σ 0,051 | **no pasa** |
+| velo, luz | 0,864 (0,831 a 0,898) | dentro de 0,909-1,111 | **no pasa** |
+| velo, grano | 0,907 (0,856 a 0,959) | dentro de 0,909-1,111 | **no concluye** |
+| fondo local | T 0,0000 %; control 0,3545 % | ≤ 0,30 %; control > 0,30 % | pasa |
+
+- **El velo decide.** En 0,5-1 r_h y V 18,07-21,82, Hubble suma un 13,6 % menos de
+  luz que el velo del modelo. El intervalo queda entero fuera de la banda, así que
+  ahí sobra velo. El veredicto sería el mismo sin el voto de 0,5-8 r_h.
+- **Ese voto suspende por poco** (0,057 frente a 0,051). Sin él, la luz total pasaría.
+  El velo es del modelo por construcción: lo que falta en `q` son estrellas de
+  V ≤ 18,07 del catálogo.
+- **Lo predicho.** Acierta el «no», el signo del velo y `q < 1` en ≤2. Falla en que la
+  luz total pasaba, en el tamaño del déficit del velo (se esperaba un 5-9 %) y en T
+  (se esperaba cerca de 0,19 %).
+- T = 0 quiere decir que los dos arranques acaban igual. Le pasa al 46 % de los campos
+  del juguete con esta partición (`juguete_591.txt`).
+- No se ha medido por qué sobra velo, ni en qué magnitudes. No se toca la LF ni el
+  perfil: serían un parámetro movido después de ver el resultado.
+- El intento está gastado. Producción no cambia.
 
 ## Resultados (2026-11-16)
 
@@ -3348,8 +3377,8 @@ V2(r)    = Σ(r) · Σ_k num_k·f_k² ·(1 − c(m_k, r))   [ídem]
   flujo del catálogo en la banda de la LF (G→V con BP−RP) y separar miembros de
   campo en el halo exterior.
 
-**Enmendada por §0 sexies (#590), propuesta:** con DR4 el velo lleva toda la luz de
-V > 18,07, sin `(1 − c)`, y las filas más débiles no entran.
+**Enmienda propuesta en §0 sexies (#590), que no pasó su medida:** con DR4 el velo
+lleva toda la luz de V > 18,07, sin `(1 − c)`, y las filas más débiles no entran.
 
 **5. El fondo local deja de ser radial: `m_res(x, y)`.** Por el listón
 prerregistrado: p95 |Δm_res| = 0,111 > 0,1 en 0,5-1 r_h. Es un margen
@@ -3455,6 +3484,11 @@ prerrequisitos nuevos son #590 (el modelo cuadra con el catálogo) y #591
 (`m_res(x, y)` en el arnés). No se abre ticket de implementación y #542 sigue
 abierto. **La condición del fondo la sustituye §0 quinquies (#591): pasa.**
 
+**Veredicto repetido en #590 con DR4 (§0 sexies, 2027-01-02): sigue «no se puede
+todavía».** Con todo lo de V > 18,07 en el velo, Hubble ve un 13,6 % menos de luz
+débil que el modelo en 0,5-1 r_h, y la luz de 0,5-8 r_h se queda un 5,7 % corta. El
+fondo local pasa. El intento está gastado.
+
 ## Alcance y regla de parada (2026-11-30, escrito ANTES del spike #657)
 
 **Contexto.** De #594 a #636 (13 hijas de #590), cada fallo abrió otra
@@ -3504,7 +3538,7 @@ cambia.
 el spike #657 (`num` del núcleo contra HST) y las historias #615, #596 y
 #591. Si un intento no pasa, su «no» se anota aquí como límite declarado y
 no se abre otra hija de atribución. **Con la partición de DR4 (§0 sexies, #590) hay
-un intento más, pedido por el dueño el 2026-12-31.**
+un intento más, pedido por el dueño el 2026-12-31. No pasó (2027-01-02).**
 
 **4. Dominio declarado del veredicto.** El «sí» de #542 puede valer en un
 dominio declarado y no en todo el cúmulo. Regla de #657, fijada antes de
@@ -3524,8 +3558,8 @@ ADR 0012 tal como está.
 (conservación, |q − 1| ≤ 2σ), §0 quater (criterio 3, |R2v − 1| ≤ 2σ, solo
 anillos con potencia), el criterio 2 y el fondo local (p95 ≤ 0,1; **sustituido
 por §0 quinquies, #591, que pasó el 2026-12-31**). **Con la partición de DR4, el
-criterio 3 se juzga con §0 sexies (#590).** Esta
-sección cambia el **alcance** de la implementación, no la regla.
+criterio 3 se juzga con §0 sexies (#590), y en la conservación vota además
+0,5-8 r_h.** Esta sección cambia el **alcance** de la implementación, no la regla.
 
 **Candidato apuntado, sin decidir: suelo sistemático en σ.** Los σ de §0 ter
 y §0 quater son solo de Poisson del modelo. En el núcleo, σ ≈ 0,004, así que
@@ -3881,7 +3915,7 @@ Si se implementa (b):
   número de pasadas deja de ser 5: se repite hasta que ninguna estrella cambia
   (§0 quinquies).
 - **El reparto `(1−a)·F` al velo** sale. El velo lleva `(1 − c)`, no `(1 − a)`; con
-  DR4, ni eso: lleva toda la luz de V > 18,07 (§0 sexies, propuesto).
+  DR4, ni eso: lleva toda la luz de V > 18,07 (§0 sexies, propuesto; no pasó).
 
 ## Parámetros
 
@@ -3910,6 +3944,10 @@ Ninguna cifra de estrellas dibujadas se usa en este ADR a favor ni en contra.
 
 ## Límites declarados
 
+- **Con DR4, al velo de M13 le sobra luz (#590, §0 sexies).** En 0,5-1 r_h y V
+  18,07-21,82, Hubble / modelo = 0,864 en luz y 0,907 en grano. La luz de 0,5-8 r_h
+  da `q` 0,943 (2σ 0,051). Causa sin medir. Por la regla de parada, no se abre otra
+  hija de atribución.
 - **Déficit de flujo de M13 en 1-4 r_h (#615).** La conservación de ≤2
   (0,914) y la total (0,944) siguen sin pasar. En ≤2 el mayor término
   (14,07-16,07) no es muestreo, y la regla prerregistrada lo da por la

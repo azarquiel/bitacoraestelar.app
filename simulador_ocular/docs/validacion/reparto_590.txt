@@ -1,0 +1,28 @@
+# M13 con el reparto nuevo (#590, ADR 0039 §0 sexies)
+Estrellas de Gaia DR4 hasta V 18,068; por debajo, todo el velo del modelo. 467 mm, 173×, SQM 21
+
+## Juez: Hubble en 0,5-1 r_h, V 18,07-21,82
+Cobertura 99,9 % (listón ≥ 90 %); completitud por tramo, mínima 0,955 (listón ≥ 0,95): 0,994 0,991 0,991 0,986 0,991 0,988 0,981 0,982 0,976 0,972 0,967 0,965 0,962 0,961 0,955
+Puertas: pasan. Cero de la V, Hubble − Gaia, en 0,5-1 y 1-2 r_h: -0,009 y -0,035 mag; se cuenta ±0,04
+luz del velo  : el tramo lleva el 88,5 % de lo que hay bajo el borde; 2σ 0,015, cero 0,024; pasa si q está entre 0,945 y 1,070
+grano del velo: el tramo lleva el 99,6 % de lo que hay bajo el borde; 2σ 0,024, cero 0,033; pasa si q está entre 0,963 y 1,050
+
+## Luz total contra el modelo
+≤0.25  q 1,154  2σ 0,155  sin potencia
+≤0.5   q 1,010  2σ 0,108  sin potencia
+≤1     q 0,944  2σ 0,082  PASA
+≤2     q 0,932  2σ 0,084  PASA
+≤4     q 0,901  2σ 0,115  sin potencia
+≤8     q 1,152  2σ 0,213  sin potencia
+total  q 0,971  2σ 0,044  PASA
+0,5-8  q 0,943  2σ 0,051  NO PASA
+
+## Velo contra Hubble
+luz del velo  : Hubble / modelo = 0,864 (de 0,831 a 0,898; tiene que caber entre 0,909 y 1,111)  NO PASA
+grano del velo: Hubble / modelo = 0,907 (de 0,856 a 0,959; tiene que caber entre 0,909 y 1,111)  NO CONCLUYE
+
+## Fondo local (regla de §0 quinquies, con el velo nuevo)
+Pasadas: desde +∞ 4; desde −∞ 4. T = 0,0000 % (listón 0,30 %); control, parar en 2: 0,3545 %
+PASA
+
+══ Veredicto: NO SE PUEDE TODAVÍA — no pasa: luz total, velo contra Hubble
