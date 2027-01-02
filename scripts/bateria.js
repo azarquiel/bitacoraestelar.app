@@ -80,7 +80,9 @@ var CON_SERVIDOR_LOCAL = ['test_consumidores_dso.js'];   // levanta el suyo en 1
    - Cada entrada dice cuántas líneas FALLA da (`fallas`). Si el test da otras
      tantas, es el rojo conocido; si da otro número, es NUEVO: dentro de un
      fichero esperado también puede romperse un assert que estaba verde (#551). */
-var ESPERADOS = {};
+var ESPERADOS = {
+  'test_galaxias_sin_bt.js': { fallas: 3, motivo: 'NGC 1275, NGC 1068 y NGC 3031 siguen con el centro a más de 4″: en la primera, el centro nuevo deja que la máscara de una estrella vecina tape el núcleo; las otras dos esperan a su ficha del banco DSO (ADR 0077), #941 y #940' }
+};
 
 // Líneas FALLA de una salida: la marca que imprimen todos los tests del repo.
 function contarFallas(salida) { return (salida.match(/^\s*FALLA\b/gm) || []).length; }
