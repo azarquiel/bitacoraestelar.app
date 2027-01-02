@@ -3042,7 +3042,8 @@ que buscar otra prueba para el grano; no se le había dicho cuál. Lo que acepta
 cuatro cosas: Hubble como juez; la banda del 10 %; que el grano se juzgue solo en
 0,5-1 r_h, cuando §0 quater lo juzgaba hasta 8 r_h; y que la luz de 0,5-8 r_h tenga
 voto. Lo acepta sabiendo que hay un solo intento y que lo más probable es un «no»
-(«Signo predicho»). **Aceptación: pendiente. No se mide antes.**
+(«Signo predicho»). **Aceptación: el dueño aceptó las cuatro el 2027-01-02, sobre
+`a3f1ca7` y antes de medir.**
 
 **Qué se mide**, con `node scripts/spike_590_reparto.js --medir` (M13, 467 mm, 173×,
 SQM 21; banco de DR4 con el sha256 de §0 quinquies):
@@ -3171,7 +3172,7 @@ cambio de forma de la LF que la luz sola no vería.
 uno a uno, el cambio de juez no constaba como post-hoc y faltaban datos ya vistos,
 límites y sha256. Cerrados en `d5a5368`. Segunda, sobre `d5a5368`: una opción mal
 escrita lanzaba la medida, el argumento del total estaba inclinado y faltaban las
-celdas corregidas y el criterio 3 con DR3. Cerrados en el commit siguiente.
+celdas corregidas y el criterio 3 con DR3. Cerrados en `a3f1ca7`.
 
 ## Resultados (2026-11-16)
 
