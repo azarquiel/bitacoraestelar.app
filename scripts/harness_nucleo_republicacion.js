@@ -20,6 +20,9 @@
      --ley-antes vieja   ancla el «antes» repartiendo en el parche entero (la ley
                          previa al ADR 0037), para comparar contra lo publicado.
      --solo NGC1788      un objeto.
+     --en 40.669,-0.013  mide alrededor de ese punto del cielo (° J2000) y no del
+                         centro del parche: para una ficha cuyo centro se mueve
+                         (#924). Va con --solo.
 
    Sale con código 1 si algún objeto que cambia de lado se aleja más de 0,3
    mag/″², o uno que no cambia más de 0,05 (los listones de #560). */
@@ -62,7 +65,7 @@ function filaCatalogo(nombre) {
 }
 
 /* Núcleo en mag/″² del objeto `nombre` según la fila `t` del manifiesto. */
-function nucleo(dir, t, leyVieja) {
+function nucleo(dir, t, leyVieja, en) {
   var base = path.join(dir, PS1.ps1IdTextura(t[0]) + '.' + t[2]);
   if (!fs.existsSync(base + '.png') || !fs.existsSync(base + '.json')) return Promise.resolve(null);
   var sc = JSON.parse(fs.readFileSync(base + '.json', 'utf8'));
@@ -82,6 +85,11 @@ function nucleo(dir, t, leyVieja) {
     if (ap) o.ladoApertura = ap;
     var a = PS1.ps1AnclarACatalogo(datos, img.ancho, img.alto, o);
     var r = NUCLEO_AS / 2 / sc.escalaAs, cx = (img.ancho - 1) / 2, cy = (img.alto - 1) / 2;
+    if (en) {
+      var px = PS1.ps1CieloAPixel(sc.wcs, en[0], en[1]);
+      cx = px[0]; cy = px[1];
+      if (!(cx >= r && cy >= r && cx + r < img.ancho && cy + r < img.alto)) return null;   // no cabe en la foto
+    }
     var s = 0, n = 0;
     for (var y = Math.ceil(cy - r); y <= cy + r; y++) {
       for (var x = Math.ceil(cx - r); x <= cx + r; x++) {
@@ -95,7 +103,10 @@ function nucleo(dir, t, leyVieja) {
 
 function main() {
   var dirA = arg('--antes'), dirD = arg('--despues'), solo = arg('--solo');
-  if (!dirA || !dirD) { console.error('Uso: --antes <dir> --despues <dir> [--ley-antes vieja] [--solo X]'); process.exit(2); }
+  var en = arg('--en') && arg('--en').split(',').map(Number);
+  if (!dirA || !dirD || (en && !(solo && en.length === 2 && en.every(isFinite)))) {
+    console.error('Uso: --antes <dir> --despues <dir> [--ley-antes vieja] [--solo X [--en ra,dec]]'); process.exit(2);
+  }
   var mA = manifiesto(dirA), mD = manifiesto(dirD), viejaA = arg('--ley-antes') === 'vieja';
   var nombres = Object.keys(mD).filter(function (n) { return !solo || n === solo; });
   var fuera = 0, filas = [];
@@ -107,9 +118,9 @@ function main() {
     return p.then(function () {
       // Un objeto nuevo no tiene «antes» contra el que medirse: se lista, no falla.
       if (!mA[n]) return filas.push([n, 'nuevo en el banco: sin antes']);
-      return Promise.all([nucleo(dirA, mA[n], viejaA), nucleo(dirD, mD[n], false)]).then(function (r) {
+      return Promise.all([nucleo(dirA, mA[n], viejaA, en), nucleo(dirD, mD[n], false, en)]).then(function (r) {
         // Sin medir es fallo: en un clon sin PNG todo saldría verde.
-        if (!r[0] || !r[1]) { fuera++; return filas.push([n, 'SIN MEDIR (falta PNG o fila de catálogo)']); }
+        if (!r[0] || !r[1]) { fuera++; return filas.push([n, 'SIN MEDIR (falta PNG o fila de catálogo, o --en cae fuera de la foto)']); }
         var crece = Math.abs(r[1].lado - r[0].lado) > 1e-6;
         var d = r[1].mu - r[0].mu, liston = crece ? LISTON_CRECE : LISTON_IGUAL;
         var ok = Math.abs(d) <= liston || (!isFinite(r[0].mu) && !isFinite(r[1].mu));
@@ -121,7 +132,7 @@ function main() {
       });
     });
   }, Promise.resolve()).then(function () {
-    console.log('núcleo de ' + NUCLEO_AS + '″ (mag/″²) · antes ' + dirA + (viejaA ? ' [ley vieja]' : '') + ' · después ' + dirD);
+    console.log('núcleo de ' + NUCLEO_AS + '″ (mag/″²)' + (en ? ' alrededor de ' + en.join(', ') : '') + ' · antes ' + dirA + (viejaA ? ' [ley vieja]' : '') + ' · después ' + dirD);
     filas.sort(function (a, b) { return Math.abs(parseFloat(b[3]) || 0) - Math.abs(parseFloat(a[3]) || 0); });
     filas.forEach(function (f) { console.log(f.join('  ·  ')); });
     console.log('\n' + filas.length + ' objetos · ' + fuera + ' fuera de listón');

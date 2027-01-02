@@ -1,5 +1,5 @@
 Fecha: 2026-12-31
-Estado: aceptado
+Estado: aceptado; enmendado por [ADR 0074](0074-preregistro-el-centro-de-una-galaxia-va-en-su-nucleo.md) y [ADR 0077](0077-preregistro-el-centro-de-una-galaxia-tambien-puede-venir-de-icrf2.md) (#924): de los centros a más de 4″ del núcleo, diez se corrigen en los datos
 Enmienda a: [ADR 0037](0037-el-anclaje-se-mide-en-la-apertura-del-objeto.md) (en galaxias, la suma que fija `k` ya no cuenta las estrellas que se quedan)
 Ticket #915. Toca producción: `resources/js/bitacora-ps1.js`.
 
