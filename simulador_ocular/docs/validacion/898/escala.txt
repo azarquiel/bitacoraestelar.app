@@ -1,0 +1,10 @@
+log10(pico) + 0,4 G, estrellas aisladas de 60 a 230″ del centro, 15,5 ≤ G ≤ 19,5, HiPS de 8′
+objeto	estrellas	mediana	p16	p84
+NGC 7662	89	11.005	10.74	11.10
+NGC 2392	79	10.862	10.66	11.06
+NGC 7009	59	10.885	10.68	11.01
+NGC 6720	204	11.105	10.90	11.17
+NGC 3242	24	10.812	10.61	11.03
+NGC 6210	33	11.283	10.99	11.37
+NGC 6826	191	11.149	10.95	11.22
+mediana de las siete: 11.005; de 10.812 a 11.283; estrellas 679

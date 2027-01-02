@@ -1,0 +1,23 @@
+200 mm, 100×, nudos medidos
+objeto	píxeles en 2″ (sin dato)	centro: con dato	centro: sin dato	mordida	mordida solo con dato	sin dato en el objeto (a más de 4″)	borradas dentro
+NGC 7662	45 (0)	1.000	—	0.0407	0.0407	0 (0)	2
+NGC 2392	49 (49)	—	0.867	0.0715	0.0672	176 (60)	29
+NGC 7009	45 (41)	1.000	1.027	0.1213	0.1133	148 (71)	29
+NGC 6720	52 (0)	1.000	—	0.0152	0.0152	0 (0)	13
+NGC 3242	45 (36)	1.000	1.000	0.1234	0.1154	122 (74)	13
+NGC 6210	45 (45)	—	0.948	0.1578	0.1340	267 (82)	18
+  negro a 5.59″: 293172, referencia 1155890; discos borrados encima: G 18.42 a 4.74″, radio 3.3″; G 18.13 a 4.92″, radio 3.6″; G 19.05 a 4.03″, radio 2.7″; G 19.30 a 7.57″, radio 2.5″; G 18.04 a 5.15″, radio 3.7″
+  negro a 5.70″: 245078, referencia 1155890; discos borrados encima: G 18.42 a 4.74″, radio 3.3″; G 18.13 a 4.92″, radio 3.6″; G 19.05 a 4.03″, radio 2.7″; G 19.30 a 7.57″, radio 2.5″; G 18.04 a 5.15″, radio 3.7″
+  negro a 5.85″: 231047, referencia 1155890; discos borrados encima: G 18.13 a 4.92″, radio 3.6″; G 19.05 a 4.03″, radio 2.7″; G 19.30 a 7.57″, radio 2.5″; G 18.04 a 5.15″, radio 3.7″
+NGC 6826	45 (45)	—	1.000	0.0245	0.0245	159 (0)	6
+
+Nudos conservados a más de 4″ del centro: luz en 1″ contra la referencia, solo píxeles con dato y sin disco de una estrella de fuera
+objeto	nudos	sin ningún píxel así	sin disco borrado encima	su luz (nulo: 1)	con disco borrado encima	mediana de su luz	pierden > 10 %	pierden > 50 %
+NGC 7662	35	5	11	1.000 a 1.000	19	0.96	6	0
+NGC 2392	34	0	1	1.000 a 1.000	33	0.58	25	11
+NGC 7009	101	0	12	1.000 a 1.000	89	0.87	50	7
+NGC 6720	0	0	0	—	0	—	0	0
+NGC 3242	50	1	12	1.000 a 1.000	37	0.76	27	0
+NGC 6210	60	4	0	—	56	0.79	35	17
+NGC 6826	21	0	9	1.000 a 1.000	12	0.98	5	0
+total	301	10	45		246		148	35

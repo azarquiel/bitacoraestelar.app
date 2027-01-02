@@ -1,0 +1,10 @@
+# Por qué NGC 3242 dio una sola fuente en el ticket #898 y decenas en el #857: la edición de Gaia.
+# ESA, https://gea.esac.esa.int/tap-server/tap/sync, 2026-12-31. Consulta, con cada tabla:
+#   SELECT COUNT(*) AS n, MIN(phot_g_mean_mag) AS g_min, MAX(phot_g_mean_mag) AS g_max FROM <tabla>
+#   WHERE 1 = CONTAINS(POINT(ra, dec), CIRCLE(156.1922, -18.6423, 25.0/3600))
+tabla	fuentes en 25″	G mínima	G máxima
+gaiadr3.gaia_source	1	12.237123	12.237123
+gaiadr4.gaia_source	514	12.261191	22.075243
+# Con G ≤ 20, en scripts/fixtures/gaia/898/gaia_ngc3242.csv (DR4), a 25″ o menos: 67
+# El «34 a 144» del #857 es DR4 con G ≤ 20, a 25″ o menos del centro del catálogo (scripts/fixtures/gaia/898/):
+#   NGC 2392 64, NGC 7009 144, NGC 6210 97, NGC 3242 67, NGC 6826 34

@@ -1,0 +1,36 @@
+Lo que borraría el 10 % según el catálogo (G ≤ SB + 1,6); lo que borra de verdad está en umbral_vistas_0.1.txt
+objeto	SB mag/″²	fuentes bajo el límite	borraría
+NGC 7662	16.8	37	1
+NGC 2392	17.6	63	19
+NGC 7009	17.1	130	22
+NGC 6720	17.6	13	8
+NGC 3242	16.8	63	4
+NGC 6210	16.8	78	21
+NGC 6826	16.8	27	0
+juntas			75
+
+U4 (diez) y U5 (NGC 6781), 4000 sorteos: estrellas de campo al azar según su densidad; se ven con la frecuencia de nulo.txt. «Más luz»: cuánto supera la nebulosa junto a las fuentes al brillo de catálogo. «Escala»: pico de verdad / previsto
+más luz (mag)	escala	puntos visibles sin borrar, U4 / U5	concluye U4 / U5	pasa la regla, si concluye, U4 / U5	pasa «borrar una de cada dos», U4 / U5
+0	0.65	9.0 / 67.8	0.41 / 1.00	1.00 / 1.00	0.51 / 0.00
+0	1	12.7 / 72.3	0.74 / 1.00	1.00 / 1.00	0.50 / 0.00
+0	1.9	20.0 / 72.2	0.99 / 1.00	1.00 / 1.00	0.50 / 0.00
+1	0.65	3.9 / 43.8	0.05 / 1.00	0.84 / 1.00	0.54 / 0.00
+1	1	5.7 / 56.0	0.14 / 1.00	0.89 / 1.00	0.55 / 0.00
+1	1.9	10.2 / 70.7	0.52 / 1.00	0.99 / 1.00	0.50 / 0.00
+2	0.65	1.5 / 22.8	0.01 / 0.99	0.12 / 1.00	0.58 / 0.00
+2	1	2.4 / 31.2	0.02 / 1.00	0.31 / 1.00	0.51 / 0.00
+2	1.9	4.4 / 48.1	0.07 / 1.00	0.56 / 1.00	0.48 / 0.00
+3	0.65	0.5 / 10.6	0.00 / 0.55	0.00 / 0.54	0.57 / 0.02
+3	1	0.7 / 15.4	0.01 / 0.87	0.00 / 0.66	0.63 / 0.01
+3	1.9	1.7 / 25.5	0.01 / 1.00	0.07 / 0.70	0.45 / 0.00
+
+U5 con otros valores de f, 4000 sorteos: probabilidad de que lo apruebe si concluye
+más luz (mag)	escala	concluye	f = 0.1	f = 0.25	f = 0.5	f = 1
+0	0.3	1.00	1.00	1.00	1.00	1.00
+1	0.3	1.00	1.00	1.00	0.90	0.46
+2	0.3	0.67	1.00	0.59	0.38	0.20
+3	0.3	0.14	0.31	0.08	0.02	0.00
+0	1	1.00	1.00	1.00	1.00	1.00
+1	1	1.00	1.00	1.00	0.84	0.00
+2	1	1.00	1.00	0.71	0.14	0.00
+3	1	0.86	0.66	0.39	0.13	0.00
